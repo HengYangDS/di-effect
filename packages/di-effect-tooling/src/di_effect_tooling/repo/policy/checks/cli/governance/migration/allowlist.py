@@ -23,7 +23,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 # Types and Constants
 # ============================================================================
 
-CLI_CHECK = RootIssueCheck(
+main = RootIssueCheck(
     CHECK_TITLE,
     collect_issues=collect_allowlist_runtime_adoption_issues,
     hint=CHECK_HINT,
@@ -32,6 +32,3 @@ CLI_CHECK = RootIssueCheck(
         'Reject path-keyed allowlist policy surfaces that reimplement stale/missing allowlist logic instead of reusing the shared allowlist runtime.'
     ),
 )
-
-
-main = CLI_CHECK

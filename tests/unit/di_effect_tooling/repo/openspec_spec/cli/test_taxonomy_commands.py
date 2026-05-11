@@ -115,7 +115,7 @@ def test_taxonomy_check_main_runs_declared_issue_check_with_sync_hint(
         lambda module_name, argv, *, root, reexec_env, env=None: None,
     )
 
-    declared = check_module.CLI_CHECK
+    declared = check_module._CHECK  # noqa: SLF001
     assert declared.title == 'OpenSpec taxonomy overview'
     assert declared.hint == 'run di-effect repo openspec taxonomy sync'
     assert declared.collect_issues is check_module.collect_taxonomy_overview_issues
@@ -127,7 +127,7 @@ def test_taxonomy_check_main_runs_declared_issue_check_with_sync_hint(
             calls['usage'] = usage
             return 11
 
-    monkeypatch.setattr(check_module, 'CLI_CHECK', _FakeCheck())
+    monkeypatch.setattr(check_module, '_CHECK', _FakeCheck())
 
     assert check_module.main([]) == 11
     assert calls == {'argv': (), 'usage': None}

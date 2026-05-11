@@ -37,7 +37,7 @@ def _cache_for_args(args: object) -> FingerprintIssueCheckCache:
     )
 
 
-CLI_CHECK = ScopedIssueCheck(
+main = ScopedIssueCheck(
     title=CHECK_TITLE,
     collect_result=collect_json_rendering_check_result,
     hint=CHECK_HINT,
@@ -51,9 +51,3 @@ CLI_CHECK = ScopedIssueCheck(
     ),
     description='Check canonical JSON rendering policy.',
 )
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-main = CLI_CHECK

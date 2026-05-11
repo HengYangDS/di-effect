@@ -7,7 +7,7 @@
 import pytest
 
 import di_effect_tooling.process.modules as process_modules
-from tests.unit.di_effect_tooling.support.reporting import capture_emit_lines
+from tests.unit.di_effect_tooling.support.reporting import capture_structured_reports
 
 # ============================================================================
 # Tests
@@ -20,7 +20,7 @@ def test_module_available_detects_builtin_module() -> None:
 
 def test_require_module_emits_hint_when_missing(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(process_modules, 'module_available', lambda _name: False)
-    messages = capture_emit_lines(monkeypatch, process_modules, attr='emit_report')
+    messages = capture_structured_reports(monkeypatch, process_modules)
     assert not process_modules.require_module(
         'missing.module',
         install_hint='Install missing module.',
@@ -35,6 +35,6 @@ def test_require_module_emits_hint_when_missing(monkeypatch: pytest.MonkeyPatch)
 
 def test_require_module_passes_when_available(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(process_modules, 'module_available', lambda _name: True)
-    messages = capture_emit_lines(monkeypatch, process_modules, attr='emit_report')
+    messages = capture_structured_reports(monkeypatch, process_modules)
     assert process_modules.require_module('sys', install_hint='unused')
     assert messages == []

@@ -49,7 +49,7 @@ def _collect_issues(root: Path, paths: Sequence[str]) -> Sequence[str]:
 # Module State
 # ============================================================================
 
-CLI_CHECK = RootIssueCheck(
+main = RootIssueCheck(
     CHECK_TITLE,
     collect_issues_with_args=_collect_issues,
     usage=CHECK_USAGE,
@@ -57,9 +57,3 @@ CLI_CHECK = RootIssueCheck(
     allow_positional_args=True,
     resolve_root=repo_root,
 )
-
-# ============================================================================
-# Main
-# ============================================================================
-
-main = CLI_CHECK

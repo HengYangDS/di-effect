@@ -44,7 +44,7 @@ FORBIDDEN_PATTERNS: Tuple[Tuple[str, Pattern], ...] = (
         re.compile(r'(?i)\bnoreply@[A-Za-z0-9._-]+(?:\.[A-Za-z0-9._-]+)+\b'),
     ),
 )
-CLI_CHECK = RootIssueCheck(
+main = RootIssueCheck(
     title=CHECK_TITLE,
     collect_issues=lambda root: _collect_issues(root, ai_signature_residue.tracked_paths(root)),
     hint=CHECK_HINT,
@@ -85,10 +85,3 @@ def _collect_issues(root: Path, paths: Sequence[str]) -> List[str]:
                     f'{normalized}:{line_no} contains AI signature residue ({label}): {snippet!r}'
                 )
     return sorted(set(issues))
-
-
-# ============================================================================
-# Main
-# ============================================================================
-
-main = CLI_CHECK

@@ -36,7 +36,7 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 _MODULE_NAME = 'di_effect_tooling.repo.openspec_spec.cli.taxonomy.check'
 _REEXEC_ENV = 'DI_EFFECT_REPO_OPENSPEC_TAXONOMY_CHECK_REEXEC'
 _SYNC_COMMAND = build_command_plane_tool_text('repo.openspec.taxonomy.sync')
-CLI_CHECK = RootIssueCheck(
+_CHECK = RootIssueCheck(
     'OpenSpec taxonomy overview',
     collect_issues=collect_taxonomy_overview_issues,
     resolve_root=repo_root,
@@ -89,7 +89,7 @@ def _run(args: object) -> int:
     )
     if reexec_exit_code is not None:
         return reexec_exit_code
-    return CLI_CHECK.run(argv=())
+    return _CHECK.run(argv=())
 
 
 # ============================================================================

@@ -223,7 +223,7 @@ def _collect_root_issues(root: Path) -> List[str]:
 # Module State
 # ============================================================================
 
-CLI_CHECK = RootIssueCheck(
+_CHECK = RootIssueCheck(
     'Backup/residual artifacts',
     collect_issues=_collect_root_issues,
     hint='remove tracked backup/residual files and disposable runtime residue to keep no-residue guarantees',
@@ -239,7 +239,7 @@ CLI_CHECK = RootIssueCheck(
 def main(argv: Optional[Sequence[str]] = None) -> int:
     """CLI entrypoint."""
     try:
-        return CLI_CHECK.run(argv=argv)
+        return _CHECK.run(argv=argv)
     finally:
         if _cleanup_after_check(argv):
             _cleanup_current_repo_disposable_var_residue()

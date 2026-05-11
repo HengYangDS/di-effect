@@ -24,7 +24,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 # Types and Constants
 # ============================================================================
 
-CLI_CHECK = ScopedIssueCheck(
+main = ScopedIssueCheck(
     title=CHECK_TITLE,
     collect_result=collect_changed_scope_guidance_check_result,
     hint_provider=get_check_hint,
@@ -37,9 +37,3 @@ CLI_CHECK = ScopedIssueCheck(
     ),
     description='Check changed-scope command guidance policy.',
 )
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-main = CLI_CHECK

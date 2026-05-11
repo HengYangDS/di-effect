@@ -10,7 +10,6 @@ Boundary: command binding only; concrete Temporal admin behavior lives in siblin
 # ============================================================================
 
 from typing import Optional
-from typing import Sequence
 
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -87,11 +86,7 @@ def create_namespace(  # noqa: PLR0913 - public Typer command keeps explicit opt
 # Main
 # ============================================================================
 
-
-def main(argv: Optional[Sequence[str]] = None) -> int:
-    """Run the Temporal administration CLI."""
-    return typer_app_main(app)(argv)
-
+main = typer_app_main(app)
 
 # ============================================================================
 # Entrypoint

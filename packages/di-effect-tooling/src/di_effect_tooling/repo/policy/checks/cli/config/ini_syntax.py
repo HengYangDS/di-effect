@@ -104,7 +104,7 @@ def _skip_path(root: Path, path: Path) -> bool:
 # Module State
 # ============================================================================
 
-CLI_CHECK = RootIssueCheck(
+main = RootIssueCheck(
     'INI syntax',
     collect_issues_with_args=collect_ini_syntax_issues,
     hint='repair the INI/CFG file or remove it from the governed hook scope',
@@ -113,9 +113,3 @@ CLI_CHECK = RootIssueCheck(
     allow_positional_args=True,
     resolve_root=repo_root,
 )
-
-# ============================================================================
-# Main
-# ============================================================================
-
-main = CLI_CHECK

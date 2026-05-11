@@ -9,9 +9,9 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.repo.policy.checks.cli.boundaries.execution.surface_private_access as module
-from di_effect_compat.runtime.attrs import evolve
 from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import assert_failure_report
 from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import capture_reports
+from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import patch_main_check
 
 # ============================================================================
 # Tests
@@ -33,9 +33,7 @@ def test_main_scopes_to_requested_paths(monkeypatch: pytest.MonkeyPatch, tmp_pat
         observed['requested_paths'] = requested_paths
         return issues
 
-    patched_check = evolve(module.CLI_CHECK, resolve_root=lambda: tmp_path)
-    monkeypatch.setattr(module, 'CLI_CHECK', patched_check)
-    monkeypatch.setattr(module, 'main', patched_check)
+    patch_main_check(monkeypatch, module, resolve_root=lambda: tmp_path)
     monkeypatch.setattr(
         module,
         'collect_execution_surface_private_access_issues',

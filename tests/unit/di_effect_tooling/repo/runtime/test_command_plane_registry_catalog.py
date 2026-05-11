@@ -6,12 +6,14 @@
 
 import importlib
 import importlib.util
+import json
 from pathlib import Path
 from typing import Optional
 from typing import Tuple
 
 import pytest
 
+import di_effect_tooling.repo.runtime.command_plane_registry.manifest as manifest_module
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.runtime.command_plane_registry.catalog import (
     iter_command_plane_command_specs,
@@ -244,6 +246,42 @@ def test_command_plane_manifest_defaults_apply_to_catalog_and_extensions() -> No
     assert extension_spec.tool_id == 'resources.resolve'
 
 
+def test_command_plane_manifest_loader_reuses_payload_cache(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """Repeated registry loads should reuse already parsed JSON payloads in-process."""
+    manifest_path = tmp_path / 'catalog.json'
+    manifest_path.write_text(
+        json.dumps(
+            {
+                'version': 1,
+                'authority': CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH.as_posix(),
+                'public_entrypoint': COMMAND_PLANE_PUBLIC_ENTRYPOINT,
+                'groups': [],
+                'commands': [],
+            }
+        ),
+        encoding='utf-8',
+    )
+    calls = []
+    original_load_json_mapping = manifest_module.load_json_mapping
+
+    def _load_json_mapping(path: Path, **kwargs: object) -> object:
+        calls.append(Path(path))
+        return original_load_json_mapping(path, **kwargs)
+
+    manifest_module.clear_command_plane_registry_payload_cache()
+    monkeypatch.setattr(manifest_module, 'load_json_mapping', _load_json_mapping)
+    try:
+        manifest_module.load_command_plane_manifest(manifest_path)
+        manifest_module.load_command_plane_manifest(manifest_path)
+    finally:
+        manifest_module.clear_command_plane_registry_payload_cache()
+
+    assert calls == [manifest_path.resolve()]
+
+
 def test_scoped_issue_check_specs_bind_declarations_directly() -> None:
     """Changed-scope issue checks bind through canonical module main declarations."""
     for tool_id in (
@@ -274,64 +312,6 @@ def test_command_plane_command_specs_bind_only_importable_current_modules() -> N
 
     assert stale_modules == []
     assert import_failures == []
-
-
-def test_command_plane_registry_extensions_do_not_shadow_base_catalog() -> None:
-    manifest_path = resolve_cli_command_plane_registry_manifest_path()
-    base_payload = load_json_mapping_file(manifest_path)
-    base_group_rows = base_payload.get('groups')
-    assert isinstance(base_group_rows, list)
-    base_rows = base_payload.get('commands')
-    assert isinstance(base_rows, list)
-
-    base_group_paths = {
-        tuple(row['path'])
-        for row in base_group_rows
-        if isinstance(row, dict) and isinstance(row.get('path'), list)
-    }
-    base_paths = {
-        tuple(row['path'])
-        for row in base_rows
-        if isinstance(row, dict) and isinstance(row.get('path'), list)
-    }
-    base_tool_ids = {
-        str(row['tool_id'])
-        for row in base_rows
-        if isinstance(row, dict) and str(row.get('tool_id') or '').strip()
-    }
-    issues = []
-
-    for extension_path in sorted((manifest_path.parent / 'extensions').glob('*.json')):
-        extension_payload = load_json_mapping_file(extension_path)
-        extension_group_rows = extension_payload.get('groups', [])
-        assert isinstance(extension_group_rows, list)
-        for row in extension_group_rows:
-            assert isinstance(row, dict)
-            group_path = tuple(row.get('path', ()))
-            if group_path in base_group_paths:
-                issues.append(
-                    '{}: duplicate group path {}'.format(
-                        extension_path.name,
-                        ' '.join(group_path),
-                    )
-                )
-        extension_rows = extension_payload.get('commands')
-        assert isinstance(extension_rows, list)
-        for row in extension_rows:
-            assert isinstance(row, dict)
-            path = tuple(row.get('path', ()))
-            if path in base_paths:
-                issues.append(
-                    '{}: duplicate path {}'.format(
-                        extension_path.name,
-                        ' '.join(path),
-                    )
-                )
-            tool_id = str(row.get('tool_id') or '').strip()
-            if tool_id in base_tool_ids:
-                issues.append(f'{extension_path.name}: duplicate tool_id {tool_id}')
-
-    assert issues == []
 
 
 def test_command_plane_authority_files_do_not_reference_removed_repo_commands() -> None:

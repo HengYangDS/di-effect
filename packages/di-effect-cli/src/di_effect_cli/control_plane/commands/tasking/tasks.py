@@ -64,9 +64,8 @@ from di_effect_contracts.repo.tasks.acceptance import parse_task_acceptance_inpu
 from di_effect_contracts.repo.transitions.contract.normalization import (
     normalize_transition_contract_rows,
 )
-from di_effect_tooling.cli.reporting.output import emit_report
-from di_effect_tooling.cli.reporting.presentation import render_report_payload
 from di_effect_tooling.cli.reporting.presentation import section_payload
+from di_effect_tooling.cli.reporting.structured import emit_structured_report
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
 from di_effect_tooling.repo.control_plane.directives import build_task_directive_kernel_patch
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
@@ -258,11 +257,10 @@ def _emit_task_report(
         sections.append(section_payload('Summary', rows=rows))
     if bullets:
         sections.append(section_payload('Tasks', bullets=bullets))
-    emit_report(
-        render_report_payload(title, sections),
+    emit_structured_report(
+        title,
+        sections,
         report_type='agent_tasks',
-        report_title=title,
-        report_sections=sections,
     )
 
 

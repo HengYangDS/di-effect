@@ -5,45 +5,24 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Mapping
-from typing import Sequence
 
-from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
-    CLI_COMMAND_PLANE_REGISTRY_EXTENSION_DIR_REL_PATH,
+import pytest
+
+from di_effect_tooling.repo.policy.checks.surfaces.governance.directives.command_registry import (
+    collect_command_registry_authority_issues,
 )
 from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
-    CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH,
+    CLI_COMMAND_PLANE_REGISTRY_OWNER_REL_PATH,
 )
-from tests._json import load_json_mapping_file
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _registry_payload_paths() -> Sequence[Path]:
-    return (
-        CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH,
-        *sorted(CLI_COMMAND_PLANE_REGISTRY_EXTENSION_DIR_REL_PATH.glob('*.json')),
-    )
-
-
-def _cli_check_override_locations(value: object, *, path: str) -> List[str]:
-    if isinstance(value, Mapping):
-        locations: List[str] = []
-        if value.get('callable_attr') == 'CLI_CHECK':
-            locations.append(path)
-        for key, item in value.items():
-            locations.extend(_cli_check_override_locations(item, path=f'{path}.{key}'))
-        return locations
-    if isinstance(value, list):
-        locations = []
-        for index, item in enumerate(value):
-            locations.extend(_cli_check_override_locations(item, path=f'{path}[{index}]'))
-        return locations
-    return []
-
+from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
+    validate_command_plane_command_specs,
+)
+from di_effect_tooling.repo.runtime.command_plane_registry.model.command_spec import (
+    CommandPlaneCommandSpec,
+)
+from di_effect_tooling.repo.runtime.command_plane_registry.model.constants import (
+    COMMAND_PLANE_PUBLIC_ENTRYPOINT,
+)
 
 # ============================================================================
 # Tests
@@ -52,11 +31,30 @@ def _cli_check_override_locations(value: object, *, path: str) -> List[str]:
 
 def test_command_plane_registry_json_rejects_cli_check_callable_overrides() -> None:
     """Registry JSON must not preserve check declarations through CLI_CHECK overrides."""
-    override_locations = []
-    for payload_path in _registry_payload_paths():
-        payload = load_json_mapping_file(payload_path)
-        override_locations.extend(
-            _cli_check_override_locations(payload, path=payload_path.as_posix())
-        )
+    issues = collect_command_registry_authority_issues(
+        Path.cwd(),
+        Path('rules/agents/directives.md'),
+        {
+            'directive_id': 'repo.command_plane_convergence',
+            'end_state': {
+                'public_entrypoint': COMMAND_PLANE_PUBLIC_ENTRYPOINT,
+                'command_registry_path': CLI_COMMAND_PLANE_REGISTRY_OWNER_REL_PATH.as_posix(),
+            },
+        },
+    )
 
-    assert override_locations == []
+    assert issues == []
+
+
+def test_command_plane_registry_specs_reject_cli_check_callable_bindings() -> None:
+    """Spec validation also blocks legacy CLI_CHECK bindings after defaults are applied."""
+    spec = CommandPlaneCommandSpec(
+        path=('repo', 'check', 'demo'),
+        module='di_effect_tooling.repo.policy.checks.cli.demo',
+        help='Demo check.',
+        callable_attr='CLI_CHECK',
+        tool_id='repo.check.demo',
+    )
+
+    with pytest.raises(ValueError, match='canonical module main callables: repo.check.demo'):
+        validate_command_plane_command_specs((spec,))

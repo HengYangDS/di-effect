@@ -169,7 +169,7 @@ def _collect_issues(root: Path, *, targets: Optional[Sequence[str]] = None) -> L
 # Module State
 # ============================================================================
 
-CLI_CHECK = RootIssueCheck(
+main = RootIssueCheck(
     'Agentic toolchain runtime contract',
     collect_issues=_collect_issues,
     hint=(
@@ -179,9 +179,3 @@ CLI_CHECK = RootIssueCheck(
     usage=CHECK_USAGE,
     description=CHECK_DESCRIPTION,
 )
-
-# ============================================================================
-# Main
-# ============================================================================
-
-main = CLI_CHECK

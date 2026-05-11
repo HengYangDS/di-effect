@@ -24,13 +24,10 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 # Types and Constants
 # ============================================================================
 
-CLI_CHECK = RootIssueCheck(
+main = RootIssueCheck(
     CHECK_TITLE,
     collect_issues=collect_path_resolution_wrapper_issues,
     hint=CHECK_HINT,
     usage=build_command_plane_tool_text('repo.check.paths.resolution-wrappers'),
     description='Validate path-resolution wrappers against canonical resolver helpers.',
 )
-
-
-main = CLI_CHECK

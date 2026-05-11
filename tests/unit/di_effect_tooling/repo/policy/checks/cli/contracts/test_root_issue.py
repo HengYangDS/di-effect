@@ -46,7 +46,7 @@ class RootIssueCliCase:
 
     name: str
     module_path: str
-    check_attr: str = 'CLI_CHECK'
+    check_attr: str = 'main'
     issues: Tuple[str, ...] = ('sample root issue',)
     argv: Tuple[str, ...] = ()
     require_sections: bool = True
@@ -123,7 +123,12 @@ _ROOT_CASE_ROWS = (
     ('portability.public_api', 'portability.public_api', ()),
 )
 CASES = tuple(
-    RootIssueCliCase(name, f'{_CLI_ROOT}.{module_suffix}', argv=argv)
+    RootIssueCliCase(
+        name,
+        f'{_CLI_ROOT}.{module_suffix}',
+        check_attr='_CHECK' if module_suffix == 'artifacts.backup_residue' else 'main',
+        argv=argv,
+    )
     for name, module_suffix, argv in _ROOT_CASE_ROWS
 )
 SCOPED_CASES = (
@@ -153,7 +158,7 @@ SCOPED_CASES = (
 # ============================================================================
 
 
-def _declared_check(module: object, check_attr: str = 'CLI_CHECK') -> RootIssueCheck:
+def _declared_check(module: object, check_attr: str = 'main') -> RootIssueCheck:
     check = getattr(module, check_attr)
     assert isinstance(check, RootIssueCheck)
     assert check.collect_issues or check.collect_issues_with_args
@@ -218,7 +223,7 @@ def _run_declared_check(module: object, check_attr: str, argv: Tuple[str, ...]) 
 
 
 def _check_report_module(module: object, check_attr: str) -> SimpleNamespace:
-    return SimpleNamespace(CLI_CHECK=getattr(module, check_attr))
+    return SimpleNamespace(main=getattr(module, check_attr))
 
 
 def _patch_scoped_runtime(
@@ -230,7 +235,7 @@ def _patch_scoped_runtime(
     captured: Optional[Dict[str, object]] = None,
 ) -> ScopedIssueCheck:
     """Patch one scoped issue CLI declaration while preserving the public module surface."""
-    check = vars(module)['CLI_CHECK']
+    check = vars(module)['main']
     assert isinstance(check, ScopedIssueCheck)
 
     def _collect(root: object, **kwargs: object) -> object:  # noqa: ANN001, ANN003
@@ -243,9 +248,7 @@ def _patch_scoped_runtime(
         ScopedIssueCheck,
         evolve(check, collect_result=_collect, resolve_root=lambda: tmp_path),
     )
-    monkeypatch.setattr(module, 'CLI_CHECK', patched)
-    if isinstance(getattr(module, 'main', None), ScopedIssueCheck):
-        monkeypatch.setattr(module, 'main', patched)
+    monkeypatch.setattr(module, 'main', patched)
     return patched
 
 
@@ -544,10 +547,8 @@ def test_declared_scoped_issue_cli_emits_help_without_scanning(
     def _blocked_collect(*_args: object, **_kwargs: object) -> NoReturn:  # noqa: ANN002, ANN003
         raise AssertionError('collector should not run for help')
 
-    patched_check = evolve(module.CLI_CHECK, collect_result=_blocked_collect)
-    monkeypatch.setattr(module, 'CLI_CHECK', patched_check)
-    if isinstance(getattr(module, 'main', None), ScopedIssueCheck):
-        monkeypatch.setattr(module, 'main', patched_check)
+    patched_check = evolve(module.main, collect_result=_blocked_collect)
+    monkeypatch.setattr(module, 'main', patched_check)
 
     assert module.main(['--help']) == 0
 

@@ -28,7 +28,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 # Types and Constants
 # ============================================================================
 
-CLI_CHECK = RootIssueCheck(
+main = RootIssueCheck(
     CHECK_TITLE,
     collect_issues=collect_tooling_core_authority_issues,
     hint_provider=get_check_hint,
@@ -37,6 +37,3 @@ CLI_CHECK = RootIssueCheck(
         'Govern runtime-heavy tooling authority lanes so every lane is explicitly declared as migration inventory or as a converged di-effect-core consumer.'
     ),
 )
-
-
-main = CLI_CHECK

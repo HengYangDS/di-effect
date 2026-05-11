@@ -108,11 +108,10 @@ def _collect_issues(lock_files: Sequence[Path], root: Path) -> List[str]:
 # Module State
 # ============================================================================
 
-CLI_CHECK = RootIssueCheck(
+main = RootIssueCheck(
     CHECK_TITLE,
     collect_issues=lambda root: _collect_issues(_iter_lock_files(root), root),
     hint=CHECK_HINT,
     usage=CHECK_USAGE,
     description=CHECK_DESCRIPTION,
 )
-main = CLI_CHECK

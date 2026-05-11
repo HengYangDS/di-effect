@@ -10,8 +10,8 @@ import pytest
 
 import di_effect_tooling.cli.reporting.checks.root_issue_check as root_issue_check_module
 import di_effect_tooling.repo.policy.checks.cli.config.ini_syntax as module
-from di_effect_compat.runtime.attrs import evolve
 from di_effect_tooling.repo.policy.checks.cli.config.ini_syntax import collect_ini_syntax_issues
+from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import patch_main_check
 from tests.unit.di_effect_tooling.support.reporting import capture_issue_check_calls
 
 # ============================================================================
@@ -59,9 +59,7 @@ def test_ini_syntax_main_passes_positional_paths_to_declared_check(
     ignored = tmp_path / 'ignored.ini'
     ignored.write_text('also = invalid\n', encoding='utf-8')
     calls = capture_issue_check_calls(monkeypatch, root_issue_check_module)
-    patched_check = evolve(module.CLI_CHECK, resolve_root=lambda: tmp_path)
-    monkeypatch.setattr(module, 'CLI_CHECK', patched_check)
-    monkeypatch.setattr(module, 'main', patched_check)
+    patch_main_check(monkeypatch, module, resolve_root=lambda: tmp_path)
 
     assert module.main(['selected.ini']) == 1
 

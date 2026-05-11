@@ -14,6 +14,8 @@ from typing import Tuple
 
 import pytest
 
+from di_effect_tooling.cli.reporting.presentation import render_report_payload
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -66,6 +68,22 @@ def capture_emit_calls(
     calls: List[EmitCall] = []
     monkeypatch.setattr(target, attr, lambda *values, **kwargs: calls.append((values, kwargs)))
     return calls
+
+
+def capture_structured_reports(
+    monkeypatch: pytest.MonkeyPatch,
+    target: object,
+    *,
+    attr: str = 'emit_structured_report',
+) -> List[str]:
+    """Capture rendered reports emitted through one structured report attribute."""
+    messages: List[str] = []
+    monkeypatch.setattr(
+        target,
+        attr,
+        lambda title, sections, **_kwargs: messages.append(render_report_payload(title, sections)),
+    )
+    return messages
 
 
 def capture_issue_check_calls(

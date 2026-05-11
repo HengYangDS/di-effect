@@ -19,7 +19,7 @@ from di_effect_tooling.repo.policy.checks.surfaces.rendering.json import (
 
 def test_json_rendering_cli_declares_current_scoped_check_contract() -> None:
     """The CLI surface is only a declaration around the JSON-rendering scanner."""
-    assert isinstance(module.CLI_CHECK, ScopedIssueCheck)
-    assert module.CLI_CHECK.title == CHECK_TITLE
-    assert module.CLI_CHECK.hint == CHECK_HINT
-    assert module.CLI_CHECK.collect_result is collect_json_rendering_check_result
+    assert isinstance(module.main, ScopedIssueCheck)
+    assert module.main.title == CHECK_TITLE
+    assert module.main.hint == CHECK_HINT
+    assert module.main.collect_result is collect_json_rendering_check_result

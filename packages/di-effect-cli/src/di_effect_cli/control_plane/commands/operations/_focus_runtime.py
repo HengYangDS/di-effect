@@ -321,11 +321,10 @@ def _emit_focus_human_report(
         agent_id=state.agent_id,
         agent_view=state.agent_view,
     )
-    deps.emit_report(
-        deps.render_report_payload('Recommended Task', sections),
+    deps.emit_structured_report(
+        'Recommended Task',
+        sections,
         report_type='recommended_task',
-        report_title='Recommended Task',
-        report_sections=sections,
     )
 
 
@@ -478,11 +477,10 @@ def _emit_empty_focus_result(
         )
         return 1
     sections = [deps.section_payload('Result', body=[message])]
-    deps.emit_report(
-        deps.render_report_payload('Recommended Task', sections),
+    deps.emit_structured_report(
+        'Recommended Task',
+        sections,
         report_type='recommended_task',
-        report_title='Recommended Task',
-        report_sections=sections,
     )
     return 1
 

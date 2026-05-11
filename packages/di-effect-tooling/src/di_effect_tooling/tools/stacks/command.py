@@ -13,8 +13,7 @@ from typing import Optional
 from typing import Sequence
 
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.reporting.output import emit_report
-from di_effect_tooling.cli.reporting.presentation import render_report_payload
+from di_effect_tooling.cli.reporting.structured import emit_structured_report
 from di_effect_tooling.cli.runtime_support.command import prepare_callback_args
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
@@ -89,11 +88,10 @@ def list_stacks(
         tier_filter=tier_filter,
         enabled_only=enabled_only,
     )
-    emit_report(
-        render_report_payload('Tool Stacks', sections),
+    emit_structured_report(
+        'Tool Stacks',
+        sections,
         report_type='tool_stack_list',
-        report_title='Tool Stacks',
-        report_sections=sections,
     )
     return 0
 
@@ -105,11 +103,10 @@ def show(stack: str = typer.Argument(..., help='Tool stack name.')) -> int:
     entry = resolve_stack_entry(stack)
     title = f'Tool Stack: {entry.name}'
     sections = build_stack_detail_report_sections(entry, root)
-    emit_report(
-        render_report_payload(title, sections),
+    emit_structured_report(
+        title,
+        sections,
         report_type='tool_stack_detail',
-        report_title=title,
-        report_sections=sections,
     )
     return 0
 

@@ -70,9 +70,8 @@ from di_effect_cli.control_plane.state.views.coordination.sync_state.payload imp
 from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.normalize.tokens.sequences.lists import list_tokens
 from di_effect_core.normalize.tokens.sequences.rendered import unique_rendered_values
-from di_effect_tooling.cli.reporting.output import emit_report
-from di_effect_tooling.cli.reporting.presentation import render_report_payload
 from di_effect_tooling.cli.reporting.presentation import section_payload
+from di_effect_tooling.cli.reporting.structured import emit_structured_report
 from di_effect_tooling.repo.control_plane.convergence import convergence_remediation
 from di_effect_tooling.repo.control_plane.convergence import focus_convergence_gate
 from di_effect_tooling.repo.control_plane.directives import summarize_directive_compliance
@@ -149,11 +148,10 @@ def run_doctor(args: RuntimeNamespace) -> int:
         awareness,
         agent_id=agent_id,
     )
-    emit_report(
-        render_report_payload('Control Plane Diagnostics', sections),
+    emit_structured_report(
+        'Control Plane Diagnostics',
+        sections,
         report_type='control_plane_diagnostics',
-        report_title='Control Plane Diagnostics',
-        report_sections=sections,
     )
     return 0
 
@@ -219,7 +217,7 @@ def _focus_runtime_deps() -> RuntimeNamespace:
         build_state_projection=build_state_projection,
         diagnostic_awareness_payload=diagnostic_awareness_payload,
         emit_json=emit_json,
-        emit_report=emit_report,
+        emit_structured_report=emit_structured_report,
         fail=fail,
         focus_coordination_actions=focus_coordination_actions,
         focus_coordination_summary=focus_coordination_summary,
@@ -234,7 +232,6 @@ def _focus_runtime_deps() -> RuntimeNamespace:
         overlap_preview_limit=OVERLAP_PREVIEW_LIMIT,
         prioritize_focus_candidate=prioritize_focus_candidate,
         project_agent_awareness=project_agent_awareness,
-        render_report_payload=render_report_payload,
         resolve_agent_observation_gate=resolve_agent_observation_gate,
         run_lease_acquire=run_lease_acquire,
         section_payload=section_payload,

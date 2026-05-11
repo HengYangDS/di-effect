@@ -101,13 +101,10 @@ def _overlaps_any(span: Tuple[int, int], captured: Sequence[Tuple[int, int]]) ->
 # Module State
 # ============================================================================
 
-CLI_CHECK = RootIssueCheck(
+main = RootIssueCheck(
     'Opaque stage marker',
     collect_issues=_collect_issues,
     hint='replace opaque P* stage markers with semantic identifiers or semantic stage names',
     usage=CHECK_USAGE,
     description=CHECK_DESCRIPTION,
 )
-
-
-main = CLI_CHECK

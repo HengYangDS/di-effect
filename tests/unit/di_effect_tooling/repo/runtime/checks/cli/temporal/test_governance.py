@@ -49,6 +49,46 @@ def test_temporal_command_registry_policy_accepts_registered_bindings(
     assert module._check_temporal_command_registry_policy(tmp_path) == []
 
 
+def test_text_cache_reuses_file_reads(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    path = tmp_path / 'temporal.yml'
+    path.write_text('temporal\n', encoding='utf-8')
+    calls = []
+
+    def _read_text(path_arg: Path, *, encoding: str) -> str:
+        calls.append((path_arg, encoding))
+        return 'temporal\n'
+
+    monkeypatch.setattr(module, 'read_text', _read_text)
+    cache = module._TextCache()  # noqa: SLF001
+
+    assert cache.read_text(path) == 'temporal\n'
+    assert cache.read_lines(path) == ['temporal']
+    assert calls == [(path, 'utf-8')]
+
+
+def test_temporal_surface_policy_allows_canonical_typer_main_declaration(tmp_path: Path) -> None:
+    rel = Path(module._TEMPORAL_SURFACE_ROOTS[0]) / '__main__.py'
+    write_text_fixture(
+        tmp_path / rel,
+        'main = typer_app_main(app)\n',
+    )
+
+    assert module._check_temporal_surface_policy(tmp_path, text_cache=module._TextCache()) == []
+
+
+def test_temporal_surface_policy_rejects_noncanonical_callable_aliases(tmp_path: Path) -> None:
+    rel = Path(module._TEMPORAL_SURFACE_ROOTS[0]) / '__main__.py'
+    write_text_fixture(
+        tmp_path / rel,
+        'main = CLI_CHECK\nrun = typer_app_main(app)\n',
+    )
+
+    assert module._check_temporal_surface_policy(tmp_path, text_cache=module._TextCache()) == [
+        f'temporal_surface_callable_alias:{rel.as_posix()}:1',
+        f'temporal_surface_callable_alias:{rel.as_posix()}:2',
+    ]
+
+
 def test_temporal_command_registry_policy_reports_missing_specs(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

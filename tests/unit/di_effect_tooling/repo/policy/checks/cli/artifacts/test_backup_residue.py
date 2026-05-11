@@ -188,7 +188,7 @@ def test_main_cleans_disposable_var_residue_created_during_check(
         )
         return 0
 
-    monkeypatch.setattr(module, 'CLI_CHECK', TestNamespace(run=_run_check))
+    monkeypatch.setattr(module, '_CHECK', TestNamespace(run=_run_check))
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
 
     assert module.main(()) == 0
@@ -203,7 +203,7 @@ def test_main_help_does_not_cleanup_existing_var_state(
     """Help-mode should remain non-mutating."""
     (tmp_path / 'var' / 'cache').mkdir(parents=True)
 
-    monkeypatch.setattr(module, 'CLI_CHECK', TestNamespace(run=lambda argv: 0))
+    monkeypatch.setattr(module, '_CHECK', TestNamespace(run=lambda argv: 0))
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
 
     assert module.main(('--help',)) == 0

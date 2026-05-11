@@ -95,7 +95,7 @@ def _collect_issues(root: Path) -> List[str]:
 # Module State
 # ============================================================================
 
-CLI_CHECK = RootIssueCheck(
+main = RootIssueCheck(
     CHECK_TITLE,
     collect_issues=_collect_issues,
     rows_provider=_summary_rows,
@@ -104,9 +104,3 @@ CLI_CHECK = RootIssueCheck(
     description=CHECK_DESCRIPTION,
     resolve_root=repo_root,
 )
-
-# ============================================================================
-# Main
-# ============================================================================
-
-main = CLI_CHECK

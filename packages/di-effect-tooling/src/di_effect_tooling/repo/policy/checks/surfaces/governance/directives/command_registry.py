@@ -14,15 +14,12 @@ from typing import List
 from typing import Mapping
 from typing import Optional
 from typing import Sequence
+from typing import Tuple
 from typing import cast
 
-from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
     CLI_COMMAND_PLANE_REGISTRY_CATALOG_REL_PATH,
-)
-from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
-    CLI_COMMAND_PLANE_REGISTRY_EXTENSION_DIR_REL_PATH,
 )
 from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
     CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH,
@@ -32,6 +29,9 @@ from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
 )
 from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
     load_command_plane_manifest,
+)
+from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
+    load_command_plane_registry_payloads,
 )
 from di_effect_tooling.repo.runtime.command_plane_registry.model.constants import (
     COMMAND_PLANE_PUBLIC_ENTRYPOINT,
@@ -54,6 +54,7 @@ _REQUIRED_COMMAND_REGISTRY_TOOLS = (
     'docs.release.prepare',
     'docs.release.scaffold',
 )
+_RegistryPayloadEntries = Tuple[Tuple[Path, Mapping[str, object]], ...]
 
 # ============================================================================
 # Public API
@@ -113,8 +114,22 @@ def _collect_cli_command_registry_file_issues(root: Path, rel_path: Path) -> Lis
             f'{rel_path.as_posix()}: missing CLI command registry manifest: {CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH.as_posix()}'
         )
     else:
-        issues.extend(_collect_command_registry_manifest_issues(rel_path, manifest_path))
-    issues.extend(_collect_registry_cli_check_override_issues(root, rel_path))
+        payload_entries = _load_registry_payload_entries(rel_path, manifest_path, issues)
+        if payload_entries:
+            issues.extend(
+                _collect_command_registry_manifest_issues(
+                    rel_path,
+                    manifest_path,
+                    payload_entries=payload_entries,
+                )
+            )
+            issues.extend(
+                _collect_registry_cli_check_override_issues(
+                    root,
+                    rel_path,
+                    payload_entries=payload_entries,
+                )
+            )
     return issues
 
 
@@ -152,14 +167,28 @@ def _tooling_catalog_uses_static_fragments(source: str) -> bool:
     return 'command_plane_registry.fragments' in source or 'from .fragments' in source
 
 
-def _collect_command_registry_manifest_issues(rel_path: Path, manifest_path: Path) -> List[str]:
-    issues: List[str] = []
+def _load_registry_payload_entries(
+    rel_path: Path,
+    manifest_path: Path,
+    issues: List[str],
+) -> _RegistryPayloadEntries:
     try:
-        payload = load_json_mapping(manifest_path)
+        return load_command_plane_registry_payloads(manifest_path)
     except (OSError, TypeError, ValueError) as exc:
-        return [
+        issues.append(
             f'{rel_path.as_posix()}: invalid CLI command registry manifest {CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH.as_posix()}: {exc}'
-        ]
+        )
+        return ()
+
+
+def _collect_command_registry_manifest_issues(
+    rel_path: Path,
+    manifest_path: Path,
+    *,
+    payload_entries: _RegistryPayloadEntries,
+) -> List[str]:
+    issues: List[str] = []
+    payload = payload_entries[0][1]
     if (
         _optional_string(payload.get('authority'))
         != CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH.as_posix()
@@ -194,29 +223,28 @@ def _collect_command_registry_manifest_issues(rel_path: Path, manifest_path: Pat
     return issues
 
 
-def _collect_registry_cli_check_override_issues(root: Path, rel_path: Path) -> List[str]:
+def _collect_registry_cli_check_override_issues(
+    root: Path,
+    rel_path: Path,
+    *,
+    payload_entries: _RegistryPayloadEntries,
+) -> List[str]:
     issues: List[str] = []
-    registry_paths = [root / CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH]
-    extension_dir = root / CLI_COMMAND_PLANE_REGISTRY_EXTENSION_DIR_REL_PATH
-    if extension_dir.is_dir():
-        registry_paths.extend(sorted(extension_dir.glob('*.json')))
-    for path in registry_paths:
-        if not path.is_file():
-            continue
-        registry_rel = path.relative_to(root).as_posix()
-        try:
-            payload = load_json_mapping(path)
-        except (OSError, TypeError, ValueError) as exc:
-            issues.append(
-                f'{rel_path.as_posix()}: invalid CLI command registry JSON {registry_rel}: {exc}'
-            )
-            continue
+    for path, payload in payload_entries:
+        registry_rel = _relative_registry_path(root, path)
         for location in _callable_attr_cli_check_locations(payload):
             issues.append(
                 f'{rel_path.as_posix()}: CLI command registry JSON must not use '
                 f'callable_attr CLI_CHECK: {registry_rel}:{location}'
             )
     return issues
+
+
+def _relative_registry_path(root: Path, path: Path) -> str:
+    try:
+        return path.relative_to(root).as_posix()
+    except ValueError:
+        return path.as_posix()
 
 
 def _callable_attr_cli_check_locations(value: object, *, path: str = '$') -> List[str]:

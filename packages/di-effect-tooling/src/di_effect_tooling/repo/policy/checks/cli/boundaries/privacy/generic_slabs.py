@@ -34,7 +34,7 @@ _DESCRIPTION = (
     'Reject placeholder private modules such as _shared.py when they are not truly shared '
     'across production consumers.'
 )
-CLI_CHECK = RootIssueCheck(
+main = RootIssueCheck(
     CHECK_TITLE,
     collect_issues=collect_generic_private_slab_issues,
     hint=CHECK_HINT,
@@ -45,6 +45,3 @@ CLI_CHECK = RootIssueCheck(
         fingerprint_provider=generic_private_slabs.compute_generic_private_slab_fingerprint,
     ),
 )
-
-
-main = CLI_CHECK

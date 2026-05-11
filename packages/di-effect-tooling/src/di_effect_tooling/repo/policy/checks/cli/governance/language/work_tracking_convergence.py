@@ -160,7 +160,7 @@ def _is_scannable_source(path: Path) -> bool:
 # Module State
 # ============================================================================
 
-CLI_CHECK = RootIssueCheck(
+main = RootIssueCheck(
     'Work-Tracking Convergence Residue',
     collect_issues=_collect_issues,
     hint='keep active canonical surfaces on control_plane/gitlab plus reconcile/projection only',
@@ -169,6 +169,3 @@ CLI_CHECK = RootIssueCheck(
         'Block historical second-authority residue, split-authority residue, non-canonical MCP profile names, and delegated launcher residue in active canonical surfaces.'
     ),
 )
-
-
-main = CLI_CHECK

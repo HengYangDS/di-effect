@@ -11,7 +11,6 @@ Boundary: local heartbeat/report evidence only; worker process execution stays i
 
 from typing import Dict
 from typing import Optional
-from typing import Sequence
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -90,11 +89,7 @@ def run(args: object) -> int:
 # Main
 # ============================================================================
 
-
-def main(argv: Optional[Sequence[str]] = None) -> int:
-    """Run the Temporal worker CLI."""
-    return typer_app_main(app)(argv)
-
+main = typer_app_main(app)
 
 # ============================================================================
 # Entrypoint

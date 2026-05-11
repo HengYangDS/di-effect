@@ -12,7 +12,6 @@ Boundary: local schedule evidence only; Temporal service APIs stay in orchestrat
 from typing import Dict
 from typing import List
 from typing import Optional
-from typing import Sequence
 
 from di_effect_orchestration.workers.temporal.naming import normalize_job_names
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -139,11 +138,7 @@ def _split_jobs(value: str) -> List[str]:
 # Main
 # ============================================================================
 
-
-def main(argv: Optional[Sequence[str]] = None) -> int:
-    """Run the Temporal schedules CLI."""
-    return typer_app_main(app)(argv)
-
+main = typer_app_main(app)
 
 # ============================================================================
 # Entrypoint

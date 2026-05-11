@@ -20,7 +20,7 @@ import di_effect_tooling.repo.openspec_change.surface.artifact_paths.cache as ar
 import di_effect_tooling.repo.policy.checks.governance.semantic_identifier_review.runtime.cache as identifier_review_cache
 import di_effect_tooling.repo.policy.checks.surfaces.command_surfaces.literals as command_literals
 import di_effect_tooling.repo.policy.checks.surfaces.governance.convergence.shape as convergence_shape
-import di_effect_tooling.repo.policy.checks.surfaces.governance.directives.policy as agent_directives
+import di_effect_tooling.repo.policy.checks.surfaces.governance.directives.fingerprint as agent_directives_cache
 import di_effect_tooling.repo.policy.checks.surfaces.text_boundary as text_boundary
 from di_effect_tooling.cli.runtime_support.cache import load_cache_entries
 
@@ -75,7 +75,7 @@ _CONVERGENCE_SHAPE_PROBE = PythonEntryPointProbeSpec.from_authority(
     module=_CONVERGENCE_SHAPE_MODULE,
 )
 _AGENT_DIRECTIVES_PROBE = PythonEntryPointProbeSpec.from_authority(
-    agent_directives,
+    agent_directives_cache,
     module=_AGENT_DIRECTIVES_MODULE,
 )
 _SEMANTIC_IDENTIFIER_REVIEW_PROBE = PythonEntryPointProbeSpec.from_authority(
@@ -344,7 +344,7 @@ SEMANTIC_IDENTIFIER_REVIEW_PREFLIGHT_CACHE_HIT = EntrypointCacheHitCheck(
 )
 AGENT_DIRECTIVES_PREFLIGHT_CACHE_HIT = EntrypointCacheHitCheck(
     _AGENT_DIRECTIVES_PROBE,
-    agent_directives.CACHE_KEY,
-    agent_directives,
+    agent_directives_cache.CACHE_KEY,
+    agent_directives_cache,
     'compute_agent_directives_fingerprint',
 )

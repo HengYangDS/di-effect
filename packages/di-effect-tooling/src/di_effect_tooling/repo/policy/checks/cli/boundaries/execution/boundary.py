@@ -25,13 +25,10 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 
 CHECK_USAGE = build_command_plane_tool_text('repo.check.boundaries.execution')
 CHECK_DESCRIPTION = 'Validate the governed execution boundary for repo workflows.'
-CLI_CHECK = RootIssueCheck(
+main = RootIssueCheck(
     CHECK_TITLE,
     collect_issues=collect_execution_boundary_issues,
     hint=CHECK_HINT,
     usage=CHECK_USAGE,
     description=CHECK_DESCRIPTION,
 )
-
-
-main = CLI_CHECK

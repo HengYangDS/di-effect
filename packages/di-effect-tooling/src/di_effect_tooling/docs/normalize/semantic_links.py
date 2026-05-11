@@ -29,8 +29,8 @@ from di_effect_tooling.cli.runtime_support.command import run_local_prepared_com
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import run_app
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
 from di_effect_tooling.docs.docos.control_plane import load_redirect_entries
 from di_effect_tooling.docs.docos.control_plane import resolve_redirect_target
 from di_effect_tooling.docs.runtime.paths import resolve_doc_paths
@@ -526,12 +526,4 @@ GOVERNANCE_TREE = _HistoricalTree(
 )
 HISTORICAL_TREES = (VENDOR_TREE, GOVERNANCE_TREE)
 
-# ============================================================================
-# Main
-# ============================================================================
-
-
-def main(argv: Optional[Sequence[str]] = None) -> int:
-    """Run the CLI."""
-    del argv
-    return run_app(app)
+main = typer_app_main(app)

@@ -465,7 +465,7 @@ def _summary_rows(_root: Path) -> Sequence[Tuple[str, object]]:
 # Module State
 # ============================================================================
 
-CLI_CHECK = RootIssueCheck(
+main = RootIssueCheck(
     'Work-Tracking Provider Contract',
     collect_issues=_collect_issues,
     rows_provider=_summary_rows,
@@ -477,9 +477,3 @@ CLI_CHECK = RootIssueCheck(
     usage=build_command_plane_tool_text('repo.check.runtime.work-tracking.provider-contract'),
     description='Validate work-tracking provider contract completeness.',
 )
-
-# ============================================================================
-# Main
-# ============================================================================
-
-main = CLI_CHECK

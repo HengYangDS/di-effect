@@ -10,7 +10,6 @@ Boundary: local lifecycle report materialization only; external service managers
 # ============================================================================
 
 from typing import Optional
-from typing import Sequence
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -188,11 +187,7 @@ def _write_runtime_payload(args: RuntimeNamespace, *, action: str, **extra: obje
 # Main
 # ============================================================================
 
-
-def main(argv: Optional[Sequence[str]] = None) -> int:
-    """Run the Temporal runtime CLI."""
-    return typer_app_main(app)(argv)
-
+main = typer_app_main(app)
 
 # ============================================================================
 # Entrypoint

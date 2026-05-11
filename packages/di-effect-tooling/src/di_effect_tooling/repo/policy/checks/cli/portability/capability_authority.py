@@ -252,7 +252,7 @@ def _collect_issues(root: Path) -> List[str]:
 # Module State
 # ============================================================================
 
-CLI_CHECK = RootIssueCheck(
+main = RootIssueCheck(
     CHECK_TITLE,
     collect_issues=_collect_issues,
     hint=(
@@ -272,6 +272,3 @@ CLI_CHECK = RootIssueCheck(
         ),
     ),
 )
-
-
-main = CLI_CHECK

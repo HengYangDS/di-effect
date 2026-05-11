@@ -656,7 +656,7 @@ RETIRED_PUBLIC_GUIDANCE_RULES = (
     *_STATIC_RETIRED_PUBLIC_GUIDANCE_RULES,
     *_build_command_plane_retired_public_guidance_rules(),
 )
-CLI_CHECK = RootIssueCheck(
+main = RootIssueCheck(
     'Agent guide contract',
     collect_issues=_collect_issues,
     usage=build_command_plane_tool_text('control-plane.check.guide'),
@@ -670,9 +670,3 @@ CLI_CHECK = RootIssueCheck(
     ),
     hint='update the tracked entrypoint docs and .config/tooling/repo/agent_guide_contract.toml together',
 )
-
-# ============================================================================
-# Main
-# ============================================================================
-
-main = CLI_CHECK

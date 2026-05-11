@@ -81,13 +81,10 @@ def _target_source_paths(path: Path) -> List[Path]:
 # Module State
 # ============================================================================
 
-CLI_CHECK = RootIssueCheck(
+main = RootIssueCheck(
     'Phase selector residue',
     collect_issues=_collect_issues,
     hint='replace phase selectors with stage terminology in active autonomy execution surfaces',
     usage=build_command_plane_tool_text('repo.check.governance.phase-selector-residue'),
     description='Block phase-selector residue in active autonomy execution surfaces.',
 )
-
-
-main = CLI_CHECK

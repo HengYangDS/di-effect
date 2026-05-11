@@ -14,6 +14,7 @@ import di_effect_cli.resources as resources_module
 import di_effect_cli.resources.commands as resources_commands
 from di_effect_stdlib.resources.resolved import ResolvedResource
 from tests._json import parse_json_mapping_text
+from tests.unit.di_effect_tooling.support.reporting import capture_emit_calls
 
 # ============================================================================
 # Private Helpers
@@ -53,13 +54,7 @@ def test_resolve_paths_filters_empty(tmp_path: Path) -> None:
 def test_resources_command_resolve_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     from di_effect_tooling.cli.runtime_support.entrypoint import typer
 
-    captured = {}
-
-    def fake_emit_report(*values: object, **kwargs: object) -> None:
-        captured['values'] = values
-        captured['kwargs'] = kwargs
-
-    monkeypatch.setattr(resources_commands, 'emit_report', fake_emit_report)
+    reports = capture_emit_calls(monkeypatch, resources_commands, attr='emit_structured_report')
     app = typer.Typer()
     resources_commands.register_resources_command(app, typer)
     target = tmp_path / 'data.txt'
@@ -67,12 +62,10 @@ def test_resources_command_resolve_path(tmp_path: Path, monkeypatch: pytest.Monk
 
     result = CliRunner().invoke(app, ['resources', 'resolve', str(target)])
     assert result.exit_code == 0
-    assert 'Resolved Resource' in captured['values'][0]
-    assert str(target) in captured['values'][0]
-    assert 'absolute' in captured['values'][0]
-    assert captured['kwargs']['report_type'] == 'resolved_resource'
-    assert captured['kwargs']['report_title'] == 'Resolved Resource'
-    sections = captured['kwargs']['report_sections']
+    values, kwargs = reports[-1]
+    title, sections = values
+    assert title == 'Resolved Resource'
+    assert kwargs['report_type'] == 'resolved_resource'
     assert [section['title'] for section in sections] == ['Summary']
     rows = _row_lookup(sections[0])
     assert rows['Input'] == str(target)
@@ -123,12 +116,8 @@ def test_resources_command_builds_config(tmp_path: Path, monkeypatch: pytest.Mon
                 source='absolute',
             )
 
-    def fake_emit_report(*values: object, **kwargs: object) -> None:
-        captured['emit'] = values
-        captured['emit_kwargs'] = kwargs
-
     monkeypatch.setattr(resources_commands, 'ResourceResolver', StubResolver)
-    monkeypatch.setattr(resources_commands, 'emit_report', fake_emit_report)
+    reports = capture_emit_calls(monkeypatch, resources_commands, attr='emit_structured_report')
 
     app = typer.Typer()
     resources_commands.register_resources_command(app, typer)
@@ -166,11 +155,10 @@ def test_resources_command_builds_config(tmp_path: Path, monkeypatch: pytest.Mon
     assert config.verify is False
     assert captured['value'] == 'alpha'
     assert captured['type'] == 'sql'
-    assert 'Resolved Resource' in captured['emit'][0]
-    assert str(tmp_path / 'resolved.txt') in captured['emit'][0]
-    assert captured['emit_kwargs']['report_type'] == 'resolved_resource'
-    assert captured['emit_kwargs']['report_title'] == 'Resolved Resource'
-    sections = captured['emit_kwargs']['report_sections']
+    values, kwargs = reports[-1]
+    title, sections = values
+    assert title == 'Resolved Resource'
+    assert kwargs['report_type'] == 'resolved_resource'
     assert [section['title'] for section in sections] == ['Summary']
     rows = _row_lookup(sections[0])
     assert rows['Input'] == 'alpha'

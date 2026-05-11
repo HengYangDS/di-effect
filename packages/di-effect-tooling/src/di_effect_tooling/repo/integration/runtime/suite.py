@@ -18,6 +18,7 @@ from di_effect_tooling.evidence.location import validate_evidence_options
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.evidence.session import finalize_evidence_run
 from di_effect_tooling.repo.autonomy.runtime.docker.services import wait_for_required_services_ready
+from di_effect_tooling.repo.integration.runtime.context import COMPOSE_PARALLEL_LIMIT_AUTO
 from di_effect_tooling.repo.integration.runtime.context import build_integration_runtime_context
 from di_effect_tooling.repo.integration.runtime.context import record_missing_env_file_assumption
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
@@ -42,7 +43,7 @@ DEFAULTS = RuntimeNamespace(
     env_file=None,
     compose_file='tools/autonomy/docker-compose.integration.yml',
     profile='heavy',
-    parallel_limit='1',
+    parallel_limit=COMPOSE_PARALLEL_LIMIT_AUTO,
     no_docker=False,
     wait_timeout=120,
     pytest_args=None,

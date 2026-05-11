@@ -9,6 +9,7 @@ Boundary: manifest parsing and validation only; registry data authority lives un
 # Imports
 # ============================================================================
 
+from functools import lru_cache
 from pathlib import Path
 from typing import Iterable
 from typing import Mapping
@@ -75,20 +76,39 @@ def iter_cli_command_plane_registry_payload_paths() -> Tuple[Path, ...]:
     return tuple(paths)
 
 
+def load_command_plane_registry_payloads(
+    path: Path,
+) -> Tuple[Tuple[Path, Mapping[str, object]], ...]:
+    """Load one registry manifest and extension JSON payload set once."""
+    return _load_command_plane_registry_payloads_cached(_resolved_path(path))
+
+
+def clear_command_plane_registry_payload_cache() -> None:
+    """Clear cached command-plane registry payloads for tests and in-process refreshes."""
+    _load_command_plane_registry_payloads_cached.cache_clear()
+
+
 def load_command_plane_manifest(
     path: Path,
 ) -> Tuple[Tuple[CommandPlaneGroupSpec, ...], Tuple[CommandPlaneCommandSpec, ...]]:
     """Load command-plane group and command specs from one registry manifest."""
-    payload = _load_manifest_payload(path)
+    payload_entries = load_command_plane_registry_payloads(path)
+    manifest_path, payload = payload_entries[0]
+    _validate_manifest_payload(manifest_path, payload)
     group_rows = _require_mapping_list(payload, 'groups')
     command_defaults = _optional_mapping(payload, 'command_defaults')
     command_rows = _command_rows_from_payload(payload, command_defaults)
-    extension_group_rows, extension_command_rows = _load_extension_rows(
-        path,
-        command_defaults=command_defaults,
-    )
-    group_rows = group_rows + extension_group_rows
-    command_rows = command_rows + extension_command_rows
+    for extension_path, extension_payload in payload_entries[1:]:
+        _validate_extension_payload(extension_path, extension_payload)
+        extension_defaults = _merge_mapping(
+            command_defaults,
+            _optional_mapping(extension_payload, 'command_defaults'),
+        )
+        group_rows = group_rows + _optional_mapping_list(extension_payload, 'groups')
+        command_rows = command_rows + _command_rows_from_payload(
+            extension_payload,
+            extension_defaults,
+        )
     groups = tuple(_group_spec_from_mapping(item) for item in group_rows)
     _validate_unique_group_specs(groups)
     commands = tuple(_command_spec_from_mapping(item) for item in command_rows)
@@ -102,6 +122,7 @@ def validate_command_plane_command_specs(
     validated = tuple(specs)
     _validate_unique_command_specs(validated)
     for spec in validated:
+        _validate_command_callable_binding(spec)
         _validate_changed_scope_contract(spec)
     return validated
 
@@ -121,6 +142,25 @@ def _candidate_repo_roots() -> Tuple[Path, ...]:
     return tuple(candidates)
 
 
+def _resolved_path(path: Path) -> Path:
+    try:
+        return path.resolve()
+    except OSError:
+        return path
+
+
+@lru_cache(maxsize=8)
+def _load_command_plane_registry_payloads_cached(
+    path: Path,
+) -> Tuple[Tuple[Path, Mapping[str, object]], ...]:
+    payloads = [(path, _load_manifest_payload(path))]
+    extension_dir = path.parent / 'extensions'
+    if extension_dir.is_dir():
+        for extension_path in sorted(extension_dir.glob('*.json')):
+            payloads.append((extension_path, _load_extension_payload(extension_path)))
+    return tuple(payloads)
+
+
 def _load_manifest_payload(path: Path) -> Mapping[str, object]:
     try:
         payload = load_json_mapping(path, encoding='utf-8')
@@ -131,6 +171,11 @@ def _load_manifest_payload(path: Path) -> Mapping[str, object]:
     if version != _MANIFEST_VERSION:
         message = f'unsupported command-plane registry manifest version: {version!r}'
         raise ValueError(message)
+    return payload
+
+
+def _validate_manifest_payload(path: Path, payload: Mapping[str, object]) -> None:
+    _ = path
     authority = _require_string(payload, 'authority')
     expected = CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH.as_posix()
     if authority != expected:
@@ -142,28 +187,6 @@ def _load_manifest_payload(path: Path) -> Mapping[str, object]:
     if public_entrypoint != COMMAND_PLANE_PUBLIC_ENTRYPOINT:
         message = f'command-plane registry manifest public_entrypoint must be {COMMAND_PLANE_PUBLIC_ENTRYPOINT!r}, got {public_entrypoint!r}'
         raise ValueError(message)
-    return payload
-
-
-def _load_extension_rows(
-    path: Path,
-    *,
-    command_defaults: Mapping[str, object],
-) -> Tuple[Tuple[Mapping[str, object], ...], Tuple[Mapping[str, object], ...]]:
-    extension_dir = path.parent / 'extensions'
-    if not extension_dir.is_dir():
-        return (), ()
-    group_rows = []
-    command_rows = []
-    for extension_path in sorted(extension_dir.glob('*.json')):
-        payload = _load_extension_payload(extension_path)
-        extension_defaults = _merge_mapping(
-            command_defaults,
-            _optional_mapping(payload, 'command_defaults'),
-        )
-        group_rows.extend(_optional_mapping_list(payload, 'groups'))
-        command_rows.extend(_command_rows_from_payload(payload, extension_defaults))
-    return tuple(group_rows), tuple(command_rows)
 
 
 def _load_extension_payload(path: Path) -> Mapping[str, object]:
@@ -176,6 +199,10 @@ def _load_extension_payload(path: Path) -> Mapping[str, object]:
     if version != _MANIFEST_VERSION:
         message = f'unsupported command-plane registry extension version: {version!r}'
         raise ValueError(message)
+    return payload
+
+
+def _validate_extension_payload(path: Path, payload: Mapping[str, object]) -> None:
     authority = _require_string(payload, 'authority')
     try:
         relative = path.relative_to(_repo_root_for_manifest_path(path)).as_posix()
@@ -186,7 +213,6 @@ def _load_extension_payload(path: Path) -> Mapping[str, object]:
             f'command-plane registry extension authority must be {relative!r}, got {authority!r}'
         )
         raise ValueError(message)
-    return payload
 
 
 def _repo_root_for_manifest_path(path: Path) -> Path:
@@ -396,5 +422,15 @@ def _validate_changed_scope_contract(spec: CommandPlaneCommandSpec) -> None:
     message = (
         'changed-scope execution contracts must publish governance_facts_manifest authority '
         f'or explicitly front-load scope: {surface}'
+    )
+    raise ValueError(message)
+
+
+def _validate_command_callable_binding(spec: CommandPlaneCommandSpec) -> None:
+    if str(spec.callable_attr or '').strip() != 'CLI_CHECK':
+        return
+    surface = spec.tool_id or '.'.join(spec.path)
+    message = (
+        f'command-plane registry bindings must target canonical module main callables: {surface}'
     )
     raise ValueError(message)

@@ -58,7 +58,7 @@ def _collect_issues(root: Path) -> List[str]:
 # Module State
 # ============================================================================
 
-CLI_CHECK = RootIssueCheck(
+main = RootIssueCheck(
     'Tools state',
     collect_issues=_collect_issues,
     usage=build_command_plane_tool_text('repo.check.runtime.tools-state'),
@@ -66,9 +66,3 @@ CLI_CHECK = RootIssueCheck(
     hint='move tool state under var/tools and remove tool cache directories from tools/',
     issue_title='Unexpected entries',
 )
-
-# ============================================================================
-# Main
-# ============================================================================
-
-main = CLI_CHECK

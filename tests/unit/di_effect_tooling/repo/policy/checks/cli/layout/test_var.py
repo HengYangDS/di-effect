@@ -11,10 +11,10 @@ import pytest
 
 import di_effect_tooling.repo.policy.checks.cli.layout.checks as module
 import di_effect_tooling.repo.policy.checks.surfaces.layout.var as surface_module
-from di_effect_compat.runtime.attrs import evolve
 from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import assert_failure_report
 from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import capture_lines
 from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import capture_reports
+from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import patch_declared_check
 
 # ============================================================================
 # Tests
@@ -22,14 +22,16 @@ from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import captur
 
 
 def _report_module() -> object:
-    return SimpleNamespace(CLI_CHECK=module.VAR_CHECK)
+    return SimpleNamespace(main=module.VAR_CHECK)
 
 
 def _patch_repo_root(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    monkeypatch.setattr(
+    patch_declared_check(
+        monkeypatch,
         module,
         'VAR_CHECK',
-        evolve(module.VAR_CHECK, resolve_root=lambda: tmp_path),
+        entrypoint_attr='var_main',
+        resolve_root=lambda: tmp_path,
     )
 
 

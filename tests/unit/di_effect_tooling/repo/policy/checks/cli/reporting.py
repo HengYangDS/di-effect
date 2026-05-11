@@ -7,6 +7,7 @@ Boundary: test-only reporting protocol helpers for policy-check CLI surfaces.
 # Imports
 # ============================================================================
 
+from typing import Any
 from typing import List
 from typing import Optional
 from typing import Sequence
@@ -16,6 +17,7 @@ import pytest
 
 import di_effect_tooling.cli.reporting.checks.rendering as rendering_module
 import di_effect_tooling.cli.reporting.checks.report as reporting_module
+from di_effect_compat.runtime.attrs import evolve
 from tests.unit.di_effect_tooling.support.reporting import capture_emit_lines
 
 # ============================================================================
@@ -61,6 +63,27 @@ def patch_fingerprint_cache_hit(
     return messages
 
 
+def patch_main_check(monkeypatch: pytest.MonkeyPatch, module: Any, **changes: object) -> object:
+    """Patch one module's canonical ``main`` check declaration."""
+    return patch_declared_check(monkeypatch, module, 'main', **changes)
+
+
+def patch_declared_check(
+    monkeypatch: pytest.MonkeyPatch,
+    module: Any,
+    check_attr: str,
+    *,
+    entrypoint_attr: Optional[str] = None,
+    **changes: object,
+) -> object:
+    """Patch one check declaration and its bound entrypoint alias."""
+    patched = evolve(getattr(module, check_attr), **changes)
+    monkeypatch.setattr(module, check_attr, patched)
+    if entrypoint_attr is not None:
+        monkeypatch.setattr(module, entrypoint_attr, patched)
+    return patched
+
+
 def assert_failure_report(
     reports: List[ReportRecord],
     module: object,
@@ -72,7 +95,7 @@ def assert_failure_report(
     rows: Sequence[Tuple[str, object]] = (),
 ) -> None:
     """Assert a single standard check-failure report."""
-    check = getattr(module, 'CLI_CHECK', None)
+    check = _declared_check(module)
     expected_title = _expected_check_title(module, check)
     expected_hint = hint if hint is not None else _expected_check_hint(module, check)
     render_kwargs = {'issues': issues, 'issue_title': issue_title, 'rows': rows}
@@ -91,7 +114,7 @@ def assert_failure_report(
 
 def assert_usage_report(reports: List[ReportRecord], module: object) -> None:
     """Assert a single standard check-usage report."""
-    check = getattr(module, 'CLI_CHECK', None)
+    check = _declared_check(module)
     expected_title = _expected_check_title(module, check)
     assert len(reports) == 1
     assert reports[0][1]['report_type'] == 'check_usage'
@@ -122,3 +145,12 @@ def _expected_check_hint(module: object, check: object) -> Optional[str]:
     if hint_provider is not None:
         return hint_provider()
     return getattr(check, 'hint', None)
+
+
+def _declared_check(module: object) -> object:
+    """Return the canonical check declaration exposed by one test module."""
+    for attr in ('main', '_CHECK'):
+        check = getattr(module, attr, None)
+        if check is not None:
+            return check
+    return None

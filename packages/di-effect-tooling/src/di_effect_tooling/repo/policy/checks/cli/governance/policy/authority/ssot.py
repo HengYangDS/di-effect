@@ -261,7 +261,7 @@ def _summary_rows(root: Path) -> Tuple[Tuple[str, object], ...]:
 # Module State
 # ============================================================================
 
-CLI_CHECK = RootIssueCheck(
+main = RootIssueCheck(
     'Policy SSOT Guard',
     collect_issues=_collect_issues,
     rows_provider=_summary_rows,
@@ -272,6 +272,3 @@ CLI_CHECK = RootIssueCheck(
     usage=build_command_plane_tool_text('repo.check.governance.policy-ssot'),
     description='Check policy modules for SSOT/DRY anti-patterns.',
 )
-
-
-main = CLI_CHECK

@@ -23,13 +23,10 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 # Types and Constants
 # ============================================================================
 
-CLI_CHECK = RootIssueCheck(
+main = RootIssueCheck(
     CHECK_TITLE,
     collect_issues=collect_tool_shell_surface_issues,
     hint=CHECK_HINT,
     usage=build_command_plane_tool_text('repo.check.policy.tool-shells'),
     description='Validate package-owned tool-shell surface classification.',
 )
-
-
-main = CLI_CHECK

@@ -19,16 +19,10 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 # Types and Constants
 # ============================================================================
 
-CLI_CHECK = RootIssueCheck(
+main = RootIssueCheck(
     CHECK_TITLE,
     collect_issues=collect_config_layout_issues,
     hint=CHECK_HINT,
     issue_title='Config layout issues',
     resolve_root=repo_root,
 )
-
-# ============================================================================
-# Main
-# ============================================================================
-
-main = CLI_CHECK

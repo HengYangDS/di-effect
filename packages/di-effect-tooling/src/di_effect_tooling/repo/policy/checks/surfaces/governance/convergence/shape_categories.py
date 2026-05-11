@@ -84,7 +84,13 @@ _TEST_RUN_OPTION_OWNER_SUFFIX = '/di_effect_tooling/tests/run_args.py'
 _TEST_RUN_OPTION_ROOT = '/di_effect_tooling/tests/'
 _TEST_RUN_OPTION_FLAGS = frozenset(('--pytest-args', '--verbose-output', '--skip-registry-sync', '--allure', '--allure-results-dir', '--allure-report-dir', '--allure-single-file', '--report-dir', '--report-name', '--reports-dir', '--no-report', '--no-coverage', '--coverage-json', '--coverage-xml', '--cov-fail-under', '--cov-epsilon', '--no-cov-fail', '--junit-xml', '--workers', '--maxfail', '--durations', '--fast', '--kernel-convergence-close-first', '--env-file', '--no-env-file', '--basetemp'))
 _CLI_CONTRACT_TEXT_TOKENS = ('--archive-root', '--base', '--base-ref', '--cache-path', '--cache/--no-cache', '--changed-only', '--changed-only/--all', '--changed-only/--full-scope', '--check', '--dry-run', '--env-file', '--events-path', '--expected-primary-branch', '--evidence-dir', '--evidence-tag', '--head', '--json', '--json-lines', '--no-env-file', '--path', '--quiet', '--quiet/--verbose', '--report-path', '--strict', '--temporal-jobs')
-_ENTRYPOINT_WRAPPER_TEXT_TOKENS = ('CLI_CHECK', 'run_app', 'run_typer_app', 'sys.argv')
+_ENTRYPOINT_WRAPPER_TEXT_TOKENS = (
+    'CLI_CHECK',
+    'run_app',
+    'run_typer_app',
+    'sys.argv',
+    'typer_app_main',
+)
 _ARTIFACT_SYNC_TEXT_TOKENS = ('collect_mismatched_artifact_projections', 'out of date', 'up to date', 'write_artifact_projections', 'write_text_path')
 _GENERATED_DOCSTRING_BOILERPLATE_OWNER_SUFFIX = '/repo/policy/checks/surfaces/governance/convergence/shape_categories.py'
 _GENERATED_DOCSTRING_BOILERPLATE_TOKENS = ('Value for `', 'Computed result.', 'Raised when validation or execution fails')
@@ -97,6 +103,10 @@ _ENTRYPOINT_SCRIPT_PATH_CALLS = frozenset(
 _ENTRYPOINT_SCRIPT_PATH_OWNER_SUFFIX = '/cli/runtime_support/command.py'
 _BOOTSTRAP_REPO_PATH_OWNER_SUFFIX = '/repo/runtime/entrypoints/bootstrap.py'
 _DIRECT_CHECK_REPORT_OWNER_SUFFIX = '/cli/reporting/checks/report.py'
+_DIRECT_STRUCTURED_REPORT_OWNER_SUFFIXES = (
+    '/cli/reporting/checks/report.py',
+    '/cli/reporting/structured.py',
+)
 _DIRECT_CHECK_REPORT_SCAN_MARKERS = (
     '/repo/policy/checks/cli/',
     '/repo/runtime/checks/cli/',
@@ -220,6 +230,11 @@ def module_shape_categories(rel: str, tree: ast.Module, text: str = '') -> Tuple
             _source_has_any(text, ('emit_report',))
             and _has_direct_check_report_emission_copy(rel, tree),
         ),
+        (
+            'direct_structured_report_emission_copies',
+            _source_has_any(text, ('emit_report', 'render_report_payload'))
+            and _has_direct_structured_report_emission_copy(rel, tree),
+        ),
         ('export_noise_files', _has_export_noise(rel, tree)),
     )
     return tuple(category for category, present in detected if present)
@@ -289,6 +304,21 @@ def _has_direct_check_report_emission_copy(rel: str, tree: ast.AST) -> bool:
     if not any(marker in rel for marker in _DIRECT_CHECK_REPORT_SCAN_MARKERS):
         return False
     return _imports_any(tree, 'di_effect_tooling.cli.reporting.output', ('emit_report',))
+
+
+def _has_direct_structured_report_emission_copy(rel: str, tree: ast.AST) -> bool:
+    if _rel_ends_any(rel, _DIRECT_STRUCTURED_REPORT_OWNER_SUFFIXES):
+        return False
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call) or _call_name(node.func) != 'emit_report':
+            continue
+        if (
+            node.args
+            and isinstance(node.args[0], ast.Call)
+            and _call_name(node.args[0].func) == 'render_report_payload'
+        ):
+            return True
+    return False
 
 
 def _is_path_file_expr(node: ast.AST) -> bool:

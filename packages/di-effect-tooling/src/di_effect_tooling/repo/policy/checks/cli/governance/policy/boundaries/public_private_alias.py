@@ -307,7 +307,7 @@ def _collect_issues(root: Path) -> List[str]:
 # Module State
 # ============================================================================
 
-CLI_CHECK = RootIssueCheck(
+main = RootIssueCheck(
     CHECK_TITLE,
     collect_issues=_collect_issues,
     usage=DEFAULT_COMMAND,
@@ -317,6 +317,3 @@ CLI_CHECK = RootIssueCheck(
         fingerprint_provider=public_private_alias.compute_public_private_alias_fingerprint,
     ),
 )
-
-
-main = CLI_CHECK

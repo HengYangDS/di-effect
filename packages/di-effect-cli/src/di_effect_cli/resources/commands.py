@@ -26,9 +26,8 @@ from di_effect_stdlib.resources.resolved import ResolvedResource
 from di_effect_stdlib.resources.resolver import ResourceResolver
 from di_effect_stdlib.resources.resolver import ResourceResolverConfig
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.reporting.output import emit_report
-from di_effect_tooling.cli.reporting.presentation import render_report_payload
 from di_effect_tooling.cli.reporting.presentation import section_payload
+from di_effect_tooling.cli.reporting.structured import emit_structured_report
 from di_effect_tooling.cli.runtime_support.contracts.surface import json_option
 from di_effect_tooling.cli.runtime_support.entrypoint import typer as runtime_typer
 from di_effect_tooling.cli.runtime_support.typing.typer import TyperApp
@@ -134,11 +133,10 @@ def build_resources_command_group(typer: TyperModule) -> TyperApp:  # noqa: C901
             )
         else:
             sections = _resolved_resource_sections(resolved)
-            emit_report(
-                render_report_payload('Resolved Resource', sections),
+            emit_structured_report(
+                'Resolved Resource',
+                sections,
                 report_type='resolved_resource',
-                report_title='Resolved Resource',
-                report_sections=sections,
             )
 
     @resources.command('schema')

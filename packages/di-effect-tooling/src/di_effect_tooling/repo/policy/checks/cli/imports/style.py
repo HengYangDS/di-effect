@@ -63,7 +63,7 @@ def _cache_for_args(argv: Sequence[str]) -> FingerprintIssueCheckCache:
 # Module State
 # ============================================================================
 
-CLI_CHECK = RootIssueCheck(
+main = RootIssueCheck(
     title_provider=get_check_title,
     collect_issues_with_args=_collect_issues,
     hint_provider=get_check_hint,
@@ -73,9 +73,3 @@ CLI_CHECK = RootIssueCheck(
     resolve_root=repo_root,
     cache_provider=_cache_for_args,
 )
-
-# ============================================================================
-# Main
-# ============================================================================
-
-main = CLI_CHECK

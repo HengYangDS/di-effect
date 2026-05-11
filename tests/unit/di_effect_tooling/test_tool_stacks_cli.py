@@ -12,6 +12,7 @@ import di_effect_tooling.tools.stacks.command as module
 from di_effect_tooling.cli.runtime_support.entrypoint import CLIError
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from tests._namespace import command_result
+from tests.unit.di_effect_tooling.support.reporting import capture_structured_reports
 
 # ============================================================================
 # Test Data
@@ -101,12 +102,7 @@ def test_resolve_autonomy_temporal_rejects_undeclared_action() -> None:
 
 
 def test_list_stacks_reports_empty_match_set(monkeypatch: pytest.MonkeyPatch) -> None:
-    emitted = []
-    monkeypatch.setattr(
-        module,
-        'emit_report',
-        lambda message, **_kwargs: emitted.append(message),
-    )
+    emitted = capture_structured_reports(monkeypatch, module)
 
     result = module.list_stacks(area='missing-area')
 
@@ -119,12 +115,7 @@ def test_list_stacks_reports_empty_match_set(monkeypatch: pytest.MonkeyPatch) ->
 
 
 def test_show_bi_reports_variants(monkeypatch: pytest.MonkeyPatch) -> None:
-    emitted = []
-    monkeypatch.setattr(
-        module,
-        'emit_report',
-        lambda message, **_kwargs: emitted.append(message),
-    )
+    emitted = capture_structured_reports(monkeypatch, module)
     result = module.show('bi')
 
     assert result == 0
@@ -136,12 +127,7 @@ def test_show_bi_reports_variants(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_show_mcp_reports_launcher_profile(monkeypatch: pytest.MonkeyPatch) -> None:
-    emitted = []
-    monkeypatch.setattr(
-        module,
-        'emit_report',
-        lambda message, **_kwargs: emitted.append(message),
-    )
+    emitted = capture_structured_reports(monkeypatch, module)
     result = module.show('mcp')
 
     assert result == 0

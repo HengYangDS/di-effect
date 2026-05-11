@@ -202,7 +202,7 @@ def test_collect_convergence_shape_snapshot_detects_structural_boilerplate(
             [
                 'def main(argv=None):',
                 '    """CLI entrypoint."""',
-                '    return run_typer_app(app, argv)',
+                '    return typer_app_main(app)(argv)',
             ]
         )
         + '\n',
@@ -217,6 +217,10 @@ def test_collect_convergence_shape_snapshot_detects_structural_boilerplate(
             ]
         )
         + '\n',
+    )
+    write_text_fixture(
+        tmp_path / 'pkg' / 'issue_check_facade.py',
+        'CLI_CHECK = RootIssueCheck("Demo", collect_issues=lambda root: [])\nmain = CLI_CHECK\n',
     )
     _write_specs(
         tmp_path,
@@ -375,7 +379,7 @@ def test_collect_convergence_shape_snapshot_detects_structural_boilerplate(
 
     snapshot = module.collect_convergence_shape_snapshot(tmp_path, scan_roots=('pkg', 'packages'))
 
-    assert snapshot.scanned_files == 42
+    assert snapshot.scanned_files == 43
     assert len(snapshot.manual_data_inits) == 1
     assert len(snapshot.simple_namespace_files) == 1
     assert len(snapshot.namedtuple_classes) == 1
@@ -404,6 +408,7 @@ def test_collect_convergence_shape_snapshot_detects_structural_boilerplate(
             'packages/di-effect-tooling/src/di_effect_tooling/tests/cli/main_copy.py',
         ),
         'declared_issue_main_wrapper_copies': ('pkg/issue_main_wrapper.py',),
+        'declared_issue_check_facade_copies': ('pkg/issue_check_facade.py',),
         'test_run_option_declaration_copies': (
             'packages/di-effect-tooling/src/di_effect_tooling/tests/cli/option_copy.py',
         ),
@@ -578,6 +583,10 @@ def test_convergence_shape_strict_budget_reports_findings(tmp_path: Path) -> Non
         tmp_path / 'pkg' / 'issue_main_wrapper.py',
         'def main(argv=None):\n    return CLI_CHECK.run(argv=argv)\n',
     )
+    write_text_fixture(
+        tmp_path / 'pkg' / 'issue_check_facade.py',
+        'CLI_CHECK = ScopedIssueCheck(title="Demo", collect_result=lambda root: None)\nmain = CLI_CHECK\n',
+    )
     _write_specs(
         tmp_path,
         (
@@ -704,6 +713,7 @@ def test_convergence_shape_strict_budget_reports_findings(tmp_path: Path) -> Non
             'packages/di-effect-tooling/src/di_effect_tooling/tests/cli/main_copy.py',
         ),
         'declared_issue_main_wrapper_copies': ('pkg/issue_main_wrapper.py',),
+        'declared_issue_check_facade_copies': ('pkg/issue_check_facade.py',),
         'test_run_option_declaration_copies': (
             'packages/di-effect-tooling/src/di_effect_tooling/tests/cli/option_copy.py',
         ),

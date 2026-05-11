@@ -23,7 +23,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 # Types and Constants
 # ============================================================================
 
-CLI_CHECK = RootIssueCheck(
+main = RootIssueCheck(
     CHECK_TITLE,
     collect_issues=collect_path_glob_selector_issues,
     hint=CHECK_HINT,
@@ -32,6 +32,3 @@ CLI_CHECK = RootIssueCheck(
         'Enforce shared repo-relative path-glob selector runtime usage and confine native fnmatch to approved exceptions.'
     ),
 )
-
-
-main = CLI_CHECK

@@ -17,9 +17,8 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_stdlib.config.env import get_env_bool
-from di_effect_tooling.cli.reporting.output import emit_report
-from di_effect_tooling.cli.reporting.presentation import render_report_payload
 from di_effect_tooling.cli.reporting.presentation import section_payload
+from di_effect_tooling.cli.reporting.structured import emit_structured_report
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
@@ -112,12 +111,11 @@ def _emit_likec4_issue_report(
     sections = [section_payload('Summary', rows=rows)]
     if hint:
         sections.append(section_payload('Hint', bullets=[hint]))
-    emit_report(
-        render_report_payload(title, sections),
+    emit_structured_report(
+        title,
+        sections,
         level='error',
         report_type='likec4_issue',
-        report_title=title,
-        report_sections=sections,
     )
 
 

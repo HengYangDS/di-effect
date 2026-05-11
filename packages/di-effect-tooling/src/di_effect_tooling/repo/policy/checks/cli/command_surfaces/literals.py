@@ -36,7 +36,7 @@ def _cache_for_args(args: object) -> FingerprintIssueCheckCache:
     )
 
 
-CLI_CHECK = ScopedIssueCheck(
+main = ScopedIssueCheck(
     title=CHECK_TITLE,
     collect_result=collect_command_literal_check_result,
     hint=CHECK_HINT,
@@ -50,9 +50,3 @@ CLI_CHECK = ScopedIssueCheck(
     ),
     description='Check hard-coded command literals policy.',
 )
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-main = CLI_CHECK

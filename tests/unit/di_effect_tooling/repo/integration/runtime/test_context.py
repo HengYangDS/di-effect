@@ -90,3 +90,30 @@ def test_build_integration_runtime_context_skips_duckdb_when_env_missing(
     assert context.resolved_env_file is None
     assert context.profiles == ()
     assert 'PYTHONDONTWRITEBYTECODE' not in context.env
+
+
+def test_build_integration_runtime_context_auto_sizes_parallel_limit(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(module, 'available_cpu_count', lambda fallback=1: 7)
+    monkeypatch.setattr(
+        module,
+        'load_runtime_env',
+        lambda **kwargs: (dict(kwargs['base_env']), None),
+    )
+    monkeypatch.setattr(module, 'resolve_repo_path', lambda root, rel: tmp_path / rel)
+
+    context = module.build_integration_runtime_context(
+        TestNamespace(
+            env_file=None,
+            compose_file='tools/autonomy/docker-compose.integration.yml',
+            profile='',
+            parallel_limit='auto',
+        ),
+        root=tmp_path,
+        base_env={},
+        set_python_no_bytecode=False,
+    )
+
+    assert context.env['COMPOSE_PARALLEL_LIMIT'] == '7'

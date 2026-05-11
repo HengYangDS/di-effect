@@ -9,9 +9,9 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.repo.policy.checks.cli.imports.public as module
-from di_effect_compat.runtime.attrs import evolve
 from di_effect_stdlib.io.text import write_text
 from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import capture_reports
+from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import patch_main_check
 
 # ============================================================================
 # Private Helpers
@@ -36,9 +36,7 @@ def test_main_reports_contract_violations(tmp_path: Path, monkeypatch: pytest.Mo
     )
     reports = capture_reports(monkeypatch)
 
-    patched_check = evolve(module.CLI_CHECK, resolve_root=lambda: tmp_path)
-    monkeypatch.setattr(module, 'CLI_CHECK', patched_check)
-    monkeypatch.setattr(module, 'main', patched_check)
+    patch_main_check(monkeypatch, module, resolve_root=lambda: tmp_path)
 
     exit_code = module.main(['README.md'])
 

@@ -76,8 +76,7 @@ from di_effect_cli.control_plane.state.views.coordination.rendering import (
     coordination_action_sections,
 )
 from di_effect_core.normalize.tokens.sequences.lists import list_tokens
-from di_effect_tooling.cli.reporting.output import emit_report
-from di_effect_tooling.cli.reporting.presentation import render_report_payload
+from di_effect_tooling.cli.reporting.structured import emit_structured_report
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
 # ============================================================================
@@ -153,11 +152,10 @@ def run_coord_ack(args: RuntimeNamespace) -> int:
         task_id=task_ids[0] if task_ids else '',
         details=coordination_ack_details(acknowledged),
     )
-    emit_report(
-        render_report_payload('Coordination Acknowledged', sections),
+    emit_structured_report(
+        'Coordination Acknowledged',
+        sections,
         report_type='coordination_ack',
-        report_title='Coordination Acknowledged',
-        report_sections=sections,
     )
     return 0
 
@@ -280,11 +278,10 @@ def run_coord_claim(args: RuntimeNamespace) -> int:
             tail_close_entries=tail_close_entries,
         ),
     )
-    emit_report(
-        render_report_payload('Coordination Claimed', sections),
+    emit_structured_report(
+        'Coordination Claimed',
+        sections,
         report_type='coordination_claim',
-        report_title='Coordination Claimed',
-        report_sections=sections,
     )
     return 0
 

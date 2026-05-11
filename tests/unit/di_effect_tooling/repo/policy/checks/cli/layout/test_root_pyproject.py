@@ -11,12 +11,12 @@ from typing import Optional
 import pytest
 
 import di_effect_tooling.repo.policy.checks.cli.layout.checks as module
-from di_effect_compat.runtime.attrs import evolve
 from di_effect_stdlib.config.loaders.formats.toml import write_toml_mapping
 from tests._toml import write_toml_text_file
 from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import assert_failure_report
 from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import capture_lines
 from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import capture_reports
+from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import patch_declared_check
 
 # ============================================================================
 # Private Helpers
@@ -65,15 +65,17 @@ def _write_root_pyproject(
 
 def _patch_repo_root(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """Point the declarative CLI check at one temporary repo root."""
-    monkeypatch.setattr(
+    patch_declared_check(
+        monkeypatch,
         module,
         'ROOT_PYPROJECT_CHECK',
-        evolve(module.ROOT_PYPROJECT_CHECK, resolve_root=lambda: tmp_path),
+        entrypoint_attr='root_pyproject_main',
+        resolve_root=lambda: tmp_path,
     )
 
 
 def _report_module() -> object:
-    return SimpleNamespace(CLI_CHECK=module.ROOT_PYPROJECT_CHECK)
+    return SimpleNamespace(main=module.ROOT_PYPROJECT_CHECK)
 
 
 # ============================================================================

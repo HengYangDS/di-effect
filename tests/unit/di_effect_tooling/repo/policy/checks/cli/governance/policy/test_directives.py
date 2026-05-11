@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.repo.policy.checks.surfaces.governance.directives.fingerprint as fingerprint_surface
 import di_effect_tooling.repo.policy.checks.surfaces.governance.directives.policy as surface
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
 from di_effect_tooling.repo.policy.checks.surfaces.governance.directives.autonomous_convergence import (
@@ -357,6 +358,46 @@ def test_collect_agent_directive_issues_accepts_valid_projection(tmp_path: Path)
     _write_valid_directive_repo(tmp_path)
 
     assert surface.collect_agent_directive_issues(tmp_path) == []
+
+
+def test_agent_directives_fingerprint_tracks_registry_extensions(tmp_path: Path) -> None:
+    _write_valid_directive_repo(tmp_path)
+    before = fingerprint_surface.compute_agent_directives_fingerprint(tmp_path)
+    extension_path = tmp_path / _COMMAND_REGISTRY_EXTENSION_DIR / 'demo.json'
+    extension_path.parent.mkdir(parents=True, exist_ok=True)
+    extension_path.write_text(
+        (
+            '{\n'
+            '  "version": 1,\n'
+            f'  "authority": "{extension_path.relative_to(tmp_path).as_posix()}",\n'
+            '  "groups": [],\n'
+            '  "commands": []\n'
+            '}\n'
+        ),
+        encoding='utf-8',
+    )
+
+    after = fingerprint_surface.compute_agent_directives_fingerprint(tmp_path)
+
+    assert before is not None
+    assert after is not None
+    assert after != before
+
+
+def test_agent_directives_fingerprint_tracks_import_scan_roots(tmp_path: Path) -> None:
+    _write_valid_directive_repo(tmp_path)
+    before = fingerprint_surface.compute_agent_directives_fingerprint(tmp_path)
+    _write_path(
+        tmp_path,
+        ('packages/di-effect-cli/src/di_effect_cli/control_plane/commands/lease/scan_probe.py'),
+        'VALUE = 1\n',
+    )
+
+    after = fingerprint_surface.compute_agent_directives_fingerprint(tmp_path)
+
+    assert before is not None
+    assert after is not None
+    assert after != before
 
 
 def test_collect_agent_directive_issues_flags_command_registry_path_drift(

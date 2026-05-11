@@ -19,9 +19,8 @@ from di_effect_cli.control_plane.commands.operations.observation.command import 
     finalize_agent_observation_sync,
 )
 from di_effect_compat.typing.dynamic import DynamicValue
-from di_effect_tooling.cli.reporting.output import emit_report
-from di_effect_tooling.cli.reporting.presentation import render_report_payload
 from di_effect_tooling.cli.reporting.presentation import section_payload
+from di_effect_tooling.cli.reporting.structured import emit_structured_report
 
 # ============================================================================
 # Public API
@@ -41,11 +40,10 @@ def emit_runtime_report(
         sections.append(section_payload('Summary', rows=rows))
     if bullets or body:
         sections.append(section_payload('Details', bullets=bullets or [], body=body or []))
-    emit_report(
-        render_report_payload(title, sections),
+    emit_structured_report(
+        title,
+        sections,
         report_type='agent_runtime',
-        report_title=title,
-        report_sections=sections,
     )
 
 

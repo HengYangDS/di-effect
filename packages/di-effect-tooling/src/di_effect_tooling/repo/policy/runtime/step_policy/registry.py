@@ -9,6 +9,9 @@ Boundary: registry data and resolution only; model classes live in sibling modul
 # Imports
 # ============================================================================
 
+from pathlib import Path
+from typing import Callable
+from typing import Dict
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
@@ -127,6 +130,12 @@ from di_effect_tooling.repo.policy.runtime.step_policy.result import PolicyRunti
 from di_effect_tooling.repo.policy.runtime.step_policy.step import PolicyRuntimeStepPolicy
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+_PreflightCacheChecker = Callable[[Path, dict, Dict[str, str]], bool]
+
+# ============================================================================
 # Public API
 # ============================================================================
 
@@ -172,122 +181,132 @@ def resolve_policy_runtime_result_contract(
     return runtime_policy.result
 
 
+def _enabled_env(name: str) -> Tuple[Tuple[str, str], ...]:
+    return ((name, '1'),)
+
+
+def _cache_hit_preflight(
+    checker: _PreflightCacheChecker,
+    *messages: str,
+) -> PolicyRuntimePreflightPolicy:
+    return PolicyRuntimePreflightPolicy(checker=checker, messages=messages)
+
+
+def _step_policy(
+    step_id: str,
+    *,
+    cache_env: Optional[str] = None,
+    fast_env: Tuple[Tuple[str, str], ...] = (),
+    checker: Optional[_PreflightCacheChecker] = None,
+    message: Optional[str] = None,
+    extra_messages: Tuple[str, ...] = (),
+    parallel_resource: str = 'standard',
+    clear_pythonpath: bool = False,
+) -> PolicyRuntimeStepPolicy:
+    messages = (() if message is None else (message,)) + extra_messages
+    return PolicyRuntimeStepPolicy(
+        step_id,
+        fast_env=_enabled_env(cache_env) if cache_env is not None else fast_env,
+        clear_pythonpath=clear_pythonpath,
+        parallel_resource=parallel_resource,
+        preflight=_cache_hit_preflight(checker, *messages) if checker is not None else None,
+    )
+
+
 # ============================================================================
 # Module State
 # ============================================================================
 
 _POLICY_RUNTIME_STEP_POLICIES: Tuple[PolicyRuntimeStepPolicy, ...] = (
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_governance.STEP_ID_COMPLIANCE_REPORT,
-        fast_env=(('DI_EFFECT_COMPLIANCE_REPORT_CACHE', '1'),),
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=compliance_report_preflight_cache_hit,
-            messages=('Compliance report skipped: cache hit.',),
-        ),
+        cache_env='DI_EFFECT_COMPLIANCE_REPORT_CACHE',
+        checker=compliance_report_preflight_cache_hit,
+        message='Compliance report skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_governance.STEP_ID_FORMAT_MIGRATION_REPORT,
-        fast_env=(('DI_EFFECT_FORMAT_MIGRATION_REPORT_CACHE', '1'),),
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=format_migration_report_preflight_cache_hit,
-            messages=('Format migration audit skipped: cache hit.',),
-        ),
+        cache_env='DI_EFFECT_FORMAT_MIGRATION_REPORT_CACHE',
+        checker=format_migration_report_preflight_cache_hit,
+        message='Format migration audit skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_cli.STEP_ID_CLI_SMOKE,
         fast_env=(
             ('DI_EFFECT_CLI_SMOKE_VERSION', '0'),
             ('DI_EFFECT_CLI_SMOKE_CACHE', '1'),
             ('DI_EFFECT_CLI_COMMAND_CACHE', '1'),
         ),
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=cli_smoke_preflight_cache_hit,
-            messages=('CLI smoke skipped: cache hit.',),
-        ),
+        checker=cli_smoke_preflight_cache_hit,
+        message='CLI smoke skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_cli.STEP_ID_CLI_CONFIG_WIRING,
         fast_env=(
             ('DI_EFFECT_CLI_CONFIG_CACHE', '1'),
             ('DI_EFFECT_CLI_COMMAND_CACHE', '1'),
         ),
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_cli.STEP_ID_CLI_FRAMEWORK,
-        fast_env=(('DI_EFFECT_CLI_FRAMEWORK_CACHE', '1'),),
+        cache_env='DI_EFFECT_CLI_FRAMEWORK_CACHE',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_cli.STEP_ID_CLI_COMPLETIONS,
         fast_env=(
             ('DI_EFFECT_CLI_COMPLETIONS_CACHE', '1'),
             ('DI_EFFECT_CLI_COMMAND_CACHE', '1'),
         ),
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_contracts.STEP_ID_IMPORTS_PORTABILITY,
-        fast_env=(('DI_EFFECT_PORTABILITY_IMPORTS_CACHE', '1'),),
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=portability_imports_preflight_cache_hit,
-            messages=('Portability import check skipped: cache hit.',),
-        ),
+        cache_env='DI_EFFECT_PORTABILITY_IMPORTS_CACHE',
+        checker=portability_imports_preflight_cache_hit,
+        message='Portability import check skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_contracts.STEP_ID_IMPORT_STYLE,
-        fast_env=(('DI_EFFECT_IMPORT_STYLE_CACHE', '1'),),
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=IMPORT_STYLE_PREFLIGHT_CACHE_HIT,
-            messages=('Import style skipped: cache hit.',),
-        ),
+        cache_env='DI_EFFECT_IMPORT_STYLE_CACHE',
+        checker=IMPORT_STYLE_PREFLIGHT_CACHE_HIT,
+        message='Import style skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_contracts.STEP_ID_PUBLIC_IMPORT_CONTRACTS,
-        fast_env=(('DI_EFFECT_PUBLIC_IMPORT_CONTRACTS_CACHE', '1'),),
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=PUBLIC_IMPORT_CONTRACTS_PREFLIGHT_CACHE_HIT,
-            messages=('Public import contract skipped: cache hit.',),
-        ),
+        cache_env='DI_EFFECT_PUBLIC_IMPORT_CONTRACTS_CACHE',
+        checker=PUBLIC_IMPORT_CONTRACTS_PREFLIGHT_CACHE_HIT,
+        message='Public import contract skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_governance.STEP_ID_COMMAND_LITERALS,
-        fast_env=(('DI_EFFECT_COMMAND_LITERALS_CACHE', '1'),),
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=COMMAND_LITERALS_PREFLIGHT_CACHE_HIT,
-            messages=('Command literals skipped: cache hit.',),
-        ),
+        cache_env='DI_EFFECT_COMMAND_LITERALS_CACHE',
+        checker=COMMAND_LITERALS_PREFLIGHT_CACHE_HIT,
+        message='Command literals skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_governance.STEP_ID_SEMANTIC_IDENTIFIER_REVIEW,
-        fast_env=(('DI_EFFECT_SEMANTIC_IDENTIFIER_REVIEW_CACHE', '1'),),
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=SEMANTIC_IDENTIFIER_REVIEW_PREFLIGHT_CACHE_HIT,
-            messages=('Semantic identifier review skipped: cache hit.',),
-        ),
+        cache_env='DI_EFFECT_SEMANTIC_IDENTIFIER_REVIEW_CACHE',
+        checker=SEMANTIC_IDENTIFIER_REVIEW_PREFLIGHT_CACHE_HIT,
+        message='Semantic identifier review skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_governance.STEP_ID_AI_SIGNATURE_RESIDUE,
-        fast_env=(('DI_EFFECT_AI_SIGNATURE_RESIDUE_CACHE', '1'),),
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=AI_SIGNATURE_RESIDUE_PREFLIGHT_CACHE_HIT,
-            messages=('AI signature residue skipped: cache hit.',),
-        ),
+        cache_env='DI_EFFECT_AI_SIGNATURE_RESIDUE_CACHE',
+        checker=AI_SIGNATURE_RESIDUE_PREFLIGHT_CACHE_HIT,
+        message='AI signature residue skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_governance.STEP_ID_CONVERGENCE_SHAPE,
-        fast_env=(('DI_EFFECT_CONVERGENCE_SHAPE_CACHE', '1'),),
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=convergence_shape_preflight_cache_hit,
-            messages=('Convergence shape skipped: cache hit.',),
-        ),
+        cache_env='DI_EFFECT_CONVERGENCE_SHAPE_CACHE',
+        checker=convergence_shape_preflight_cache_hit,
+        message='Convergence shape skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_governance.STEP_ID_AGENT_DIRECTIVES,
-        fast_env=(('DI_EFFECT_AGENT_DIRECTIVES_CACHE', '1'),),
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=AGENT_DIRECTIVES_PREFLIGHT_CACHE_HIT,
-            messages=('Agent directives skipped: cache hit.',),
-        ),
+        cache_env='DI_EFFECT_AGENT_DIRECTIVES_CACHE',
+        checker=AGENT_DIRECTIVES_PREFLIGHT_CACHE_HIT,
+        message='Agent directives skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_cli.STEP_ID_CLI_INVENTORY,
         fast_env=(
             ('DI_EFFECT_CLI_INVENTORY_CACHE', '1'),
@@ -296,269 +315,211 @@ _POLICY_RUNTIME_STEP_POLICIES: Tuple[PolicyRuntimeStepPolicy, ...] = (
             ('DI_EFFECT_CLI_INVENTORY_SKIP_FORMAT_IF_UNCHANGED', '1'),
         ),
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_quality.STEP_ID_QUALITY_TOOL_INVENTORY,
-        fast_env=(('DI_EFFECT_QUALITY_TOOL_INVENTORY_CACHE', '1'),),
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=quality_tool_inventory_preflight_cache_hit,
-            messages=('Quality tooling inventory skipped: cache hit.',),
-        ),
+        cache_env='DI_EFFECT_QUALITY_TOOL_INVENTORY_CACHE',
+        checker=quality_tool_inventory_preflight_cache_hit,
+        message='Quality tooling inventory skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_quality.STEP_ID_QUALITY_JSON_RENDERING,
-        fast_env=(('DI_EFFECT_JSON_RENDERING_CACHE', '1'),),
+        cache_env='DI_EFFECT_JSON_RENDERING_CACHE',
         parallel_resource='heavy',
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=json_rendering_preflight_cache_hit,
-            messages=('JSON rendering skipped: cache hit.',),
-        ),
+        checker=json_rendering_preflight_cache_hit,
+        message='JSON rendering skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_quality.STEP_ID_QUALITY_DEPTRY,
-        fast_env=(('DI_EFFECT_DEPTRY_CACHE', '1'),),
+        cache_env='DI_EFFECT_DEPTRY_CACHE',
         parallel_resource='heavy',
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=deptry_preflight_cache_hit,
-            messages=('deptry dependency hygiene skipped: cache hit.',),
-        ),
+        checker=deptry_preflight_cache_hit,
+        message='deptry dependency hygiene skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_cli.STEP_ID_CLI_PLUGINS,
-        fast_env=(('DI_EFFECT_CLI_PLUGINS_CACHE', '1'),),
+        cache_env='DI_EFFECT_CLI_PLUGINS_CACHE',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_docs.STEP_ID_DOCS_MARKDOWN_LINT,
-        fast_env=(('DI_EFFECT_MARKDOWN_LINT_CACHE', '1'),),
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=markdown_lint_preflight_cache_hit,
-            messages=('Markdown lint skipped: cache hit.',),
-        ),
+        cache_env='DI_EFFECT_MARKDOWN_LINT_CACHE',
+        checker=markdown_lint_preflight_cache_hit,
+        message='Markdown lint skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_docs.STEP_ID_DOCS_MARKDOWN_FORMAT,
-        fast_env=(('DI_EFFECT_MARKDOWN_FORMAT_CACHE', '1'),),
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=markdown_format_preflight_cache_hit,
-            messages=('Markdown conventions skipped: cache hit.',),
-        ),
+        cache_env='DI_EFFECT_MARKDOWN_FORMAT_CACHE',
+        checker=markdown_format_preflight_cache_hit,
+        message='Markdown conventions skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_docs.STEP_ID_DOCS_REGISTRY_SYNC,
-        fast_env=(('DI_EFFECT_DOC_REGISTRY_SYNC_CACHE', '1'),),
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=doc_registry_sync_preflight_cache_hit,
-            messages=('DocOS registry sync skipped: cache hit.',),
-        ),
+        cache_env='DI_EFFECT_DOC_REGISTRY_SYNC_CACHE',
+        checker=doc_registry_sync_preflight_cache_hit,
+        message='DocOS registry sync skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_docs.STEP_ID_DOCS_MARKDOWN_MDFORMAT,
-        fast_env=(('DI_EFFECT_MDFORMAT_CACHE', '1'),),
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=markdown_mdformat_preflight_cache_hit,
-            messages=('Markdown conventions skipped: cache hit.',),
-        ),
+        cache_env='DI_EFFECT_MDFORMAT_CACHE',
+        checker=markdown_mdformat_preflight_cache_hit,
+        message='Markdown conventions skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_docs.STEP_ID_DOCS_MARKDOWN_LINE_BREAKS,
-        fast_env=(('DI_EFFECT_MARKDOWN_LINE_BREAKS_CACHE', '1'),),
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=markdown_line_breaks_preflight_cache_hit,
-            messages=('Markdown line-break validation skipped: cache hit.',),
-        ),
+        cache_env='DI_EFFECT_MARKDOWN_LINE_BREAKS_CACHE',
+        checker=markdown_line_breaks_preflight_cache_hit,
+        message='Markdown line-break validation skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_docs.STEP_ID_DOCS_MARKDOWN_MATH_FORMULAS,
-        fast_env=(('DI_EFFECT_MARKDOWN_MATH_FORMULAS_CACHE', '1'),),
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=markdown_math_formulas_preflight_cache_hit,
-            messages=('Markdown math-formula validation skipped: cache hit.',),
-        ),
+        cache_env='DI_EFFECT_MARKDOWN_MATH_FORMULAS_CACHE',
+        checker=markdown_math_formulas_preflight_cache_hit,
+        message='Markdown math-formula validation skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_docs.STEP_ID_DOCS_MARKDOWN_STRUCTURE,
-        fast_env=(('DI_EFFECT_MARKDOWN_STRUCTURE_CACHE', '1'),),
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=markdown_structure_preflight_cache_hit,
-            messages=('Markdown structure validation skipped: cache hit.',),
-        ),
+        cache_env='DI_EFFECT_MARKDOWN_STRUCTURE_CACHE',
+        checker=markdown_structure_preflight_cache_hit,
+        message='Markdown structure validation skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_docs.STEP_ID_DOCS_MERMAID_RENDER,
-        fast_env=(('DI_EFFECT_MERMAID_RENDER_CACHE', '1'),),
+        cache_env='DI_EFFECT_MERMAID_RENDER_CACHE',
         parallel_resource='heavy',
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=mermaid_render_preflight_cache_hit,
-            messages=('Mermaid render skipped: cache hit.',),
-        ),
+        checker=mermaid_render_preflight_cache_hit,
+        message='Mermaid render skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_docs.STEP_ID_DOCS_SSOT_METADATA,
-        fast_env=(('DI_EFFECT_SSOT_METADATA_CACHE', '1'),),
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=ssot_metadata_preflight_cache_hit,
-            messages=('SSOT metadata skipped: cache hit.',),
-        ),
+        cache_env='DI_EFFECT_SSOT_METADATA_CACHE',
+        checker=ssot_metadata_preflight_cache_hit,
+        message='SSOT metadata skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_docs.STEP_ID_DOCS_VERSION_HISTORY,
-        fast_env=(('DI_EFFECT_VERSION_HISTORY_CACHE', '1'),),
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=version_history_preflight_cache_hit,
-            messages=('Version history skipped: cache hit.',),
-        ),
+        cache_env='DI_EFFECT_VERSION_HISTORY_CACHE',
+        checker=version_history_preflight_cache_hit,
+        message='Version history skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_contracts.STEP_ID_MODULE_DEPENDENCY_CONTRACTS,
-        fast_env=(('DI_EFFECT_MODULE_DEPENDENCY_CONTRACTS_CACHE', '1'),),
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=module_dependency_contracts_preflight_cache_hit,
-            messages=('Module dependency contracts skipped: cache hit.',),
-        ),
+        cache_env='DI_EFFECT_MODULE_DEPENDENCY_CONTRACTS_CACHE',
+        checker=module_dependency_contracts_preflight_cache_hit,
+        message='Module dependency contracts skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_contracts.STEP_ID_IMPORT_BOUNDARY_CONTRACTS,
-        fast_env=(('DI_EFFECT_IMPORT_BOUNDARY_CONTRACTS_CACHE', '1'),),
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=import_boundary_contracts_preflight_cache_hit,
-            messages=('Import boundary contracts skipped: cache hit.',),
-        ),
+        cache_env='DI_EFFECT_IMPORT_BOUNDARY_CONTRACTS_CACHE',
+        checker=import_boundary_contracts_preflight_cache_hit,
+        message='Import boundary contracts skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_contracts.STEP_ID_PRIVATE_SYMBOL_ACCESS,
-        fast_env=(('DI_EFFECT_PRIVATE_SYMBOL_ACCESS_CACHE', '1'),),
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=PRIVATE_SYMBOL_ACCESS_PREFLIGHT_CACHE_HIT,
-            messages=('Private symbol access skipped: cache hit.',),
-        ),
+        cache_env='DI_EFFECT_PRIVATE_SYMBOL_ACCESS_CACHE',
+        checker=PRIVATE_SYMBOL_ACCESS_PREFLIGHT_CACHE_HIT,
+        message='Private symbol access skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_governance.STEP_ID_GENERIC_PRIVATE_SLABS,
-        fast_env=(('DI_EFFECT_GENERIC_PRIVATE_SLABS_CACHE', '1'),),
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=GENERIC_PRIVATE_SLABS_PREFLIGHT_CACHE_HIT,
-            messages=('Generic private slabs skipped: cache hit.',),
-        ),
+        cache_env='DI_EFFECT_GENERIC_PRIVATE_SLABS_CACHE',
+        checker=GENERIC_PRIVATE_SLABS_PREFLIGHT_CACHE_HIT,
+        message='Generic private slabs skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_contracts.STEP_ID_PRIVATE_IMPORT_BOUNDARY,
-        fast_env=(('DI_EFFECT_PRIVATE_IMPORT_BOUNDARY_CACHE', '1'),),
+        cache_env='DI_EFFECT_PRIVATE_IMPORT_BOUNDARY_CACHE',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_openspec.STEP_ID_OPENSPEC_ARTIFACT_PATHS,
-        fast_env=(('DI_EFFECT_OPENSPEC_ARTIFACT_PATHS_CACHE', '1'),),
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=OPENSPEC_ARTIFACT_PATHS_PREFLIGHT_CACHE_HIT,
-            messages=('OpenSpec artifact path contract skipped: cache hit.',),
-        ),
+        cache_env='DI_EFFECT_OPENSPEC_ARTIFACT_PATHS_CACHE',
+        checker=OPENSPEC_ARTIFACT_PATHS_PREFLIGHT_CACHE_HIT,
+        message='OpenSpec artifact path contract skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_layout.STEP_ID_MODULE_LAYOUT,
-        fast_env=(('DI_EFFECT_MODULE_LAYOUT_CACHE', '1'),),
+        cache_env='DI_EFFECT_MODULE_LAYOUT_CACHE',
         parallel_resource='heavy',
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=module_layout_preflight_cache_hit,
-            messages=('Module layout skipped: cache hit.',),
-        ),
+        checker=module_layout_preflight_cache_hit,
+        message='Module layout skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_text.STEP_ID_BOM_MARKERS,
-        fast_env=(('DI_EFFECT_BOM_CACHE', '1'),),
+        cache_env='DI_EFFECT_BOM_CACHE',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_text.STEP_ID_TEXT_BOUNDARY_USAGE,
-        fast_env=(('DI_EFFECT_TEXT_BOUNDARY_CACHE', '1'),),
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=text_boundary_preflight_cache_hit,
-            messages=('Text boundary usage skipped: cache hit.',),
-        ),
+        cache_env='DI_EFFECT_TEXT_BOUNDARY_CACHE',
+        checker=text_boundary_preflight_cache_hit,
+        message='Text boundary usage skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_governance.STEP_ID_RESIDUE_BOUNDARY,
-        fast_env=(('DI_EFFECT_RESIDUE_BOUNDARY_CACHE', '1'),),
+        cache_env='DI_EFFECT_RESIDUE_BOUNDARY_CACHE',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_governance.STEP_ID_PUBLIC_PRIVATE_ALIAS_BOUNDARY,
-        fast_env=(('DI_EFFECT_PUBLIC_PRIVATE_ALIAS_CACHE', '1'),),
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=PUBLIC_PRIVATE_ALIAS_PREFLIGHT_CACHE_HIT,
-            messages=('Public/private alias boundary skipped: cache hit.',),
-        ),
+        cache_env='DI_EFFECT_PUBLIC_PRIVATE_ALIAS_CACHE',
+        checker=PUBLIC_PRIVATE_ALIAS_PREFLIGHT_CACHE_HIT,
+        message='Public/private alias boundary skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_python.STEP_ID_PYTHON_DOCSTRING_COVERAGE,
-        fast_env=(('DI_EFFECT_DOCSTR_COVERAGE_CACHE', '1'),),
+        cache_env='DI_EFFECT_DOCSTR_COVERAGE_CACHE',
         parallel_resource='heavy',
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=docstring_coverage_preflight_cache_hit,
-            messages=(
-                'Docstring coverage skipped: cache hit.',
-                'Output: var/reports/quality/docstr-coverage.txt',
-            ),
-        ),
+        checker=docstring_coverage_preflight_cache_hit,
+        message='Docstring coverage skipped: cache hit.',
+        extra_messages=('Output: var/reports/quality/docstr-coverage.txt',),
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_python.STEP_ID_PY36_COMPAT,
-        fast_env=(('DI_EFFECT_PY36_COMPAT_CACHE', '1'),),
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=py36_compat_preflight_cache_hit,
-            messages=('Python 3.6 compatibility skipped: cache hit.',),
-        ),
+        cache_env='DI_EFFECT_PY36_COMPAT_CACHE',
+        checker=py36_compat_preflight_cache_hit,
+        message='Python 3.6 compatibility skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_python.STEP_ID_PYTHON_PORTABILITY_AUTHORITY,
-        fast_env=(('DI_EFFECT_PYTHON_PORTABILITY_AUTHORITY_CACHE', '1'),),
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=PYTHON_PORTABILITY_AUTHORITY_PREFLIGHT_CACHE_HIT,
-            messages=('Python portability authority skipped: cache hit.',),
-        ),
+        cache_env='DI_EFFECT_PYTHON_PORTABILITY_AUTHORITY_CACHE',
+        checker=PYTHON_PORTABILITY_AUTHORITY_PREFLIGHT_CACHE_HIT,
+        message='Python portability authority skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_artifacts.STEP_ID_ARTIFACT_PATHS_NONCANONICAL,
-        fast_env=(('DI_EFFECT_ARTIFACT_PATHS_CACHE', '1'),),
+        cache_env='DI_EFFECT_ARTIFACT_PATHS_CACHE',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_resources.STEP_ID_PLUGIN_MANIFEST_SCHEMA,
-        fast_env=(('DI_EFFECT_PLUGIN_MANIFEST_CACHE', '1'),),
+        cache_env='DI_EFFECT_PLUGIN_MANIFEST_CACHE',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_contracts.STEP_ID_PACKAGE_IMPORT_CONTRACTS,
-        fast_env=(('DI_EFFECT_PACKAGE_IMPORT_CONTRACTS_CACHE', '1'),),
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=package_import_contracts_preflight_cache_hit,
-            messages=('Package import contract skipped: cache hit.',),
-        ),
+        cache_env='DI_EFFECT_PACKAGE_IMPORT_CONTRACTS_CACHE',
+        checker=package_import_contracts_preflight_cache_hit,
+        message='Package import contract skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_python.STEP_ID_PYDOCLINT,
-        fast_env=(('DI_EFFECT_PYDOCLINT_CACHE', '1'),),
+        cache_env='DI_EFFECT_PYDOCLINT_CACHE',
         parallel_resource='heavy',
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=pydoclint_preflight_cache_hit,
-            messages=('Pydoclint skipped: cache hit.',),
-        ),
+        checker=pydoclint_preflight_cache_hit,
+        message='Pydoclint skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_python.STEP_ID_MYPY,
-        fast_env=(('DI_EFFECT_MYPY_CACHE', '1'),),
+        cache_env='DI_EFFECT_MYPY_CACHE',
         parallel_resource='heavy',
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=mypy_preflight_cache_hit,
-            messages=('Mypy skipped: cache hit.',),
-        ),
+        checker=mypy_preflight_cache_hit,
+        message='Mypy skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_python.STEP_ID_TY,
         parallel_resource='heavy',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_quality.STEP_ID_QUALITY_STRICT_AUDITS,
-        fast_env=(('DI_EFFECT_STRICT_AUDITS_CACHE', '1'),),
-        preflight=PolicyRuntimePreflightPolicy(
-            checker=strict_audits_preflight_cache_hit,
-            messages=('Strict quality audits skipped: cache hit.',),
-        ),
+        cache_env='DI_EFFECT_STRICT_AUDITS_CACHE',
+        checker=strict_audits_preflight_cache_hit,
+        message='Strict quality audits skipped: cache hit.',
     ),
-    PolicyRuntimeStepPolicy(
+    _step_policy(
         policy_step_identity_docs.STEP_ID_DOCS_PIPELINE_SPECS,
         clear_pythonpath=True,
     ),

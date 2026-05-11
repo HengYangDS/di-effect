@@ -24,7 +24,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 # Types and Constants
 # ============================================================================
 
-CLI_CHECK = RootIssueCheck(
+main = RootIssueCheck(
     CHECK_TITLE,
     collect_issues=collect_changed_scope_access_issues,
     hint_provider=get_check_hint,
@@ -33,6 +33,3 @@ CLI_CHECK = RootIssueCheck(
         'Reject new direct low-level changed-scope readers outside sanctioned owner surfaces, including raw git diff readers and control-plane scope readers.'
     ),
 )
-
-
-main = CLI_CHECK

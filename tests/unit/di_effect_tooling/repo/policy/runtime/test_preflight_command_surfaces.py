@@ -12,7 +12,7 @@ import di_effect_tooling.repo.compliance.reporting.sources as compliance_report
 import di_effect_tooling.repo.policy.checks.governance.semantic_identifier_review.runtime.cache as identifier_review_cache
 import di_effect_tooling.repo.policy.checks.surfaces.command_surfaces.literals as command_literals
 import di_effect_tooling.repo.policy.checks.surfaces.governance.convergence.shape as convergence_shape
-import di_effect_tooling.repo.policy.checks.surfaces.governance.directives.policy as agent_directives
+import di_effect_tooling.repo.policy.checks.surfaces.governance.directives.fingerprint as agent_directives
 import di_effect_tooling.repo.policy.checks.surfaces.governance.language.ai_signature_residue as ai_signature_residue
 import di_effect_tooling.repo.policy.checks.surfaces.governance.policy.boundaries.public_private_alias as public_private_alias
 import di_effect_tooling.repo.policy.runtime.preflight.governance as module

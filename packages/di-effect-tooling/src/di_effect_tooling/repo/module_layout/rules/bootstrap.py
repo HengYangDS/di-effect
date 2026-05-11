@@ -48,12 +48,13 @@ MAIN_IMPORT_BOUND_CONTEXTS = BOOTSTRAP_FRIENDLY_CONTEXTS | {
     'package_cli',
 }
 MAIN_FACTORY_CALL_NAMES = {
+    'RootIssueCheck',
+    'ScopedIssueCheck',
     'container_plan_main',
     'issue_check_dispatch_main',
     'parsed_check_main',
     'typer_app_main',
 }
-MAIN_DECLARATION_NAMES = {'CLI_CHECK'}
 _BOOTSTRAP_CALL_NAMES = {
     'bootstrap_analysis_entrypoint',
     'bootstrap_autonomy_entrypoint',
@@ -171,8 +172,6 @@ def is_main_assignment_declaration(node: ast.AST) -> bool:
     target, value = _main_assignment_parts(node)
     if target is None or value is None:
         return False
-    if isinstance(value, ast.Name):
-        return value.id in MAIN_DECLARATION_NAMES
     if isinstance(value, ast.Call):
         return top_level_call_name(value.func) in MAIN_FACTORY_CALL_NAMES
     return False

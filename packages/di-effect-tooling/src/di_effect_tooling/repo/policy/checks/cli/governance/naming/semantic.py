@@ -125,11 +125,10 @@ def _collect_check_result(
 # Module State
 # ============================================================================
 
-CLI_CHECK = ScopedIssueCheck(
+main = ScopedIssueCheck(
     title=CHECK_TITLE,
     collect_result=_collect_check_result,
     resolve_root=repo_root,
     usage=CHECK_USAGE,
     description=CHECK_DESCRIPTION,
 )
-main = CLI_CHECK

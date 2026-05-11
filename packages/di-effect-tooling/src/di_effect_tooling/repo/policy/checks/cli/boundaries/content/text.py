@@ -35,7 +35,7 @@ _USAGE = build_command_plane_tool_text('repo.check.boundaries.text')
 _DESCRIPTION = 'Validate canonical text-boundary usage across governed repo surfaces.'
 
 
-CLI_CHECK = RootIssueCheck(
+main = RootIssueCheck(
     CHECK_TITLE,
     collect_issues=collect_text_boundary_usage_issues,
     hint_provider=get_guidance_hint,
@@ -47,6 +47,3 @@ CLI_CHECK = RootIssueCheck(
         repo_state_provider=compute_text_boundary_repo_state,
     ),
 )
-
-
-main = CLI_CHECK

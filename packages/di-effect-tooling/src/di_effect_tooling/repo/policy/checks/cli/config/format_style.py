@@ -176,7 +176,7 @@ def _check_ruff_config(issues: List[str], root: Path, style_python: dict) -> Non
 # Module State
 # ============================================================================
 
-CLI_CHECK = RootIssueCheck(
+main = RootIssueCheck(
     'Format-style consistency',
     collect_issues=collect_format_style_issues,
     hint='align concrete formatter configs with .config/lint/toml/format-style.toml',
@@ -185,9 +185,3 @@ CLI_CHECK = RootIssueCheck(
     success_detail='formatter configs match the format-style SSOT',
     resolve_root=repo_root,
 )
-
-# ============================================================================
-# Main
-# ============================================================================
-
-main = CLI_CHECK

@@ -24,7 +24,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 # Types and Constants
 # ============================================================================
 
-CLI_CHECK = RootIssueCheck(
+main = RootIssueCheck(
     CHECK_TITLE,
     collect_issues=collect_governance_fact_access_issues,
     hint_provider=get_check_hint,
@@ -33,6 +33,3 @@ CLI_CHECK = RootIssueCheck(
         'Reject direct control-plane transport references, weak activation field literals outside sanctioned owner/projection modules, and retired governance-fact transport tokens repository-wide.'
     ),
 )
-
-
-main = CLI_CHECK

@@ -19,8 +19,6 @@ from typing import Sequence
 from typing import Tuple
 from typing import cast
 
-from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
-from di_effect_core.runtime.fingerprints.filesystem import append_path_stat_tokens
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.policy.checks.surfaces.governance.directives.autonomous_convergence import (
@@ -41,12 +39,6 @@ from di_effect_tooling.repo.policy.checks.surfaces.governance.directives.project
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
-from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
-    CLI_COMMAND_PLANE_REGISTRY_CATALOG_REL_PATH,
-)
-from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
-    CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH,
-)
 
 # ============================================================================
 # Types and Constants
@@ -59,11 +51,6 @@ CHECK_HINT = (
     'modules rather than deleted forwarding facades; keep sync-state contracts machine-readable '
     'and wired into CLI/MCP mutation gates'
 )
-CACHE_ENV = 'DI_EFFECT_AGENT_DIRECTIVES_CACHE'
-CACHE_PATH_ENV = 'DI_EFFECT_AGENT_DIRECTIVES_CACHE_PATH'
-CACHE_VERSION = 1
-CACHE_KEY = 'agent-directives'
-DEFAULT_CACHE_PATH = Path('var/cache/repo/agent_directives.json')
 _DIRECTIVE_ROOT = Path('docs/_meta/agent_directives')
 _COMMAND_PLANE_DIRECTIVE_ID = 'repo.command_plane_convergence'
 _GITHOOKS_GOVERNED_PREFIX = '.githooks/'
@@ -167,15 +154,6 @@ def collect_agent_directive_issues(root: Path) -> List[str]:
     return issues
 
 
-def compute_agent_directives_fingerprint(root: Path) -> Optional[str]:
-    """Return a fingerprint for tracked agent-directive inputs."""
-    tokens = [f'version:{CACHE_VERSION}']
-    input_paths = _agent_directive_fingerprint_paths(root)
-    if not append_path_stat_tokens(tokens, input_paths, label='agent-directives'):
-        return None
-    return fingerprint_tokens(tokens)
-
-
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -197,21 +175,6 @@ def _load_directive_payloads(
         except (OSError, TypeError, ValueError) as exc:
             issues.append(f'{rel_path.as_posix()}: invalid JSON directive payload: {exc}')
     return payloads
-
-
-def _agent_directive_fingerprint_paths(root: Path) -> List[Path]:
-    paths: List[Path] = []
-    directive_root = root / _DIRECTIVE_ROOT
-    if directive_root.exists():
-        paths.extend(sorted(directive_root.glob('*.json')))
-    paths.append(root / 'rules/agents/directives.md')
-    paths.append(root / CLI_COMMAND_PLANE_REGISTRY_CATALOG_REL_PATH)
-    paths.append(root / CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH)
-    paths.extend(root / path for path in _SYNC_STATE_RUNTIME_GATE_TOKENS)
-    paths.extend(sorted((root / 'packages').rglob('*.py')))
-    paths.extend(sorted((root / '.githooks').rglob('*.py')))
-    paths.extend(sorted(Path(__file__).resolve().parent.rglob('*.py')))
-    return sorted({path.resolve() for path in paths})
 
 
 def _collect_runtime_projection_boundary_issues(

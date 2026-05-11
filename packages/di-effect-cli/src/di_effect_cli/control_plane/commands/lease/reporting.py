@@ -19,8 +19,7 @@ from di_effect_cli.control_plane.commands.operations.observation.command import 
 from di_effect_cli.control_plane.state.views.coordination.rendering import (
     coordination_action_sections,
 )
-from di_effect_tooling.cli.reporting.output import emit_report
-from di_effect_tooling.cli.reporting.presentation import render_report_payload
+from di_effect_tooling.cli.reporting.structured import emit_structured_report
 
 # ============================================================================
 # Public API
@@ -53,9 +52,8 @@ def emit_coordination_action_report(
         task_id=task_id,
         details=details,
     )
-    emit_report(
-        render_report_payload(title, sections),
+    emit_structured_report(
+        title,
+        sections,
         report_type='agent_lease',
-        report_title=title,
-        report_sections=sections,
     )

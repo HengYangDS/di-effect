@@ -17,6 +17,7 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_compat.runtime.attrs import frozen
+from di_effect_stdlib.runtime.parallel import available_cpu_count
 from di_effect_tooling.evidence.assumptions import record_assumption
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.repo.env.assembly import ensure_duckdb_path
@@ -26,6 +27,13 @@ from di_effect_tooling.repo.env.resolution import resolve_env_file_layers
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.repo.tool_stack.compose.execution import parse_csv_tokens
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+COMPOSE_PARALLEL_LIMIT_AUTO = 'auto'
+_COMPOSE_PARALLEL_LIMIT_FALLBACK = 4
 
 # ============================================================================
 # Public API
@@ -56,9 +64,9 @@ def build_integration_runtime_context(
     env = dict(base_env or os.environ)
     if set_python_no_bytecode:
         env.setdefault('PYTHONDONTWRITEBYTECODE', '1')
-    parallel_limit = getattr(args, 'parallel_limit', None)
+    parallel_limit = resolve_integration_parallel_limit(getattr(args, 'parallel_limit', None))
     if parallel_limit:
-        env['COMPOSE_PARALLEL_LIMIT'] = str(parallel_limit)
+        env['COMPOSE_PARALLEL_LIMIT'] = parallel_limit
     env, resolved_env_file = load_runtime_env(
         root=base_root,
         base_env=env,
@@ -79,6 +87,16 @@ def build_integration_runtime_context(
         profiles=profiles,
         project_name=compose_file.parent.name,
     )
+
+
+def resolve_integration_parallel_limit(value: object) -> str:
+    """Resolve compose parallelism from explicit value or machine-sized auto mode."""
+    raw = str(value or '').strip()
+    if not raw:
+        return ''
+    if raw.lower() != COMPOSE_PARALLEL_LIMIT_AUTO:
+        return raw
+    return str(max(1, available_cpu_count(fallback=_COMPOSE_PARALLEL_LIMIT_FALLBACK)))
 
 
 def record_missing_env_file_assumption(evidence: EvidenceSession) -> None:

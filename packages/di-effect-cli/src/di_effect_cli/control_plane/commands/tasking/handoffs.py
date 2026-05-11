@@ -62,8 +62,7 @@ from di_effect_core.normalize.projection.mapping import mapping_payload
 from di_effect_core.normalize.tokens.text import first_text_token
 from di_effect_core.normalize.tokens.text import text_token
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
-from di_effect_tooling.cli.reporting.output import emit_report
-from di_effect_tooling.cli.reporting.presentation import render_report_payload
+from di_effect_tooling.cli.reporting.structured import emit_structured_report
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path
 from di_effect_tooling.repo.task_execution.binding import (
@@ -488,11 +487,10 @@ def _emit_coordination_action_report(
         task_id=task_id,
         details=details,
     )
-    emit_report(
-        render_report_payload(title, sections),
+    emit_structured_report(
+        title,
+        sections,
         report_type='task_handoff',
-        report_title=title,
-        report_sections=sections,
     )
 
 

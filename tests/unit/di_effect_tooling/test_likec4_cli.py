@@ -11,6 +11,7 @@ import pytest
 
 import di_effect_tooling.tools.likec4.command as module
 from tests._namespace import TestNamespace
+from tests.unit.di_effect_tooling.support.reporting import capture_structured_reports
 
 # ============================================================================
 # Private Helpers
@@ -39,10 +40,9 @@ def _likec4_paths(root: Path) -> TestNamespace:
 def test_run_reports_missing_working_directory(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    emitted = []
+    emitted = capture_structured_reports(monkeypatch, module)
     monkeypatch.setattr(module, 'prepare_cli_args', _passthrough_prepare_cli_args, raising=False)
     monkeypatch.setattr(module, '_resolve_likec4_paths', lambda: _likec4_paths(tmp_path))
-    monkeypatch.setattr(module, 'emit_report', lambda message, **_kwargs: emitted.append(message))
 
     assert (
         module.run(
@@ -64,12 +64,11 @@ def test_run_reports_missing_working_directory(
 def test_run_reports_missing_binary_after_install(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    emitted = []
+    emitted = capture_structured_reports(monkeypatch, module)
     tmp_path.mkdir(parents=True, exist_ok=True)
     monkeypatch.setattr(module, 'prepare_cli_args', _passthrough_prepare_cli_args, raising=False)
     monkeypatch.setattr(module, '_resolve_likec4_paths', lambda: _likec4_paths(tmp_path))
     monkeypatch.setattr(module, '_ensure_installed', lambda **_kwargs: None)
-    monkeypatch.setattr(module, 'emit_report', lambda message, **_kwargs: emitted.append(message))
 
     assert (
         module.run(
@@ -91,8 +90,7 @@ def test_run_reports_missing_binary_after_install(
 def test_ensure_installed_reports_when_no_install(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    emitted = []
-    monkeypatch.setattr(module, 'emit_report', lambda message, **_kwargs: emitted.append(message))
+    emitted = capture_structured_reports(monkeypatch, module)
 
     assert (
         module._ensure_installed(

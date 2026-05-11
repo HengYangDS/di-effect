@@ -181,7 +181,7 @@ def _collect_issues(root: Path) -> List[str]:
 # Module State
 # ============================================================================
 
-CLI_CHECK = RootIssueCheck(
+main = RootIssueCheck(
     'Temporal domain boundaries',
     collect_issues=_collect_issues,
     hint=(
@@ -191,9 +191,3 @@ CLI_CHECK = RootIssueCheck(
     usage=build_command_plane_tool_text('repo.check.runtime.temporal.domain-boundaries'),
     description='Enforce Temporal domain boundaries and remove residue-boundary imports.',
 )
-
-# ============================================================================
-# Main
-# ============================================================================
-
-main = CLI_CHECK

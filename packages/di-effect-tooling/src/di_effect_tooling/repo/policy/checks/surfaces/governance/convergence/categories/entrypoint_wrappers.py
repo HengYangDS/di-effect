@@ -35,6 +35,10 @@ def entrypoint_wrapper_category_records(rel: str, tree: ast.Module) -> Tuple[Tup
         ('typer_main_wrapper_copies', has_typer_main_wrapper_copy(tree)),
         ('typer_run_app_main_wrapper_copies', has_run_app_main_wrapper_copy(tree)),
         ('declared_issue_main_wrapper_copies', has_declared_issue_main_wrapper_copy(tree)),
+        (
+            'declared_issue_check_facade_copies',
+            has_declared_issue_check_facade_copy(tree),
+        ),
         ('test_run_app_main_wrapper_copies', has_test_run_app_main_wrapper_copy(rel, tree)),
     )
 
@@ -60,7 +64,7 @@ def has_typer_main_wrapper_copy(tree: ast.Module) -> bool:
         return False
     body = _body_without_docstring(main)
     if len(body) == 1 and isinstance(body[0], ast.Return):
-        return _is_run_typer_app_return(body[0])
+        return _is_run_typer_app_return(body[0]) or _is_typer_app_main_return(body[0])
     if (
         len(body) != _IF_NONE_THEN_TYPER_BODY_LENGTH
         or not isinstance(body[0], ast.If)
@@ -71,7 +75,9 @@ def has_typer_main_wrapper_copy(tree: ast.Module) -> bool:
         return False
     if len(body[0].body) != 1 or not isinstance(body[0].body[0], ast.Return):
         return False
-    return _is_run_app_return(body[0].body[0]) and _is_run_typer_app_return(body[1])
+    return _is_run_app_return(body[0].body[0]) and (
+        _is_run_typer_app_return(body[1]) or _is_typer_app_main_return(body[1])
+    )
 
 
 def has_run_app_main_wrapper_copy(tree: ast.Module) -> bool:
@@ -92,6 +98,23 @@ def has_declared_issue_main_wrapper_copy(tree: ast.Module) -> bool:
         return False
     body = _body_without_docstring(main)
     return len(body) == 1 and isinstance(body[0], ast.Return) and _is_cli_check_run_return(body[0])
+
+
+def has_declared_issue_check_facade_copy(tree: ast.Module) -> bool:
+    """Return whether one module preserves CLI_CHECK as a declared-check facade."""
+    has_cli_check_declaration = False
+    has_main_alias = False
+    for node in tree.body:
+        if not isinstance(node, ast.Assign):
+            continue
+        for target in node.targets:
+            if not isinstance(target, ast.Name):
+                continue
+            if target.id == 'CLI_CHECK' and _is_declared_issue_check_constructor(node.value):
+                has_cli_check_declaration = True
+            if target.id == 'main' and _is_cli_check_name(node.value):
+                has_main_alias = True
+    return has_cli_check_declaration and has_main_alias
 
 
 def has_test_run_app_main_wrapper_copy(rel: str, tree: ast.Module) -> bool:
@@ -159,6 +182,25 @@ def _is_run_typer_app_return(node: ast.Return) -> bool:
     )
 
 
+def _is_typer_app_main_return(node: ast.Return) -> bool:
+    value = node.value
+    if not isinstance(value, ast.Call):
+        return False
+    factory_call = value.func
+    return (
+        isinstance(factory_call, ast.Call)
+        and isinstance(factory_call.func, ast.Name)
+        and factory_call.func.id == 'typer_app_main'
+        and len(factory_call.args) == 1
+        and isinstance(factory_call.args[0], ast.Name)
+        and factory_call.args[0].id == 'app'
+        and not factory_call.keywords
+        and len(value.args) == 1
+        and _is_argv_name(value.args[0])
+        and not value.keywords
+    )
+
+
 def _is_cli_check_run_return(node: ast.Return) -> bool:
     value = node.value
     if not isinstance(value, ast.Call):
@@ -170,6 +212,25 @@ def _is_cli_check_run_return(node: ast.Return) -> bool:
     return not value.args and any(
         keyword.arg == 'argv' and _is_argv_name(keyword.value) for keyword in value.keywords
     )
+
+
+def _is_declared_issue_check_constructor(node: ast.AST) -> bool:
+    if not isinstance(node, ast.Call):
+        return False
+    name = _call_name(node.func)
+    return name in {'RootIssueCheck', 'ScopedIssueCheck'}
+
+
+def _call_name(node: ast.AST) -> str:
+    if isinstance(node, ast.Name):
+        return node.id
+    if isinstance(node, ast.Attribute):
+        return node.attr
+    return ''
+
+
+def _is_cli_check_name(node: ast.AST) -> bool:
+    return isinstance(node, ast.Name) and node.id == 'CLI_CHECK'
 
 
 def _is_argv_name(node: ast.AST) -> bool:

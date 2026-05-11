@@ -42,6 +42,7 @@ _MDFORMAT_CONFIG_NAMES = (
     '.mdformat.toml',
     'mdformat.toml',
 )
+_MATH_BLOCK_RE = re.compile(r'\$\$.*?\$\$', re.DOTALL)
 _HOST_ENV_APPLY_COMMAND = build_command_plane_tool_text('env.apply')
 _HOST_ENV_PYTHON_ENSURE_COMMAND = build_command_plane_tool_text('env.python', '--ensure')
 
@@ -345,10 +346,15 @@ def _read_supported_toml_opts(
 
 
 def _config_search_dirs(config_dir: Path) -> Tuple[Path, ...]:
-    dirs: List[Path] = []
-    current = config_dir
+    return tuple(Path(key) for key in _config_search_dir_keys(_path_cache_key(config_dir)))
+
+
+@lru_cache(maxsize=128)
+def _config_search_dir_keys(config_dir_key: str) -> Tuple[str, ...]:
+    dirs: List[str] = []
+    current = Path(config_dir_key)
     while True:
-        dirs.append(current)
+        dirs.append(current.as_posix())
         parent = current.parent
         if parent == current:
             return tuple(dirs)
@@ -380,7 +386,7 @@ def _protect_math_blocks(markdown: str) -> Tuple[str, List[str]]:
         blocks.append(match.group(0))
         return f'@@DI_EFFECT_MATH_BLOCK_{idx}@@'
 
-    protected = re.sub(r'\$\$.*?\$\$', _replace, markdown, flags=re.DOTALL)
+    protected = _MATH_BLOCK_RE.sub(_replace, markdown)
     return protected, blocks
 
 

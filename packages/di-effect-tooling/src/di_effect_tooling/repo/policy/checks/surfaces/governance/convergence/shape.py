@@ -94,6 +94,7 @@ _CONVERGENCE_SHAPE_FIELDS = (
     'typer_main_wrapper_copies',
     'typer_run_app_main_wrapper_copies',
     'declared_issue_main_wrapper_copies',
+    'declared_issue_check_facade_copies',
     'test_run_option_declaration_copies',
     'task_lifecycle_cli_contract_copies',
     'temporal_runtime_cli_contract_copies',
@@ -110,6 +111,7 @@ _CONVERGENCE_SHAPE_FIELDS = (
     'explicit_entrypoint_script_path_copies',
     'explicit_bootstrap_repo_path_copies',
     'direct_check_report_emission_copies',
+    'direct_structured_report_emission_copies',
     'example_output_owner_bypasses',
     'inactive_refactor_opportunity_commands',
 )

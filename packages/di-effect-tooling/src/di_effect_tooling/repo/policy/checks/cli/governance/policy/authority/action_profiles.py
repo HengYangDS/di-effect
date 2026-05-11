@@ -279,7 +279,7 @@ def _summary_rows(_root: Path) -> Tuple[Tuple[str, object], ...]:
 # Module State
 # ============================================================================
 
-CLI_CHECK = RootIssueCheck(
+main = RootIssueCheck(
     'Action Profile Contract',
     collect_issues=_collect_issues,
     rows_provider=_summary_rows,
@@ -288,6 +288,3 @@ CLI_CHECK = RootIssueCheck(
     usage=build_command_plane_tool_text('repo.check.governance.action-profile-contracts'),
     description='Enforce action profile contracts for governed automation surfaces.',
 )
-
-
-main = CLI_CHECK

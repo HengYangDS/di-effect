@@ -72,7 +72,7 @@ def _collect_check_result(
 # Module State
 # ============================================================================
 
-CLI_CHECK = ScopedIssueCheck(
+main = ScopedIssueCheck(
     title=CHECK_TITLE,
     collect_result=_collect_check_result,
     hint=_HINT,
@@ -80,4 +80,3 @@ CLI_CHECK = ScopedIssueCheck(
     usage=_USAGE,
     description=_DESCRIPTION,
 )
-main = CLI_CHECK

@@ -19,7 +19,7 @@ from di_effect_tooling.repo.policy.checks.surfaces.governance.scope.guidance imp
 
 def test_changed_scope_guidance_cli_declares_current_scoped_check_contract() -> None:
     """The CLI surface is only a declaration around the changed-scope guidance scanner."""
-    assert isinstance(module.CLI_CHECK, ScopedIssueCheck)
-    assert module.CLI_CHECK.title == CHECK_TITLE
-    assert module.CLI_CHECK.hint_provider is get_check_hint
-    assert module.CLI_CHECK.collect_result is collect_changed_scope_guidance_check_result
+    assert isinstance(module.main, ScopedIssueCheck)
+    assert module.main.title == CHECK_TITLE
+    assert module.main.hint_provider is get_check_hint
+    assert module.main.collect_result is collect_changed_scope_guidance_check_result

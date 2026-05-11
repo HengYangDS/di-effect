@@ -19,9 +19,8 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_stdlib.io.paths import format_path
-from di_effect_tooling.cli.reporting.output import emit_report
-from di_effect_tooling.cli.reporting.presentation import render_report_payload
 from di_effect_tooling.cli.reporting.presentation import section_payload
+from di_effect_tooling.cli.reporting.structured import emit_structured_report
 
 # ============================================================================
 # Public API
@@ -163,12 +162,11 @@ def _emit_process_issue_report(
         section_payload('Summary', rows=rows),
         *([] if not hint else [section_payload('Hint', bullets=[hint])]),
     ]
-    emit_report(
-        render_report_payload(title, sections),
+    emit_structured_report(
+        title,
+        sections,
         level='error',
         report_type='process_issue',
-        report_title=title,
-        report_sections=sections,
     )
 
 

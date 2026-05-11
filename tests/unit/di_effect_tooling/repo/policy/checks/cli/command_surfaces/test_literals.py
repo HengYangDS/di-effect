@@ -11,10 +11,10 @@ import pytest
 import di_effect_tooling.cli.reporting.output as output_module
 import di_effect_tooling.repo.policy.checks.cli.command_surfaces.literals as cli_module
 import di_effect_tooling.repo.policy.checks.surfaces.command_surfaces.literals as inspection_module
-from di_effect_compat.runtime.attrs import evolve
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
 from tests._toml import write_toml_mapping_text_file
 from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import capture_lines
+from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import patch_main_check
 
 # ============================================================================
 # Tests
@@ -192,9 +192,7 @@ def test_cli_skips_full_scope_command_literals_on_cache_hit(
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
     monkeypatch.setenv(inspection_module.CACHE_ENV, '1')
     monkeypatch.setenv(inspection_module.CACHE_PATH_ENV, str(cache_path))
-    patched_check = evolve(cli_module.CLI_CHECK, resolve_root=lambda: tmp_path)
-    monkeypatch.setattr(cli_module, 'CLI_CHECK', patched_check)
-    monkeypatch.setattr(cli_module, 'main', patched_check)
+    patch_main_check(monkeypatch, cli_module, resolve_root=lambda: tmp_path)
 
     assert cli_module.main([]) == 0
     assert messages == ['Command literals skipped: cache hit.']

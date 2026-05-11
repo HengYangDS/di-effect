@@ -78,9 +78,8 @@ from di_effect_cli.control_plane.state.views.coordination.sync_state.payload imp
 from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.normalize.projection.mapping import mapping_payload
 from di_effect_core.normalize.tokens.numbers import int_token
-from di_effect_tooling.cli.reporting.output import emit_report
-from di_effect_tooling.cli.reporting.presentation import render_report_payload
 from di_effect_tooling.cli.reporting.presentation import section_payload
+from di_effect_tooling.cli.reporting.structured import emit_structured_report
 from di_effect_tooling.repo.control_plane.convergence import convergence_action_gate
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
@@ -180,11 +179,10 @@ def run_observe(args: RuntimeNamespace) -> int:
             task_id=coordination_task_ids[0] if len(coordination_task_ids) == 1 else '',
         )
     )
-    emit_report(
-        render_report_payload('Observation Acknowledged', sections),
+    emit_structured_report(
+        'Observation Acknowledged',
+        sections,
         report_type='observation_acknowledged',
-        report_title='Observation Acknowledged',
-        report_sections=sections,
     )
     return 0
 

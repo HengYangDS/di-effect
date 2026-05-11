@@ -11,7 +11,6 @@ Boundary: local report evidence only; Temporal workflow execution remains in orc
 
 from typing import Dict
 from typing import Optional
-from typing import Sequence
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -84,11 +83,7 @@ def run(args: object) -> int:
 # Main
 # ============================================================================
 
-
-def main(argv: Optional[Sequence[str]] = None) -> int:
-    """Run the Temporal governance-cycle CLI."""
-    return typer_app_main(app)(argv)
-
+main = typer_app_main(app)
 
 # ============================================================================
 # Entrypoint

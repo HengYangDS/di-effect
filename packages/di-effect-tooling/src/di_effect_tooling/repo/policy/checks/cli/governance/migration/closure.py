@@ -25,7 +25,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 # Types and Constants
 # ============================================================================
 
-CLI_CHECK = RootIssueCheck(
+main = RootIssueCheck(
     CHECK_TITLE,
     collect_issues=collect_surface_migration_closure_issues,
     hint=CHECK_HINT,
@@ -34,6 +34,3 @@ CLI_CHECK = RootIssueCheck(
         'Fail closed on governed surface migration drift by requiring package-owned policy check CLIs to be inventoried, governance surface registries to resolve to tracked files, and retired flat/residual surface paths to be removed from git.'
     ),
 )
-
-
-main = CLI_CHECK
