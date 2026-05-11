@@ -84,6 +84,12 @@ In scope:
   strict mdformat, module-layout, import-style, completions, and workflow parallelism.
 - Add a strict mdformat failure hint that directs recovery through `di-effect docs format markdown`
   instead of raw `mdformat`.
+- Route repeated human-readable structured report emission through the shared structured-report owner
+  and harden convergence shape against direct `emit_report(render_report_payload(...))` bypasses.
+- Collapse Temporal Typer command `main` wrappers to canonical `typer_app_main(app)` bindings and
+  harden convergence shape against local wrapper functions.
+- Centralize declaration-test patching so RootIssueCheck tests update both the declaration object and
+  any bound command entrypoint alias together.
 - Add focused tests and validation evidence for the changed behavior.
 
 Out of scope:
@@ -104,18 +110,19 @@ None.
 
 - `proof-lane-execution`: subject=governance-runtime-performance; reuse=extend; change=repo proof
   lanes may use dynamic machine-scaled process chunking, cached runtime setup, safe content
-  prefilters, canonical command-plane `main` check bindings, and registry-model validation instead
-  of duplicated command-id tokens while preserving stable diagnostics, cache semantics, and CLI
-  entrypoints; facet:lifecycle=runtime,validation; facet:surface=cli; facet:consumer=human,agent;
-  facet:authority=repo-local
+  prefilters, canonical command-plane `main` check bindings, direct Typer app-main bindings, and
+  registry-model validation instead of duplicated command-id tokens while preserving stable
+  diagnostics, cache semantics, and CLI entrypoints; facet:lifecycle=runtime,validation;
+  facet:surface=cli; facet:consumer=human,agent; facet:authority=repo-local
 - `control-plane-coordination`: subject=governance-runtime-hardening; reuse=extend;
   change=repo-local hook and IDE coordination entrypoints must avoid private facade imports and keep
   Git-observed metadata fresh after generated IDE settings writes; facet:lifecycle=runtime;
   facet:surface=cli; facet:consumer=human,agent; facet:authority=repo-local
 - `output-governance`: subject=pytest-retained-report-counts; reuse=extend; change=retained pytest
   public reports may derive collection and outcome counts from terminal reporter stats so persisted
-  evidence matches terminal-visible results; facet:lifecycle=runtime; facet:surface=cli;
-  facet:consumer=human,agent; facet:authority=repo-local
+  evidence matches terminal-visible results, and repeated structured-report emission must use the
+  shared output owner instead of open-coding render-plus-emit protocols; facet:lifecycle=runtime;
+  facet:surface=cli; facet:consumer=human,agent; facet:authority=repo-local
 
 ---
 
@@ -140,6 +147,8 @@ None.
   - `packages/di-effect-cli/src/di_effect_cli/doctor/runtime/_smoke/batch_worker.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/smoke/reporting.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/cli/reporting/structured.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/governance/convergence/shape.py`
   - Command-literals policy surface: `command_surfaces/literals.py`
   - Import-style policy surface: `imports/style.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py`
@@ -171,6 +180,9 @@ None.
   - `tests/unit/di_effect_tooling/repo/test_githook_entrypoint_surfaces.py`
   - `tests/unit/di_effect_tooling/repo/test_githooks_command_plane.py`
   - `tests/unit/di_effect_tooling/test_pytest_report_terminal_counts.py`
+  - Temporal runtime command entrypoints under `repo/temporal_runtime/**/__main__.py`
+  - Control-plane focus runtime reporting under `di_effect_cli/control_plane/commands/operations/`
+  - RootIssueCheck reporting test support under `tests/unit/di_effect_tooling/repo/policy/checks/cli/`
   - OpenSpec delta: `proof-lane-execution`
   - OpenSpec delta: `control-plane-coordination`
   - OpenSpec delta: `output-governance`
