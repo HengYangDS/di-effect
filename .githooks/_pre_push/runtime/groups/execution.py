@@ -30,6 +30,20 @@ class _PrePushGroupExecutionContext:
     shared_env: Dict[str, str]
 
 
+def _build_group_execution_context(
+    *,
+    runtime: object,
+    state: _RunState,
+    shared_env: Dict[str, str],
+) -> _PrePushGroupExecutionContext:
+    """Build one shared pre-push grouped execution context."""
+    return _PrePushGroupExecutionContext(
+        runtime=runtime,
+        state=state,
+        shared_env=dict(shared_env),
+    )
+
+
 def _run_parallel_group_steps(
     *,
     context: _PrePushGroupExecutionContext,
