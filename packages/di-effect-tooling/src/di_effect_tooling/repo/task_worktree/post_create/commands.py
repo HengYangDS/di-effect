@@ -85,6 +85,7 @@ def sync_project_local_mcp_configs(
         'workspace.mcp.sync-local-clients',
         '--profile',
         profile,
+        '--ensure-venv',
     )
     result = run_command(
         command,

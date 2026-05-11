@@ -1,14 +1,10 @@
 #!/bin/sh
 set -eu
-DI_EFFECT_REPO_ROOT="${DI_EFFECT_REPO_ROOT:-$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)}"
+DI_EFFECT_REPO_ROOT="${DI_EFFECT_REPO_ROOT:-$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)}"
 export DI_EFFECT_REPO_ROOT
 
 if [ -n "${DI_EFFECT_PYTHON:-}" ]; then
   _DI_EFFECT_PYTHON="${DI_EFFECT_PYTHON}"
-elif [ -x "${DI_EFFECT_REPO_ROOT}/.pixi/envs/di-effect/bin/python3.12" ]; then
-  _DI_EFFECT_PYTHON="${DI_EFFECT_REPO_ROOT}/.pixi/envs/di-effect/bin/python3.12"
-else
-  _DI_EFFECT_PYTHON="python3"
 fi
 
 _DI_EFFECT_PYTHONPATH="${DI_EFFECT_REPO_ROOT}"
@@ -18,9 +14,18 @@ for _DI_EFFECT_SRC in "${DI_EFFECT_REPO_ROOT}"/packages/*/src; do
   fi
 done
 if [ -n "${PYTHONPATH:-}" ]; then
-  export PYTHONPATH="${_DI_EFFECT_PYTHONPATH}:${PYTHONPATH}"
-else
-  export PYTHONPATH="${_DI_EFFECT_PYTHONPATH}"
+  _DI_EFFECT_PYTHONPATH="${_DI_EFFECT_PYTHONPATH}:${PYTHONPATH}"
 fi
+
+if [ -z "${_DI_EFFECT_PYTHON:-}" ]; then
+  _DI_EFFECT_PIXI_PYTHON="${DI_EFFECT_REPO_ROOT}/.pixi/envs/di-effect/bin/python3.12"
+  if [ -x "${_DI_EFFECT_PIXI_PYTHON}" ] && PYTHONPATH="${_DI_EFFECT_PYTHONPATH}" "${_DI_EFFECT_PIXI_PYTHON}" -c "import di_effect_cli.doctor.runtime.app" >/dev/null 2>&1; then
+    _DI_EFFECT_PYTHON="${_DI_EFFECT_PIXI_PYTHON}"
+  else
+    _DI_EFFECT_PYTHON="python3"
+  fi
+fi
+
+export PYTHONPATH="${_DI_EFFECT_PYTHONPATH}"
 
 exec "${_DI_EFFECT_PYTHON}" -m di_effect_cli.doctor "$@"

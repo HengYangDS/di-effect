@@ -49,7 +49,7 @@ dependencies = [
 # Entry Points - CLI Command Sources
 # ==============================================================================
 [project.scripts]
-di-effect = "di_effect_cli.doctor:main"
+di-effect = "di_effect_cli.doctor.__main__:main"
 
 # ==============================================================================
 # Optional Dependencies - Capability Groups

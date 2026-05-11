@@ -19,6 +19,7 @@ description = "No target-specific MCP payload mutations."
 
 [targets."local-client"]
 description = "AI, Junie, and repo-local clients that need stdio-safe MCP payloads."
+remove_server_keys = ["_meta"]
 
 [[targets."local-client".replace_servers]]
 name = "memory"
@@ -27,7 +28,6 @@ replace_with_server = "memory-lite"
 fallback_command = "npx"
 fallback_args = ["-y", "@modelcontextprotocol/server-memory@2026.1.26"]
 remove_keys = ["env"]
-set_meta = { description = "Local-client fallback memory endpoint replacing semantic memory.", priority = "P1" }
 
 [aliases]
 ai = "local-client"

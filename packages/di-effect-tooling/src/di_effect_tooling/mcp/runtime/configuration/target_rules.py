@@ -56,6 +56,7 @@ _TOP_LEVEL_KEYS = (
 _TARGET_KEYS = (
     'description',
     'remove_servers',
+    'remove_server_keys',
     'replace_servers',
 )
 _REPLACE_KEYS = (
@@ -176,6 +177,9 @@ class McpTargetRules:
         remove_servers = cast(Tuple[str, ...], rules['remove_servers'])
         for server_name in remove_servers:
             server_map.pop(server_name, None)
+        remove_server_keys = cast(Tuple[str, ...], rules['remove_server_keys'])
+        if remove_server_keys:
+            _remove_server_payload_keys(server_map, remove_server_keys)
         return adapted
 
 
@@ -249,6 +253,10 @@ def _normalize_targets(value: object) -> Dict[str, Dict[str, object]]:
                 target_mapping.get('remove_servers'),
                 key='targets.remove_servers',
                 lower=True,
+            ),
+            'remove_server_keys': normalize_optional_str_tuple(
+                target_mapping.get('remove_server_keys'),
+                key='targets.remove_server_keys',
             ),
             'replace_servers': _normalize_replace_rules(
                 target_mapping.get('replace_servers'),
@@ -386,6 +394,18 @@ def _build_replacement_payload(
         meta_payload.update(set_meta)
         replacement['_meta'] = meta_payload
     return replacement
+
+
+def _remove_server_payload_keys(
+    servers: Mapping[str, object],
+    keys: Tuple[str, ...],
+) -> None:
+    for raw_server in servers.values():
+        if not isinstance(raw_server, dict):
+            continue
+        server = cast(Dict[str, object], raw_server)
+        for key in keys:
+            server.pop(key, None)
 
 
 def _build_fallback_payload(rule: Mapping[str, object]) -> Dict[str, object]:

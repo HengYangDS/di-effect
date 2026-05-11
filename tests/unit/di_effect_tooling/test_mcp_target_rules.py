@@ -28,9 +28,7 @@ def test_load_mcp_target_rules_parses_aliases_and_default_target() -> None:
     assert rules.has_target('repo-local-ai') is True
 
 
-def test_apply_mcp_target_payload_replaces_semantic_memory_and_preserves_desktop_commander() -> (
-    None
-):
+def test_apply_mcp_target_payload_replaces_semantic_memory_and_strips_local_metadata() -> None:
     rules = load_mcp_target_rules(root=repository_root())
     payload = {
         'mcpServers': {
@@ -47,6 +45,7 @@ def test_apply_mcp_target_payload_replaces_semantic_memory_and_preserves_desktop
             'desktop-commander': {
                 'command': 'npx',
                 'args': ['-y', '@wonderwhy-er/desktop-commander@0.2.37'],
+                '_meta': {'description': 'desktop', 'priority': 'P2'},
             },
             'filesystem': {'command': 'npx'},
         }
@@ -59,13 +58,15 @@ def test_apply_mcp_target_payload_replaces_semantic_memory_and_preserves_desktop
         '-y',
         '@modelcontextprotocol/server-memory@2026.1.26',
     ]
-    assert adapted['mcpServers']['memory']['_meta'] == {
-        'description': 'Local-client fallback memory endpoint replacing semantic memory.',
-        'priority': 'P1',
-    }
+    assert '_meta' not in adapted['mcpServers']['memory']
+    assert '_meta' not in adapted['mcpServers']['desktop-commander']
     assert 'env' not in adapted['mcpServers']['memory']
-    assert adapted['mcpServers']['desktop-commander'] == payload['mcpServers']['desktop-commander']
+    assert adapted['mcpServers']['desktop-commander'] == {
+        'command': 'npx',
+        'args': ['-y', '@wonderwhy-er/desktop-commander@0.2.37'],
+    }
     assert payload['mcpServers']['memory']['args'] == ['-y', 'mcp-ai-memory@2.0.1']
+    assert '_meta' in payload['mcpServers']['desktop-commander']
 
 
 def test_apply_mcp_target_payload_preserves_default_target_payload() -> None:

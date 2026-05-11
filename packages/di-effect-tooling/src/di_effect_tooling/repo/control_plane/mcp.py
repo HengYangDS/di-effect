@@ -273,11 +273,14 @@ def repo_local_mcp_projection_command(
     targets: Sequence[str],
     check: bool,
     profile: str,
+    ensure_venv: bool = False,
 ) -> str:
     """Return the public command that syncs or checks repo-local MCP targets."""
     parts = build_required_command_plane_tool_command('workspace.mcp.sync-local-clients')
     if check:
         parts.append('--check')
+    if ensure_venv:
+        parts.append('--ensure-venv')
     resolved_profile = text_token(profile)
     if resolved_profile and resolved_profile != authoritative_repo_local_profile():
         parts.extend(['--profile', resolved_profile])
@@ -315,6 +318,7 @@ def _repo_local_mcp_remediation(
         targets=targets,
         check=False,
         profile=profile,
+        ensure_venv=True,
     )
     check_command = repo_local_mcp_projection_command(
         targets=targets,

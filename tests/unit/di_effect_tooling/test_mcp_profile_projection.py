@@ -39,4 +39,5 @@ def test_build_mcp_profile_payload_applies_repo_local_target_rules() -> None:
     memory = payload['mcpServers']['memory']
 
     assert memory['args'] == ['-y', '@modelcontextprotocol/server-memory@2026.1.26']
+    assert all('_meta' not in server for server in payload['mcpServers'].values())
     assert 'env' not in memory

@@ -111,6 +111,7 @@ def test_sync_project_local_mcp_configs_runs_public_command_plane_command(
                 'workspace.mcp.sync-local-clients',
                 '--profile',
                 module.authoritative_repo_local_profile(),
+                '--ensure-venv',
             ),
             {
                 'cwd': tmp_path,
