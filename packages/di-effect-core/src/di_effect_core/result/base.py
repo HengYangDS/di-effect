@@ -9,6 +9,7 @@ Boundary: No IO or effect execution.
 # Imports
 # ============================================================================
 
+from typing import Any
 from typing import Callable
 from typing import ClassVar
 from typing import Generic
