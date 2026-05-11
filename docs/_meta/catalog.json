@@ -178,7 +178,7 @@
       "path": "adr/accepted/adr-002-effect-five-layer.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 13668,
+      "size_bytes": 13673,
       "type": "decision"
     },
     {
@@ -402,7 +402,7 @@
       "path": "adr/accepted/adr-034-pipeline-dsl-specification.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 15654,
+      "size_bytes": 15659,
       "type": "decision"
     },
     {
@@ -773,7 +773,7 @@
       "path": "architecture/architecture-layers/core-components.md",
       "zone": "ARCH",
       "exists": true,
-      "size_bytes": 12821,
+      "size_bytes": 12826,
       "type": "spec"
     },
     {
@@ -787,14 +787,14 @@
       "path": "architecture/architecture-layers/five-layer-architecture.md",
       "zone": "ARCH",
       "exists": true,
-      "size_bytes": 7073,
+      "size_bytes": 7078,
       "type": "spec"
     },
     {
       "path": "architecture/architecture-layers/module-dependencies-and-extensions.md",
       "zone": "ARCH",
       "exists": true,
-      "size_bytes": 17577,
+      "size_bytes": 17582,
       "type": "spec"
     },
     {
@@ -808,7 +808,7 @@
       "path": "architecture/framework-overview-quick-start-and-api-reference.md",
       "zone": "ARCH",
       "exists": true,
-      "size_bytes": 19913,
+      "size_bytes": 19918,
       "type": "spec"
     },
     {
