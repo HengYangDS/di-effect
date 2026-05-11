@@ -19,8 +19,7 @@
 
 - [x] 1.1 Update documentation examples to import `Computation` from
   `di_effect_core.computation.core`.
-- [x] 1.2 Update injector tests to import `Computation` from
-  `di_effect_core.computation.core`.
+- [x] 1.2 Update injector tests to import `Computation` from `di_effect_core.computation.core`.
 
 ## Validation
 

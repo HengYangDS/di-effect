@@ -4,8 +4,8 @@
 
 ## Why
 
-Kernel-convergence closeout exposed residual examples and tests that still import `Computation`
-from the declaration-only `di_effect_core.computation` package root. The public import contract now
+Kernel-convergence closeout exposed residual examples and tests that still import `Computation` from
+the declaration-only `di_effect_core.computation` package root. The public import contract now
 requires concrete-module imports for those symbols, so the residual imports must be aligned before
 closure can be trusted.
 
@@ -32,8 +32,8 @@ None.
 
 ### Modified Capabilities
 
-- `package-isolation`: subject=public-import-contract-closeout; reuse=extend; change=active docs
-  and tests must use concrete-module imports for declaration-only package-root symbols during
+- `package-isolation`: subject=public-import-contract-closeout; reuse=extend; change=active docs and
+  tests must use concrete-module imports for declaration-only package-root symbols during
   kernel-convergence closeout; facet:lifecycle=validation; facet:surface=docs;
   facet:consumer=human,agent; facet:authority=repo-local
 
