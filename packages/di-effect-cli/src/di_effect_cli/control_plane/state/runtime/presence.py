@@ -11,6 +11,8 @@ Boundary: only touches heartbeat files; semantic payload shaping lives in repo.c
 
 import os
 import socket
+from datetime import datetime
+from pathlib import Path
 from typing import Any
 from typing import Dict
 from typing import List
@@ -25,6 +27,7 @@ from di_effect_cli.control_plane.io.json import write_json
 from di_effect_cli.control_plane.io.paths import resolve_runtime_paths
 from di_effect_cli.control_plane.state.runtime.directives import sync_active_directive
 from di_effect_stdlib.runtime.time import utc_datetime
+from di_effect_stdlib.runtime.time import utc_now_token
 from di_effect_tooling.repo.control_plane.presence import apply_presence_progress_metadata
 from di_effect_tooling.repo.control_plane.presence import build_agent_presence_payload
 from di_effect_tooling.repo.control_plane.presence import build_agent_presence_runtime_payload
@@ -39,6 +42,8 @@ from di_effect_tooling.repo.control_plane.runtime.coordination import prune_stal
 # ============================================================================
 
 _PRESENCE_DIR_NAME = 'presence'
+_PRESENCE_ARCHIVE_DIR_NAME = 'archive'
+_PRESENCE_RETIRE_AFTER_SECONDS = 7 * 24 * 60 * 60
 
 # ============================================================================
 # Public API
@@ -103,13 +108,9 @@ def load_agent_heartbeats(*, paths: Optional[object] = None) -> List[Dict[str, A
 
     if presence_dir.exists():
         for path in sorted(presence_dir.glob('*.json')):
-            heartbeats.append(
-                project_file_presence_payload(
-                    read_json(path) or {},
-                    path=path,
-                    now=now,
-                )
-            )
+            heartbeat = _live_presence_payload(path, now=now)
+            if heartbeat is not None:
+                heartbeats.append(heartbeat)
 
     for pulse in list_active_pulses(root=runtime_paths.root):
         existing = next((item for item in heartbeats if item['agent_id'] == pulse.agent_id), None)
@@ -127,6 +128,58 @@ def load_agent_heartbeats(*, paths: Optional[object] = None) -> List[Dict[str, A
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _live_presence_payload(path: Path, *, now: datetime) -> Optional[Dict[str, Any]]:
+    payload = project_file_presence_payload(
+        read_json(path) or {},
+        path=path,
+        now=now,
+    )
+    if _presence_retired(payload, presence_path=path, now=now):
+        _archive_presence_file(path)
+        return None
+    return payload
+
+
+def _presence_retired(
+    payload: Mapping[str, Any],
+    *,
+    presence_path: Path,
+    now: datetime,
+) -> bool:
+    age_seconds = _presence_age_seconds(payload, presence_path=presence_path, now=now)
+    return age_seconds is not None and age_seconds > _PRESENCE_RETIRE_AFTER_SECONDS
+
+
+def _presence_age_seconds(
+    payload: Mapping[str, Any],
+    *,
+    presence_path: Path,
+    now: datetime,
+) -> Optional[int]:
+    payload_age = payload.get('age_seconds')
+    if isinstance(payload_age, int) and not isinstance(payload_age, bool):
+        return max(0, payload_age)
+    try:
+        return max(0, int(now.timestamp() - presence_path.stat().st_mtime))
+    except OSError:
+        return None
+
+
+def _archive_presence_file(path: Path) -> None:
+    archive_dir = path.parent / _PRESENCE_ARCHIVE_DIR_NAME
+    archive_dir.mkdir(parents=True, exist_ok=True)
+    target = archive_dir / path.name
+    if target.exists():
+        target = archive_dir / '{}.{}.json'.format(
+            path.stem,
+            utc_now_token(separator='T', suffix='Z'),
+        )
+    try:
+        path.replace(target)
+    except OSError:
+        return
 
 
 def _safe_agent_filename(agent_id: str) -> str:

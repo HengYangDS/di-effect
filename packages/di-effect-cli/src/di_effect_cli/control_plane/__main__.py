@@ -58,7 +58,7 @@ _HELP_TOKENS = frozenset({'-h', '--help', 'help'})
 _COMPLETION_SUFFIX = '_COMPLETE'
 # Observation and state-repair commands must run before changed-scope governance can be trusted.
 _NON_BOOTSTRAPPED_ROOT_COMMANDS = frozenset(
-    {'check', 'doctor', 'observe', 'pulse', 'status', 'sync', 'sync-state'}
+    {'check', 'compact', 'doctor', 'observe', 'pulse', 'status', 'sync', 'sync-state'}
 )
 
 # ============================================================================

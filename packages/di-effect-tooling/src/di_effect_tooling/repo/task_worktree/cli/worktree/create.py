@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -25,6 +26,7 @@ from di_effect_tooling.cli.runtime_support.contracts.task_lifecycle import (
 )
 from di_effect_tooling.cli.runtime_support.contracts.task_lifecycle import TASK_BRANCH_ARGUMENT
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.repo.paths.state.tools import resolve_tools_state_subdir
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.repo.task_worktree.bootstrap.control import ensure_task_worktree
 from di_effect_tooling.repo.task_worktree.branches.identity import normalize_task_branch_name
@@ -56,6 +58,8 @@ _PYCHARM_LAUNCHER_OPTION = typer.Option(
     '--pycharm-launcher',
     help='Explicit PyCharm launcher path or command name.',
 )
+
+_MUTATION_DISABLED_MARKER = 'MUTATION_DISABLED.json'
 
 
 @app.command()
@@ -109,6 +113,11 @@ def _run(args: object, *, current_root: Path) -> int:
             pycharm_launcher=getattr(args, 'pycharm_launcher', None),
         )
     except RuntimeError as exc:
+        _write_mutation_disabled_marker(
+            result.worktree_path,
+            task_branch=result.task_branch,
+            reason=str(exc),
+        )
         emit_line(str(exc), file=sys.stderr)
         return 1
 
@@ -123,3 +132,26 @@ def _run(args: object, *, current_root: Path) -> int:
     if post_create_result.pycharm_launched:
         emit_line(f'Opened PyCharm for {result.worktree_path.as_posix()}')
     return 0
+
+
+def _write_mutation_disabled_marker(
+    worktree_path: Path,
+    *,
+    task_branch: str,
+    reason: str,
+) -> None:
+    marker_path = (
+        resolve_tools_state_subdir(worktree_path, 'control_plane') / _MUTATION_DISABLED_MARKER
+    )
+    write_json_mapping(
+        marker_path,
+        {
+            'mutation_disabled': True,
+            'reason': reason,
+            'task_branch': task_branch,
+            'worktree_path': worktree_path.as_posix(),
+            'recovery_command': 'di-effect control-plane init',
+        },
+        ensure_parent=True,
+        sort_keys=True,
+    )

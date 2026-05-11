@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.repo.task_worktree.cli.worktree.create as module
+from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_tooling.repo.task_worktree.bootstrap.control import TaskWorktreeBootstrapResult
 from di_effect_tooling.repo.task_worktree.post_create.control import TaskWorktreePostCreateResult
 from di_effect_tooling.repo.task_worktree.primary.status import PrimaryWorktreeStatus
@@ -243,6 +244,12 @@ def test_run_returns_error_when_post_create_actions_fail(
     )
 
     assert code == 1
+    marker = load_json_mapping(
+        created.resolve() / 'var' / 'tools' / 'control_plane' / 'MUTATION_DISABLED.json'
+    )
+    assert marker['mutation_disabled'] is True
+    assert marker['reason'] == 'Requested PyCharm launcher was not found'
+    assert marker['task_branch'] == 'task/demo'
 
 
 def test_run_prepares_cli_args_before_dispatch(

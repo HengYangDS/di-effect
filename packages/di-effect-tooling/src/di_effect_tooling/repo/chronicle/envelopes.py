@@ -43,6 +43,7 @@ CHRONICLE_TAO_REF = 'system/tao.md'
 CHRONICLE_SUCCESS_ESCAPE_DISTANCE = 0
 CHRONICLE_FAILURE_ESCAPE_DISTANCE = 3
 CHRONICLE_SUCCESS_JUDGMENT = 'success'
+CHRONICLE_REF_PREVIEW_LIMIT = 100
 TRANSITION_CHRONICLE_INDEX_FIELDS = (
     'agent',
     'task_id',
@@ -118,10 +119,10 @@ def project_transition_chronicle_event(
     if status:
         chronicle['status'] = status
 
-    inscription_refs = extract_transition_inscription_refs(event, payload_dict)
-    if inscription_refs:
-        chronicle['inscription_refs'] = inscription_refs
-        chronicle['paths'] = list(inscription_refs)
+    _attach_bounded_inscription_refs(
+        chronicle,
+        extract_transition_inscription_refs(event, payload_dict),
+    )
 
     return chronicle
 
@@ -144,7 +145,7 @@ def project_plan_chronicle_event(
     event['recorded_at_utc'] = recorded_at
     event['generated_at_utc'] = str(plan.get('generated_at_utc') or '').strip()
     event['transitions'] = _plan_transition_rows(plan)
-    event['inscription_refs'] = _plan_inscription_refs(plan)
+    _attach_bounded_inscription_refs(event, _plan_inscription_refs(plan))
     event['judgment'] = 'compiled'
     event['returned_to_deep'] = False
     event['escape_distance'] = CHRONICLE_SUCCESS_ESCAPE_DISTANCE
@@ -180,9 +181,6 @@ def project_run_chronicle_event(
             'judgment': judgment_token,
             'reason': str(reason or '').strip(),
             'notes': _compose_chronicle_notes(reason=reason, detail=detail),
-            'inscription_refs': chronicle_string_tokens(
-                inscription_refs if inscription_refs is not None else _plan_inscription_refs(plan)
-            ),
             'returned_to_deep': judgment_token != CHRONICLE_SUCCESS_JUDGMENT,
             'escape_distance': _chronicle_escape_distance(judgment_token),
             'path_count': _plan_summary_value(plan, 'path_count') if plan else 0,
@@ -196,6 +194,12 @@ def project_run_chronicle_event(
             if plan
             else 0,
         }
+    )
+    _attach_bounded_inscription_refs(
+        event,
+        chronicle_string_tokens(
+            inscription_refs if inscription_refs is not None else _plan_inscription_refs(plan)
+        ),
     )
     event['stage'] = str(stage or '').strip()
     return event
@@ -529,6 +533,19 @@ def _plan_inscription_refs(plan: Optional[Dict[str, object]]) -> List[str]:
     if not isinstance(plan, dict):
         return []
     return chronicle_string_tokens(plan.get('paths'))
+
+
+def _attach_bounded_inscription_refs(target: Dict[str, object], refs: Iterable[str]) -> None:
+    tokens = chronicle_string_tokens(refs)
+    if not tokens:
+        return
+    preview = tokens[:CHRONICLE_REF_PREVIEW_LIMIT]
+    target['inscription_refs'] = preview
+    target['paths'] = list(preview)
+    target['inscription_ref_count'] = len(tokens)
+    if len(tokens) > len(preview):
+        target['inscription_refs_truncated'] = True
+        target['inscription_ref_preview_limit'] = CHRONICLE_REF_PREVIEW_LIMIT
 
 
 def _plan_summary_value(plan: Optional[Dict[str, object]], key: str) -> int:

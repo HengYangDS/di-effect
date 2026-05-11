@@ -47,6 +47,7 @@ _RUNTIME_DIRECTIVE_RELS = (
     Path('var/tools/control_plane/directive.json'),
     Path('var/tools/agents/directive.json'),
 )
+_MUTATION_DISABLED_MARKER_REL = Path('var/tools/control_plane/MUTATION_DISABLED.json')
 _OPEN_SPEC_CHANGES_REL = Path('openspec/changes')
 _OPEN_SPEC_CHANGE_FILES = ('proposal.md', 'design.md', 'tasks.md')
 
@@ -83,8 +84,17 @@ def build_worktree_intent_payload(
     dirty_rows = [row for row in rows if bool(row.get('dirty'))]
     drift_rows = [row for row in rows if bool(row.get('directive_drift'))]
     current_drift_rows = [row for row in drift_rows if bool(row.get('current'))]
+    mutation_disabled_rows = [row for row in rows if bool(row.get('mutation_disabled'))]
+    current_mutation_disabled_rows = [
+        row for row in mutation_disabled_rows if bool(row.get('current'))
+    ]
     active_change_count = sum(int_token(row.get('active_openspec_change_count')) for row in rows)
-    warnings = _warnings(dirty_rows=dirty_rows, drift_rows=drift_rows, current_root=current_root)
+    warnings = _warnings(
+        dirty_rows=dirty_rows,
+        drift_rows=drift_rows,
+        mutation_disabled_rows=mutation_disabled_rows,
+        current_root=current_root,
+    )
     return {
         'available': True,
         'summary': {
@@ -94,6 +104,8 @@ def build_worktree_intent_payload(
             'directive_drift_worktrees': len(drift_rows),
             'current_directive_drift_worktrees': len(current_drift_rows),
             'peer_directive_drift_worktrees': len(drift_rows) - len(current_drift_rows),
+            'mutation_disabled_worktrees': len(mutation_disabled_rows),
+            'current_mutation_disabled_worktrees': len(current_mutation_disabled_rows),
         },
         'worktrees': rows,
         'warnings': warnings,
@@ -115,6 +127,8 @@ def _empty_payload(*, available: bool) -> Dict[str, Any]:
             'directive_drift_worktrees': 0,
             'current_directive_drift_worktrees': 0,
             'peer_directive_drift_worktrees': 0,
+            'mutation_disabled_worktrees': 0,
+            'current_mutation_disabled_worktrees': 0,
         },
         'worktrees': [],
         'warnings': [],
@@ -159,6 +173,7 @@ def _worktree_row(
     active_changes = _active_openspec_changes(root, dirty_paths=dirty_paths)
     tracked_directive = _tracked_directive(root)
     runtime_directive = _runtime_directive(root, runtime_dir=runtime_dir)
+    mutation_disabled = _mutation_disabled_payload(root)
     directive_drift = _directive_drift(tracked_directive, runtime_directive)
     dirty_prefixes = _path_prefixes(dirty_paths)
     role = _role(
@@ -193,6 +208,10 @@ def _worktree_row(
         'tracked_directive': tracked_directive,
         'runtime_directive': runtime_directive,
         'directive_drift': directive_drift,
+        'mutation_disabled': bool(mutation_disabled),
+        'mutation_disabled_reason': text_token(mutation_disabled.get('reason')),
+        'mutation_disabled_marker': text_token(mutation_disabled.get('path')),
+        'mutation_disabled_recovery_command': text_token(mutation_disabled.get('recovery_command')),
     }
 
 
@@ -320,6 +339,28 @@ def _directive_payload(path: Path, *, root: Path) -> Dict[str, Any]:
     }
 
 
+def _mutation_disabled_payload(root: Path) -> Dict[str, Any]:
+    path = root / _MUTATION_DISABLED_MARKER_REL
+    if not path.is_file():
+        return {}
+    try:
+        raw = load_json_mapping(path)
+    except (OSError, TypeError, UnicodeDecodeError, ValueError):
+        return {
+            'path': format_path(path, root),
+            'reason': 'mutation disabled marker is unreadable',
+            'recovery_command': 'di-effect control-plane init',
+        }
+    if not bool(raw.get('mutation_disabled')):
+        return {}
+    return {
+        'path': format_path(path, root),
+        'reason': text_token(raw.get('reason')),
+        'recovery_command': text_token(raw.get('recovery_command'))
+        or 'di-effect control-plane init',
+    }
+
+
 def _directive_drift(tracked: Mapping[str, Any], runtime: Mapping[str, Any]) -> bool:
     if not tracked:
         return False
@@ -413,6 +454,7 @@ def _warnings(
     *,
     dirty_rows: Sequence[Mapping[str, Any]],
     drift_rows: Sequence[Mapping[str, Any]],
+    mutation_disabled_rows: Sequence[Mapping[str, Any]],
     current_root: str,
 ) -> List[str]:
     warnings: List[str] = []
@@ -426,6 +468,10 @@ def _warnings(
     if drift_rows:
         warnings.append(
             f'Worktree runtime directive drift present: {_row_preview(drift_rows)}. Re-project runtime directive before relying on agent memory.'
+        )
+    if mutation_disabled_rows:
+        warnings.append(
+            f'Mutation-disabled worktree present: {_row_preview(mutation_disabled_rows)}. Reinitialize control-plane runtime before mutation.'
         )
     return warnings
 
