@@ -347,6 +347,8 @@ scope is unavailable.
 - WHEN the command resolves that scope
 - THEN it MUST consume the repo-runtime changed-scope helper surface
 - AND it MUST NOT import the low-level changed-scope transport reader directly
+- AND scope-resolution error reporting MUST preserve typed finding rows and summary counts for
+  downstream quality gates
 
 #### Scenario: rewrite governance logic can live in the tooling library surface
 

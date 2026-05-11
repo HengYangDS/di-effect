@@ -13,9 +13,11 @@ from datetime import datetime
 from datetime import timezone
 from pathlib import Path
 from typing import Dict
+from typing import List
 from typing import Mapping
 from typing import Optional
 from typing import Sequence
+from typing import cast
 
 from di_effect_stdlib.io.text import read_text_lines
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -66,24 +68,24 @@ def run_collaboration_hardening(args: RuntimeNamespace) -> int:
         refresh_cli_metadata=namespace_bool(args, 'refresh_cli_metadata', True),
     )
     if scope_error:
-        findings = list(
-            payload.get('findings') if isinstance(payload.get('findings'), list) else []
-        )
+        findings = _payload_findings(payload)
         findings.append(_finding('changed_scope_resolution', 'error', scope_error))
         payload = dict(payload, summary=_summary(findings), findings=findings)
     summary = mapping_or_empty(payload.get('summary'))
+    pass_count = _summary_count(summary.get('pass'))
+    fixed_count = _summary_count(summary.get('fixed'))
+    open_count = _summary_count(summary.get('open'))
+    error_count = _summary_count(summary.get('error'))
     emit_line(
         'Collaboration hardening summary: pass={pass_count} fixed={fixed_count} '
         'open={open_count} error={error_count}'.format(
-            pass_count=summary.get('pass', 0),
-            fixed_count=summary.get('fixed', 0),
-            open_count=summary.get('open', 0),
-            error_count=summary.get('error', 0),
+            pass_count=pass_count,
+            fixed_count=fixed_count,
+            open_count=open_count,
+            error_count=error_count,
         )
     )
-    if namespace_bool(args, 'fail_on_open') and (
-        int(summary.get('open', 0) or 0) > 0 or int(summary.get('error', 0) or 0) > 0
-    ):
+    if namespace_bool(args, 'fail_on_open') and (open_count > 0 or error_count > 0):
         return 1
     return 0
 
@@ -122,6 +124,25 @@ def build_collaboration_hardening_report(
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _payload_findings(payload: Mapping[str, object]) -> List[Mapping[str, object]]:
+    raw_findings = payload.get('findings')
+    if not isinstance(raw_findings, list):
+        return []
+    findings: List[Mapping[str, object]] = []
+    for item in raw_findings:
+        if isinstance(item, dict):
+            findings.append(cast(Mapping[str, object], item))
+    return findings
+
+
+def _summary_count(value: object) -> int:
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str) and value.strip():
+        return int(value)
+    return 0
 
 
 def _registry_finding() -> Dict[str, object]:
