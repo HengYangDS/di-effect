@@ -53,14 +53,7 @@ def canonicalize_value(value: object) -> object:
 
 
 def canonicalize_ir(payload: Mapping[str, object]) -> str:
-    """Canonicalize and hash one IR payload using the best available engine.
-
-    Args:
-        payload (Mapping[str, object]): IR payload to hash.
-
-    Returns:
-        str: Hexadecimal hash of the canonicalized payload.
-    """
+    """Canonicalize and hash one IR payload using the best available engine."""
     import json
 
     canonical = canonicalize_value(payload)
@@ -68,11 +61,15 @@ def canonicalize_ir(payload: Mapping[str, object]) -> str:
         try:
             return cast(str, di_effect_ir_canonicalizer.canonicalize_ir(json.dumps(canonical)))
         except Exception:  # noqa: BLE001, S110
-            # Fallback to pure-Python hashing if Rust engine fails
-            pass
+            return _hash_canonical_payload(canonical)
 
-    # Fallback to pure-Python hashing
+    return _hash_canonical_payload(canonical)
+
+
+def _hash_canonical_payload(canonical: object) -> str:
+    """Hash one JSON-canonical payload with the pure-Python fallback."""
     import hashlib
+    import json
 
     content = json.dumps(canonical, sort_keys=True)
     return hashlib.sha256(content.encode('utf-8')).hexdigest()

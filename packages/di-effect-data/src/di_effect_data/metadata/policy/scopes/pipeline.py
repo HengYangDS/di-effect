@@ -140,15 +140,7 @@ def _validate_lifecycle_semantics(metadata: Mapping[str, object]) -> list:
 
 
 def _validate_audit_semantics(metadata: Mapping[str, object], strict: bool) -> list:
-    """Validate audit envelope semantics for IR consistency.
-
-    Args:
-        metadata (Mapping[str, object]): Pipeline metadata to inspect.
-        strict (bool): Whether to treat missing audit fields as errors.
-
-    Returns:
-        list: Validation issues for audit semantics.
-    """
+    """Validate audit envelope semantics for IR consistency."""
     issues = []
     level = LEVEL_ERROR if strict else LEVEL_WARNING
 

@@ -99,11 +99,7 @@ def _safe_encode_mapping(values: Mapping[str, object]) -> dict:
 
 
 def _load_stdlib_logging() -> Optional[object]:
-    """Return the tracked stdlib logging module when importable.
-
-    Returns:
-        Optional[object]: Imported module handle when available, else None.
-    """
+    """Return the tracked stdlib logging module when importable."""
     try:
         return importlib.import_module('di_effect_stdlib.logging')
     except ImportError:

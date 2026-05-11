@@ -41,10 +41,10 @@ _STRUCTLOG = observability_optional_dependency(DEPENDENCY_STRUCTLOG)
 
 def get_logger(name: str = 'di-effect') -> DynamicValue:
     """Return a structured logger if available."""
-    if optional_available(_STDLIB_LOGGING) and optional_available(_STRUCTLOG):
+    stdlib_logging = _load_stdlib_logging()
+    if stdlib_logging is not None and optional_available(_STRUCTLOG):
         with suppress(DependencyError, RuntimeError):
-            stdlib_logging = _STDLIB_LOGGING.require('StructuredLoggingPlugin')
-            return stdlib_logging.get_logger(name)
+            return stdlib_logging.require('StructuredLoggingPlugin').get_logger(name)
     if optional_available(_STRUCTLOG):
         structlog = _STRUCTLOG.require('StructuredLoggingPlugin')
         return structlog.get_logger(name)
@@ -95,3 +95,8 @@ class StructuredLoggingPlugin:
 def _safe_encode_mapping(values: Mapping[str, object]) -> dict:
     """Return a safely encoded mapping."""
     return {key: safe_encode(value) for key, value in values.items()}
+
+
+def _load_stdlib_logging() -> Optional[object]:
+    """Return the tracked stdlib logging dependency when configured."""
+    return _STDLIB_LOGGING

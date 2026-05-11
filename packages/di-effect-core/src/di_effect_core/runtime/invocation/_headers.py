@@ -20,18 +20,6 @@ from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.strings import normalize_optional_str
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'coerce_header_value',
-    'find_header_value',
-    'header_mapping_from',
-    'iter_headers',
-    'normalize_header_name',
-]
-
-# ============================================================================
 # Types and Constants
 # ============================================================================
 
@@ -43,30 +31,12 @@ _HEADER_MAPPING_EXCEPTIONS = (TypeError, ValueError)
 
 
 def normalize_header_name(name: str) -> str:
-    """Normalize a header name for comparisons.
-
-    Args:
-        name (str): Header name to normalize.
-
-    Returns:
-        str: Lowercased, non-empty header name.
-    """
+    """Normalize a header name for comparisons."""
     return normalize_non_empty_str(name, field='header', lower=True)
 
 
 def coerce_header_value(value: Any, field: str) -> Optional[str]:
-    """Coerce a header value to a normalized string.
-
-    Args:
-        value (Any): Header value to coerce.
-        field (str): Field name used in error messages.
-
-    Returns:
-        Optional[str]: Normalized string value or None when empty.
-
-    Raises:
-        TypeError: If the value is not `str` or `bytes`.
-    """
+    """Coerce a header value to a normalized string."""
     if value is None:
         return None
     if isinstance(value, bytes):
@@ -77,29 +47,14 @@ def coerce_header_value(value: Any, field: str) -> Optional[str]:
 
 
 def iter_headers(headers: Optional[Mapping[object, Any]]) -> Iterable[Tuple[object, Any]]:
-    """Return an iterable of header items.
-
-    Args:
-        headers (Optional[Mapping[object, Any]]): Mapping of header keys to values.
-
-    Returns:
-        Iterable[Tuple[object, Any]]: Iterable of header pairs.
-    """
+    """Return an iterable of header items."""
     if not headers:
         return []
     return list(headers.items())
 
 
 def find_header_value(headers: Optional[Mapping[object, Any]], name: str) -> Optional[Any]:
-    """Find a header value by name using case-insensitive matching.
-
-    Args:
-        headers (Optional[Mapping[object, Any]]): Mapping of header keys to values.
-        name (str): Header name to search for.
-
-    Returns:
-        Optional[Any]: Matching header value or None when missing.
-    """
+    """Find a header value by name using case-insensitive matching."""
     normalized = normalize_header_name(name)
     for key, value in iter_headers(headers):
         header_key = key.decode(DEFAULT_ENCODING) if isinstance(key, bytes) else key
@@ -109,14 +64,7 @@ def find_header_value(headers: Optional[Mapping[object, Any]], name: str) -> Opt
 
 
 def header_mapping_from(headers: Any) -> Optional[Mapping[object, Any]]:
-    """Normalize one header container to a mapping.
-
-    Args:
-        headers (Any): Header mapping or iterable of pairs.
-
-    Returns:
-        Optional[Mapping[object, Any]]: Mapping of headers, or None when input is invalid.
-    """
+    """Normalize one header container to a mapping."""
     if not headers:
         return None
     if isinstance(headers, Mapping):

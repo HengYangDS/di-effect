@@ -17,15 +17,6 @@ from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'build_linked_worktree_compose_override',
-    'prepare_linked_worktree_compose_override',
-]
-
-# ============================================================================
 # Types and Constants
 # ============================================================================
 
@@ -37,15 +28,7 @@ _GITDIR_PREFIX = 'gitdir:'
 
 
 def build_linked_worktree_compose_override(root: Path) -> Optional[str]:
-    """Build a compose override for linked worktree git metadata.
-
-    Args:
-        root (Path): Repository root or worktree checkout root.
-
-    Returns:
-        Optional[str]: Override YAML when the checkout is a linked worktree,
-            otherwise `None`.
-    """
+    """Build a compose override for linked worktree git metadata."""
     repo_root = Path(root).resolve()
     git_pointer = _read_git_pointer(repo_root / '.git')
     if git_pointer is None:
@@ -80,16 +63,7 @@ def build_linked_worktree_compose_override(root: Path) -> Optional[str]:
 
 
 def prepare_linked_worktree_compose_override(root: Path, output_path: Path) -> Optional[Path]:
-    """Materialize a linked-worktree compose override when needed.
-
-    Args:
-        root (Path): Repository root or worktree checkout root.
-        output_path (Path): Override file path to write.
-
-    Returns:
-        Optional[Path]: Written file path when a linked-worktree override is
-            required, else `None`.
-    """
+    """Materialize a linked-worktree compose override when needed."""
     payload = build_linked_worktree_compose_override(root)
     target = Path(output_path)
     if payload is None:

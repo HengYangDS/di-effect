@@ -164,7 +164,8 @@ def filter_data_map_snapshot(
 
     results = []
     for item in mapping_list(snapshot.get('datasets')):
-        if owner_value and str(item.get('owner', '')).lower() != owner_value:
+        item_map = mapping_payload(item)
+        if owner_value and str(item_map.get('owner', '')).lower() != owner_value:
             continue
         if tier_value and str(item_map.get('tier', '')).lower() != tier_value:
             continue
@@ -191,7 +192,7 @@ def filter_data_map_snapshot(
             ).lower()
             if query not in haystack:
                 continue
-        results.append(item)
+        results.append(item_map)
     return tuple(results)
 
 
@@ -302,6 +303,7 @@ def _collect_lineage_edges(
     for step in spec.ordered_steps():
         if not step.inputs or not step.outputs:
             continue
+        pipeline_hash = spec.metadata.get('pipeline.ir.hash') if spec.metadata else None
         logical_hash = step.metadata.get('query.ir.logical.hash') if step.metadata else None
         for input_ds in step.inputs:
             for output_ds in step.outputs:
@@ -326,15 +328,7 @@ def _lineage_kernel_from_entries(
     dataset_ids: Iterable[str],
     lineage: Iterable[Mapping[str, object]],
 ) -> GraphKernel:
-    """Build one lineage graph kernel from snapshot lineage payloads.
-
-    Args:
-        dataset_ids (Iterable[str]): Initial dataset identifiers.
-        lineage (Iterable[Mapping[str, object]]): Set of lineage edge payloads.
-
-    Returns:
-        GraphKernel: The resulting lineage graph kernel.
-    """
+    """Build one lineage graph kernel from snapshot lineage payloads."""
     normalized_ids = {
         str(dataset_id).strip() for dataset_id in dataset_ids if str(dataset_id).strip()
     }

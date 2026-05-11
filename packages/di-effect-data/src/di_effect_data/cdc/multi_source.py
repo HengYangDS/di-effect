@@ -38,18 +38,7 @@ def build_fused_cdc_payload(
     source_field: str = 'source',
     after_fields: Optional[Sequence[str]] = None,
 ) -> Dict[str, object]:
-    """Build a fused CDC payload from an arbitrary number of sources.
-
-    Args:
-        sources (Mapping[str, Iterable[Mapping[str, object]]]): Source name to row iterable mapping.
-        key_field (str): Field containing the primary key.
-        ts_field (str): Field containing the timestamp.
-        source_field (str): Field containing the source identifier.
-        after_fields (Optional[Sequence[str]]): Fields to include in 'after' payload.
-
-    Returns:
-        Dict[str, object]: Fused CDC payload.
-    """
+    """Build a fused CDC payload from an arbitrary number of sources."""
     all_rows = []
     source_counts = {}
     for name, rows in sources.items():
@@ -61,7 +50,7 @@ def build_fused_cdc_payload(
             row_dict[source_field] = name
             all_rows.append(row_dict)
 
-    events: List[Event] = []
+    events: List[_Event] = []
     seq_by_pk: Dict[str, int] = {}
     sources_by_pk: Dict[str, set] = {}
     latest_source: Dict[str, str] = {}

@@ -35,9 +35,5 @@ def _load_snapshot() -> Mapping[str, object]:
     return load_json_mapping(path)
 
 
-def _get_data_map() -> Mapping[str, object]:
-    return _load_snapshot()
-
-
 if app is not None:
-    app.get('/data-map')(_get_data_map)
+    app.get('/data-map')(_load_snapshot)

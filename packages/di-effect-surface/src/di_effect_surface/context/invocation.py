@@ -26,8 +26,6 @@ from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.runtime.invocation._headers import coerce_header_value
 from di_effect_core.runtime.invocation._headers import find_header_value
 from di_effect_core.scope.builder import context_builder
-from di_effect_stdlib.interop.headers import coerce_header_value
-from di_effect_stdlib.interop.headers import find_header_value
 
 # ============================================================================
 # Types and Constants
@@ -90,7 +88,7 @@ def invocation_context_from_mapping(
         request_id=request_id,
         user_id=user_id,
         trace_id=trace_id,
-        metadata=pmap(metadata or {}),
+        metadata=map_backend(metadata or {}),
     )
 
 
@@ -130,14 +128,7 @@ def get_invocation_context(key: str = DEFAULT_INVOCATION_KEY) -> Optional[Invoca
 
 
 def _normalize_alias_keys(alias_keys: Optional[Sequence[str]]) -> Tuple[str, ...]:
-    """Normalize alias keys passed to invocation_context_scope.
-
-    Args:
-        alias_keys (Optional[Sequence[str]]): Alias keys requested for the same context binding.
-
-    Returns:
-        Tuple[str, ...]: Normalized alias keys in declaration order.
-    """
+    """Normalize alias keys passed to invocation_context_scope."""
     if alias_keys is None:
         return ()
     return tuple(normalize_non_empty_str(alias_key, field='alias_key') for alias_key in alias_keys)

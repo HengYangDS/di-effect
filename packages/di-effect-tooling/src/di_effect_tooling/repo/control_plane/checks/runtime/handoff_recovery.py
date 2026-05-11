@@ -12,7 +12,6 @@ Exit codes:
 import posixpath
 from collections.abc import Mapping as MappingABC
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
