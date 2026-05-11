@@ -119,10 +119,3 @@ track = "shared"
 role = "proof"
 disposition = "keep"
 reason = "Canonical verification host for shared test support and fixtures."
-
-[[package]]
-name = "di-effect-ir-canonicalizer"
-track = "system"
-role = "kernel"
-disposition = "keep"
-reason = "Rust-based IR canonicalizer for deterministic hashing and cross-language consistency."
