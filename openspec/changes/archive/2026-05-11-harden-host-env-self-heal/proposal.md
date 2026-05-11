@@ -18,10 +18,10 @@ on disk.
 
 In scope:
 
-- make `di-effect env python --ensure` synchronize the locked dev requirements proof before
-  printing the canonical interpreter path
-- make the root `di-effect` wrapper bootstrap the canonical pixi env and replay the tracked dev
-  lock when the command-plane entrypoint is not import-ready
+- make `di-effect env python --ensure` synchronize the locked dev requirements proof before printing
+  the canonical interpreter path
+- make the root `di-effect` wrapper bootstrap the canonical pixi env and replay the tracked dev lock
+  when the command-plane entrypoint is not import-ready
 - remove the system-`python3` fallback for normal root command execution when the canonical pixi env
   is broken
 - update docs and tests so the ensure contract no longer advertises interpreter-only readiness
@@ -44,8 +44,8 @@ None.
 
 - `runtime-readiness`: change=canonical host-env ensure surfaces MUST repair or report missing
   locked dev requirements before reporting the host env as ready; subject=host-env-bootstrap;
-  reuse=extend; facet:lifecycle=runtime,validation; facet:surface=cli,docs;
-  facet:execution=host; facet:consumer=human,agent; facet:authority=repo-local
+  reuse=extend; facet:lifecycle=runtime,validation; facet:surface=cli,docs; facet:execution=host;
+  facet:consumer=human,agent; facet:authority=repo-local
 
 ---
 

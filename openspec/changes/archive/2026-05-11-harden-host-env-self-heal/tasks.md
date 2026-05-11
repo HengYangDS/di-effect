@@ -4,8 +4,8 @@
 
 ## Status
 
-- State: active
-- Progress: 8/9 completed
+- State: completed
+- Progress: 9/9 completed
 - Last Updated: 2026-05-11
 
 ---
@@ -36,4 +36,4 @@
 
 ## Closeout
 
-- [ ] 3.1 Archive the OpenSpec change after the implementation lands.
+- [x] 3.1 Archive the OpenSpec change after the implementation lands.
