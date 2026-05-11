@@ -2887,6 +2887,19 @@
       "path": [
         "repo",
         "opportunity",
+        "collaboration-hardening"
+      ],
+      "module": "di_effect_tooling.repo.opportunity.cli.command",
+      "help": "Validate collaboration hardening command-plane and pre-push bindings.",
+      "prefix": [
+        "collaboration-hardening"
+      ],
+      "example": "di-effect repo opportunity collaboration-hardening"
+    },
+    {
+      "path": [
+        "repo",
+        "opportunity",
         "learning-tune"
       ],
       "module": "di_effect_tooling.repo.opportunity.cli.command",

@@ -33,6 +33,7 @@ from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.runtime_support.contracts.surface import check_option
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
 from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.repo.opportunity.collaboration_hardening import run_collaboration_hardening
 from di_effect_tooling.repo.opportunity.refactor import build_refactor_destructive_lane
 from di_effect_tooling.repo.opportunity.refactor import build_refactor_graph_index
 from di_effect_tooling.repo.opportunity.refactor import build_refactor_opportunity_report
@@ -193,6 +194,27 @@ CHECK_TASKS_OPTION = check_option(help_text='Verify task projection without writ
 CHECK_REFACTOR_REPORT_OPTION = check_option(help_text='Verify refactor report without writing.')
 
 CHECK_REFACTOR_ARTIFACT_OPTION = check_option(help_text='Verify refactor artifact without writing.')
+
+
+@app.command(name='collaboration-hardening')
+def _collaboration_hardening(
+    ctx: typer.Context,
+    apply: bool = typer.Option(False, '--apply', help='Apply safe collaboration hardening fixes.'),
+    refresh_cli_metadata: bool = typer.Option(
+        True,
+        '--refresh-cli-metadata/--no-refresh-cli-metadata',
+        help='Retain compatibility with the historical hardening command surface.',
+    ),
+    fail_on_open: bool = typer.Option(
+        False,
+        '--fail-on-open',
+        help='Exit non-zero when open hardening findings remain.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_local_prepared_command(locals(), runner=run_collaboration_hardening)
 
 
 @app.command(name='skill-scan')

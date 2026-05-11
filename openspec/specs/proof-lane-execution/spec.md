@@ -7,7 +7,9 @@
 How proof lanes execute safely, batch work, and verify end-to-end operational flows.
 
 ---
+
 ## Requirements
+
 ### Requirement: Pre-commit Uses a Safe File-Scoped Fast Path
 
 The repository pre-commit hook MUST prefer explicit file-scoped execution only when staged files do
@@ -346,6 +348,14 @@ scope is unavailable.
 - AND the script entrypoint MUST retain the orchestration responsibility instead of importing
   private helpers from another script module
 
+#### Scenario: pre-push builds the registered collaboration-hardening command
+
+- GIVEN `.githooks/pre-push` plans the collaboration-hardening proof step
+- WHEN it resolves the executable command for that step
+- THEN the command-plane registry MUST expose `repo.opportunity.collaboration-hardening`
+- AND the hook MUST build that command through the registered command-plane tool id
+- AND it MUST NOT reference a retired `scripts.maintenance.harden_collaboration` entrypoint
+
 ### Requirement: Full Policy Mode Reuses Safe Read-Only Acceleration
 
 The repository MUST limit bounded read-only parallelism, cache-backed env overrides, and equivalent
@@ -370,9 +380,7 @@ optimizations that preserve repo-wide proof scope.
 
 #### Scenario: full mode reuses repo-backed import-boundary discovery without narrowing scope
 
-- GIVEN
-  [`import_contracts.py`][ref-1]
-  runs inside `di-effect policy run --mode full`
+- GIVEN [`import_contracts.py`][ref-1] runs inside `di-effect policy run --mode full`
 - WHEN the checker resolves candidate files through repo-backed listing and derives both violation
   classes from one parse pass per file
 - THEN it MAY reuse those accelerators
@@ -380,10 +388,8 @@ optimizations that preserve repo-wide proof scope.
 
 #### Scenario: full mode reuses single-pass py36 compatibility analysis without narrowing scope
 
-- GIVEN
-  `packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/compat/py36.py`
-    ([source][ref-2])
-  runs inside `di-effect policy run --mode full`
+- GIVEN `packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/compat/py36.py`
+  ([source][ref-2]) runs inside `di-effect policy run --mode full`
 - WHEN the checker parses each file with Python 3.6 syntax rules once and derives compatibility
   findings from consolidated tree analysis
 - THEN it MAY reuse those accelerators
@@ -391,9 +397,7 @@ optimizations that preserve repo-wide proof scope.
 
 #### Scenario: full mode reuses hint-gated compat import analysis without narrowing scope
 
-- GIVEN
-  [`compat.py`][ref-3]
-  runs inside `di-effect policy run --mode full`
+- GIVEN [`compat.py`][ref-3] runs inside `di-effect policy run --mode full`
 - WHEN the checker skips files that lack compat-policy text hints, derives import and attribute
   violations from one main tree walk, and resolves inline `-c` payloads only when source text can
   contain them
@@ -403,9 +407,7 @@ optimizations that preserve repo-wide proof scope.
 
 #### Scenario: full mode keeps tracked repo-root startup hooks inside compat-import scope
 
-- GIVEN
-  [`compat.py`][ref-4]
-  runs inside `di-effect policy run --mode full`
+- GIVEN [`compat.py`][ref-4] runs inside `di-effect policy run --mode full`
 - AND tracked repo-root startup hooks such as `repo_path_bootstrap.py`, `conftest.py`, or
   `sitecustomize.py` exist outside package source roots
 - WHEN the checker resolves the compat-import surface through its configured extra paths
@@ -415,10 +417,8 @@ optimizations that preserve repo-wide proof scope.
 
 #### Scenario: full mode reuses cached MCP render-contract composition without narrowing scope
 
-- GIVEN
-  `packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/mcp/render.py`
-    ([source][ref-5])
-  runs inside `di-effect policy run --mode full`
+- GIVEN `packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/mcp/render.py`
+  ([source][ref-5]) runs inside `di-effect policy run --mode full`
 - WHEN the checker reuses one per-invocation render context with cached base-template,
   component-resource, profile-overlay, and merged-profile payloads plus preloaded target rules
 - THEN it MAY reuse those accelerators
@@ -436,10 +436,8 @@ inherited manifest scope when the active policy run requires repo-wide validatio
 #### Scenario: SSOT metadata check reuses the resolved changed scope
 
 - GIVEN a changed-only proof lane materializes a concrete changed-file scope
-- AND
-  `packages/di-effect-tooling/src/di_effect_tooling/docs/quality/ssot_metadata.py`
-    ([source][ref-6])
-  runs without explicit markdown paths and without `--all`
+- AND `packages/di-effect-tooling/src/di_effect_tooling/docs/quality/ssot_metadata.py`
+  ([source][ref-6]) runs without explicit markdown paths and without `--all`
 - WHEN the checker resolves its targets
 - THEN it MUST scan only changed governed SSOT markdown files
 - AND it MUST ignore changed non-SSOT paths outside that governed markdown surface
@@ -468,29 +466,21 @@ files.
 
 #### Scenario: exact mirrored changed-tests entrypoint test suppresses generic fallback
 
-- GIVEN
-  [`run.py`][ref-7]
-  changes
+- GIVEN [`run.py`][ref-7] changes
 - AND the selector can resolve
-  `tests/unit/di_effect_tooling/tests/changed/entrypoints/test_command_kernel.py`
-    ([source][ref-8])
+  `tests/unit/di_effect_tooling/tests/changed/entrypoints/test_command_kernel.py` ([source][ref-8])
 - WHEN impacted tests are collected
 - THEN the selector MUST include the exact mirrored test file
-- AND it MUST NOT include the generic
-  [`tests/unit/di_effect_tooling/repo/commands/`][ref-9]
+- AND it MUST NOT include the generic [`tests/unit/di_effect_tooling/repo/commands/`][ref-9]
   fallback directory for that path
 
 #### Scenario: structural script dependents extend exact selection without reintroducing coarse scope
 
-- GIVEN
-  `packages/di-effect-tooling/src/di_effect_tooling/repo/commands/ops`
-    `bootstrap_agentic_team_workspace.py`
-    ([source][ref-10])
-  changes
+- GIVEN `packages/di-effect-tooling/src/di_effect_tooling/repo/commands/ops`
+  `bootstrap_agentic_team_workspace.py` ([source][ref-10]) changes
 - AND the selector can resolve
   `tests/unit/packages/di-effect-tooling/src/di_effect_tooling/repo/commands/ops`
-    `test_bootstrap_agentic_team_workspace.py`
-    ([source][ref-11])
+  `test_bootstrap_agentic_team_workspace.py` ([source][ref-11])
 - AND host resolution and port-wait tests import that script surface directly
 - WHEN impacted tests are collected
 - THEN the selector MUST include both the exact mirrored test and the structural companion tests
@@ -498,15 +488,10 @@ files.
 
 #### Scenario: structural package-to-script dependency suppresses package-wide fallback
 
-- GIVEN
-  `packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity`
-    `collaboration_hardening.py`
-    ([source][ref-12])
-  changes
-- AND
-  `tests/unit/di_effect_tooling/repo/opportunity/cli/test_collaboration_hardening.py`
-    ([source][ref-13])
-  imports that package surface through the governed script consumer
+- GIVEN `packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity`
+  `collaboration_hardening.py` ([source][ref-12]) changes
+- AND `tests/unit/di_effect_tooling/repo/opportunity/cli/test_collaboration_hardening.py`
+  ([source][ref-13]) imports that package surface through the governed script consumer
 - WHEN impacted tests are collected
 - THEN the selector MUST include that structural dependent proof
 - AND it MUST NOT fall back to the whole
@@ -531,8 +516,7 @@ with the agent-neutral handoff defaults.
 
 - GIVEN commit-stage universal-gate routing for
   `packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli`
-    `work_tracking/control_plane_lock.py`
-    ([source][ref-15])
+  `work_tracking/control_plane_lock.py` ([source][ref-15])
 - WHEN the plan is compiled
 - THEN the path MUST resolve to `proof-fabric`
 - AND the plan MUST NOT include `handoff-recovery-contract`
@@ -541,8 +525,7 @@ with the agent-neutral handoff defaults.
 
 - GIVEN commit-stage universal-gate routing for
   `packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/checks/runtime`
-    `handoff_recovery.py`
-    ([source][ref-16])
+  `handoff_recovery.py` ([source][ref-16])
 - OR a path under `var/reports/agent_session_handoffs/`
 - OR a path under `var/artifacts/handoffs/`
 - WHEN the plan is compiled
@@ -569,11 +552,9 @@ their semantics instead of leaving those paths unproved or borrowing unrelated p
 
 - GIVEN commit-stage universal-gate routing for
   [`.config/tooling/control_plane/profiles/interactive.toml`][ref-17]
-- OR
-  [`.config/tooling/control_plane/profiles/unattended.toml`][ref-18]
+- OR [`.config/tooling/control_plane/profiles/unattended.toml`][ref-18]
 - OR [`.config/tooling/control_plane/git.toml`](../../../.config/tooling/control_plane/git.toml)
-- OR
-  [`.config/tooling/control_plane/git.unattended.toml`][ref-19]
+- OR [`.config/tooling/control_plane/git.unattended.toml`][ref-19]
 - WHEN the plan is compiled
 - THEN the plan MUST include `execution-boundary`
 - AND those profile paths MUST NOT be left without commit-stage proof routing
@@ -707,8 +688,13 @@ scope and MUST NOT silently degrade to changed-only semantics.
 #### Scenario: compatibility authority proof stays repo-wide in full mode
 
 - GIVEN
-  `packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/compat/capability_authority.py`
+
+  ```text
+  packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/compat/capability_authority.py
+  ```
+
   runs inside `di-effect policy run --mode full`
+
 - WHEN the lane materializes the governed full-mode policy steps
 - THEN it MUST execute the check against its configured repo-wide scan roots
 - AND it MUST NOT silently narrow that proof to changed-only files or one package-local scope
@@ -777,10 +763,8 @@ existing candidate scope, allowed-file exemptions, and emitted finding set.
 
 #### Scenario: config-layout literal checks reuse one Python-source inventory
 
-- GIVEN
-  `packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/config/layout`
-    ([source][ref-20])
-  runs in a proof lane
+- GIVEN `packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/config/layout`
+  ([source][ref-20]) runs in a proof lane
 - WHEN it validates runtime-env path literals and governed artifact path literals
 - THEN it MUST scan each candidate Python file at most once per invocation for those literal
   families
@@ -789,11 +773,8 @@ existing candidate scope, allowed-file exemptions, and emitted finding set.
 
 #### Scenario: section-governance reuses normalized repo-relative candidates
 
-- GIVEN
-  `packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance/cli`
-    `sections.py`
-    ([source][ref-21])
-  runs in changed-only or full-scan mode
+- GIVEN `packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance/cli` `sections.py`
+  ([source][ref-21]) runs in changed-only or full-scan mode
 - WHEN it resolves tracked candidates before policy filtering
 - THEN it MUST reuse one normalized repo-relative candidate inventory instead of repeatedly
   realpath-normalizing the same files for unchanged decisions
@@ -1039,8 +1020,13 @@ reporting helpers that depend on repository Python path setup.
 #### Scenario: direct file-path execution defers reporting imports until after bootstrap
 
 - GIVEN
-  `packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/resources/pipeline_specs.py`
+
+  ```text
+  packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/resources/pipeline_specs.py
+  ```
+
   is loaded directly from its file path in a Python process without repository `PYTHONPATH`
+
 - WHEN the module later runs its validation entrypoint
 - THEN repository bootstrap MUST complete before repo-local reporting helpers are imported
 - AND the module MUST remain loadable without import-time repository path failures
@@ -1103,7 +1089,8 @@ through one shared hook runner so commit and push stages keep the same invocatio
 
 #### Scenario: pre-push reuses the shared branch and mutation guard runner
 
-- GIVEN the local `pre-push` hook validates primary-worktree invariants before dispatching proof steps
+- GIVEN the local `pre-push` hook validates primary-worktree invariants before dispatching proof
+  steps
 - WHEN it launches the branch guard module and the branch guard succeeds
 - THEN it MUST route the subsequent mutation guard launch through the shared hook guard helper
 - AND non-zero mutation-guard exit codes MUST still stop the push before semantic checks start
@@ -1295,43 +1282,18 @@ runner implementations.
 - When executed through both baseline and IR-first runners
 - Then all step results MUST be bit-for-bit identical.
 
-[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/imports/contracts.py
-[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/imports/portability.py
-[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/imports/portability.py
-[ref-7]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/changed/cli/run.py
-[ref-9]: ../../../tests/unit/di_effect_tooling/repo/commands/
-[ref-14]: ../../../.config/tooling/control_plane/profiles/interactive.toml
-[ref-17]: ../../../.config/tooling/control_plane/profiles/interactive.toml
-[ref-18]: ../../../.config/tooling/control_plane/profiles/unattended.toml
-[ref-19]: ../../../.config/tooling/control_plane/git.unattended.toml
-
-[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/py36.py
-[ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/mcp/render.py
-[ref-6]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/quality/ssot_metadata.py
-[ref-8]: ../../../tests/unit/di_effect_tooling/tests/changed/entrypoints/test_command_kernel.py
-[ref-10]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/ops/bootstrap_agentic_team_workspace.py
-[ref-11]: ../../../tests/unit/di_effect_tooling/repo/commands/ops/test_bootstrap_agentic_team_workspace.py
-[ref-12]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/collaboration_hardening.py
-[ref-13]: ../../../tests/unit/di_effect_tooling/repo/opportunity/cli/test_collaboration_hardening.py
-[ref-15]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/control_plane_lock.py
-[ref-16]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/checks/runtime/handoff_recovery.py
-[ref-20]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/config/layout
-[ref-21]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance/cli/sections.py
-
 ### Requirement: Proof Execution Uses Registered Command-Plane Changed-Scope Gates
 
-Repository-local proof execution MUST run through registered command-plane tools and
-explicit changed-scope governance facts. Retired universal-gate command and report IDs
-MUST NOT be restored as compatibility facades.
+Repository-local proof execution MUST run through registered command-plane tools and explicit
+changed-scope governance facts. Retired universal-gate command and report IDs MUST NOT be restored
+as compatibility facades.
 
 #### Scenario: policy proof execution consumes explicit governance facts
 
-- GIVEN changed-scope governance facts were materialized through the registered command
-  plane
+- GIVEN changed-scope governance facts were materialized through the registered command plane
 - WHEN policy proof execution runs with a governance-facts manifest
 - THEN the selected scope source MUST remain explicit
-- AND the selected proof obligations MUST stay attributable to their governing policy
-  contracts
+- AND the selected proof obligations MUST stay attributable to their governing policy contracts
 - AND proof execution MUST fail closed when no explicit scope source is available
 
 #### Scenario: retired universal-gate command IDs stay absent
@@ -1349,9 +1311,8 @@ The mapping-helper proof lane MUST keep
 packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/text_boundary_usage.py
 ```
 
-as its stable CLI entrypoint, but its governed rule inventory MUST be derived from a
-tracked repo policy surface through typed loader code instead of a hard-coded Python
-constant block.
+as its stable CLI entrypoint, but its governed rule inventory MUST be derived from a tracked repo
+policy surface through typed loader code instead of a hard-coded Python constant block.
 
 #### Scenario: checker loads governed inventory from tracked policy
 
@@ -1362,96 +1323,92 @@ constant block.
   packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/text_boundary_usage.py
   ```
 
-  resolves scan roots, allowlists, helper exception rules, TOML write markers, or
-  operator hint text
+  resolves scan roots, allowlists, helper exception rules, TOML write markers, or operator hint text
 
-- THEN it MUST source those values from `.config/tooling/repo/mapping_helper_usage.toml`
-  through `di_effect_tooling.repo.mapping_helper_usage_policy`
-- AND the proof lane MUST preserve the existing `check_mapping_helper_usage.py`
-  execution surface
-- AND violation categories and operator guidance MUST remain semantically equivalent to
-  the pre-policy behavior
+- THEN it MUST source those values from `.config/tooling/repo/mapping_helper_usage.toml` through
+  `di_effect_tooling.repo.mapping_helper_usage_policy`
+- AND the proof lane MUST preserve the existing `check_mapping_helper_usage.py` execution surface
+- AND violation categories and operator guidance MUST remain semantically equivalent to the
+  pre-policy behavior
 
 ### Requirement: Python AST Proof Lanes Reuse One Bound Alias-Family Kernel
 
-Python proof lanes that repeat the same import-alias family mechanics MUST be able to
-bind projected-module and imported-symbol alias families from one shared AST resolution
-kernel while preserving their existing diagnostics and local policy ownership.
+Python proof lanes that repeat the same import-alias family mechanics MUST be able to bind
+projected-module and imported-symbol alias families from one shared AST resolution kernel while
+preserving their existing diagnostics and local policy ownership.
 
 #### Scenario: mapping-helper proof checks reuse bound alias-family resolvers
 
-- GIVEN `check_mapping_helper_usage.py` needs multiple JSON, TOML, text IO, loader, and
-  hook alias families over the same shared AST resolution primitives
+- GIVEN `check_mapping_helper_usage.py` needs multiple JSON, TOML, text IO, loader, and hook alias
+  families over the same shared AST resolution primitives
 - WHEN it binds those repeated families from the shared resolution kernel
 - THEN it MAY reuse one bound alias-family helper for that work
-- AND the checker MUST preserve the same issue wording, collector order, and rule-local
-  policy tables as before the extraction
+- AND the checker MUST preserve the same issue wording, collector order, and rule-local policy
+  tables as before the extraction
 
 #### Scenario: bound alias-map resolvers keep caller-controlled symbol selection
 
-- GIVEN one proof rule needs to bind a stable import source module but still vary the
-  allowed symbol set at the call site
+- GIVEN one proof rule needs to bind a stable import source module but still vary the allowed symbol
+  set at the call site
 - WHEN it uses the shared bound alias-map resolver
 - THEN the source module binding MUST remain fixed by the shared helper
-- AND allowed symbol selection MUST remain local to the caller rather than being
-  hard-coded in the kernel
+- AND allowed symbol selection MUST remain local to the caller rather than being hard-coded in the
+  kernel
 
 ### Requirement: Python AST Proof Lanes Reuse One Governed Collector Runtime Kernel
 
-Python proof lanes that scan governed repository roots MUST be able to derive allowlist
-filtering, parsed-module visitor dispatch, and reusable boundary-parse orchestration
-from one shared runtime helper while preserving their existing rule predicates and
-diagnostics.
+Python proof lanes that scan governed repository roots MUST be able to derive allowlist filtering,
+parsed-module visitor dispatch, and reusable boundary-parse orchestration from one shared runtime
+helper while preserving their existing rule predicates and diagnostics.
 
 #### Scenario: mapping-helper proof checks reuse one shared collector runtime
 
-- GIVEN `check_mapping_helper_usage.py` needs to scan governed Python roots, skip
-  allowlisted paths, and run one AST collector per parsed module
+- GIVEN `check_mapping_helper_usage.py` needs to scan governed Python roots, skip allowlisted paths,
+  and run one AST collector per parsed module
 - WHEN it evaluates those orchestration mechanics
 - THEN it MAY reuse one shared Python AST collector runtime helper for that work
-- AND the checker MUST preserve the same proof entrypoint, issue wording, and collector
-  order as before the extraction
+- AND the checker MUST preserve the same proof entrypoint, issue wording, and collector order as
+  before the extraction
 
 #### Scenario: boundary-parse collector reuse preserves taint and root semantics
 
-- GIVEN one proof rule needs to flag parser calls whose first argument flows from a
-  governed text boundary
+- GIVEN one proof rule needs to flag parser calls whose first argument flows from a governed text
+  boundary
 - WHEN it reuses the shared boundary-parse collector runtime
-- THEN assignment-taint propagation and call matching MUST remain equivalent to the
-  pre-extraction behavior
-- AND governed root scanning MUST still support allowlist filtering and extensionless
-  githook Python entrypoints where configured
+- THEN assignment-taint propagation and call matching MUST remain equivalent to the pre-extraction
+  behavior
+- AND governed root scanning MUST still support allowlist filtering and extensionless githook Python
+  entrypoints where configured
 
 ### Requirement: Python AST Proof Lanes Reuse One File-Scan Runtime Kernel
 
-Filesystem-backed Python proof lanes that scan many modules MUST be able to derive
-repo-relative path iteration, AST parsing, and normalized parse-error collection from
-one shared runtime helper while preserving their stable CLI entrypoints and proof
-semantics.
+Filesystem-backed Python proof lanes that scan many modules MUST be able to derive repo-relative
+path iteration, AST parsing, and normalized parse-error collection from one shared runtime helper
+while preserving their stable CLI entrypoints and proof semantics.
 
 #### Scenario: mapping-helper and TOML parser checks reuse one runtime kernel
 
 - GIVEN repository proof checks need to scan Python modules and parse them into `ast`
 - WHEN `check_mapping_helper_usage.py` or TOML-parser helper enforcement runs
-- THEN they MAY reuse one shared Python AST file-scan runtime helper for path iteration,
-  source loading, AST parsing, and `parse error:` diagnostics
-- AND their existing proof entrypoints and issue wording MUST remain semantically
-  equivalent to the pre-extraction behavior
+- THEN they MAY reuse one shared Python AST file-scan runtime helper for path iteration, source
+  loading, AST parsing, and `parse error:` diagnostics
+- AND their existing proof entrypoints and issue wording MUST remain semantically equivalent to the
+  pre-extraction behavior
 
 ### Requirement: Python AST Proof Lanes Reuse One Pattern-Collector Runtime Kernel
 
-Python proof lanes that dispatch one ordered pattern-rule family per parsed module MUST
-be able to reuse one shared governed pattern-collector runtime while preserving their
-existing rule builders, diagnostics, and collector ordering.
+Python proof lanes that dispatch one ordered pattern-rule family per parsed module MUST be able to
+reuse one shared governed pattern-collector runtime while preserving their existing rule builders,
+diagnostics, and collector ordering.
 
 #### Scenario: mapping-helper generic-helper collection reuses the shared pattern runtime
 
-- GIVEN `check_mapping_helper_usage.py` builds one ordered generic-helper rule family
-  per parsed module
+- GIVEN `check_mapping_helper_usage.py` builds one ordered generic-helper rule family per parsed
+  module
 - WHEN it dispatches those rules over governed repository roots
 - THEN it MAY reuse one shared pattern-collector runtime for that orchestration
-- AND the checker MUST preserve the same issue wording, rule order, and governed root
-  scope as before the extraction
+- AND the checker MUST preserve the same issue wording, rule order, and governed root scope as
+  before the extraction
 
 #### Scenario: shared pattern runtime preserves governed filtering
 
@@ -1462,92 +1419,84 @@ existing rule builders, diagnostics, and collector ordering.
 
 ### Requirement: Python AST Proof Lanes Reuse One Pattern-Family Kernel
 
-Python proof lanes that repeat generic pattern families MUST be able to derive
-import-plus- attribute issue families and canonical helper-name resolution over direct
-and module-backed calls from one shared pattern helper while preserving local policy
-rows, diagnostics, and rule ordering.
+Python proof lanes that repeat generic pattern families MUST be able to derive import-plus-
+attribute issue families and canonical helper-name resolution over direct and module-backed calls
+from one shared pattern helper while preserving local policy rows, diagnostics, and rule ordering.
 
 #### Scenario: mapping-helper generic rows expand through one shared pattern-family helper
 
-- GIVEN `check_mapping_helper_usage.py` declares local generic-helper policy rows with
-  issue text and path allowlists
+- GIVEN `check_mapping_helper_usage.py` declares local generic-helper policy rows with issue text
+  and path allowlists
 - WHEN it expands those rows into ordered import and attribute-call issue rules
 - THEN it MAY reuse one shared pattern-family helper for that expansion
-- AND the checker MUST preserve the same rule order and issue wording as before the
-  extraction
+- AND the checker MUST preserve the same rule order and issue wording as before the extraction
 
 #### Scenario: single-hop private-wrapper resolution accepts direct and module-backed helpers
 
-- GIVEN one proof rule needs to resolve a canonical helper name from either a direct
-  imported alias or a `module_alias.helper(...)` call
+- GIVEN one proof rule needs to resolve a canonical helper name from either a direct imported alias
+  or a `module_alias.helper(...)` call
 - WHEN it uses the shared pattern-family helper-name resolver
 - THEN the resolver MUST return the canonical helper name only for allowed helper names
 - AND foreign attribute calls or unbound module aliases MUST not resolve successfully
 
 ### Requirement: Python AST Proof Lanes Reuse One Ordered Issue-Pattern Kernel
 
-Python proof lanes that flag repeated AST usage shapes MUST be able to derive ordered
-import, attribute-call, and single-hop private-wrapper issue matching from one shared
-pattern helper while preserving their existing diagnostics and rule sequence.
+Python proof lanes that flag repeated AST usage shapes MUST be able to derive ordered import,
+attribute-call, and single-hop private-wrapper issue matching from one shared pattern helper while
+preserving their existing diagnostics and rule sequence.
 
 #### Scenario: mapping-helper generic-helper checks reuse one ordered pattern helper
 
-- GIVEN `check_mapping_helper_usage.py` needs to flag import-from symbols, module-backed
-  helper calls, and single-hop private-wrapper forwards inside one proof lane
+- GIVEN `check_mapping_helper_usage.py` needs to flag import-from symbols, module-backed helper
+  calls, and single-hop private-wrapper forwards inside one proof lane
 - WHEN it evaluates those repeated AST pattern mechanics
 - THEN it MAY reuse one shared Python AST pattern helper for that work
-- AND the checker MUST preserve the same issue wording and declared rule order as before
-  the extraction
+- AND the checker MUST preserve the same issue wording and declared rule order as before the
+  extraction
 
 #### Scenario: declared pattern order remains authoritative
 
 - GIVEN one proof lane declares multiple AST issue rules over the same parsed module
 - WHEN the shared pattern helper evaluates those rules
 - THEN collected issues MUST be emitted in declared rule order
-- AND matching nodes within one rule MUST continue to preserve the helper's existing
-  traversal order
+- AND matching nodes within one rule MUST continue to preserve the helper's existing traversal order
 
 ### Requirement: Python AST Proof Lanes Reuse One Name-Resolution Runtime Kernel
 
-Python proof lanes that inspect import aliases or direct module-backed calls MUST be
-able to derive import alias discovery, dotted attribute resolution, direct call
-matching, and positional-or-keyword argument lookup from one shared runtime helper while
-preserving their existing rule predicates and diagnostics.
+Python proof lanes that inspect import aliases or direct module-backed calls MUST be able to derive
+import alias discovery, dotted attribute resolution, direct call matching, and positional-or-keyword
+argument lookup from one shared runtime helper while preserving their existing rule predicates and
+diagnostics.
 
 #### Scenario: mapping-helper proof checks reuse one shared resolution layer
 
-- GIVEN `check_mapping_helper_usage.py` needs to resolve direct imports,
-  `from ... import ...` aliases, dotted module attributes, or direct
-  `module.function(...)` calls
+- GIVEN `check_mapping_helper_usage.py` needs to resolve direct imports, `from ... import ...`
+  aliases, dotted module attributes, or direct `module.function(...)` calls
 - WHEN it evaluates those low-level AST resolution mechanics
 - THEN it MAY reuse one shared Python AST resolution helper for that work
-- AND the checker MUST preserve the same proof entrypoint and issue wording as before
-  the extraction
+- AND the checker MUST preserve the same proof entrypoint and issue wording as before the extraction
 
 #### Scenario: positional and keyword argument lookup remain equivalent
 
 - GIVEN one proof rule needs an argument that may be passed by position or keyword
 - WHEN it reads that argument through the shared AST resolution helper
-- THEN the helper MUST return the same effective argument node as the pre-extraction
-  logic
+- THEN the helper MUST return the same effective argument node as the pre-extraction logic
 - AND keyword lookup MUST remain available when the positional slot is absent
 
 ### Requirement: Python AST Proof Visitors Reuse One Taint-Scope Runtime Kernel
 
-Python proof lanes that track inherited name taint across `ast` visitors MUST be able to
-derive scope inheritance, assignment-target discovery, and normalized issue collection
-from one shared runtime helper while preserving their existing rule predicates and
-diagnostics.
+Python proof lanes that track inherited name taint across `ast` visitors MUST be able to derive
+scope inheritance, assignment-target discovery, and normalized issue collection from one shared
+runtime helper while preserving their existing rule predicates and diagnostics.
 
 #### Scenario: mapping-helper proof visitors reuse one shared visitor mechanics layer
 
-- GIVEN `check_mapping_helper_usage.py` needs inherited scopes for line-read,
-  JSON-write, TOML-write, direct-text, or boundary-parse checks
+- GIVEN `check_mapping_helper_usage.py` needs inherited scopes for line-read, JSON-write,
+  TOML-write, direct-text, or boundary-parse checks
 - WHEN it instantiates its rule-specific visitors
-- THEN those visitors MAY reuse one shared Python AST taint-scope runtime helper for
-  nested scope push/pop, assignment-target propagation, and issue collection
-- AND the checker MUST preserve the same proof entrypoint and issue wording as before
-  the extraction
+- THEN those visitors MAY reuse one shared Python AST taint-scope runtime helper for nested scope
+  push/pop, assignment-target propagation, and issue collection
+- AND the checker MUST preserve the same proof entrypoint and issue wording as before the extraction
 
 #### Scenario: shared target-name iteration stays stable across AST helpers
 
@@ -1555,28 +1504,26 @@ diagnostics.
   `ast.AnnAssign` targets
 - WHEN they walk simple names, tuples, or lists
 - THEN they MUST derive those target names through one shared helper
-- AND target discovery behavior MUST remain semantically equivalent to the
-  pre-extraction logic
+- AND target discovery behavior MUST remain semantically equivalent to the pre-extraction logic
 
 ### Requirement: Python AST Proof Lanes Reuse One Visitor-Builder Collector Kernel
 
-Python proof lanes that run one issue-collecting visitor per parsed module MUST be able
-to reuse one shared visitor-builder collector runtime while preserving their existing
-visitor semantics, diagnostics, and collector ordering.
+Python proof lanes that run one issue-collecting visitor per parsed module MUST be able to reuse one
+shared visitor-builder collector runtime while preserving their existing visitor semantics,
+diagnostics, and collector ordering.
 
 #### Scenario: mapping-helper proof checks reuse the shared visitor lifecycle runtime
 
-- GIVEN `check_mapping_helper_usage.py` owns multiple visitor-based collectors with
-  different local constructor arguments
+- GIVEN `check_mapping_helper_usage.py` owns multiple visitor-based collectors with different local
+  constructor arguments
 - WHEN those collectors run one visitor per parsed module
 - THEN they MAY reuse one shared visitor-builder collector runtime for that lifecycle
-- AND the checker MUST preserve the same issue wording, path policy, and collector
-  ordering as before the extraction
+- AND the checker MUST preserve the same issue wording, path policy, and collector ordering as
+  before the extraction
 
 #### Scenario: shared visitor-builder runtime preserves governed filtering
 
-- GIVEN one proof collector uses the shared visitor-builder runtime over governed
-  repository roots
+- GIVEN one proof collector uses the shared visitor-builder runtime over governed repository roots
 - WHEN allowlisted paths or extensionless githook entrypoints are present
 - THEN allowlisted paths MUST still be skipped
 - AND configured extensionless githook Python entrypoints MUST still be scanned
@@ -1698,3 +1645,25 @@ do not force stale file reads, stale diagnostics, or missed cleanup governance.
 - WHEN policy scoped target files are materialized
 - THEN the deleted path MUST remain available to checks that reason about removals
 - AND file-content checks MUST NOT try to read the deleted path as an existing file
+
+[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/imports/contracts.py
+[ref-10]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/ops/bootstrap_agentic_team_workspace.py
+[ref-11]: ../../../tests/unit/di_effect_tooling/repo/commands/ops/test_bootstrap_agentic_team_workspace.py
+[ref-12]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/collaboration_hardening.py
+[ref-13]: ../../../tests/unit/di_effect_tooling/repo/opportunity/cli/test_collaboration_hardening.py
+[ref-14]: ../../../.config/tooling/control_plane/profiles/interactive.toml
+[ref-15]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/control_plane_lock.py
+[ref-16]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/checks/runtime/handoff_recovery.py
+[ref-17]: ../../../.config/tooling/control_plane/profiles/interactive.toml
+[ref-18]: ../../../.config/tooling/control_plane/profiles/unattended.toml
+[ref-19]: ../../../.config/tooling/control_plane/git.unattended.toml
+[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/py36.py
+[ref-20]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/config/layout
+[ref-21]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance/cli/sections.py
+[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/imports/portability.py
+[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/imports/portability.py
+[ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/mcp/render.py
+[ref-6]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/quality/ssot_metadata.py
+[ref-7]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/changed/cli/run.py
+[ref-8]: ../../../tests/unit/di_effect_tooling/tests/changed/entrypoints/test_command_kernel.py
+[ref-9]: ../../../tests/unit/di_effect_tooling/repo/commands/

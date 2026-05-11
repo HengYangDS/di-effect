@@ -8,14 +8,39 @@ from pathlib import Path
 
 from di_effect_tooling.repo.opportunity.cli.command import build_skill_opportunity_report
 from di_effect_tooling.repo.opportunity.cli.command import render_skill_opportunity_markdown
+from di_effect_tooling.repo.opportunity.collaboration_hardening import (
+    build_collaboration_hardening_report,
+)
 from di_effect_tooling.repo.opportunity.refactor import build_refactor_destructive_lane
 from di_effect_tooling.repo.opportunity.refactor import build_refactor_opportunity_report
 from di_effect_tooling.repo.opportunity.refactor import build_refactor_recommendation_report
 from di_effect_tooling.repo.opportunity.refactor import render_refactor_opportunity_markdown
+from di_effect_tooling.repo.runtime.command_plane_registry.resolution.lookup import (
+    resolve_command_plane_command_spec_for_tool,
+)
 
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+def test_collaboration_hardening_command_plane_spec_is_registered() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.opportunity.collaboration-hardening')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'opportunity', 'collaboration-hardening')
+    assert spec.module == 'di_effect_tooling.repo.opportunity.cli.command'
+
+
+def test_collaboration_hardening_report_skips_unrelated_changed_scope(tmp_path: Path) -> None:
+    payload = build_collaboration_hardening_report(
+        root=tmp_path,
+        changed_paths=('openspec/specs/proof-lane-execution/spec.md',),
+    )
+
+    assert payload['summary'] == {'pass': 1, 'fixed': 0, 'open': 0, 'error': 0}
+    assert payload['changed_scope_known'] is True
+    assert payload['findings'][0]['id'] == 'changed_scope_skip'
 
 
 def test_build_skill_opportunity_report_is_deterministic(tmp_path: Path) -> None:
