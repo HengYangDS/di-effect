@@ -13,7 +13,7 @@ Use `var/tools/ci/bin` as the GitLab CI helper-binary and command-plane bootstra
 `var/tmp` is intentionally disposable. Policy and cleanup gates may prune empty temp parents or
 other disposable state, and hosted GitLab jobs execute multiple script blocks in one shell context
 where command lookup can retain a resolved PATH entry. A command-plane shim under `var/tmp/ci/bin`
-therefore couples later job steps to temp-state lifetime.
+therefore couples subsequent job steps to temp-state lifetime.
 
 `var/tools` is the repository's registered live tool runtime state root. Registering the `ci`
 subject makes the path explicit to layout governance and keeps the command bootstrap under the same

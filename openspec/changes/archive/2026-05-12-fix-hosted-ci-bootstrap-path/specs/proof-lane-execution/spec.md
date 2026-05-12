@@ -12,7 +12,7 @@ binaries under a registered stable runtime subject instead of disposable temp st
 #### Scenario: hosted policy re-enters the command plane after policy cleanup
 
 - GIVEN a hosted GitLab `policy` job has completed `di-effect policy run`
-- AND a later script block invokes another `di-effect` command
+- AND a subsequent script block invokes another `di-effect` command
 - WHEN disposable temp state has been pruned or a shell retains a resolved command path
 - THEN the `di-effect` command-plane bootstrap path MUST remain executable
 - AND the bootstrap path MUST live under a registered stable runtime subject such as
@@ -22,7 +22,7 @@ binaries under a registered stable runtime subject instead of disposable temp st
 #### Scenario: direct hosted helper binaries use the same stable CI bin root
 
 - GIVEN a hosted GitLab job downloads helper binaries such as `actionlint`, `taplo`, or `gitleaks`
-- WHEN later job steps invoke those helpers directly or through PATH
+- WHEN subsequent job steps invoke those helpers directly or through PATH
 - THEN those helpers MUST be installed under the same stable CI bin root
 - AND direct helper invocations MUST NOT use `var/tmp/ci/bin`
 

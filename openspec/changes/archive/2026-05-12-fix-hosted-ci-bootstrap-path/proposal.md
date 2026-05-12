@@ -4,7 +4,7 @@
 
 ## Why
 
-Hosted GitLab `policy` jobs can pass every policy gate and still fail when a later script block
+Hosted GitLab `policy` jobs can pass every policy gate and still fail when a subsequent script block
 re-enters the `di-effect` command plane through a PATH-resolved command path under `var/tmp`.
 `var/tmp` is disposable runtime state, and hosted shells can keep resolved command paths across the
 job lifetime. That combination makes a temp-root command bootstrap too fragile for hosted proof
@@ -43,7 +43,7 @@ None.
 ### Modified Capabilities
 
 - `proof-lane-execution`: change=GitLab CI proof lanes MUST keep command-plane bootstrap and helper
-  binaries under registered stable runtime state so later script blocks can re-enter after temp
+  binaries under registered stable runtime state so subsequent script blocks can re-enter after temp
   cleanup; subject=hosted-gitlab-ci-bootstrap-path; reuse=extend;
   facet:lifecycle=validation,runtime; facet:surface=cli; facet:consumer=agent,human;
   facet:authority=repo-local
