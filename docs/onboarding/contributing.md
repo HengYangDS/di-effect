@@ -192,8 +192,8 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for exact comman
 - Pre-commit hooks are optional but recommended (run ENV-19 first, then RUN-93 / RUN-96; config
   lives at [`.pre-commit-config.yaml`](../../.pre-commit-config.yaml)). The set includes:
 
-  - Secrets: gitleaks ([`.gitleaksignore`](../../.gitleaksignore) supports fingerprints for false
-    positives).
+  - Secrets: gitleaks, invoked by hosted CI from the full pre-commit config at the manual stage
+    ([`.gitleaksignore`](../../.gitleaksignore) supports fingerprints for false positives).
   - Schemas: check-jsonschema (JSON draft-07) + Spectral (JSON/YAML schemas, manual stage, pinned
     CLI version).
   - Notebooks: nbstripout to drop outputs.

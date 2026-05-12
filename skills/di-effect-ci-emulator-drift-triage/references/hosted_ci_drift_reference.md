@@ -11,7 +11,9 @@ di-effect docs format markdown --check <changed-markdown-files>
 di-effect docs check content markdown-line-breaks --no-cache <changed-markdown-files>
 di-effect ci gitlab-local --pipeline-file .config/ci/gitlab-ci.local.yml --job ci_fast
 di-effect ci act --job ci-fast
+di-effect ci templates sync --target github,gitlab --check --require-present
 di-effect docs sync registry --check
+di-effect docs artifacts control --check
 di-effect repo check portability py36 --changed-only
 di-effect test changed --working-tree-scope --fallback none --fast --no-coverage --no-cov-fail
 ```
@@ -45,6 +47,7 @@ Prefer mechanism fixes for these patterns:
 | MCP dependency missing in hosted Python                    | MCP smoke client re-exec and repo-local MCP venv selection             |
 | MCP smoke `deadline exceeded` after venv re-exec           | Outer smoke deadline must include init, list-tools, and tool-call time |
 | Startup `sitecustomize` noise during pip or venv bootstrap | Optional startup hook imports and dependency timing                    |
+| Hosted gitleaks says no hook exists in stage `manual`      | Align full pre-commit config selection, templates, and local CLI stage |
 | Test fails only in `act` checkout                          | Thin git history, `HEAD~1` assumptions, or host-specific optional deps |
 | Generated docs/policy drift late in CI                     | Command-plane sync/check for generated artifacts                       |
 | Py36 gate catches new test syntax                          | Use typing-compatible annotations in governed paths                    |

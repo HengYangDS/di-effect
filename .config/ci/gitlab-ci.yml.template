@@ -399,7 +399,7 @@ gitleaks:
     export PATH="$(pwd)/${ci_bin_dir}:${PATH}"
   - mkdir -p var/reports/gitleaks
   - set -o pipefail
-  - di-effect repo pre-commit run --hook gitleaks --all-files --hook-stage manual --color | tee var/reports/gitleaks/gitleaks.log
+  - di-effect repo pre-commit run --pre-commit-config .pre-commit-config.yaml --hook gitleaks --all-files --hook-stage manual --color | tee var/reports/gitleaks/gitleaks.log
   - |
     set -euo pipefail
     base=""

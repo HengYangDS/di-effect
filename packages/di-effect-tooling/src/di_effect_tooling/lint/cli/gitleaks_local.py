@@ -56,6 +56,11 @@ def run_command(
         '--skip-pre-commit',
         help='Skip pre-commit gitleaks hook execution.',
     ),
+    skip_binary: bool = typer.Option(
+        False,
+        '--skip-binary',
+        help='Skip the gitleaks binary JSON report.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -87,6 +92,9 @@ def run(args: object) -> int:
         if exit_code != 0:
             return exit_code
 
+    if namespace_bool(args, 'skip_binary'):
+        return 0
+
     binary = _resolve_local_binary(root)
     if binary is None:
         emit_line(
@@ -117,6 +125,8 @@ def run(args: object) -> int:
 def _build_pre_commit_command() -> List[str]:
     return build_required_command_plane_tool_command(
         'repo.pre-commit.run',
+        '--pre-commit-config',
+        '.pre-commit-config.yaml',
         '--hook',
         'gitleaks',
         '--all-files',

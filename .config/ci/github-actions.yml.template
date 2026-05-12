@@ -202,7 +202,7 @@ jobs:
       run: |
         mkdir -p var/reports/gitleaks
         set -o pipefail
-        di-effect repo pre-commit run --hook gitleaks --all-files --hook-stage manual --color | tee var/reports/gitleaks/gitleaks.log
+        di-effect repo pre-commit run --pre-commit-config .pre-commit-config.yaml --hook gitleaks --all-files --hook-stage manual --color | tee var/reports/gitleaks/gitleaks.log
         base=""
         head="${GITHUB_SHA:-HEAD}"
         if [ -n "${GITHUB_BASE_SHA:-}" ]; then

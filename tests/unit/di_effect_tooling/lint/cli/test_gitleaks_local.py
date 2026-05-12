@@ -4,13 +4,71 @@
 # Imports
 # ============================================================================
 
+import shlex
 from pathlib import Path
+from typing import Any
+from typing import Dict
+from typing import List
 
 import pytest
+import yaml
 
 import di_effect_tooling.lint.cli.gitleaks_local as module
+from di_effect_tooling.repo.runtime.paths.root import repo_root
 from tests._namespace import TestNamespace
 from tests.unit.di_effect_tooling.support.reporting import capture_emit_lines
+
+# ============================================================================
+# Test Data
+# ============================================================================
+
+_HOSTED_GITLEAKS_SURFACES = (
+    Path('.config/ci/gitlab-ci.yml.template'),
+    Path('.gitlab-ci.yml'),
+    Path('.config/ci/github-actions.yml.template'),
+    Path('.github/workflows/ci.yml'),
+)
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _load_pre_commit_hook(root: Path, *, hook_id: str) -> Dict[str, Any]:
+    payload = yaml.safe_load((root / '.pre-commit-config.yaml').read_text(encoding='utf-8'))
+    matches = []
+    for repo in payload['repos']:
+        for hook in repo.get('hooks', []):
+            if hook.get('id') == hook_id:
+                matches.append(hook)
+    assert len(matches) == 1
+    return matches[0]
+
+
+def _extract_gitleaks_hook_invocations(content: str) -> List[Dict[str, str]]:
+    invocations = []
+    for raw_line in content.splitlines():
+        line = raw_line.strip()
+        if line.startswith('- '):
+            line = line[2:].strip()
+        if 'di-effect repo pre-commit run' not in line:
+            continue
+        if '--hook gitleaks' not in line or '--hook-stage' not in line:
+            continue
+        tokens = shlex.split(line, posix=True)
+        invocations.append(
+            {
+                'config': _token_after(tokens, '--pre-commit-config'),
+                'stage': _token_after(tokens, '--hook-stage'),
+            }
+        )
+    return invocations
+
+
+def _token_after(tokens: List[str], option: str) -> str:
+    index = tokens.index(option) + 1
+    return tokens[index]
+
 
 # ============================================================================
 # Tests
@@ -126,6 +184,30 @@ def test_run_skips_binary_report_when_binary_is_missing(
     assert any(line == 'Install hints:' for line in lines)
 
 
+def test_run_skips_binary_report_when_requested(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    calls = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'apply_pythonpath', lambda: {'PYTHONPATH': 'repo'})
+    monkeypatch.setattr(
+        module,
+        'run_labeled_command',
+        lambda label, command, *, cwd, env: calls.append(label) or 0,
+    )
+    monkeypatch.setattr(
+        module,
+        '_resolve_local_binary',
+        lambda root: pytest.fail('binary resolution should be skipped'),
+    )
+
+    exit_code = module.run(TestNamespace(skip_pre_commit=False, skip_binary=True))
+
+    assert exit_code == 0
+    assert calls == ['Running pre-commit gitleaks']
+
+
 def test_run_executes_pre_commit_and_binary_scan(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -165,6 +247,8 @@ def test_run_executes_pre_commit_and_binary_scan(
                 'repo',
                 'pre-commit',
                 'run',
+                '--pre-commit-config',
+                '.pre-commit-config.yaml',
                 '--hook',
                 'gitleaks',
                 '--all-files',
@@ -192,3 +276,26 @@ def test_run_executes_pre_commit_and_binary_scan(
         },
     ]
     assert lines == ['Output: var/reports/gitleaks/report.json']
+
+
+def test_gitleaks_stage_contract_matches_hosted_ci_and_local_cli() -> None:
+    root = repo_root()
+    hook = _load_pre_commit_hook(root, hook_id='gitleaks')
+    hook_stages = hook.get('stages') or []
+
+    assert 'manual' in hook_stages
+    assert _extract_gitleaks_hook_invocations(' '.join(module._build_pre_commit_command())) == [  # noqa: SLF001
+        {'config': '.pre-commit-config.yaml', 'stage': 'manual'}
+    ]
+    for rel_path in _HOSTED_GITLEAKS_SURFACES:
+        invocations = _extract_gitleaks_hook_invocations(
+            (root / rel_path).read_text(encoding='utf-8')
+        )
+        assert invocations == [{'config': '.pre-commit-config.yaml', 'stage': 'manual'}]
+        for invocation in invocations:
+            stage = invocation['stage']
+            assert stage in hook_stages, (
+                f'{rel_path.as_posix()}: gitleaks uses --hook-stage {stage}, '
+                'but .pre-commit-config.yaml does not declare that stage'
+            )
+            assert invocation['config'] == '.pre-commit-config.yaml'

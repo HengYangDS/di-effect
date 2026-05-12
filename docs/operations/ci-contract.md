@@ -1,7 +1,7 @@
 # CI Contract
 
 - **Status**: Active
-- **Last Updated**: 2026-04-21
+- **Last Updated**: 2026-05-12
 - **Reference map**: [Docs Index](../README.md)
 
 ## Goal
@@ -73,6 +73,10 @@ Default output paths:
   repo projections stay tracked, while local helper/runtime materialization stays ignored.
 - Do not hand-edit generated hosted CI files.
 - Template changes must be followed by sync and drift check.
+- The hosted gitleaks lane invokes the pre-commit `gitleaks` hook with
+  `--pre-commit-config .pre-commit-config.yaml --hook-stage manual` before the binary range scan.
+  Keep the hook in `.pre-commit-config.yaml` `stages: [manual]` whenever CI templates, generated
+  hosted files, or `di-effect repo check quality gitleaks` change.
 - Tracked-under-ignored is a contract violation. If a path is reviewable repo contract, remove the
   ignore rule; if it is local state, remove it from the index with `git rm --cached -- <path>`.
 

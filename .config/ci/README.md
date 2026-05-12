@@ -162,10 +162,22 @@ first failing gate has already been classified and fixed.
    di-effect ci act --job ci-fast
    ```
 
+1. Verify hosted template projections are in sync:
+
+   ```bash
+   di-effect ci templates sync --target github,gitlab --check --require-present
+   ```
+
 1. Verify generated DocOS registry state:
 
    ```bash
    di-effect docs sync registry --check
+   ```
+
+1. Verify generated DocOS artifacts:
+
+   ```bash
+   di-effect docs artifacts control --check
    ```
 
 1. Verify Python 3.6 compatibility for changed governed paths:
