@@ -6,9 +6,9 @@
 
 import re
 from typing import Mapping
-from typing import Protocol
 
 from click.testing import Result
+from typing_extensions import Protocol
 
 # ============================================================================
 # Test Data
