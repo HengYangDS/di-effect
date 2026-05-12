@@ -6,9 +6,9 @@
 
 Hosted GitLab CI now reaches the Python portability matrix after the architecture lane passes, and
 every matrix lane fails for environment drift rather than product behavior. The failures show that
-the portability proof lane currently mixes package compatibility tests with host-only dev-tooling
-assumptions, pure command-planning tests require Node/npx, and py36/py38 startup imports can fail
-before the real test surface runs.
+the portability proof lane mixes package compatibility tests with host-only dev-tooling assumptions,
+pure command-planning tests require Node/npx, and py36/py38 startup imports can fail before the real
+test surface runs.
 
 This needs to be fixed as one mechanism because one-off patches would keep remote CI in a
 fail-one-lane-at-a-time loop.

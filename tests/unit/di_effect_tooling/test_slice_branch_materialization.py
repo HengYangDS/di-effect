@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.repo.task_branch.materialization as module
+from di_effect_tooling.process.commands.execution.run import run_command
 
 # ============================================================================
 # Private Helpers
@@ -17,13 +18,12 @@ import di_effect_tooling.repo.task_branch.materialization as module
 
 
 def _run_git(root: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
-    return subprocess.run(
+    return run_command(
         ['git', *args],
         cwd=root,
         check=check,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        universal_newlines=True,
+        capture_output=True,
+        text=True,
     )
 
 

@@ -13,6 +13,7 @@ from typing import Any
 from typing import Callable
 from typing import Tuple
 from typing import Type
+from typing import TypeVar
 from typing import Union
 from typing import cast
 
@@ -23,6 +24,7 @@ import typing_extensions
 # ============================================================================
 
 _FieldSpecifier = Union[Type[Any], Callable[..., Any]]
+_Decorated = TypeVar('_Decorated')
 
 # ============================================================================
 # Private Helpers
@@ -46,16 +48,19 @@ def _install_field_specifiers_compat() -> bool:
         frozen_default: bool = False,
         field_specifiers: Tuple[_FieldSpecifier, ...] = (),
         **kwargs: object,
-    ) -> Any:
+    ) -> Callable[[_Decorated], _Decorated]:
         if field_specifiers and 'field_descriptors' not in kwargs:
             kwargs['field_descriptors'] = field_specifiers
         if frozen_default:
             kwargs['frozen_default'] = frozen_default
-        return dataclass_transform_function(
-            eq_default=eq_default,
-            order_default=order_default,
-            kw_only_default=kw_only_default,
-            **kwargs,
+        return cast(
+            Callable[[_Decorated], _Decorated],
+            dataclass_transform_function(
+                eq_default=eq_default,
+                order_default=order_default,
+                kw_only_default=kw_only_default,
+                **kwargs,
+            ),
         )
 
     typing_extensions.dataclass_transform = cast(Any, dataclass_transform)

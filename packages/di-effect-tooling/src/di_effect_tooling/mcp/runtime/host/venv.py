@@ -118,7 +118,7 @@ def _resolve_explicit_python(python_cmd: str) -> str:
     if Path(python_cmd).is_absolute() or os.path.sep in python_cmd:
         candidate = Path(python_cmd).expanduser()
         if candidate.exists():
-            return str(candidate.resolve())
+            return str(candidate.absolute())
         return python_cmd
     resolved = find_executable(python_cmd)
     return resolved or python_cmd

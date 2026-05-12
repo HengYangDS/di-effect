@@ -10,6 +10,7 @@ from typing import Dict
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.repo.runtime.paths.pythonpath import apply_pythonpath
 from tests._factories import repository_root
 
@@ -20,14 +21,13 @@ from tests._factories import repository_root
 
 def run_capture(args: Sequence[str]) -> subprocess.CompletedProcess:
     """Run one subprocess command in the repository root."""
-    return subprocess.run(
+    return run_command(
         list(args),
         check=False,
         cwd=repository_root(),
         env=_entrypoint_env(),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        universal_newlines=True,
+        capture_output=True,
+        text=True,
         timeout=30,
     )
 

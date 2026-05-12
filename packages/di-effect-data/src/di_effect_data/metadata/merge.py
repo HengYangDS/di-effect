@@ -45,5 +45,5 @@ def merge_metadata(
         merged.update(_to_dict(pipeline_meta))
     if step_meta:
         merged.update(_to_dict(step_meta))
-    merged_map: 'MapBackend' = map_backend(merged)
+    merged_map: MapBackend = map_backend(merged)
     return merged_map

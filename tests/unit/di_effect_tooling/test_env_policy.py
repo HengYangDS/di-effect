@@ -4,12 +4,12 @@
 # Imports
 # ============================================================================
 
-import subprocess
 import sys
 from pathlib import Path
 
 import di_effect_tooling.repo.host_env.contract as module
 from di_effect_stdlib.config.loaders.formats.toml import write_toml_text
+from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from tests._factories import repository_root
 
@@ -258,13 +258,12 @@ def test_import_does_not_require_stdlib_extension_modules() -> None:
         )
     )
 
-    result = subprocess.run(
+    result = run_command(
         [sys.executable, '-c', code],
         cwd=root,
         check=False,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        universal_newlines=True,
+        capture_output=True,
+        text=True,
     )
 
     assert result.returncode == 0, result.stderr

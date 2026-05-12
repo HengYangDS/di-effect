@@ -44,12 +44,15 @@ def _lock_owner_pid(lock_path: Path) -> Optional[int]:
 
 def _run_text_command_output(command: Sequence[str]) -> Optional[str]:
     """Run one text command and return stripped stdout when it succeeds."""
+    kwargs = {
+        'stdout': subprocess.PIPE,
+        'stderr': subprocess.PIPE,
+        'universal_newlines': True,
+    }
     result = subprocess.run(
         list(command),
         check=False,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        universal_newlines=True,
+        **kwargs,
     )
     if result.returncode != 0:
         return None

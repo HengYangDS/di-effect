@@ -82,7 +82,7 @@ class ScopeManager:
         """Initialize the scope manager."""
         self._version_id = version_id
         self._map_backend_factory = map_backend_factory or map_backend
-        self._singletons: 'MapBackend' = self._map_backend_factory(None)
+        self._singletons: MapBackend = self._map_backend_factory(None)
         self._singleton_waiters: Dict[object, asyncio.Future] = {}
         self._scoped_waiters: Dict[object, asyncio.Future] = {}
         self._lock = lock

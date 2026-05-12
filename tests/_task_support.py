@@ -7,19 +7,20 @@
 import subprocess
 from pathlib import Path
 
+from di_effect_tooling.process.commands.execution.run import run_command
+
 # ============================================================================
 # Public API
 # ============================================================================
 
 
 def run_git(root: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
-    return subprocess.run(
+    return run_command(
         ['git', *args],
         cwd=root,
         check=check,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        universal_newlines=True,
+        capture_output=True,
+        text=True,
     )
 
 

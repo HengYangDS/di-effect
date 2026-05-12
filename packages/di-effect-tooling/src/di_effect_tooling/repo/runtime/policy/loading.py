@@ -11,7 +11,6 @@ Boundary: strict loading only; scalar coercion lives in sibling modules.
 
 import importlib.util
 import os
-import sys
 from copy import deepcopy
 from functools import lru_cache
 from pathlib import Path
@@ -236,10 +235,6 @@ def bind_lazy_policy_attributes(
     def _default_policy_values() -> Dict[str, object]:
         stabilize_current_module_spec(namespace)
         return dict(values_loader())
-
-    if sys.version_info < (3, 7):
-        namespace.update(_default_policy_values())
-        return _default_policy_values
 
     def _getattr(name: str) -> object:
         if name not in attribute_names:

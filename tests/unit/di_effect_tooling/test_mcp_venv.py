@@ -126,6 +126,21 @@ def test_resolve_explicit_python_accepts_path_command(monkeypatch: pytest.Monkey
     assert resolved == '/opt/py/bin/python3.12'
 
 
+def test_resolve_explicit_python_preserves_repo_venv_symlink_path(tmp_path: Path) -> None:
+    target = tmp_path / 'python3.12'
+    target.write_text('', encoding='utf-8')
+    candidate = tmp_path / 'var' / 'venvs' / 'mcp' / 'bin' / 'python'
+    candidate.parent.mkdir(parents=True)
+    try:
+        candidate.symlink_to(target)
+    except OSError as exc:
+        pytest.skip(str(exc))
+
+    resolved = venv_module._resolve_explicit_python(str(candidate))  # noqa: SLF001
+
+    assert resolved == str(candidate.absolute())
+
+
 def test_resolve_mcp_python_uses_resolved_explicit_override(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

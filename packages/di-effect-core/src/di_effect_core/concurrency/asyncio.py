@@ -88,8 +88,8 @@ async def gather_with_limit(coros: Iterable[Awaitable[T]], limit: int) -> List[T
     if limit <= 0:
         raise ValueError('limit must be positive')
     iterator = iter(coros)
-    pending: Set['asyncio.Future[T]'] = set()
-    task_index: Dict['asyncio.Future[T]', int] = {}
+    pending: Set[asyncio.Future[T]] = set()
+    task_index: Dict[asyncio.Future[T], int] = {}
     results: Dict[int, T] = {}
     try:
         total, exhausted = _seed_pending(iterator, pending, task_index, limit)

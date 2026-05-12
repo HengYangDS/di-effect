@@ -137,11 +137,11 @@ def _iter_scope_snapshot_chunks(root: Path, scope_files: Sequence[str]) -> Itera
 
 @contextlib.contextmanager
 def _patch_scope_diff(
-    pre_commit_run_module: Any,
+    pre_commit_run_module: object,
     root: Path,
     scope_files: Sequence[str],
 ) -> Iterator[None]:
-    pre_commit_dynamic = pre_commit_run_module
+    pre_commit_dynamic = cast(Any, pre_commit_run_module)
     original = pre_commit_dynamic._get_diff
 
     def _scoped_diff() -> bytes:

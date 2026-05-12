@@ -4,9 +4,7 @@
 # Imports
 # ============================================================================
 
-import importlib
 from pathlib import Path
-from typing import Any
 from typing import Mapping
 
 # isort: split
@@ -35,7 +33,9 @@ def _load_snapshot() -> Mapping[str, object]:
     return load_json_mapping(path)
 
 
-def _build_app() -> Any:
+def _build_app() -> object:
+    import importlib
+
     try:
         fastapi = importlib.import_module('fastapi')
     except ImportError:
@@ -49,4 +49,4 @@ def _build_app() -> Any:
 # Module State
 # ============================================================================
 
-app: Any = _build_app()
+app: object = _build_app()

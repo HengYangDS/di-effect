@@ -5,12 +5,12 @@
 # ============================================================================
 
 import os
-import subprocess
 from pathlib import Path
 from typing import Dict
 from typing import List
 from typing import Tuple
 
+from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.repo.runtime.paths.root import resolve_repo_root
 
 # ============================================================================
@@ -206,14 +206,13 @@ def test_root_command_rejects_system_python_override_for_local_runs() -> None:
     env.pop('GITHUB_ACTIONS', None)
     env.pop('DI_EFFECT_ALLOW_EXTERNAL_PYTHON', None)
 
-    result = subprocess.run(
+    result = run_command(
         [str(_REPO_ROOT / 'di-effect'), '--help'],
         cwd=_REPO_ROOT,
         env=env,
         check=False,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        universal_newlines=True,
+        capture_output=True,
+        text=True,
     )
 
     assert result.returncode == 126

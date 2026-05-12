@@ -9,6 +9,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from di_effect_compat.stdlib.pathlib import unlink_missing_ok
+from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.repo.runtime.paths.root import resolve_repo_root
 
 # ============================================================================
@@ -28,13 +29,12 @@ DOCS_BUILD_OUTPUT_ROOT = REPO_ROOT / 'docs' / '_build'
 
 def _check_ignore(path: Path) -> subprocess.CompletedProcess:
     """Run one git-ignore probe for a repo-relative path."""
-    return subprocess.run(
+    return run_command(
         ['git', 'check-ignore', '-v', path.relative_to(REPO_ROOT).as_posix()],
         check=False,
         cwd=REPO_ROOT,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        universal_newlines=True,
+        capture_output=True,
+        text=True,
         timeout=30,
     )
 
