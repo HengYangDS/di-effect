@@ -21,6 +21,12 @@ from di_effect_tooling.process.commands.results.access import command_stdout
 from di_effect_tooling.repo.branch_promotion.policy import primary_integration_branch
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+_BRANCH_LIST_MARKER_WIDTH = 2
+
+# ============================================================================
 # Public API
 # ============================================================================
 
@@ -103,7 +109,15 @@ def _merged_local_branches(root: Path) -> Set[str]:
         return set()
     branches = set()
     for raw in command_stdout(result).splitlines():
-        branch = raw.replace('*', '', 1).strip()
+        branch = _branch_name_from_branch_list_line(raw)
         if branch:
             branches.add(branch)
     return branches
+
+
+def _branch_name_from_branch_list_line(line: str) -> str:
+    """Return one branch name from ``git branch`` status output."""
+    text = line.strip()
+    if len(text) >= _BRANCH_LIST_MARKER_WIDTH and text[0] in {'*', '+'} and text[1].isspace():
+        return text[_BRANCH_LIST_MARKER_WIDTH:].strip()
+    return text

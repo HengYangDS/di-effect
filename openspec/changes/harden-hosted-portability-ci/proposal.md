@@ -25,6 +25,8 @@ In scope:
 - Make command construction and planning tests independent of unavailable Node/npx executables.
 - Harden Typer context annotations and repository scans exposed by hosted Python matrix tests.
 - Record warning classification and closeout proof guidance in the CI drift skill reference.
+- Harden local hook branch cleanup so Git worktree status markers are parsed before branch deletion
+  candidates are evaluated.
 
 Out of scope:
 
@@ -66,6 +68,7 @@ None.
   - `packages/di-effect-tooling/src/di_effect_tooling/process/commands/discovery.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/docs/quality/markdown/lint_runtime.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/docs/mermaid/command_signatures.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/branch_cleanup.py`
   - `tests/`
   - `skills/di-effect-ci-emulator-drift-triage/references/hosted_ci_drift_reference.md`
 

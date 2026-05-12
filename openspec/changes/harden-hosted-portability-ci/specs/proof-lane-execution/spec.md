@@ -59,3 +59,17 @@ publication, and MUST NOT hide command failures while suppressing known legacy-t
 - WHEN closeout or primary-worktree status resolves task worktrees
 - THEN the missing path MUST be classified as prunable or ref-only without running git commands in
   the missing directory
+
+### Requirement: Hook Branch Cleanup Parses Git Status Markers
+
+Local hook branch cleanup MUST parse Git branch-list status markers before evaluating protected
+branches or deletion candidates, so branches checked out by another worktree cannot produce false
+branch names or warning noise.
+
+#### Scenario: linked worktree marker is not a branch name
+
+- GIVEN `git branch --merged` reports a protected branch with Git's `+` linked-worktree marker
+- WHEN post-rewrite or post-merge branch cleanup evaluates merged local branches
+- THEN the cleanup MUST strip the marker before comparing protected branch names
+- AND protected branch comparison MUST use the normalized branch name
+- AND it MUST NOT attempt to delete a branch named with the marker prefix

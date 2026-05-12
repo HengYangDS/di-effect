@@ -70,8 +70,7 @@ jobs:
         # python -m pip install -r .config/requirements/requirements-optional-pydantic2-db.lock
         # python -m pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.lock
         # python -m pip install -r .config/requirements/requirements-optional-pydantic1.lock
-    - &install-dev-deps
-      name: Install deps (resolved)
+    - name: Install deps (resolved)
       run: |
         python -m pip install --root-user-action=ignore -r .config/requirements/requirements-dev.txt
         di-effect repo check runtime dev-toolchain

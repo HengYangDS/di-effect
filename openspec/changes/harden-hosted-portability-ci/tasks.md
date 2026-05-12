@@ -5,8 +5,8 @@
 ## Status
 
 - State: in-progress
-- Progress: 15/16 completed
-- Last Updated: 2026-05-12
+- Progress: 17/18 completed
+- Last Updated: 2026-05-13
 
 ---
 
@@ -32,6 +32,8 @@
 - [x] 1.6 Update CI drift skill guidance with the new warning classifications and proof order.
 - [x] 1.7 Harden GitLab pip bootstrap so legacy pip root-user warnings are handled without hiding
   real stderr or exit codes.
+- [x] 1.8 Harden post-rewrite branch cleanup so Git worktree `+` status markers cannot become
+  deletion candidates.
 
 ---
 
@@ -43,5 +45,6 @@
 - [x] 2.3 Run GitLab local proof for the affected hosted portability/fast paths and scan warnings.
 - [x] 2.4 Run GitHub act local proof and classify warnings.
 - [x] 2.5 Validate OpenSpec changes/specs and archive layout before local closeout.
-- [ ] 2.6 Close out locally to `dev`, `master`, and `integration/dev`, push only `dev` and `master`,
+- [x] 2.6 Add branch cleanup regression coverage for linked-worktree marker parsing.
+- [ ] 2.7 Close out locally to `dev`, `master`, and `integration/dev`, push only `dev` and `master`,
   and monitor remote CI to terminal state.
