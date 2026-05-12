@@ -47,9 +47,9 @@ baseline bootstrap before repository gates run.
 - Repo-local extensions retained:
 
   - `di-effect ci gitlab-local` as a repository-owned local emulator wrapper.
+
 - Repo policy checks for changed-scope, generated projection, and OpenSpec deltas.
 - Local GitHub `act` workflows as repository-owned emulator templates.
-
 - Rejected parallel workflow:
 
   - A separate local-only CI script was rejected because it would leave the hosted GitLab bootstrap
@@ -82,8 +82,8 @@ baseline bootstrap before repository gates run.
 
 - Real changed-scope emulation can run more gates locally than the previous empty-scope behavior;
   this is intentional because it mirrors remote CI failure modes.
-- Passing governance facts through job variables adds payload size, but the payload is bounded by the
-  changed-scope surface and avoids relying on copied `.git` state.
+- Passing governance facts through job variables adds payload size, but the payload is bounded by
+  the changed-scope surface and avoids relying on copied `.git` state.
 - Local `act` workflows install the locked dev dependency set before invoking `di-effect`; this adds
   startup cost but makes the emulator fail on the same dependency bootstrap class as hosted GitHub
   Actions.

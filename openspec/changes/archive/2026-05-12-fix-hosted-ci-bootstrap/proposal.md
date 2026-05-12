@@ -4,11 +4,11 @@
 
 ## Why
 
-Hosted GitLab CI failed before reaching repository gates because clean `python:3.12-slim`
-containers could not resolve the repository `di-effect` wrapper. Local validation also allowed
-system Python overrides and local GitLab emulation was able to collapse changed-scope evidence to
-zero files, masking failures that remote CI would still hit. Local GitHub `act` emulation had a
-parallel bootstrap drift: copied workspaces lacked the repository command on `PATH`, required Python
+Hosted GitLab CI failed before reaching repository gates because clean `python:3.12-slim` containers
+could not resolve the repository `di-effect` wrapper. Local validation also allowed system Python
+overrides and local GitLab emulation was able to collapse changed-scope evidence to zero files,
+masking failures that remote CI would still hit. Local GitHub `act` emulation had a parallel
+bootstrap drift: copied workspaces lacked the repository command on `PATH`, required Python
 dependencies, host-authored changed-scope facts, and a usable `.git` baseline for repository gates.
 
 This change makes hosted bootstrap, local wrapper behavior, and GitLab local emulation share one
@@ -29,8 +29,8 @@ In scope:
 - Bootstrap local GitHub `act` workflows with repo command-plane `PATH`, explicit setup-python
   binding, locked dev dependencies, host governance facts, and a synthetic git baseline before
   repository gates run.
-- Restore the repo-local MCP smoke command and run it before policy on hosted/local
-  MCP-sensitive CI scopes so service evidence is prepared outside Docker-only smoke paths.
+- Restore the repo-local MCP smoke command and run it before policy on hosted/local MCP-sensitive CI
+  scopes so service evidence is prepared outside Docker-only smoke paths.
 - Keep RepoOS ontology checks focused on tracked projections instead of requiring ignored
   `var/artifacts` state in fresh CI.
 
@@ -50,10 +50,10 @@ None.
 
 ### Modified Capabilities
 
-- `runtime-readiness`: subject=hosted-ci-bootstrap-and-local-emulation; reuse=extend;
-  change=clean hosted CI containers, local GitLab emulation, and GitHub `act` emulation must
-  resolve the canonical wrapper, Python runtime, git baseline, and governance-facts changed scope
-  through explicit repository-owned contracts
+- `runtime-readiness`: subject=hosted-ci-bootstrap-and-local-emulation; reuse=extend; change=clean
+  hosted CI containers, local GitLab emulation, and GitHub `act` emulation must resolve the
+  canonical wrapper, Python runtime, git baseline, and governance-facts changed scope through
+  explicit repository-owned contracts
 - `repo-ontology-governance`: subject=repo-ontology-runtime-projection-checks; reuse=extend;
   change=RepoOS generated checks must not require ignored runtime-state JSON to exist in fresh CI
   while retaining validation for tracked generated projections

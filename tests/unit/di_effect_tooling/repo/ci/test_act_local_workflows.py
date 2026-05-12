@@ -105,3 +105,13 @@ def test_local_act_workflows_recreate_git_worktree_for_repo_gates() -> None:
         assert git_index < first_command_index
         assert 'git rev-parse --is-inside-work-tree' in text
         assert 'git commit -q -m "local act baseline"' in text
+
+
+def test_local_act_workflows_do_not_use_setup_python_cache() -> None:
+    for rel_path in (
+        Path('.config/ci/act.local.yml'),
+        Path('.config/ci/act.local.matrix.yml'),
+    ):
+        text = read_text(repo_root() / rel_path, encoding='utf-8')
+
+        assert 'cache: pip' not in text

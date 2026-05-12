@@ -109,6 +109,20 @@ def test_tool_call_timeout_honors_tool_timeout_seconds() -> None:
     assert smoke_module._tool_call_timeout(None, 20) == 20  # noqa: SLF001
 
 
+def test_server_smoke_timeout_includes_tool_call_budget() -> None:
+    tool_calls = {'openspec': ('openspec', {'timeout_seconds': 60})}
+
+    timeout = smoke_module._server_smoke_timeout('openspec', tool_calls, 20)  # noqa: SLF001
+
+    assert timeout == 100
+
+
+def test_server_smoke_timeout_without_tool_call_covers_init_and_list() -> None:
+    timeout = smoke_module._server_smoke_timeout('openspec', {}, 20)  # noqa: SLF001
+
+    assert timeout == 40
+
+
 def test_tool_result_reports_json_ok_false_as_failure() -> None:
     assert _tool_result_reports_failure({'content': [{'text': '{"ok": false}'}]}) is True
     assert _tool_result_reports_failure({'structured_content': {'ok': False}}) is True

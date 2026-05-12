@@ -269,7 +269,7 @@ def _control_plane_dir(root: str, layout: RepoLayout) -> Path:
 
 def _tool_call_for(
     name: str,
-    tool_calls: Dict[str, Tuple[str, Optional[Dict[str, object]]]],
+    tool_calls: Mapping[str, Tuple[str, Optional[Dict[str, object]]]],
 ) -> Optional[Tuple[str, Optional[Dict[str, object]]]]:
     if name not in tool_calls:
         return None
@@ -581,7 +581,7 @@ async def _run_smoke_server(
     runtime: _McpRuntimeDeps,
 ) -> Dict[str, object]:
     try:
-        with runtime.anyio.fail_after(timeout * 2):
+        with runtime.anyio.fail_after(_server_smoke_timeout(server_name, tool_calls, timeout)):
             payload = await _check_server(
                 server_name,
                 server_config,
@@ -647,6 +647,19 @@ def _tool_call_timeout(tool_args: Optional[Mapping[str, object]], default_timeou
         if parsed_timeout is not None:
             values.append(parsed_timeout)
     return max(values)
+
+
+def _server_smoke_timeout(
+    server_name: str,
+    tool_calls: Mapping[str, Tuple[str, Optional[Dict[str, object]]]],
+    default_timeout: int,
+) -> int:
+    phase_timeout = max(1, default_timeout)
+    call = _tool_call_for(server_name, tool_calls)
+    if call is None:
+        return phase_timeout * 2
+    _tool_name, tool_args = call
+    return (phase_timeout * 2) + _tool_call_timeout(tool_args, phase_timeout)
 
 
 def _positive_int(value: object) -> Optional[int]:

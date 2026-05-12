@@ -5,6 +5,8 @@
 # ============================================================================
 
 from pathlib import Path
+from typing import List
+from typing import Set
 
 import pytest
 
@@ -151,3 +153,38 @@ def test_run_writes_normalized_line_breaks_via_shared_text_helper(
         'content': expected,
         'kwargs': {'encoding': 'utf-8', 'newline': '\n'},
     }
+
+
+def test_iter_markdown_files_defaults_missing_paths_to_repo_root(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    captured = {}
+    target = tmp_path / 'README.md'
+
+    def resolve_paths(
+        root: Path,
+        *,
+        paths: List[Path],
+        repo_root: Path,
+        skip_roots: Set[str],
+        skip_parts: Set[str],
+    ) -> List[Path]:
+        captured.update(
+            {
+                'root': root,
+                'paths': paths,
+                'repo_root': repo_root,
+                'skip_roots': skip_roots,
+                'skip_parts': skip_parts,
+            }
+        )
+        return [target]
+
+    monkeypatch.setattr(module, 'ROOT', tmp_path)
+    monkeypatch.setattr(module, 'resolve_doc_paths', resolve_paths)
+
+    assert module._iter_markdown_files(None) == [target]  # noqa: SLF001
+    assert captured['root'] == tmp_path
+    assert captured['paths'] == [tmp_path]
+    assert captured['repo_root'] == tmp_path

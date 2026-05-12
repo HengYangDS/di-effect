@@ -1,0 +1,6 @@
+# Sidecar metadata for interface.yaml
+owner = "architecture-committee"
+description = "Backend-neutral skill interface for hosted CI emulator drift triage."
+doc_type = "machine-config"
+last_validated = "2026-05-12"
+schema_ref = "resources/schema/docos/skill-interface.schema.json"

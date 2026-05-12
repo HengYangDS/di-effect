@@ -1657,6 +1657,21 @@ do not force stale file reads, stale diagnostics, or missed cleanup governance.
 - THEN the deleted path MUST remain available to checks that reason about removals
 - AND file-content checks MUST NOT try to read the deleted path as an existing file
 
+### Requirement: Hosted MCP-Sensitive Proof Lanes Use Runner-Safe Repo-Local Smoke
+
+Hosted GitHub and GitLab policy lanes MUST prepare MCP service evidence with the repo-local MCP
+smoke command before policy gates inspect service evidence.
+
+#### Scenario: hosted policy lanes avoid Docker-only OpenSpec smoke in slim runners
+
+- GIVEN a hosted policy lane evaluates a diff that touches OpenSpec or MCP-sensitive repository
+  surfaces
+- WHEN the lane prepares MCP service evidence
+- THEN it MUST run `di-effect workspace mcp sync-local-clients --ensure-venv`
+- AND it MUST run `di-effect workspace mcp smoke --mcp-config .ai/mcp/mcp.json --ensure-venv`
+- AND it MUST NOT depend on Docker-backed OpenSpec container smoke inside the slim hosted policy
+  runner
+
 [ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/imports/contracts.py
 [ref-10]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/ops/bootstrap_agentic_team_workspace.py
 [ref-11]: ../../../tests/unit/di_effect_tooling/repo/commands/ops/test_bootstrap_agentic_team_workspace.py

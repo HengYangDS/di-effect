@@ -285,6 +285,52 @@ closure_artifacts = [
 ]
 
 [[skill]]
+name = "di-effect-ci-emulator-drift-triage"
+priority = 65
+intent_tokens = [
+  "ci",
+  "hosted-ci",
+  "emulator",
+  "act",
+  "gitlab-local",
+  "bootstrap",
+  "mcp-smoke",
+]
+path_globs = [
+  ".config/ci/**",
+  ".github/workflows/**",
+  ".gitlab-ci.yml",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/ci/**",
+  "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/operations/smoke/**",
+  "sitecustomize.py",
+  "tests/unit/di_effect_tooling/repo/ci/**",
+  "tests/unit/di_effect_tooling/test_mcp_smoke*.py",
+]
+pre_reads = [
+  ".config/ci/README.md",
+  "skills/di-effect-ci-emulator-drift-triage/SKILL.md",
+]
+during_rules = [
+  "classify the first emulator failure before broad reruns",
+  "fix shared bootstrap, changed-scope transport, generated-artifact, or MCP interpreter mechanisms before last-mile test patches",
+  "treat GitLab local and GitHub act as distinct proof surfaces and run both before closeout",
+]
+post_checks = [
+  "di-effect ci gitlab-local --pipeline-file .config/ci/gitlab-ci.local.yml --job ci_fast",
+  "di-effect ci act --job ci-fast",
+  "di-effect docs sync registry --check",
+  "di-effect repo check portability py36 --changed-only",
+  "di-effect test changed --working-tree-scope --fallback none --fast --no-coverage --no-cov-fail",
+]
+broadcast_targets = ["verify", "guard", "knowledge"]
+closure_artifacts = [
+  "emulator command logs",
+  "interpreter evidence",
+  "changed-scope evidence",
+  "remote verification disposition",
+]
+
+[[skill]]
 name = "di-effect-mcp-profile-ops"
 priority = 70
 intent_tokens = [

@@ -17,11 +17,10 @@ layer for this repository.
 - Canonical machine interfaces live under each skill directory as
   `skills/<skill>/agents/interface.yaml`.
 - Machine-readable activation and governance phases live in
-  [`.config/tooling/repo/skill_activation_contracts.toml`][ref-1];
-  public `di-effect ...` changed-scope workflows auto-frontload the current working-tree governance
-  facts, active skills, and phase obligations, including untracked files. Outside that command
-  plane, resolve applicable skills explicitly with
-  `di-effect control-plane check skill-activation --working-tree-scope` or
+  [`.config/tooling/repo/skill_activation_contracts.toml`][ref-1]; public `di-effect ...`
+  changed-scope workflows auto-frontload the current working-tree governance facts, active skills,
+  and phase obligations, including untracked files. Outside that command plane, resolve applicable
+  skills explicitly with `di-effect control-plane check skill-activation --working-tree-scope` or
   `di-effect control-plane check skill-activation [<paths> ...]`.
 - The neutral repo entrypoint is root [`AGENTS.md`](../AGENTS.md), which points hosts here plus the
   workflow docs and machine manifest.
@@ -48,6 +47,7 @@ layer for this repository.
 - [di-effect-agentic-team-bootstrap](di-effect-agentic-team-bootstrap/SKILL.md)
 - [di-effect-control-plane-coordination](di-effect-control-plane-coordination/SKILL.md)
 - [di-effect-feature-delivery](di-effect-feature-delivery/SKILL.md)
+- [di-effect-ci-emulator-drift-triage](di-effect-ci-emulator-drift-triage/SKILL.md)
 - [di-effect-mcp-profile-ops](di-effect-mcp-profile-ops/SKILL.md)
 - [di-effect-openspec-workflow](di-effect-openspec-workflow/SKILL.md)
 - [di-effect-repo-baseline-governance](di-effect-repo-baseline-governance/SKILL.md)

@@ -79,6 +79,9 @@ artifacts and defaults to local CI execution through `di-effect ci pipeline --mo
   di-effect ci act
   ```
 
+- Local `act` workflows intentionally do not enable `actions/setup-python` dependency caching; the
+  GitHub cache service is not part of the local emulator contract, and cache restore/save warnings
+  can hide real bootstrap drift.
 - GitLab local emulator (preferred):
 
   ```bash
@@ -118,6 +121,74 @@ artifacts and defaults to local CI execution through `di-effect ci pipeline --mo
 
 - Host execution for emulator scripts is break-glass only: set `DI_EFFECT_HOOKS='runtime=host'` for
   emergency use.
+
+---
+
+## Hosted CI Drift Closeout
+
+Use this closeout order when a local task fixes hosted CI bootstrap, emulator drift, command-plane
+startup, or MCP service evidence. Do not replace these gates with narrower focused tests unless the
+first failing gate has already been classified and fixed.
+
+1. Confirm worktree state and primary checkout invariants:
+
+   ```bash
+   git status --short
+   git -C <primary-checkout> branch --show-current
+   git -C <primary-checkout> status --short
+   ```
+
+1. Verify changed Markdown formatting before emulator copies hide the local file context:
+
+   ```bash
+   di-effect docs format markdown --check <changed-markdown-files>
+   ```
+
+1. Verify changed Markdown line-breaks before emulator copies hide the local file context:
+
+   ```bash
+   di-effect docs check content markdown-line-breaks --no-cache <changed-markdown-files>
+   ```
+
+1. Run the GitLab local fast emulator:
+
+   ```bash
+   di-effect ci gitlab-local --pipeline-file .config/ci/gitlab-ci.local.yml --job ci_fast
+   ```
+
+1. Run the GitHub Actions local fast emulator:
+
+   ```bash
+   di-effect ci act --job ci-fast
+   ```
+
+1. Verify generated DocOS registry state:
+
+   ```bash
+   di-effect docs sync registry --check
+   ```
+
+1. Verify Python 3.6 compatibility for changed governed paths:
+
+   ```bash
+   di-effect repo check portability py36 --changed-only
+   ```
+
+1. Run changed tests against the working-tree scope:
+
+   ```bash
+   di-effect test changed --working-tree-scope --fallback none --fast --no-coverage --no-cov-fail
+   ```
+
+If an emulator fails, stop broad reruns and capture the failing command, exit code, first failing
+lane, interpreter path evidence such as `python=...`, and the smallest command that reproduces the
+failure. GitLab local failures should be triaged from `.gitlab-ci-local/output/<job>.log`; GitHub
+`act` failures should be triaged from the step output before rerunning. Fix shared bootstrap or
+changed-scope mechanisms instead of patching only the last visible failing test.
+
+Remote verification requires a publishable branch. Keep `task/*` and `integration/*` local-only;
+when remote review is allowed, export through `di-effect repo task-branch export-submit ... --push`
+instead of pushing a task branch.
 
 ---
 

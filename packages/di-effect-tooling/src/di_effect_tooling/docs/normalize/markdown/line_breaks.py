@@ -136,14 +136,15 @@ def normalize_markdown_line_breaks(
 
 class _RunArgs(Protocol):
     check: bool
-    paths: List[Path]
+    paths: Optional[Sequence[Path]]
     line_length: int
 
 
-def _iter_markdown_files(paths: Sequence[Path]) -> List[Path]:
+def _iter_markdown_files(paths: Optional[Sequence[Path]]) -> List[Path]:
+    selected_paths = list(paths) if paths is not None else []
     return resolve_doc_paths(
         ROOT,
-        paths=list(paths) or [ROOT],
+        paths=selected_paths or [ROOT],
         repo_root=ROOT,
         skip_roots=EXCLUDE_ROOTS,
         skip_parts=EXCLUDE_PARTS,
