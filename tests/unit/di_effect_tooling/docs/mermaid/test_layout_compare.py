@@ -11,6 +11,8 @@ from typer.testing import CliRunner
 
 import di_effect_tooling.docs.mermaid.layout_compare as mermaid_layout_compare
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from tests._cli_output import invoke_with_stable_terminal
+from tests._cli_output import unwrapped_plain_output
 from tests._namespace import TestNamespace
 from tests.unit.di_effect_tooling.support.command_kernel import assert_main_delegates_to_run_app
 from tests.unit.di_effect_tooling.support.reporting import capture_message_sink
@@ -223,9 +225,10 @@ def test_main_delegates_to_run_app(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_cli_help_renders_without_typer_context_errors() -> None:
-    result = CliRunner().invoke(mermaid_layout_compare.app, ['run', '--help'])
+    result = invoke_with_stable_terminal(CliRunner(), mermaid_layout_compare.app, ['run', '--help'])
 
     assert result.exit_code == 0
     assert result.exception is None
-    assert 'Usage:' in result.output
-    assert '--renderer-a' in result.output
+    output = unwrapped_plain_output(result.output)
+    assert 'Usage:' in output
+    assert '--renderer-a' in output

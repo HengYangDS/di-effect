@@ -139,24 +139,24 @@ def test_run_mypy_uses_policy_cache_as_incremental_owner(
     ]
 
 
-def test_resolve_default_targets_uses_changed_package_python_files(
+def test_resolve_default_targets_uses_changed_package_python_files_only(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     package_file = tmp_path / 'packages' / 'demo' / 'src' / 'di_effect_demo' / 'api.py'
-    script_file = tmp_path / 'scripts' / 'checks' / 'demo.py'
+    outside_file = tmp_path / 'docs' / 'demo.py'
     test_file = tmp_path / 'tests' / 'unit' / 'test_demo.py'
     package_file.parent.mkdir(parents=True, exist_ok=True)
-    script_file.parent.mkdir(parents=True, exist_ok=True)
+    outside_file.parent.mkdir(parents=True, exist_ok=True)
     test_file.parent.mkdir(parents=True, exist_ok=True)
     package_file.write_text('VALUE = 1\n', encoding='utf-8')
-    script_file.write_text('VALUE = 1\n', encoding='utf-8')
+    outside_file.write_text('VALUE = 1\n', encoding='utf-8')
     test_file.write_text('VALUE = 1\n', encoding='utf-8')
     monkeypatch.setattr(
         run_mypy.python_targets,
         'git_changed_files',
         lambda _root, base, head: [
             'packages/demo/src/di_effect_demo/api.py',
-            'scripts/checks/demo.py',
+            'docs/demo.py',
             'tests/unit/test_demo.py',
             'docs/guide.md',
         ],
@@ -166,8 +166,6 @@ def test_resolve_default_targets_uses_changed_package_python_files(
 
     assert targets == [
         'packages/demo/src/di_effect_demo/api.py',
-        'scripts/checks/demo.py',
-        'tests/unit/test_demo.py',
     ]
 
 

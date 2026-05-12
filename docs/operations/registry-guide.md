@@ -1,6 +1,6 @@
 # REGISTRY - Document Registry (SSOT)
 
-- **Last Updated**: 2026-05-11
+- **Last Updated**: 2026-05-12
 - **Status**: Active
 - **Role**: SSOT registry view
 - **Owner**: Architecture Committee
@@ -700,4 +700,4 @@ Rules:
 
 | Version | Date       | Summary                                                                                                                         |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| 1.0     | 2026-05-11 | Regenerated from [`docs/_meta/registry.toml`](../_meta/registry.toml) and [`docs/_meta/taxonomy.toml`](../_meta/taxonomy.toml). |
+| 1.0     | 2026-05-12 | Regenerated from [`docs/_meta/registry.toml`](../_meta/registry.toml) and [`docs/_meta/taxonomy.toml`](../_meta/taxonomy.toml). |

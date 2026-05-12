@@ -28,6 +28,8 @@ from di_effect_tooling.repo.section_governance.model.policy import Policy
 from di_effect_tooling.repo.section_governance.model.results import FileResult
 from di_effect_tooling.repo.section_governance.model.rules import Profile
 from di_effect_tooling.repo.section_governance.model.rules import RuleSet
+from tests._cli_output import invoke_with_stable_terminal
+from tests._cli_output import unwrapped_plain_output
 from tests._factories import capture_write_text_path
 from tests._namespace import TestNamespace
 
@@ -680,11 +682,12 @@ def test_help_uses_distinct_policy_config_option_without_duplicate_warning() -> 
 
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter('always')
-        result = runner.invoke(command, ['--help'])
+        result = invoke_with_stable_terminal(runner, command, ['--help'])
 
     assert result.exit_code == 0
-    assert '--policy-config' in result.output
-    assert '--config ' in result.output
+    output = unwrapped_plain_output(result.output)
+    assert '--policy-config' in output
+    assert '--config ' in output
     assert not any(
         'parameter --config is used more than once' in str(item.message).lower() for item in caught
     )

@@ -183,7 +183,7 @@ def test_tracked_githook_surfaces_satisfy_exclusive_profile_closure() -> None:
     )
 
 
-def test_tracked_githook_package_boundaries_remain_docstring_only() -> None:
+def test_tracked_githook_package_boundaries_remain_declaration_only() -> None:
     root = repository_root()
 
     for path in _tracked_githook_python_files(root):
@@ -193,6 +193,8 @@ def test_tracked_githook_package_boundaries_remain_docstring_only() -> None:
         tree = ast.parse(source, filename=path.as_posix())
         body = list(getattr(tree, 'body', ()))
 
+        if not body:
+            continue
         assert len(body) == 1
         assert isinstance(body[0], ast.Expr)
         assert isinstance(body[0].value, ast.Constant)

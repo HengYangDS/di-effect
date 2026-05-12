@@ -99,10 +99,7 @@ def test_run_updates_tool_targets_from_python_policy(
         'di_effect_zeta',
     ]
     assert tool['mypy']['python_version'] == '3.9'
-    assert tool['mypy']['files'] == [
-        'packages/di-effect-alpha/src',
-        'packages/di-effect-zeta/src',
-    ]
+    assert tool['mypy']['files'] == ['packages/*/src']
     assert tool['ty']['environment']['python-version'] == '3.10'
     assert tool['ty']['environment']['extra-paths'] == ['./packages/retired/src']
     assert tool['ruff']['target-version'] == 'py311'

@@ -14,8 +14,10 @@ import di_effect_cli.doctor.extensions.scaffold as scaffold
 import di_effect_cli.doctor.runtime.app as doctor_app
 import di_effect_cli.doctor.runtime.surfaces as surfaces
 from di_effect_stdlib.config.loaders.formats.toml import write_toml_mapping
+from tests._cli_output import invoke_with_stable_terminal
+from tests._cli_output import plain_output
+from tests._cli_output import unwrapped_plain_output
 from tests.unit.di_effect_cli._doctor import CommandResult
-from tests.unit.di_effect_cli._doctor import plain_output
 from tests.unit.di_effect_cli._doctor_commands import _clear_test_env
 
 # ============================================================================
@@ -368,11 +370,16 @@ def test_init_default_output_path_dry_run(tmp_path: Path, monkeypatch: pytest.Mo
     monkeypatch.chdir(tmp_path)
 
     cli = doctor_app.build_app()
-    result = CliRunner().invoke(cli, ['init', '--surface', 'policy.run', '--dry-run'])
+    result = invoke_with_stable_terminal(
+        CliRunner(),
+        cli,
+        ['init', '--surface', 'policy.run', '--dry-run'],
+    )
     assert result.exit_code == 0
-    assert 'Init Preview' in plain_output(result.output)
-    assert 'Planned' in plain_output(result.output)
-    assert 'policy.toml' in plain_output(result.output)
+    output = unwrapped_plain_output(result.output)
+    assert 'Init Preview' in output
+    assert 'Planned' in output
+    assert 'policy.toml' in output
 
 
 def test_init_writes_config_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

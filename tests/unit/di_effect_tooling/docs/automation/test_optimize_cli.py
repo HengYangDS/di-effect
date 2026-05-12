@@ -11,6 +11,8 @@ from typer.testing import CliRunner
 
 import di_effect_tooling.docs.automation.optimize.__main__ as optimize_main
 from di_effect_tooling.docs.automation.optimize.options import AutoOptimizationOptions
+from tests._cli_output import invoke_with_stable_terminal
+from tests._cli_output import unwrapped_plain_output
 from tests._namespace import TestNamespace
 from tests.unit.di_effect_tooling.support.reporting import capture_emit_lines
 
@@ -164,9 +166,10 @@ def test_cli_defaults_report_path_to_runtime_default(monkeypatch: pytest.MonkeyP
 
 
 def test_app_help_renders_without_typer_context_errors() -> None:
-    result = CliRunner().invoke(optimize_main.app, ['--help'])
+    result = invoke_with_stable_terminal(CliRunner(), optimize_main.app, ['--help'])
 
     assert result.exit_code == 0
     assert result.exception is None
-    assert 'Usage:' in result.output
-    assert 'Run the docs auto optimization cycle.' in result.output
+    output = unwrapped_plain_output(result.output)
+    assert 'Usage:' in output
+    assert 'Run the docs auto optimization cycle.' in output

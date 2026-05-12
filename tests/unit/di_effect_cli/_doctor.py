@@ -4,16 +4,9 @@
 # Imports
 # ============================================================================
 
-import re
 from typing import Optional
 
 from di_effect_compat.runtime.attrs import frozen
-
-# ============================================================================
-# Test Data
-# ============================================================================
-
-ANSI_ESCAPE_RE = re.compile(r'\x1b\[[0-9;?]*[ -/]*[@-~]')
 
 # ============================================================================
 # Fakes
@@ -41,16 +34,6 @@ class DummyEntryPoint:
         if isinstance(self._target, Exception):
             raise self._target
         return self._target
-
-
-# ============================================================================
-# Public API
-# ============================================================================
-
-
-def plain_output(text: str) -> str:
-    """Strip ANSI escape sequences from command output."""
-    return ANSI_ESCAPE_RE.sub('', text)
 
 
 class CommandResult:

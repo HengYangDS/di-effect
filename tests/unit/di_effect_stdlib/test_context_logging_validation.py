@@ -289,7 +289,7 @@ def test_logging_auto_configure_defaults() -> None:
 
 def test_logging_typing_import_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
     _require_structlog()
-    module_name = 'di_effect_stdlib.logging'
+    module_name = 'di_effect_stdlib.logging.core'
     original = sys.modules.get(module_name)
     if original is None:
         original = importlib.import_module(module_name)

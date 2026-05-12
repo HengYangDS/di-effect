@@ -6,7 +6,7 @@
 
 import pytest
 
-from di_effect_core.keys import NameKey
+from di_effect_core.keys.core import NameKey
 from di_effect_core.scope.manager import ScopeManager
 from di_effect_data.runtime.clients import create_dask_client
 from di_effect_data.runtime.clients import dask_client_scope

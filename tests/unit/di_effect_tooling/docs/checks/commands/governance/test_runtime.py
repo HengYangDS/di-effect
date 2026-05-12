@@ -10,6 +10,8 @@ import pytest
 from typer.testing import CliRunner
 
 import di_effect_tooling.docs.checks.commands.governance as module
+from tests._cli_output import invoke_with_stable_terminal
+from tests._cli_output import unwrapped_plain_output
 from tests.unit.di_effect_tooling.support.command_kernel import assert_main_delegates_to_run_app
 from tests.unit.di_effect_tooling.support.command_kernel import assert_run_passes_explicit_runner
 from tests.unit.di_effect_tooling.support.command_kernel import (
@@ -215,15 +217,24 @@ def test_main_delegates_to_run_app(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_redirect_mapping_duplication_help_uses_family_cli() -> None:
-    result = CliRunner().invoke(module.app, ['redirect-mapping-duplication', '--help'])
+    result = invoke_with_stable_terminal(
+        CliRunner(),
+        module.app,
+        ['redirect-mapping-duplication', '--help'],
+    )
 
     assert result.exit_code == 0
-    assert 'Usage: root redirect-mapping-duplication' in result.output
-    assert 'Run the redirect-mapping duplication check.' in result.output
+    output = unwrapped_plain_output(result.output)
+    assert 'Usage: root redirect-mapping-duplication' in output
+    assert 'Run the redirect-mapping duplication check.' in output
 
 
 def test_redirect_mapping_duplication_requires_base_value() -> None:
-    result = CliRunner().invoke(module.app, ['redirect-mapping-duplication', '--base'])
+    result = invoke_with_stable_terminal(
+        CliRunner(),
+        module.app,
+        ['redirect-mapping-duplication', '--base'],
+    )
 
     assert result.exit_code == 2
-    assert "Option '--base' requires an argument." in result.output
+    assert "Option '--base' requires an argument." in unwrapped_plain_output(result.output)

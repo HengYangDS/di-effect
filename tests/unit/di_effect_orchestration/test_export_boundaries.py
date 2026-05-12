@@ -12,6 +12,7 @@ from tests._factories import repository_root
 
 _SCAN_EXCLUDED_PREFIXES = (
     '.git/',
+    '.gitlab-ci-local/',
     '.mypy_cache/',
     '.nox/',
     '.pixi/',

@@ -30,6 +30,7 @@ _VOLATILE_CHAT_HANDOFFS_ROOT = 'var/artifacts/coordination/'
 _VOLATILE_CHAT_HANDOFF_MARKER = '_chat_handoff'
 _VOLATILE_CHAT_HANDOFF_SUFFIX = '.md'
 _VOLATILE_ROOT_MERGE_FILE_PREFIX = '.merge_file_'
+_VOLATILE_GITLAB_LOCAL_ROOT = '.gitlab-ci-local/'
 _ScopeCache = Tuple[str, Optional[float], Optional[Tuple[str, ...]]]
 _GOVERNANCE_FACTS_CACHE: _ScopeCache = ('', None, None)
 
@@ -92,6 +93,8 @@ def is_volatile_changed_scope_artifact_path(path: str) -> bool:
     if not label:
         return False
     if is_volatile_chat_handoff_artifact_path(label):
+        return True
+    if label.startswith(_VOLATILE_GITLAB_LOCAL_ROOT):
         return True
     return '/' not in label and label.startswith(_VOLATILE_ROOT_MERGE_FILE_PREFIX)
 

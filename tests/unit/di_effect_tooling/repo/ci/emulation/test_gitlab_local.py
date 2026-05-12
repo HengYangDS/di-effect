@@ -11,6 +11,7 @@ import pytest
 
 import di_effect_tooling.repo.ci.emulation.gitlab_local as module
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.repo.ci.emulation.local_changed_scope import LocalChangedScopeFacts
 from tests._namespace import TestNamespace
 from tests._namespace import command_result
 from tests.unit.di_effect_tooling.support.reporting import capture_emit_lines
@@ -99,16 +100,29 @@ def test_run_injects_local_changed_scope_variables(
 
     def _fake_materialize(root: object, **kwargs: object) -> object:
         captured['materialize'] = {'root': root, **kwargs}
-        return {
-            'schema_version': 1,
-            'paths': ['openspec/changes/demo/specs/runtime-readiness/spec.md'],
-        }, 'var/tmp/ci/gitlab-local/governance-facts.json'
+        return LocalChangedScopeFacts(
+            payload={
+                'schema_version': 1,
+                'paths': ['openspec/changes/demo/specs/runtime-readiness/spec.md'],
+            },
+            payload_json='{"paths":["openspec/changes/demo/specs/runtime-readiness/spec.md"],"schema_version":1}',
+            manifest_rel='var/tmp/ci/gitlab-local/governance-facts.json',
+            env_bindings=(
+                (
+                    'DI_EFFECT_GOVERNANCE_FACTS_MANIFEST',
+                    'var/tmp/ci/gitlab-local/governance-facts.json',
+                ),
+                ('DI_EFFECT_CHANGED_SCOPE_AUTHORITY', 'governance_facts'),
+            ),
+            cleanup_paths=(Path('var/tmp/ci/gitlab-local/governance-facts.json'),),
+            required_mcp_services=('openspec',),
+        )
 
     def _fake_run(command: object, **_kwargs: object) -> object:  # noqa: ANN001
         captured['command'] = list(command)
         return command_result()
 
-    monkeypatch.setattr(module, 'materialize_changed_scope_governance_facts', _fake_materialize)
+    monkeypatch.setattr(module, 'materialize_local_changed_scope_facts', _fake_materialize)
     monkeypatch.setattr(module, 'run_command', _fake_run)
 
     code = module.run(
@@ -126,8 +140,6 @@ def test_run_injects_local_changed_scope_variables(
     assert captured['materialize'] == {
         'root': tmp_path,
         'output_path': module._LOCAL_SCOPE_MANIFEST,  # noqa: SLF001
-        'working_tree_scope': True,
-        'include_untracked': True,
     }
     assert captured['command'] == [
         '/usr/bin/gitlab-ci-local',

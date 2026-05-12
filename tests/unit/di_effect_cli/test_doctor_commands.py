@@ -14,8 +14,8 @@ from typer.testing import CliRunner
 import di_effect_cli.doctor.commands.bootstrap as bootstrap_commands
 import di_effect_cli.doctor.extensions.scaffold as scaffold
 import di_effect_cli.doctor.runtime.app as doctor_app
+from tests._cli_output import plain_output
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_cli._doctor import plain_output
 from tests.unit.di_effect_cli._doctor_commands import _host_env_status
 
 # ============================================================================

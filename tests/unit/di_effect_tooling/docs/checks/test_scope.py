@@ -19,7 +19,7 @@ from di_effect_tooling.docs.checks.planning import build_doc_check_steps
 def test_build_doc_check_steps_batches_windows_scope_without_expanding(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(di_effect_tooling.docs.checks.scope.os, 'name', 'nt', raising=False)
+    monkeypatch.setattr(di_effect_tooling.docs.checks.scope, '_is_windows', lambda: True)
     monkeypatch.setattr(di_effect_tooling.docs.checks.content, '_has_codespell', lambda: False)
     monkeypatch.setattr(
         di_effect_tooling.docs.checks.content.vale_runtime,

@@ -48,6 +48,8 @@ def test_branch_promotion_package_boundaries_remain_docstring_only() -> None:
         )
         body = list(getattr(tree, 'body', ()))
 
+        if not body:
+            continue
         assert len(body) == 1
         assert isinstance(body[0], ast.Expr)
         assert isinstance(body[0].value, ast.Constant)

@@ -4,11 +4,12 @@
 # Imports
 # ============================================================================
 
-from di_effect_core.keys import NameKey
+import pytest
+
+from di_effect_core.keys.core import NameKey
 from di_effect_core.scope.builder import ContextBuilder
 from di_effect_core.scope.builder import context_builder
 from di_effect_core.scope.manager import ScopeManager
-from tests._asyncio import run_async
 
 # ============================================================================
 # Tests
@@ -48,11 +49,12 @@ def test_context_builder_scope_without_context() -> None:
         assert builder.get() is None
 
 
-def test_context_builder_wraps_async_handler() -> None:
+@pytest.mark.asyncio
+async def test_context_builder_wraps_async_handler() -> None:
     builder = context_builder('ctx')
 
     async def handler() -> object:
         return builder.get()
 
     wrapped = builder.wrap_async(handler, context_factory=lambda: 'async')
-    assert run_async(wrapped()) == 'async'
+    assert await wrapped() == 'async'

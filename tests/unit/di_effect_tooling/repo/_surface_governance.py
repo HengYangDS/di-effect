@@ -28,7 +28,7 @@ def python_files(source_root: Path) -> List[Path]:
 
 
 def assert_docstring_only_package_boundaries(source_root: Path) -> None:
-    """Assert that every package boundary under one subtree is docstring-only."""
+    """Assert package boundaries are declaration-only: empty or docstring-only."""
     root = repo_root()
 
     for rel_path in python_files(source_root):
@@ -39,6 +39,8 @@ def assert_docstring_only_package_boundaries(source_root: Path) -> None:
         )
         body = list(getattr(tree, 'body', ()))
 
+        if not body:
+            continue
         assert len(body) == 1
         assert isinstance(body[0], ast.Expr)
         assert isinstance(body[0].value, ast.Constant)

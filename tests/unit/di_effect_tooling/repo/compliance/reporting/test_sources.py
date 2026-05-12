@@ -125,12 +125,17 @@ def test_compute_compliance_report_repo_state_uses_globbed_state(
 ) -> None:
     captured = {}
 
-    def _fake_repo_state(root: Path, **kwargs: object) -> object:
-        captured['root'] = root
-        captured.update(kwargs)
-        return {'head': 'abc', 'dirty': 'def'}
+    class FakeRepoStateScope:
+        def __init__(self, *, path_globs: object, static_paths: object) -> None:
+            captured['path_globs'] = path_globs
+            captured['static_paths'] = static_paths
 
-    monkeypatch.setattr(module, 'compute_globbed_repo_state', _fake_repo_state)
+        def compute(self, root: Path, *, env: object = None) -> object:
+            captured['root'] = root
+            captured['env'] = env
+            return {'head': 'abc', 'dirty': 'def'}
+
+    monkeypatch.setattr(module, 'RepoStateScope', FakeRepoStateScope)
 
     result = module.compute_compliance_report_repo_state(tmp_path, env={'CACHE': '1'})
 

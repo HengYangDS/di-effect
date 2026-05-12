@@ -31,7 +31,7 @@ def test_collect_command_literal_check_result_rejects_unregistered_dieffect_comm
             (
                 'Valid: `di-effect repo task-worktree create task/demo`.',
                 'Prebuilt: `di-effect control-plane sync-state`.',
-                'Stale: `di-effect workspace mcp smoke --client ai`.',
+                'Stale: `di-effect workspace mcp unknown --client ai`.',
             )
         ),
         encoding='utf-8',
@@ -46,7 +46,7 @@ def test_collect_command_literal_check_result_rejects_unregistered_dieffect_comm
     )
 
     assert result.issues == (
-        "tools/mcp/README.md:3 contains unregistered di-effect command 'di-effect workspace mcp smoke --client ai'",
+        "tools/mcp/README.md:3 contains unregistered di-effect command 'di-effect workspace mcp unknown --client ai'",
     )
 
 

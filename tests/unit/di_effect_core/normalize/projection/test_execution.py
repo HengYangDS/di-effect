@@ -127,10 +127,11 @@ def test_projection_namespace_stays_semantic_package_without_root_facade() -> No
 
     assert not old_aggregate_module.exists()
     body = ast.parse(boundary.read_text(encoding='utf-8'), filename=boundary.as_posix()).body
-    assert len(body) == 1
-    assert isinstance(body[0], ast.Expr)
-    assert isinstance(body[0].value, ast.Constant)
-    assert isinstance(body[0].value.value, str)
+    if body:
+        assert len(body) == 1
+        assert isinstance(body[0], ast.Expr)
+        assert isinstance(body[0].value, ast.Constant)
+        assert isinstance(body[0].value.value, str)
 
     forbidden_import = 'from di_effect_core.normalize.projection' + ' import'
     offenders = []

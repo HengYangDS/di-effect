@@ -8,6 +8,8 @@ import pytest
 from typer.testing import CliRunner
 
 import di_effect_cli.doctor.runtime.app as doctor_app
+from tests._cli_output import invoke_with_stable_terminal
+from tests._cli_output import unwrapped_plain_output
 
 # ============================================================================
 # Test Data
@@ -23,7 +25,7 @@ runner = CliRunner()
 def test_build_app_registers_repo_group() -> None:
     app = doctor_app.build_app()
 
-    result = runner.invoke(app, ['--help'])
+    result = invoke_with_stable_terminal(runner, app, ['--help'])
 
     assert result.exit_code == 0
     assert 'repo' in result.output
@@ -224,8 +226,9 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(monkeypatch) -
 def test_repo_command_help_delegates_to_package_cli(argv: object, expected_tokens: object) -> None:
     app = doctor_app.build_app()
 
-    result = runner.invoke(app, argv)
+    result = invoke_with_stable_terminal(runner, app, argv)
 
     assert result.exit_code == 0
+    output = unwrapped_plain_output(result.output)
     for token in expected_tokens:
-        assert token in result.output
+        assert token in output

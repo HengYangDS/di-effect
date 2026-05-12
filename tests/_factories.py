@@ -179,7 +179,7 @@ def step_spec_factory(
     metadata: Optional[Mapping[str, object]] = None,
     run_context: Optional['RunContext'] = None,
 ) -> 'StepSpec':
-    from di_effect_data.pipeline.spec import StepSpec
+    from di_effect_data.pipeline.spec.core import StepSpec
 
     return StepSpec(
         name=name,
@@ -206,7 +206,7 @@ def pipeline_spec_factory(
     owner: Optional[str] = None,
     tags: Optional[Sequence[str]] = None,
 ) -> 'PipelineSpec':
-    from di_effect_data.pipeline.spec import PipelineSpec
+    from di_effect_data.pipeline.spec.core import PipelineSpec
 
     if steps is None:
         steps = (step_spec_factory(),)

@@ -19,6 +19,7 @@ import di_effect_cli.doctor.runtime.current_checkout as doctor_checkout_module
 from di_effect_core.injector.variants.core import Injector
 from di_effect_tooling.cli.runtime_support.entrypoint import click
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from tests._cli_output import invoke_with_stable_terminal
 from tests._namespace import TestNamespace
 from tests._namespace import module_double
 from tests._toml import write_toml_text_file
@@ -103,7 +104,11 @@ def test_doctor_build_app_routes_current_checkout_before_dispatch(
         lambda *args, **kwargs: calls.append((args, kwargs)),
     )
 
-    result = runner.invoke(doctor_app.build_app(), ['policy', 'run', '--help'])
+    result = invoke_with_stable_terminal(
+        runner,
+        doctor_app.build_app(),
+        ['policy', 'run', '--help'],
+    )
 
     assert result.exit_code == 0
     assert calls == [

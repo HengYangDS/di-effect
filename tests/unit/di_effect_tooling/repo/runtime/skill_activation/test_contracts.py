@@ -257,7 +257,7 @@ def test_collect_contract_report_rejects_unregistered_dieffect_post_check(
                     '"skills/di-effect-agentic-team-bootstrap/SKILL.md"]'
                 ),
                 'during_rules = ["use tracked projections"]',
-                'post_checks = ["di-effect workspace mcp smoke --client ai"]',
+                'post_checks = ["di-effect workspace mcp ghost-smoke --client ai"]',
                 'broadcast_targets = ["run"]',
                 'closure_artifacts = ["projection evidence"]',
                 '',
@@ -271,7 +271,7 @@ def test_collect_contract_report_rejects_unregistered_dieffect_post_check(
         (
             '.config/tooling/repo/skill_activation_contracts.toml: skill activation contract '
             "'di-effect-agentic-team-bootstrap' post_check command is not registered on the "
-            'command plane: di-effect workspace mcp smoke --client ai'
+            'command plane: di-effect workspace mcp ghost-smoke --client ai'
         )
     ]
 
@@ -556,6 +556,7 @@ def test_collect_contract_issues_ignores_volatile_changed_scope_artifacts(
             'docs/guide.md',
             'packages/demo.py',
             'var/artifacts/coordination/kernel_convergence_chat_handoff.md',
+            '.gitlab-ci-local/.gitignore',
             '.merge_file_XaljJ6',
         ),
     )

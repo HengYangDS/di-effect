@@ -6,7 +6,7 @@
 
 from di_effect_core.events.labels import comp_label
 from di_effect_core.events.labels import dep_label
-from di_effect_core.keys import TypeKey
+from di_effect_core.keys.core import TypeKey
 
 # ============================================================================
 # Tests

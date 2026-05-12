@@ -10,6 +10,8 @@ from typer.testing import CliRunner
 import di_effect_tooling.repo.tool_stack.print_default as module
 from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_COMPOSE_REL
 from di_effect_tooling.repo.tool_stack.defaults import DATAHUB_COMPOSE_REL
+from tests._cli_output import invoke_with_stable_terminal
+from tests._cli_output import unwrapped_plain_output
 from tests.unit.di_effect_tooling.support.reporting import capture_emit_lines
 from tests.unit.di_effect_tooling.support.reporting import capture_structured_reports
 
@@ -78,9 +80,10 @@ def test_main_rejects_missing_tool_stack_default_key(monkeypatch: pytest.MonkeyP
 
 
 def test_cli_help_reports_supported_key_argument() -> None:
-    result = RUNNER.invoke(module.app, ['--help'])
+    result = invoke_with_stable_terminal(RUNNER, module.app, ['--help'])
 
     assert result.exit_code == 0
-    assert 'Print one canonical tool-stack default value.' in result.output
-    assert 'KEY' in result.output
-    assert 'Supported tool-stack default key.' in result.output
+    output = unwrapped_plain_output(result.output)
+    assert 'Print one canonical tool-stack default value.' in output
+    assert 'KEY' in output
+    assert 'Supported tool-stack default key.' in output

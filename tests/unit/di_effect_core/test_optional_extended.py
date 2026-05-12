@@ -24,7 +24,7 @@ from tests._namespace import TestNamespace
 # Test Data
 # ============================================================================
 
-optional_module = importlib.import_module('di_effect_core.optional')
+optional_module = importlib.import_module('di_effect_core.optional.core')
 
 # ============================================================================
 # Tests

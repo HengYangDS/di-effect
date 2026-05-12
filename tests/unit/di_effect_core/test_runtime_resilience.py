@@ -15,6 +15,16 @@ from di_effect_core.result.outcomes import Success
 from di_effect_core.runtime.effect import Effect
 
 # ============================================================================
+# Fixtures
+# ============================================================================
+
+
+@pytest.fixture(autouse=True)
+def _use_fake_tenacity(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(resilience_module, '_TENACITY', _FakeOptional())
+
+
+# ============================================================================
 # Private Helpers
 # ============================================================================
 
@@ -24,7 +34,7 @@ class _FakeAttempt:
         return self
 
     def __exit__(self, exc_type: object, exc: object, tb: object) -> object:
-        return False
+        return exc_type is not None
 
 
 class _FakeRetrying:
@@ -52,6 +62,14 @@ class _FakeTenacity:
     AsyncRetrying = _FakeAsyncRetrying
     Retrying = _FakeRetrying
 
+    class wait_exponential:
+        def __init__(self, **kwargs: object) -> None:
+            self.kwargs = kwargs
+
+    class wait_fixed:
+        def __init__(self, value: object) -> None:
+            self.value = value
+
     @staticmethod
     def retry_if_exception_type(value: object) -> object:
         return value
@@ -59,14 +77,6 @@ class _FakeTenacity:
     @staticmethod
     def stop_after_attempt(value: object) -> object:
         return value
-
-    @staticmethod
-    def wait_exponential(**kwargs: object) -> object:
-        return ('wait_exponential', kwargs)
-
-    @staticmethod
-    def wait_fixed(value: object) -> object:
-        return ('wait_fixed', value)
 
 
 class _FakeOptional:

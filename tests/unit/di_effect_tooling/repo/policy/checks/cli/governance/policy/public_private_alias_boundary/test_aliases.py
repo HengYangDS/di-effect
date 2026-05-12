@@ -250,7 +250,11 @@ def test_collect_issues_skips_deleted_scan_paths(
         / 'commands'
         / 'deleted.py'
     )
-    monkeypatch.setattr(module, '_iter_scan_paths', lambda _root: [missing])  # noqa: SLF001
+    monkeypatch.setattr(
+        module.public_private_alias,
+        'resolve_public_private_alias_scan_paths',
+        lambda _root: [missing],
+    )
 
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
 

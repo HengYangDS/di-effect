@@ -21,7 +21,7 @@ from di_effect_core.exceptions.runtime.timeouts import ResolutionTimeoutError
 from di_effect_core.graph.core import DependencyGraph
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.config import ResourceLimits
-from di_effect_core.keys import TypeKey
+from di_effect_core.keys.core import TypeKey
 from di_effect_core.scope.manager import ScopeManager
 
 # ============================================================================
@@ -245,7 +245,7 @@ def test_resource_limit_error_attributes() -> None:
 def test_resolution_depth_limit_with_mocked_stack() -> None:
     """Verify max_resolution_depth is checked during resolution."""
     from di_effect_core.injector.resolve_ops.resolve import resolve_registered
-    from di_effect_core.keys import TypeKey
+    from di_effect_core.keys.core import TypeKey
     from di_effect_core.registry.registration import Registration
     from di_effect_core.registry.scope import Scope
 

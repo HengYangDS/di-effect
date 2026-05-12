@@ -4,6 +4,10 @@
 # Imports
 # ============================================================================
 
+from typing import List
+
+import pytest
+
 import di_effect_tooling.git.commands.files as git_files
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
@@ -31,9 +35,23 @@ def test_git_ls_files_with_suffix_filter() -> None:
     assert all(str(path).endswith('.md') for path in files)
 
 
-def test_git_diff_files() -> None:
-    files = git_files.git_diff_files(ROOT, base='HEAD~1', head='HEAD')
-    assert isinstance(files, list)
+def test_git_diff_files(monkeypatch: pytest.MonkeyPatch) -> None:
+    captured = {}
+
+    def fake_git_lines(root: object, args: object) -> List[str]:
+        captured['root'] = root
+        captured['args'] = args
+        return ['packages/demo.py']
+
+    monkeypatch.setattr(git_files, '_git_lines', fake_git_lines)  # noqa: SLF001
+
+    files = git_files.git_diff_files(ROOT, base='base-ref', head='head-ref')
+
+    assert files == ['packages/demo.py']
+    assert captured == {
+        'root': ROOT,
+        'args': ['diff', '--name-only', '--ignore-cr-at-eol', 'base-ref', 'head-ref'],
+    }
 
 
 def test_private_git_lines() -> None:

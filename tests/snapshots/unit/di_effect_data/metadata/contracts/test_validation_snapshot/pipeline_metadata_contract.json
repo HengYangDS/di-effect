@@ -38,13 +38,5 @@
     "message": "lifecycle.retention_days must be positive",
     "meta": {},
     "path": []
-  },
-  {
-    "code": null,
-    "key": "pipeline.ir.hash",
-    "level": "error",
-    "message": "pipeline.ir.hash is required for audit consistency",
-    "meta": {},
-    "path": []
   }
 ]

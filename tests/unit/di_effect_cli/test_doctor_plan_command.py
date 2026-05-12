@@ -11,9 +11,9 @@ from typer.testing import CliRunner
 
 import di_effect_cli.doctor.commands.plan as plan_command
 import di_effect_cli.doctor.runtime.app as doctor_app
+from tests._cli_output import plain_output
 from tests._json import write_json_document_file
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_cli._doctor import plain_output
 
 # ============================================================================
 # Tests

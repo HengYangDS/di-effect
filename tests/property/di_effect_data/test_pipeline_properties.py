@@ -23,7 +23,7 @@ def test_deterministic_edges_unique() -> None:
     from hypothesis import given
     from hypothesis import settings
 
-    from di_effect_data.pipeline.spec import PipelineSpec
+    from di_effect_data.pipeline.spec.core import PipelineSpec
     from tests._factories import step_spec_factory
 
     name_strategy = st.text(
@@ -63,7 +63,7 @@ def test_ordered_steps_respect_dependencies() -> None:
     from hypothesis import given
     from hypothesis import settings
 
-    from di_effect_data.pipeline.spec import PipelineSpec
+    from di_effect_data.pipeline.spec.core import PipelineSpec
     from tests._factories import step_spec_factory
 
     name_strategy = st.text(
@@ -109,7 +109,7 @@ def test_validation_reports_unknown_edges() -> None:
     from hypothesis import assume
     from hypothesis import given
 
-    from di_effect_data.pipeline.spec import PipelineSpec
+    from di_effect_data.pipeline.spec.core import PipelineSpec
     from tests._factories import step_spec_factory
 
     name_strategy = st.text(
@@ -134,7 +134,7 @@ def test_validation_detects_cycle() -> None:
     import hypothesis.strategies as st
     from hypothesis import given
 
-    from di_effect_data.pipeline.spec import PipelineSpec
+    from di_effect_data.pipeline.spec.core import PipelineSpec
     from tests._factories import step_spec_factory
 
     name_strategy = st.text(
@@ -158,7 +158,7 @@ def test_run_context_resolution_property() -> None:
     import hypothesis.strategies as st
     from hypothesis import given
 
-    from di_effect_data.pipeline.spec import PipelineSpec
+    from di_effect_data.pipeline.spec.core import PipelineSpec
     from tests._factories import run_context_factory
     from tests._factories import step_spec_factory
 
@@ -182,7 +182,7 @@ def test_metadata_precedence_property() -> None:
     from hypothesis import given
     from hypothesis import strategies as st
 
-    from di_effect_data.pipeline.spec import PipelineSpec
+    from di_effect_data.pipeline.spec.core import PipelineSpec
     from tests._factories import step_spec_factory
 
     @given(

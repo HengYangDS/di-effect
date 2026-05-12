@@ -96,9 +96,20 @@ def test_resolve_diff_base_appends_generic_fallbacks_after_custom_candidates() -
     assert seen == ['origin/custom-default', 'HEAD~1']
 
 
-def test_git_changed_files() -> None:
-    files = git_changes.git_changed_files(ROOT, base='HEAD~1', head='HEAD')
-    assert isinstance(files, list)
+def test_git_changed_files_uses_ref_diff_without_repo_history_dependency() -> None:
+    calls = []
+
+    def _fake_git_lines(_root: object, args: object) -> object:  # noqa: ANN001
+        calls.append(tuple(args))
+        return ['docs/guide.md']
+
+    with patch.object(git_changes, '_git_lines', side_effect=_fake_git_lines):
+        files = git_changes.git_changed_files(ROOT, base='HEAD~1', head='HEAD')
+
+    assert files == ['docs/guide.md']
+    assert calls == [
+        ('diff', '--name-only', '--ignore-cr-at-eol', 'HEAD~1', 'HEAD'),
+    ]
 
 
 def test_git_changed_files_skips_untracked_query_when_disabled() -> None:

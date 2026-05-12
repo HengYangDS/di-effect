@@ -12,9 +12,9 @@ from typer.testing import CliRunner
 import di_effect_cli.doctor.commands.graph as graph_command
 import di_effect_cli.doctor.extensions.scaffold as scaffold
 import di_effect_cli.doctor.runtime.app as doctor_app
+from tests._cli_output import plain_output
 from tests._json import parse_json_mapping_text
 from tests.unit.di_effect_cli._doctor import CommandResult
-from tests.unit.di_effect_cli._doctor import plain_output
 from tests.unit.di_effect_cli._doctor_commands import _GraphInjector
 from tests.unit.di_effect_cli._doctor_commands import _GraphStub
 

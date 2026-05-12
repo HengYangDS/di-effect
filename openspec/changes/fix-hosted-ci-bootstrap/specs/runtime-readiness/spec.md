@@ -42,6 +42,14 @@ scanning gates.
 - THEN it MUST run repo-local MCP smoke before `di-effect ci pipeline --mode fast`
 - AND the policy stage MUST see fresh MCP service evidence from the emulated container workspace
 
+#### Scenario: MCP-sensitive GitHub act local scope prepares evidence before policy
+
+- GIVEN `di-effect ci act --job ci-fast` starts a local GitHub Actions fast emulation run
+- AND the host-authored governance-facts manifest includes MCP-sensitive changed paths
+- WHEN the local workflow reaches its pre-policy bootstrap
+- THEN it MUST run repo-local MCP smoke before `di-effect ci pipeline --mode fast`
+- AND the policy stage MUST see fresh MCP service evidence from the emulated copied workspace
+
 #### Scenario: GitLab local refuses untracked working-tree inputs
 
 - GIVEN `di-effect ci gitlab-local` starts a non-dry-run local GitLab emulation run
@@ -49,3 +57,23 @@ scanning gates.
 - WHEN the local emulator wrapper performs preflight
 - THEN it MUST fail before starting the container job
 - AND it MUST explain that gitlab-ci-local container materialization excludes untracked files
+
+#### Scenario: local emulator runtime artifacts stay out of changed scope
+
+- GIVEN local CI emulator runs have produced runtime artifacts under `.gitlab-ci-local/`
+- WHEN GitLab local or GitHub `act` materializes host-authored changed-scope facts
+- THEN those emulator runtime artifacts MUST NOT enter the governed changed-scope manifest
+- AND policy gates MUST evaluate the authored repository changes instead of emulator residue
+
+#### Scenario: GitHub act local fast emulation bootstraps copied workspaces
+
+- GIVEN `di-effect ci act --job ci-fast` starts a local GitHub Actions fast emulation run
+- AND `act` materializes a copied workspace that may not contain a usable git checkout
+- WHEN the local workflow reaches repository policy, pre-commit, or test gates
+- THEN the workflow MUST expose the repository `di-effect` command through `GITHUB_PATH`
+- AND it MUST bind `DI_EFFECT_PYTHON=python` to the setup-python interpreter explicitly
+- AND it MUST install the locked dev dependency set before invoking the repository command plane
+- AND it MUST write host-materialized governance facts into the copied workspace
+- AND it MUST initialize a synthetic git baseline when the copied workspace is not a git worktree
+- AND fast policy and changed-test stages MUST consume the host-authored governance-facts manifest
+  instead of an empty copied-workspace diff

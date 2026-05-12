@@ -11,6 +11,8 @@ from typer.testing import CliRunner
 
 import di_effect_tooling.docs.release.scaffold as module
 import di_effect_tooling.repo.package.release_history as release_history_module
+from tests._cli_output import invoke_with_stable_terminal
+from tests._cli_output import unwrapped_plain_output
 from tests._factories import capture_write_text_path
 from tests._namespace import TestNamespace
 from tests.unit.di_effect_tooling.support.reporting import capture_emit_lines
@@ -326,9 +328,10 @@ def test_cli_passes_arguments_to_runner(monkeypatch: pytest.MonkeyPatch) -> None
 
 
 def test_cli_help_marks_scaffold_as_lower_level() -> None:
-    result = CliRunner().invoke(module.app, ['--help'])
+    result = invoke_with_stable_terminal(CliRunner(), module.app, ['--help'])
 
     assert result.exit_code == 0, result.output
-    assert 'lower-level release-notes scaffold command' in result.output.lower()
-    assert 'prefer `prepare`' in result.output.lower()
-    assert 'normal release flow' in result.output.lower()
+    output = unwrapped_plain_output(result.output).lower()
+    assert 'lower-level release-notes scaffold command' in output
+    assert 'prefer `prepare`' in output
+    assert 'normal release flow' in output

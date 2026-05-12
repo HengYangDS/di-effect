@@ -32,12 +32,9 @@ def test_core_package_reload() -> None:
     import di_effect_core.diagnostics as diagnostics_pkg
     import di_effect_core.exceptions as exceptions_pkg
 
-    for module in (core_pkg, collections_pkg, config_pkg, exceptions_pkg):
+    for module in (core_pkg, collections_pkg, config_pkg, diagnostics_pkg, exceptions_pkg):
         reloaded = importlib.reload(module)
         assert '__all__' not in vars(reloaded)
-
-    reloaded_diag = importlib.reload(diagnostics_pkg)
-    assert reloaded_diag.__all__ == ['DiagnosticsReport']
 
 
 def test_core_constants_reload() -> None:

@@ -18,11 +18,11 @@ import pytest
 import di_effect_compat.runtime.attrs as attrs
 import di_effect_core.serde.core as serde
 from di_effect_core.constants import DEFAULT_MAX_RECURSION_DEPTH
-from di_effect_core.hooks import get_global_hooks
-from di_effect_core.hooks import hookimpl
-from di_effect_core.serde import SafeJSONEncoder
-from di_effect_core.serde import safe_encode
-from di_effect_core.serde import serialize_exception
+from di_effect_core.hooks.core import get_global_hooks
+from di_effect_core.hooks.core import hookimpl
+from di_effect_core.serde.core import SafeJSONEncoder
+from di_effect_core.serde.core import safe_encode
+from di_effect_core.serde.exceptions import serialize_exception
 from di_effect_core.serde.hooks import safe_encode_with_hooks
 from tests._namespace import module_double
 

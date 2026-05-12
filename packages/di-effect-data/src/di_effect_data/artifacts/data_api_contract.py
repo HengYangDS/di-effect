@@ -17,8 +17,8 @@ from typing import Sequence
 from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.projection.mapping import mapping_payload
 from di_effect_core.normalize.strings import normalize_non_empty_str
-from di_effect_data.pipeline.spec import PipelineSpec
-from di_effect_data.pipeline.spec import StepSpec
+from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.spec.core import StepSpec
 
 # ============================================================================
 # Public API

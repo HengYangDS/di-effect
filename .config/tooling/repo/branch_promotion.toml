@@ -13,6 +13,5 @@ integration = ["dev", "develop"]
 
 [naming]
 task_prefix = "task/"
-agent_prefix = "agent/"
 proof_prefix = "integration/"
 review_prefix = "submit/"

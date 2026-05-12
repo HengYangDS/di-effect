@@ -6,7 +6,7 @@
 
 import pytest
 
-from di_effect_core.injector.plan_cache import normalize_plan_cache_policy
+from di_effect_core.injector.plan_cache.core import normalize_plan_cache_policy
 
 # ============================================================================
 # Tests

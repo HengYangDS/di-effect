@@ -36,7 +36,7 @@ from di_effect_core.types import T
 # ============================================================================
 
 if TYPE_CHECKING:
-    from di_effect_data.pipeline.spec import StepSpec
+    from di_effect_data.pipeline.spec.core import StepSpec
 
 # ============================================================================
 # Types and Constants

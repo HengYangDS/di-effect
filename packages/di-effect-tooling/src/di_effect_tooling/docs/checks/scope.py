@@ -83,10 +83,14 @@ def scope_touches_repo_guidance(
 
 
 def _should_chunk_scope(paths: Sequence[str]) -> bool:
-    if os.name != 'nt' or not paths:
+    if not _is_windows() or not paths:
         return False
     total_chars = sum(len(item) + 1 for item in paths)
     return total_chars > MAX_INLINE_TARGETS_LEN or len(paths) > _MAX_INLINE_DOC_COUNT
+
+
+def _is_windows() -> bool:
+    return os.name == 'nt'
 
 
 def _iter_scope_chunks(paths: Sequence[str]) -> List[List[str]]:

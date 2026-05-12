@@ -8,7 +8,7 @@ from typing import NoReturn
 
 import pytest
 
-import di_effect_core.hooks as hooks_module
+import di_effect_core.hooks.core as hooks_module
 from di_effect_core.events.constants import EVENT_SCHEMA_VERSION
 from di_effect_core.events.envelope import build_event
 from di_effect_core.exceptions.configuration.violation import ContractError

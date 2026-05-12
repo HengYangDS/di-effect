@@ -28,6 +28,12 @@ from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
 from di_effect_tooling.process.commands.discovery import find_executable
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
+from di_effect_tooling.repo.ci.emulation.local_changed_scope import (
+    cleanup_local_changed_scope_files,
+)
+from di_effect_tooling.repo.ci.emulation.local_changed_scope import (
+    materialize_local_changed_scope_facts,
+)
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
 from di_effect_tooling.repo.runtime.paths.root import repo_root
@@ -50,6 +56,9 @@ DEFAULTS = RuntimeNamespace(
 )
 _BOOL_TRUE = frozenset({'1', 'true', 'yes', 'y', 'on'})
 _BOOL_FALSE = frozenset({'0', 'false', 'no', 'n', 'off'})
+_LOCAL_SCOPE_MANIFEST = Path('var') / 'tmp' / 'ci' / 'act' / 'governance-facts.json'
+_LOCAL_SCOPE_PAYLOAD_ENV = 'DI_EFFECT_ACT_LOCAL_GOVERNANCE_FACTS_JSON'
+_LOCAL_REQUIRED_MCP_SERVICES_ENV = 'DI_EFFECT_ACT_LOCAL_REQUIRED_MCP_SERVICES'
 
 # ============================================================================
 # CLI
@@ -119,9 +128,13 @@ def run(args: RuntimeNamespace) -> int:
         return 127
 
     root = repo_root()
-    command = build_command(executable=executable, root=root, args=args)
-    result = run_command(command, cwd=root, check=False)
-    return command_exit_code(result)
+    prepared_args, cleanup_paths = _with_local_changed_scope_env(args, root=root)
+    command = build_command(executable=executable, root=root, args=prepared_args)
+    try:
+        result = run_command(command, cwd=root, check=False)
+        return command_exit_code(result)
+    finally:
+        cleanup_local_changed_scope_files(root=root, paths=cleanup_paths)
 
 
 def build_command(*, executable: str, root: Path, args: RuntimeNamespace) -> List[str]:
@@ -165,6 +178,66 @@ class _ActRuntimeSettings:
     actor: str = ''
     pull: bool = False
     platform_image: str = 'ubuntu-latest=ghcr.io/catthehacker/ubuntu:act-latest'
+
+
+def _with_local_changed_scope_env(
+    args: RuntimeNamespace,
+    *,
+    root: Path,
+) -> Tuple[RuntimeNamespace, Tuple[Path, ...]]:
+    namespace = require_runtime_namespace(args)
+    if bool(getattr(namespace, 'dry_run', False)):
+        return namespace, ()
+    existing_args = list(getattr(namespace, 'extra_args', []) or [])
+    injected_args, cleanup_paths = _local_changed_scope_env_args(
+        root=root,
+        existing_args=existing_args,
+    )
+    if not injected_args:
+        return namespace, cleanup_paths
+    prepared = RuntimeNamespace(**vars(namespace))
+    prepared.extra_args = [*injected_args, *existing_args]
+    return prepared, cleanup_paths
+
+
+def _local_changed_scope_env_args(
+    *,
+    root: Path,
+    existing_args: List[str],
+) -> Tuple[List[str], Tuple[Path, ...]]:
+    facts = materialize_local_changed_scope_facts(
+        root,
+        output_path=_LOCAL_SCOPE_MANIFEST,
+    )
+    variables = (
+        *facts.env_bindings,
+        (_LOCAL_SCOPE_PAYLOAD_ENV, facts.payload_json),
+        (_LOCAL_REQUIRED_MCP_SERVICES_ENV, ' '.join(facts.required_mcp_services)),
+    )
+    args: List[str] = []
+    for key, value in variables:
+        if not value or _has_act_env_arg(existing_args, key):
+            continue
+        args.extend(['--env', f'{key}={value}'])
+    return args, facts.cleanup_paths
+
+
+def _has_act_env_arg(args: List[str], key: str) -> bool:
+    for index, arg in enumerate(args):
+        if (
+            arg == '--env'
+            and index + 1 < len(args)
+            and _act_env_arg_matches(str(args[index + 1]), key)
+        ):
+            return True
+        prefix = '--env='
+        if str(arg).startswith(prefix) and _act_env_arg_matches(str(arg)[len(prefix) :], key):
+            return True
+    return False
+
+
+def _act_env_arg_matches(value: str, key: str) -> bool:
+    return value == key or value.startswith(f'{key}=')
 
 
 def _normalize_runtime_args(args: object) -> object:

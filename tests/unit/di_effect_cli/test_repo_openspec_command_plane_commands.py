@@ -7,6 +7,8 @@
 from typer.testing import CliRunner
 
 import di_effect_cli.doctor.runtime.app as doctor_app
+from tests._cli_output import invoke_with_stable_terminal
+from tests._cli_output import unwrapped_plain_output
 
 # ============================================================================
 # Test Data
@@ -52,7 +54,8 @@ def test_repo_openspec_command_plane_help_surfaces_new_commands() -> None:
     }
 
     for argv, expected_tokens in cases.items():
-        result = runner.invoke(app, list(argv))
+        result = invoke_with_stable_terminal(runner, app, list(argv))
         assert result.exit_code == 0
+        output = unwrapped_plain_output(result.output)
         for token in expected_tokens:
-            assert token in result.output
+            assert token in output

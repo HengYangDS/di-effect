@@ -10,6 +10,8 @@ import pytest
 from typer.testing import CliRunner
 
 import di_effect_tooling.docs.checks.commands.content as module
+from tests._cli_output import invoke_with_stable_terminal
+from tests._cli_output import unwrapped_plain_output
 from tests.unit.di_effect_tooling.support.command_kernel import assert_main_delegates_to_run_app
 from tests.unit.di_effect_tooling.support.command_kernel import assert_run_passes_explicit_runner
 from tests.unit.di_effect_tooling.support.command_kernel import (
@@ -86,9 +88,10 @@ def test_main_delegates_to_run_app(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_doc_anchors_help_renders_without_typer_context_errors() -> None:
-    result = CliRunner().invoke(module.app, ['doc-anchors', '--help'])
+    result = invoke_with_stable_terminal(CliRunner(), module.app, ['doc-anchors', '--help'])
 
     assert result.exit_code == 0
     assert result.exception is None
-    assert 'Usage:' in result.output
-    assert '--redirects' in result.output
+    output = unwrapped_plain_output(result.output)
+    assert 'Usage:' in output
+    assert '--redirects' in output

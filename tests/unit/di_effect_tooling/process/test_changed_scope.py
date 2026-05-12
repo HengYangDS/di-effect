@@ -90,6 +90,8 @@ def test_volatile_changed_scope_classifier_includes_root_merge_files() -> None:
         )
         is True
     )
+    assert module.is_volatile_changed_scope_artifact_path('.gitlab-ci-local/.gitignore') is True
+    assert module.is_volatile_changed_scope_artifact_path('.gitlab-ci-local/output/ci.log') is True
 
 
 def test_load_changed_scope_paths_rejects_fallback_when_governance_authority_is_required(

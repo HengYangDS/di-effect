@@ -10,6 +10,7 @@ import pytest
 
 import di_effect_tooling.repo.ci.emulation.act as module
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.repo.ci.emulation.local_changed_scope import LocalChangedScopeFacts
 from tests._namespace import TestNamespace
 from tests._namespace import command_result
 
@@ -84,6 +85,86 @@ def test_run_executes_with_resolved_act(monkeypatch: pytest.MonkeyPatch, tmp_pat
     assert code == 3
     assert captured['command'][0] == '/usr/bin/act'
     assert '-j' in captured['command']
+
+
+def test_run_injects_local_changed_scope_env(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    captured = {}
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'find_executable', lambda _name: '/usr/bin/act')
+
+    def _fake_materialize(root: object, **kwargs: object) -> object:
+        captured['materialize'] = {'root': root, **kwargs}
+        return LocalChangedScopeFacts(
+            payload={'schema_version': 1, 'paths': ['.config/ci/act.local.yml']},
+            payload_json='{"paths":[".config/ci/act.local.yml"],"schema_version":1}',
+            manifest_rel='var/tmp/ci/act/governance-facts.json',
+            env_bindings=(
+                (
+                    'DI_EFFECT_GOVERNANCE_FACTS_MANIFEST',
+                    'var/tmp/ci/act/governance-facts.json',
+                ),
+                ('DI_EFFECT_CHANGED_SCOPE_AUTHORITY', 'governance_facts'),
+            ),
+            cleanup_paths=(Path('var/tmp/ci/act/governance-facts.json'),),
+            required_mcp_services=('openspec',),
+        )
+
+    def _fake_run(command: object, **_kwargs: object) -> object:  # noqa: ANN001
+        captured['command'] = list(command)
+        return command_result()
+
+    def _fake_cleanup(*, root: Path, paths: object) -> None:
+        captured['cleanup'] = {'root': root, 'paths': paths}
+
+    monkeypatch.setattr(module, 'materialize_local_changed_scope_facts', _fake_materialize)
+    monkeypatch.setattr(module, 'cleanup_local_changed_scope_files', _fake_cleanup)
+    monkeypatch.setattr(module, 'run_command', _fake_run)
+
+    code = module.run(
+        TestNamespace(
+            event='push',
+            workflow='.config/ci/act.local.yml',
+            job='ci-fast',
+            dry_run=False,
+            verbose=False,
+            actor='',
+            pull=False,
+            platform_image='ubuntu-latest=ghcr.io/catthehacker/ubuntu:act-latest',
+            extra_args=['--container-architecture', 'linux/arm64'],
+        )
+    )
+
+    assert code == 0
+    assert captured['materialize'] == {
+        'root': tmp_path,
+        'output_path': module._LOCAL_SCOPE_MANIFEST,  # noqa: SLF001
+    }
+    assert captured['command'] == [
+        '/usr/bin/act',
+        'push',
+        '-W',
+        str(tmp_path / '.config/ci/act.local.yml'),
+        '-j',
+        'ci-fast',
+        '-P',
+        'ubuntu-latest=ghcr.io/catthehacker/ubuntu:act-latest',
+        '--env',
+        'DI_EFFECT_GOVERNANCE_FACTS_MANIFEST=var/tmp/ci/act/governance-facts.json',
+        '--env',
+        'DI_EFFECT_CHANGED_SCOPE_AUTHORITY=governance_facts',
+        '--env',
+        'DI_EFFECT_ACT_LOCAL_GOVERNANCE_FACTS_JSON={"paths":[".config/ci/act.local.yml"],"schema_version":1}',
+        '--env',
+        'DI_EFFECT_ACT_LOCAL_REQUIRED_MCP_SERVICES=openspec',
+        '--container-architecture',
+        'linux/arm64',
+    ]
+    assert captured['cleanup'] == {
+        'root': tmp_path,
+        'paths': (Path('var/tmp/ci/act/governance-facts.json'),),
+    }
 
 
 def test_normalize_runtime_args_supports_compact_runtime_surface() -> None:

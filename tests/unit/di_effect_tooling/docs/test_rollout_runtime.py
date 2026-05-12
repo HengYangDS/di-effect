@@ -18,6 +18,8 @@ from di_effect_tooling.repo.runtime.commands.checks.docs.commands import (
 from di_effect_tooling.repo.runtime.commands.checks.docs.commands import (
     build_docs_quality_check_command,
 )
+from tests._cli_output import invoke_with_stable_terminal
+from tests._cli_output import unwrapped_plain_output
 from tests._factories import capture_run_local_prepared_command
 from tests._namespace import TestNamespace
 from tests._namespace import command_result
@@ -341,9 +343,10 @@ def test_main_delegates_to_run_app(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_cli_help_renders_without_typer_context_errors() -> None:
-    result = CliRunner().invoke(rollout_control.app, ['run', '--help'])
+    result = invoke_with_stable_terminal(CliRunner(), rollout_control.app, ['run', '--help'])
 
     assert result.exit_code == 0
     assert result.exception is None
-    assert 'Usage:' in result.output
-    assert 'Run rollout batches.' in result.output
+    output = unwrapped_plain_output(result.output)
+    assert 'Usage:' in output
+    assert 'Run rollout batches.' in output

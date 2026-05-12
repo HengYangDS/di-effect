@@ -8,6 +8,8 @@ import pytest
 from typer.testing import CliRunner
 
 import di_effect_tooling.workflow.execution.delivery.control as module
+from tests._cli_output import invoke_with_stable_terminal
+from tests._cli_output import unwrapped_plain_output
 from tests._factories import capture_run_local_prepared_command
 
 # ============================================================================
@@ -37,11 +39,12 @@ def _capture_run_local_prepared_command(monkeypatch: pytest.MonkeyPatch) -> obje
 
 
 def test_app_help_lists_delivery_subcommands() -> None:
-    result = RUNNER.invoke(module.app, ['--help'])
+    result = invoke_with_stable_terminal(RUNNER, module.app, ['--help'])
 
     assert result.exit_code == 0
-    assert 'examples' in result.stdout
-    assert 'golden-path' in result.stdout
+    output = unwrapped_plain_output(result.stdout)
+    assert 'examples' in output
+    assert 'golden-path' in output
 
 
 def test_examples_subcommand_dispatches_to_canonical_runner(
