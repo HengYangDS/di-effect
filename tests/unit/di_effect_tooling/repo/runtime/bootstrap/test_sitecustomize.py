@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+import pytest
+
 import sitecustomize as module
 
 # ============================================================================
@@ -23,7 +25,9 @@ def test_optional_startup_hook_swallows_missing_dependency() -> None:
     assert called == ['hook']
 
 
-def test_run_startup_keeps_python_startup_clean_when_repo_deps_are_missing(monkeypatch) -> None:
+def test_run_startup_keeps_python_startup_clean_when_repo_deps_are_missing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     events = []
 
     def missing_dependency_hook() -> None:

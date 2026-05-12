@@ -211,8 +211,7 @@ def test_root_command_rejects_system_python_override_for_local_runs() -> None:
         cwd=_REPO_ROOT,
         env=env,
         check=False,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        capture_output=True,
         text=True,
     )
 

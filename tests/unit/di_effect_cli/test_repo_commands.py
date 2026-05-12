@@ -31,7 +31,9 @@ def test_build_app_registers_repo_group() -> None:
     assert 'repo' in result.output
 
 
-def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(monkeypatch) -> None:
+def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     import di_effect_tooling.mcp.runtime.operations.smoke_command as smoke_command
 
     captured = {}

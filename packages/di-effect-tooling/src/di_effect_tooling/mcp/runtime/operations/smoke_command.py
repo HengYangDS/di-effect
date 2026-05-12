@@ -13,7 +13,6 @@ import importlib.util
 import os
 import sys
 from pathlib import Path
-from typing import Any
 from typing import Dict
 from typing import Iterable
 from typing import List
@@ -32,6 +31,7 @@ from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
 from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
 from di_effect_tooling.mcp.runtime.configuration.runtime_spec.loading import load_mcp_runtime_spec
+from di_effect_tooling.mcp.runtime.configuration.runtime_spec.model import McpRuntimeSpec
 from di_effect_tooling.mcp.runtime.host.venv import resolve_mcp_python
 from di_effect_tooling.mcp.runtime.operations.smoke.run import resolve_config
 from di_effect_tooling.mcp.runtime.operations.smoke.run import run_smoke_sync
@@ -40,6 +40,7 @@ from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.process.commands.results.access import command_ok
 from di_effect_tooling.process.commands.results.reporting import parse_json_text
 from di_effect_tooling.process.commands.results.reporting import tail_text
+from di_effect_tooling.repo.layout.spec import RepoLayout
 from di_effect_tooling.repo.layout.spec import load_repo_layout
 from di_effect_tooling.repo.paths.state.venv import resolve_venv_path
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
@@ -233,7 +234,7 @@ def _server_names(raw_values: object) -> Tuple[str, ...]:
     return tuple(names)
 
 
-def _effective_server_names(raw_values: object, *, spec: Any) -> Tuple[str, ...]:
+def _effective_server_names(raw_values: object, *, spec: McpRuntimeSpec) -> Tuple[str, ...]:
     explicit = _server_names(raw_values)
     if explicit:
         return explicit
@@ -273,8 +274,8 @@ def _resolve_client_mcp_python(
     *,
     root: Path,
     python_cmd: str,
-    layout: Any,
-    spec: Any,
+    layout: RepoLayout,
+    spec: McpRuntimeSpec,
 ) -> Optional[str]:
     explicit = getattr(args, 'mcp_python', None)
     if explicit:
@@ -294,7 +295,7 @@ def _resolve_client_mcp_python(
     )
 
 
-def _existing_mcp_python(root: Path, *, layout: Any) -> Optional[str]:
+def _existing_mcp_python(root: Path, *, layout: RepoLayout) -> Optional[str]:
     venv_path = resolve_venv_path(
         root,
         'mcp',
@@ -332,7 +333,7 @@ def _should_reexec_in_mcp_venv(
     *,
     ensure_venv: bool,
     root: Path,
-    layout: Any,
+    layout: RepoLayout,
 ) -> bool:
     if os.environ.get(_IN_MCP_VENV_ENV) == '1':
         return False
@@ -349,7 +350,7 @@ def _should_reexec_in_mcp_venv(
     return not _current_process_has_mcp_runtime()
 
 
-def _is_repo_mcp_venv_python(candidate: Path, *, root: Path, layout: Any) -> bool:
+def _is_repo_mcp_venv_python(candidate: Path, *, root: Path, layout: RepoLayout) -> bool:
     venv_path = resolve_venv_path(
         root,
         'mcp',

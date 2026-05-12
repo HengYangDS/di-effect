@@ -5,7 +5,10 @@
 # ============================================================================
 
 import re
-from typing import Any
+from typing import Mapping
+from typing import Protocol
+
+from click.testing import Result
 
 # ============================================================================
 # Test Data
@@ -14,6 +17,14 @@ from typing import Any
 ANSI_ESCAPE_RE = re.compile(r'\x1b\[[0-9;?]*[ -/]*[@-~]')
 SOFT_WRAP_RE = re.compile(r'(?<=\S)\n[ \t]*(?=\S)')
 STABLE_TERMINAL_WIDTH = 240
+
+
+class CliRunnerProtocol(Protocol):
+    """Runner protocol for the subset used by CLI output assertions."""
+
+    def invoke(self, cli: object, args: object, **kwargs: object) -> Result:
+        """Invoke one CLI command."""
+
 
 # ============================================================================
 # Public API
@@ -31,13 +42,14 @@ def unwrapped_plain_output(text: str) -> str:
 
 
 def invoke_with_stable_terminal(
-    runner: Any,
-    cli: Any,
+    runner: CliRunnerProtocol,
+    cli: object,
     args: object,
-    **kwargs: Any,
-) -> Any:
+    **kwargs: object,
+) -> Result:
     """Invoke a CLI with a deterministic width for rendered help and panels."""
-    env = dict(kwargs.pop('env', {}) or {})
+    raw_env = kwargs.pop('env', None)
+    env = dict(raw_env) if isinstance(raw_env, Mapping) else {}
     env.setdefault('COLUMNS', str(STABLE_TERMINAL_WIDTH))
     kwargs['env'] = env
     kwargs.setdefault('terminal_width', STABLE_TERMINAL_WIDTH)

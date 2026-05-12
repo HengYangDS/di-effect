@@ -5,9 +5,12 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Any
 from typing import Dict
+from typing import List
+from typing import Tuple
 from typing import cast
+
+import pytest
 
 import di_effect_tooling.mcp.runtime.operations.smoke_command as module
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
@@ -21,7 +24,10 @@ from tests.unit.di_effect_tooling.support.reporting import capture_emit_lines
 # ============================================================================
 
 
-def test_run_records_mcp_smoke_evidence(monkeypatch, tmp_path: Path) -> None:
+def test_run_records_mcp_smoke_evidence(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
     captured = capture_emit_lines(monkeypatch, module)
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
@@ -69,12 +75,15 @@ def test_run_records_mcp_smoke_evidence(monkeypatch, tmp_path: Path) -> None:
     assert captured[-1].startswith('MCP smoke summary: status=pass')
 
 
-def test_ensure_venv_reexecs_in_repo_mcp_venv(monkeypatch, tmp_path: Path) -> None:
+def test_ensure_venv_reexecs_in_repo_mcp_venv(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
     layout = TestNamespace(var_dirname='var', venv_dirname='venvs')
     venv_python = _mcp_venv_python(tmp_path, layout)
     venv_python.parent.mkdir(parents=True)
     venv_python.write_text('', encoding='utf-8')
-    commands = []
+    commands: List[Tuple[object, Dict[str, object]]] = []
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, 'load_repo_layout', lambda root: layout)
@@ -100,7 +109,7 @@ def test_ensure_venv_reexecs_in_repo_mcp_venv(monkeypatch, tmp_path: Path) -> No
         lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError('not re-executed')),
     )
 
-    def fake_run_command(command, **kwargs):  # noqa: ANN001, ANN202
+    def fake_run_command(command: object, **kwargs: object) -> object:
         commands.append((command, kwargs))
         return command_result(returncode=0)
 
@@ -122,21 +131,25 @@ def test_ensure_venv_reexecs_in_repo_mcp_venv(monkeypatch, tmp_path: Path) -> No
     assert code == 0
     assert commands
     command, kwargs = commands[0]
-    assert command[:4] == [
+    command_args = cast(List[str], command)
+    assert command_args[:4] == [
         'di-effect',
         'workspace',
         'mcp',
         'smoke',
     ]
-    assert command[command.index('--mcp-python') + 1] == str(venv_python)
+    assert command_args[command_args.index('--mcp-python') + 1] == str(venv_python)
     assert kwargs['cwd'] == tmp_path
     assert kwargs['env']['DI_EFFECT_PYTHON'] == str(venv_python)
     assert kwargs['env']['DI_EFFECT_ALLOW_EXTERNAL_PYTHON'] == '1'
     assert kwargs['env'][module._IN_MCP_VENV_ENV] == '1'  # noqa: SLF001
 
 
-def test_run_uses_runtime_default_servers_when_unspecified(monkeypatch, tmp_path: Path) -> None:
-    captured = {}
+def test_run_uses_runtime_default_servers_when_unspecified(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    captured: Dict[str, object] = {}
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
@@ -162,7 +175,7 @@ def test_run_uses_runtime_default_servers_when_unspecified(monkeypatch, tmp_path
         ),
     )
 
-    def fake_run_smoke_sync(*args, **kwargs):  # noqa: ANN001, ANN202
+    def fake_run_smoke_sync(*args: object, **kwargs: object) -> object:
         captured['server_names'] = args[3]
         return [{'name': 'di-effect-ssot', 'ok': True}, {'name': 'openspec', 'ok': True}]
 
@@ -185,7 +198,9 @@ def test_run_uses_runtime_default_servers_when_unspecified(monkeypatch, tmp_path
     assert captured['server_names'] == ['di-effect-ssot', 'openspec']
 
 
-def test_emit_summary_includes_failed_tool_payload_detail(monkeypatch) -> None:
+def test_emit_summary_includes_failed_tool_payload_detail(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     captured = capture_emit_lines(monkeypatch, module)
 
     module._emit_summary(  # noqa: SLF001
@@ -216,10 +231,12 @@ def test_emit_summary_includes_failed_tool_payload_detail(monkeypatch) -> None:
     assert 'stderr=OpenSpec failed' in captured[1]
 
 
-def test_current_process_runtime_probe_requires_full_client_stack(monkeypatch) -> None:
-    requested = []
+def test_current_process_runtime_probe_requires_full_client_stack(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    requested: List[str] = []
 
-    def fake_find_spec(module_name):  # noqa: ANN001, ANN202
+    def fake_find_spec(module_name: str) -> object:
         requested.append(module_name)
         if module_name == 'mcp.client.stdio':
             return None
@@ -231,10 +248,12 @@ def test_current_process_runtime_probe_requires_full_client_stack(monkeypatch) -
     assert requested == ['anyio', 'mcp', 'mcp.client.session', 'mcp.client.stdio']
 
 
-def test_candidate_runtime_probe_requires_smoke_client_dependencies(monkeypatch) -> None:
-    captured = {}
+def test_candidate_runtime_probe_requires_smoke_client_dependencies(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    captured: Dict[str, object] = {}
 
-    def fake_run_command(command, **kwargs):  # noqa: ANN001, ANN202
+    def fake_run_command(command: object, **kwargs: object) -> object:
         captured['command'] = command
         captured['kwargs'] = kwargs
         return command_result(returncode=0)
@@ -242,12 +261,14 @@ def test_candidate_runtime_probe_requires_smoke_client_dependencies(monkeypatch)
     monkeypatch.setattr(module, 'run_command', fake_run_command)
 
     assert module._candidate_has_smoke_runtime(Path('/venv/bin/python')) is True  # noqa: SLF001
-    probe = captured['command'][2]
+    command_args = cast(List[str], captured['command'])
+    probe = command_args[2]
+    kwargs = cast(Dict[str, object], captured['kwargs'])
     assert 'import anyio' in probe
     assert 'import mcp.client.session' in probe
     assert 'import mcp.client.stdio' in probe
-    assert captured['kwargs']['capture_output'] is True
-    assert captured['kwargs']['check'] is False
+    assert kwargs['capture_output'] is True
+    assert kwargs['check'] is False
 
 
 def test_server_names_accepts_repeated_and_comma_values() -> None:
@@ -257,7 +278,7 @@ def test_server_names_accepts_repeated_and_comma_values() -> None:
     )
 
 
-def _mcp_venv_python(root: Path, layout: Any) -> Path:
+def _mcp_venv_python(root: Path, layout: TestNamespace) -> Path:
     venv_path = module.resolve_venv_path(
         root,
         'mcp',
