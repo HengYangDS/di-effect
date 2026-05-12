@@ -112,7 +112,7 @@ before_script:
     printf '{\n  "version": 1,\n  "entries": {}\n}\n' > var/cache/cli_inventory.json
   fi
 - |
-  ci_bin_dir="var/tmp/ci/bin"
+  ci_bin_dir="var/tools/ci/bin"
   mkdir -p "${ci_bin_dir}"
   ln -sf "$(pwd)/di-effect" "${ci_bin_dir}/di-effect"
   export DI_EFFECT_REPO_ROOT="${CI_PROJECT_DIR:-$(pwd)}"
@@ -226,7 +226,7 @@ before_script:
         exit 1
         ;;
     esac
-    ci_bin_dir="var/tmp/ci/bin"
+    ci_bin_dir="var/tools/ci/bin"
     mkdir -p "${ci_bin_dir}"
     curl -fsSL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_${actionlint_arch}.tar.gz" \
       | tar -xz -C "${ci_bin_dir}" actionlint
@@ -246,7 +246,7 @@ before_script:
       exit 1
       ;;
   esac
-  ci_bin_dir="var/tmp/ci/bin"
+  ci_bin_dir="var/tools/ci/bin"
   mkdir -p "${ci_bin_dir}"
   curl -fsSL "https://github.com/tamasfe/taplo/releases/download/${TAPLO_VERSION}/taplo-linux-${taplo_arch}.gz" \
     | gzip -dc > "${ci_bin_dir}/taplo"
@@ -391,7 +391,7 @@ gitleaks:
       apt-get install -y --no-install-recommends curl
     fi
     GITLEAKS_VERSION="8.18.4"
-    ci_bin_dir="var/tmp/ci/bin"
+    ci_bin_dir="var/tools/ci/bin"
     mkdir -p "${ci_bin_dir}"
     curl -sL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
       | tar -xz -C "${ci_bin_dir}" gitleaks
@@ -413,9 +413,9 @@ gitleaks:
       base=""
     fi
     if [ -n "${base}" ]; then
-      var/tmp/ci/bin/gitleaks detect --source . --log-opts "${base}..${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact
+      var/tools/ci/bin/gitleaks detect --source . --log-opts "${base}..${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact
     else
-      var/tmp/ci/bin/gitleaks detect --source . --log-opts "--max-count=1 ${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact
+      var/tools/ci/bin/gitleaks detect --source . --log-opts "--max-count=1 ${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact
     fi
   artifacts:
     when: always

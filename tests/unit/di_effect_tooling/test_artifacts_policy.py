@@ -53,6 +53,7 @@ def test_defaults_are_loaded() -> None:
     assert artifacts_policy.VAR_POLICY.report_singleton_files == ('system/cli_plugins.json',)
     assert 'quality' in artifacts_policy.VAR_POLICY.report_subdirs
     assert artifacts_policy.VAR_POLICY.evidence_root_files == ('latest.json',)
+    assert 'ci' in artifacts_policy.VAR_POLICY.tools_subdirs
     assert 'control_plane' in artifacts_policy.VAR_POLICY.tools_subdirs
     assert 'mcp' in artifacts_policy.VAR_POLICY.tools_subdirs
     assert 'agents' not in artifacts_policy.VAR_POLICY.tools_subdirs

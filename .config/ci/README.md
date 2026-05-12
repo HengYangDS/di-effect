@@ -303,6 +303,9 @@ These templates rely on repo tooling (see [`docs/guides/reference/runbook-regist
 - Hosted policy lanes and the local GitLab fast emulator run repo-local MCP smoke before policy when
   the changed scope touches MCP-sensitive surfaces, so MCP service evidence is produced before the
   policy gate evaluates it.
+- GitLab command-plane bootstrap paths and downloaded helper binaries live under `var/tools/ci/bin`,
+  not `var/tmp`. Policy and cleanup gates may prune disposable temp state before later script blocks
+  re-enter `di-effect`, while hosted shells can keep resolved command paths for the job lifetime.
 - `di-effect ci gitlab-local` refuses non-dry-run execution while untracked files are present
   because gitlab-ci-local container materialization excludes untracked files. Stage or commit new
   files before using the local GitLab emulator as hosted CI proof.

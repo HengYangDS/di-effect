@@ -26,7 +26,7 @@ python_portability_matrix:
     fi
   - python -m pip install -r .config/requirements/requirements-dev.txt
   - |
-    ci_bin_dir="var/tmp/ci/bin"
+    ci_bin_dir="var/tools/ci/bin"
     mkdir -p "${ci_bin_dir}"
     ln -sf "$(pwd)/di-effect" "${ci_bin_dir}/di-effect"
     export DI_EFFECT_REPO_ROOT="${CI_PROJECT_DIR:-$(pwd)}"

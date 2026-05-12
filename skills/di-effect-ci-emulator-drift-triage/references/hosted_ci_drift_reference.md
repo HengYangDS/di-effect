@@ -41,16 +41,17 @@ Capture these fields before changing strategy:
 
 Prefer mechanism fixes for these patterns:
 
-| Symptom                                                    | Mechanism to inspect                                                   |
-| ---------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Empty changed scope in emulator                            | Host governance facts transport and copied workspace baseline          |
-| MCP dependency missing in hosted Python                    | MCP smoke client re-exec and repo-local MCP venv selection             |
-| MCP smoke `deadline exceeded` after venv re-exec           | Outer smoke deadline must include init, list-tools, and tool-call time |
-| Startup `sitecustomize` noise during pip or venv bootstrap | Optional startup hook imports and dependency timing                    |
-| Hosted gitleaks says no hook exists in stage `manual`      | Align full pre-commit config selection, templates, and local CLI stage |
-| Test fails only in `act` checkout                          | Thin git history, `HEAD~1` assumptions, or host-specific optional deps |
-| Generated docs/policy drift late in CI                     | Command-plane sync/check for generated artifacts                       |
-| Py36 gate catches new test syntax                          | Use typing-compatible annotations in governed paths                    |
+| Symptom                                                          | Mechanism to inspect                                                                |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Empty changed scope in emulator                                  | Host governance facts transport and copied workspace baseline                       |
+| MCP dependency missing in hosted Python                          | MCP smoke client re-exec and repo-local MCP venv selection                          |
+| MCP smoke `deadline exceeded` after venv re-exec                 | Outer smoke deadline must include init, list-tools, and tool-call time              |
+| Startup `sitecustomize` noise during pip or venv bootstrap       | Optional startup hook imports and dependency timing                                 |
+| Hosted gitleaks says no hook exists in stage `manual`            | Align full pre-commit config selection, templates, and local CLI stage              |
+| Hosted policy passes, then `var/tmp/ci/bin/di-effect` is missing | Keep CI command-plane bootstrap and helper binaries under stable `var/tools/ci/bin` |
+| Test fails only in `act` checkout                                | Thin git history, `HEAD~1` assumptions, or host-specific optional deps              |
+| Generated docs/policy drift late in CI                           | Command-plane sync/check for generated artifacts                                    |
+| Py36 gate catches new test syntax                                | Use typing-compatible annotations in governed paths                                 |
 
 Remote verification is separate from local emulator proof. It requires an allowed submit branch
 push; do not publish task or integration branches.

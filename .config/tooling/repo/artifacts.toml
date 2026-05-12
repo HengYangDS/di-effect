@@ -5,7 +5,7 @@
 [meta]
 version = 3
 owner = "architecture-committee"
-updated = "2026-04-17"
+updated = "2026-05-12"
 
 [var]
 canonical_dirs = [
@@ -106,6 +106,7 @@ subdirs = [
   "autonomy",
   "backups",
   "bi",
+  "ci",
   "control_plane",
   "dagster",
   "data_map",

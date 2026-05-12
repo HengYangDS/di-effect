@@ -46,7 +46,7 @@ ci_fast:
   - |
     mkdir -p "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache
   - |
-    ci_bin_dir="var/tmp/ci/bin"
+    ci_bin_dir="var/tools/ci/bin"
     mkdir -p "${ci_bin_dir}"
     ln -sf "$(pwd)/di-effect" "${ci_bin_dir}/di-effect"
     export DI_EFFECT_REPO_ROOT="${CI_PROJECT_DIR:-$(pwd)}"
