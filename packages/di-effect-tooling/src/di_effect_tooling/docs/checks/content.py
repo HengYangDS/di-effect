@@ -268,10 +268,7 @@ def _build_lychee_command(
     include_fragments: bool = False,
     file_only: bool = False,
 ) -> List[str]:
-    exe = require_executable(
-        'lychee',
-        install_hint='Install lychee to enable external link checks.',
-    )
+    exe = find_executable('lychee')
     if not exe:
         return [
             sys.executable,

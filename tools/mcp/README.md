@@ -21,7 +21,8 @@ When documenting or operating OpenSpec here, distinguish these three surfaces ex
 
 Repository proof keeps two MCP evidence layers separate:
 
-- actual OpenSpec MCP smoke via `di-effect repo openspec check container-mcp-smoke --service openspec`
+- actual OpenSpec MCP smoke via
+  `di-effect repo openspec check container-mcp-smoke --service openspec`
 - diagnostic readiness snapshot via `spec_bridge_status`
 
 ---
@@ -40,12 +41,11 @@ Repository proof keeps two MCP evidence layers separate:
     smoke/doctor policy, and host launcher normalization policy.
 
 - Packaged component JSON under
-  [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/`][ref-1]
-  `mcp*.shared.json` is a tracked generated materialization layer derived from
+  [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/`][ref-1] `mcp*.shared.json` is a
+  tracked generated materialization layer derived from
   [`.config/tooling/mcp/catalog.toml`](../../.config/tooling/mcp/catalog.toml) for concrete command
   payloads consumed by render/install flows.
-- The base template
-  [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json`][ref-2]
+- The base template [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json`][ref-2]
   remains a tracked template source rather than generated catalog output.
 - [example projections in this directory](./) are generated output for human inspection and
   copy/bootstrap use. It is not an authority surface and must not be edited as if it were source.
@@ -175,7 +175,8 @@ Repository proof keeps two MCP evidence layers separate:
   - inspect the selected profile plan:
     `di-effect workspace mcp explain-profile --profile agentic-memory`
   - construct a reviewable profile payload without syncing client config:
-    `di-effect workspace mcp construct-profile --profile agentic-memory --target repo-local --output var/artifacts/mcp/agentic-memory.repo-local.mcp.json`
+    `di-effect workspace mcp construct-profile --profile agentic-memory --target repo-local --output
+    var/artifacts/mcp/agentic-memory.repo-local.mcp.json`
   - sync managed repo-local MCP configs:
     `di-effect workspace mcp sync-local-clients --profile agentic-memory --ensure-venv`
   - restrict sync to one repo-local compatibility projection: add `--target .ai/mcp/mcp.json` or
@@ -205,21 +206,21 @@ Repository proof keeps two MCP evidence layers separate:
 - Preflight diagnostics for rendered runtime, executable, and repo-local projection shape:
   `di-effect repo check mcp render --profile agentic-memory`.
 - Work-tracking runtime truth for the policy-default `control_plane` provider:
-  `di-effect repo check runtime work-tracking provider-status --provider control_plane --require-runtime --json-output`.
+  `di-effect repo check runtime work-tracking provider-status --provider control_plane
+  --require-runtime --json-output`.
 - Assembly schema, profile composition, and rendered payload integrity validator:
   `di-effect repo check mcp render --profile agentic-memory`.
 
 [ref-1]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/
-[ref-2]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json
-[ref-3]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json
+[ref-10]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.data-platform.shared.json
 [ref-11]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/runtime.toml
 [ref-12]: ../../packages/di-effect-tooling/src/di_effect_tooling/mcp/
-
+[ref-13]: ../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/configuration/projections/local_clients.py
+[ref-2]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json
+[ref-3]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json
 [ref-4]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.shared.json
 [ref-5]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.docs.shared.json
 [ref-6]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory-base.shared.json
 [ref-7]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory.shared.json
 [ref-8]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.skills.shared.json
 [ref-9]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.gitlab.shared.json
-[ref-10]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.data-platform.shared.json
-[ref-13]: ../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/configuration/projections/local_clients.py

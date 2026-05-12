@@ -20,10 +20,10 @@ stages:
 # ==============================================================================
 variables:
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
-  PIP_NO_PYTHON_VERSION_WARNING: "1"
   PIP_ROOT_USER_ACTION: "ignore"
   PIP_CACHE_DIR: "var/cache/pip"
   UV_CACHE_DIR: "var/cache/uv"
+  UV_LINK_MODE: "copy"
   DI_EFFECT_CLI_SMOKE_JOBS: "8"
   DI_EFFECT_MERMAID_CACHE: "1"
   DI_EFFECT_MERMAID_JOBS: "8"
@@ -87,11 +87,31 @@ before_script:
     echo "git is required but could not be installed." >&2
     exit 1
   fi
+  if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    if [ -f .git ] && grep -q '^gitdir:' .git; then
+      echo "Repairing linked-worktree git metadata for local GitLab CI emulation." >&2
+      rm -f .git
+      git init -q
+      git config user.email "ci-local@example.invalid"
+      git config user.name "di-effect local CI"
+      git add -A
+      git commit -q -m "local gitlab-ci baseline"
+      export CI_COMMIT_SHA=HEAD
+      export CI_COMMIT_BEFORE_SHA=0000000000000000000000000000000000000000
+    else
+      echo "git repository metadata is required but unavailable." >&2
+      exit 1
+    fi
+  fi
   if [ ! -f /etc/ssl/certs/ca-certificates.crt ]; then
     echo "CA certificates are required but could not be installed." >&2
     exit 1
   fi
 - |
+  mkdir -p "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache
+  if command -v chown >/dev/null 2>&1; then
+    chown -R "$(id -u):$(id -g)" "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache 2>/dev/null || true
+  fi
   if [ "${PYTHON_VERSION:-3.6}" = "3.6" ] || [ "${PYTHON_VERSION:-3.7}" = "3.7" ]; then
     python -m pip install --upgrade "pip<24"
   else
@@ -102,8 +122,8 @@ before_script:
   if [ ! -f var/cache/cli_smoke.json ]; then
     printf '{\n  "version": 2,\n  "entries": {}\n}\n' > var/cache/cli_smoke.json
   fi
-  if [ ! -f var/cache/cli_scripts.json ]; then
-    printf '{\n  "version": 1,\n  "entries": {}\n}\n' > var/cache/cli_scripts.json
+  if [ ! -f var/cache/cli_commands.json ]; then
+    printf '{\n  "version": 1,\n  "entries": {}\n}\n' > var/cache/cli_commands.json
   fi
   if [ ! -f var/cache/cli_docstrings.json ]; then
     printf '{\n  "version": 1,\n  "entries": {}\n}\n' > var/cache/cli_docstrings.json
@@ -118,6 +138,23 @@ before_script:
   export DI_EFFECT_REPO_ROOT="${CI_PROJECT_DIR:-$(pwd)}"
   export DI_EFFECT_PYTHON="${DI_EFFECT_PYTHON:-python}"
   export PATH="$(pwd)/${ci_bin_dir}:${PATH}"
+- |
+  if [ -n "${DI_EFFECT_GITLAB_LOCAL_GOVERNANCE_FACTS_JSON:-}" ]; then
+    governance_manifest="${DI_EFFECT_GOVERNANCE_FACTS_MANIFEST:-var/tmp/ci/gitlab-local/governance-facts.json}"
+    export DI_EFFECT_GOVERNANCE_FACTS_MANIFEST="${governance_manifest}"
+    export DI_EFFECT_CHANGED_SCOPE_AUTHORITY="${DI_EFFECT_CHANGED_SCOPE_AUTHORITY:-governance_facts}"
+    python - <<'PY'
+  import os
+  from pathlib import Path
+
+  manifest = Path(os.environ['DI_EFFECT_GOVERNANCE_FACTS_MANIFEST'])
+  manifest.parent.mkdir(parents=True, exist_ok=True)
+  manifest.write_text(
+      os.environ['DI_EFFECT_GITLAB_LOCAL_GOVERNANCE_FACTS_JSON'].rstrip() + "\n",
+      encoding='utf-8',
+  )
+  PY
+  fi
 - |
   compat_constraints=""
   case "$(uname -m)" in
@@ -211,8 +248,15 @@ before_script:
   install_actionlint="0"
   if [ "${policy_mode}" != "fast" ] || [ -z "${base}" ]; then
     install_actionlint="1"
-  elif git diff --name-only --diff-filter=ACMRT "${base}" "${head}" | grep -E '^(\\.github/workflows/.*|\\.config/ci/github-actions\\.yml\\.template)$' >/dev/null 2>&1; then
-    install_actionlint="1"
+  else
+    if changed_paths="$(git diff --name-only --diff-filter=ACMRT "${base}" "${head}")"; then
+      if printf '%s\n' "${changed_paths}" | grep -E '^(\\.github/workflows/.*|\\.config/ci/github-actions\\.yml\\.template)$' >/dev/null 2>&1; then
+        install_actionlint="1"
+      fi
+    else
+      echo "Unable to diff ${base}..${head}; installing actionlint fail-closed." >&2
+      install_actionlint="1"
+    fi
   fi
   if [ "${install_actionlint}" != "1" ]; then
     echo "Skipping actionlint bootstrap: GitHub workflow validation not selected for this diff."
@@ -306,7 +350,18 @@ policy:
     if [ -n "${base}" ] && ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
       base=""
     fi
-    if [ -n "${base}" ] && git diff --name-only --diff-filter=ACMRT "${base}" "${head}" | grep -E '^(openspec/|\.config/tooling/mcp/|config/tooling/mcp/|tools/mcp/|packages/di-effect-tooling/src/di_effect_tooling/mcp/|packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/toolchain_probe\.py|packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/control_plane_lock\.py|packages/di-effect-tooling/src/di_effect_tooling/work_tracking/|docs/guides/reference/spec-workflow\.md)' >/dev/null 2>&1; then
+    run_mcp_smoke="0"
+    if [ -z "${base}" ]; then
+      run_mcp_smoke="1"
+    elif changed_paths="$(git diff --name-only --diff-filter=ACMRT "${base}" "${head}")"; then
+      if printf '%s\n' "${changed_paths}" | grep -E '^(openspec/|\.config/tooling/mcp/|config/tooling/mcp/|tools/mcp/|packages/di-effect-tooling/src/di_effect_tooling/mcp/|packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/toolchain_probe\.py|packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/control_plane_lock\.py|packages/di-effect-tooling/src/di_effect_tooling/work_tracking/|docs/guides/reference/spec-workflow\.md)' >/dev/null 2>&1; then
+        run_mcp_smoke="1"
+      fi
+    else
+      echo "Unable to diff ${base}..${head}; running OpenSpec MCP smoke fail-closed." >&2
+      run_mcp_smoke="1"
+    fi
+    if [ "${run_mcp_smoke}" = "1" ]; then
       di-effect workspace mcp sync-local-clients --ensure-venv
       di-effect workspace mcp smoke --mcp-config .ai/mcp/mcp.json --ensure-venv
     fi
@@ -427,6 +482,8 @@ docs:
   script:
   - *install_node_24
   - *install_mermaid_browser
+  - mkdir -p var/artifacts/docs
+  - printf 'docs job artifacts initialized\n' > var/artifacts/docs/README.txt
   - |
     if [ "${CI_PIPELINE_SOURCE:-}" = "schedule" ]; then
       di-effect docs check run
@@ -441,12 +498,38 @@ docs:
       if [ -n "${base}" ] && ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
         base=""
       fi
-      if [ -n "${base}" ]; then
-        doc_paths="$(git diff --name-only --diff-filter=ACMRT "${base}" "${head}" | grep -E '\.(md|rst)$' || true)"
+      docs_check_ran="0"
+      if [ "${DI_EFFECT_CHANGED_SCOPE_AUTHORITY:-}" = "governance_facts" ] && [ -n "${DI_EFFECT_GOVERNANCE_FACTS_MANIFEST:-}" ]; then
+        if doc_paths="$(di-effect repo changed-scope paths --match-regex '\.(md|rst)$' --require-bound)"; then
+          :
+        else
+          echo "Unable to load frontloaded changed docs scope; running full docs check fail-closed." >&2
+          di-effect docs check run --skip-docs-linkcheck
+          docs_check_ran="1"
+          doc_paths=""
+        fi
+      elif [ -n "${base}" ]; then
+        if changed_paths="$(git diff --name-only --diff-filter=ACMRT "${base}" "${head}")"; then
+          doc_paths="$(printf '%s\n' "${changed_paths}" | grep -E '\.(md|rst)$' || true)"
+        else
+          echo "Unable to diff ${base}..${head}; running full docs check fail-closed." >&2
+          di-effect docs check run --skip-docs-linkcheck
+          docs_check_ran="1"
+          doc_paths=""
+        fi
       else
-        doc_paths="$(git diff-tree --root --no-commit-id --name-only --diff-filter=ACMRT -r "${head}" | grep -E '\.(md|rst)$' || true)"
+        if changed_paths="$(git diff-tree --root --no-commit-id --name-only --diff-filter=ACMRT -r "${head}")"; then
+          doc_paths="$(printf '%s\n' "${changed_paths}" | grep -E '\.(md|rst)$' || true)"
+        else
+          echo "Unable to inspect ${head}; running full docs check fail-closed." >&2
+          di-effect docs check run --skip-docs-linkcheck
+          docs_check_ran="1"
+          doc_paths=""
+        fi
       fi
-      if [ -n "${doc_paths}" ]; then
+      if [ "${docs_check_ran}" = "1" ]; then
+        :
+      elif [ -n "${doc_paths}" ]; then
         di-effect docs check run --skip-docs-linkcheck ${doc_paths}
       else
         echo "No documentation files changed; skipping repository doc checks."

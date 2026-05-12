@@ -11,6 +11,7 @@ di-effect docs format markdown --check <changed-markdown-files>
 di-effect docs check content markdown-line-breaks --no-cache <changed-markdown-files>
 di-effect ci gitlab-local --pipeline-file .config/ci/gitlab-ci.local.yml --job ci_fast
 di-effect ci act --job ci-fast
+di-effect ci gitlab-local --pipeline-file .gitlab-ci.yml --job docs
 di-effect ci templates sync --target github,gitlab --check --require-present
 di-effect docs sync registry --check
 di-effect docs artifacts control --check
@@ -37,6 +38,10 @@ Capture these fields before changing strategy:
 - Whether the workspace is a copied checkout, synthetic git baseline, or primary/task worktree.
 - For GitLab local: the relevant `.gitlab-ci-local/output/<job>.log` excerpts.
 - For GitHub `act`: the failing step output and the exact `act` workflow/job.
+- Warnings that mention missing artifacts, missing caches, failed `git` commands, skipped gates, or
+  fallback interpreters. Classify these before treating a green emulator as proof.
+- Warnings from external action runtimes or Debian package maintainer scripts. Record them as
+  classified noise only after repo-owned bootstrap and proof-lane warnings are absent.
 - Next smallest rerun command and why it proves the mechanism.
 
 ## Root-Cause Patterns
@@ -55,6 +60,14 @@ Prefer mechanism fixes for these patterns:
 | Generated docs/policy drift late in CI                           | Command-plane sync/check for generated artifacts                                    |
 | Hosted docs reports auto blocks out of date                      | Run `di-effect docs auto-blocks` and keep `--check` in local closeout               |
 | Hosted docs reports reference-break normalization                | Run `di-effect docs normalize markdown reference-breaks` before closeout            |
+| Hosted docs cannot find `markdownlint-cli2`                      | Use tracked `npx` fallback and run the hosted docs job locally before closeout      |
+| GitLab local logs `fatal: not a git repository` in a task tree   | Repair copied linked-worktree git metadata and fail closed on changed-path filters  |
+| GitLab local warns about a missing cache/artifact path           | Align declared cache/artifact paths with files initialized by the job bootstrap     |
+| GitLab local docs sees the whole repo as changed                 | Consume frontloaded governance-facts scope before synthetic baseline git fallback   |
+| pip/uv emits cache, deprecation, or hardlink warnings            | Initialize and re-own caches before pip, avoid deprecated flags, set `UV_LINK_MODE` |
+| Optional lychee checks emit a required-tool error                | Use quiet optional executable probes and an explicit skipped-check fallback         |
+| GitHub act emits `actions/setup-python` `punycode` deprecation   | Classify as external action/runtime noise after repo-owned bootstrap warnings clear |
+| Docs job emits `xdg-utils` missing manpage warning               | Classify as external Debian post-install noise when browser-backed docs checks pass |
 | Py36 gate catches new test syntax                                | Use typing-compatible annotations in governed paths                                 |
 
 Remote verification is separate from local emulator proof. It requires an allowed submit branch

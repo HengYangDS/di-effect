@@ -181,3 +181,69 @@ def test_resolve_openspec_command_propagates_local_resolution_error(
 
     with pytest.raises(RuntimeError, match='no PowerShell host'):
         resolve_commands.resolve_openspec_command(strict_powershell_host=True)
+
+
+def test_resolve_npx_command_prefers_named_executable(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        resolve_commands.shutil,
+        'which',
+        lambda name: '/usr/local/bin/markdownlint-cli2' if name == 'markdownlint-cli2' else None,
+    )
+
+    assert resolve_commands.resolve_npx_command(
+        'markdownlint-cli2@0.16.0',
+        exec_name='markdownlint-cli2',
+        install_hint='install markdownlint',
+    ) == ['/usr/local/bin/markdownlint-cli2']
+
+
+def test_resolve_npx_command_falls_back_to_npx_package(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        resolve_commands.shutil,
+        'which',
+        lambda name: '/usr/bin/npx' if name == 'npx' else None,
+    )
+
+    assert resolve_commands.resolve_npx_command(
+        'markdownlint-cli2@0.16.0',
+        exec_name='markdownlint-cli2',
+        install_hint='install markdownlint',
+    ) == ['/usr/bin/npx', '--yes', 'markdownlint-cli2@0.16.0']
+
+
+def test_resolve_npx_command_returns_none_when_optional_and_unavailable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(resolve_commands.shutil, 'which', lambda _name: None)
+
+    assert (
+        resolve_commands.resolve_npx_command(
+            'markdownlint-cli2@0.16.0',
+            exec_name='markdownlint-cli2',
+            install_hint='install markdownlint',
+            required=False,
+        )
+        is None
+    )
+
+
+def test_resolve_npx_command_exits_when_required_and_unavailable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    observed = {}
+    monkeypatch.setattr(resolve_commands.shutil, 'which', lambda _name: None)
+    monkeypatch.setattr(
+        resolve_commands,
+        '_emit_process_issue_report',
+        lambda title, **kwargs: observed.update({'title': title, 'kwargs': kwargs}),
+    )
+
+    with pytest.raises(SystemExit) as exc_info:
+        resolve_commands.resolve_npx_command(
+            'markdownlint-cli2@0.16.0',
+            exec_name='markdownlint-cli2',
+            install_hint='install markdownlint',
+        )
+
+    assert exc_info.value.code == 1
+    assert observed['title'] == 'NPX Package Not Available'

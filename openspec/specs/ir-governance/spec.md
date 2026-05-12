@@ -2,8 +2,8 @@
 
 ## Purpose
 
-TBD: created by archiving change `ir-execution-stages-3-4`. Update this Purpose section
-after archive review completes.
+TBD: created by archiving change `ir-execution-stages-3-4`. Update this Purpose section after
+archive review completes.
 
 ---
 
@@ -21,7 +21,9 @@ The system MUST support Rust-backed IR hashing.
 
 ### Requirement: Bit-Identical Recursive Sorted Hashing
 
-IR canonicalization MUST use a recursive sorted key strategy for JSON stability. Cross-language hashing MUST produce bit-identical SHA-256 digests for equivalent logical plans across Python and Rust.
+IR canonicalization MUST use a recursive sorted key strategy for JSON stability. Cross-language
+hashing MUST produce bit-identical SHA-256 digests for equivalent logical plans across Python and
+Rust.
 
 #### Scenario: Recursive Sorted Hashing Parity
 

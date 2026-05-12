@@ -17,6 +17,9 @@ from typing import List
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
+from typing import overload
+
+from typing_extensions import Literal
 
 from di_effect_stdlib.io.paths import format_path
 from di_effect_tooling.cli.reporting.presentation import section_payload
@@ -117,6 +120,28 @@ def resolve_openspec_command(*, strict_powershell_host: bool = False) -> List[st
         'OpenSpec CLI is not available. Install `@fission-ai/openspec` globally or ensure '
         '`npx --yes @fission-ai/openspec` can run on PATH.'
     )
+
+
+@overload
+def resolve_npx_command(
+    package: str,
+    *,
+    exec_name: Optional[str] = ...,
+    install_hint: str,
+    required: Literal[True] = ...,
+) -> Sequence[str]:
+    """Resolve a required npx-backed command."""
+
+
+@overload
+def resolve_npx_command(
+    package: str,
+    *,
+    exec_name: Optional[str] = ...,
+    install_hint: str,
+    required: Literal[False],
+) -> Optional[Sequence[str]]:
+    """Resolve an optional npx-backed command."""
 
 
 def resolve_npx_command(

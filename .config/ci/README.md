@@ -82,12 +82,20 @@ artifacts and defaults to local CI execution through `di-effect ci pipeline --mo
 - Local `act` workflows intentionally do not enable `actions/setup-python` dependency caching; the
   GitHub cache service is not part of the local emulator contract, and cache restore/save warnings
   can hide real bootstrap drift.
+- `actions/setup-python@v5` can emit a Node runtime `punycode` deprecation warning under local
+  `act`. Treat that as external action/runtime noise only after the job succeeds and repo-owned
+  bootstrap warnings such as pip root/cache messages, missing artifacts, and interpreter drift are
+  absent.
 - GitLab local emulator (preferred):
 
   ```bash
   di-effect ci gitlab-local
   ```
 
+- Hosted GitLab jobs repair copied linked-worktree git metadata only for local emulation. A
+  `gitdir:` pointer that cannot be resolved inside the container is converted into a synthetic local
+  baseline, and changed-path filters must fail closed instead of turning git failures into skipped
+  work.
 - Emulator source entrypoints:
   [`packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/act.py`][ref-5] and
   `packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/gitlab_local.py`
@@ -161,6 +169,24 @@ first failing gate has already been classified and fixed.
    ```bash
    di-effect ci act --job ci-fast
    ```
+
+   Inspect the step output for warnings as well as failures. Repo-owned warnings from pip, cache
+   paths, generated artifacts, command bootstrap, or fallback interpreters must be fixed before
+   closeout. External action/runtime deprecations such as `actions/setup-python@v5` `punycode`
+   warnings should be recorded as classified noise, not hidden inside a green status.
+
+1. When hosted `docs` failed or docs/tool bootstrap changed, run the hosted GitLab docs job locally:
+
+   ```bash
+   di-effect ci gitlab-local --pipeline-file .gitlab-ci.yml --job docs
+   ```
+
+   Inspect `.gitlab-ci-local/output/docs.log` for warnings as well as errors. Missing
+   artifacts/cache paths, copied-worktree git repair, fallback scope messages, pip deprecation
+   warnings, uv hardlink fallback warnings, and unavailable external tools are drift signals unless
+   they are intentionally documented. Debian package post-install messages such as the `xdg-utils`
+   `update-alternatives` missing manpage warning are external package noise when the browser-backed
+   docs checks and markdownlint pass.
 
 1. Verify hosted template projections are in sync:
 
@@ -321,6 +347,18 @@ These templates rely on repo tooling (see [`docs/guides/reference/runbook-regist
 - `di-effect ci gitlab-local` refuses non-dry-run execution while untracked files are present
   because gitlab-ci-local container materialization excludes untracked files. Stage or commit new
   files before using the local GitLab emulator as hosted CI proof.
+- Hosted GitLab local docs jobs consume the governance-facts changed scope frontloaded by
+  `di-effect ci gitlab-local` before falling back to in-container git diffs. Synthetic git baselines
+  are for copied-worktree repair only; they must not expand a changed-only docs lane into an
+  accidental full-repo docs check.
+- GitLab CI bootstraps pip/uv cache directories before the first pip invocation, restores cache
+  ownership for the current container user, avoids the deprecated pip python-version-warning switch,
+  and sets `UV_LINK_MODE=copy` so cache/filesystem topology warnings do not hide real job failures.
+- Optional docs link probes must stay quiet when their external executable is absent. `lychee`
+  absence should emit the explicit skipped-check line, not a required-tool error report, unless a
+  lane has intentionally made link checking mandatory.
+- Treat emulator warnings as drift signals. Missing artifact/cache paths, copied-worktree git
+  failures, and skipped changed-path gates must be fixed or made explicit before closeout.
 - GitLab template assumes Linux container runners; use custom runners when adding Windows/macOS
   jobs.
 - Policy jobs include the IDE sync check

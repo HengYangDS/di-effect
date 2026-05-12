@@ -7,7 +7,9 @@
 Package shape, package boundaries, and isolated dependency contracts.
 
 ---
+
 ## Requirements
+
 ### Requirement: Package Isolation
 
 Each package under [`packages/`](../../../packages/) MUST remain independently installable with
@@ -16,7 +18,9 @@ assemblies or modules rather than as the sole owner of repo-wide semantics, and 
 MUST stay aligned with declared package metadata and canonical assembly dependency contracts.
 
 #### Scenario: Package reshaping preserves repo ontology (Fold: collections & text)
-- GIVEN `di-effect-stdlib (collections.bidict)` (bidict) and `di-effect-stdlib (text)` (inflection, humanize) were thin shells.
+
+- GIVEN `di-effect-stdlib (collections.bidict)` (bidict) and `di-effect-stdlib (text)` (inflection,
+  humanize) were thin shells.
 - WHEN their residue is fully absorbed into `di-effect-stdlib`.
 - THEN the original packages MUST be removed from the active package set.
 - AND `di-effect-stdlib` MUST declare the absorbed dependencies as optional capability extras.

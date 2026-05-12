@@ -29,8 +29,8 @@ available.
   `control-plane sync-state`, and profile/layout checks.
 - Role-matrix and MCP outputs are projections. If they disagree with tracked policy, refresh or fix
   the tracked owner surface; do not preserve local projection drift.
-- After bootstrap readiness is proven, stop using this skill for execution and switch to the
-  skill that owns the changed surface.
+- After bootstrap readiness is proven, stop using this skill for execution and switch to the skill
+  that owns the changed surface.
 
 ---
 
@@ -48,7 +48,8 @@ available.
    `.config/tooling/control_plane/team/role-matrix.template.json`.
 1. Operate by dynamic role activation.
 1. Human (`yheng`) owns goals, constraints, and final trade-off decisions.
-1. The coordinator owns orchestration: intake, clarification, dispatch, gate selection, and closeout.
+1. The coordinator owns orchestration: intake, clarification, dispatch, gate selection, and
+   closeout.
 1. Worker roles activate only when a task slice has a distinct primary artifact and evidence path.
 1. Use role labels from the matrix (`spec`, `design`, `build`, `verify`, `ship`, `knowledge`,
    `guard`, `run`) as routing labels, not as fixed staffing requirements.

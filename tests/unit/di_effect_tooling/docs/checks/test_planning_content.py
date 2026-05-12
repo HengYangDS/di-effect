@@ -51,6 +51,25 @@ def test_is_lychee_excluded_target_preserves_dot_prefixed_hidden_segments() -> N
     )
 
 
+def test_lychee_fallback_uses_quiet_optional_executable_probe(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(di_effect_tooling.docs.checks.content, 'find_executable', lambda name: None)
+    monkeypatch.setattr(
+        di_effect_tooling.docs.checks.content,
+        'require_executable',
+        lambda *_args, **_kwargs: pytest.fail('lychee fallback must not emit required-tool errors'),
+    )
+
+    command = di_effect_tooling.docs.checks.content._build_lychee_command(  # noqa: SLF001
+        rel_docs=['docs/guide.md'],
+        rel_all=['README.md'],
+    )
+
+    assert command[:2] == [di_effect_tooling.docs.checks.content.sys.executable, '-c']
+    assert 'lychee is not available; skipping lychee link checks for this run' in command[2]
+
+
 def test_build_doc_check_steps_uses_shared_vale_runtime(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(di_effect_tooling.docs.checks.content, '_has_codespell', lambda: False)
     monkeypatch.setattr(

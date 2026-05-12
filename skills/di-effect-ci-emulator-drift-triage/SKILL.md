@@ -32,6 +32,9 @@ emulators before remote publication.
    the smallest rerun scope.
 1. For GitLab local, inspect `.gitlab-ci-local/output/<job>.log`.
 1. For GitHub `act`, use the failing step output and preserve the full emulator command.
+1. Classify warnings before accepting a green emulator. Missing cache/artifact paths, pip/uv
+   bootstrap warnings, copied-worktree git repair, unavailable external tools, and fallback scope
+   messages can indicate local/hosted drift.
 1. Fix the shared mechanism.
 1. Prefer governance-facts transport, command-plane bootstrap, MCP venv re-exec, generated-artifact
    sync, or py36-compatible test hardening over last-mile test patches.

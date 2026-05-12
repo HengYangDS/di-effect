@@ -71,6 +71,7 @@ Run the same render-contract loop for `agentic-team` only when the work-tracking
 - Render-contract failures usually indicate assembly, template resolution, memory DB hygiene, or
   gate-required server coverage drift.
 - Sync-check failures mean generated pkgdata, examples, or local client projections are stale.
-- Use rendered contract output and sync diffs as the primary artifacts when debugging profile merges.
+- Use rendered contract output and sync diffs as the primary artifacts when debugging profile
+  merges.
 - Do not sync host configs when the render contract contradicts the intended provider tuple; fix
   assembly or work-tracking policy first.

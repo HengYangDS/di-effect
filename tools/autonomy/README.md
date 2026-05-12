@@ -6,8 +6,7 @@ Docker-only runtime substrate for unattended autonomy scheduling.
 
 ## What it provides
 
-- Governed single-agent cycle execution through
-  [`__main__.py`][ref-1].
+- Governed single-agent cycle execution through [`__main__.py`][ref-1].
 - Runtime mode strategy: `auto` (Docker required) and `docker` (explicit).
 - Container UX tools: `tmux`, `jq`, `ripgrep`, `fd`, `yq`.
 - CI parity and emulator lanes run directly through `di-effect ci ...`; no secondary shell alias
@@ -94,7 +93,8 @@ just autonomy-tmux
   run against host Docker daemon.
 - Image cleanup is exposed through `just docker-gate-prune` and remains scoped to
   `com.docker.compose.project=di-effect-autonomy`.
-- `di-effect repo temporal runtime doctor --require-running --require-healthy --probe-workflow-status`
+- `di-effect repo temporal runtime doctor --require-running --require-healthy
+  --probe-workflow-status`
   enforces runtime readiness before CI emulator lanes run.
 - Gate service healthchecks validate `di-effect repo check runtime dev-toolchain` before checking
   auxiliary binaries, so drifted images fail fast instead of surfacing missing Python tooling late.
@@ -107,5 +107,4 @@ just autonomy-tmux
 
 [ref-1]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/single_agent/__main__.py
 [ref-2]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py
-
 [ref-3]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/compose/identity.py
