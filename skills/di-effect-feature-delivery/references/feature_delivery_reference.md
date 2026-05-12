@@ -43,6 +43,7 @@ di-effect repo check governance exception-budget --base HEAD
 | Single-module code edit          | `di-effect test run --fast`                                                                                                                                                                                                                                                      | `di-effect test run`                   |
 | Multi-module/package code edit   | `di-effect test changed --working-tree-scope`                                                                                                                                                                                                                                    | `di-effect test run`                   |
 | Public API / architecture impact | `di-effect policy run --mode fast --working-tree-scope`                                                                                                                                                                                                                          | `di-effect policy run --mode full`     |
+| CI / architecture graph behavior | `di-effect repo architecture graphs --skip-likec4` + `di-effect ci gitlab-local --pipeline-file .gitlab-ci.yml --job architecture`                                                                                                                                                | Re-run after a local commit boundary   |
 | Tooling/lint/type changes        | `di-effect repo check quality mypy --no-daemon` + `di-effect repo check quality ruff check packages tests examples tools docs conftest.py sitecustomize.py` + `di-effect repo check quality ruff format --check packages tests examples tools docs conftest.py sitecustomize.py` | Add `di-effect policy run --mode full` |
 
 ---
@@ -64,6 +65,10 @@ di-effect test run --fast
 
 # Changed tests
 di-effect test changed --working-tree-scope
+
+# Architecture graph CI drift
+di-effect repo architecture graphs --skip-likec4
+di-effect ci gitlab-local --pipeline-file .gitlab-ci.yml --job architecture
 
 # Type/lint/format checks
 di-effect repo check quality mypy --no-daemon

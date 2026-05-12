@@ -182,5 +182,165 @@ def test_run_records_canonical_pydeps_command(
     }
 
 
+def test_run_records_canonical_pyan_command(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    calls = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module.import_linter,
+        'run',
+        lambda args: calls.append(('import_linter', args)) or 0,
+    )
+    monkeypatch.setattr(module.grimp, 'run', lambda args: calls.append(('grimp', args)) or 0)
+    monkeypatch.setattr(module.pydeps, 'run', lambda args: calls.append(('pydeps', args)) or 0)
+    monkeypatch.setattr(module.pyan, 'run', lambda args: calls.append(('pyan', args)) or 0)
+
+    exit_code = module.run(
+        _args(
+            tmp_path,
+            skip_import_linter=False,
+            skip_grimp=False,
+            skip_pydeps=False,
+            skip_pyan=False,
+            skip_pyreverse=True,
+        )
+    )
+
+    payload = load_json_mapping_file(
+        tmp_path / 'var' / 'reports' / 'architecture' / 'graph-summary.json'
+    )
+    pyan_args = calls[-1][1]
+    pyan_step = payload['steps'][-2]
+
+    assert exit_code == 0
+    assert [name for name, _ in calls] == ['import_linter', 'grimp', 'pydeps', 'pyan']
+    assert pyan_args.output_format == 'dot'
+    assert pyan_step['name'] == 'pyan'
+    assert pyan_step['status'] == 'ok'
+    assert pyan_step['command'][:4] == [
+        'di-effect',
+        'repo',
+        'architecture',
+        'pyan',
+    ]
+    assert pyan_step['command'][-2:] == ['--format', 'dot']
+    assert pyan_step['outputs'] == {
+        'dot': str(
+            tmp_path / 'var' / 'artifacts' / 'diagrams' / 'pyan' / 'di_effect_core-call-graph.dot'
+        )
+    }
+
+
+def test_run_records_canonical_pyreverse_command(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    calls = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module.import_linter,
+        'run',
+        lambda args: calls.append(('import_linter', args)) or 0,
+    )
+    monkeypatch.setattr(module.grimp, 'run', lambda args: calls.append(('grimp', args)) or 0)
+    monkeypatch.setattr(module.pydeps, 'run', lambda args: calls.append(('pydeps', args)) or 0)
+    monkeypatch.setattr(module.pyan, 'run', lambda args: calls.append(('pyan', args)) or 0)
+    monkeypatch.setattr(
+        module.pyreverse,
+        'run',
+        lambda args: calls.append(('pyreverse', args)) or 0,
+    )
+
+    exit_code = module.run(
+        _args(
+            tmp_path,
+            skip_import_linter=False,
+            skip_grimp=False,
+            skip_pydeps=False,
+            skip_pyan=False,
+            skip_pyreverse=False,
+        )
+    )
+
+    payload = load_json_mapping_file(
+        tmp_path / 'var' / 'reports' / 'architecture' / 'graph-summary.json'
+    )
+    pyreverse_args = calls[-1][1]
+    pyreverse_step = payload['steps'][-1]
+
+    assert exit_code == 0
+    assert [name for name, _ in calls] == [
+        'import_linter',
+        'grimp',
+        'pydeps',
+        'pyan',
+        'pyreverse',
+    ]
+    assert pyreverse_args.output_format == 'mmd'
+    assert pyreverse_step['name'] == 'pyreverse'
+    assert pyreverse_step['status'] == 'ok'
+    assert pyreverse_step['command'][:4] == [
+        'di-effect',
+        'repo',
+        'architecture',
+        'pyreverse',
+    ]
+    assert pyreverse_step['command'][-2:] == ['--format', 'mmd']
+    assert pyreverse_step['outputs'] == {
+        'output': str(tmp_path / 'var' / 'artifacts' / 'diagrams' / 'pyreverse')
+    }
+
+
+def test_run_records_step_exception_summary(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    calls = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    messages = capture_emit_lines(monkeypatch, module)
+    monkeypatch.setattr(
+        module.import_linter,
+        'run',
+        lambda args: calls.append(('import_linter', args)) or 0,
+    )
+    monkeypatch.setattr(module.grimp, 'run', lambda args: calls.append(('grimp', args)) or 0)
+    monkeypatch.setattr(module.pydeps, 'run', lambda args: calls.append(('pydeps', args)) or 0)
+
+    def _raise_missing_output_format(args: object) -> int:
+        calls.append(('pyan', args))
+        raise KeyError('output_format')
+
+    monkeypatch.setattr(module.pyan, 'run', _raise_missing_output_format)
+
+    exit_code = module.run(
+        _args(
+            tmp_path,
+            skip_import_linter=False,
+            skip_grimp=False,
+            skip_pydeps=False,
+            skip_pyan=False,
+        )
+    )
+
+    payload = load_json_mapping_file(
+        tmp_path / 'var' / 'reports' / 'architecture' / 'graph-summary.json'
+    )
+    pyan_step = payload['steps'][-1]
+
+    assert exit_code == 1
+    assert [name for name, _ in calls] == ['import_linter', 'grimp', 'pydeps', 'pyan']
+    assert payload['status'] == 'failed'
+    assert pyan_step['name'] == 'pyan'
+    assert pyan_step['status'] == 'failed'
+    assert pyan_step['exit_code'] == 1
+    assert pyan_step['error'] == 'output_format'
+    assert messages[-2:] == [
+        'pyan failed: output_format',
+        'Summary: var/reports/architecture/graph-summary.json',
+    ]
+
+
 def test_main_delegates_to_run_app(monkeypatch: pytest.MonkeyPatch) -> None:
     assert_main_delegates_to_run_app(monkeypatch, module)

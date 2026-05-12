@@ -10,10 +10,13 @@ Boundary: local filesystem plus optional pyan import only; terminal output belon
 # ============================================================================
 
 import importlib
+import logging
+from contextlib import contextmanager
 from fnmatch import fnmatch
 from pathlib import Path
 from typing import Callable
 from typing import Iterable
+from typing import Iterator
 from typing import List
 from typing import Mapping
 from typing import Optional
@@ -36,6 +39,8 @@ class _CallGraphArtifact(TypedDict):
     output: Path
     file_count: int
 
+
+_PYAN_LOGGER_NAMES = ('pyan', 'pyan.analyzer', 'pyan.visgraph', 'pyan.writers')
 
 # ============================================================================
 # Public API
@@ -93,16 +98,17 @@ def build_call_graph_artifact(
     if not files:
         raise RuntimeError('No Python files found for pyan targets.')
 
-    graph = pyan.create_callgraph(
-        filenames=[str(path) for path in files],
-        format=output_format,
-        draw_uses=uses,
-        draw_defines=defines,
-        colored=colored,
-        grouped=grouped,
-        nested_groups=grouped,
-        annotated=annotated,
-    )
+    with _quiet_pyan_logging():
+        graph = pyan.create_callgraph(
+            filenames=[str(path) for path in files],
+            format=output_format,
+            draw_uses=uses,
+            draw_defines=defines,
+            colored=colored,
+            grouped=grouped,
+            nested_groups=grouped,
+            annotated=annotated,
+        )
     output_path = write_text_path(output, graph, encoding='utf-8')
     return {
         'output': output_path,
@@ -168,6 +174,19 @@ def _matches_exclude(path: Path, *, exclude_patterns: Sequence[str]) -> bool:
         return False
     posix_path = path.as_posix()
     return any(fnmatch(posix_path, pattern) for pattern in exclude_patterns)
+
+
+@contextmanager
+def _quiet_pyan_logging() -> Iterator[None]:
+    loggers = [logging.getLogger(name) for name in _PYAN_LOGGER_NAMES]
+    previous_levels = [logger.level for logger in loggers]
+    try:
+        for logger in loggers:
+            logger.setLevel(max(logger.getEffectiveLevel(), logging.WARNING))
+        yield
+    finally:
+        for logger, level in zip(loggers, previous_levels):
+            logger.setLevel(level)
 
 
 def _load_pyan() -> Optional[_PyanModule]:

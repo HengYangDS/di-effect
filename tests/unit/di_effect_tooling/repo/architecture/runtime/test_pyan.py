@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import logging
 from pathlib import Path
 
 import pytest
@@ -68,3 +69,48 @@ def test_build_call_graph_artifact_filters_sources_and_writes_output(
     assert read_text(tmp_path / 'var' / 'artifacts' / 'diagrams' / 'pyan' / 'call-graph.dot') == (
         'digraph G {}\n'
     )
+
+
+def test_build_call_graph_artifact_suppresses_pyan_info_logs(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    source_dir = tmp_path / 'pkg'
+    source_dir.mkdir()
+    (source_dir / 'alpha.py').write_text('def alpha():\n    return 1\n', encoding='utf-8')
+
+    monkeypatch.setattr(module, 'DEFAULT_SKIP_PARTS', frozenset())
+
+    def create_callgraph(**kwargs: object) -> str:
+        logger = logging.getLogger('pyan.analyzer')
+        logger.info('verbose pyan analysis line')
+        logger.warning('important pyan warning')
+        return 'digraph G {}\n'
+
+    monkeypatch.setattr(
+        module,
+        '_load_pyan',
+        lambda: TestNamespace(create_callgraph=create_callgraph),
+    )
+
+    caplog.set_level(logging.INFO)
+
+    result = module.build_call_graph_artifact(
+        targets=[tmp_path],
+        output=tmp_path / 'var' / 'artifacts' / 'diagrams' / 'pyan' / 'call-graph.dot',
+        output_format='dot',
+        uses=True,
+        defines=False,
+        grouped=True,
+        colored=True,
+        annotated=True,
+        exclude=[],
+    )
+
+    assert result == {
+        'output': tmp_path / 'var' / 'artifacts' / 'diagrams' / 'pyan' / 'call-graph.dot',
+        'file_count': 1,
+    }
+    assert 'verbose pyan analysis line' not in caplog.text
+    assert 'important pyan warning' in caplog.text

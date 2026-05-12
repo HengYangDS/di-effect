@@ -65,6 +65,14 @@ DEFAULT_LIKEC4_DIR = Path('tools/likec4/models')
 DEFAULT_LIKEC4_OUTDIR = Path(DIAGRAMS_LIKEC4_DIR)
 DEFAULT_SUMMARY = Path('var/reports/architecture/graph-summary.json')
 DEFAULT_SKIP_MARKER = Path('architecture-graphs-skip')
+_STEP_EXCEPTION_TYPES = (
+    RuntimeError,
+    OSError,
+    ValueError,
+    KeyError,
+    TypeError,
+    AttributeError,
+)
 
 # ============================================================================
 # CLI
@@ -307,13 +315,15 @@ def run(args: DynamicValue) -> int:
                 str(source),
                 '--output',
                 str(pyan_dot),
+                '--format',
+                'dot',
             ),
             'outputs': {'dot': str(pyan_dot)},
             'runner': lambda: pyan.run(
                 RuntimeNamespace(
                     targets=[source],
                     output=pyan_dot,
-                    format='dot',
+                    output_format='dot',
                     uses=True,
                     defines=False,
                     grouped=True,
@@ -329,6 +339,8 @@ def run(args: DynamicValue) -> int:
             'command': _display_command(
                 'di_effect_tooling.repo.architecture.cli.pyreverse',
                 package,
+                '--format',
+                'mmd',
             ),
             'outputs': {'output': str(pyreverse_dir)},
             'runner': lambda: pyreverse.run(
@@ -336,7 +348,7 @@ def run(args: DynamicValue) -> int:
                     packages=[package],
                     output_dir=pyreverse_dir,
                     project='di-effect',
-                    format='mmd',
+                    output_format='mmd',
                 )
             ),
         },
@@ -347,7 +359,13 @@ def run(args: DynamicValue) -> int:
             _append_step(summary, name=str(spec['name']), status='skipped')
             continue
 
-        return_code = spec['runner']()
+        error_message: Optional[str] = None
+        try:
+            return_code = spec['runner']()
+        except _STEP_EXCEPTION_TYPES as exc:
+            return_code = 1
+            error_message = _format_step_exception(exc)
+            emit_line('{} failed: {}'.format(spec['name'], error_message))
         status = 'ok' if return_code == 0 else 'failed'
         _append_step(
             summary,
@@ -356,6 +374,7 @@ def run(args: DynamicValue) -> int:
             exit_code=int(return_code),
             command=[str(token) for token in spec['command']],
             outputs=spec['outputs'],
+            error=error_message,
         )
         if return_code == 0:
             continue
@@ -389,6 +408,7 @@ def _append_step(
     exit_code: Optional[int] = None,
     command: Optional[List[str]] = None,
     outputs: Optional[Dict[str, str]] = None,
+    error: Optional[str] = None,
 ) -> None:
     step: Dict[str, object] = {'name': name, 'status': status}
     if exit_code is not None:
@@ -397,6 +417,8 @@ def _append_step(
         step['command'] = command
     if outputs:
         step['outputs'] = outputs
+    if error:
+        step['error'] = error
     steps = mapping_sequence(summary.get('steps'))
     steps.append(step)
     summary['steps'] = steps
@@ -407,6 +429,15 @@ def _display_command(module: str, *args: str) -> List[str]:
     if command is not None:
         return command
     return build_module_command(module, *args)
+
+
+def _format_step_exception(exc: Exception) -> str:
+    if isinstance(exc, KeyError) and exc.args:
+        return str(exc.args[0])
+    message = str(exc)
+    if message:
+        return message
+    return exc.__class__.__name__
 
 
 def _write_summary(summary: Dict[str, object], path: Path, *, root: Path) -> None:
