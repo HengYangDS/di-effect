@@ -147,9 +147,8 @@ owning `Assembly` IDs so intra-assembly structure stays typed when paths or pack
 
 #### Scenario: MCP entrypoints consume repo helpers through declared module scopes
 
-- GIVEN [`mcp/cli/api.py`][ref-1] or
-  [`mcp/__main__.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/__main__.py)
-  need repo-root, PYTHONPATH, or local work-provider runtime probe helpers
+- GIVEN [`mcp/cli/api.py`][ref-1] or [`mcp/__main__.py`][ref-3] need repo-root, PYTHONPATH, or local
+  work-provider runtime probe helpers
 - WHEN maintainers wire those helpers into MCP entrypoints
 - THEN the entrypoints MUST consume them through declared MCP runtime adapter modules instead of
   undeclared direct imports from repo-support or work-tracking helpers
@@ -253,3 +252,4 @@ ignored runtime-state artifacts under `var/` to already exist in fresh CI checko
 
 [ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/cli/entrypoint/application.py
 [ref-2]: ../../../.config/tooling/repo/module_dependency_contracts.toml
+[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/__main__.py

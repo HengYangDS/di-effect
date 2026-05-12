@@ -186,6 +186,12 @@ first failing gate has already been classified and fixed.
    di-effect docs auto-blocks --check
    ```
 
+1. Verify Markdown reference-break normalization before hosted docs jobs:
+
+   ```bash
+   di-effect docs normalize markdown reference-breaks --check <changed-markdown-files>
+   ```
+
 1. Verify Python 3.6 compatibility for changed governed paths:
 
    ```bash
