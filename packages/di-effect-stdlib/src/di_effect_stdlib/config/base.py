@@ -89,7 +89,7 @@ class BaseConfig:
                 )
                 raise error from typing.cast(Exception, result.error)
 
-            success = typing.cast(Success[Exception, object], result)
+            success = typing.cast('Success[Exception, object]', result)
             setattr(self, name, success.value)
 
     @classmethod

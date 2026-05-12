@@ -6,12 +6,8 @@
 
 from pathlib import Path
 
-from tests.unit.di_effect_tooling.repo._surface_governance import (
-    assert_docstring_only_package_boundaries,
-)
-from tests.unit.di_effect_tooling.repo._surface_governance import (
-    assert_modules_do_not_declare_export_noise,
-)
+from tests._surface_governance import assert_docstring_only_package_boundaries
+from tests._surface_governance import assert_modules_do_not_declare_export_noise
 
 # ============================================================================
 # Tests

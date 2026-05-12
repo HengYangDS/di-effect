@@ -28,6 +28,7 @@ from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.paths.strings import relative_posix_path_or_empty
 from di_effect_tooling.repo.policy.checks.allowlist_state import collect_existing_allowlist_entries
 from di_effect_tooling.repo.policy.checks.allowlist_state import collect_stale_allowlist_issues
+from di_effect_tooling.repo.python_ast.resolution.literals import string_literal_value
 
 from ._facts.policy import load_governance_fact_access_policy
 
@@ -349,9 +350,17 @@ class _ReferenceVisitor(ast.NodeVisitor):
         self.generic_visit(node)
 
     def visit_Constant(self, node: ast.Constant) -> None:
-        if isinstance(node.value, str):
-            self._record(node, token=node.value, kind='literal reference')
+        self._record_literal(node)
         self.generic_visit(node)
+
+    def visit_Str(self, node: ast.AST) -> None:
+        self._record_literal(node)
+        self.generic_visit(node)
+
+    def _record_literal(self, node: ast.AST) -> None:
+        value = string_literal_value(node)
+        if value is not None:
+            self._record(node, token=value, kind='literal reference')
 
     def _record(self, node: ast.AST, *, token: str, kind: str) -> None:
         token_text = str(token or '').strip()

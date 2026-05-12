@@ -90,7 +90,7 @@ def _cast_env_value(
 
     if isinstance(result, Failure):
         resolved_target = _resolve_env_target_type(target_type, default)
-        failure = typing.cast(Failure[Exception, object], result)
+        failure = typing.cast('Failure[Exception, object]', result)
         _raise_env_cast_error(
             key=key,
             value=raw,
@@ -98,7 +98,7 @@ def _cast_env_value(
             exc=failure.error,
         )
 
-    success = typing.cast(Success[Exception, object], result)
+    success = typing.cast('Success[Exception, object]', result)
     return success.value
 
 

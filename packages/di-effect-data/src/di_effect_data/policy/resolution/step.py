@@ -35,7 +35,7 @@ def resolve_step_metadata(
     defaults: Optional[Mapping[str, object]] = None,
     step_timeout_s: Optional[int] = None,
     strict: bool = False,
-) -> Tuple[MapBackend[str, object], list]:
+) -> Tuple['MapBackend', list]:
     """Resolve policy metadata and apply conflict rules."""
     pipeline_meta = pipeline_meta or {}
     step_meta = step_meta or {}

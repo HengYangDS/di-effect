@@ -44,7 +44,7 @@ _OtelState = Tuple[
     Optional[DynamicValue],
     Optional[DynamicValue],
 ]
-_OTEL_STATE: Optional[_OtelState] = None
+_OTEL_STATE = None  # type: Optional[_OtelState]
 
 # ============================================================================
 # Public API
@@ -382,9 +382,10 @@ def _context_attributes(context: Mapping[str, object]) -> dict:
 # Module State
 # ============================================================================
 
-_scope_span_stack: contextvars.ContextVar[Tuple[DynamicValue, ...]] = contextvars.ContextVar[
-    Tuple[DynamicValue, ...]
-](
-    'di_effect_scope_span_stack',
-    default=(),
+_scope_span_stack = cast(
+    'contextvars.ContextVar[Tuple[DynamicValue, ...]]',
+    contextvars.ContextVar(
+        'di_effect_scope_span_stack',
+        default=(),
+    ),
 )

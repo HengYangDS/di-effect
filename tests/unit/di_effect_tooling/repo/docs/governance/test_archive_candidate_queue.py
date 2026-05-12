@@ -15,7 +15,7 @@ from tests._factories import write_text_fixture
 from tests._json import load_json_mapping_file
 from tests._namespace import TestNamespace
 from tests._namespace import command_result
-from tests.unit.di_effect_tooling.support.command_kernel import assert_main_delegates_to_run_app
+from tests._tooling_command_kernel_support import assert_main_delegates_to_run_app
 
 # ============================================================================
 # Private Helpers

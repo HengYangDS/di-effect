@@ -14,6 +14,7 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_compat.runtime.attrs import frozen
+from di_effect_compat.stdlib.datetime import date_fromisoformat
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.runtime.time import utc_today
@@ -124,7 +125,7 @@ def _read_metadata(path: Path, field: str) -> Optional[date]:
         match = pattern.match(line.strip())
         if match:
             try:
-                return date.fromisoformat(match.group(1))
+                return date_fromisoformat(match.group(1))
             except ValueError:
                 return None
     return None

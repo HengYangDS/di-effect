@@ -125,7 +125,7 @@ async def test_gather_with_limit_rejects_invalid_limit() -> None:
 
 @pytest.mark.asyncio
 async def test_gather_with_limit_accepts_future() -> None:
-    loop = asyncio.get_running_loop()
+    loop = concurrency_asyncio_module.get_event_loop_safe()
     future: asyncio.Future[int] = loop.create_future()
     future.set_result(42)
     results = await concurrency_asyncio_module.gather_with_limit([future], limit=1)

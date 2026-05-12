@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-04-01"
+updated = "2026-05-12"
 
 [scan]
 extra_roots = [
@@ -32,7 +32,32 @@ exclude_globs = [
 default_base = ""
 
 [rules]
+disallowed_annotation_targets = [
+  "re.Match",
+  "re.Pattern",
+]
 disallowed_annotation_generics = [
+  "di_effect_compat.runtime.map_backend.MapBackend",
+  "di_effect_core.collections.pset.PSet",
+  "collections.abc.AsyncIterable",
+  "collections.abc.AsyncIterator",
+  "collections.abc.Awaitable",
+  "collections.abc.Callable",
+  "collections.abc.Collection",
+  "collections.abc.Container",
+  "collections.abc.Coroutine",
+  "collections.abc.Generator",
+  "collections.abc.Iterable",
+  "collections.abc.Iterator",
+  "collections.abc.Mapping",
+  "collections.abc.MutableMapping",
+  "collections.abc.MutableSequence",
+  "collections.abc.MutableSet",
+  "collections.abc.Sequence",
+  "collections.abc.Set",
+  "contextvars.ContextVar",
+  "di_effect_core.result.outcomes.Failure",
+  "di_effect_core.result.outcomes.Success",
   "re.Match",
   "re.Pattern",
   "subprocess.CompletedProcess",
@@ -47,15 +72,28 @@ disallowed_stdlib_symbols = [
   "ParamSpec",
   "Protocol",
   "TypeAlias",
+  "TypedDict",
 ]
 
 [runtime.disallowed_function_keyword_calls]
 "subprocess.run:capture_output" = "subprocess.run(capture_output=...) is unavailable on Python 3.6"
 "subprocess.run:text" = "subprocess.run(text=...) is unavailable on Python 3.6"
 
+[runtime.disallowed_function_calls]
+"asyncio.get_running_loop" = "asyncio.get_running_loop() requires Python 3.7+; use the repo asyncio loop helper"
+"asyncio.run" = "asyncio.run() requires Python 3.7+; use an explicit event loop fallback"
+"shlex.join" = "shlex.join() requires Python 3.8+"
+
+[runtime.allowed_function_call_paths]
+"asyncio.get_running_loop" = [
+  "packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py",
+]
+
 [runtime.disallowed_method_calls]
 fromisoformat = "date/datetime.fromisoformat() requires Python 3.7+"
 is_relative_to = "Path.is_relative_to() requires Python 3.9+"
+removeprefix = "str.removeprefix() requires Python 3.9+"
+removesuffix = "str.removesuffix() requires Python 3.9+"
 
 [runtime.disallowed_method_keyword_calls]
 "unlink:missing_ok" = "Path.unlink(missing_ok=...) is unavailable on Python 3.6"

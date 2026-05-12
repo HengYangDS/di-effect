@@ -13,6 +13,10 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 # Private Helpers
 # ============================================================================
 
+_LOCKED_DEV_REQUIREMENTS_INSTALL = (
+    'python -m pip install --root-user-action=ignore -r .config/requirements/requirements-dev.lock'
+)
+
 
 def _first_di_effect_run_index(text: str) -> int:
     return min(
@@ -47,9 +51,7 @@ def test_local_act_workflows_bootstrap_repo_command_plane_before_di_effect() -> 
 def test_fast_local_act_workflow_installs_locked_deps_before_di_effect() -> None:
     text = read_text(repo_root() / '.config/ci/act.local.yml', encoding='utf-8')
 
-    install_index = text.index(
-        'python -m pip install -r .config/requirements/requirements-dev.lock'
-    )
+    install_index = text.index(_LOCKED_DEV_REQUIREMENTS_INSTALL)
     first_command_index = _first_di_effect_run_index(text)
 
     assert install_index < first_command_index
@@ -58,9 +60,7 @@ def test_fast_local_act_workflow_installs_locked_deps_before_di_effect() -> None
 def test_fast_local_act_workflow_prepares_mcp_evidence_before_policy() -> None:
     text = read_text(repo_root() / '.config/ci/act.local.yml', encoding='utf-8')
 
-    install_index = text.index(
-        'python -m pip install -r .config/requirements/requirements-dev.lock'
-    )
+    install_index = text.index(_LOCKED_DEV_REQUIREMENTS_INSTALL)
     prepare_index = text.index('- name: Prepare local MCP evidence')
     pipeline_index = text.index('run: di-effect ci pipeline --mode fast')
 
@@ -115,3 +115,21 @@ def test_local_act_workflows_do_not_use_setup_python_cache() -> None:
         text = read_text(repo_root() / rel_path, encoding='utf-8')
 
         assert 'cache: pip' not in text
+
+
+def test_local_act_workflows_enable_cli_debug_for_failure_diagnostics() -> None:
+    for rel_path in (
+        Path('.config/ci/act.local.yml'),
+        Path('.config/ci/act.local.matrix.yml'),
+    ):
+        text = read_text(repo_root() / rel_path, encoding='utf-8')
+
+        assert 'DI_EFFECT_CLI_DEBUG: "1"' in text
+
+
+def test_local_act_python_matrix_applies_legacy_aarch64_constraints() -> None:
+    text = read_text(repo_root() / '.config/ci/act.local.matrix.yml', encoding='utf-8')
+
+    assert 'compat_constraints=""' in text
+    assert 'requirements-gitlab-python-compat-aarch64.txt' in text
+    assert '-c "${compat_constraints}" -r .config/requirements/requirements-dev.txt' in text

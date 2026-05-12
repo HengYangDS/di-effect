@@ -31,23 +31,23 @@ def test_repo_openspec_command_plane_help_surfaces_new_commands() -> None:
             'routing-signals',
         ),
         ('repo', 'openspec', 'check', 'artifact-paths', '--help'): (
-            'di-effect repo openspec check artifact-paths',
+            'repo openspec check artifact-paths',
             '--log-json',
         ),
         ('repo', 'openspec', 'check', 'capability-profiles', '--help'): (
-            'di-effect repo openspec check capability-profiles',
+            'repo openspec check capability-profiles',
             '--log-json',
         ),
         ('repo', 'openspec', 'check', 'change-completeness', '--help'): (
-            'di-effect repo openspec check change-completeness',
+            'repo openspec check change-completeness',
             '--log-json',
         ),
         ('repo', 'openspec', 'check', 'spec-deltas', '--help'): (
-            'di-effect repo openspec check spec-deltas',
+            'repo openspec check spec-deltas',
             '--log-json',
         ),
         ('repo', 'openspec', 'routing-signals', '--help'): (
-            'di-effect repo openspec routing-signals',
+            'repo openspec routing-signals',
             '--output-json',
             '--output-markdown',
         ),

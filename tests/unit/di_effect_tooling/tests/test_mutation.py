@@ -12,7 +12,7 @@ import di_effect_tooling.repo.env.files as repo_env_files
 import di_effect_tooling.tests.mutation as module
 from tests._factories import default_args
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_tooling.support.evidence import capture_evidence_session
+from tests._tooling_evidence_support import capture_evidence_session
 
 # ============================================================================
 # Test Data

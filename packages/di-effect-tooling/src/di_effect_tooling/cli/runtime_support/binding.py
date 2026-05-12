@@ -10,9 +10,10 @@ Boundary: inspects namespace metadata and builds Typer declarations; does not ex
 # ============================================================================
 
 import sys
-from collections.abc import Mapping
+from collections.abc import Mapping as MappingABC
 from pathlib import Path
 from typing import Callable
+from typing import Mapping
 from typing import Optional
 from typing import cast
 
@@ -105,7 +106,7 @@ def resolve_runtime_callable(
 
 
 def _resolve_namespace_value(namespace: object, attr_name: str) -> object:
-    if isinstance(namespace, Mapping):
+    if isinstance(namespace, MappingABC):
         namespace_mapping = cast(Mapping[str, object], namespace)
         try:
             return namespace_mapping[attr_name]

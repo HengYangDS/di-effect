@@ -199,8 +199,8 @@ def _record_tool_invocation(
 # Module State
 # ============================================================================
 
-REPO_PATHS: RepoPaths = build_repo_paths()
-_SERVER_BOOT_CHECKOUT: Dict[str, str] = {}
+REPO_PATHS = build_repo_paths()  # type: RepoPaths
+_SERVER_BOOT_CHECKOUT = {}  # type: Dict[str, str]
 
 # ============================================================================
 # Main

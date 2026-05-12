@@ -7,7 +7,7 @@
 from pathlib import Path
 
 import di_effect_tooling.repo.scaffold.writing as module
-from tests.unit.di_effect_tooling.support.reporting import capture_message_sink
+from tests._tooling_reporting_support import capture_message_sink
 
 # ============================================================================
 # Tests

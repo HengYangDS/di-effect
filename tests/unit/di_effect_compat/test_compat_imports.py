@@ -6,6 +6,7 @@
 
 import builtins
 import importlib.util
+import sys
 
 import pytest
 
@@ -95,5 +96,7 @@ def test_toml_missing_backport_raises(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_zoneinfo_missing_backport_raises(monkeypatch: pytest.MonkeyPatch) -> None:
     path = importlib.util.find_spec('di_effect_compat.stdlib.zoneinfo').origin
     _block_imports(monkeypatch, blocked={'zoneinfo', 'backports.zoneinfo'})
+    monkeypatch.delitem(sys.modules, 'zoneinfo', raising=False)
+    monkeypatch.delitem(sys.modules, 'backports.zoneinfo', raising=False)
     with pytest.raises(ImportError, match='backports.zoneinfo is required'):
         _load_module(path, 'zoneinfo_missing')

@@ -42,8 +42,9 @@ def test_run_command_forwards_text_input_and_capture_output(
     assert captured['kwargs']['cwd'] == str(tmp_path)
     assert captured['kwargs']['stdout'] is module.subprocess.PIPE
     assert captured['kwargs']['stderr'] is module.subprocess.PIPE
-    assert captured['kwargs']['text'] is True
+    assert captured['kwargs']['universal_newlines'] is True
     assert captured['kwargs']['input'] == 'payload'
+    assert 'stdin' not in captured['kwargs']
 
 
 def test_run_command_supports_binary_input_when_text_disabled(
@@ -72,8 +73,9 @@ def test_run_command_supports_binary_input_when_text_disabled(
     assert captured['kwargs']['cwd'] == str(tmp_path)
     assert captured['kwargs']['stdout'] is module.subprocess.PIPE
     assert captured['kwargs']['stderr'] is module.subprocess.PIPE
-    assert captured['kwargs']['text'] is False
+    assert captured['kwargs']['universal_newlines'] is False
     assert captured['kwargs']['input'] == b'patch-bytes'
+    assert 'stdin' not in captured['kwargs']
 
 
 def test_run_command_prefers_repo_local_di_effect_wrapper(

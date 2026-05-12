@@ -10,18 +10,20 @@ Boundary: Event decoding only; consumer management lives in sibling modules.
 # ============================================================================
 
 import json
-from collections.abc import Iterable
-from collections.abc import Mapping
+from collections.abc import Mapping as MappingABC
 from datetime import datetime
 from datetime import timezone
+from typing import Dict
+from typing import Iterable
+from typing import List
 from typing import Optional
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-_Event = dict[str, object]
-_EventList = list[_Event]
+_Event = Dict[str, object]
+_EventList = List[_Event]
 
 # ============================================================================
 # Public API
@@ -71,7 +73,7 @@ def _format_kafka_timestamp(timestamp_ms: Optional[object]) -> Optional[str]:
 def _event_from_message(message: object, *, value_format: str) -> _Event:
     payload = getattr(message, 'value', message)
     payload = _decode_value(payload, value_format=value_format)
-    event = dict(payload) if isinstance(payload, Mapping) else {'payload': payload}
+    event = dict(payload) if isinstance(payload, MappingABC) else {'payload': payload}
 
     key = getattr(message, 'key', None)
     if key is not None:

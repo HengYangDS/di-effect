@@ -13,10 +13,10 @@ from typing import Optional
 from typing import Tuple
 
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_tooling.support.reporting import capture_message_sink
+from tests._tooling_reporting_support import capture_message_sink
 
 # ============================================================================
-# Private Helpers
+# Public API
 # ============================================================================
 
 EvidenceCapture = Tuple[TestNamespace, List[str]]

@@ -107,3 +107,21 @@ def test_iter_dev_requirements_rejects_inline_markers_in_marker_groups() -> None
 
     with pytest.raises(ValueError, match='should not include markers'):
         list(iter_dev_requirements(config))
+
+
+def test_repo_dev_requirements_include_tomli_w_for_toml_writing() -> None:
+    requirements = collect_dev_requirements(Path.cwd())
+
+    assert "tomli-w>=0.4,<0.5; python_version < '3.7'" in requirements
+    assert "tomli-w>=1.0,<1.1; python_version >= '3.7' and python_version < '3.9'" in requirements
+    assert "tomli-w>=1.2.0; python_version >= '3.9'" in requirements
+
+
+def test_repo_dev_requirements_bound_duckdb_for_legacy_python_wheels() -> None:
+    requirements = (Path.cwd() / '.config/requirements/requirements-dev.txt').read_text(
+        encoding='utf-8'
+    )
+
+    assert "duckdb>=0.9.0,<1.3; python_version >= '3.7' and python_version < '3.8'" in requirements
+    assert "duckdb>=0.9.0,<1.4; python_version >= '3.8' and python_version < '3.9'" in requirements
+    assert "duckdb>=0.9.0,<1.5; python_version >= '3.9' and python_version < '3.10'" in requirements

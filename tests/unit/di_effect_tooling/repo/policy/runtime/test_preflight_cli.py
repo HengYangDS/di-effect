@@ -11,10 +11,8 @@ import pytest
 import di_effect_tooling.cli.metadata.smoke_cache as smoke_cache
 import di_effect_tooling.repo.policy.runtime.preflight.cli as module
 from di_effect_tooling.cli.metadata.inventory.entry import CliEntry
-from tests.unit.di_effect_tooling.repo.policy.runtime.preflight_cache import preflight_cache_env
-from tests.unit.di_effect_tooling.repo.policy.runtime.preflight_cache import (
-    write_preflight_cache_hit,
-)
+from tests._policy_preflight_cache_support import preflight_cache_env
+from tests._policy_preflight_cache_support import write_preflight_cache_hit
 
 # ============================================================================
 # Tests

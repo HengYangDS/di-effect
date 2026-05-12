@@ -106,9 +106,9 @@ def test_policy_rejects_wrapper_exception_inside_review_window(
     )
     monkeypatch.setenv('DI_EFFECT_PATH_RESOLUTION_WRAPPER_POLICY_PATH', str(policy_path))
     try:
-        module = importlib.reload(policy_module)
         with pytest.raises(ValueError, match='review window'):
-            _ = module.PATH_RESOLUTION_WRAPPER_ALLOWED_WRAPPER_EXCEPTIONS
+            module = importlib.reload(policy_module)
+            module.PATH_RESOLUTION_WRAPPER_ALLOWED_WRAPPER_EXCEPTIONS
     finally:
         monkeypatch.delenv('DI_EFFECT_PATH_RESOLUTION_WRAPPER_POLICY_PATH', raising=False)
         importlib.reload(policy_module)

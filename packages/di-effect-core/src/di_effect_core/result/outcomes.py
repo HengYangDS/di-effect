@@ -37,8 +37,8 @@ if TYPE_CHECKING:
             self,
             value: T,
             *,
-            tracing_context: Union[Mapping[str, object], MapBackend[str, object]] = ...,
-            audit_metadata: Union[Mapping[str, object], MapBackend[str, object]] = ...,
+            tracing_context: Union[Mapping[str, object], 'MapBackend'] = ...,
+            audit_metadata: Union[Mapping[str, object], 'MapBackend'] = ...,
         ) -> None:
             """Initialize a successful Result."""
             ...
@@ -53,8 +53,8 @@ if TYPE_CHECKING:
             self,
             error: E,
             *,
-            tracing_context: Union[Mapping[str, object], MapBackend[str, object]] = ...,
-            audit_metadata: Union[Mapping[str, object], MapBackend[str, object]] = ...,
+            tracing_context: Union[Mapping[str, object], 'MapBackend'] = ...,
+            audit_metadata: Union[Mapping[str, object], 'MapBackend'] = ...,
         ) -> None:
             """Initialize a failed Result."""
             ...

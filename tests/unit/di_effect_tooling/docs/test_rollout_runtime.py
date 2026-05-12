@@ -23,8 +23,8 @@ from tests._cli_output import unwrapped_plain_output
 from tests._factories import capture_run_local_prepared_command
 from tests._namespace import TestNamespace
 from tests._namespace import command_result
-from tests.unit.di_effect_tooling.support.command_kernel import assert_main_delegates_to_run_app
-from tests.unit.di_effect_tooling.support.reporting import capture_message_file_sink
+from tests._tooling_command_kernel_support import assert_main_delegates_to_run_app
+from tests._tooling_reporting_support import capture_message_file_sink
 
 # ============================================================================
 # Private Helpers

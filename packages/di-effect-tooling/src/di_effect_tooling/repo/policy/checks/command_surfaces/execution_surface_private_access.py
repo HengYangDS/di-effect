@@ -19,6 +19,7 @@ from typing import Tuple
 from typing import cast
 
 from di_effect_compat.runtime.attrs import frozen
+from di_effect_compat.stdlib.datetime import date_fromisoformat
 from di_effect_stdlib.runtime.time import utc_today
 from di_effect_tooling.repo.layout.githooks import GITHOOK_EXTENSIONLESS_ENTRYPOINT_STRINGS
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_bool_fields
@@ -90,7 +91,7 @@ if TYPE_CHECKING:
 def _as_iso_date(raw: object, *, label: str) -> date:
     token = require_string(raw, field=label)
     try:
-        return date.fromisoformat(token)
+        return date_fromisoformat(token)
     except ValueError as exc:
         raise ValueError(f'{label} must use YYYY-MM-DD: {token!r}') from exc
 

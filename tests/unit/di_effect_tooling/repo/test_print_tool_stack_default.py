@@ -12,8 +12,8 @@ from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_COMPOSE_REL
 from di_effect_tooling.repo.tool_stack.defaults import DATAHUB_COMPOSE_REL
 from tests._cli_output import invoke_with_stable_terminal
 from tests._cli_output import unwrapped_plain_output
-from tests.unit.di_effect_tooling.support.reporting import capture_emit_lines
-from tests.unit.di_effect_tooling.support.reporting import capture_structured_reports
+from tests._tooling_reporting_support import capture_emit_lines
+from tests._tooling_reporting_support import capture_structured_reports
 
 # ============================================================================
 # Test Data

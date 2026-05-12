@@ -14,7 +14,7 @@ from tests._factories import capture_run_local_prepared_command
 from tests._factories import capture_write_text_path
 from tests._json import write_json_document_file
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_tooling.support.command_kernel import assert_main_delegates_to_run_app
+from tests._tooling_command_kernel_support import assert_main_delegates_to_run_app
 
 # ============================================================================
 # Tests

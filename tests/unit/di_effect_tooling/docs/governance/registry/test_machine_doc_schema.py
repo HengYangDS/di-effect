@@ -10,14 +10,14 @@ import pytest
 
 import di_effect_tooling.docs.governance.registry.machine_doc_schema as module
 from di_effect_stdlib.config.loaders.formats.toml import write_toml_mapping
+from tests._docs_reporting_checks_support import assert_check_error
+from tests._docs_reporting_checks_support import assert_check_success
+from tests._docs_reporting_checks_support import assert_failure_report
+from tests._docs_reporting_checks_support import capture_lines
+from tests._docs_reporting_checks_support import capture_reports
 from tests._json import write_json_mapping_file
 from tests._namespace import TestNamespace
 from tests._toml import write_toml_mapping_text_file
-from tests.unit.di_effect_tooling.docs.reporting.checks import assert_check_error
-from tests.unit.di_effect_tooling.docs.reporting.checks import assert_check_success
-from tests.unit.di_effect_tooling.docs.reporting.checks import assert_failure_report
-from tests.unit.di_effect_tooling.docs.reporting.checks import capture_lines
-from tests.unit.di_effect_tooling.docs.reporting.checks import capture_reports
 
 # ============================================================================
 # Private Helpers

@@ -15,6 +15,8 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
+from di_effect_tooling.repo.python_ast.resolution.literals import string_literal_value
+
 # ============================================================================
 # Types and Constants
 # ============================================================================
@@ -249,7 +251,8 @@ def _imported_app_module(node: ast.expr, *, app_modules: Dict[str, str]) -> Opti
 
 
 def _string_literal(node: ast.expr) -> Optional[str]:
-    if not isinstance(node, ast.Constant) or not isinstance(node.value, str):
+    value = string_literal_value(node)
+    if value is None:
         return None
-    value = node.value.strip()
+    value = value.strip()
     return value or None

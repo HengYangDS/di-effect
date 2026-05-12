@@ -11,7 +11,7 @@ import pytest
 
 import di_effect_tooling.repo.pre_commit.scoped as module
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_tooling.support.reporting import capture_emit_lines
+from tests._tooling_reporting_support import capture_emit_lines
 
 # ============================================================================
 # Tests
@@ -66,6 +66,27 @@ def test_build_scope_snapshot_changes_when_file_changes(tmp_path: Path) -> None:
     assert before != after
 
 
+def test_run_scoped_pre_commit_reports_missing_optional_dependency(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    emitted = capture_emit_lines(monkeypatch, module)
+    monkeypatch.setattr(module, 'pre_commit_run', None)
+    monkeypatch.setattr(module, 'Store', None)
+
+    result = module._run_scoped_pre_commit(  # noqa: SLF001
+        root=tmp_path,
+        config_file=str(tmp_path / '.pre-commit-fast.yaml'),
+        run_args=TestNamespace(files=['demo.py']),
+        scope_files=['demo.py'],
+    )
+
+    assert result == 2
+    assert emitted
+    assert 'missing optional dependency pre_commit' in emitted[0]
+
+
+@pytest.mark.skipif(module.pre_commit_run is None, reason='pre-commit is optional on this lane')
 def test_run_scoped_pre_commit_patches_pre_commit_diff(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

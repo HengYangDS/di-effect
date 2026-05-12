@@ -10,6 +10,7 @@ from typing import cast
 
 import pytest
 
+import di_effect_tooling.repo.runtime.policy.loading as policy_loading
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_bool_fields
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_float_fields
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_int_fields
@@ -17,6 +18,7 @@ from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_path_object_
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_path_tuple_fields
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_string_tuple_fields
 from di_effect_tooling.repo.runtime.policy.loading import apply_toml_policy
+from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_policy_attributes
 from di_effect_tooling.repo.runtime.policy.loading import load_toml_pkgdata_profile_strict
 from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_strict
 from di_effect_tooling.repo.runtime.policy.loading import toml_policy_values
@@ -251,6 +253,24 @@ def test_toml_policy_values_projects_into_fresh_namespace(
         'TEST_POLICY_PATH',
         Path('.config/tooling/repo/strict.toml'),
     ) == {'LIMIT_MAX': 10}
+
+
+def test_bind_lazy_policy_attributes_eager_binds_for_py36_from_import(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    namespace = {'__name__': 'policy_module', '__file__': __file__}
+    loads = []
+
+    def _load_values() -> Dict[str, object]:
+        loads.append('load')
+        return {'VALUE': 7}
+
+    monkeypatch.setattr(policy_loading.sys, 'version_info', (3, 6, 15))
+
+    bind_lazy_policy_attributes(namespace, names=('VALUE',), values_loader=_load_values)
+
+    assert namespace['VALUE'] == 7
+    assert loads == ['load']
 
 
 def test_load_toml_policy_strict_merges_partial_override(

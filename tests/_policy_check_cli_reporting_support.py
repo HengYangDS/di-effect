@@ -7,6 +7,7 @@ Boundary: test-only reporting protocol helpers for policy-check CLI surfaces.
 # Imports
 # ============================================================================
 
+from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Sequence
@@ -17,16 +18,16 @@ import pytest
 import di_effect_tooling.cli.reporting.checks.rendering as rendering_module
 import di_effect_tooling.cli.reporting.checks.report as reporting_module
 from di_effect_compat.runtime.attrs import evolve
-from tests.unit.di_effect_tooling.support.reporting import capture_emit_lines
+from tests._tooling_reporting_support import capture_emit_lines
 
 # ============================================================================
 # Test Data
 # ============================================================================
 
-ReportRecord = Tuple[str, dict[str, object]]
+ReportRecord = Tuple[str, Dict[str, object]]
 
 # ============================================================================
-# Private Helpers
+# Public API
 # ============================================================================
 
 
@@ -118,6 +119,11 @@ def assert_usage_report(reports: List[ReportRecord], module: object) -> None:
     assert len(reports) == 1
     assert reports[0][1]['report_type'] == 'check_usage'
     assert reports[0][1]['report_title'] == expected_title
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _expected_check_title(module: object, check: object) -> Optional[str]:

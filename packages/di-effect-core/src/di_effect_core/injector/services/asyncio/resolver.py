@@ -175,7 +175,7 @@ class AsyncResolver:
 
     async def resolve_all(
         self,
-        dep: Union[Mapping[str, object], MapBackend[str, object]],
+        dep: Union[Mapping[str, object], 'MapBackend'],
         overrides: Optional[Mapping[str, object]] = None,
     ) -> Dict[str, object]:
         """Resolve a dependency mapping asynchronously."""
@@ -274,11 +274,11 @@ async def _gather(*tasks: Awaitable[object]) -> Tuple[object, ...]:
 # Module State
 # ============================================================================
 
-_async_resolution_stack: contextvars.ContextVar[Tuple[keys.DepKey, ...]] = contextvars.ContextVar(
+_async_resolution_stack = contextvars.ContextVar(
     '_async_resolution_stack',
     default=_EMPTY_ASYNC_RESOLUTION_STACK,
-)
-_async_resolution_set: contextvars.ContextVar[frozenset] = contextvars.ContextVar(
+)  # type: contextvars.ContextVar[Tuple[keys.DepKey, ...]]
+_async_resolution_set = contextvars.ContextVar(
     '_async_resolution_set',
     default=frozenset(),
-)
+)  # type: contextvars.ContextVar[frozenset]

@@ -21,11 +21,9 @@ import di_effect_tooling.repo.package.metadata.consistency.sync_metadata as sync
 import di_effect_tooling.repo.package.metadata.consistency.sync_policy as sync_package_metadata_policy
 import di_effect_tooling.repo.tool_stack.sync.lists as sync_tooling_lists
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_tooling.support.command_kernel import assert_main_delegates_to_run_app
-from tests.unit.di_effect_tooling.support.command_kernel import assert_run_passes_explicit_runner
-from tests.unit.di_effect_tooling.support.command_kernel import (
-    assert_run_prepares_cli_args_before_dispatch,
-)
+from tests._tooling_command_kernel_support import assert_main_delegates_to_run_app
+from tests._tooling_command_kernel_support import assert_run_passes_explicit_runner
+from tests._tooling_command_kernel_support import assert_run_prepares_cli_args_before_dispatch
 
 # ============================================================================
 # Test Data

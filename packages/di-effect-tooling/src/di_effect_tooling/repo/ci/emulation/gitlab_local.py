@@ -35,6 +35,18 @@ from di_effect_tooling.repo.ci.emulation.local_changed_scope import (
     cleanup_local_changed_scope_files,
 )
 from di_effect_tooling.repo.ci.emulation.local_changed_scope import (
+    local_changed_scope_manifest_env_bindings,
+)
+from di_effect_tooling.repo.ci.emulation.local_changed_scope import (
+    local_changed_scope_manifest_env_key,
+)
+from di_effect_tooling.repo.ci.emulation.local_changed_scope import (
+    local_changed_scope_manifest_mount,
+)
+from di_effect_tooling.repo.ci.emulation.local_changed_scope import (
+    local_changed_scope_manifest_path,
+)
+from di_effect_tooling.repo.ci.emulation.local_changed_scope import (
     materialize_local_changed_scope_facts,
 )
 from di_effect_tooling.repo.ci.gitlab_validation import resolve_gitlab_ci_local_command
@@ -66,6 +78,7 @@ _VALIDATION_BACKENDS = frozenset({'none', 'auto', 'glab', 'gitlab-ci-local'})
 _LOCAL_SCOPE_MANIFEST = Path('var') / 'tmp' / 'ci' / 'gitlab-local' / 'governance-facts.json'
 _LOCAL_SCOPE_PAYLOAD_ENV = 'DI_EFFECT_GITLAB_LOCAL_GOVERNANCE_FACTS_JSON'
 _LOCAL_REQUIRED_MCP_SERVICES_ENV = 'DI_EFFECT_GITLAB_LOCAL_REQUIRED_MCP_SERVICES'
+_GITLAB_LOCAL_VOLUME_OPTION = '--volume'
 _UNTRACKED_PREVIEW_LIMIT = 12
 
 # ============================================================================
@@ -262,30 +275,61 @@ def _local_changed_scope_variable_args(
     root: Path,
     existing_args: List[str],
 ) -> Tuple[List[str], Tuple[Path, ...]]:
-    payload_json = ''
     required_mcp_services = ''
     env_bindings: Tuple[Tuple[str, str], ...] = ()
+    volume_args: List[str] = []
     cleanup_paths: Tuple[Path, ...] = ()
-    if not _has_gitlab_variable_arg(existing_args, _LOCAL_SCOPE_PAYLOAD_ENV):
+    if not (
+        _has_gitlab_variable_arg(existing_args, _LOCAL_SCOPE_PAYLOAD_ENV)
+        or _has_gitlab_variable_arg(existing_args, local_changed_scope_manifest_env_key())
+    ):
         facts = materialize_local_changed_scope_facts(
             root,
             output_path=_LOCAL_SCOPE_MANIFEST,
         )
-        payload_json = facts.payload_json
-        env_bindings = facts.env_bindings
+        manifest_path = local_changed_scope_manifest_path(
+            root=root,
+            manifest_rel=facts.manifest_rel,
+        )
+        env_bindings = local_changed_scope_manifest_env_bindings(manifest_path=manifest_path)
+        volume_args = _gitlab_local_manifest_volume_args(
+            existing_args=existing_args,
+            manifest_path=manifest_path,
+        )
         required_mcp_services = ' '.join(facts.required_mcp_services)
         cleanup_paths = facts.cleanup_paths
     variables = (
         *env_bindings,
-        (_LOCAL_SCOPE_PAYLOAD_ENV, payload_json),
         (_LOCAL_REQUIRED_MCP_SERVICES_ENV, required_mcp_services),
     )
-    args: List[str] = []
+    args: List[str] = list(volume_args)
     for key, value in variables:
         if not value or _has_gitlab_variable_arg(existing_args, key):
             continue
         args.extend(['--variable', f'{key}={value}'])
     return args, cleanup_paths
+
+
+def _gitlab_local_manifest_volume_args(
+    *,
+    existing_args: List[str],
+    manifest_path: Path,
+) -> List[str]:
+    mount = local_changed_scope_manifest_mount(manifest_path)
+    if _has_gitlab_option_value(existing_args, _GITLAB_LOCAL_VOLUME_OPTION, mount):
+        return []
+    return [_GITLAB_LOCAL_VOLUME_OPTION, mount]
+
+
+def _has_gitlab_option_value(args: List[str], option: str, value: str) -> bool:
+    prefix = f'{option}='
+    for index, arg in enumerate(args):
+        token = str(arg)
+        if token == option and index + 1 < len(args) and str(args[index + 1]) == value:
+            return True
+        if token.startswith(prefix) and token[len(prefix) :] == value:
+            return True
+    return False
 
 
 def _has_gitlab_variable_arg(args: List[str], key: str) -> bool:

@@ -8,6 +8,7 @@ Boundary: test-only helpers for monkeypatching modules that expose ``emit_line``
 # ============================================================================
 
 from typing import Callable
+from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Tuple
@@ -17,11 +18,11 @@ import pytest
 from di_effect_tooling.cli.reporting.presentation import render_report_payload
 
 # ============================================================================
-# Private Helpers
+# Public API
 # ============================================================================
 
-EmitCall = Tuple[Tuple[object, ...], dict[str, object]]
-IssueCheckCall = Tuple[str, object, dict[str, object]]
+EmitCall = Tuple[Tuple[object, ...], Dict[str, object]]
+IssueCheckCall = Tuple[str, object, Dict[str, object]]
 MessageSink = Callable[[str], None]
 MessageFileSink = Callable[..., None]
 

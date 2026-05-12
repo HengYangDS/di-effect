@@ -40,6 +40,7 @@ from di_effect_tooling.repo.policy.checks.quality.optional_dependencies import (
 from di_effect_tooling.repo.policy.checks.quality.optional_dependencies import (
     OPTIONAL_DEPENDENCIES_SOURCE_HINTS,
 )
+from di_effect_tooling.repo.python_ast.resolution.literals import string_literal_value
 from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
@@ -214,7 +215,7 @@ def _scan_provider_package_distributions_text(text: str, *, filename: str) -> Se
         for keyword in node.keywords:
             if keyword.arg != 'distribution':
                 continue
-            dependency_name = _literal_string(keyword.value)
+            dependency_name = string_literal_value(keyword.value)
             if dependency_name:
                 names.add(dependency_name.lower())
     return names
@@ -246,7 +247,7 @@ def _scan_ecosystem_package_distributions_text(text: str, *, filename: str) -> S
 
 
 def _catalog_package_id(node: ast.AST) -> Optional[str]:
-    literal = _literal_string(node)
+    literal = string_literal_value(node)
     if literal is not None:
         return literal
     if isinstance(node, ast.Name):
@@ -266,7 +267,7 @@ def _optional_dependency_name(node: ast.AST) -> Optional[str]:
         return None
     if not node.args:
         return None
-    return _literal_string(node.args[0])
+    return string_literal_value(node.args[0])
 
 
 def _call_name(node: ast.AST) -> Optional[str]:
@@ -280,12 +281,6 @@ def _call_name(node: ast.AST) -> Optional[str]:
 def _attribute_name(node: ast.AST) -> Optional[str]:
     if isinstance(node, ast.Attribute):
         return node.attr
-    return None
-
-
-def _literal_string(node: ast.AST) -> Optional[str]:
-    if isinstance(node, ast.Constant) and isinstance(node.value, str):
-        return node.value
     return None
 
 

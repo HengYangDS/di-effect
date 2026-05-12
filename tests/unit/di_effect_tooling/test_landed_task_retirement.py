@@ -14,7 +14,7 @@ from di_effect_tooling.repo.task_closeout.audit import TaskCloseoutAuditEntry
 from di_effect_tooling.repo.task_worktree.bootstrap.control import TaskWorktreeBootstrapResult
 from di_effect_tooling.repo.task_worktree.handoff.scope import DirtyWorktreeScope
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_tooling.repo.task_worktree._support import primary_status
+from tests._task_worktree_support import primary_status
 
 # ============================================================================
 # Private Helpers

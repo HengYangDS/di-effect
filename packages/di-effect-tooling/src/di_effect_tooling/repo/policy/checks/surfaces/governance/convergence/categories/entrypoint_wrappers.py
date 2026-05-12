@@ -14,6 +14,8 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_tooling.repo.python_ast.patterns import is_docstring_expr
+from di_effect_tooling.repo.python_ast.patterns import unwrap_subscript_slice
+from di_effect_tooling.repo.python_ast.resolution.literals import is_literal_value
 
 # ============================================================================
 # Types and Constants
@@ -238,7 +240,7 @@ def _is_argv_name(node: ast.AST) -> bool:
 
 
 def _is_none_constant(node: ast.AST) -> bool:
-    return isinstance(node, ast.Constant) and node.value is None
+    return is_literal_value(node, None)
 
 
 def _is_sys_argv_projection(value: ast.AST) -> bool:
@@ -260,8 +262,8 @@ def _is_sys_argv_zero(node: ast.AST) -> bool:
         return False
     if not _is_sys_argv_attr(node.value):
         return False
-    index = node.slice
-    return isinstance(index, ast.Constant) and index.value == 0
+    index = unwrap_subscript_slice(node)
+    return is_literal_value(index, 0)
 
 
 def _is_starred_list_argv(node: ast.AST) -> bool:

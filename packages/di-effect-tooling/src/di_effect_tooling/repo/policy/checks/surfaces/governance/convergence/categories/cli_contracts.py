@@ -13,6 +13,8 @@ import ast
 from typing import Optional
 from typing import Tuple
 
+from di_effect_tooling.repo.python_ast.resolution.literals import string_literal_value
+
 # ============================================================================
 # Types and Constants
 # ============================================================================
@@ -120,7 +122,7 @@ def _has_cache_cli_option_copy(rel: str, tree: ast.AST) -> bool:
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call) or not _is_typer_option_call(node):
             continue
-        if any(_string_constant(arg) in _CACHE_CLI_OPTION_FLAGS for arg in node.args):
+        if any(string_literal_value(arg) in _CACHE_CLI_OPTION_FLAGS for arg in node.args):
             return True
     return False
 
@@ -131,7 +133,7 @@ def _has_evidence_cli_option_copy(rel: str, tree: ast.AST) -> bool:
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call) or not _is_typer_option_call(node):
             continue
-        if any(_string_constant(arg) in _EVIDENCE_CLI_OPTION_FLAGS for arg in node.args):
+        if any(string_literal_value(arg) in _EVIDENCE_CLI_OPTION_FLAGS for arg in node.args):
             return True
     return False
 
@@ -142,7 +144,7 @@ def _has_env_file_cli_contract_copy(rel: str, tree: ast.AST) -> bool:
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call) or not _is_typer_option_call(node):
             continue
-        if any(_string_constant(arg) in _ENV_FILE_CLI_OPTION_FLAGS for arg in node.args):
+        if any(string_literal_value(arg) in _ENV_FILE_CLI_OPTION_FLAGS for arg in node.args):
             return True
     return False
 
@@ -153,7 +155,7 @@ def _has_command_surface_cli_contract_copy(rel: str, tree: ast.AST) -> bool:
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call) or not _is_typer_option_call(node):
             continue
-        if any(_string_constant(arg) in _COMMAND_SURFACE_OPTION_FLAGS for arg in node.args):
+        if any(string_literal_value(arg) in _COMMAND_SURFACE_OPTION_FLAGS for arg in node.args):
             return True
     return False
 
@@ -167,7 +169,7 @@ def _has_task_lifecycle_cli_contract_copy(rel: str, tree: ast.AST) -> bool:
         if not isinstance(node, ast.Call):
             continue
         if _is_typer_option_call(node) and any(
-            _string_constant(arg) in _TASK_LIFECYCLE_OPTION_FLAGS for arg in node.args
+            string_literal_value(arg) in _TASK_LIFECYCLE_OPTION_FLAGS for arg in node.args
         ):
             return True
         if (
@@ -186,7 +188,7 @@ def _has_temporal_runtime_cli_contract_copy(rel: str, tree: ast.AST) -> bool:
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call) or not _is_typer_option_call(node):
             continue
-        if any(_string_constant(arg) in _TEMPORAL_RUNTIME_OPTION_FLAGS for arg in node.args):
+        if any(string_literal_value(arg) in _TEMPORAL_RUNTIME_OPTION_FLAGS for arg in node.args):
             return True
     return False
 
@@ -199,7 +201,7 @@ def _has_changed_scope_cli_contract_copy(rel: str, tree: ast.AST) -> bool:
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call) or not _is_typer_option_call(node):
             continue
-        if any(_string_constant(arg) in _CHANGED_SCOPE_OPTION_FLAGS for arg in node.args):
+        if any(string_literal_value(arg) in _CHANGED_SCOPE_OPTION_FLAGS for arg in node.args):
             return True
     return False
 
@@ -221,11 +223,5 @@ def _is_typer_argument_call(node: ast.Call) -> bool:
 def _keyword_string(node: ast.Call, name: str) -> Optional[str]:
     for keyword in node.keywords:
         if keyword.arg == name:
-            return _string_constant(keyword.value)
-    return None
-
-
-def _string_constant(node: ast.AST) -> Optional[str]:
-    if isinstance(node, ast.Constant) and isinstance(node.value, str):
-        return node.value
+            return string_literal_value(keyword.value)
     return None

@@ -39,18 +39,14 @@ if TYPE_CHECKING:
 
 _EMPTY_RESOLUTION_STACK = cast(Tuple[DepKey, ...], ())
 # Resolution stack tracks dependency resolution order (tuple for order preservation)
-RESOLUTION_STACK_VAR: contextvars.ContextVar[Tuple[DepKey, ...]] = contextvars.ContextVar(
+RESOLUTION_STACK_VAR = contextvars.ContextVar(
     '_resolution_stack',
     default=_EMPTY_RESOLUTION_STACK,
-)
+)  # type: contextvars.ContextVar[Tuple[DepKey, ...]]
 # Resolution set provides O(1) cycle detection (frozenset for fast membership testing)
-RESOLUTION_SET_VAR: contextvars.ContextVar[frozenset] = contextvars.ContextVar(
-    '_resolution_set', default=frozenset()
-)
+RESOLUTION_SET_VAR = contextvars.ContextVar('_resolution_set', default=frozenset())  # type: contextvars.ContextVar[frozenset]
 # Resolution max depth tracking for metrics (0 means unset)
-RESOLUTION_MAX_DEPTH_VAR: contextvars.ContextVar[int] = contextvars.ContextVar(
-    '_resolution_max_depth', default=0
-)
+RESOLUTION_MAX_DEPTH_VAR = contextvars.ContextVar('_resolution_max_depth', default=0)  # type: contextvars.ContextVar[int]
 
 # ============================================================================
 # Public API

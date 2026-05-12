@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.repo.task_worktree.branches.identity as module
-from tests.unit.di_effect_tooling.repo.task_worktree._support import make_primary_checkout
+from tests._task_worktree_support import make_primary_checkout
 
 # ============================================================================
 # Tests

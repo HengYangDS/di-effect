@@ -17,73 +17,8 @@ from di_effect_tooling.cli.runtime_support.binding import resolve_runtime_path
 from tests._namespace import TestNamespace
 
 # ============================================================================
-# Private Helpers
+# Public API
 # ============================================================================
-
-
-def _resolve_dispatch_attr(module: object) -> str:
-    """Resolve the canonical dispatch target for one wrapper module."""
-    module_stem = Path(module.__file__).stem
-    public_targets = [
-        name
-        for name in dir(module)
-        if name.startswith('run_')
-        and callable(getattr(module, name))
-        and getattr(getattr(module, name), '__module__', None) == module.__name__
-    ]
-    if hasattr(module, 'run_local_prepared_command') and len(public_targets) == 1:
-        return public_targets[0]
-    if hasattr(module, '_run'):
-        return '_run'
-    private_exact = f'_run_{module_stem}'
-    if callable(getattr(module, private_exact, None)) and (
-        getattr(getattr(module, private_exact), '__module__', None) == module.__name__
-    ):
-        return private_exact
-    if len(public_targets) == 1:
-        return public_targets[0]
-    private_targets = [
-        name
-        for name in dir(module)
-        if name.startswith('_run_')
-        and callable(getattr(module, name))
-        and getattr(getattr(module, name), '__module__', None) == module.__name__
-    ]
-    if len(private_targets) == 1:
-        return private_targets[0]
-    return module_stem
-
-
-def _resolve_dispatch_target(module: object, dispatch_attr: str) -> Tuple[object, str]:
-    """Return the owner object plus attribute name for one dispatch target path."""
-    parts = [part for part in str(dispatch_attr).split('.') if part]
-    if not parts:
-        raise AssertionError('dispatch target path must not be empty')
-    owner = module
-    for part in parts[:-1]:
-        owner = getattr(owner, part)
-    return owner, parts[-1]
-
-
-def _invoke_command_surface(
-    module: object,
-    *,
-    command_attr: Optional[str] = None,
-    **kwargs: object,
-) -> int:
-    """Invoke one wrapper-style `run` surface or one named package-owned command surface."""
-    if command_attr:
-        command = getattr(module, command_attr, None)
-        if callable(command):
-            return command(**kwargs)
-        msg = f'module has no callable command attribute: {command_attr}'
-        raise AssertionError(msg)
-    if callable(getattr(module, 'run', None)):
-        return module.run(**kwargs)
-    command = getattr(module, 'command', None)
-    if callable(command):
-        return command(**kwargs)
-    raise AssertionError('module has no callable run/command surface')
 
 
 def assert_run_prepares_cli_args_before_dispatch(
@@ -266,3 +201,73 @@ def assert_main_delegates_to_run_app(monkeypatch: pytest.MonkeyPatch, module: ob
     else:
         raise AssertionError('module has no run_app surface to patch')
     assert module.main() == 9
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _resolve_dispatch_attr(module: object) -> str:
+    """Resolve the canonical dispatch target for one wrapper module."""
+    module_stem = Path(module.__file__).stem
+    public_targets = [
+        name
+        for name in dir(module)
+        if name.startswith('run_')
+        and callable(getattr(module, name))
+        and getattr(getattr(module, name), '__module__', None) == module.__name__
+    ]
+    if hasattr(module, 'run_local_prepared_command') and len(public_targets) == 1:
+        return public_targets[0]
+    if hasattr(module, '_run'):
+        return '_run'
+    private_exact = f'_run_{module_stem}'
+    if callable(getattr(module, private_exact, None)) and (
+        getattr(getattr(module, private_exact), '__module__', None) == module.__name__
+    ):
+        return private_exact
+    if len(public_targets) == 1:
+        return public_targets[0]
+    private_targets = [
+        name
+        for name in dir(module)
+        if name.startswith('_run_')
+        and callable(getattr(module, name))
+        and getattr(getattr(module, name), '__module__', None) == module.__name__
+    ]
+    if len(private_targets) == 1:
+        return private_targets[0]
+    return module_stem
+
+
+def _resolve_dispatch_target(module: object, dispatch_attr: str) -> Tuple[object, str]:
+    """Return the owner object plus attribute name for one dispatch target path."""
+    parts = [part for part in str(dispatch_attr).split('.') if part]
+    if not parts:
+        raise AssertionError('dispatch target path must not be empty')
+    owner = module
+    for part in parts[:-1]:
+        owner = getattr(owner, part)
+    return owner, parts[-1]
+
+
+def _invoke_command_surface(
+    module: object,
+    *,
+    command_attr: Optional[str] = None,
+    **kwargs: object,
+) -> int:
+    """Invoke one wrapper-style `run` surface or one named package-owned command surface."""
+    if command_attr:
+        command = getattr(module, command_attr, None)
+        if callable(command):
+            return command(**kwargs)
+        msg = f'module has no callable command attribute: {command_attr}'
+        raise AssertionError(msg)
+    if callable(getattr(module, 'run', None)):
+        return module.run(**kwargs)
+    command = getattr(module, 'command', None)
+    if callable(command):
+        return command(**kwargs)
+    raise AssertionError('module has no callable run/command surface')

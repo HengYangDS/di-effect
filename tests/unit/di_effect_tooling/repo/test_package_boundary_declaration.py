@@ -16,6 +16,7 @@ from di_effect_tooling.repo.package.boundaries.init.policy import (
     load_package_init_boundaries_policy,
 )
 from di_effect_tooling.repo.paths.packages import package_src_paths
+from di_effect_tooling.repo.python_ast.resolution.literals import string_literal_value
 from tests._factories import repository_root
 
 # ============================================================================
@@ -51,7 +52,8 @@ def _declaration_issue(path: Path) -> str:
         return 'runtime body present'
     if len(body) > 1:
         return 'runtime body present'
-    value = str(getattr(getattr(body[0], 'value', None), 'value', '') or '')
+    value = string_literal_value(body[0].value) if isinstance(body[0], ast.Expr) else ''
+    value = str(value or '')
     if package_boundary_docstring_is_verbose_template(value):
         return 'verbose package-boundary template'
     return ''
@@ -59,11 +61,7 @@ def _declaration_issue(path: Path) -> str:
 
 def _is_docstring_expr(node: ast.AST) -> bool:
     """Return whether one node is the module docstring expression."""
-    return (
-        isinstance(node, ast.Expr)
-        and isinstance(getattr(node, 'value', None), ast.Constant)
-        and isinstance(node.value.value, str)
-    )
+    return isinstance(node, ast.Expr) and string_literal_value(node.value) is not None
 
 
 # ============================================================================

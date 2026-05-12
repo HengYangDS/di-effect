@@ -32,8 +32,9 @@ class _BadPickle:
 
 
 def asyncio_run(coro: object) -> object:
-    if hasattr(asyncio, 'run'):
-        return asyncio.run(coro)
+    runner = getattr(asyncio, 'run', None)
+    if runner is not None:
+        return runner(coro)
     loop = asyncio.new_event_loop()
     try:
         asyncio.set_event_loop(loop)

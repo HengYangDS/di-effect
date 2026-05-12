@@ -164,6 +164,22 @@ first failing gate has already been classified and fixed.
    di-effect ci gitlab-local --pipeline-file .config/ci/gitlab-ci.local.yml --job ci_fast
    ```
 
+   GitLab CI pip installs must go through the repo-owned `di_effect_ci_pip_install` bootstrap
+   wrapper. The wrapper uses `--root-user-action=ignore` when supported and filters only the known
+   legacy pip root-user warning line otherwise, while preserving pip stderr and exit status.
+
+1. Run the GitLab local Python portability matrix when interpreter compatibility or hosted matrix
+   drift is in scope:
+
+   ```bash
+   di-effect ci gitlab-local --pipeline-file .config/ci/gitlab-ci.local.matrix.yml --job python_portability_matrix
+   ```
+
+   Scan the matrix logs for warnings as well as failures. Py36/old-container signals such as
+   module-level `__getattr__`, `subprocess.run` kwargs, old Git option support, stale worktree
+   metadata, and pip root-user warnings should be fixed in shared helpers or classified before
+   closeout.
+
 1. Run the GitHub Actions local fast emulator:
 
    ```bash

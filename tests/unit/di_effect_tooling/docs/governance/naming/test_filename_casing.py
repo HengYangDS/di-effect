@@ -14,11 +14,11 @@ from di_effect_tooling.docs.governance.naming.filename_casing import _CONVENTION
 from di_effect_tooling.docs.governance.naming.filename_casing import _SKIP_DIRS
 from di_effect_tooling.docs.governance.naming.filename_casing import _check_filename_casing
 from di_effect_tooling.docs.governance.naming.filename_casing import _validate_policy_inventory
+from tests._docs_reporting_checks_support import assert_check_success
+from tests._docs_reporting_checks_support import assert_failure_report
+from tests._docs_reporting_checks_support import capture_lines
+from tests._docs_reporting_checks_support import capture_reports
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_tooling.docs.reporting.checks import assert_check_success
-from tests.unit.di_effect_tooling.docs.reporting.checks import assert_failure_report
-from tests.unit.di_effect_tooling.docs.reporting.checks import capture_lines
-from tests.unit.di_effect_tooling.docs.reporting.checks import capture_reports
 
 # ============================================================================
 # Private Helpers

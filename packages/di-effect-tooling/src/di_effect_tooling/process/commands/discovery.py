@@ -122,6 +122,22 @@ def resolve_openspec_command(*, strict_powershell_host: bool = False) -> List[st
     )
 
 
+def build_npx_command(
+    package: str,
+    *,
+    exec_name: Optional[str] = None,
+) -> Sequence[str]:
+    """Build an npx-backed command without requiring the executable during planning."""
+    if exec_name:
+        executable = shutil.which(exec_name)
+        if executable:
+            return [executable]
+    npx = shutil.which('npx')
+    if npx:
+        return [npx, '--yes', package]
+    return ['npx', '--yes', package]
+
+
 @overload
 def resolve_npx_command(
     package: str,

@@ -12,11 +12,9 @@ import di_effect_tooling.repo.policy.checks.surfaces.boundaries.generic_private_
 import di_effect_tooling.repo.policy.checks.surfaces.boundaries.private_symbol_access as private_symbol_access
 import di_effect_tooling.repo.policy.runtime.preflight.cache_hits.checks as module
 import di_effect_tooling.repo.python_portability.capability_authority_cache as capability_authority_cache
-from tests.unit.di_effect_tooling.repo.policy.runtime.preflight_cache import fail_if_called
-from tests.unit.di_effect_tooling.repo.policy.runtime.preflight_cache import preflight_cache_env
-from tests.unit.di_effect_tooling.repo.policy.runtime.preflight_cache import (
-    write_preflight_cache_hit,
-)
+from tests._policy_preflight_cache_support import fail_if_called
+from tests._policy_preflight_cache_support import preflight_cache_env
+from tests._policy_preflight_cache_support import write_preflight_cache_hit
 
 # ============================================================================
 # Tests

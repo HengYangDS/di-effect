@@ -33,7 +33,7 @@ class GovernanceError:
     message: str
     stage: str = ''
     subject_ids: Tuple[str, ...] = field(factory=tuple, converter=normalize_token_tuple)
-    details: MapBackend[str, object] = field(factory=map_backend, converter=map_backend)
+    details: 'MapBackend' = field(factory=map_backend, converter=map_backend)
 
     def __attrs_post_init__(self) -> None:
         """Normalize string fields."""

@@ -10,8 +10,9 @@ from unittest.mock import patch
 import di_effect_tooling.repo.task_worktree.bootstrap.control as module
 from di_effect_tooling.repo.task_worktree.bootstrap.control import TaskWorktreeBootstrapResult
 from di_effect_tooling.repo.task_worktree.support.models import LinkedWorktreeBootstrapResult
-from tests.unit.di_effect_tooling.repo.task_worktree._support import make_primary_checkout
-from tests.unit.di_effect_tooling.repo.task_worktree._support import primary_status
+from tests._mock import mock_call_keyword_args
+from tests._task_worktree_support import make_primary_checkout
+from tests._task_worktree_support import primary_status
 
 # ============================================================================
 # Tests
@@ -40,7 +41,7 @@ def test_ensure_task_worktree_delegates_to_shared_bootstrap_law(tmp_path: Path) 
             repair_primary=False,
         )
 
-    kwargs = ensure_linked.call_args.kwargs
+    kwargs = mock_call_keyword_args(ensure_linked)
     assert kwargs['plan'].worktree_branch == 'task/demo'
     assert kwargs['plan'].branch_label == 'Task branch'
     assert kwargs['expected_branch'] == 'dev'
@@ -88,9 +89,9 @@ def test_ensure_task_worktree_builds_add_command_with_requested_base_ref(
             base_ref='custom/base',
         )
 
-        build_add = ensure_linked.call_args.kwargs['plan'].build_add_command
+        build_add = mock_call_keyword_args(ensure_linked)['plan'].build_add_command
         command = build_add(primary, target, 'dev')
-        resolve_start = build_add_command.call_args.kwargs['resolve_start_ref']
+        resolve_start = mock_call_keyword_args(build_add_command)['resolve_start_ref']
         start_ref = resolve_start(primary)
 
     assert command == ['git', 'worktree', 'add']
@@ -100,5 +101,6 @@ def test_ensure_task_worktree_builds_add_command_with_requested_base_ref(
         expected_branch='dev',
         requested='custom/base',
     )
-    assert build_add_command.call_args.kwargs['branch_name'] == 'task/demo'
-    assert build_add_command.call_args.kwargs['target_path'] == target
+    build_add_kwargs = mock_call_keyword_args(build_add_command)
+    assert build_add_kwargs['branch_name'] == 'task/demo'
+    assert build_add_kwargs['target_path'] == target

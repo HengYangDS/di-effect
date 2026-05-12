@@ -32,6 +32,18 @@ from di_effect_tooling.repo.ci.emulation.local_changed_scope import (
     cleanup_local_changed_scope_files,
 )
 from di_effect_tooling.repo.ci.emulation.local_changed_scope import (
+    local_changed_scope_manifest_env_bindings,
+)
+from di_effect_tooling.repo.ci.emulation.local_changed_scope import (
+    local_changed_scope_manifest_env_key,
+)
+from di_effect_tooling.repo.ci.emulation.local_changed_scope import (
+    local_changed_scope_manifest_mount,
+)
+from di_effect_tooling.repo.ci.emulation.local_changed_scope import (
+    local_changed_scope_manifest_path,
+)
+from di_effect_tooling.repo.ci.emulation.local_changed_scope import (
     materialize_local_changed_scope_facts,
 )
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
@@ -59,6 +71,7 @@ _BOOL_FALSE = frozenset({'0', 'false', 'no', 'n', 'off'})
 _LOCAL_SCOPE_MANIFEST = Path('var') / 'tmp' / 'ci' / 'act' / 'governance-facts.json'
 _LOCAL_SCOPE_PAYLOAD_ENV = 'DI_EFFECT_ACT_LOCAL_GOVERNANCE_FACTS_JSON'
 _LOCAL_REQUIRED_MCP_SERVICES_ENV = 'DI_EFFECT_ACT_LOCAL_REQUIRED_MCP_SERVICES'
+_ACT_CONTAINER_OPTIONS = '--container-options'
 
 # ============================================================================
 # CLI
@@ -205,21 +218,58 @@ def _local_changed_scope_env_args(
     root: Path,
     existing_args: List[str],
 ) -> Tuple[List[str], Tuple[Path, ...]]:
+    if _has_act_env_arg(existing_args, _LOCAL_SCOPE_PAYLOAD_ENV) or _has_act_env_arg(
+        existing_args, local_changed_scope_manifest_env_key()
+    ):
+        return [], ()
     facts = materialize_local_changed_scope_facts(
         root,
         output_path=_LOCAL_SCOPE_MANIFEST,
     )
+    manifest_path = local_changed_scope_manifest_path(
+        root=root,
+        manifest_rel=facts.manifest_rel,
+    )
+    env_bindings = local_changed_scope_manifest_env_bindings(manifest_path=manifest_path)
     variables = (
-        *facts.env_bindings,
-        (_LOCAL_SCOPE_PAYLOAD_ENV, facts.payload_json),
+        *env_bindings,
         (_LOCAL_REQUIRED_MCP_SERVICES_ENV, ' '.join(facts.required_mcp_services)),
     )
-    args: List[str] = []
+    args: List[str] = _act_manifest_container_args(
+        existing_args=existing_args,
+        manifest_path=manifest_path,
+    )
     for key, value in variables:
         if not value or _has_act_env_arg(existing_args, key):
             continue
         args.extend(['--env', f'{key}={value}'])
     return args, facts.cleanup_paths
+
+
+def _act_manifest_container_args(
+    *,
+    existing_args: List[str],
+    manifest_path: Path,
+) -> List[str]:
+    mount = local_changed_scope_manifest_mount(manifest_path)
+    if _has_act_container_mount(existing_args, mount):
+        return []
+    return [_ACT_CONTAINER_OPTIONS, f'-v {mount}']
+
+
+def _has_act_container_mount(args: List[str], mount: str) -> bool:
+    for index, arg in enumerate(args):
+        token = str(arg)
+        if (
+            token == _ACT_CONTAINER_OPTIONS
+            and index + 1 < len(args)
+            and mount in str(args[index + 1])
+        ):
+            return True
+        prefix = f'{_ACT_CONTAINER_OPTIONS}='
+        if token.startswith(prefix) and mount in token[len(prefix) :]:
+            return True
+    return False
 
 
 def _has_act_env_arg(args: List[str], key: str) -> bool:

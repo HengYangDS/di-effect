@@ -71,13 +71,9 @@ _CYCLE_ARGS_INDEX = 1
 class DependencyGraph:
     """Dependency graph with exports and statistics."""
 
-    _nodes: PSet[DepKey] = attrs.field(factory=pset, alias='_nodes')
-    _edges: MapBackend[DepKey, PSet[DependencyEdge]] = attrs.field(
-        factory=map_backend, alias='_edges'
-    )
-    _registry: MapBackend[DepKey, Registration] = attrs.field(
-        factory=map_backend, alias='_registry'
-    )
+    _nodes: 'PSet' = attrs.field(factory=pset, alias='_nodes')
+    _edges: 'MapBackend' = attrs.field(factory=map_backend, alias='_edges')
+    _registry: 'MapBackend' = attrs.field(factory=map_backend, alias='_registry')
     _version: int = attrs.field(default=0, alias='_version')
     _max_size: Optional[int] = attrs.field(
         default=MAX_DEPENDENCY_GRAPH_SIZE,

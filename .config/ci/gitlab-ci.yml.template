@@ -44,6 +44,7 @@ variables:
   DI_EFFECT_RUN_PIP_AUDIT_TIMEOUT: "600"
   DI_EFFECT_RUN_PIP_AUDIT_CACHE_DIR: "var/cache/pip-audit"
   DI_EFFECT_PYTHON: "python"
+  DI_EFFECT_CLI_DEBUG: "1"
   DI_EFFECT_UNIVERSAL_GATE_MIRROR_ENFORCE: "1"
 
 cache:
@@ -108,14 +109,28 @@ before_script:
     exit 1
   fi
 - |
-  mkdir -p "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache
+  mkdir -p "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache var/tmp/ci
   if command -v chown >/dev/null 2>&1; then
     chown -R "$(id -u):$(id -g)" "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache 2>/dev/null || true
   fi
+  di_effect_ci_pip_install() {
+    if python -m pip install --help 2>/dev/null | grep -q -- '--root-user-action'; then
+      python -m pip install --root-user-action=ignore "$@"
+      return $?
+    fi
+    pip_stderr="var/tmp/ci/pip-install.stderr"
+    rm -f "${pip_stderr}"
+    python -m pip install "$@" 2>"${pip_stderr}"
+    pip_status=$?
+    if [ -s "${pip_stderr}" ]; then
+      grep -v "WARNING: Running pip as the 'root' user" "${pip_stderr}" >&2 || true
+    fi
+    return "${pip_status}"
+  }
   if [ "${PYTHON_VERSION:-3.6}" = "3.6" ] || [ "${PYTHON_VERSION:-3.7}" = "3.7" ]; then
-    python -m pip install --upgrade "pip<24"
+    di_effect_ci_pip_install --upgrade "pip<24"
   else
-    python -m pip install --upgrade pip uv
+    di_effect_ci_pip_install --upgrade pip uv
   fi
 - |
   mkdir -p "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache
@@ -174,9 +189,9 @@ before_script:
     fi
   else
     if [ -n "${compat_constraints}" ]; then
-      python -m pip install -c "${compat_constraints}" -r .config/requirements/requirements-dev.txt
+      di_effect_ci_pip_install -c "${compat_constraints}" -r .config/requirements/requirements-dev.txt
     else
-      python -m pip install -r .config/requirements/requirements-dev.txt
+      di_effect_ci_pip_install -r .config/requirements/requirements-dev.txt
     fi
   fi
 - di-effect repo check runtime dev-toolchain
@@ -300,7 +315,7 @@ before_script:
   taplo --version
 
 .install_pre_commit: &install_pre_commit |
-  python -m pip install pre-commit
+  di_effect_ci_pip_install pre-commit
 
 # ==============================================================================
 # Jobs
@@ -413,7 +428,7 @@ precommit:
     if command -v uv >/dev/null 2>&1; then
       uv pip install --system -r .config/requirements/requirements-dev.txt
     else
-      python -m pip install -r .config/requirements/requirements-dev.txt
+      di_effect_ci_pip_install -r .config/requirements/requirements-dev.txt
     fi
   - *install_pre_commit
   - |
@@ -590,7 +605,7 @@ tests-pydantic1:
   variables:
     PYTHON_VERSION: "3.12"
   script:
-  - python -m pip install -r .config/requirements/requirements-optional-pydantic1.lock
+  - di_effect_ci_pip_install -r .config/requirements/requirements-optional-pydantic1.lock
   - di-effect test run
 
 tests-pydantic2:
@@ -598,7 +613,7 @@ tests-pydantic2:
   variables:
     PYTHON_VERSION: "3.12"
   script:
-  - python -m pip install -r .config/requirements/requirements-optional-pydantic2.lock
+  - di_effect_ci_pip_install -r .config/requirements/requirements-optional-pydantic2.lock
   - di-effect test run
 
 tests-pydantic2-profiles:
@@ -614,7 +629,7 @@ tests-pydantic2-profiles:
   rules:
   - if: '$ENABLE_PYDANTIC2_PROFILES == "1"'
   script:
-  - python -m pip install -r .config/requirements/requirements-optional-pydantic2-${PROFILE}.lock
+  - di_effect_ci_pip_install -r .config/requirements/requirements-optional-pydantic2-${PROFILE}.lock
   - di-effect test run
 
 tests:

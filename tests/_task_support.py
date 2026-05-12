@@ -8,7 +8,7 @@ import subprocess
 from pathlib import Path
 
 # ============================================================================
-# Private Helpers
+# Public API
 # ============================================================================
 
 
@@ -17,8 +17,9 @@ def run_git(root: Path, *args: str, check: bool = True) -> subprocess.CompletedP
         ['git', *args],
         cwd=root,
         check=check,
-        capture_output=True,
-        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        universal_newlines=True,
     )
 
 

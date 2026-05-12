@@ -4,8 +4,8 @@
 # Imports
 # ============================================================================
 
-from collections.abc import Iterator
 from typing import Dict
+from typing import Iterator
 from typing import List
 from typing import Optional
 

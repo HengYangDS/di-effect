@@ -5,10 +5,12 @@
 # ============================================================================
 
 import importlib
+import re
 from pathlib import Path
 
 import pytest
 
+import di_effect_tooling.repo.policy.model.constants as policy_constants
 import di_effect_tooling.repo.python_portability.py36 as py36_compat_policy
 from tests._toml import write_toml_mapping_text_file
 
@@ -42,6 +44,32 @@ def test_defaults_are_loaded() -> None:
         'subprocess.run(capture_output=...) is unavailable on Python 3.6',
     ) in py36_compat_policy.PY36_COMPAT_DISALLOWED_FUNCTION_KEYWORD_CALLS
     assert (
+        'shlex.join',
+        'shlex.join() requires Python 3.8+',
+    ) in py36_compat_policy.PY36_COMPAT_DISALLOWED_FUNCTION_CALLS
+    assert (
+        'asyncio.get_running_loop',
+        'asyncio.get_running_loop() requires Python 3.7+; use the repo asyncio loop helper',
+    ) in py36_compat_policy.PY36_COMPAT_DISALLOWED_FUNCTION_CALLS
+    assert (
+        'asyncio.run',
+        'asyncio.run() requires Python 3.7+; use an explicit event loop fallback',
+    ) in py36_compat_policy.PY36_COMPAT_DISALLOWED_FUNCTION_CALLS
+    assert (
+        'asyncio.get_running_loop',
+        ('packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py',),
+    ) in py36_compat_policy.PY36_COMPAT_ALLOWED_FUNCTION_CALL_PATHS
+    assert (
+        'di_effect_compat.runtime.map_backend.MapBackend'
+        in py36_compat_policy.PY36_COMPAT_DISALLOWED_ANNOTATION_GENERICS
+    )
+    assert 're.Match' in py36_compat_policy.PY36_COMPAT_DISALLOWED_ANNOTATION_TARGETS
+    assert 're.Pattern' in py36_compat_policy.PY36_COMPAT_DISALLOWED_ANNOTATION_TARGETS
+    assert (
+        'di_effect_core.collections.pset.PSet'
+        in py36_compat_policy.PY36_COMPAT_DISALLOWED_ANNOTATION_GENERICS
+    )
+    assert (
         'fromisoformat',
         'date/datetime.fromisoformat() requires Python 3.7+',
     ) in py36_compat_policy.PY36_COMPAT_DISALLOWED_METHOD_CALLS
@@ -54,6 +82,15 @@ def test_defaults_are_loaded() -> None:
         'Path.unlink(missing_ok=...) is unavailable on Python 3.6',
     ) in py36_compat_policy.PY36_COMPAT_DISALLOWED_METHOD_KEYWORD_CALLS
     assert '**/__pycache__/**' in py36_compat_policy.PY36_COMPAT_EXCLUDE_GLOBS
+
+
+def test_policy_model_constants_are_concrete_module_bindings_for_py36_imports() -> None:
+    assert 'CLI_TOOLING_PATHS' in vars(policy_constants)
+    assert 'FAST_POLICY_MODES' in vars(policy_constants)
+    assert 'POLICY_MODE_ENV' in vars(policy_constants)
+    assert {
+        'packages/di-effect-tooling/src/di_effect_tooling/cli/metadata/inventory'
+    } == policy_constants.CLI_TOOLING_PATHS
 
 
 def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -83,6 +120,9 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
                 '',
                 '[runtime.disallowed_function_keyword_calls]',
                 '"subprocess.run:text" = "subprocess.run(text=...) is unavailable on Python 3.6"',
+                '',
+                '[runtime.disallowed_function_calls]',
+                '"shlex.join" = "shlex.join() requires Python 3.8+"',
             ]
         )
         + '\n',
@@ -104,6 +144,10 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
             'subprocess.run(text=...) is unavailable on Python 3.6',
         ) in module.PY36_COMPAT_DISALLOWED_FUNCTION_KEYWORD_CALLS
         assert (
+            'shlex.join',
+            'shlex.join() requires Python 3.8+',
+        ) in module.PY36_COMPAT_DISALLOWED_FUNCTION_CALLS
+        assert (
             'fromisoformat',
             'date/datetime.fromisoformat() requires Python 3.7+',
         ) in module.PY36_COMPAT_DISALLOWED_METHOD_CALLS
@@ -118,3 +162,37 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     finally:
         monkeypatch.delenv('DI_EFFECT_PY36_COMPAT_POLICY_PATH', raising=False)
         importlib.reload(module)
+
+
+def test_tests_do_not_use_mock_call_args_properties_unavailable_on_py37() -> None:
+    root = Path(__file__).resolve().parents[4]
+    this_file = Path(__file__).resolve()
+    patterns = (
+        re.compile(r'\.call_args\.(args|kwargs)\b'),
+        re.compile(r'\.call_args_list\[[^\]]+\]\.(args|kwargs)\b'),
+        re.compile(r'\.mock_calls\[[^\]]+\]\.(args|kwargs)\b'),
+    )
+    offenders = []
+    for path in sorted((root / 'tests').rglob('*.py')):
+        if path == this_file:
+            continue
+        text = path.read_text(encoding='utf-8')
+        if any(pattern.search(text) for pattern in patterns):
+            offenders.append(str(path.relative_to(root)))
+
+    assert offenders == []
+
+
+def test_test_support_imports_do_not_cross_tests_unit_packages() -> None:
+    root = Path(__file__).resolve().parents[4]
+    this_file = Path(__file__).resolve()
+    pattern = re.compile(r'^(from tests\.unit\.|import tests\.unit\.)', re.MULTILINE)
+    offenders = []
+    for path in sorted((root / 'tests').rglob('*.py')):
+        if path == this_file:
+            continue
+        text = path.read_text(encoding='utf-8')
+        if pattern.search(text):
+            offenders.append(str(path.relative_to(root)))
+
+    assert offenders == []

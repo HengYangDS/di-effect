@@ -14,9 +14,9 @@ import di_effect_tooling.repo.policy.runtime.preflight.cache_hits.model as cache
 import di_effect_tooling.repo.policy.runtime.preflight_cache as preflight_cache
 import di_effect_tooling.repo.policy.runtime.step_policy.preflight as step_policy_preflight
 import di_effect_tooling.repo.policy.runtime.step_policy.step as step_policy_step
-import tests.unit.di_effect_tooling.repo.policy.runtime.preflight_cache as preflight_cache_support
+import tests._policy_preflight_cache_support as _policy_preflight_cache_support
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_tooling.support.reporting import capture_message_sink
+from tests._tooling_reporting_support import capture_message_sink
 
 # ============================================================================
 # Tests
@@ -25,7 +25,7 @@ from tests.unit.di_effect_tooling.support.reporting import capture_message_sink
 
 def test_resolve_probe_payload_requires_enabled_binding_and_tokens() -> None:
     spec = cache_hit_model.PythonEntryPointProbeSpec(
-        binding=preflight_cache_support.preflight_cache_binding(cache_version=1),
+        binding=_policy_preflight_cache_support.preflight_cache_binding(cache_version=1),
         module='demo.module',
         required_payload_tokens=('--check',),
     )
@@ -51,7 +51,7 @@ def test_resolve_probe_payload_requires_enabled_binding_and_tokens() -> None:
 
 def test_resolve_probe_payload_accepts_command_plane_root_command() -> None:
     spec = cache_hit_model.PythonEntryPointProbeSpec(
-        binding=preflight_cache_support.preflight_cache_binding(
+        binding=_policy_preflight_cache_support.preflight_cache_binding(
             cache_env_name='DI_EFFECT_PYDOCLINT_CACHE',
             cache_path_env_name='DI_EFFECT_PYDOCLINT_CACHE_PATH',
             default_cache_path=Path('var/cache/quality/pydoclint.json'),
@@ -78,7 +78,7 @@ def test_resolve_probe_payload_accepts_command_plane_root_command() -> None:
 
 def test_resolve_probe_payload_accepts_command_plane_bound_runtime_module() -> None:
     spec = cache_hit_model.PythonEntryPointProbeSpec(
-        binding=preflight_cache_support.preflight_cache_binding(
+        binding=_policy_preflight_cache_support.preflight_cache_binding(
             cache_env_name='DI_EFFECT_MYPY_CACHE',
             cache_path_env_name='DI_EFFECT_MYPY_CACHE_PATH',
             default_cache_path=Path('var/cache/quality/mypy.json'),
@@ -123,7 +123,7 @@ def test_probe_spec_from_authority_supports_named_cache_fields() -> None:
 
     assert spec.module == 'demo.module'
     assert spec.required_payload_tokens == ('--check',)
-    assert spec.binding == preflight_cache_support.preflight_cache_binding(cache_version=3)
+    assert spec.binding == _policy_preflight_cache_support.preflight_cache_binding(cache_version=3)
 
 
 def test_command_payload_rejects_retired_repo_commands_script_paths() -> None:
@@ -147,7 +147,7 @@ def test_resolve_bound_cache_entries_uses_binding_authority(tmp_path: Path) -> N
         calls['expected_version'] = expected_version
         return {'ok': True}
 
-    binding = preflight_cache_support.preflight_cache_binding(cache_version=7)
+    binding = _policy_preflight_cache_support.preflight_cache_binding(cache_version=7)
 
     loaded = cache_hit_core.resolve_bound_cache_entries(
         tmp_path,
@@ -172,7 +172,7 @@ def test_resolve_bound_cache_entries_memoizes_stable_cache_file(tmp_path: Path) 
         calls['count'] += 1
         return {'path': path.as_posix(), 'version': expected_version}
 
-    binding = preflight_cache_support.preflight_cache_binding(cache_version=7)
+    binding = _policy_preflight_cache_support.preflight_cache_binding(cache_version=7)
     step_env = {'DI_EFFECT_DEMO_CACHE_PATH': str(cache_path)}
 
     assert cache_hit_core.resolve_bound_cache_entries(
@@ -192,7 +192,7 @@ def test_resolve_bound_cache_entries_memoizes_stable_cache_file(tmp_path: Path) 
 
 def test_bound_cache_entry_matches_uses_binding_authority(tmp_path: Path) -> None:
     calls = {}
-    binding = preflight_cache_support.preflight_cache_binding(cache_version=7)
+    binding = _policy_preflight_cache_support.preflight_cache_binding(cache_version=7)
 
     def _load_entries(path: Path, *, expected_version: int) -> dict:
         calls['path'] = path
@@ -219,7 +219,7 @@ def test_command_cache_context_matches_command_path_entry(tmp_path: Path) -> Non
     context = cache_hit_core.CommandCacheContext(
         ('demo', '--cache', '--cache-path', str(cache_path)),
         {},
-        preflight_cache_support.preflight_cache_binding(cache_version=4),
+        _policy_preflight_cache_support.preflight_cache_binding(cache_version=4),
     )
 
     def _load_entries(path: Path, *, expected_version: int) -> dict:

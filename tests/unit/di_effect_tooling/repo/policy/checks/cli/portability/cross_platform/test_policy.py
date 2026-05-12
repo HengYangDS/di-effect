@@ -19,8 +19,8 @@ import di_effect_tooling.repo.python_portability.cross_platform as cross_platfor
 from di_effect_tooling.cli.runtime_support.parsing.changed_scope import ChangedScopeCliArgs
 from tests._factories import capture_write_text_path
 from tests._json import load_json_mapping_file
+from tests._policy_check_cli_reporting_support import capture_lines
 from tests._toml import write_toml_mapping_text_file
-from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import capture_lines
 
 # ============================================================================
 # Private Helpers

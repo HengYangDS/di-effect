@@ -13,6 +13,7 @@ from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Sequence
+from typing import Set
 from typing import Tuple
 from typing import cast
 
@@ -41,12 +42,23 @@ from di_effect_tooling.repo.layout.githooks import is_extensionless_githook_entr
 from di_effect_tooling.repo.paths.packages import package_src_paths
 from di_effect_tooling.repo.python.target_files import apply_scoped_target_paths
 from di_effect_tooling.repo.python_ast.files import iter_repo_python_paths
+from di_effect_tooling.repo.python_portability.py36 import PY36_COMPAT_ALLOWED_FUNCTION_CALL_PATHS
 from di_effect_tooling.repo.python_portability.py36 import PY36_COMPAT_DEFAULT_BASE
 from di_effect_tooling.repo.python_portability.py36 import (
     PY36_COMPAT_DISALLOWED_ANNOTATION_GENERICS,
 )
+from di_effect_tooling.repo.python_portability.py36 import PY36_COMPAT_DISALLOWED_ANNOTATION_TARGETS
+from di_effect_tooling.repo.python_portability.py36 import PY36_COMPAT_DISALLOWED_FUNCTION_CALLS
+from di_effect_tooling.repo.python_portability.py36 import (
+    PY36_COMPAT_DISALLOWED_FUNCTION_KEYWORD_CALLS,
+)
+from di_effect_tooling.repo.python_portability.py36 import PY36_COMPAT_DISALLOWED_METHOD_CALLS
+from di_effect_tooling.repo.python_portability.py36 import (
+    PY36_COMPAT_DISALLOWED_METHOD_KEYWORD_CALLS,
+)
 from di_effect_tooling.repo.python_portability.py36 import PY36_COMPAT_EXCLUDE_GLOBS
 from di_effect_tooling.repo.python_portability.py36 import PY36_COMPAT_EXTRA_ROOTS
+from di_effect_tooling.repo.python_portability.py36 import PY36_COMPAT_TYPING_BACKPORT_POLICY
 from di_effect_tooling.repo.runtime.paths.globs import matches_any_path_glob
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
@@ -143,7 +155,14 @@ class _AnnotationCompatScanVisitor(ast.NodeVisitor):
         self.has_future_annotations = False
         self.module_aliases: Dict[str, str] = {}
         self.imported_names: Dict[str, str] = {}
+        self.local_protocol_generics: Set[str] = set()
         self.annotations: List[ast.AST] = []
+        self.runtime_generic_expressions: List[ast.AST] = []
+        self.runtime_calls: List[ast.Call] = []
+        self.typing_backport_violations: List[Tuple[int, str]] = []
+        self.module_annotated_assignments: List[Tuple[int, str]] = []
+        self.global_names: Set[str] = set()
+        self._function_depth = 0
 
     def visit_Import(self, node: ast.Import) -> None:
         _record_module_import_aliases(node, self.module_aliases)
@@ -152,18 +171,54 @@ class _AnnotationCompatScanVisitor(ast.NodeVisitor):
         if _records_future_annotations_import(node):
             self.has_future_annotations = True
             return
+        self._record_typing_backport_import_violations(node)
         _record_imported_name_aliases(node, self.imported_names)
 
     def visit_AnnAssign(self, node: ast.AnnAssign) -> None:
         self.annotations.append(node.annotation)
+        if self._function_depth == 0 and isinstance(node.target, ast.Name):
+            self.module_annotated_assignments.append((_node_line(node), node.target.id))
+        self.generic_visit(node)
+
+    def visit_Assign(self, node: ast.Assign) -> None:
+        if isinstance(node.value, ast.Subscript):
+            self.runtime_generic_expressions.append(node.value)
+        self.generic_visit(node)
+
+    def visit_Call(self, node: ast.Call) -> None:
+        self.runtime_calls.append(node)
+        if isinstance(node.func, ast.Subscript):
+            self.runtime_generic_expressions.append(node.func)
+        if _is_typing_cast_call(node, self.module_aliases, self.imported_names) and node.args:
+            first_arg = node.args[0]
+            if isinstance(first_arg, ast.Subscript):
+                self.runtime_generic_expressions.append(first_arg)
         self.generic_visit(node)
 
     def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
         self._record_function_annotations(node)
-        self.generic_visit(node)
+        self._visit_function_body(node)
 
     def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:
         self._record_function_annotations(node)
+        self._visit_function_body(node)
+
+    def visit_Global(self, node: ast.Global) -> None:
+        self.global_names.update(node.names)
+        self.generic_visit(node)
+
+    def visit_ClassDef(self, node: ast.ClassDef) -> None:
+        if _class_extends_protocol(node, self.module_aliases, self.imported_names):
+            self.local_protocol_generics.add(node.name)
+        self.generic_visit(node)
+
+    def visit_Attribute(self, node: ast.Attribute) -> None:
+        if (
+            node.attr in _DISALLOWED_TYPING_BACKPORT_SYMBOLS
+            and _qualified_annotation_target(node, self.module_aliases, self.imported_names)
+            == f'typing.{node.attr}'
+        ):
+            self.typing_backport_violations.append((_node_line(node), f'typing.{node.attr}'))
         self.generic_visit(node)
 
     def _record_function_annotations(self, node: ast.AST) -> None:
@@ -183,6 +238,25 @@ class _AnnotationCompatScanVisitor(ast.NodeVisitor):
         for arg in arg_nodes:
             if arg.annotation is not None:
                 self.annotations.append(arg.annotation)
+
+    def _visit_function_body(self, node: ast.AST) -> None:
+        self._function_depth += 1
+        try:
+            self.generic_visit(node)
+        finally:
+            self._function_depth -= 1
+
+    def _record_typing_backport_import_violations(self, node: ast.ImportFrom) -> None:
+        if node.level and node.level > 0:
+            return
+        if node.module != 'typing':
+            return
+        for alias in node.names:
+            if alias.name == '*':
+                self.typing_backport_violations.append((_node_line(node), 'typing.*'))
+                continue
+            if alias.name in _DISALLOWED_TYPING_BACKPORT_SYMBOLS:
+                self.typing_backport_violations.append((_node_line(node), f'typing.{alias.name}'))
 
 
 def _record_module_import_aliases(node: ast.Import, module_aliases: Dict[str, str]) -> None:
@@ -227,21 +301,158 @@ def _qualified_annotation_target(
     return f'{module_name}.{node.attr}'
 
 
-def _annotation_compat_issue(tree: ast.AST) -> Optional[str]:
-    scan = _collect_annotation_compat_scan(tree)
+def _class_extends_protocol(
+    node: ast.ClassDef,
+    module_aliases: Dict[str, str],
+    imported_names: Dict[str, str],
+) -> bool:
+    for base in node.bases:
+        target_node = base.value if isinstance(base, ast.Subscript) else base
+        target = _qualified_annotation_target(target_node, module_aliases, imported_names)
+        if target in ('typing.Protocol', 'typing_extensions.Protocol'):
+            return True
+    return False
+
+
+def _is_typing_cast_call(
+    node: ast.Call,
+    module_aliases: Dict[str, str],
+    imported_names: Dict[str, str],
+) -> bool:
+    target = _qualified_annotation_target(node.func, module_aliases, imported_names)
+    return target == 'typing.cast'
+
+
+def _annotation_compat_issue(scan: _AnnotationCompatScanVisitor) -> Optional[str]:
     if scan.has_future_annotations:
         return 'from __future__ import annotations requires Python 3.7+'
-    if not _DISALLOWED_ANNOTATION_GENERIC_TARGETS and not _PEP585_BUILTIN_GENERICS:
+    if (
+        not _DISALLOWED_ANNOTATION_GENERIC_TARGETS
+        and not _DISALLOWED_ANNOTATION_TARGETS
+        and not _PEP585_BUILTIN_GENERICS
+    ):
         return None
     for annotation in scan.annotations:
         issue = _annotation_node_compat_issue(
             annotation,
             module_aliases=scan.module_aliases,
             imported_names=scan.imported_names,
+            local_protocol_generics=scan.local_protocol_generics,
+            usage_label='runtime annotations',
+        )
+        if issue is not None:
+            return issue
+    for expression in scan.runtime_generic_expressions:
+        issue = _annotation_node_compat_issue(
+            expression,
+            module_aliases=scan.module_aliases,
+            imported_names=scan.imported_names,
+            local_protocol_generics=scan.local_protocol_generics,
+            inspect_string_annotations=False,
+            usage_label='runtime expressions',
         )
         if issue is not None:
             return issue
     return None
+
+
+def _runtime_call_compat_issue(scan: _AnnotationCompatScanVisitor, path: Path) -> Optional[str]:
+    for call in scan.runtime_calls:
+        issue = _function_keyword_call_compat_issue(
+            call,
+            scan.module_aliases,
+            scan.imported_names,
+            path=path,
+        )
+        if issue is not None:
+            return issue
+        issue = _method_call_compat_issue(call)
+        if issue is not None:
+            return issue
+    return None
+
+
+def _typing_backport_compat_issue(scan: _AnnotationCompatScanVisitor) -> Optional[str]:
+    if not scan.typing_backport_violations:
+        return None
+    line, target = scan.typing_backport_violations[0]
+    return (
+        f'{target} must be imported from {_TYPING_BACKPORT_CANONICAL_MODULE} '
+        f'for Python 3.6-compatible runtime (line {line})'
+    )
+
+
+def _global_annotation_compat_issue(scan: _AnnotationCompatScanVisitor) -> Optional[str]:
+    if not scan.global_names:
+        return None
+    for line, name in scan.module_annotated_assignments:
+        if name in scan.global_names:
+            return (
+                f'module variable annotation for global name {name!r} is unavailable '
+                f'on Python 3.7 and earlier (line {line})'
+            )
+    return None
+
+
+def _function_keyword_call_compat_issue(
+    call: ast.Call,
+    module_aliases: Dict[str, str],
+    imported_names: Dict[str, str],
+    *,
+    path: Path,
+) -> Optional[str]:
+    target = _qualified_annotation_target(call.func, module_aliases, imported_names)
+    if target is None:
+        return None
+    message = _DISALLOWED_FUNCTION_CALL_MESSAGES.get(target)
+    if message is not None:
+        if _function_call_allowed_on_path(target, path):
+            return None
+        return f'{message} (line {_node_line(call)})'
+    for rule, message in _DISALLOWED_FUNCTION_KEYWORD_CALL_MESSAGES.items():
+        function_name, keyword = rule
+        if target == function_name and _call_has_keyword(call, keyword):
+            if _function_call_allowed_on_path(target, path):
+                return None
+            return f'{message} (line {_node_line(call)})'
+    return None
+
+
+def _function_call_allowed_on_path(target: str, path: Path) -> bool:
+    allowed_paths = _ALLOWED_FUNCTION_CALL_PATHS.get(target)
+    if not allowed_paths:
+        return False
+    candidates = {_policy_path(path), path.as_posix().replace('\\', '/')}
+    return bool(candidates.intersection(allowed_paths))
+
+
+def _policy_path(path: Path) -> str:
+    try:
+        return path.resolve().relative_to(repo_root().resolve()).as_posix()
+    except ValueError:
+        return path.as_posix().replace('\\', '/')
+
+
+def _method_call_compat_issue(call: ast.Call) -> Optional[str]:
+    if not isinstance(call.func, ast.Attribute):
+        return None
+    method_name = call.func.attr
+    message = _DISALLOWED_METHOD_CALL_MESSAGES.get(method_name)
+    if message is not None:
+        return f'{message} (line {_node_line(call)})'
+    for rule, message in _DISALLOWED_METHOD_KEYWORD_CALL_MESSAGES.items():
+        rule_method_name, keyword = rule
+        if method_name == rule_method_name and _call_has_keyword(call, keyword):
+            return f'{message} (line {_node_line(call)})'
+    return None
+
+
+def _call_has_keyword(call: ast.Call, keyword: str) -> bool:
+    return any(item.arg == keyword for item in call.keywords)
+
+
+def _node_line(node: ast.AST) -> int:
+    return int(getattr(node, 'lineno', 1))
 
 
 def _collect_annotation_compat_scan(tree: ast.AST) -> _AnnotationCompatScanVisitor:
@@ -255,23 +466,84 @@ def _annotation_node_compat_issue(
     *,
     module_aliases: Dict[str, str],
     imported_names: Dict[str, str],
+    local_protocol_generics: Set[str],
+    inspect_string_annotations: bool = True,
+    usage_label: str = 'runtime annotations',
+    line_override: Optional[int] = None,
 ) -> Optional[str]:
     for token in ast.walk(annotation):
+        if inspect_string_annotations:
+            string_issue = _string_annotation_compat_issue(
+                token,
+                module_aliases=module_aliases,
+                imported_names=imported_names,
+                local_protocol_generics=local_protocol_generics,
+            )
+            if string_issue is not None:
+                return string_issue
         if isinstance(token, ast.BinOp) and isinstance(token.op, ast.BitOr):
-            line = int(getattr(token, 'lineno', getattr(annotation, 'lineno', 1)))
+            line = _annotation_line(token, annotation, line_override=line_override)
             return f'PEP 604 union annotations (X | Y) require Python 3.10+ (line {line})'
+        target = _qualified_annotation_target(token, module_aliases, imported_names)
         if not isinstance(token, ast.Subscript):
+            if target in _DISALLOWED_ANNOTATION_TARGETS:
+                line = _annotation_line(token, annotation, line_override=line_override)
+                return f'{target} is unavailable on Python 3.6 {usage_label} (line {line})'
             continue
-        line = int(getattr(token, 'lineno', getattr(annotation, 'lineno', 1)))
+        line = _annotation_line(token, annotation, line_override=line_override)
         if isinstance(token.value, ast.Name) and token.value.id in _PEP585_BUILTIN_GENERICS:
             return (
                 f'PEP 585 built-in generic annotation {token.value.id}[...] '
                 f'requires Python 3.9+ (line {line})'
             )
-        target = _qualified_annotation_target(token.value, module_aliases, imported_names)
-        if target in _DISALLOWED_ANNOTATION_GENERIC_TARGETS:
-            return f'{target}[...] is unavailable on Python 3.6 runtime annotations (line {line})'
+        if isinstance(token.value, ast.Name) and token.value.id in local_protocol_generics:
+            return (
+                f'local Protocol annotation {token.value.id}[...] is unavailable on '
+                f'Python 3.6 {usage_label} (line {line})'
+            )
+        value_target = _qualified_annotation_target(token.value, module_aliases, imported_names)
+        if value_target in _DISALLOWED_ANNOTATION_GENERIC_TARGETS:
+            return f'{value_target}[...] is unavailable on Python 3.6 {usage_label} (line {line})'
     return None
+
+
+def _string_annotation_compat_issue(
+    token: ast.AST,
+    *,
+    module_aliases: Dict[str, str],
+    imported_names: Dict[str, str],
+    local_protocol_generics: Set[str],
+) -> Optional[str]:
+    text = _annotation_string_literal(token)
+    if text is None or '[' not in text:
+        return None
+    try:
+        parsed = ast.parse(text, filename='<annotation>', mode='eval')
+    except SyntaxError:
+        return None
+    line = int(getattr(token, 'lineno', 1))
+    return _annotation_node_compat_issue(
+        parsed.body,
+        module_aliases=module_aliases,
+        imported_names=imported_names,
+        local_protocol_generics=local_protocol_generics,
+        inspect_string_annotations=False,
+        line_override=line,
+    )
+
+
+def _annotation_string_literal(node: ast.AST) -> Optional[str]:
+    if hasattr(node, 'value'):
+        value = node.value
+        return value if isinstance(value, str) else None
+    legacy_value = getattr(node, 's', None)
+    return legacy_value if isinstance(legacy_value, str) else None
+
+
+def _annotation_line(token: ast.AST, annotation: ast.AST, *, line_override: Optional[int]) -> int:
+    if line_override is not None:
+        return line_override
+    return int(getattr(token, 'lineno', getattr(annotation, 'lineno', 1)))
 
 
 def _check_syntax_py36(path: Path) -> Optional[str]:
@@ -286,7 +558,18 @@ def _check_syntax_py36(path: Path) -> Optional[str]:
     except SyntaxError as exc:
         return str(exc)
 
-    return _annotation_compat_issue(tree) if needs_annotation_scan else None
+    scan = _collect_annotation_compat_scan(tree)
+    issue = _global_annotation_compat_issue(scan)
+    if issue is not None:
+        return issue
+    if needs_annotation_scan:
+        issue = _annotation_compat_issue(scan)
+        if issue is not None:
+            return issue
+    issue = _typing_backport_compat_issue(scan)
+    if issue is not None:
+        return issue
+    return _runtime_call_compat_issue(scan, path)
 
 
 def _source_needs_annotation_compat_scan(source: str) -> bool:
@@ -294,17 +577,33 @@ def _source_needs_annotation_compat_scan(source: str) -> bool:
         return True
     if '|' in source:
         return True
+    if _DISALLOWED_ANNOTATION_GENERIC_SOURCE_RE.search(source) is not None:
+        return True
     if '[' not in source:
         return False
-    if _PEP585_BUILTIN_GENERIC_SOURCE_RE.search(source) is not None:
+    if 'Protocol' in source:
         return True
-    return _DISALLOWED_ANNOTATION_GENERIC_SOURCE_RE.search(source) is not None
+    return _PEP585_BUILTIN_GENERIC_SOURCE_RE.search(source) is not None
 
 
 def _parse_py36_tree(text: str, *, filename: str) -> ast.AST:
     if sys.version_info >= (3, 8):
         return ast.parse(text, filename=filename, feature_version=6)
     return ast.parse(text, filename=filename)
+
+
+def _rule_tuple_mapping(pairs: Iterable[Tuple[str, Tuple[str, ...]]]) -> Dict[str, Set[str]]:
+    return {key: set(values) for key, values in pairs}
+
+
+def _keyword_rule_pair_mapping(pairs: Iterable[Tuple[str, str]]) -> Dict[Tuple[str, str], str]:
+    values: Dict[Tuple[str, str], str] = {}
+    for key, message in pairs:
+        name, separator, keyword = key.partition(':')
+        if not separator or not name or not keyword:
+            continue
+        values[(name, keyword)] = message
+    return values
 
 
 def _collect_targets(root: Path) -> List[Path]:
@@ -573,7 +872,21 @@ _PEP585_BUILTIN_GENERICS = {
     'frozenset',
     'type',
 }
+_DISALLOWED_ANNOTATION_TARGETS = set(PY36_COMPAT_DISALLOWED_ANNOTATION_TARGETS)
 _DISALLOWED_ANNOTATION_GENERIC_TARGETS = set(PY36_COMPAT_DISALLOWED_ANNOTATION_GENERICS)
+_DISALLOWED_FUNCTION_CALL_MESSAGES = dict(PY36_COMPAT_DISALLOWED_FUNCTION_CALLS)
+_ALLOWED_FUNCTION_CALL_PATHS = _rule_tuple_mapping(PY36_COMPAT_ALLOWED_FUNCTION_CALL_PATHS)
+_DISALLOWED_FUNCTION_KEYWORD_CALL_MESSAGES = _keyword_rule_pair_mapping(
+    PY36_COMPAT_DISALLOWED_FUNCTION_KEYWORD_CALLS
+)
+_DISALLOWED_METHOD_CALL_MESSAGES = dict(PY36_COMPAT_DISALLOWED_METHOD_CALLS)
+_DISALLOWED_METHOD_KEYWORD_CALL_MESSAGES = _keyword_rule_pair_mapping(
+    PY36_COMPAT_DISALLOWED_METHOD_KEYWORD_CALLS
+)
+_DISALLOWED_TYPING_BACKPORT_SYMBOLS = set(
+    PY36_COMPAT_TYPING_BACKPORT_POLICY.disallowed_stdlib_symbols
+)
+_TYPING_BACKPORT_CANONICAL_MODULE = str(PY36_COMPAT_TYPING_BACKPORT_POLICY.canonical_module)
 _PEP585_BUILTIN_GENERIC_SOURCE_RE = re.compile(
     r'\b(?:' + '|'.join(sorted(_PEP585_BUILTIN_GENERICS)) + r')\s*\['
 )

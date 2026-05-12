@@ -12,7 +12,7 @@ import di_effect_tooling.repo.compliance.reporting.sources as module
 import di_effect_tooling.workflow.opportunity.reporting as reporting_module
 from tests._json import write_json_document_file
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_tooling.support.reporting import capture_message_sink
+from tests._tooling_reporting_support import capture_message_sink
 
 # ============================================================================
 # Tests

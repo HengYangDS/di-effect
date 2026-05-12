@@ -26,7 +26,7 @@ class _ResourceLimitError(ContractError):
     limit_name: str
     limit_value: object
     actual_value: object
-    context: MapBackend[str, object]
+    context: 'MapBackend'
 
     def __init__(
         self,

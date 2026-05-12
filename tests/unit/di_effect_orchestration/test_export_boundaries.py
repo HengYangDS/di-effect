@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+import os
+from pathlib import Path
+
 from tests._factories import repository_root
 
 # ============================================================================
@@ -22,6 +25,7 @@ _SCAN_EXCLUDED_PREFIXES = (
     '.venv/',
     'build/',
     'dist/',
+    'var/',
     'var/tmp/pytest/',
 )
 
@@ -33,6 +37,42 @@ _SCAN_EXCLUDED_PREFIXES = (
 def _is_scan_excluded(relative: str) -> bool:
     """Return whether one path is local runtime/build residue, not repository source."""
     return relative.startswith(_SCAN_EXCLUDED_PREFIXES)
+
+
+def _iter_repo_source_python_files(root: Path) -> list:
+    paths = []
+
+    def _ignore_unreadable_dir(_error: OSError) -> None:
+        return None
+
+    for current, dirnames, filenames in os.walk(root, onerror=_ignore_unreadable_dir):
+        current_path = Path(current)
+        relative_current = _format_relative(current_path, root)
+        dirnames[:] = [
+            dirname
+            for dirname in dirnames
+            if not _is_scan_excluded(_join_relative(relative_current, dirname) + '/')
+        ]
+        for filename in filenames:
+            if not filename.endswith('.py'):
+                continue
+            path = current_path / filename
+            relative = _format_relative(path, root)
+            if _is_scan_excluded(relative):
+                continue
+            paths.append(path)
+    return sorted(paths)
+
+
+def _format_relative(path: Path, root: Path) -> str:
+    try:
+        return path.relative_to(root).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
+def _join_relative(parent: str, child: str) -> str:
+    return child if parent == '.' else f'{parent}/{child}'
 
 
 # ============================================================================
@@ -51,7 +91,7 @@ def test_build_export_payload_is_private_runtime_primitive() -> None:
     }
     offenders = []
 
-    for path in sorted(root.rglob('*.py')):
+    for path in _iter_repo_source_python_files(root):
         relative = path.relative_to(root).as_posix()
         if _is_scan_excluded(relative):
             continue
@@ -81,7 +121,7 @@ def test_build_provider_export_payload_stays_with_runtime_and_platform_projectio
     }
     offenders = []
 
-    for path in sorted(root.rglob('*.py')):
+    for path in _iter_repo_source_python_files(root):
         relative = path.relative_to(root).as_posix()
         if _is_scan_excluded(relative):
             continue

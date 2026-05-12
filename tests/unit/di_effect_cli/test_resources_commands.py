@@ -14,7 +14,7 @@ import di_effect_cli.resources as resources_module
 import di_effect_cli.resources.commands as resources_commands
 from di_effect_stdlib.resources.resolved import ResolvedResource
 from tests._json import parse_json_mapping_text
-from tests.unit.di_effect_tooling.support.reporting import capture_emit_calls
+from tests._tooling_reporting_support import capture_emit_calls
 
 # ============================================================================
 # Private Helpers

@@ -11,6 +11,7 @@ import textwrap
 from pathlib import Path
 from typing import Iterable
 from typing import List
+from typing import Match
 from typing import Optional
 from typing import Tuple
 from typing_extensions import Protocol
@@ -187,7 +188,7 @@ def _strip_list_prefix(line: str) -> str:
     return stripped
 
 
-def _reference_matches(text: str) -> List[re.Match]:
+def _reference_matches(text: str) -> List[Match[str]]:
     return list(REFERENCE_SENTENCE_RE.finditer(text))
 
 
@@ -195,7 +196,7 @@ def _contains_inline_markup(line: str) -> bool:
     return any(token in line for token in INLINE_MARKUP_TOKENS)
 
 
-def _split_reference_paragraph(text: str, matches: List[re.Match]) -> List[str]:
+def _split_reference_paragraph(text: str, matches: List[Match[str]]) -> List[str]:
     if not matches or matches[0].start() != 0:
         return []
     segments: List[str] = []

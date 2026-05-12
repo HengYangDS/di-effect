@@ -11,12 +11,14 @@ Boundary: divider-adjacent spacing only; section ordering and content validation
 
 import ast
 from typing import List
+from typing import Optional
 from typing import Sequence
 from typing import Tuple
 from typing import Union
 
 from di_effect_tooling.repo.module_layout.rules.constants import DIVIDER_BLANK_ADJACENT
 from di_effect_tooling.repo.module_layout.rules.constants import DIVIDER_BLANK_DEFAULT
+from di_effect_tooling.repo.python_ast.patterns import top_level_statement_spans
 
 # ============================================================================
 # Types and Constants
@@ -31,17 +33,18 @@ TOP_LEVEL_DEFINITION_NODES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDe
 # ============================================================================
 
 
-def top_level_definition_spans(tree: ast.Module) -> List[DefinitionSpan]:
+def top_level_definition_spans(
+    tree: ast.Module,
+    total_lines: Optional[int] = None,
+) -> List[DefinitionSpan]:
     """Return source-line spans for top-level definitions, including decorators."""
+    line_count = total_lines if total_lines is not None else _module_total_lines(tree)
     spans: List[DefinitionSpan] = []
-    for node in tree.body:
+    for node, _start_index, end_index in top_level_statement_spans(tree.body, line_count):
         if not isinstance(node, TOP_LEVEL_DEFINITION_NODES):
             continue
         start = _definition_start_line(node)
-        end = getattr(node, 'end_lineno', None)
-        if start is None or end is None:
-            continue
-        spans.append((start, int(end)))
+        spans.append((start, end_index))
     return spans
 
 
@@ -127,7 +130,7 @@ def _section_ends_with_top_level_definition(lines: Sequence[str]) -> bool:
     except SyntaxError:
         return line_starts_top_level_definition_text(normalized[-1])
     last_line = len(normalized)
-    return _line_inside_definition(last_line, top_level_definition_spans(tree))
+    return _line_inside_definition(last_line, top_level_definition_spans(tree, len(normalized)))
 
 
 def _first_content_line(lines: Sequence[str]) -> Union[str, None]:
@@ -144,3 +147,13 @@ def _strip_blank_edges(lines: Sequence[str]) -> List[str]:
     while output and output[-1].strip() == '':
         output.pop()
     return output
+
+
+def _module_total_lines(tree: ast.Module) -> int:
+    line_numbers = [
+        int(line)
+        for node in ast.walk(tree)
+        for line in (getattr(node, 'end_lineno', None), getattr(node, 'lineno', None))
+        if isinstance(line, int)
+    ]
+    return max(line_numbers or [1])

@@ -11,9 +11,7 @@ import pytest
 from di_effect_tooling.repo.runtime.command_plane_registry.catalog import (
     iter_command_plane_command_specs,
 )
-from tests.unit.di_effect_tooling.support.repo_path_bootstrap import (
-    collect_repo_path_bootstrap_offenders,
-)
+from tests._tooling_repo_path_bootstrap_support import collect_repo_path_bootstrap_offenders
 
 # ============================================================================
 # Test Data

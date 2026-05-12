@@ -21,12 +21,12 @@ def test_build_markdownlint_command_uses_tracked_npx_fallback(
 ) -> None:
     captured: Dict[str, object] = {}
 
-    def fake_resolve_npx_command(*args: object, **kwargs: object) -> List[str]:
+    def fake_build_npx_command(*args: object, **kwargs: object) -> List[str]:
         captured['args'] = args
         captured['kwargs'] = kwargs
         return ['/usr/bin/npx', '--yes', 'markdownlint-cli2@0.16.0']
 
-    monkeypatch.setattr(lint_runtime, 'resolve_npx_command', fake_resolve_npx_command)
+    monkeypatch.setattr(lint_runtime, 'build_npx_command', fake_build_npx_command)
 
     command = lint_runtime.build_markdownlint_command(['docs/guide.md'])
 
@@ -39,7 +39,6 @@ def test_build_markdownlint_command_uses_tracked_npx_fallback(
     kwargs = captured['kwargs']
     assert isinstance(kwargs, dict)
     assert kwargs['exec_name'] == lint_runtime.MARKDOWNLINT_EXECUTABLE
-    assert kwargs['required'] is True
 
 
 def test_build_markdownlint_command_prefers_resolved_local_executable(
@@ -47,7 +46,7 @@ def test_build_markdownlint_command_prefers_resolved_local_executable(
 ) -> None:
     monkeypatch.setattr(
         lint_runtime,
-        'resolve_npx_command',
+        'build_npx_command',
         lambda *args, **kwargs: ['/usr/local/bin/markdownlint-cli2'],
     )
 
@@ -55,3 +54,17 @@ def test_build_markdownlint_command_prefers_resolved_local_executable(
 
     assert command[0] == '/usr/local/bin/markdownlint-cli2'
     assert '--cache' not in command
+
+
+def test_build_markdownlint_command_does_not_require_npx_during_planning(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        lint_runtime,
+        'build_npx_command',
+        lambda *args, **kwargs: ['npx', '--yes', lint_runtime.MARKDOWN_LINT_NPX_PACKAGE],
+    )
+
+    command = lint_runtime.build_markdownlint_command(['docs/guide.md'])
+
+    assert command[:3] == ['npx', '--yes', lint_runtime.MARKDOWN_LINT_NPX_PACKAGE]

@@ -22,7 +22,7 @@ _ROOT_SCAN_TOKEN = 'for _repo_root in _SCRIPT_PATH.parents:'
 _BOOTSTRAP_CALL_TOKENS = ('bootstrap_entrypoint(_SCRIPT_PATH)',)
 
 # ============================================================================
-# Private Helpers
+# Public API
 # ============================================================================
 
 
@@ -43,6 +43,11 @@ def collect_repo_path_bootstrap_offenders(relative_root: str) -> Tuple[str, ...]
             )
         )
     return tuple(offenders)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _entrypoint_bootstrap_issues(path: Path) -> Tuple[str, ...]:

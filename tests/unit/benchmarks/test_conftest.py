@@ -4,13 +4,15 @@
 # Imports
 # ============================================================================
 
+import importlib
 from pathlib import Path
 from typing import Optional
 
 import pytest
 
-import tests.benchmarks.conftest as module
 from tests._namespace import TestNamespace
+
+module = importlib.import_module('tests.benchmarks.conftest')
 
 # ============================================================================
 # Private Helpers

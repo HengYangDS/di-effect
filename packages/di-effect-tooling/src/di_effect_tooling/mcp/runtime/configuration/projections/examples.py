@@ -9,6 +9,7 @@ from collections.abc import Mapping as MappingABC
 from pathlib import Path
 from typing import Dict
 from typing import List
+from typing import Match
 from typing import Sequence
 from typing import Tuple
 
@@ -223,7 +224,7 @@ def _replace_placeholders(value: object, sample_values: Dict[str, str]) -> objec
 
 
 def _replace_placeholder_string(text: str, sample_values: Dict[str, str]) -> str:
-    def _replace(match: re.Match) -> str:
+    def _replace(match: Match[str]) -> str:
         key = match.group(1)
         return sample_values.get(key, match.group(0))
 

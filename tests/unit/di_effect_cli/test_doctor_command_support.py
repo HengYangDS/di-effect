@@ -303,16 +303,22 @@ def test_load_command_app_returns_app(tmp_path: Path) -> None:
     assert app.__class__.__name__ == 'Demo'
 
 
-def test_load_command_app_supports_dataclass_annotations(tmp_path: Path) -> None:
-    script_path = tmp_path / 'dataclass_app.py'
+def test_load_command_app_registers_module_before_decorators_run(tmp_path: Path) -> None:
+    script_path = tmp_path / 'decorated_app.py'
     _write_command_source(
         script_path,
         (
-            'from dataclasses import dataclass\n'
+            'import sys\n'
             '\n'
-            '@dataclass(frozen=True)\n'
+            'def require_import_visible(cls):\n'
+            '    if sys.modules.get(cls.__module__) is None:\n'
+            '        raise RuntimeError("module not registered")\n'
+            '    return cls\n'
+            '\n'
+            '@require_import_visible\n'
             'class Demo:\n'
-            '    value: str\n'
+            '    def __init__(self, value):\n'
+            '        self.value = value\n'
             '\n'
             'app = Demo("ok")\n'
         ),

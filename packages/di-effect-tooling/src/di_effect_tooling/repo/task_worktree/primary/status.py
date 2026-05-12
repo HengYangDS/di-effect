@@ -152,6 +152,9 @@ def _build_worktree_info(payload: dict) -> WorktreeInfo:
     git_marker = path / '.git'
     raw_prunable = payload.get('prunable', '')
     prunable_reason = str(raw_prunable or '').strip() if raw_prunable is not True else ''
+    path_missing = not path.exists()
+    if path_missing and not prunable_reason:
+        prunable_reason = 'worktree path missing'
     return WorktreeInfo(
         path=path,
         head=str(payload.get('HEAD', '') or '').strip(),
@@ -159,7 +162,7 @@ def _build_worktree_info(payload: dict) -> WorktreeInfo:
         is_detached=bool(payload.get('detached')) or branch_value in {'', 'HEAD'},
         is_bare=bool(payload.get('bare')),
         is_primary=git_marker.is_dir(),
-        is_prunable=bool(raw_prunable),
+        is_prunable=bool(raw_prunable) or path_missing,
         prunable_reason=prunable_reason,
     )
 

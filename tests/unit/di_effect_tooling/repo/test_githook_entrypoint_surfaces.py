@@ -10,6 +10,8 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_tooling.repo.python_ast.resolution.literals import is_literal_value
+from di_effect_tooling.repo.python_ast.resolution.literals import string_literal_value
 from tests._factories import repository_root
 
 # ============================================================================
@@ -32,12 +34,7 @@ def _body_without_docstring(module: ast.Module) -> List[ast.stmt]:
 def _statements_without_docstring(statements: List[ast.stmt]) -> List[ast.stmt]:
     """Return statements without a leading docstring expression."""
     body = list(statements)
-    if (
-        body
-        and isinstance(body[0], ast.Expr)
-        and isinstance(body[0].value, ast.Constant)
-        and isinstance(body[0].value.value, str)
-    ):
+    if body and isinstance(body[0], ast.Expr) and string_literal_value(body[0].value) is not None:
         return body[1:]
     return body
 
@@ -56,8 +53,7 @@ def _assert_entrypoint_guard_shape(
     assert len(node.test.ops) == 1
     assert isinstance(node.test.ops[0], ast.Eq)
     assert len(node.test.comparators) == 1
-    assert isinstance(node.test.comparators[0], ast.Constant)
-    assert node.test.comparators[0].value == '__main__'
+    assert is_literal_value(node.test.comparators[0], '__main__')
     assert len(node.body) == 1
     assert isinstance(node.body[0], ast.Raise)
     raise_node = node.body[0]

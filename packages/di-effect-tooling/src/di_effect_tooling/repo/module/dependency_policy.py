@@ -27,6 +27,7 @@ from di_effect_tooling.repo.repo_ontology.bindings import repo_asset_kind_prefix
 from di_effect_tooling.repo.repo_ontology.bindings import resolve_asset_kind_prefix
 from di_effect_tooling.repo.repo_ontology.identifiers import validate_prefixed_id
 from di_effect_tooling.repo.runtime.paths.root import repo_root
+from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_policy_attributes
 from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_strict
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_string_tuple
@@ -412,25 +413,25 @@ def _load_default_policy_state_cached() -> ModuleDependencyPolicyState:
     return load_module_dependency_contracts()
 
 
-def __getattr__(name: str) -> object:
-    """Lazily expose default policy-state attributes."""
-    if name not in _LAZY_POLICY_STATE_ATTRIBUTE_NAMES:
-        msg = f'module {__name__!r} has no attribute {name!r}'
-        raise AttributeError(msg)
-    policy_state = _load_default_policy_state_cached()
-    if name == 'MODULE_DEPENDENCY_CONTRACTS_MODULE_ASSET_KIND':
-        return policy_state.module_asset_kind
-    if name == 'MODULE_DEPENDENCY_CONTRACTS_ASSEMBLY_ASSET_KIND':
-        return policy_state.assembly_asset_kind
-    if name == 'MODULE_DEPENDENCY_SCOPE_ROWS':
-        return policy_state.scope_rows
-    if name == 'MODULE_DEPENDENCY_ALLOWED_TARGET_IDS_BY_SCOPE_ID':
-        return policy_state.allowed_target_ids_by_scope_id
-    if name == 'MODULE_DEPENDENCY_OWNED_PATHS_BY_SCOPE_ID':
-        return policy_state.owned_paths_by_scope_id
-    return policy_state.scope_ids_by_assembly
+def _policy_state_values(policy_state: ModuleDependencyPolicyState) -> Dict[str, object]:
+    return {
+        'MODULE_DEPENDENCY_CONTRACTS_MODULE_ASSET_KIND': policy_state.module_asset_kind,
+        'MODULE_DEPENDENCY_CONTRACTS_ASSEMBLY_ASSET_KIND': policy_state.assembly_asset_kind,
+        'MODULE_DEPENDENCY_SCOPE_ROWS': policy_state.scope_rows,
+        'MODULE_DEPENDENCY_ALLOWED_TARGET_IDS_BY_SCOPE_ID': (
+            policy_state.allowed_target_ids_by_scope_id
+        ),
+        'MODULE_DEPENDENCY_OWNED_PATHS_BY_SCOPE_ID': policy_state.owned_paths_by_scope_id,
+        'MODULE_DEPENDENCY_SCOPE_IDS_BY_ASSEMBLY': policy_state.scope_ids_by_assembly,
+    }
 
 
-def __dir__() -> List[str]:
-    """Return module attributes including lazily resolved policy-state names."""
-    return sorted(set(globals()) | set(_LAZY_POLICY_STATE_ATTRIBUTE_NAMES))
+def _load_default_policy_values() -> Dict[str, object]:
+    return _policy_state_values(_load_default_policy_state_cached())
+
+
+_BOUND_POLICY_VALUES = bind_lazy_policy_attributes(
+    globals(),
+    names=_LAZY_POLICY_STATE_ATTRIBUTE_NAMES,
+    values_loader=_load_default_policy_values,
+)

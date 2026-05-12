@@ -23,6 +23,7 @@ import di_effect_tooling.repo.policy.runtime.execution.timing as policy_executio
 import di_effect_tooling.repo.policy.runtime.listing as policy_listing
 import di_effect_tooling.repo.policy.scope.changes as policy_changes
 from di_effect_compat.stdlib.contextlib import nullcontext
+from di_effect_compat.stdlib.pathlib import unlink_missing_ok
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
 from di_effect_tooling.cli.reporting.output import suppress_output
@@ -596,7 +597,7 @@ def _cleanup_policy_scoped_target_files(root: Path, paths: Sequence[Path]) -> No
         except (OSError, ValueError):
             continue
         try:
-            resolved.unlink(missing_ok=True)
+            unlink_missing_ok(resolved)
         except OSError:
             continue
         _prune_empty_parents(resolved.parent, stop_at=(root / 'var').resolve())

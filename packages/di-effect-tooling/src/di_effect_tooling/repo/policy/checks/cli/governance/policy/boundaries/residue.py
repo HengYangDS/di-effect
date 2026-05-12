@@ -8,7 +8,7 @@
 
 import re
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Dict, Iterable, List, Optional, Pattern, Sequence, Tuple
 
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
 from di_effect_core.runtime.fingerprints.filesystem import path_stat_token
@@ -543,7 +543,7 @@ _PY36_COMPAT_PATH_PREFIXES: Sequence[str] = (
 )
 _COMPAT_PATH_RE = re.compile(r'(^|[/_.-])compat(?:ibility)?([/_.-]|$)')
 _OWNER_ALIAS_RE = re.compile(r'--owner\b|\bowner\b')
-_MARKERS: Tuple[Tuple[str, re.Pattern], ...] = (
+_MARKERS: Tuple[Tuple[str, Pattern[str]], ...] = (
     ('residue-boundary marker', re.compile(r'\bcompat(?:ibility)?\s+shim(?:s)?\b', re.I)),
     ('forwarding-layer marker', re.compile(r'\bshim\s+layer(?:s)?\b', re.I)),
     ('forwarding-only marker', re.compile(r'\bre-?export(?:ed|s|ing|[-\s]only)?\b', re.I)),

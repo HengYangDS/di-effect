@@ -153,7 +153,7 @@ def resolve_with_metrics(
 
 def resolve_all(
     injector: 'InjectorContext',
-    dep: Union[Mapping[str, object], MapBackend[str, object]],
+    dep: Union[Mapping[str, object], 'MapBackend'],
     overrides: Optional[Mapping[str, object]] = None,
 ) -> Dict[str, object]:
     """Resolve a mapping of dependencies with overrides."""

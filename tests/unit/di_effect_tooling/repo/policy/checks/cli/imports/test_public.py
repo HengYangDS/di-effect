@@ -10,8 +10,8 @@ import pytest
 
 import di_effect_tooling.repo.policy.checks.cli.imports.public as module
 from di_effect_stdlib.io.text import write_text
-from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import capture_reports
-from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import patch_main_check
+from tests._policy_check_cli_reporting_support import capture_reports
+from tests._policy_check_cli_reporting_support import patch_main_check
 
 # ============================================================================
 # Private Helpers

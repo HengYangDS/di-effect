@@ -1,7 +1,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-05-03"
+updated = "2026-05-12"
 
 [scan]
 python_roots = ["packages"]
@@ -416,3 +416,75 @@ path = "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/policy/loa
 symbol = "stabilize_current_module_spec"
 decision = "retain"
 reason = "current identifies the active module spec restored while loading policy modules."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/model/constants.py"
+symbol = "POLICY_WORK_TRACKING_MASTER_SWITCH_USE_MCP_AUTH_FALLBACK_ENV"
+decision = "retain"
+reason = "name mirrors the work-tracking master-switch environment variable contract for MCP authentication fallback."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/model/constants.py"
+symbol = "POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_REQUIRE_READY_ENV"
+decision = "retain"
+reason = "name mirrors the work-tracking master-switch snapshot environment variable contract for readiness gating."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/model/constants.py"
+symbol = "POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_CONTINUE_ON_FAILURE_ENV"
+decision = "retain"
+reason = "name mirrors the work-tracking master-switch snapshot environment variable contract for failure continuation."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/model/constants.py"
+symbol = "POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_RUN_CUTOVER_DRY_RUN_ENV"
+decision = "retain"
+reason = "name mirrors the work-tracking master-switch snapshot environment variable contract for cutover dry-run execution."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/model/constants.py"
+symbol = "POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_USE_MCP_AUTH_FALLBACK_ENV"
+decision = "retain"
+reason = "name mirrors the work-tracking master-switch snapshot environment variable contract for MCP authentication fallback."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/model/constants.py"
+symbol = "POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ARTIFACT_ROOT_ENV"
+decision = "retain"
+reason = "name mirrors the work-tracking master-switch snapshot environment variable contract for artifact root selection."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/model/constants.py"
+symbol = "POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_LATEST_OUTPUT_JSON_ENV"
+decision = "retain"
+reason = "latest names the stable moving-head JSON artifact for work-tracking master-switch snapshots."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/model/constants.py"
+symbol = "POLICY_WORK_TRACKING_OPS_CYCLE_RUN_MASTER_SWITCH_SNAPSHOT_ENV"
+decision = "retain"
+reason = "name mirrors the work-tracking ops-cycle environment variable contract for master-switch snapshot execution."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/model/constants.py"
+symbol = "POLICY_WORK_TRACKING_OPS_CYCLE_STABILITY_MAX_ALLOWED_DRIFT_ENV"
+decision = "retain"
+reason = "name mirrors the work-tracking ops-cycle stability environment variable contract for drift tolerance."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/model/constants.py"
+symbol = "POLICY_WORK_TRACKING_OPS_CYCLE_STABILITY_REQUIRE_OK_STATUS_ENV"
+decision = "retain"
+reason = "name mirrors the work-tracking ops-cycle stability environment variable contract for status gating."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/model/constants.py"
+symbol = "POLICY_WORK_TRACKING_OPS_CYCLE_SNAPSHOT_CONTINUE_ON_FAILURE_ENV"
+decision = "retain"
+reason = "name mirrors the work-tracking ops-cycle snapshot environment variable contract for failure continuation."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/model/constants.py"
+symbol = "POLICY_WORK_TRACKING_OPS_CYCLE_SNAPSHOT_RUN_CUTOVER_DRY_RUN_ENV"
+decision = "retain"
+reason = "name mirrors the work-tracking ops-cycle snapshot environment variable contract for cutover dry-run execution."

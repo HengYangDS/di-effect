@@ -11,10 +11,8 @@ import pytest
 import di_effect_tooling.python.cli.docstr_coverage as run_docstr_coverage
 import di_effect_tooling.repo.policy.runtime.preflight.python as module
 import di_effect_tooling.repo.python_portability.py36_cache as py36_cache
-from tests.unit.di_effect_tooling.repo.policy.runtime.preflight_cache import preflight_cache_env
-from tests.unit.di_effect_tooling.repo.policy.runtime.preflight_cache import (
-    write_preflight_cache_hit,
-)
+from tests._policy_preflight_cache_support import preflight_cache_env
+from tests._policy_preflight_cache_support import write_preflight_cache_hit
 
 # ============================================================================
 # Tests

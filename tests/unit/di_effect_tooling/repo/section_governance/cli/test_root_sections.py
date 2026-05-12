@@ -11,7 +11,7 @@ import pytest
 import di_effect_tooling.cli.reporting.checks.command_lifecycle as command_lifecycle_module
 import di_effect_tooling.repo.section_governance.cli.root_sections as module
 import di_effect_tooling.repo.section_governance.cli.sections as sections_module
-from tests.unit.di_effect_tooling.support.reporting import capture_emit_calls
+from tests._tooling_reporting_support import capture_emit_calls
 
 # ============================================================================
 # Tests

@@ -8,7 +8,7 @@ import pytest
 
 import di_effect_tooling.cli.reporting.output as output_module
 import di_effect_tooling.repo.policy.checks.cli.governance.policy.scope.opportunity_discovery as check_scope
-from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import capture_lines
+from tests._policy_check_cli_reporting_support import capture_lines
 
 # ============================================================================
 # Tests

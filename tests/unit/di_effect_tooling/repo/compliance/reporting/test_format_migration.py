@@ -15,8 +15,8 @@ from tests._factories import capture_run_local_prepared_command
 from tests._json import write_json_document_file
 from tests._namespace import TestNamespace
 from tests._toml import write_toml_text_file
-from tests.unit.di_effect_tooling.support.reporting import capture_message_file_sink
-from tests.unit.di_effect_tooling.support.reporting import capture_message_sink
+from tests._tooling_reporting_support import capture_message_file_sink
+from tests._tooling_reporting_support import capture_message_sink
 
 # ============================================================================
 # Tests

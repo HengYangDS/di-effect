@@ -161,6 +161,9 @@ def _run_server(snapshot_path: Path, args: RuntimeNamespace) -> int:
     os.environ['DI_EFFECT_DATA_MAP_PATH'] = str(snapshot_path)
     if not snapshot_path.exists():
         emit_line(f'warning: snapshot not found at {snapshot_path}', file=sys.stderr)
+    if importlib.util.find_spec('fastapi') is None:
+        emit_line('fastapi is not installed; install it to run the server.', file=sys.stderr)
+        return 1
     if importlib.util.find_spec('uvicorn') is None:
         emit_line('uvicorn is not installed; install it to run the server.', file=sys.stderr)
         return 1

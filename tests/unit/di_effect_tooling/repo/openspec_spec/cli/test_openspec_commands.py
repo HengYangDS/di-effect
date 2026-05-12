@@ -13,12 +13,10 @@ import di_effect_tooling.cli.reporting.checks.report as reporting_module
 import di_effect_tooling.repo.openspec_change.surface.artifact_paths.governed as artifact_paths_governed
 import di_effect_tooling.repo.openspec_change.surface.artifact_paths.inspection as artifact_paths_inspection
 import di_effect_tooling.repo.openspec_spec.cli.checks.artifact_paths as artifact_paths_module
+from tests._openspec_command_support import _disable_reexec
 from tests._toml import write_toml_text_file
-from tests.unit.di_effect_tooling.repo.openspec_spec.cli.openspec_command_support import (
-    _disable_reexec,
-)
-from tests.unit.di_effect_tooling.support.reporting import capture_emit_lines
-from tests.unit.di_effect_tooling.support.reporting import capture_message_sink
+from tests._tooling_reporting_support import capture_emit_lines
+from tests._tooling_reporting_support import capture_message_sink
 
 # ============================================================================
 # Tests

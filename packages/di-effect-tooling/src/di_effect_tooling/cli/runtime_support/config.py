@@ -31,6 +31,7 @@ from di_effect_tooling.config.env import DEFAULT_ENV_PREFIX
 from di_effect_tooling.config.env import env_overrides
 from di_effect_tooling.config.env import env_prefix_from_path
 from di_effect_tooling.config.files import load_config_mapping
+from di_effect_tooling.repo.python_ast.resolution.literals import string_literal_value
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
@@ -331,9 +332,9 @@ def _command_surface_profile_env_key(source_path: Path) -> Optional[str]:
 
 
 def _string_literal(node: Optional[ast.AST]) -> Optional[str]:
-    if isinstance(node, ast.Constant) and isinstance(node.value, str):
-        return node.value
-    return None
+    if node is None:
+        return None
+    return string_literal_value(node)
 
 
 def _resolve_source_path(path: Path) -> Optional[Path]:

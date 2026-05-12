@@ -19,6 +19,7 @@ from di_effect_tooling.repo.module_layout.rules.bindings import all_assign_line
 from di_effect_tooling.repo.module_layout.rules.bindings import all_entries
 from di_effect_tooling.repo.module_layout.rules.definitions import _collect_defined_names
 from di_effect_tooling.repo.module_layout.rules.definitions import _collect_imported_names
+from di_effect_tooling.repo.python_ast.patterns import is_docstring_expr
 
 # ============================================================================
 # Public API
@@ -241,8 +242,7 @@ def _body_without_docstring(tree: ast.Module) -> List[ast.stmt]:
     first = body[0]
     if not isinstance(first, ast.Expr):
         return body
-    value = first.value
-    if not isinstance(value, ast.Constant) or not isinstance(value.value, str):
+    if not is_docstring_expr(first):
         return body
     return body[1:]
 

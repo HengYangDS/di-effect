@@ -16,8 +16,10 @@ from typing import Callable
 from typing import Dict
 from typing import cast
 
+import typing_extensions
 from typing_extensions import Protocol
-from typing_extensions import dataclass_transform
+
+import di_effect_compat.runtime.dataclass_transform_compat as dataclass_transform_compat
 
 # ============================================================================
 # Types and Constants
@@ -25,6 +27,7 @@ from typing_extensions import dataclass_transform
 
 _ClassT = typing.TypeVar('_ClassT', bound=type)
 _FieldT = typing.TypeVar('_FieldT')
+DATACLASS_TRANSFORM_FIELD_SPECIFIERS_READY = dataclass_transform_compat.FIELD_SPECIFIERS_READY
 
 # ============================================================================
 # Public API
@@ -81,7 +84,7 @@ def define(**kwargs: object) -> Callable[[_ClassT], _ClassT]:
     """Return an attrs.define decorator."""
 
 
-@dataclass_transform(field_specifiers=(field,))
+@typing_extensions.dataclass_transform(field_specifiers=(field,))
 def define(*args: object, **kwargs: object) -> object:
     """Create an attrs class with a slots policy safe for generics."""
     return _DEFINE(*args, **kwargs)
@@ -97,7 +100,7 @@ def frozen(**kwargs: object) -> Callable[[_ClassT], _ClassT]:
     """Return an attrs.frozen decorator."""
 
 
-@dataclass_transform(field_specifiers=(field,))
+@typing_extensions.dataclass_transform(field_specifiers=(field,))
 def frozen(*args: object, **kwargs: object) -> object:
     """Create an immutable attrs class with a slots policy safe for generics."""
     return _FROZEN(*args, **kwargs)
@@ -113,7 +116,7 @@ def mutable(**kwargs: object) -> Callable[[_ClassT], _ClassT]:
     """Return an attrs.mutable decorator."""
 
 
-@dataclass_transform(field_specifiers=(field,))
+@typing_extensions.dataclass_transform(field_specifiers=(field,))
 def mutable(*args: object, **kwargs: object) -> object:
     """Create a mutable attrs class with a slots policy safe for generics."""
     return _MUTABLE(*args, **kwargs)

@@ -11,6 +11,7 @@ from typing import Optional
 from typing import Tuple
 from typing import cast
 
+from di_effect_compat.stdlib.datetime import date_fromisoformat
 from di_effect_tooling.repo.policy.checks.surfaces.governance.authority._tooling_core.policy.constants import (
     _STATUS_MIGRATION_INVENTORY,
 )
@@ -163,7 +164,7 @@ def _optional_date(raw: object, *, label: str) -> Optional[date]:
         return None
     token = require_string(raw, field=label)
     try:
-        return date.fromisoformat(token)
+        return date_fromisoformat(token)
     except ValueError as exc:
         raise ValueError(f'{label} must use YYYY-MM-DD: {token!r}') from exc
 

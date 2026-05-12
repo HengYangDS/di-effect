@@ -19,7 +19,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 from di_effect_tooling.repo.runtime.commands.checks.repo.portability import (
     build_repo_portability_check_command,
 )
-from tests.unit.di_effect_tooling.support.reporting import capture_emit_lines
+from tests._tooling_reporting_support import capture_emit_lines
 
 # ============================================================================
 # Tests
@@ -190,12 +190,15 @@ def test_python_policy_steps_skip_docstring_gates_when_collectors_have_no_target
         'docs/guide.md',
         python_executable=sys.executable,
     )
-    assert ty_steps[0]['command'] == build_command_plane_tool_command(
-        'repo.check.quality.ty',
-        'packages/demo/src/demo.py',
-        python_executable=sys.executable,
-    )
-    assert ty_steps[0]['step_id'] == 'python.ty'
+    if sys.version_info < (3, 8):
+        assert ty_steps == []
+    else:
+        assert ty_steps[0]['command'] == build_command_plane_tool_command(
+            'repo.check.quality.ty',
+            'packages/demo/src/demo.py',
+            python_executable=sys.executable,
+        )
+        assert ty_steps[0]['step_id'] == 'python.ty'
 
 
 def test_docstring_scope_collectors_split_signature_and_coverage_targets(tmp_path: Path) -> None:

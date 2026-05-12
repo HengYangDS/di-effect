@@ -141,6 +141,8 @@ def test_run_injects_local_changed_scope_env(
         'root': tmp_path,
         'output_path': module._LOCAL_SCOPE_MANIFEST,  # noqa: SLF001
     }
+    manifest_path = tmp_path / 'var/tmp/ci/act/governance-facts.json'
+    manifest_mount = f'{manifest_path.parent}:{manifest_path.parent}:ro'
     assert captured['command'] == [
         '/usr/bin/act',
         'push',
@@ -150,12 +152,12 @@ def test_run_injects_local_changed_scope_env(
         'ci-fast',
         '-P',
         'ubuntu-latest=ghcr.io/catthehacker/ubuntu:act-latest',
+        '--container-options',
+        f'-v {manifest_mount}',
         '--env',
-        'DI_EFFECT_GOVERNANCE_FACTS_MANIFEST=var/tmp/ci/act/governance-facts.json',
+        f'DI_EFFECT_GOVERNANCE_FACTS_MANIFEST={manifest_path}',
         '--env',
         'DI_EFFECT_CHANGED_SCOPE_AUTHORITY=governance_facts',
-        '--env',
-        'DI_EFFECT_ACT_LOCAL_GOVERNANCE_FACTS_JSON={"paths":[".config/ci/act.local.yml"],"schema_version":1}',
         '--env',
         'DI_EFFECT_ACT_LOCAL_REQUIRED_MCP_SERVICES=openspec',
         '--container-architecture',
@@ -165,6 +167,58 @@ def test_run_injects_local_changed_scope_env(
         'root': tmp_path,
         'paths': (Path('var/tmp/ci/act/governance-facts.json'),),
     }
+    assert 'DI_EFFECT_ACT_LOCAL_GOVERNANCE_FACTS_JSON=' not in ' '.join(captured['command'])
+
+
+def test_run_keeps_large_local_changed_scope_payload_out_of_act_argv(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    captured = {}
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'find_executable', lambda _name: '/usr/bin/act')
+
+    def _fake_materialize(_root: object, **_kwargs: object) -> object:
+        return LocalChangedScopeFacts(
+            payload={'schema_version': 1, 'paths': ['tests/test_demo.py']},
+            payload_json='{"paths":[' + ('"tests/test_demo.py",' * 5000) + ']}',
+            manifest_rel='var/tmp/ci/act/governance-facts.json',
+            env_bindings=(
+                (
+                    'DI_EFFECT_GOVERNANCE_FACTS_MANIFEST',
+                    'var/tmp/ci/act/governance-facts.json',
+                ),
+                ('DI_EFFECT_CHANGED_SCOPE_AUTHORITY', 'governance_facts'),
+            ),
+            cleanup_paths=(Path('var/tmp/ci/act/governance-facts.json'),),
+            required_mcp_services=(),
+        )
+
+    def _fake_run(command: object, **_kwargs: object) -> object:  # noqa: ANN001
+        captured['command'] = list(command)
+        return command_result()
+
+    monkeypatch.setattr(module, 'materialize_local_changed_scope_facts', _fake_materialize)
+    monkeypatch.setattr(module, 'run_command', _fake_run)
+
+    code = module.run(
+        TestNamespace(
+            event='push',
+            workflow='.config/ci/act.local.matrix.yml',
+            job='python-portability',
+            dry_run=False,
+            verbose=False,
+            actor='',
+            pull=False,
+            platform_image='ubuntu-latest=ghcr.io/catthehacker/ubuntu:act-latest',
+            extra_args=[],
+        )
+    )
+
+    command_text = ' '.join(captured['command'])
+    assert code == 0
+    assert 'DI_EFFECT_ACT_LOCAL_GOVERNANCE_FACTS_JSON=' not in command_text
+    assert 'tests/test_demo.py' not in command_text
+    assert len(command_text) < 2048
 
 
 def test_normalize_runtime_args_supports_compact_runtime_surface() -> None:

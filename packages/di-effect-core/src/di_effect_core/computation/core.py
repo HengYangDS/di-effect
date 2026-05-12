@@ -138,7 +138,7 @@ class Computation(Generic[R, E, T]):
         """Create a Computation from a pure callable."""
 
         def _run(ctx: Dict[str, object]) -> Result[E, T]:
-            return cast(Result[E, T], Result.success(fn(**ctx)))
+            return cast('Result[E, T]', Result.success(fn(**ctx)))
 
         if map_backend_selection is None:
             comp = cls(fn=fn, effect=Effect(_run))

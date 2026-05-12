@@ -22,6 +22,8 @@ from typing import Tuple
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.layout.githooks import GITHOOK_EXTENSIONLESS_SCAN_ROOTS
 from di_effect_tooling.repo.python_ast.files import iter_repo_python_paths
+from di_effect_tooling.repo.python_ast.resolution.literals import is_literal_value
+from di_effect_tooling.repo.python_ast.resolution.literals import string_literal_value
 
 # ============================================================================
 # Types and Constants
@@ -219,7 +221,7 @@ def _resolve_env_argument(node: ast.Call) -> Optional[ast.AST]:
 
 
 def _is_explicit_none(node: ast.AST) -> bool:
-    return isinstance(node, ast.Constant) and node.value is None
+    return is_literal_value(node, None)
 
 
 def _resolve_repo_module_name(
@@ -472,9 +474,10 @@ def _call_name(node: ast.AST) -> str:
 
 
 def _literal_string(node: ast.AST) -> Optional[str]:
-    if not isinstance(node, ast.Constant) or not isinstance(node.value, str):
+    value = string_literal_value(node)
+    if value is None:
         return None
-    token = str(node.value).strip()
+    token = value.strip()
     return token or None
 
 

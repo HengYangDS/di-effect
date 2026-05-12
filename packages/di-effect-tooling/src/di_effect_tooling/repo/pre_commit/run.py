@@ -10,13 +10,15 @@ Boundary: pre-commit invocation only; explicit scoped execution stays in ``repo.
 # ============================================================================
 
 import os
+import sys
 from argparse import Namespace
 from pathlib import Path
+from typing import Any
+from typing import Optional
+from typing import Tuple
 from typing import cast
 
-from pre_commit.commands import run as pre_commit_run
-from pre_commit.store import Store
-
+from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
@@ -25,6 +27,16 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 # ============================================================================
 
 DEFAULT_CONFIG_RELATIVE = Path('.pre-commit-fast.yaml')
+pre_commit_run: Any = None
+Store: Any = None
+try:
+    from pre_commit.commands import run as _pre_commit_run_module
+    from pre_commit.store import Store as _PreCommitStore
+except ImportError:
+    pass
+else:
+    pre_commit_run = _pre_commit_run_module
+    Store = _PreCommitStore
 
 # ============================================================================
 # Public API
@@ -37,8 +49,18 @@ def run(args: RuntimeNamespace) -> int:
     os.chdir(root)
     config_file = _resolve_config_path(root, str(args.config))
     run_args = _build_run_args(args)
+    runtime = _pre_commit_runtime()
+    if runtime is None:
+        emit_line(_missing_pre_commit_dependency_message())
+        return 2
+    pre_commit_run_module, store_factory = runtime
     return int(
-        pre_commit_run.run(config_file, Store(), cast(Namespace, run_args), environ=os.environ)
+        pre_commit_run_module.run(
+            config_file,
+            store_factory(),
+            cast(Namespace, run_args),
+            environ=os.environ,
+        )
     )
 
 
@@ -78,4 +100,17 @@ def _build_run_args(parsed: RuntimeNamespace) -> RuntimeNamespace:
         show_diff_on_failure=bool(parsed.show_diff_on_failure),
         to_ref=None,
         verbose=bool(parsed.verbose),
+    )
+
+
+def _pre_commit_runtime() -> Optional[Tuple[Any, Any]]:
+    if pre_commit_run is None or Store is None:
+        return None
+    return cast(Any, pre_commit_run), Store
+
+
+def _missing_pre_commit_dependency_message() -> str:
+    return (
+        'Pre-commit command failed: missing optional dependency pre_commit '
+        f'(python={sys.executable}); use a Python lane with pre-commit installed.'
     )

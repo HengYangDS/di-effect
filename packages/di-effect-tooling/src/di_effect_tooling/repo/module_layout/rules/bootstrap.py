@@ -15,6 +15,9 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_tooling.repo.python_ast.resolution.literals import is_literal_value
+from di_effect_tooling.repo.python_ast.resolution.literals import literal_value
+
 # ============================================================================
 # Types and Constants
 # ============================================================================
@@ -75,6 +78,7 @@ _BOOTSTRAP_CALL_NAMES = {
     'root_path_bootstrap.bootstrap_repo_paths',
     'sys.path.insert',
 }
+_MISSING_LITERAL = object()
 
 # ============================================================================
 # Public API
@@ -251,7 +255,7 @@ def _is_main_guard(node: ast.AST) -> bool:
         return isinstance(expr, ast.Name) and expr.id == '__name__'
 
     def _is_main(expr: ast.AST) -> bool:
-        return isinstance(expr, ast.Constant) and expr.value == '__main__'
+        return is_literal_value(expr, '__main__')
 
     return (_is_name(left) and _is_main(right)) or (_is_name(right) and _is_main(left))
 
@@ -308,12 +312,16 @@ def _is_empty_package_guard(node: ast.AST) -> bool:
     values: Tuple[object, ...]
     if isinstance(comparator, (ast.Set, ast.Tuple, ast.List)):
         values = tuple(
-            element.value for element in comparator.elts if isinstance(element, ast.Constant)
+            value
+            for element in comparator.elts
+            for value in (literal_value(element, default=_MISSING_LITERAL),)
+            if value is not _MISSING_LITERAL
         )
-    elif isinstance(comparator, ast.Constant):
-        values = (comparator.value,)
     else:
-        return False
+        value = literal_value(comparator, default=_MISSING_LITERAL)
+        if value is _MISSING_LITERAL:
+            return False
+        values = (value,)
     return isinstance(node.ops[0], (ast.In, ast.Eq)) and set(values) <= {None, ''}
 
 

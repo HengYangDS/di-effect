@@ -13,6 +13,7 @@ import os
 import subprocess
 from collections.abc import Mapping as MappingABC
 from pathlib import Path
+from typing import Any
 from typing import Dict
 from typing import List
 from typing import Mapping
@@ -91,19 +92,12 @@ def run_command(
     """Run a subprocess command and return the completed process."""
     resolved_config = _resolve_run_command_config(config=config, kwargs=kwargs)
     _validate_run_command_config(resolved_config)
+    run_kwargs = _subprocess_run_kwargs(resolved_config)
+    check = bool(run_kwargs.pop('check'))
     return subprocess.run(
         _normalize_command_argv(command, cwd=resolved_config.cwd),
-        cwd=_process_cwd(resolved_config.cwd),
-        env=resolved_config.env,
-        stdin=resolved_config.stdin,
-        input=resolved_config.input,
-        stdout=_stdout_target(resolved_config),
-        stderr=_stderr_target(resolved_config),
-        timeout=resolved_config.timeout,
-        text=resolved_config.text,
-        encoding=resolved_config.encoding,
-        errors=resolved_config.errors,
-        check=resolved_config.check,
+        check=check,
+        **cast(Any, run_kwargs),
     )
 
 
@@ -162,6 +156,24 @@ def start_detached_command(
 
 def _process_cwd(cwd: Optional[Path]) -> Optional[str]:
     return str(cwd) if cwd is not None else None
+
+
+def _subprocess_run_kwargs(config: CommandRunConfig) -> Dict[str, object]:
+    kwargs: Dict[str, object] = {
+        'cwd': _process_cwd(config.cwd),
+        'env': config.env,
+        'input': config.input,
+        'stdout': _stdout_target(config),
+        'stderr': _stderr_target(config),
+        'timeout': config.timeout,
+        'universal_newlines': config.text,
+        'encoding': config.encoding,
+        'errors': config.errors,
+        'check': config.check,
+    }
+    if config.input is None or config.stdin is not None:
+        kwargs['stdin'] = config.stdin
+    return kwargs
 
 
 def _normalize_command_argv(command: Sequence[str], *, cwd: Optional[Path]) -> List[str]:

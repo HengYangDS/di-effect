@@ -9,11 +9,11 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.docs.governance.registry.orphans as module
+from tests._docs_reporting_checks_support import assert_structured_report
+from tests._docs_reporting_checks_support import capture_reports
 from tests._namespace import TestNamespace
 from tests._toml import write_toml_text_file
-from tests.unit.di_effect_tooling.docs.reporting.checks import assert_structured_report
-from tests.unit.di_effect_tooling.docs.reporting.checks import capture_reports
-from tests.unit.di_effect_tooling.support.reporting import capture_emit_calls
+from tests._tooling_reporting_support import capture_emit_calls
 
 # ============================================================================
 # Tests

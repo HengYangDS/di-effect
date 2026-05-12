@@ -40,7 +40,7 @@ ENV_FINGERPRINT_SOURCES = (
     '.config/requirements/requirements-dev.txt',
     'pyproject.toml',
 )
-_ENV_FINGERPRINT: Optional[str] = None
+_ENV_FINGERPRINT = None  # type: Optional[str]
 
 # ============================================================================
 # Public API

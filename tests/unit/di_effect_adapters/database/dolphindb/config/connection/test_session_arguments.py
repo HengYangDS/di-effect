@@ -6,9 +6,7 @@
 
 from di_effect_adapters.database.dolphindb.config.connection.session import DdbSessionOptions
 from di_effect_adapters.database.dolphindb.config.connection.session import session_argument_items
-from tests.unit.di_effect_adapters.database.dolphindb.helpers.config import (
-    build_ddb_connection_config,
-)
+from tests._dolphindb_support_config import build_ddb_connection_config
 
 # ============================================================================
 # Tests

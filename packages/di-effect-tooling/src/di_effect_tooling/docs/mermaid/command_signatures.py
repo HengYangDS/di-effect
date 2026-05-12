@@ -38,7 +38,6 @@ def build_layout_compare_command_signature(
     """Return the tracked Mermaid layout-compare command signature."""
     return inspect.Signature(
         parameters=[
-            _parameter('ctx', annotation=typer.Context),
             _option_parameter(
                 defaults,
                 'root',
@@ -118,7 +117,6 @@ def build_render_command_signature(
     """Return the tracked Mermaid render command signature."""
     return inspect.Signature(
         parameters=[
-            _parameter('ctx', annotation=typer.Context),
             _option_parameter(
                 defaults,
                 'root',

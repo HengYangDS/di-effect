@@ -13,13 +13,9 @@ from typing import Dict
 import pytest
 
 import repo_path_bootstrap as module
+from tests._entrypoint_bootstrap_support import write_package_topology
+from tests._entrypoint_bootstrap_support import write_repo_markers
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_tooling.repo.runtime.entrypoints.bootstrap._support import (
-    write_package_topology,
-)
-from tests.unit.di_effect_tooling.repo.runtime.entrypoints.bootstrap._support import (
-    write_repo_markers,
-)
 
 # ============================================================================
 # Test Data
@@ -207,7 +203,7 @@ def test_bootstrap_repo_paths_routes_pycache_to_var_cache(
 
         module.bootstrap_repo_paths(repo_root)
 
-        if sys.version_info >= (3, 14):
+        if sys.version_info >= (3, 14) or not hasattr(sys, 'pycache_prefix'):
             assert sys.dont_write_bytecode is True
             assert os.environ[module._PYTHONDONTWRITEBYTECODE_ENV] == '1'  # noqa: SLF001
             return

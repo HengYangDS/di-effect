@@ -10,10 +10,11 @@ Boundary: CLI binding plus subprocess execution only.
 # ============================================================================
 
 import tempfile
-from collections.abc import Iterable
+from collections.abc import Iterable as IterableABC
 from collections.abc import Mapping as MappingABC
 from pathlib import Path
 from typing import Dict
+from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Set
@@ -583,7 +584,7 @@ def _deptry_pyproject_filename() -> str:
 def _string_tuple(value: object) -> Tuple[str, ...]:
     if isinstance(value, str):
         return (value,)
-    if not isinstance(value, Iterable) or isinstance(value, MappingABC):
+    if not isinstance(value, IterableABC) or isinstance(value, MappingABC):
         return ()
     return tuple(str(item) for item in value)
 

@@ -15,7 +15,6 @@ from typing import Tuple
 
 import di_effect_compat.runtime.attrs as attrs
 from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_core.computation.core import Computation
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.spec.core import StepSpec
 from di_effect_data.pipeline.spec.normalization import Edge
@@ -30,7 +29,7 @@ class PipelinePlan:
     """Compiled pipeline with deterministic ordering."""
 
     spec: PipelineSpec
-    computations: MapBackend[str, Computation]
+    computations: 'MapBackend'
     order: Tuple[str, ...]
     edges: Tuple[Edge, ...]
     ir: Optional[Mapping[str, object]] = None

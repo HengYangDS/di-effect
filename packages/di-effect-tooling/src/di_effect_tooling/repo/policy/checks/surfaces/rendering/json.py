@@ -26,6 +26,8 @@ from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.git.commands.changes import git_changed_files
 from di_effect_tooling.repo.paths.resolution import resolve_repo_input_path
 from di_effect_tooling.repo.policy.checks.results import ScopedIssueResult
+from di_effect_tooling.repo.python_ast.resolution.literals import is_literal_value
+from di_effect_tooling.repo.python_ast.resolution.literals import string_literal_value
 from di_effect_tooling.repo.runtime.changed_scope.repo_state import RepoStateScope
 
 from ._json.policy import JSON_RENDERING_ALLOWED_PATHS
@@ -222,7 +224,7 @@ def _is_allowed(path: Path, root: Path) -> bool:
 
 
 def _is_forbidden_bool_constant(node: ast.AST) -> bool:
-    return isinstance(node, ast.Constant) and node.value is FORBIDDEN_BOOL
+    return is_literal_value(node, FORBIDDEN_BOOL)
 
 
 def _is_json_dumps_call(node: ast.AST) -> bool:
@@ -249,7 +251,7 @@ def _is_json_render_expr(node: ast.AST) -> bool:
 
 
 def _is_newline_constant(node: ast.AST) -> bool:
-    return isinstance(node, ast.Constant) and node.value == '\n'
+    return is_literal_value(node, '\n')
 
 
 def _is_raw_newline_json_render(node: ast.AST) -> bool:
@@ -260,8 +262,10 @@ def _is_raw_newline_json_render(node: ast.AST) -> bool:
     if not isinstance(node, ast.JoinedStr):
         return False
     has_newline = any(
-        isinstance(value, ast.Constant) and isinstance(value.value, str) and '\n' in value.value
+        '\n' in text
         for value in node.values
+        for text in (string_literal_value(value),)
+        if text is not None
     )
     return has_newline and _is_json_render_expr(node)
 

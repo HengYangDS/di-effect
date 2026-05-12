@@ -14,7 +14,7 @@ import pytest
 import di_effect_tooling.cli.reporting.checks.command_lifecycle as lifecycle_module
 import di_effect_tooling.cli.reporting.checks.lifecycle.changed_scope as changed_lifecycle_module
 import di_effect_tooling.cli.reporting.checks.root_issue_check as module
-from tests.unit.di_effect_tooling.support.reporting import capture_issue_check_calls
+from tests._tooling_reporting_support import capture_issue_check_calls
 
 # ============================================================================
 # Private Helpers

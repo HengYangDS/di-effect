@@ -9,13 +9,13 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.docs.governance.integrity.redirect_mapping_duplication as module
+from tests._docs_reporting_checks_support import assert_check_skip
+from tests._docs_reporting_checks_support import assert_check_success
+from tests._docs_reporting_checks_support import assert_failure_report
+from tests._docs_reporting_checks_support import capture_lines
+from tests._docs_reporting_checks_support import capture_reports
 from tests._namespace import TestNamespace
 from tests._toml import write_toml_mapping_file
-from tests.unit.di_effect_tooling.docs.reporting.checks import assert_check_skip
-from tests.unit.di_effect_tooling.docs.reporting.checks import assert_check_success
-from tests.unit.di_effect_tooling.docs.reporting.checks import assert_failure_report
-from tests.unit.di_effect_tooling.docs.reporting.checks import capture_lines
-from tests.unit.di_effect_tooling.docs.reporting.checks import capture_reports
 
 # ============================================================================
 # Tests

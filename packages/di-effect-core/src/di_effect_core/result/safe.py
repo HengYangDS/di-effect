@@ -79,13 +79,13 @@ def map_safe(
 ) -> Result[F, U]:
     """Map a Result value with exception capture."""
     if isinstance(result, Failure):
-        return cast(Result[F, U], result)
+        return cast('Result[F, U]', result)
     exc_types = cast(Tuple[Type[F], ...], exceptions or DEFAULT_SAFE_EXCEPTIONS)
     try:
         return result.map(fn)
     except exc_types as exc:
         return cast(
-            Result[F, U],
+            'Result[F, U]',
             Result.failure(
                 exc,
                 tracing=cast(Mapping[str, object], result.tracing_context),
@@ -101,13 +101,13 @@ def flat_map_safe(
 ) -> Result[F, U]:
     """Flat-map a Result value with exception capture."""
     if isinstance(result, Failure):
-        return cast(Result[F, U], result)
+        return cast('Result[F, U]', result)
     exc_types = cast(Tuple[Type[F], ...], exceptions or DEFAULT_SAFE_EXCEPTIONS)
     try:
         return result.flat_map(fn)
     except exc_types as exc:
         return cast(
-            Result[F, U],
+            'Result[F, U]',
             Result.failure(
                 exc,
                 tracing=cast(Mapping[str, object], result.tracing_context),

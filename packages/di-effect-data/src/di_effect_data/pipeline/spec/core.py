@@ -58,7 +58,7 @@ class StepSpec:
 
     name: str
     fn: StepCallable
-    deps: Optional[MapBackend[str, object]] = attrs.field(
+    deps: Optional['MapBackend'] = attrs.field(
         default=None,
         converter=_to_deps,
     )
@@ -76,7 +76,7 @@ class StepSpec:
         default=(),
         converter=_to_tuple,
     )
-    metadata: MapBackend[str, object] = attrs.field(
+    metadata: 'MapBackend' = attrs.field(
         factory=map_backend,
         converter=map_backend,
     )
@@ -117,9 +117,7 @@ class PipelineSpec:
     )
     _explicit_edges: Tuple[Edge, ...] = attrs.field(default=(), init=False, repr=False, eq=False)
     _step_names: Tuple[str, ...] = attrs.field(default=(), init=False, repr=False, eq=False)
-    _step_map: MapBackend[str, StepSpec] = attrs.field(
-        factory=map_backend, init=False, repr=False, eq=False
-    )
+    _step_map: 'MapBackend' = attrs.field(factory=map_backend, init=False, repr=False, eq=False)
     _deterministic_edges: Tuple[Edge, ...] = attrs.field(
         default=(),
         init=False,
@@ -152,7 +150,7 @@ class PipelineSpec:
         default=(),
         converter=_to_tuple,
     )
-    metadata: MapBackend[str, object] = attrs.field(
+    metadata: 'MapBackend' = attrs.field(
         factory=map_backend,
         converter=map_backend,
     )
@@ -262,7 +260,7 @@ class PipelineSpec:
         step: StepSpec,
         *,
         defaults: Optional[Mapping[str, object]] = None,
-    ) -> MapBackend[str, object]:
+    ) -> 'MapBackend':
         """Merge pipeline and step metadata for execution."""
         return merge_metadata(self.metadata, step.metadata, defaults=defaults)
 

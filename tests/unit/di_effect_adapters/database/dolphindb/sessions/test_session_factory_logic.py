@@ -10,17 +10,15 @@ from di_effect_adapters.database.dolphindb.config.connection.connect import DdbC
 from di_effect_adapters.database.dolphindb.config.connection.endpoint import DdbEndpoint
 from di_effect_adapters.database.dolphindb.config.connection.session import DdbSessionOptions
 from di_effect_adapters.database.dolphindb.sessions.factory import create_dolphindb_session
-from tests.unit.di_effect_adapters.database.dolphindb.helpers.config import (
-    build_ddb_connection_config,
-)
-from tests.unit.di_effect_adapters.database.dolphindb.helpers.stubs import AddressCredentialSession
-from tests.unit.di_effect_adapters.database.dolphindb.helpers.stubs import AddressSession
-from tests.unit.di_effect_adapters.database.dolphindb.helpers.stubs import HostPortSession
-from tests.unit.di_effect_adapters.database.dolphindb.helpers.stubs import KeywordModule
-from tests.unit.di_effect_adapters.database.dolphindb.helpers.stubs import KeywordSession
-from tests.unit.di_effect_adapters.database.dolphindb.helpers.stubs import NoConnectSession
-from tests.unit.di_effect_adapters.database.dolphindb.helpers.stubs import RecordingSession
-from tests.unit.di_effect_adapters.database.dolphindb.helpers.stubs import StaticSessionModule
+from tests._dolphindb_support_config import build_ddb_connection_config
+from tests._dolphindb_support_stubs import AddressCredentialSession
+from tests._dolphindb_support_stubs import AddressSession
+from tests._dolphindb_support_stubs import HostPortSession
+from tests._dolphindb_support_stubs import KeywordModule
+from tests._dolphindb_support_stubs import KeywordSession
+from tests._dolphindb_support_stubs import NoConnectSession
+from tests._dolphindb_support_stubs import RecordingSession
+from tests._dolphindb_support_stubs import StaticSessionModule
 
 # ============================================================================
 # Tests

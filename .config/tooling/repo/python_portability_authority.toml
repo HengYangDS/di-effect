@@ -24,6 +24,13 @@ disallowed_runtime_modules = ["attrs"]
 disallowed_stdlib = ["dataclasses"]
 
 [[authority]]
+name = "python_portability.dataclass_transform"
+authority_kind = "python_portability"
+canonical_module = "di_effect_compat.runtime.dataclass_transform_compat"
+canonical_symbols = ["FIELD_SPECIFIERS_READY"]
+raw_external_dependencies = []
+
+[[authority]]
 name = "python_portability.cache"
 authority_kind = "python_portability"
 canonical_module = "di_effect_compat.runtime.cache"
@@ -101,6 +108,16 @@ authority_kind = "python_portability"
 canonical_module = "di_effect_compat.stdlib.strings"
 canonical_symbols = ["removesuffix"]
 raw_external_dependencies = []
+
+[[authority]]
+name = "python_portability.shlex"
+authority_kind = "python_portability"
+canonical_module = "di_effect_compat.stdlib.shlex"
+canonical_symbols = ["shell_join"]
+raw_external_dependencies = []
+
+[authority.import_policy]
+disallowed_stdlib_module_symbols = ["shlex:join"]
 
 [[authority]]
 name = "python_portability.toml"

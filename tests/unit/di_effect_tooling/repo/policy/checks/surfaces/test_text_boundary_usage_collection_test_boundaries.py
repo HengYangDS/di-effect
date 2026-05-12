@@ -8,12 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from tests.unit.di_effect_tooling.repo.policy.checks.surfaces._text_boundary_usage_collection_test_support import (
-    module,
-)
-from tests.unit.di_effect_tooling.repo.policy.checks.surfaces._text_boundary_usage_collection_test_support import (
-    write_python_file,
-)
+from tests._text_boundary_usage_collection_support import module
+from tests._text_boundary_usage_collection_support import write_python_file
 
 # ============================================================================
 # Tests

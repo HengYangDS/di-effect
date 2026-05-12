@@ -33,19 +33,23 @@ async def _run_async_flow() -> None:
     assert result.unwrap() == 'ok'
 
 
+def _asyncio_run(coro: object) -> object:
+    runner = getattr(asyncio, 'run', None)
+    if runner is not None:
+        return runner(coro)
+    loop = asyncio.new_event_loop()
+    try:
+        asyncio.set_event_loop(loop)
+        return loop.run_until_complete(coro)
+    finally:
+        loop.close()
+        asyncio.set_event_loop(None)
+
+
 # ============================================================================
 # Tests
 # ============================================================================
 
 
 def test_async_flow() -> None:
-    if hasattr(asyncio, 'run'):
-        asyncio.run(_run_async_flow())
-        return
-    loop = asyncio.new_event_loop()
-    try:
-        asyncio.set_event_loop(loop)
-        loop.run_until_complete(_run_async_flow())
-    finally:
-        loop.close()
-        asyncio.set_event_loop(None)
+    _asyncio_run(_run_async_flow())

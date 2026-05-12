@@ -15,7 +15,7 @@ from di_effect_tooling.repo.task_worktree.handoff.scope import DirtyWorktreeScop
 from di_effect_tooling.repo.task_worktree.primary.status import PrimaryWorktreeStatus
 from di_effect_tooling.repo.task_worktree.primary.status import WorktreeInfo
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_tooling.support.reporting import capture_emit_lines
+from tests._tooling_reporting_support import capture_emit_lines
 
 # ============================================================================
 # Private Helpers

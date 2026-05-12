@@ -13,6 +13,8 @@ import ast
 from typing import List
 from typing import Optional
 
+from di_effect_tooling.repo.python_ast.resolution.literals import string_literal_value
+
 # ============================================================================
 # Public API
 # ============================================================================
@@ -66,8 +68,9 @@ def all_entries(tree: ast.Module) -> Optional[List[str]]:
             return None
         entries: List[str] = []
         for elt in value.elts:
-            if not (isinstance(elt, ast.Constant) and isinstance(elt.value, str)):
+            entry = string_literal_value(elt)
+            if entry is None:
                 return None
-            entries.append(elt.value)
+            entries.append(entry)
         return entries
     return None

@@ -11,7 +11,7 @@ import pytest
 import di_effect_tooling.workflow.execution.orchestration.web_flask as module
 from tests._json import parse_json_document_text
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_tooling.support.evidence import capture_evidence_session
+from tests._tooling_evidence_support import capture_evidence_session
 
 # ============================================================================
 # Private Helpers

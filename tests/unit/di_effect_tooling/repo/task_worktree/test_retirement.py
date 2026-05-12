@@ -9,10 +9,10 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.repo.task_worktree.retirement as module
-from tests.unit.di_effect_tooling.repo.task_support import add_task_worktree
-from tests.unit.di_effect_tooling.repo.task_support import create_task_branch
-from tests.unit.di_effect_tooling.repo.task_support import init_repo
-from tests.unit.di_effect_tooling.repo.task_support import run_git
+from tests._task_support import add_task_worktree
+from tests._task_support import create_task_branch
+from tests._task_support import init_repo
+from tests._task_support import run_git
 
 # ============================================================================
 # Tests

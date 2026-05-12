@@ -14,6 +14,9 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_tooling.repo.python_ast.patterns import is_docstring_expr
+from di_effect_tooling.repo.python_ast.patterns import top_level_statement_spans
+
 # ============================================================================
 # Public API
 # ============================================================================
@@ -21,14 +24,7 @@ from typing import Tuple
 
 def is_docstring(node: ast.AST) -> bool:
     """Return whether one AST node is a docstring expression."""
-    if not isinstance(node, ast.Expr):
-        return False
-    value = node.value
-    if type(value).__name__ == 'Str' and isinstance(getattr(value, 's', None), str):
-        return True
-    if type(value).__name__ != 'Constant':
-        return False
-    return isinstance(getattr(value, 'value', None), str)
+    return is_docstring_expr(node)
 
 
 def decorator_base_name(node: ast.AST) -> str:
@@ -43,17 +39,14 @@ def decorator_base_name(node: ast.AST) -> str:
 def collect_top_level_nodes(tree: ast.Module) -> List[Tuple[str, int, int]]:
     """Return top-level node kinds with start/end line spans."""
     nodes: List[Tuple[str, int, int]] = []
-    for node in tree.body:
+    total_lines = _module_total_lines(tree)
+    for node, start_index, end_index in top_level_statement_spans(tree.body, total_lines):
         if is_docstring(node):
             continue
-        start = getattr(node, 'lineno', None)
-        if start is None:
-            continue
-        end = getattr(node, 'end_lineno', start)
         kind = 'other'
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             kind = 'def'
-        nodes.append((kind, start, end))
+        nodes.append((kind, start_index + 1, end_index))
     return nodes
 
 
@@ -91,3 +84,13 @@ def _nearest_node(
         if node[1] > line and (nearest is None or node[1] < nearest[1]):
             nearest = node
     return nearest
+
+
+def _module_total_lines(tree: ast.Module) -> int:
+    line_numbers = [
+        int(line)
+        for node in ast.walk(tree)
+        for line in (getattr(node, 'end_lineno', None), getattr(node, 'lineno', None))
+        if isinstance(line, int)
+    ]
+    return max(line_numbers or [1])

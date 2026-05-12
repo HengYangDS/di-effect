@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -32,6 +33,45 @@ def test_app_load_snapshot_uses_mapping_helper(
     monkeypatch.setenv('DI_EFFECT_DATA_MAP_PATH', str(snapshot_path))
 
     assert data_map_app._load_snapshot() == payload  # noqa: SLF001
+
+
+def test_app_import_does_not_require_fastapi(monkeypatch: pytest.MonkeyPatch) -> None:
+    def _missing_fastapi(name: str) -> object:
+        if name == 'fastapi':
+            raise ImportError(name)
+        raise AssertionError(name)
+
+    monkeypatch.setattr(data_map_app.importlib, 'import_module', _missing_fastapi)
+
+    assert data_map_app._build_app() is None  # noqa: SLF001
+
+
+def test_app_registers_data_map_route_when_fastapi_available(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    routes = []
+
+    class _FakeFastAPI:
+        def __init__(self, *, title: str) -> None:
+            self.title = title
+
+        def get(self, route: str) -> object:
+            def _register(func: object) -> object:
+                routes.append((route, func))
+                return func
+
+            return _register
+
+    monkeypatch.setattr(
+        data_map_app.importlib,
+        'import_module',
+        lambda name: SimpleNamespace(FastAPI=_FakeFastAPI) if name == 'fastapi' else None,
+    )
+
+    app = data_map_app._build_app()  # noqa: SLF001
+
+    assert app.title == 'di-effect data map'
+    assert routes == [('/data-map', data_map_app._load_snapshot)]  # noqa: SLF001
 
 
 def test_generate_health_overrides_main_writes_json_mapping(

@@ -47,8 +47,9 @@ def _run_text_command_output(command: Sequence[str]) -> Optional[str]:
     result = subprocess.run(
         list(command),
         check=False,
-        text=True,
-        capture_output=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        universal_newlines=True,
     )
     if result.returncode != 0:
         return None

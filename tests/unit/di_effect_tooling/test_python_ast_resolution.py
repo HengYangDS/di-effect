@@ -29,6 +29,19 @@ from di_effect_tooling.repo.python_ast.resolution.imports import collect_relativ
 from di_effect_tooling.repo.python_ast.resolution.sources import bind_recursive_source_matcher
 
 # ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _legacy_ast_node(class_name: str, **attrs: object) -> ast.AST:
+    node_type = type(class_name, (ast.AST,), {'_fields': tuple(attrs)})
+    node = node_type()
+    for key, value in attrs.items():
+        setattr(node, key, value)
+    return node
+
+
+# ============================================================================
 # Tests
 # ============================================================================
 
@@ -250,6 +263,19 @@ def test_bind_recursive_source_matcher_supports_descendant_string_literal_suffix
     assert matcher(ast.parse("Path('config.toml')\n").body[0].value, tainted_names=set())
     assert matcher(ast.parse("tmp_path / 'pyproject.toml'\n").body[0].value, tainted_names=set())
     assert not matcher(ast.parse("Path('config.json')\n").body[0].value, tainted_names=set())
+
+
+def test_bind_recursive_source_matcher_supports_legacy_string_literal_nodes() -> None:
+    matcher = bind_recursive_source_matcher(
+        descendant_string_literal_suffixes={'.toml'},
+    )
+    node = ast.Call(
+        func=ast.Name(id='Path', ctx=ast.Load()),
+        args=[_legacy_ast_node('Str', s='config.toml')],
+        keywords=[],
+    )
+
+    assert matcher(node, tainted_names=set())
 
 
 def test_resolve_direct_or_attribute_call_issue_label_distinguishes_alias_and_path_calls() -> None:

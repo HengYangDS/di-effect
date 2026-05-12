@@ -20,7 +20,7 @@ from di_effect_adapters.database.dolphindb.config.session_reuse import DdbSessio
 DDB_RESOURCE_URI = 'res://di-effect/examples/ddb/examples/orders/derive_orders@v1'
 
 # ============================================================================
-# Private Helpers
+# Public API
 # ============================================================================
 
 

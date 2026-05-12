@@ -261,6 +261,8 @@ def _manual_closeout_review_reason_codes(
 def _resolve_worktree_state(worktree_path: Optional[Path]) -> Tuple[bool, Optional[bool]]:
     if worktree_path is None:
         return False, None
+    if not worktree_path.exists():
+        return False, None
     return True, git_is_dirty(worktree_path)
 
 

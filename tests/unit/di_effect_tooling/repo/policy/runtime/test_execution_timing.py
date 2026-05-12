@@ -12,7 +12,7 @@ import di_effect_tooling.repo.policy.runtime.execution.result.construction as re
 import di_effect_tooling.repo.policy.runtime.execution.timing as module
 from tests._json import write_jsonl_documents_file
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_tooling.support.reporting import capture_message_sink
+from tests._tooling_reporting_support import capture_message_sink
 
 # ============================================================================
 # Tests

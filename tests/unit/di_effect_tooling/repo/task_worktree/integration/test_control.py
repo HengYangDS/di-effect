@@ -12,8 +12,10 @@ import pytest
 import di_effect_tooling.repo.task_worktree.integration.control as module
 from di_effect_tooling.repo.task_worktree.primary.status import WorktreeInfo
 from di_effect_tooling.repo.task_worktree.support.models import LinkedWorktreeBootstrapResult
-from tests.unit.di_effect_tooling.repo.task_worktree._support import completed
-from tests.unit.di_effect_tooling.repo.task_worktree._support import primary_status as status
+from tests._mock import mock_call_keyword_args
+from tests._mock import mock_call_positional_args
+from tests._task_worktree_support import completed
+from tests._task_worktree_support import primary_status as status
 
 # ============================================================================
 # Tests
@@ -41,7 +43,7 @@ def test_ensure_integration_worktree_delegates_to_shared_bootstrap_law(tmp_path:
             repair_primary=False,
         )
 
-    kwargs = ensure_linked.call_args.kwargs
+    kwargs = mock_call_keyword_args(ensure_linked)
     assert kwargs['plan'].worktree_branch == 'integration/dev'
     assert kwargs['plan'].branch_label == 'Integration branch'
     assert kwargs['expected_branch'] == 'dev'
@@ -131,7 +133,7 @@ def test_ensure_integration_worktree_creates_new_branch_from_authoritative_ref(
     assert result.created is True
     assert result.reused_existing is False
     assert result.worktree_path == target.resolve()
-    assert run_command.call_args.args[0] == command
+    assert mock_call_positional_args(run_command)[0] == command
     repair_upstream.assert_called_once_with(
         primary,
         branch_name='integration/dev',
@@ -212,7 +214,7 @@ def test_ensure_integration_worktree_uses_evaluate_when_repair_disabled(
     assert result.created is True
     assert repair_primary.call_count == 0
     assert evaluate_primary.call_count == 2
-    assert run_command.call_args.args[0] == command
+    assert mock_call_positional_args(run_command)[0] == command
 
 
 def test_ensure_integration_worktree_raises_when_worktree_add_fails(

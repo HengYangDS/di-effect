@@ -33,7 +33,7 @@ class Event:
     event_id: str
     event_type: str
     payload: Mapping[str, Any]
-    metadata: MapBackend[str, object] = field(factory=map_backend, converter=map_backend)
+    metadata: 'MapBackend' = field(factory=map_backend, converter=map_backend)
     occurred_at: datetime.datetime = field(
         factory=lambda: datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None),
     )

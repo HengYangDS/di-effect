@@ -13,7 +13,7 @@ import di_effect_tooling.docs.automation.optimize.agentic.workflow.control as mo
 from tests._factories import capture_run_local_prepared_command
 from tests._json import load_json_mapping_file
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_tooling.support.command_kernel import assert_main_delegates_to_run_app
+from tests._tooling_command_kernel_support import assert_main_delegates_to_run_app
 
 # ============================================================================
 # Private Helpers

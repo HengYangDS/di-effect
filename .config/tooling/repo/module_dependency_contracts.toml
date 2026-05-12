@@ -96,6 +96,7 @@ allowed_dependency_ids = [
   "mod:di-effect-tooling.repo.artifact_defaults",
   "mod:di-effect-tooling.repo.config",
   "mod:di-effect-tooling.repo.control_plane",
+  "mod:di-effect-tooling.repo.python_ast",
   "mod:di-effect-tooling.repo.policy",
 ]
 
@@ -638,6 +639,7 @@ allowed_dependency_ids = [
   "mod:di-effect-tooling.config",
   "mod:di-effect-tooling.git",
   "mod:di-effect-tooling.repo.package",
+  "mod:di-effect-tooling.repo.python_ast",
   "mod:di-effect-tooling.repo.infrastructure",
   "mod:di-effect-tooling.workflow",
   "mod:di-effect-tooling.workflow.execution",

@@ -23,6 +23,7 @@ from di_effect_tooling.cli.metadata.inventory.cache import _resolve_cli_command_
 from di_effect_tooling.cli.metadata.inventory.cache import _resolve_cli_command_cache_path
 from di_effect_tooling.cli.metadata.inventory.cache import _save_cli_command_cache
 from di_effect_tooling.git.commands.files import git_ls_files
+from di_effect_tooling.repo.python_ast.resolution.literals import is_literal_value
 
 # ============================================================================
 # Types and Constants
@@ -152,7 +153,7 @@ def _is_main_guard(node: ast.If) -> bool:
     right = test.comparators[0]
     if not isinstance(left, ast.Name) or left.id != '__name__':
         return False
-    return isinstance(right, ast.Constant) and right.value == '__main__'
+    return is_literal_value(right, '__main__')
 
 
 def _is_module_level_name_binding(node: ast.stmt, *, name: str) -> bool:

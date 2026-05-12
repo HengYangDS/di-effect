@@ -10,11 +10,11 @@ Boundary: reporting/projection only; execution and raw result access stay in sib
 # ============================================================================
 
 import json
-from collections.abc import Mapping
-from collections.abc import Sequence
 from contextlib import suppress
 from typing import Dict
+from typing import Mapping
 from typing import Optional
+from typing import Sequence
 
 # ============================================================================
 # Public API

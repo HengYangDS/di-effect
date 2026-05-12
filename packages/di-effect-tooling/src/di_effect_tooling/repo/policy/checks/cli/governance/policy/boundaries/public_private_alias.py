@@ -15,6 +15,7 @@ from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.checks.result.cache import fingerprint_issue_check_cache
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
 from di_effect_tooling.repo.paths.strings import relative_posix_path_or_empty
+from di_effect_tooling.repo.python_ast.resolution.literals import is_literal_value
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
@@ -136,7 +137,7 @@ def _has_main_guard(tree: ast.AST) -> bool:
         if len(test.comparators) != 1:
             continue
         comparator = test.comparators[0]
-        if isinstance(comparator, ast.Constant) and comparator.value == '__main__':
+        if is_literal_value(comparator, '__main__'):
             return True
     return False
 

@@ -14,7 +14,7 @@ from di_effect_tooling.repo.runtime.paths.pythonpath import apply_pythonpath
 from tests._factories import repository_root
 
 # ============================================================================
-# Private Helpers
+# Public API
 # ============================================================================
 
 
@@ -22,11 +22,12 @@ def run_capture(args: Sequence[str]) -> subprocess.CompletedProcess:
     """Run one subprocess command in the repository root."""
     return subprocess.run(
         list(args),
-        capture_output=True,
         check=False,
         cwd=repository_root(),
         env=_entrypoint_env(),
-        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        universal_newlines=True,
         timeout=30,
     )
 
@@ -89,6 +90,11 @@ def discover_run_app_entrypoints(relative_root: str) -> Tuple[Tuple[str, str], .
         rel_path = path.relative_to(repository_root()).as_posix()
         pairs.append((rel_path, rel_path[:-3].replace('/', '.')))
     return tuple(pairs)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _entrypoint_env() -> Dict[str, str]:

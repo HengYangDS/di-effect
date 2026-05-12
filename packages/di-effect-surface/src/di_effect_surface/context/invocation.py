@@ -48,7 +48,7 @@ class InvocationContext:
     request_id: Optional[str] = None
     user_id: Optional[str] = None
     trace_id: Optional[str] = None
-    metadata: MapBackend[str, object] = field(factory=map_backend, converter=map_backend)
+    metadata: 'MapBackend' = field(factory=map_backend, converter=map_backend)
 
     def __attrs_post_init__(self) -> None:
         """Normalize identifiers after initialization."""

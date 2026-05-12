@@ -9,8 +9,8 @@ Boundary: No DI or policy logic.
 # Imports
 # ============================================================================
 
-from collections.abc import Iterable
 from importlib import import_module
+from typing import Iterable
 from typing import Iterator
 from typing import Optional
 from typing import TypeVar
@@ -34,7 +34,7 @@ TSet = TypeVar('TSet')
 class PSet(Protocol[TSet]):
     """Persistent set protocol used by core graph structures."""
 
-    def add(self, value: TSet) -> 'PSet[TSet]':
+    def add(self, value: TSet) -> 'PSet':
         """Return a new persistent set with value added."""
         ...
 
@@ -51,18 +51,18 @@ class PSet(Protocol[TSet]):
         ...
 
 
-def pset(value: Optional[Iterable[TSet]] = None) -> PSet[TSet]:
+def pset(value: Optional[Iterable[TSet]] = None) -> PSet:
     """Return a persistent set from an optional iterable."""
     if value is None:
-        return cast(PSet[TSet], _pset())
-    return cast(PSet[TSet], _pset(value))
+        return cast(PSet, _pset())
+    return cast(PSet, _pset(value))
 
 
-def to_pset(value: Optional[Iterable[TSet]]) -> PSet[TSet]:
+def to_pset(value: Optional[Iterable[TSet]]) -> PSet:
     """Convert an optional iterable into a persistent set."""
     if value is None:
-        return cast(PSet[TSet], _pset())
-    return cast(PSet[TSet], _pset(value))
+        return cast(PSet, _pset())
+    return cast(PSet, _pset(value))
 
 
 # ============================================================================

@@ -14,7 +14,7 @@ import di_effect_tooling.cli.reporting.output as output_module
 import di_effect_tooling.repo.policy.checks.cli.boundaries.privacy.imports as module
 from tests._factories import write_text_fixture
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import capture_lines
+from tests._policy_check_cli_reporting_support import capture_lines
 
 # ============================================================================
 # Private Helpers

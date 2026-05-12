@@ -23,7 +23,9 @@ from di_effect_tooling.repo.python_ast.taint.targets import iter_target_names
 # Types and Constants
 # ============================================================================
 
-_TYPE_ALIAS_NODE = getattr(ast, 'TypeAlias', None)
+_CONSTANT_NODE = ast.__dict__.get('Constant')
+_LEGACY_STR_NODE = ast.__dict__.get('Str')
+_TYPE_ALIAS_NODE = ast.__dict__.get('TypeAlias')
 
 # ============================================================================
 # Public API
@@ -262,11 +264,11 @@ def _resolve_static_string(
     node: ast.AST,
     bindings: Dict[str, List[Tuple[int, Tuple[str, Tuple[int, ...]]]]],
 ) -> Optional[Tuple[str, Tuple[int, ...]]]:
-    if isinstance(node, ast.Constant) and isinstance(node.value, str):
-        value = str(node.value)
-        return value, _line_map_for_text(value, _node_lineno(node))
-    legacy_str = getattr(ast, 'Str', None)
-    if legacy_str is not None and isinstance(node, legacy_str):
+    if isinstance(_CONSTANT_NODE, type) and isinstance(node, _CONSTANT_NODE):
+        constant_value = getattr(node, 'value', None)
+        if isinstance(constant_value, str):
+            return constant_value, _line_map_for_text(constant_value, _node_lineno(node))
+    if isinstance(_LEGACY_STR_NODE, type) and isinstance(node, _LEGACY_STR_NODE):
         value = str(getattr(node, 's', ''))
         return value, _line_map_for_text(value, _node_lineno(node))
     if isinstance(node, ast.Name):

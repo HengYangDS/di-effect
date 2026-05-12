@@ -39,7 +39,7 @@ class GovernanceSubject:
         factory=tuple,
         converter=normalize_token_tuple,
     )
-    metadata: MapBackend[str, object] = field(factory=map_backend, converter=map_backend)
+    metadata: 'MapBackend' = field(factory=map_backend, converter=map_backend)
 
     def __attrs_post_init__(self) -> None:
         """Normalize subject identifiers."""

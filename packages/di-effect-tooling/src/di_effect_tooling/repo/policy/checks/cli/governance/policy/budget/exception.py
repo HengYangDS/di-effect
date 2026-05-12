@@ -19,6 +19,7 @@ from typing import Sequence
 from typing import Tuple
 from typing import cast
 
+from di_effect_compat.stdlib.strings import removeprefix
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
@@ -318,7 +319,7 @@ def _parse_added_lines(
     new_line = 0
     for line in diff_text.splitlines():
         if line.startswith('+++ b/'):
-            current_path = line.removeprefix('+++ b/')
+            current_path = removeprefix(line, '+++ b/')
             new_line = 0
             continue
         if line.startswith('@@ '):

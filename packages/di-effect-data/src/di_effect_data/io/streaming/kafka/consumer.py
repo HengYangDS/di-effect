@@ -9,7 +9,7 @@ Boundary: Consumer construction only; source metadata parsing lives in sibling m
 # Imports
 # ============================================================================
 
-from collections.abc import Iterable
+from typing import Iterable
 from typing import Optional
 
 from di_effect_core.normalize.strings import normalize_non_empty_str

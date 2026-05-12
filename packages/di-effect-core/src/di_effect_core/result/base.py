@@ -9,6 +9,7 @@ Boundary: No IO or effect execution.
 # Imports
 # ============================================================================
 
+from importlib import import_module
 from typing import Callable
 from typing import ClassVar
 from typing import Generic
@@ -62,10 +63,10 @@ class Result(Generic[E, T]):
 
     _sealed: ClassVar[bool] = False
 
-    tracing_context: MapBackend[str, object] = attrs.field(
+    tracing_context: 'MapBackend' = attrs.field(
         factory=map_backend, converter=map_backend, kw_only=True
     )
-    audit_metadata: MapBackend[str, object] = attrs.field(
+    audit_metadata: 'MapBackend' = attrs.field(
         factory=map_backend, converter=map_backend, kw_only=True
     )
 
@@ -279,7 +280,7 @@ def _resolve_outcomes() -> Tuple[DynamicValue, DynamicValue]:
     """Resolve Success and Failure types with first-call caching."""
     global _cached_outcomes  # noqa: PLW0603
     cached = _cached_outcomes
-    import di_effect_core.result.outcomes as outcomes
+    outcomes = import_module('di_effect_core.result.outcomes')
 
     if cached is not None:
         cached_success, cached_failure = cached
@@ -291,9 +292,7 @@ def _resolve_outcomes() -> Tuple[DynamicValue, DynamicValue]:
     return pair
 
 
-def _merge(
-    left: MapBackend[str, object], right: MapBackend[str, object]
-) -> MapBackend[str, object]:
+def _merge(left: 'MapBackend', right: 'MapBackend') -> 'MapBackend':
     """Merge two maps."""
     return left.update(right)
 
@@ -315,4 +314,4 @@ def _next_error(error: Exception) -> Optional[Exception]:
 # Module State
 # ============================================================================
 
-_cached_outcomes: Optional[Tuple[DynamicValue, DynamicValue]] = None
+_cached_outcomes = None  # type: Optional[Tuple[DynamicValue, DynamicValue]]

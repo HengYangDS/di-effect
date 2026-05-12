@@ -12,7 +12,7 @@ from typer.testing import CliRunner
 import di_effect_tooling.docs.automation.optimize.agentic.ci_gate as module
 from tests._factories import capture_run_local_prepared_command
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_tooling.support.command_kernel import assert_main_delegates_to_run_app
+from tests._tooling_command_kernel_support import assert_main_delegates_to_run_app
 
 # ============================================================================
 # Tests

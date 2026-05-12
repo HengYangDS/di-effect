@@ -82,7 +82,7 @@ class ScopeManager:
         """Initialize the scope manager."""
         self._version_id = version_id
         self._map_backend_factory = map_backend_factory or map_backend
-        self._singletons: MapBackend[DepKey, object] = self._map_backend_factory(None)
+        self._singletons: 'MapBackend' = self._map_backend_factory(None)
         self._singleton_waiters: Dict[object, asyncio.Future] = {}
         self._scoped_waiters: Dict[object, asyncio.Future] = {}
         self._lock = lock
@@ -292,10 +292,10 @@ class ScopeManager:
         return self._singletons.items()
 
     # Internal Helpers
-    def _get_singletons(self) -> MapBackend[DepKey, object]:
+    def _get_singletons(self) -> 'MapBackend':
         return self._singletons
 
-    def _set_singletons(self, singletons: MapBackend[DepKey, object]) -> None:
+    def _set_singletons(self, singletons: 'MapBackend') -> None:
         self._singletons = singletons
 
     def _get_or_create_singleton(

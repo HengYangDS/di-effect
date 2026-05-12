@@ -26,6 +26,19 @@ from di_effect_stdlib.interop.headers import header_mapping_from
 # ============================================================================
 
 
+def _asyncio_run(coro: object) -> object:
+    runner = getattr(asyncio, 'run', None)
+    if runner is not None:
+        return runner(coro)
+    loop = asyncio.new_event_loop()
+    try:
+        asyncio.set_event_loop(loop)
+        return loop.run_until_complete(coro)
+    finally:
+        loop.close()
+        asyncio.set_event_loop(None)
+
+
 def test_stream_context_normalization() -> None:
     context = StreamContext(
         stream=' kafka ',
@@ -187,7 +200,7 @@ def test_wrap_async_consumer() -> None:
         context_factory=lambda msg: StreamContext(stream='kafka', message_id=str(msg)),
     )
 
-    result = asyncio.run(wrapped(2))
+    result = _asyncio_run(wrapped(2))
     assert result == (2, 'kafka')
 
 
@@ -196,7 +209,7 @@ def test_wrap_async_consumer_without_context_factory() -> None:
         return get_stream_context()
 
     wrapped = wrap_async_consumer(handler)
-    assert asyncio.run(wrapped('msg')) is None
+    assert _asyncio_run(wrapped('msg')) is None
 
 
 def test_headers_to_mapping_variants() -> None:

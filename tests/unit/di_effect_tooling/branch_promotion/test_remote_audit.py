@@ -19,8 +19,9 @@ def _run_git(root: Path, *args: str, check: bool = True) -> subprocess.Completed
         ['git', *args],
         cwd=root,
         check=check,
-        capture_output=True,
-        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        universal_newlines=True,
     )
 
 

@@ -7,7 +7,7 @@
 import pytest
 
 import di_effect_tooling.tools.dolphindb.admin.bootstrap as bootstrap
-from tests.unit.di_effect_tooling.support.reporting import capture_emit_calls
+from tests._tooling_reporting_support import capture_emit_calls
 
 # ============================================================================
 # Tests

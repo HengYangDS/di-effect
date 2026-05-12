@@ -21,6 +21,18 @@ from di_effect_compat.runtime.attrs import frozen
 # ============================================================================
 
 
+def _normalize_connection(value: object) -> DdbConnectionConfig:
+    """Normalize one pooling connection input into a DolphinDB session config."""
+    if isinstance(value, DdbConnectionConfig):
+        return value
+    if isinstance(value, DdbEndpoint):
+        return DdbConnectionConfig(endpoint=value)
+    if isinstance(value, str):
+        return DdbConnectionConfig(endpoint=DdbEndpoint(value))
+    message = 'connection must be a DdbConnectionConfig, DdbEndpoint, or non-empty address string'
+    raise TypeError(message)
+
+
 @frozen
 class DdbSessionReuseOptions:
     """Resource-pool settings for DolphinDB session reuse."""
@@ -45,20 +57,6 @@ class DdbSessionReuseOptions:
 @frozen
 class DdbSessionReuseConfig:
     """Configuration for self-managed DolphinDB session reuse."""
-
-    @staticmethod
-    def _normalize_connection(value: object) -> DdbConnectionConfig:
-        """Normalize one pooling connection input into a DolphinDB session config."""
-        if isinstance(value, DdbConnectionConfig):
-            return value
-        if isinstance(value, DdbEndpoint):
-            return DdbConnectionConfig(endpoint=value)
-        if isinstance(value, str):
-            return DdbConnectionConfig(endpoint=DdbEndpoint(value))
-        message = (
-            'connection must be a DdbConnectionConfig, DdbEndpoint, or non-empty address string'
-        )
-        raise TypeError(message)
 
     connection: DdbConnectionConfig = field(converter=_normalize_connection)
     reuse: DdbSessionReuseOptions = field(factory=DdbSessionReuseOptions)

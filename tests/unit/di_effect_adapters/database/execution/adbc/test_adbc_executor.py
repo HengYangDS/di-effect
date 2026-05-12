@@ -10,8 +10,8 @@ import pytest
 
 import di_effect_adapters.database.execution.adbc.executor as adbc_module
 from di_effect_adapters.database.sql.builders.statements import build_select_literal_sql
-from tests.unit.di_effect_adapters.database.execution.adbc.support import DummyConnection
-from tests.unit.di_effect_adapters.database.execution.adbc.support import DummyCursor
+from tests._adbc_support import DummyConnection
+from tests._adbc_support import DummyCursor
 
 # ============================================================================
 # Tests

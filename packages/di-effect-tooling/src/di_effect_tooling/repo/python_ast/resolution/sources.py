@@ -16,6 +16,8 @@ from typing import Collection
 from typing import Iterable
 from typing import Optional
 
+from di_effect_tooling.repo.python_ast.resolution.literals import string_literal_value
+
 from .calls import attribute_chain
 
 # ============================================================================
@@ -206,9 +208,10 @@ def _contains_descendant_string_literal_suffix(
     suffixes: Collection[str],
 ) -> bool:
     for child in ast.walk(node):
-        if not isinstance(child, ast.Constant) or not isinstance(child.value, str):
+        literal = string_literal_value(child)
+        if literal is None:
             continue
-        value = str(child.value).strip()
+        value = literal.strip()
         if any(value.endswith(suffix) for suffix in suffixes):
             return True
     return False

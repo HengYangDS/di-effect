@@ -13,6 +13,7 @@ import contextvars
 from contextlib import contextmanager
 from typing import Iterator
 from typing import Optional
+from typing import cast
 
 from di_effect_core.keys.core import NameKey
 from di_effect_core.scope.context import ScopeContext
@@ -23,15 +24,27 @@ from di_effect_core.scope.runtime.session import SessionScopeBinding
 # Types and Constants
 # ============================================================================
 
-REQUEST_SCOPE_CONTEXT_VAR: contextvars.ContextVar[Optional[ScopeContext]] = contextvars.ContextVar[
-    Optional[ScopeContext]
-]('_request_scope', default=None)
-SESSION_SCOPE_BINDING_VAR: contextvars.ContextVar[Optional[SessionScopeBinding]] = (
-    contextvars.ContextVar[Optional[SessionScopeBinding]]('_session_scope', default=None)
+REQUEST_SCOPE_CONTEXT_VAR = cast(
+    'contextvars.ContextVar[Optional[ScopeContext]]',
+    contextvars.ContextVar(
+        '_request_scope',
+        default=None,
+    ),
 )
-_REQUEST_SCOPE_ID_VAR: contextvars.ContextVar[Optional[object]] = contextvars.ContextVar[
-    Optional[object]
-]('_request_scope_id', default=None)
+SESSION_SCOPE_BINDING_VAR = cast(
+    'contextvars.ContextVar[Optional[SessionScopeBinding]]',
+    contextvars.ContextVar(
+        '_session_scope',
+        default=None,
+    ),
+)
+_REQUEST_SCOPE_ID_VAR = cast(
+    'contextvars.ContextVar[Optional[object]]',
+    contextvars.ContextVar(
+        '_request_scope_id',
+        default=None,
+    ),
+)
 
 # ============================================================================
 # Public API

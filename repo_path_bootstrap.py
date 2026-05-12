@@ -345,6 +345,8 @@ def _configure_pycache_prefix(repo_root: Path) -> None:
         os.environ.setdefault(_PYTHONDONTWRITEBYTECODE_ENV, '1')
         return
     if not hasattr(sys, 'pycache_prefix'):
+        sys.dont_write_bytecode = True
+        os.environ.setdefault(_PYTHONDONTWRITEBYTECODE_ENV, '1')
         return
     if sys.pycache_prefix:
         os.environ.setdefault(_PYCACHE_ENV, sys.pycache_prefix)

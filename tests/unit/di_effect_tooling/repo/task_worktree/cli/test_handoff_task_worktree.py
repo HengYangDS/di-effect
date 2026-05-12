@@ -12,8 +12,8 @@ import di_effect_tooling.repo.task_worktree.cli.worktree.handoff_task as module
 from di_effect_tooling.repo.task_worktree.bootstrap.control import TaskWorktreeBootstrapResult
 from di_effect_tooling.repo.task_worktree.handoff.scope import DirtyWorktreeScope
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_tooling.repo.task_worktree._support import primary_status
-from tests.unit.di_effect_tooling.support.reporting import capture_emit_lines
+from tests._task_worktree_support import primary_status
+from tests._tooling_reporting_support import capture_emit_lines
 
 # ============================================================================
 # Private Helpers

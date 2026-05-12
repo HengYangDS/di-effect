@@ -28,7 +28,7 @@ from di_effect_tooling.cli.runtime_support.command import run_local_prepared_com
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.context_types import CallbackContext
+from di_effect_tooling.cli.runtime_support.entrypoint import click
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
 from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
 from di_effect_tooling.docs.mermaid.command_signatures import build_layout_compare_command_signature
@@ -70,13 +70,11 @@ PATHS_ARGUMENT = typer.Argument(
 # ============================================================================
 
 
-def run_command(ctx: CallbackContext = None, **command_locals: object) -> int:
+def run_command(**command_locals: object) -> int:
     """Run Mermaid layout comparison using two renderer configs."""
     resolved_locals = dict(command_locals)
-    if ctx is not None:
-        if 'ctx' in resolved_locals:
-            raise TypeError('ctx provided twice')
-        resolved_locals['ctx'] = ctx
+    if 'ctx' not in resolved_locals:
+        resolved_locals['ctx'] = click.get_current_context(silent=True)
     return run_local_prepared_command(
         resolved_locals,
         runner=run_mermaid_layout_compare,

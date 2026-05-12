@@ -25,6 +25,7 @@ from di_effect_tooling.repo.policy.checks.surfaces.governance.convergence.catego
     issue_outcome_category_records,
 )
 from di_effect_tooling.repo.python_ast.patterns import is_docstring_expr
+from di_effect_tooling.repo.python_ast.resolution.literals import string_literal_value
 
 # ============================================================================
 # Types and Constants
@@ -433,7 +434,7 @@ def _has_test_run_option_declaration_copy(rel: str, tree: ast.AST) -> bool:
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call) or not _is_typer_option_call(node):
             continue
-        if any(_string_constant(arg) in _TEST_RUN_OPTION_FLAGS for arg in node.args):
+        if any(string_literal_value(arg) in _TEST_RUN_OPTION_FLAGS for arg in node.args):
             return True
     return False
 
@@ -478,8 +479,9 @@ def _has_artifact_sync_lifecycle_copy(rel: str, tree: ast.AST) -> bool:
                 imported_text_writer = imported_text_writer or any(
                     alias.name == 'write_text_path' for alias in node.names
                 )
-        if isinstance(node, ast.Constant) and isinstance(node.value, str):
-            value = node.value.lower()
+        value = string_literal_value(node)
+        if value is not None:
+            value = value.lower()
             status_literal = status_literal or any(
                 token in value for token in _ARTIFACT_SYNC_STATUS_TOKENS
             )
@@ -526,7 +528,7 @@ def _has_lazy_policy_attribute_annotation_copy(tree: ast.Module) -> bool:
 def _string_sequence_values(node: ast.AST) -> Tuple[str, ...]:
     if not isinstance(node, (ast.Tuple, ast.List, ast.Set)):
         return ()
-    return tuple(value for item in node.elts for value in (_string_constant(item),) if value)
+    return tuple(value for item in node.elts for value in (string_literal_value(item),) if value)
 
 
 def _imports_command_plane_optional_builder(tree: ast.AST) -> bool:
@@ -573,9 +575,10 @@ def _called_names(tree: ast.AST) -> FrozenSet[str]:
 
 def _has_non_optional_command_plane_registration_failure(tree: ast.AST) -> bool:
     for node in ast.walk(tree):
-        if not isinstance(node, ast.Constant) or not isinstance(node.value, str):
+        text = string_literal_value(node)
+        if text is None:
             continue
-        value = node.value.lower()
+        value = text.lower()
         if ' '.join(_COMMAND_PLANE_REGISTRATION_FAILURE_WORDS) not in value:
             continue
         if 'optional' not in value:
@@ -592,12 +595,6 @@ def _is_typer_option_call(node: ast.Call) -> bool:
     if isinstance(func, ast.Attribute):
         return func.attr == 'Option'
     return isinstance(func, ast.Name) and func.id == 'Option'
-
-
-def _string_constant(node: ast.AST) -> Optional[str]:
-    if isinstance(node, ast.Constant) and isinstance(node.value, str):
-        return node.value
-    return None
 
 
 def _has_export_noise(rel: str, tree: ast.Module) -> bool:

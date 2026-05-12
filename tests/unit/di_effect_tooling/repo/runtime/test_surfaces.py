@@ -6,7 +6,7 @@
 
 from pathlib import Path
 
-from tests.unit.di_effect_tooling.repo._surface_governance import assert_surface_governance
+from tests._surface_governance import assert_surface_governance
 
 # ============================================================================
 # Tests

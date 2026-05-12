@@ -211,6 +211,17 @@ def test_resolve_npx_command_falls_back_to_npx_package(monkeypatch: pytest.Monke
     ) == ['/usr/bin/npx', '--yes', 'markdownlint-cli2@0.16.0']
 
 
+def test_build_npx_command_returns_nominal_fallback_when_unavailable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(resolve_commands.shutil, 'which', lambda _name: None)
+
+    assert resolve_commands.build_npx_command(
+        'markdownlint-cli2@0.16.0',
+        exec_name='markdownlint-cli2',
+    ) == ['npx', '--yes', 'markdownlint-cli2@0.16.0']
+
+
 def test_resolve_npx_command_returns_none_when_optional_and_unavailable(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

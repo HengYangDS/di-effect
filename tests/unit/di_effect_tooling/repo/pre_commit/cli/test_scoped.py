@@ -8,10 +8,8 @@ import pytest
 from typer.testing import CliRunner
 
 import di_effect_tooling.repo.pre_commit.cli.scoped as module
-from tests.unit.di_effect_tooling.support.command_kernel import assert_run_passes_explicit_runner
-from tests.unit.di_effect_tooling.support.command_kernel import (
-    assert_run_prepares_cli_args_before_dispatch,
-)
+from tests._tooling_command_kernel_support import assert_run_passes_explicit_runner
+from tests._tooling_command_kernel_support import assert_run_prepares_cli_args_before_dispatch
 
 # ============================================================================
 # Tests

@@ -16,7 +16,7 @@ from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.model import (
 from tests._json import write_json_mapping_file
 
 # ============================================================================
-# Private Helpers
+# Public API
 # ============================================================================
 
 

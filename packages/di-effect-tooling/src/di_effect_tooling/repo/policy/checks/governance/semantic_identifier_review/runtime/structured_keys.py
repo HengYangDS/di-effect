@@ -20,6 +20,8 @@ from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.policy.checks.governance.semantic_identifier_review.policy.model.policy import (
     SemanticIdentifierReviewPolicy,
 )
+from di_effect_tooling.repo.python_ast.patterns import unwrap_subscript_slice
+from di_effect_tooling.repo.python_ast.resolution.literals import string_literal_value
 
 # ============================================================================
 # Types and Constants
@@ -100,18 +102,6 @@ def structured_key_issue_detail(candidate: StructuredKeyCandidate) -> str:
     return 'unreviewed structured key review bucket(s): {}'.format(', '.join(buckets))
 
 
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _string_literal(node: ast.AST) -> Optional[str]:
-    value = getattr(node, 'value', None)
-    if isinstance(value, str):
-        return value
-    return None
-
-
 def _collect_structured_key_suffix_candidates(
     candidates: Dict[Tuple[str, str], StructuredKeyCandidate],
     *,
@@ -120,7 +110,7 @@ def _collect_structured_key_suffix_candidates(
     policy_view: SemanticIdentifierReviewPolicy,
 ) -> None:
     for node in ast.walk(tree):
-        key_literal = _string_literal(node)
+        key_literal = string_literal_value(node)
         if key_literal is None or not _IDENTIFIER_LITERAL_RE.fullmatch(key_literal):
             continue
         suffixes = tuple(
@@ -219,7 +209,7 @@ def _literal_items_with_lines(nodes: Sequence[Optional[ast.AST]]) -> List[Tuple[
     for node in nodes:
         if node is None:
             continue
-        key_literal = _string_literal(node)
+        key_literal = string_literal_value(node)
         if key_literal is None or not _IDENTIFIER_LITERAL_RE.fullmatch(key_literal):
             continue
         literals.append((key_literal, getattr(node, 'lineno', 1)))
@@ -233,22 +223,17 @@ def _single_exact_literal(value: Optional[str], *, line: int) -> List[Tuple[str,
 
 
 def _subscript_string_literal(node: ast.Subscript) -> Optional[str]:
-    slice_node = node.slice
-    if slice_node.__class__.__name__ == 'Index':  # pragma: no cover
-        legacy_value = getattr(slice_node, 'value', slice_node)
-        if isinstance(legacy_value, ast.AST):
-            slice_node = legacy_value
-    return _string_literal(slice_node)
+    return string_literal_value(unwrap_subscript_slice(node))
 
 
 def _structured_key_selector_literal(node: ast.Call) -> Optional[str]:
     if isinstance(node.func, ast.Attribute):
         if node.func.attr not in _STRUCTURED_KEY_SELECTOR_ATTRIBUTE_NAMES or not node.args:
             return None
-        return _string_literal(node.args[0])
+        return string_literal_value(node.args[0])
     if not isinstance(node.func, ast.Name):
         return None
     arg_index = _STRUCTURED_KEY_SELECTOR_FUNCTION_ARG_INDEX.get(node.func.id)
     if arg_index is None or len(node.args) <= arg_index:
         return None
-    return _string_literal(node.args[arg_index])
+    return string_literal_value(node.args[arg_index])

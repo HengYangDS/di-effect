@@ -28,8 +28,8 @@ def get_or_create_singleton(
     *,
     key: DepKey,
     create_instance: Callable[[], object],
-    get_singletons: Callable[[], MapBackend[DepKey, object]],
-    set_singletons: Callable[[MapBackend[DepKey, object]], None],
+    get_singletons: Callable[[], 'MapBackend'],
+    set_singletons: Callable[['MapBackend'], None],
     max_singletons: Optional[int],
     lock: Optional[ContextManager[object]],
 ) -> object:
@@ -92,9 +92,7 @@ def get_or_create_scoped(
 # ============================================================================
 
 
-def _check_singleton_limit(
-    singletons: MapBackend[DepKey, object], max_singletons: Optional[int]
-) -> None:
+def _check_singleton_limit(singletons: 'MapBackend', max_singletons: Optional[int]) -> None:
     if max_singletons is None:
         return
     if len(singletons) >= max_singletons:

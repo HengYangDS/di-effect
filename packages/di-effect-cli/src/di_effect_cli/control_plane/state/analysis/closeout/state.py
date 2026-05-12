@@ -9,9 +9,10 @@ Boundary: pure state classification only; no filesystem, snapshot, or task selec
 # Imports
 # ============================================================================
 
-from collections.abc import Mapping
+from collections.abc import Mapping as MappingABC
 from typing import Dict
 from typing import List
+from typing import Mapping
 from typing import Optional
 
 from di_effect_contracts.repo.transitions.capsule.queries import transition_capsule_closeout_gaps
@@ -116,7 +117,7 @@ def continuity_handoff_ready(
         return True
     if text_token(handoff_json_ref):
         return True
-    capsule = transition_capsule if isinstance(transition_capsule, Mapping) else {}
+    capsule = transition_capsule if isinstance(transition_capsule, MappingABC) else {}
     return text_token(capsule.get('execution_disposition')) == 'handoff'
 
 

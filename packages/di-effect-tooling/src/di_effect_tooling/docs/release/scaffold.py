@@ -14,7 +14,6 @@ only; no network access.
 
 import re
 import sys
-from datetime import date
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
@@ -25,6 +24,7 @@ from typing import cast
 
 from typing_extensions import Protocol
 
+from di_effect_compat.stdlib.datetime import date_fromisoformat
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -189,7 +189,7 @@ def _normalize_date(raw: Optional[str]) -> str:
     if raw in (None, ''):
         return _today()
     try:
-        return date.fromisoformat(str(raw)).isoformat()
+        return date_fromisoformat(str(raw)).isoformat()
     except ValueError as exc:
         message = f'date must use YYYY-MM-DD format: {raw}'
         raise ValueError(message) from exc

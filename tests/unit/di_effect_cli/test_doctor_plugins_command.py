@@ -11,10 +11,10 @@ from typer.testing import CliRunner
 
 import di_effect_cli.doctor.extensions.inspection as plugins
 import di_effect_cli.doctor.runtime.app as doctor_app
+from tests._doctor_support import DummyDistribution
+from tests._doctor_support import DummyEntryPoint
 from tests._json import load_json_mapping_file
 from tests._json import parse_json_mapping_text
-from tests.unit.di_effect_cli._doctor import DummyDistribution
-from tests.unit.di_effect_cli._doctor import DummyEntryPoint
 
 # ============================================================================
 # Tests

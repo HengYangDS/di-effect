@@ -11,10 +11,12 @@ import pytest
 
 import di_effect_tooling.repo.task_worktree.primary.repair as module
 from di_effect_compat.runtime.attrs import evolve
-from tests.unit.di_effect_tooling.repo.task_worktree._support import completed
-from tests.unit.di_effect_tooling.repo.task_worktree._support import make_linked_checkout
-from tests.unit.di_effect_tooling.repo.task_worktree._support import make_primary_checkout
-from tests.unit.di_effect_tooling.repo.task_worktree._support import primary_status
+from tests._mock import mock_call_keyword_args
+from tests._mock import mock_call_positional_args
+from tests._task_worktree_support import completed
+from tests._task_worktree_support import make_linked_checkout
+from tests._task_worktree_support import make_primary_checkout
+from tests._task_worktree_support import primary_status
 
 # ============================================================================
 # Tests
@@ -53,9 +55,10 @@ def test_repair_primary_worktree_branch_checks_out_local_expected_branch(tmp_pat
         result = module.repair_primary_worktree_branch(task, current_root=task)
 
     assert result.primary_matches_expected is True
-    assert run_command.call_args.kwargs['cwd'] == primary
-    assert run_command.call_args.kwargs['env'][module.PRIMARY_WORKTREE_AUTOFIX_ENV] == '1'
-    assert run_command.call_args.args[0] == ['git', 'checkout', 'dev']
+    kwargs = mock_call_keyword_args(run_command)
+    assert kwargs['cwd'] == primary
+    assert kwargs['env'][module.PRIMARY_WORKTREE_AUTOFIX_ENV] == '1'
+    assert mock_call_positional_args(run_command)[0] == ['git', 'checkout', 'dev']
 
 
 def test_repair_primary_worktree_branch_bootstraps_local_branch_from_origin(tmp_path: Path) -> None:
@@ -89,7 +92,13 @@ def test_repair_primary_worktree_branch_bootstraps_local_branch_from_origin(tmp_
     ) as run_command:
         module.repair_primary_worktree_branch(primary, current_root=primary)
 
-    assert run_command.call_args.args[0] == ['git', 'checkout', '-B', 'dev', 'origin/dev']
+    assert mock_call_positional_args(run_command)[0] == [
+        'git',
+        'checkout',
+        '-B',
+        'dev',
+        'origin/dev',
+    ]
 
 
 def test_repair_primary_worktree_branch_rejects_dirty_primary(tmp_path: Path) -> None:

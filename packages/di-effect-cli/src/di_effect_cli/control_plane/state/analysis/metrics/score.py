@@ -15,7 +15,8 @@ from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Tuple
-from typing import TypedDict
+
+from typing_extensions import TypedDict
 
 from di_effect_cli.control_plane.core.time import parse_ts
 from di_effect_cli.control_plane.payload.coercion import object_dict

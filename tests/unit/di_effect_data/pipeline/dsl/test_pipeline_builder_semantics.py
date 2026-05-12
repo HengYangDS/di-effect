@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from collections.abc import Callable
+from typing import Callable
 
 import pytest
 

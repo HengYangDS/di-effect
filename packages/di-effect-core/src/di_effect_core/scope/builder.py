@@ -49,7 +49,7 @@ class ContextBuilder:
     """Build and bind context objects into request scope."""
 
     key: str
-    bindings: MapBackend[str, object] = attrs.field(factory=map_backend, converter=map_backend)
+    bindings: 'MapBackend' = attrs.field(factory=map_backend, converter=map_backend)
 
     def __attrs_post_init__(self) -> None:
         """Normalize the context key after initialization."""

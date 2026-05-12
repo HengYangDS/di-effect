@@ -55,6 +55,7 @@ from di_effect_tooling.repo.module_layout.topology.targets.selection import (
 from di_effect_tooling.repo.module_layout.topology.targets.selection import (
     resolve_module_layout_explicit_target_files,
 )
+from di_effect_tooling.repo.python_ast.resolution.literals import string_literal_value
 from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
@@ -329,10 +330,7 @@ def _package_boundary_docstring_value(tree: ast.Module) -> Optional[str]:
     body = list(tree.body)
     if not body or not isinstance(body[0], ast.Expr):
         return None
-    value = body[0].value
-    if isinstance(value, ast.Constant) and isinstance(value.value, str):
-        return value.value
-    return None
+    return string_literal_value(body[0].value)
 
 
 def _parse_tree(source: str, *, required: bool) -> Optional[ast.Module]:

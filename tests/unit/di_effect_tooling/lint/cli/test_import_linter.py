@@ -10,7 +10,7 @@ import pytest
 
 import di_effect_tooling.lint.cli.import_linter as module
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_tooling.support.command_kernel import assert_main_delegates_to_run_app
+from tests._tooling_command_kernel_support import assert_main_delegates_to_run_app
 
 # ============================================================================
 # Tests

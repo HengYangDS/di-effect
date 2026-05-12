@@ -14,8 +14,8 @@ from di_effect_tooling.repo.branch_promotion.remote_audit import ForbiddenRemote
 from tests._factories import capture_run_local_prepared_command
 from tests._json import load_json_mapping_file
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_tooling.support.reporting import capture_emit_lines
-from tests.unit.di_effect_tooling.support.reporting import silence_emit_lines
+from tests._tooling_reporting_support import capture_emit_lines
+from tests._tooling_reporting_support import silence_emit_lines
 
 # ============================================================================
 # Private Helpers

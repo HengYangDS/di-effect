@@ -11,16 +11,10 @@ import pytest
 import di_effect_tooling.repo.openspec_spec.cli.routing.signals as routing_signals_module
 from tests._json import load_json_mapping_file
 from tests._namespace import TestNamespace
+from tests._openspec_command_support import _disable_reexec
+from tests._openspec_command_support import _write_live_capability
+from tests._openspec_command_support import _write_proposals
 from tests._toml import write_toml_text_file
-from tests.unit.di_effect_tooling.repo.openspec_spec.cli.openspec_command_support import (
-    _disable_reexec,
-)
-from tests.unit.di_effect_tooling.repo.openspec_spec.cli.openspec_command_support import (
-    _write_live_capability,
-)
-from tests.unit.di_effect_tooling.repo.openspec_spec.cli.openspec_command_support import (
-    _write_proposals,
-)
 
 # ============================================================================
 # Tests

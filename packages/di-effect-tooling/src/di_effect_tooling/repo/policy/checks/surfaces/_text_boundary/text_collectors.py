@@ -35,6 +35,8 @@ from di_effect_tooling.repo.python_ast.resolution.imports import bind_imported_s
 from di_effect_tooling.repo.python_ast.resolution.imports import (
     bind_projected_module_alias_resolver,
 )
+from di_effect_tooling.repo.python_ast.resolution.literals import is_literal_value
+from di_effect_tooling.repo.python_ast.resolution.literals import string_literal_value
 from di_effect_tooling.repo.python_ast.taint.assignment import SingleScopeAssignmentTrackingVisitor
 from di_effect_tooling.repo.python_ast.taint.issues import IssueCollectingVisitor
 from di_effect_tooling.repo.python_ast.taint.loop import SingleScopeLoopAssignmentTrackingVisitor
@@ -181,18 +183,15 @@ def _call_mode_value(node: ast.Call) -> Optional[str]:
         position = 0
     if len(node.args) > position:
         positional_arg = node.args[position]
-        if isinstance(positional_arg, ast.Constant):
-            value = positional_arg.value
-            if isinstance(value, str):
-                return str(value)
+        value = string_literal_value(positional_arg)
+        if value is not None:
+            return value
     for keyword in node.keywords:
         if str(keyword.arg or '').strip() != 'mode':
             continue
-        if not isinstance(keyword.value, ast.Constant):
-            continue
-        value = keyword.value.value
-        if isinstance(value, str):
-            return str(value)
+        value = string_literal_value(keyword.value)
+        if value is not None:
+            return value
     return None
 
 
@@ -424,7 +423,7 @@ def _call_uses_lossy_errors(node: ast.Call) -> bool:
     for keyword in node.keywords:
         if str(keyword.arg or '').strip() != 'errors':
             continue
-        if isinstance(keyword.value, ast.Constant) and keyword.value.value == 'replace':
+        if is_literal_value(keyword.value, 'replace'):
             return True
     return False
 
@@ -436,7 +435,7 @@ def _decode_call_uses_lossy_errors(node: ast.Call) -> bool:
         return False
     if len(node.args) > 1:
         value = node.args[1]
-        if isinstance(value, ast.Constant) and value.value == 'replace':
+        if is_literal_value(value, 'replace'):
             return True
     return _call_uses_lossy_errors(node)
 

@@ -87,7 +87,7 @@ def compile_pipeline(
     """Compile a pipeline spec using the default compiler."""
     return core_compile_spec(
         spec,
-        cast(SpecCompiler[PipelineSpec, PipelinePlan], DEFAULT_PIPELINE_COMPILER),
+        cast('SpecCompiler', DEFAULT_PIPELINE_COMPILER),
         registry=registry,
         strict=strict,
         profile=profile,

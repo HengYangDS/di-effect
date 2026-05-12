@@ -18,7 +18,7 @@ from tests._json import load_json_mapping_file
 from tests._json import write_json_mapping_file
 from tests._namespace import TestNamespace
 from tests._namespace import command_result
-from tests.unit.di_effect_tooling.support.reporting import capture_check_skips
+from tests._tooling_reporting_support import capture_check_skips
 
 # ============================================================================
 # Private Helpers

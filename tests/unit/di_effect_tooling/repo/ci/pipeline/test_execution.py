@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.repo.ci.pipeline.execution as execution
-from tests.unit.di_effect_tooling.support.reporting import capture_emit_lines
+from tests._tooling_reporting_support import capture_emit_lines
 
 # ============================================================================
 # Tests

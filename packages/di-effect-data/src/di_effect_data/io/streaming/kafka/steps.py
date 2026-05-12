@@ -9,10 +9,10 @@ Boundary: Step-spec construction only; runtime reads and registration live elsew
 # Imports
 # ============================================================================
 
-from collections.abc import Mapping
-from collections.abc import Sequence
 from typing import Dict
+from typing import Mapping
 from typing import Optional
+from typing import Sequence
 
 from di_effect_data.io.connectors.semantics import CONNECTOR_KAFKA
 from di_effect_data.io.connectors.semantics import SOURCE_PARAMS_KEY

@@ -14,6 +14,24 @@ from di_effect_tooling.repo.python_ast.patterns import PrivateCallWrapperIssueRu
 from di_effect_tooling.repo.python_ast.patterns import bind_direct_or_attribute_helper_name_resolver
 from di_effect_tooling.repo.python_ast.patterns import build_import_attribute_issue_rules
 from di_effect_tooling.repo.python_ast.patterns import collect_pattern_issues
+from di_effect_tooling.repo.python_ast.patterns import source_segment
+from di_effect_tooling.repo.python_ast.patterns import top_level_statement_spans
+from di_effect_tooling.repo.python_ast.patterns import unwrap_subscript_slice
+from di_effect_tooling.repo.python_ast.resolution.literals import is_literal_value
+from di_effect_tooling.repo.python_ast.resolution.literals import string_literal_value
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _legacy_ast_node(class_name: str, **attrs: object) -> ast.AST:
+    node_type = type(class_name, (ast.AST,), {'_fields': tuple(attrs)})
+    node = node_type()
+    for key, value in attrs.items():
+        setattr(node, key, value)
+    return node
+
 
 # ============================================================================
 # Tests
@@ -95,6 +113,65 @@ def test_bind_direct_or_attribute_helper_name_resolver_matches_bound_helpers() -
     assert resolver(direct_call) == 'write_json_mapping'
     assert resolver(attribute_call) == 'write_json_mapping'
     assert resolver(foreign_call) is None
+
+
+def test_literal_helpers_support_legacy_ast_literal_nodes() -> None:
+    assert string_literal_value(_legacy_ast_node('Str', s='value')) == 'value'
+    assert is_literal_value(_legacy_ast_node('NameConstant', value=None), None) is True
+
+
+def test_unwrap_subscript_slice_supports_legacy_ast_index_shape() -> None:
+    index_type = getattr(ast, 'Index', None)
+    if index_type is None:
+        return
+
+    subscript = ast.Subscript(
+        value=ast.Name(id='items', ctx=ast.Load()),
+        slice=index_type(value=ast.Constant(value=0)),
+        ctx=ast.Load(),
+    )
+
+    assert is_literal_value(unwrap_subscript_slice(subscript), 0) is True
+
+
+def test_top_level_statement_spans_fall_back_without_end_lineno() -> None:
+    source = '\n'.join(
+        [
+            'def first() -> int:',
+            '    return 1',
+            'def second() -> int:',
+            '    return 2',
+        ]
+    )
+    lines = source.splitlines()
+    tree = ast.parse(source)
+    for node in tree.body:
+        node.end_lineno = None
+
+    spans = top_level_statement_spans(tree.body, len(lines))
+
+    assert [lines[start:end] for _node, start, end in spans] == [
+        ['def first() -> int:', '    return 1'],
+        ['def second() -> int:', '    return 2'],
+    ]
+
+
+def test_source_segment_falls_back_without_end_lineno() -> None:
+    source = '\n'.join(
+        [
+            'def first() -> int:',
+            '    return 1',
+            '',
+            'def second() -> int:',
+            '    return 2',
+        ]
+    )
+    tree = ast.parse(source)
+    node = tree.body[0]
+    node.end_lineno = None
+    node.end_col_offset = None
+
+    assert source_segment(source, node) == 'def first() -> int:\n    return 1\n'
 
 
 def test_collect_pattern_issues_flags_trivial_private_wrapper_after_docstring() -> None:

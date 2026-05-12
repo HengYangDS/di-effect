@@ -13,7 +13,7 @@ import di_effect_tooling.docs.mermaid.render as mermaid_render
 from tests._cli_output import invoke_with_stable_terminal
 from tests._cli_output import unwrapped_plain_output
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_tooling.support.command_kernel import assert_main_delegates_to_run_app
+from tests._tooling_command_kernel_support import assert_main_delegates_to_run_app
 
 # ============================================================================
 # Tests

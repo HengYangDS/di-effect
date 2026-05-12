@@ -31,7 +31,10 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'PY36_COMPAT_EXTRA_ROOTS',
     'PY36_COMPAT_EXCLUDE_GLOBS',
     'PY36_COMPAT_DEFAULT_BASE',
+    'PY36_COMPAT_DISALLOWED_ANNOTATION_TARGETS',
     'PY36_COMPAT_DISALLOWED_ANNOTATION_GENERICS',
+    'PY36_COMPAT_DISALLOWED_FUNCTION_CALLS',
+    'PY36_COMPAT_ALLOWED_FUNCTION_CALL_PATHS',
     'PY36_COMPAT_DISALLOWED_FUNCTION_KEYWORD_CALLS',
     'PY36_COMPAT_DISALLOWED_METHOD_CALLS',
     'PY36_COMPAT_DISALLOWED_METHOD_KEYWORD_CALLS',
@@ -54,7 +57,10 @@ if TYPE_CHECKING:
     PY36_COMPAT_EXTRA_ROOTS: Tuple[str, ...]
     PY36_COMPAT_EXCLUDE_GLOBS: Tuple[str, ...]
     PY36_COMPAT_DEFAULT_BASE: str
+    PY36_COMPAT_DISALLOWED_ANNOTATION_TARGETS: Tuple[str, ...]
     PY36_COMPAT_DISALLOWED_ANNOTATION_GENERICS: Tuple[str, ...]
+    PY36_COMPAT_DISALLOWED_FUNCTION_CALLS: Tuple[Tuple[str, str], ...]
+    PY36_COMPAT_ALLOWED_FUNCTION_CALL_PATHS: Tuple[Tuple[str, Tuple[str, ...]], ...]
     PY36_COMPAT_DISALLOWED_FUNCTION_KEYWORD_CALLS: Tuple[Tuple[str, str], ...]
     PY36_COMPAT_DISALLOWED_METHOD_CALLS: Tuple[Tuple[str, str], ...]
     PY36_COMPAT_DISALLOWED_METHOD_KEYWORD_CALLS: Tuple[Tuple[str, str], ...]
@@ -74,6 +80,24 @@ def _as_string_pairs(raw: object) -> Tuple[Tuple[str, str], ...]:
         value = raw_value.strip()
         if key and value:
             values.append((key, value))
+    return tuple(values)
+
+
+def _as_string_tuple_pairs(raw: object) -> Tuple[Tuple[str, Tuple[str, ...]], ...]:
+    if not isinstance(raw, dict):
+        raise TypeError(f'Expected dict[str, list[str]], got {type(raw).__name__}')
+    values = []
+    for raw_key, raw_value in raw.items():
+        if not isinstance(raw_key, str):
+            raise TypeError(f'Expected str key, got {type(raw_key).__name__}')
+        key = raw_key.strip()
+        items = require_string_tuple(
+            raw_value,
+            field=f'runtime.allowed_function_call_paths.{key}',
+            normalize_paths=True,
+        )
+        if key and items:
+            values.append((key, items))
     return tuple(values)
 
 
@@ -98,6 +122,10 @@ def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
     module_globals['PY36_COMPAT_DEFAULT_BASE'] = raw_base.strip()
 
     rules = payload['rules']
+    module_globals['PY36_COMPAT_DISALLOWED_ANNOTATION_TARGETS'] = require_string_tuple(
+        rules.get('disallowed_annotation_targets', []),
+        field='rules.disallowed_annotation_targets',
+    )
     module_globals['PY36_COMPAT_DISALLOWED_ANNOTATION_GENERICS'] = require_string_tuple(
         rules['disallowed_annotation_generics'],
         field='rules.disallowed_annotation_generics',
@@ -124,6 +152,12 @@ def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
     runtime = payload.get('runtime', {})
     if not isinstance(runtime, dict):
         raise TypeError(f'Expected runtime table, got {type(runtime).__name__}')
+    module_globals['PY36_COMPAT_DISALLOWED_FUNCTION_CALLS'] = _as_string_pairs(
+        runtime.get('disallowed_function_calls', {})
+    )
+    module_globals['PY36_COMPAT_ALLOWED_FUNCTION_CALL_PATHS'] = _as_string_tuple_pairs(
+        runtime.get('allowed_function_call_paths', {})
+    )
     module_globals['PY36_COMPAT_DISALLOWED_FUNCTION_KEYWORD_CALLS'] = _as_string_pairs(
         runtime.get('disallowed_function_keyword_calls', {})
     )

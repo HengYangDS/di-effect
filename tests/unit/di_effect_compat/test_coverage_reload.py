@@ -48,14 +48,18 @@ def test_compat_init_reload() -> None:
 
 
 def test_metadata_backport_missing_raises(monkeypatch: pytest.MonkeyPatch) -> None:
-    import importlib.metadata as std_metadata
-
-    import di_effect_compat.packaging.distribution as metadata_mod
-
     def entry_points() -> object:
         return ()
 
-    monkeypatch.setattr(std_metadata, 'entry_points', entry_points)
+    std_metadata = TestNamespace(
+        PackageNotFoundError=type('PackageNotFoundError', (Exception,), {}),
+        entry_points=entry_points,
+    )
+    monkeypatch.setattr(importlib, 'metadata', std_metadata, raising=False)
+    monkeypatch.setitem(sys.modules, 'importlib.metadata', std_metadata)
+
+    import di_effect_compat.packaging.distribution as metadata_mod
+
     _block_imports(monkeypatch, {'importlib_metadata'})
 
     with pytest.raises(ImportError, match='importlib-metadata is required'):

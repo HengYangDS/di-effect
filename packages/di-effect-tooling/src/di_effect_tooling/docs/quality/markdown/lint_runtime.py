@@ -11,7 +11,7 @@ from typing import Sequence
 
 from di_effect_tooling.docs.quality.scan_runtime import expand_markdown_path_selectors
 from di_effect_tooling.lint.paths.markdown import MARKDOWNLINT_CONFIG
-from di_effect_tooling.process.commands.discovery import resolve_npx_command
+from di_effect_tooling.process.commands.discovery import build_npx_command
 from di_effect_tooling.repo.policy.checks.quality.markdown_lint import MARKDOWN_LINT_NPX_PACKAGE
 from di_effect_tooling.repo.runtime.paths.globs import matches_any_path_glob
 
@@ -70,13 +70,8 @@ def normalize_markdownlint_literal_paths(paths: Sequence[Path], root: Path) -> L
 
 def _resolve_markdownlint_command() -> List[str]:
     """Resolve markdownlint through local executable or tracked npx package fallback."""
-    resolved = resolve_npx_command(
+    resolved = build_npx_command(
         MARKDOWN_LINT_NPX_PACKAGE,
         exec_name=MARKDOWNLINT_EXECUTABLE,
-        install_hint=(
-            'Install markdownlint-cli2 globally or ensure Node.js/npm is available so '
-            '`npx --yes markdownlint-cli2@...` can run.'
-        ),
-        required=True,
     )
     return list(resolved)

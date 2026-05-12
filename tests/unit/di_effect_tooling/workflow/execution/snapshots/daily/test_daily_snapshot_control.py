@@ -13,7 +13,7 @@ from di_effect_tooling.workflow.execution.snapshots.daily.planning import DailyS
 from tests._factories import default_args
 from tests._json import load_json_mapping_file
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_tooling.support.evidence import capture_evidence_session
+from tests._tooling_evidence_support import capture_evidence_session
 
 # ============================================================================
 # Test Data

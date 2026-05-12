@@ -9,8 +9,8 @@ Boundary: data contracts only; no traversal, normalization, or cycle logic.
 # Imports
 # ============================================================================
 
-from collections.abc import Mapping
 from typing import Dict
+from typing import Mapping
 from typing import Optional
 
 import di_effect_compat.runtime.attrs as attrs
@@ -22,7 +22,7 @@ from di_effect_compat.runtime.map_backend import map_backend
 # ============================================================================
 
 
-def _as_map_backend(value: Optional[Mapping[str, object]]) -> MapBackend[str, object]:
+def _as_map_backend(value: Optional[Mapping[str, object]]) -> 'MapBackend':
     if value is None:
         return map_backend()
     return map_backend(dict(value))
@@ -39,7 +39,7 @@ class GraphNode:
 
     node_id: str
     kind: str
-    attributes: MapBackend[str, object] = attrs.field(
+    attributes: 'MapBackend' = attrs.field(
         factory=map_backend,
         converter=lambda value: _as_map_backend(value),  # noqa: PLW0108
     )
@@ -58,7 +58,7 @@ class GraphEdge:
     source: str
     relation_type: str
     target: str
-    attributes: MapBackend[str, object] = attrs.field(
+    attributes: 'MapBackend' = attrs.field(
         factory=map_backend,
         converter=lambda value: _as_map_backend(value),  # noqa: PLW0108
     )

@@ -371,11 +371,11 @@ def test_policy_rejects_cross_assembly_targets(
     monkeypatch.setenv('DI_EFFECT_MODULE_DEPENDENCY_CONTRACTS_PATH', str(policy_path))
     monkeypatch.setattr(root_module, 'repo_root', lambda: tmp_path)
     try:
-        reloaded = importlib.reload(module)
         with pytest.raises(
             ValueError,
             match="module scope 'di-effect-demo.core' must not target a different assembly",
         ):
+            reloaded = importlib.reload(module)
             _ = reloaded.MODULE_DEPENDENCY_SCOPE_ROWS
     finally:
         monkeypatch.delenv('DI_EFFECT_MODULE_DEPENDENCY_CONTRACTS_PATH', raising=False)
@@ -416,11 +416,11 @@ def test_reload_defers_invalid_owned_paths_until_contract_access(
     monkeypatch.setenv('DI_EFFECT_MODULE_DEPENDENCY_CONTRACTS_PATH', str(policy_path))
     monkeypatch.setattr(root_module, 'repo_root', lambda: tmp_path)
     try:
-        reloaded = importlib.reload(module)
         with pytest.raises(
             ValueError,
             match=r'module_scope\.owned_paths references missing path',
         ):
+            reloaded = importlib.reload(module)
             _ = reloaded.MODULE_DEPENDENCY_SCOPE_ROWS
     finally:
         monkeypatch.delenv('DI_EFFECT_MODULE_DEPENDENCY_CONTRACTS_PATH', raising=False)

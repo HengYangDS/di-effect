@@ -67,6 +67,35 @@ def materialize_local_changed_scope_facts(
     )
 
 
+def local_changed_scope_manifest_path(*, root: Path, manifest_rel: str) -> Path:
+    """Return the host-visible absolute manifest path for an emulator run."""
+    path = Path(str(manifest_rel))
+    if path.is_absolute():
+        return path
+    return (root / path).absolute()
+
+
+def local_changed_scope_manifest_env_bindings(
+    *, manifest_path: Path
+) -> Tuple[Tuple[str, str], ...]:
+    """Return env bindings that point at the host-mounted manifest path."""
+    return governance_facts_env_bindings(governance_facts_manifest=str(manifest_path))
+
+
+def local_changed_scope_manifest_env_key() -> str:
+    """Return the canonical governance-facts manifest env key without exposing transport internals."""
+    bindings = governance_facts_env_bindings(governance_facts_manifest='.')
+    if not bindings:
+        return ''
+    return bindings[0][0]
+
+
+def local_changed_scope_manifest_mount(manifest_path: Path) -> str:
+    """Return a read-only same-path bind mount for the manifest directory."""
+    mount_path = str(manifest_path.parent)
+    return f'{mount_path}:{mount_path}:ro'
+
+
 def cleanup_local_changed_scope_files(*, root: Path, paths: Tuple[Path, ...]) -> None:
     """Remove host-side temporary changed-scope files created for an emulator run."""
     for rel_path in paths:

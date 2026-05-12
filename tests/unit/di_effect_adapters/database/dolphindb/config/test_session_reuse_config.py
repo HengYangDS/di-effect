@@ -10,9 +10,7 @@ from di_effect_adapters.database.dolphindb.config.connection.connect import DdbC
 from di_effect_adapters.database.dolphindb.config.connection.endpoint import DdbEndpoint
 from di_effect_adapters.database.dolphindb.config.connection.session import DdbSessionOptions
 from di_effect_adapters.database.dolphindb.config.session_reuse import DdbSessionReuseConfig
-from tests.unit.di_effect_adapters.database.dolphindb.helpers.config import (
-    build_ddb_session_reuse_config,
-)
+from tests._dolphindb_support_config import build_ddb_session_reuse_config
 
 # ============================================================================
 # Tests

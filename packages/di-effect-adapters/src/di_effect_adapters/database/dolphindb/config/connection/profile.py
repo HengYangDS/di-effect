@@ -20,19 +20,19 @@ from di_effect_compat.runtime.attrs import frozen
 # ============================================================================
 
 
+def _normalize_endpoint(value: object) -> DdbEndpoint:
+    """Normalize one endpoint input into a DolphinDB endpoint model."""
+    if isinstance(value, DdbEndpoint):
+        return value
+    if isinstance(value, str):
+        return DdbEndpoint(value)
+    message = 'endpoint must be a DdbEndpoint or non-empty address string'
+    raise TypeError(message)
+
+
 @frozen
 class DdbConnectionConfig:
     """DolphinDB connection configuration."""
-
-    @staticmethod
-    def _normalize_endpoint(value: object) -> DdbEndpoint:
-        """Normalize one endpoint input into a DolphinDB endpoint model."""
-        if isinstance(value, DdbEndpoint):
-            return value
-        if isinstance(value, str):
-            return DdbEndpoint(value)
-        message = 'endpoint must be a DdbEndpoint or non-empty address string'
-        raise TypeError(message)
 
     endpoint: DdbEndpoint = field(converter=_normalize_endpoint)
     session: DdbSessionOptions = field(factory=DdbSessionOptions)

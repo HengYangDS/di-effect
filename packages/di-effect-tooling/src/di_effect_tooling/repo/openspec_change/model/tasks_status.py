@@ -11,6 +11,7 @@ Boundary: one semantic owner for tasks-status behavior; downstream governance su
 
 import re
 from pathlib import Path
+from typing import Match
 from typing import Optional
 
 from di_effect_compat.runtime.attrs import frozen
@@ -118,14 +119,14 @@ def read_openspec_tasks_status(tasks_path: Path) -> OpenSpecTasksStatus:
 # ============================================================================
 
 
-def _optional_group(match: Optional[re.Match], group: str) -> Optional[str]:
+def _optional_group(match: Optional[Match[str]], group: str) -> Optional[str]:
     if match is None:
         return None
     text = str(match.group(group) or '').strip()
     return text or None
 
 
-def _optional_int(match: Optional[re.Match], group: str) -> Optional[int]:
+def _optional_int(match: Optional[Match[str]], group: str) -> Optional[int]:
     text = _optional_group(match, group)
     if text is None:
         return None

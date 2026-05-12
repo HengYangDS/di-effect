@@ -13,6 +13,7 @@ import pytest
 import di_effect_tooling.cli.reporting.output as output_module
 import di_effect_tooling.repo.module_layout.topology.import_owners.collisions as import_owner_collisions
 import di_effect_tooling.repo.policy.checks.cli.layout.module_layout as check_module_layout
+from di_effect_compat.stdlib.pathlib import is_relative_to
 from di_effect_tooling.repo.module_layout.normalization.scaffold.control import scaffold_sections
 from di_effect_tooling.repo.module_layout.rules.constants import DIVIDER_LINE
 from di_effect_tooling.repo.module_layout.rules.documentation.docstrings import (
@@ -37,8 +38,8 @@ from di_effect_tooling.repo.module_layout.topology.targets.context import (
 )
 from tests._factories import write_text_fixture
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import capture_lines
-from tests.unit.di_effect_tooling.support.command_kernel import assert_run_passes_explicit_runner
+from tests._policy_check_cli_reporting_support import capture_lines
+from tests._tooling_command_kernel_support import assert_run_passes_explicit_runner
 
 # ============================================================================
 # Private Helpers
@@ -79,7 +80,7 @@ def test_module_layout_policy_cache_inputs_cover_normalization_rendering() -> No
     policy_paths = {
         path.relative_to(check_module_layout._MODULE_LAYOUT_PACKAGE_ROOT).as_posix()
         for path in check_module_layout._POLICY_INPUT_PATHS
-        if path.is_relative_to(check_module_layout._MODULE_LAYOUT_PACKAGE_ROOT)
+        if is_relative_to(path, check_module_layout._MODULE_LAYOUT_PACKAGE_ROOT)
     }
 
     assert 'normalization/sections/rendering.py' in policy_paths

@@ -7,10 +7,8 @@
 import pytest
 
 import di_effect_tooling.workflow.execution.orchestration.cli.web_flask as module
-from tests.unit.di_effect_tooling.support.command_kernel import assert_run_passes_explicit_runner
-from tests.unit.di_effect_tooling.support.command_kernel import (
-    assert_run_prepares_cli_args_before_dispatch,
-)
+from tests._tooling_command_kernel_support import assert_run_passes_explicit_runner
+from tests._tooling_command_kernel_support import assert_run_prepares_cli_args_before_dispatch
 
 # ============================================================================
 # Tests

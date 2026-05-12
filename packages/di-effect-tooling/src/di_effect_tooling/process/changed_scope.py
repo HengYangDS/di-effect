@@ -32,7 +32,7 @@ _VOLATILE_CHAT_HANDOFF_SUFFIX = '.md'
 _VOLATILE_ROOT_MERGE_FILE_PREFIX = '.merge_file_'
 _VOLATILE_GITLAB_LOCAL_ROOT = '.gitlab-ci-local/'
 _ScopeCache = Tuple[str, Optional[float], Optional[Tuple[str, ...]]]
-_GOVERNANCE_FACTS_CACHE: _ScopeCache = ('', None, None)
+_GOVERNANCE_FACTS_CACHE = ('', None, None)  # type: _ScopeCache
 
 # ============================================================================
 # Public API

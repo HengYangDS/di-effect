@@ -15,7 +15,7 @@ from di_effect_tooling.repo.task_worktree.integration.control import (
     IntegrationWorktreeBootstrapResult,
 )
 from tests._namespace import command_result
-from tests.unit.di_effect_tooling.repo.task_worktree._support import primary_status
+from tests._task_worktree_support import primary_status
 
 # ============================================================================
 # Private Helpers
@@ -51,6 +51,14 @@ def _assert_hook_isolated_command(command: Sequence[str], *expected_git_args: st
     assert command[:2] == ['git', '-c']
     assert command[2].startswith('core.hooksPath=')
     assert command[3:] == list(expected_git_args)
+
+
+def _run_command_calls(mock: object) -> Sequence[Sequence[str]]:
+    return [call[0][0] for call in mock.call_args_list]
+
+
+def _run_command_call(mock: object, index: int) -> Sequence[str]:
+    return _run_command_calls(mock)[index]
 
 
 # ============================================================================
@@ -120,29 +128,29 @@ def test_integrate_task_branch_replays_commits_promotes_release_and_pushes(
     assert result.replayed_commits == ('c1', 'c2')
     assert result.promoted_release_branch == 'master'
     assert result.pushed_refs == ('dev', 'master')
-    assert run_command.call_args_list[1].args[0] == ['git', 'reset', '--hard', 'origin/dev']
-    assert run_command.call_args_list[5].args[0] == ['git', 'cherry', 'origin/dev', 'task/demo']
+    assert _run_command_call(run_command, 1) == ['git', 'reset', '--hard', 'origin/dev']
+    assert _run_command_call(run_command, 5) == ['git', 'cherry', 'origin/dev', 'task/demo']
     _assert_hook_isolated_command(
-        run_command.call_args_list[6].args[0],
+        _run_command_call(run_command, 6),
         'cherry-pick',
         'c1',
         'c2',
     )
     _assert_hook_isolated_command(
-        run_command.call_args_list[7].args[0],
+        _run_command_call(run_command, 7),
         'merge',
         '--ff-only',
         'integration/dev',
     )
-    assert run_command.call_args_list[8].args[0] == [
+    assert _run_command_call(run_command, 8) == [
         'git',
         'merge-base',
         '--is-ancestor',
         'master',
         'dev',
     ]
-    assert run_command.call_args_list[9].args[0] == ['git', 'branch', '-f', 'master', 'dev']
-    assert run_command.call_args_list[10].args[0] == ['git', 'push', 'origin', 'dev', 'master']
+    assert _run_command_call(run_command, 9) == ['git', 'branch', '-f', 'master', 'dev']
+    assert _run_command_call(run_command, 10) == ['git', 'push', 'origin', 'dev', 'master']
 
 
 def test_integrate_task_branch_rejects_dirty_integration_worktree(tmp_path: Path) -> None:
@@ -245,7 +253,7 @@ def test_integrate_task_branch_skips_optional_steps_for_empty_commit_range(
     assert result.replayed_commits == ()
     assert result.promoted_release_branch is None
     assert result.pushed_refs == ()
-    commands = [call.args[0] for call in run_command.call_args_list]
+    commands = _run_command_calls(run_command)
     assert commands[:4] == [
         ['git', 'reset', '--hard', 'origin/dev'],
         ['git', 'merge-base', 'origin/dev', 'task/demo'],
@@ -322,7 +330,7 @@ def test_export_submit_branch_replays_commits_materializes_branch_and_pushes(
     assert result.replayed_commits == ('c1', 'c2')
     assert result.exported_commit == 'submitsha'
     assert result.pushed_refs == ('submit/demo',)
-    commands_seen = [call.args[0] for call in run_command.call_args_list]
+    commands_seen = _run_command_calls(run_command)
     assert commands_seen[1:5] == [
         ['git', 'reset', '--hard', 'origin/dev'],
         ['git', 'merge-base', 'origin/dev', 'task/demo'],

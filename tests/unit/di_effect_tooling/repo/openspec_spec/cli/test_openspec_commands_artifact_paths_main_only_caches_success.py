@@ -19,21 +19,13 @@ import di_effect_tooling.repo.openspec_spec.cli.checks.capability_profiles as ca
 import di_effect_tooling.repo.openspec_spec.cli.checks.change_completeness as change_completeness_module
 import di_effect_tooling.repo.openspec_spec.cli.checks.spec_deltas as spec_deltas_module
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_tooling.repo.openspec_spec.cli.openspec_command_support import _audit
-from tests.unit.di_effect_tooling.repo.openspec_spec.cli.openspec_command_support import (
-    _consistency,
-)
-from tests.unit.di_effect_tooling.repo.openspec_spec.cli.openspec_command_support import (
-    _disable_reexec,
-)
-from tests.unit.di_effect_tooling.repo.openspec_spec.cli.openspec_command_support import _overlap
-from tests.unit.di_effect_tooling.repo.openspec_spec.cli.openspec_command_support import (
-    _patch_change_completeness_common,
-)
-from tests.unit.di_effect_tooling.repo.openspec_spec.cli.openspec_command_support import (
-    _patch_spec_deltas_common,
-)
-from tests.unit.di_effect_tooling.support.reporting import capture_emit_lines
+from tests._openspec_command_support import _audit
+from tests._openspec_command_support import _consistency
+from tests._openspec_command_support import _disable_reexec
+from tests._openspec_command_support import _overlap
+from tests._openspec_command_support import _patch_change_completeness_common
+from tests._openspec_command_support import _patch_spec_deltas_common
+from tests._tooling_reporting_support import capture_emit_lines
 
 # ============================================================================
 # Tests

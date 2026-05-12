@@ -8,6 +8,7 @@ import subprocess
 from pathlib import Path
 from uuid import uuid4
 
+from di_effect_compat.stdlib.pathlib import unlink_missing_ok
 from di_effect_tooling.repo.runtime.paths.root import resolve_repo_root
 
 # ============================================================================
@@ -29,10 +30,11 @@ def _check_ignore(path: Path) -> subprocess.CompletedProcess:
     """Run one git-ignore probe for a repo-relative path."""
     return subprocess.run(
         ['git', 'check-ignore', '-v', path.relative_to(REPO_ROOT).as_posix()],
-        capture_output=True,
         check=False,
         cwd=REPO_ROOT,
-        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        universal_newlines=True,
         timeout=30,
     )
 
@@ -65,4 +67,4 @@ def test_docs_build_non_python_artifacts_remain_ignored() -> None:
         )
         assert 'docs/_build/' in completed.stdout
     finally:
-        probe.unlink(missing_ok=True)
+        unlink_missing_ok(probe)

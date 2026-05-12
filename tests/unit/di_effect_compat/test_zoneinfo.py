@@ -78,6 +78,8 @@ def test_zoneinfo_raises_when_backport_missing(monkeypatch: pytest.MonkeyPatch) 
 
     with monkeypatch.context() as patch:
         patch.setattr(builtins, '__import__', _import)
+        patch.delitem(sys.modules, 'zoneinfo', raising=False)
+        patch.delitem(sys.modules, 'backports.zoneinfo', raising=False)
 
         with pytest.raises(ImportError, match='backports.zoneinfo is required'):
             reload_module('di_effect_compat.stdlib.zoneinfo')

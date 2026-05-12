@@ -20,7 +20,7 @@ from di_effect_tooling.repo.runtime.entrypoints.bootstrap import bootstrap_repo_
 
 _REPO_ROOT = bootstrap_repo_paths()
 _DEFAULT_PATH = _REPO_ROOT / 'var' / 'tools' / 'data_map' / 'data_map.json'
-app: Any = importlib.import_module('fastapi').FastAPI(title='di-effect data map')
+FASTAPI_MISSING_MESSAGE = 'fastapi is required to serve the data map API'
 
 # ============================================================================
 # Private Helpers
@@ -35,5 +35,18 @@ def _load_snapshot() -> Mapping[str, object]:
     return load_json_mapping(path)
 
 
-if app is not None:
-    app.get('/data-map')(_load_snapshot)
+def _build_app() -> Any:
+    try:
+        fastapi = importlib.import_module('fastapi')
+    except ImportError:
+        return None
+    built_app = fastapi.FastAPI(title='di-effect data map')
+    built_app.get('/data-map')(_load_snapshot)
+    return built_app
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+app: Any = _build_app()

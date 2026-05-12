@@ -36,6 +36,7 @@ from di_effect_tooling.repo.policy.checks.surfaces.governance.directives.project
 from di_effect_tooling.repo.policy.checks.surfaces.governance.directives.projections.rules import (
     read_rules_projection,
 )
+from di_effect_tooling.repo.python_ast.patterns import source_segment
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
@@ -554,7 +555,7 @@ def _function_source_map(source: str, tree: ast.Module) -> Mapping[str, str]:
     for node in tree.body:
         if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             continue
-        functions[node.name] = ast.get_source_segment(source, node) or ''
+        functions[node.name] = source_segment(source, node)
     return functions
 
 

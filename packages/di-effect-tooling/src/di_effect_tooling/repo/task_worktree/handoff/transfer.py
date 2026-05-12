@@ -16,6 +16,7 @@ from typing import List
 from di_effect_tooling.git.commands.refs import git_is_dirty
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_ok
+from di_effect_tooling.process.commands.results.access import command_stderr
 from di_effect_tooling.process.commands.results.checked import command_failure_message
 from di_effect_tooling.process.commands.results.checked import require_command_ok
 from di_effect_tooling.repo.task_worktree.handoff.scope import DirtyWorktreeScope
@@ -89,16 +90,14 @@ def git_apply(root: Path, patch_text: str) -> None:
     git_executable = shutil.which('git')
     if not git_executable:
         raise RuntimeError('Git executable not found on PATH.')
-    result = run_command(
-        [git_executable, 'apply', '--3way', '--allow-empty', '--whitespace=nowarn', '-'],
-        cwd=root,
-        check=False,
-        input=patch_text.encode('utf-8'),
-        capture_output=True,
-        text=False,
-    )
+    patch_bytes = patch_text.encode('utf-8')
+    result = _run_git_apply(root, git_executable, patch_bytes, allow_empty=True)
     if command_ok(result):
         return
+    if _git_apply_allow_empty_unsupported(result):
+        result = _run_git_apply(root, git_executable, patch_bytes, allow_empty=False)
+        if command_ok(result):
+            return
     raise RuntimeError(
         command_failure_message(
             'apply dirty-worktree handoff patch',
@@ -111,6 +110,28 @@ def git_apply(root: Path, patch_text: str) -> None:
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _run_git_apply(
+    root: Path, git_executable: str, patch_bytes: bytes, *, allow_empty: bool
+) -> object:
+    args = [git_executable, 'apply', '--3way']
+    if allow_empty:
+        args.append('--allow-empty')
+    args.extend(('--whitespace=nowarn', '-'))
+    return run_command(
+        args,
+        cwd=root,
+        check=False,
+        input=patch_bytes,
+        capture_output=True,
+        text=False,
+    )
+
+
+def _git_apply_allow_empty_unsupported(result: object) -> bool:
+    stderr = command_stderr(result).lower()
+    return 'unknown option' in stderr and 'allow-empty' in stderr
 
 
 def _run_git(root: Path, args: List[str], *, label: str) -> None:

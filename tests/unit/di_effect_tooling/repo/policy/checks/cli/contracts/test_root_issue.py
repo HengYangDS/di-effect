@@ -30,10 +30,10 @@ from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueChe
 from di_effect_tooling.cli.reporting.checks.root_issue_check import ScopedIssueCheck
 from tests._json import load_json_mapping_file
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import assert_failure_report
-from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import assert_usage_report
-from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import capture_lines
-from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import capture_reports
+from tests._policy_check_cli_reporting_support import assert_failure_report
+from tests._policy_check_cli_reporting_support import assert_usage_report
+from tests._policy_check_cli_reporting_support import capture_lines
+from tests._policy_check_cli_reporting_support import capture_reports
 
 # ============================================================================
 # Test Data

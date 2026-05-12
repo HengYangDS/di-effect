@@ -64,7 +64,7 @@ def divider_pair_violations(lines: List[str]) -> List[str]:
 def divider_spacing_violations(lines: List[str], tree: ast.Module) -> List[str]:
     """Return divider-spacing violations."""
     issues: List[str] = []
-    definition_spans = top_level_definition_spans(tree)
+    definition_spans = top_level_definition_spans(tree, len(lines))
     idx = 0
     while idx < len(lines):
         if lines[idx].rstrip() != DIVIDER_LINE:

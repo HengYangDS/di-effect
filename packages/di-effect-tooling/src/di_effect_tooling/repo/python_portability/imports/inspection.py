@@ -30,6 +30,7 @@ from di_effect_tooling.packaging.pyproject_io import load_project_table
 from di_effect_tooling.repo.paths.packages import package_src_paths
 from di_effect_tooling.repo.python_ast.inspection import iter_inline_python_commands
 from di_effect_tooling.repo.python_ast.inspection import map_inline_script_lineno
+from di_effect_tooling.repo.python_ast.resolution.literals import string_literal_value
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
 # ============================================================================
@@ -282,10 +283,18 @@ class _PortabilityImportVisitor(ast.NodeVisitor):
             lineno=lineno,
         )
 
+    def _mark_inline_python_command_token(self, node: ast.AST) -> None:
+        """Track whether the source tree contains a literal ``-c`` token."""
+        if string_literal_value(node) == '-c':
+            self.has_inline_python_command = True
+
     def visit_Constant(self, node: ast.Constant) -> None:
         """Track whether the source tree contains a literal ``-c`` token."""
-        if node.value == '-c':
-            self.has_inline_python_command = True
+        self._mark_inline_python_command_token(node)
+
+    def visit_Str(self, node: ast.AST) -> None:
+        """Track legacy string literal nodes on Python 3.7 and older."""
+        self._mark_inline_python_command_token(node)
 
     def visit_Import(self, node: ast.Import) -> None:
         """Scan one ``import ...`` statement for direct portability violations."""

@@ -11,7 +11,8 @@ from typing import List
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
-from typing import TypedDict
+
+from typing_extensions import TypedDict
 
 from di_effect_compat.runtime.attrs import frozen
 

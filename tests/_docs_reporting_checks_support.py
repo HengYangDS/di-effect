@@ -18,7 +18,7 @@ import pytest
 import di_effect_tooling.cli.reporting.checks.rendering as rendering_module
 import di_effect_tooling.cli.reporting.checks.report as reporting_module
 from di_effect_tooling.cli.reporting.presentation import render_report_payload
-from tests.unit.di_effect_tooling.support.reporting import capture_emit_lines
+from tests._tooling_reporting_support import capture_emit_lines
 
 # ============================================================================
 # Test Data
@@ -28,7 +28,7 @@ ReportRecord = Tuple[str, Dict[str, object]]
 _MISSING = object()
 
 # ============================================================================
-# Private Helpers
+# Public API
 # ============================================================================
 
 
@@ -129,6 +129,11 @@ def assert_structured_report(
         'report_title': title,
         'report_sections': materialized_sections,
     }
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _check_name(subject: object) -> str:

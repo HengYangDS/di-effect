@@ -8,7 +8,6 @@ import sys
 from pathlib import Path
 from typing import NoReturn
 
-import anyio
 import pytest
 
 import di_effect_tooling.mcp.runtime.operations.smoke.diagnostics as smoke_diagnostics_module
@@ -22,6 +21,11 @@ from di_effect_tooling.mcp.runtime.operations.smoke.run import _resolve_tool_cal
 from di_effect_tooling.mcp.runtime.operations.smoke.run import _tool_result_reports_failure
 from tests._namespace import TestNamespace
 
+try:
+    import anyio
+except ModuleNotFoundError:
+    anyio = None  # type: ignore[assignment]
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -33,9 +37,21 @@ class _FakeExceptionGroup(Exception):
         self.exceptions = tuple(exceptions)
 
 
+_MISSING = object()
+
+
+def _require_anyio() -> object:
+    if anyio is None:
+        pytest.skip('anyio is not installed in this portability lane')
+    return anyio
+
+
 def _runtime(**overrides: object) -> object:
+    runtime_anyio = overrides.pop('anyio', _MISSING)
+    if runtime_anyio is _MISSING:
+        runtime_anyio = _require_anyio()
     runtime_kwargs = {
-        'anyio': anyio,
+        'anyio': runtime_anyio,
         'client_session': None,
         'stdio_server_parameters': None,
         'stdio_client': None,
@@ -146,7 +162,8 @@ def test_missing_mcp_runtime_shape_message_names_python() -> None:
 
 
 def test_is_ignorable_stdio_shutdown_error_accepts_broken_resource_group() -> None:
-    exc = _FakeExceptionGroup('shutdown', [anyio.BrokenResourceError()])
+    runtime_anyio = _require_anyio()
+    exc = _FakeExceptionGroup('shutdown', [runtime_anyio.BrokenResourceError()])
     assert _is_ignorable_stdio_shutdown_error(exc, runtime=_runtime()) is True
 
 
@@ -158,6 +175,7 @@ def test_is_ignorable_stdio_shutdown_error_rejects_non_broken_resource() -> None
 def test_check_server_ignores_broken_resource_error_after_success(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
+    runtime_anyio = _require_anyio()
     monkeypatch.setattr(smoke_module, 'apply_pythonpath', lambda env, root, layout=None: env)
 
     class _FakeStdioClient:
@@ -165,7 +183,7 @@ def test_check_server_ignores_broken_resource_error_after_success(
             return object(), object()
 
         async def __aexit__(self, exc_type: object, exc: object, tb: object) -> None:
-            raise _FakeExceptionGroup('shutdown', [anyio.BrokenResourceError()])
+            raise _FakeExceptionGroup('shutdown', [runtime_anyio.BrokenResourceError()])
 
     class _FakeSession:
         def __init__(self, _read: object, _write: object) -> None:
@@ -201,7 +219,7 @@ def test_check_server_ignores_broken_resource_error_after_success(
             runtime=runtime,
         )
 
-    payload = anyio.run(_run)
+    payload = runtime_anyio.run(_run)
 
     assert payload['name'] == 'desktop-commander'
     assert payload['tool_names'] == ['get_config']
@@ -304,8 +322,9 @@ def test_resolve_config_infers_repo_local_python_from_config(
 
 
 def test_run_smoke_rejects_unknown_requested_servers(tmp_path: Path) -> None:
+    runtime_anyio = _require_anyio()
     with pytest.raises(SystemExit, match='Requested MCP servers not configured: gitlab'):
-        anyio.run(
+        runtime_anyio.run(
             smoke_module._run_smoke,  # noqa: SLF001
             {'mcpServers': {'di-effect-ssot': {'command': 'python', 'args': ['-m', 'server']}}},
             str(tmp_path),

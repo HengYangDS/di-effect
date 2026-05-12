@@ -16,6 +16,8 @@ from typing import Iterable
 from typing import List
 from typing import Mapping
 from typing import Optional
+from typing import Sequence
+from typing import Tuple
 from typing import Union
 
 from typing_extensions import TypeAlias
@@ -25,6 +27,7 @@ from di_effect_tooling.repo.python_ast.pattern_call_rules import PrivateCallWrap
 from di_effect_tooling.repo.python_ast.pattern_import_rules import ImportAttributeIssueSpec
 from di_effect_tooling.repo.python_ast.pattern_import_rules import ImportFromIssueRule
 from di_effect_tooling.repo.python_ast.resolution.calls import attribute_chain
+from di_effect_tooling.repo.python_ast.resolution.literals import string_literal_value
 
 # ============================================================================
 # Types and Constants
@@ -116,8 +119,51 @@ def is_docstring_expr(node: ast.AST) -> bool:
     """Return whether one AST node is a module/class/function docstring expression."""
     if not isinstance(node, ast.Expr):
         return False
-    value = node.value
-    return isinstance(value, ast.Constant) and isinstance(value.value, str)
+    return string_literal_value(node.value) is not None
+
+
+def unwrap_subscript_slice(node: ast.Subscript) -> ast.AST:
+    """Return a subscript slice expression across Python 3.8/3.9 AST shape drift."""
+    index_type = getattr(ast, 'Index', None)
+    if index_type is not None and isinstance(node.slice, index_type):
+        value = getattr(node.slice, 'value', node.slice)
+        return value if isinstance(value, ast.AST) else node.slice
+    return node.slice
+
+
+def top_level_statement_spans(
+    body: Sequence[ast.stmt],
+    total_lines: int,
+    *,
+    initial_cursor: int = 0,
+) -> List[Tuple[ast.stmt, int, int]]:
+    """Return source-line spans for top-level statements across pre-3.8 AST shapes."""
+    spans: List[Tuple[ast.stmt, int, int]] = []
+    cursor = max(0, initial_cursor)
+    for index, node in enumerate(body):
+        start = getattr(node, 'lineno', None)
+        if start is None:
+            continue
+        fallback_end = _fallback_top_level_end_line(body, index, total_lines)
+        end = int(getattr(node, 'end_lineno', None) or fallback_end)
+        start_index = max(0, min(cursor, int(start) - 1))
+        end_index = min(max(end, start_index + 1), total_lines)
+        spans.append((node, start_index, end_index))
+        cursor = end_index
+    return spans
+
+
+def source_segment(source: str, node: ast.AST) -> str:
+    """Return source for one AST node when available on old and new interpreters."""
+    get_source_segment = getattr(ast, 'get_source_segment', None)
+    if get_source_segment is not None:
+        try:
+            segment = get_source_segment(source, node)
+        except (TypeError, ValueError):
+            segment = None
+        if segment is not None:
+            return segment
+    return _fallback_source_segment(source, node)
 
 
 # ============================================================================
@@ -209,3 +255,41 @@ def _function_body_without_docstring(node: ast.AST) -> List[ast.stmt]:
 
 def _format_issue(rel_path: str, *, lineno: int, issue_label: str) -> str:
     return f'{rel_path}:{lineno}: {issue_label}'
+
+
+def _fallback_top_level_end_line(
+    body: Sequence[ast.stmt],
+    index: int,
+    total_lines: int,
+) -> int:
+    for next_node in body[index + 1 :]:
+        next_start = getattr(next_node, 'lineno', None)
+        if next_start is not None:
+            return max(1, int(next_start) - 1)
+    return total_lines
+
+
+def _fallback_source_segment(source: str, node: ast.AST) -> str:
+    lineno = getattr(node, 'lineno', None)
+    if lineno is None:
+        return ''
+    lines = source.splitlines()
+    if not lines:
+        return ''
+    start = max(0, int(lineno) - 1)
+    end_lineno = getattr(node, 'end_lineno', None)
+    if end_lineno is not None:
+        return '\n'.join(lines[start : int(end_lineno)])
+
+    base_indent = _line_indent(lines[start])
+    end = start + 1
+    while end < len(lines):
+        line = lines[end]
+        if line.strip() and _line_indent(line) <= base_indent:
+            break
+        end += 1
+    return '\n'.join(lines[start:end])
+
+
+def _line_indent(line: str) -> int:
+    return len(line) - len(line.lstrip(' \t'))

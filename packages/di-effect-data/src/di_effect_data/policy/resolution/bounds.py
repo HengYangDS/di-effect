@@ -40,7 +40,7 @@ def is_numeric_policy_value(value: object) -> bool:
 
 
 def apply_policy_lower_bounds(
-    merged: Union[Mapping[str, object], MapBackend[str, object]],
+    merged: Union[Mapping[str, object], 'MapBackend'],
     pipeline_meta: Mapping[str, object],
     step_meta: Mapping[str, object],
 ) -> Dict[str, object]:

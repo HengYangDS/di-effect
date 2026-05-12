@@ -14,6 +14,7 @@ import di_effect_tooling.repo.policy.contracts.action_profiles as action_profile
 from di_effect_compat.runtime.attrs import frozen
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
+from di_effect_tooling.repo.python_ast.resolution.literals import string_literal_value
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
@@ -66,9 +67,8 @@ def _call_name(node: ast.AST) -> Optional[str]:
 
 
 def _extract_string(node: Optional[ast.AST]) -> Optional[str]:
-    if isinstance(node, ast.Constant) and isinstance(node.value, str):
-        return str(node.value).strip()
-    return None
+    value = string_literal_value(node) if node is not None else None
+    return str(value).strip() if value is not None else None
 
 
 def _extract_assignment_name(node: ast.AST) -> Optional[str]:

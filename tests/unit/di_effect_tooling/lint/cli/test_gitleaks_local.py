@@ -16,7 +16,7 @@ import yaml
 import di_effect_tooling.lint.cli.gitleaks_local as module
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_tooling.support.reporting import capture_emit_lines
+from tests._tooling_reporting_support import capture_emit_lines
 
 # ============================================================================
 # Test Data

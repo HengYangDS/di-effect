@@ -340,6 +340,26 @@ def test_resolve_outcomes_cache_refresh() -> None:
         base_module._cached_outcomes = original
 
 
+def test_resolve_outcomes_uses_importlib_when_parent_package_lacks_child_attr() -> None:
+    import di_effect_core.result as result_pkg
+    import di_effect_core.result.outcomes as outcomes
+
+    original_cache = base_module._cached_outcomes
+    original_attr = getattr(result_pkg, 'outcomes', None)
+    had_attr = hasattr(result_pkg, 'outcomes')
+    try:
+        base_module._cached_outcomes = None
+        if had_attr:
+            delattr(result_pkg, 'outcomes')
+        success, failure = base_module._resolve_outcomes()
+        assert success is outcomes.Success
+        assert failure is outcomes.Failure
+    finally:
+        base_module._cached_outcomes = original_cache
+        if had_attr:
+            result_pkg.outcomes = original_attr
+
+
 def test_next_error_suppressed_context() -> None:
     error = RuntimeError('boom')
     error.__context__ = ValueError('ctx')

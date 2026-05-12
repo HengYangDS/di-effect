@@ -12,7 +12,7 @@ import di_effect_tooling.tools.stacks.command as module
 from di_effect_tooling.cli.runtime_support.entrypoint import CLIError
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from tests._namespace import command_result
-from tests.unit.di_effect_tooling.support.reporting import capture_structured_reports
+from tests._tooling_reporting_support import capture_structured_reports
 
 # ============================================================================
 # Test Data

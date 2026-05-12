@@ -10,14 +10,10 @@ import di_effect_adapters.database.resource_pool as pool_module
 from di_effect_adapters.database.dolphindb.config.connection.connect import DdbConnectOptions
 from di_effect_adapters.database.dolphindb.config.connection.endpoint import DdbEndpoint
 from di_effect_adapters.database.dolphindb.sessions.reuse.pool import DolphinDbSessionReusePool
-from tests.unit.di_effect_adapters.database.dolphindb.helpers.config import (
-    build_ddb_connection_config,
-)
-from tests.unit.di_effect_adapters.database.dolphindb.helpers.config import (
-    build_ddb_session_reuse_config,
-)
-from tests.unit.di_effect_adapters.database.dolphindb.helpers.stubs import KeywordModule
-from tests.unit.di_effect_adapters.database.dolphindb.helpers.stubs import RecordingSession
+from tests._dolphindb_support_config import build_ddb_connection_config
+from tests._dolphindb_support_config import build_ddb_session_reuse_config
+from tests._dolphindb_support_stubs import KeywordModule
+from tests._dolphindb_support_stubs import RecordingSession
 
 # ============================================================================
 # Tests

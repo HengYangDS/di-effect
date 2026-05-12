@@ -11,10 +11,8 @@ import di_effect_tooling.docs.quality.markdown.cache as markdown_cache
 import di_effect_tooling.docs.quality.markdown.lint_check as markdown_lint_check
 import di_effect_tooling.docs.quality.scan_runtime as scan_runtime
 import di_effect_tooling.repo.policy.runtime.preflight.docs as module
-from tests.unit.di_effect_tooling.repo.policy.runtime.preflight_cache import preflight_cache_env
-from tests.unit.di_effect_tooling.repo.policy.runtime.preflight_cache import (
-    write_preflight_cache_hit,
-)
+from tests._policy_preflight_cache_support import preflight_cache_env
+from tests._policy_preflight_cache_support import write_preflight_cache_hit
 
 # ============================================================================
 # Tests

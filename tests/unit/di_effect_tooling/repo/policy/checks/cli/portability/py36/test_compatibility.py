@@ -15,7 +15,7 @@ import di_effect_tooling.cli.reporting.checks.report as reporting_module
 import di_effect_tooling.repo.policy.checks.cli.portability.py36 as module
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import capture_lines
+from tests._policy_check_cli_reporting_support import capture_lines
 
 # ============================================================================
 # Private Helpers
@@ -106,6 +106,63 @@ def test_check_syntax_py36_flags_re_pattern_annotations(tmp_path: Path) -> None:
     assert 're.Pattern[...] is unavailable on Python 3.6 runtime annotations' in issue
 
 
+def test_check_syntax_py36_flags_bare_re_match_annotations(tmp_path: Path) -> None:
+    path = _write(
+        tmp_path,
+        're_match.py',
+        'import re\n\n\ndef f(match: re.Match) -> str:\n    return match.group(0)\n',
+    )
+    issue = module._check_syntax_py36(path)  # noqa: SLF001
+    assert issue is not None
+    assert 're.Match is unavailable on Python 3.6 runtime annotations' in issue
+
+
+def test_check_syntax_py36_flags_nested_re_match_annotations(tmp_path: Path) -> None:
+    path = _write(
+        tmp_path,
+        're_match_optional.py',
+        (
+            'import re\n'
+            'from typing import Optional\n'
+            '\n'
+            'def f(match: Optional[re.Match]) -> object:\n'
+            '    return match\n'
+        ),
+    )
+    issue = module._check_syntax_py36(path)  # noqa: SLF001
+    assert issue is not None
+    assert 're.Match is unavailable on Python 3.6 runtime annotations' in issue
+
+
+def test_check_syntax_py36_flags_bare_re_pattern_annotations_without_brackets(
+    tmp_path: Path,
+) -> None:
+    path = _write(
+        tmp_path,
+        're_pattern_bare.py',
+        'import re\n\n\ndef f() -> re.Pattern:\n    return re.compile("x")\n',
+    )
+    issue = module._check_syntax_py36(path)  # noqa: SLF001
+    assert issue is not None
+    assert 're.Pattern is unavailable on Python 3.6 runtime annotations' in issue
+
+
+def test_check_syntax_py36_flags_repo_protocol_annotations(tmp_path: Path) -> None:
+    path = _write(
+        tmp_path,
+        'map_backend_annotation.py',
+        (
+            'from di_effect_compat.runtime.map_backend import MapBackend\n'
+            '\n'
+            'def f(value: MapBackend[str, object]) -> None:\n'
+            '    return None\n'
+        ),
+    )
+    issue = module._check_syntax_py36(path)  # noqa: SLF001
+    assert issue is not None
+    assert 'di_effect_compat.runtime.map_backend.MapBackend[...] is unavailable' in issue
+
+
 def test_check_syntax_py36_flags_completed_process_annotations(tmp_path: Path) -> None:
     path = _write(
         tmp_path,
@@ -122,6 +179,302 @@ def test_check_syntax_py36_flags_completed_process_annotations(tmp_path: Path) -
     assert (
         'subprocess.CompletedProcess[...] is unavailable on Python 3.6 runtime annotations' in issue
     )
+
+
+def test_check_syntax_py36_flags_local_protocol_runtime_subscripts(tmp_path: Path) -> None:
+    path = _write(
+        tmp_path,
+        'protocol_runtime_subscript.py',
+        (
+            'from typing import TypeVar\n'
+            'from typing_extensions import Protocol\n'
+            '\n'
+            'T = TypeVar("T")\n'
+            '\n'
+            'class Box(Protocol[T]):\n'
+            '    pass\n'
+            '\n'
+            'def f() -> Box[T]:\n'
+            '    raise RuntimeError("demo")\n'
+        ),
+    )
+    issue = module._check_syntax_py36(path)  # noqa: SLF001
+    assert issue is not None
+    assert (
+        'local Protocol annotation Box[...] is unavailable on Python 3.6 runtime annotations'
+        in issue
+    )
+
+
+def test_check_syntax_py36_flags_quoted_local_protocol_annotations(tmp_path: Path) -> None:
+    path = _write(
+        tmp_path,
+        'protocol_quoted_annotation.py',
+        (
+            'from typing import TypeVar\n'
+            'from typing_extensions import Protocol\n'
+            '\n'
+            'T = TypeVar("T")\n'
+            '\n'
+            'class Box(Protocol[T]):\n'
+            '    pass\n'
+            '\n'
+            'def f() -> "Box[T]":\n'
+            '    raise RuntimeError("demo")\n'
+        ),
+    )
+    issue = module._check_syntax_py36(path)  # noqa: SLF001
+    assert issue is not None
+    assert (
+        'local Protocol annotation Box[...] is unavailable on Python 3.6 runtime annotations'
+        in issue
+    )
+
+
+def test_check_syntax_py36_flags_collections_abc_runtime_generics(tmp_path: Path) -> None:
+    path = _write(
+        tmp_path,
+        'collections_abc_annotation.py',
+        (
+            'from collections.abc import Iterable\n'
+            'from typing import Optional\n'
+            '\n'
+            'def f(value: Optional[Iterable[str]]) -> None:\n'
+            '    return None\n'
+        ),
+    )
+    issue = module._check_syntax_py36(path)  # noqa: SLF001
+    assert issue is not None
+    assert 'collections.abc.Iterable[...] is unavailable on Python 3.6 runtime annotations' in issue
+
+
+def test_check_syntax_py36_flags_collections_abc_runtime_type_aliases(
+    tmp_path: Path,
+) -> None:
+    path = _write(
+        tmp_path,
+        'collections_abc_alias.py',
+        ('from collections.abc import Mapping\n\n_Metadata = Mapping[str, object]\n'),
+    )
+    issue = module._check_syntax_py36(path)  # noqa: SLF001
+    assert issue is not None
+    assert 'collections.abc.Mapping[...] is unavailable on Python 3.6 runtime expressions' in issue
+
+
+def test_check_syntax_py36_flags_collections_abc_cast_runtime_generics(
+    tmp_path: Path,
+) -> None:
+    path = _write(
+        tmp_path,
+        'collections_abc_cast.py',
+        (
+            'from collections.abc import Mapping\n'
+            'from typing import cast\n'
+            '\n'
+            'def f(value: object) -> object:\n'
+            '    return cast(Mapping[str, object], value)\n'
+        ),
+    )
+    issue = module._check_syntax_py36(path)  # noqa: SLF001
+    assert issue is not None
+    assert 'collections.abc.Mapping[...] is unavailable on Python 3.6 runtime expressions' in issue
+
+
+def test_check_syntax_py36_flags_contextvars_contextvar_annotations(tmp_path: Path) -> None:
+    path = _write(
+        tmp_path,
+        'contextvar_annotation.py',
+        (
+            'import contextvars\n'
+            'from typing import Optional\n'
+            '\n'
+            'value: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar(\n'
+            '    "value", default=None\n'
+            ')\n'
+        ),
+    )
+    issue = module._check_syntax_py36(path)  # noqa: SLF001
+    assert issue is not None
+    assert 'contextvars.ContextVar[...] is unavailable on Python 3.6 runtime annotations' in issue
+
+
+def test_check_syntax_py36_flags_disallowed_runtime_method_calls(tmp_path: Path) -> None:
+    path = _write(
+        tmp_path,
+        'path_is_relative_to.py',
+        (
+            'from pathlib import Path\n'
+            '\n'
+            'def f(path: Path, root: Path) -> bool:\n'
+            '    return path.is_relative_to(root)\n'
+        ),
+    )
+    issue = module._check_syntax_py36(path)  # noqa: SLF001
+    assert issue is not None
+    assert 'Path.is_relative_to() requires Python 3.9+' in issue
+
+
+def test_check_syntax_py36_flags_str_removeprefix_runtime_calls(tmp_path: Path) -> None:
+    path = _write(
+        tmp_path,
+        'str_removeprefix.py',
+        ('def f(value: str) -> str:\n    return value.removeprefix("task/")\n'),
+    )
+    issue = module._check_syntax_py36(path)  # noqa: SLF001
+    assert issue is not None
+    assert 'str.removeprefix() requires Python 3.9+' in issue
+
+
+def test_check_syntax_py36_flags_disallowed_runtime_method_keyword_calls(tmp_path: Path) -> None:
+    path = _write(
+        tmp_path,
+        'path_unlink_missing_ok.py',
+        (
+            'from pathlib import Path\n'
+            '\n'
+            'def f(path: Path) -> None:\n'
+            '    path.unlink(missing_ok=True)\n'
+        ),
+    )
+    issue = module._check_syntax_py36(path)  # noqa: SLF001
+    assert issue is not None
+    assert 'Path.unlink(missing_ok=...) is unavailable on Python 3.6' in issue
+
+
+def test_check_syntax_py36_flags_disallowed_runtime_function_keyword_calls(tmp_path: Path) -> None:
+    path = _write(
+        tmp_path,
+        'subprocess_run_capture_output.py',
+        (
+            'import subprocess\n'
+            '\n'
+            'def f() -> object:\n'
+            '    return subprocess.run(["true"], capture_output=True)\n'
+        ),
+    )
+    issue = module._check_syntax_py36(path)  # noqa: SLF001
+    assert issue is not None
+    assert 'subprocess.run(capture_output=...) is unavailable on Python 3.6' in issue
+
+
+def test_check_syntax_py36_flags_disallowed_runtime_function_calls(tmp_path: Path) -> None:
+    path = _write(
+        tmp_path,
+        'shlex_join.py',
+        ('import shlex\n\ndef f(parts: object) -> str:\n    return shlex.join(parts)\n'),
+    )
+    issue = module._check_syntax_py36(path)  # noqa: SLF001
+    assert issue is not None
+    assert 'shlex.join() requires Python 3.8+' in issue
+
+
+def test_check_syntax_py36_flags_asyncio_get_running_loop(tmp_path: Path) -> None:
+    path = _write(
+        tmp_path,
+        'asyncio_get_running_loop.py',
+        ('import asyncio\n\ndef f() -> object:\n    return asyncio.get_running_loop()\n'),
+    )
+    issue = module._check_syntax_py36(path)  # noqa: SLF001
+    assert issue is not None
+    assert 'asyncio.get_running_loop() requires Python 3.7+' in issue
+
+
+def test_check_syntax_py36_flags_asyncio_run(tmp_path: Path) -> None:
+    path = _write(
+        tmp_path,
+        'asyncio_run.py',
+        ('import asyncio\n\ndef f(coro: object) -> object:\n    return asyncio.run(coro)\n'),
+    )
+    issue = module._check_syntax_py36(path)  # noqa: SLF001
+    assert issue is not None
+    assert 'asyncio.run() requires Python 3.7+' in issue
+
+
+def test_check_syntax_py36_allows_configured_runtime_function_path(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    path = _write(
+        tmp_path,
+        'asyncio_loop_helper.py',
+        (
+            'import asyncio\n'
+            '\n'
+            'def get_event_loop_safe() -> object:\n'
+            '    return asyncio.get_running_loop()\n'
+        ),
+    )
+    monkeypatch.setattr(
+        module,
+        '_ALLOWED_FUNCTION_CALL_PATHS',
+        {'asyncio.get_running_loop': {path.as_posix()}},
+    )
+
+    assert module._check_syntax_py36(path) is None  # noqa: SLF001
+
+
+def test_check_syntax_py36_flags_module_annotation_for_global_names(
+    tmp_path: Path,
+) -> None:
+    path = _write(
+        tmp_path,
+        'annotated_global.py',
+        (
+            'VALUE: object = object()\n'
+            '\n'
+            'def configure(value: object) -> None:\n'
+            '    global VALUE\n'
+            '    VALUE = value\n'
+        ),
+    )
+    issue = module._check_syntax_py36(path)  # noqa: SLF001
+    assert issue is not None
+    assert "module variable annotation for global name 'VALUE'" in issue
+
+
+def test_check_syntax_py36_flags_result_outcome_runtime_cast_generics(
+    tmp_path: Path,
+) -> None:
+    path = _write(
+        tmp_path,
+        'result_outcome_cast.py',
+        (
+            'from typing import cast\n'
+            'from di_effect_core.result.outcomes import Success\n'
+            '\n'
+            'def f(value: object) -> object:\n'
+            '    return cast(Success[Exception, object], value)\n'
+        ),
+    )
+    issue = module._check_syntax_py36(path)  # noqa: SLF001
+    assert issue is not None
+    assert 'di_effect_core.result.outcomes.Success[...] is unavailable' in issue
+
+
+def test_check_syntax_py36_flags_typing_backport_symbols_from_stdlib_typing(
+    tmp_path: Path,
+) -> None:
+    path = _write(
+        tmp_path,
+        'typing_typed_dict.py',
+        ('from typing import TypedDict\n\nclass Row(TypedDict):\n    value: str\n'),
+    )
+    issue = module._check_syntax_py36(path)  # noqa: SLF001
+    assert issue is not None
+    assert 'typing.TypedDict must be imported from typing_extensions' in issue
+
+
+def test_check_syntax_py36_flags_typing_backport_symbols_via_module_attribute(
+    tmp_path: Path,
+) -> None:
+    path = _write(
+        tmp_path,
+        'typing_typed_dict_attribute.py',
+        ('import typing as t\n\nclass Row(t.TypedDict):\n    value: str\n'),
+    )
+    issue = module._check_syntax_py36(path)  # noqa: SLF001
+    assert issue is not None
+    assert 'typing.TypedDict must be imported from typing_extensions' in issue
 
 
 def test_check_syntax_py36_accepts_typing_based_annotations(tmp_path: Path) -> None:

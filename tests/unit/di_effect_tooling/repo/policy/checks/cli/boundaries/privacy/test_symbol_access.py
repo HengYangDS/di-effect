@@ -13,7 +13,7 @@ import di_effect_tooling.repo.policy.checks.cli.boundaries.privacy.symbol_access
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
 from tests._factories import write_text_fixture
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import capture_lines
+from tests._policy_check_cli_reporting_support import capture_lines
 
 # ============================================================================
 # Tests

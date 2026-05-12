@@ -24,15 +24,15 @@ from di_effect_compat.runtime.map_backend import map_backend
 
 
 def merge_metadata(
-    pipeline_meta: Optional[Union[Mapping[str, object], MapBackend[str, object]]],
-    step_meta: Optional[Union[Mapping[str, object], MapBackend[str, object]]],
-    defaults: Optional[Union[Mapping[str, object], MapBackend[str, object]]] = None,
-) -> MapBackend[str, object]:
+    pipeline_meta: Optional[Union[Mapping[str, object], 'MapBackend']],
+    step_meta: Optional[Union[Mapping[str, object], 'MapBackend']],
+    defaults: Optional[Union[Mapping[str, object], 'MapBackend']] = None,
+) -> 'MapBackend':
     """Merge metadata with step overrides and optional defaults."""
     merged: Dict[str, object] = {}
 
     def _to_dict(
-        value: Union[Mapping[str, object], MapBackend[str, object]],
+        value: Union[Mapping[str, object], 'MapBackend'],
     ) -> Mapping[str, object]:
         to_dict = getattr(value, 'to_dict', None)
         if callable(to_dict):
@@ -45,5 +45,5 @@ def merge_metadata(
         merged.update(_to_dict(pipeline_meta))
     if step_meta:
         merged.update(_to_dict(step_meta))
-    merged_map: MapBackend[str, object] = map_backend(merged)
+    merged_map: 'MapBackend' = map_backend(merged)
     return merged_map

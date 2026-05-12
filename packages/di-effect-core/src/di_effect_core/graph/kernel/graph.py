@@ -9,13 +9,13 @@ Boundary: generic graph behavior only; domain semantics stay outside the kernel.
 # Imports
 # ============================================================================
 
-from collections.abc import Callable
-from collections.abc import Iterable
-from collections.abc import Mapping
-from collections.abc import Sequence
+from typing import Callable
 from typing import Dict
+from typing import Iterable
 from typing import List
+from typing import Mapping
 from typing import Optional
+from typing import Sequence
 from typing import Set
 from typing import Tuple
 from typing import cast
@@ -27,7 +27,6 @@ from di_effect_compat.runtime.map_backend import MapBackend
 from di_effect_compat.runtime.map_backend import map_backend
 from di_effect_compat.stdlib.graphlib import CycleError
 from di_effect_compat.stdlib.graphlib import TopologicalSorter
-from di_effect_core.collections.pset import PSet
 from di_effect_core.collections.pset import pset
 
 from .models import GraphEdge
@@ -73,13 +72,9 @@ _TOPOLOGICAL_SORTER_FACTORY = cast(
 class GraphKernel:
     """Persistent directed graph with typed nodes and edges."""
 
-    _nodes: MapBackend[str, GraphNode] = attrs.field(factory=map_backend, alias='_nodes')
-    _outgoing: MapBackend[str, PSet[GraphEdge]] = attrs.field(
-        factory=map_backend, alias='_outgoing'
-    )
-    _incoming: MapBackend[str, PSet[GraphEdge]] = attrs.field(
-        factory=map_backend, alias='_incoming'
-    )
+    _nodes: 'MapBackend' = attrs.field(factory=map_backend, alias='_nodes')
+    _outgoing: 'MapBackend' = attrs.field(factory=map_backend, alias='_outgoing')
+    _incoming: 'MapBackend' = attrs.field(factory=map_backend, alias='_incoming')
     _version: int = attrs.field(default=0, alias='_version')
 
     def add_node(
@@ -229,7 +224,7 @@ class GraphKernel:
         edges.sort(key=lambda item: (item.source, item.relation_type, item.target))
         return tuple(edges)
 
-    def _edge_sets_for_direction(self, direction: str) -> MapBackend[str, PSet[GraphEdge]]:
+    def _edge_sets_for_direction(self, direction: str) -> 'MapBackend':
         if direction == _DIRECTION_OUTGOING:
             return self._outgoing
         if direction == _DIRECTION_INCOMING:

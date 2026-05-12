@@ -35,8 +35,8 @@ async def get_or_create_singleton_async(
     *,
     key: DepKey,
     create_instance: Callable[[], Awaitable[object]],
-    get_singletons: Callable[[], MapBackend[DepKey, object]],
-    set_singletons: Callable[[MapBackend[DepKey, object]], None],
+    get_singletons: Callable[[], 'MapBackend'],
+    set_singletons: Callable[['MapBackend'], None],
     max_singletons: Optional[int],
     lock: Optional[AsyncContextManager[object]],
     waiters: Dict[object, asyncio.Future],
@@ -126,9 +126,7 @@ async def get_or_create_scoped_async(
 # ============================================================================
 
 
-def _check_singleton_limit(
-    singletons: MapBackend[DepKey, object], max_singletons: Optional[int]
-) -> None:
+def _check_singleton_limit(singletons: 'MapBackend', max_singletons: Optional[int]) -> None:
     if max_singletons is None:
         return
     if len(singletons) >= max_singletons:
@@ -140,7 +138,7 @@ def _check_singleton_limit(
 def _resolve_singleton_creation_state_unlocked(
     *,
     key: DepKey,
-    get_singletons: Callable[[], MapBackend[DepKey, object]],
+    get_singletons: Callable[[], 'MapBackend'],
     max_singletons: Optional[int],
     waiters: Dict[object, asyncio.Future],
 ) -> Tuple[object, Optional[asyncio.Future], bool]:
@@ -161,7 +159,7 @@ def _resolve_singleton_creation_state_unlocked(
 async def _resolve_singleton_creation_state(
     *,
     key: DepKey,
-    get_singletons: Callable[[], MapBackend[DepKey, object]],
+    get_singletons: Callable[[], 'MapBackend'],
     max_singletons: Optional[int],
     lock: Optional[AsyncContextManager[object]],
     waiters: Dict[object, asyncio.Future],
@@ -187,8 +185,8 @@ async def _store_singleton_instance(
     *,
     key: DepKey,
     instance: object,
-    get_singletons: Callable[[], MapBackend[DepKey, object]],
-    set_singletons: Callable[[MapBackend[DepKey, object]], None],
+    get_singletons: Callable[[], 'MapBackend'],
+    set_singletons: Callable[['MapBackend'], None],
     lock: Optional[AsyncContextManager[object]],
 ) -> None:
     """Persist one created singleton while preserving the lock contract."""

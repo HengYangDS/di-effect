@@ -14,7 +14,7 @@ from di_effect_tooling.cli.runtime_support.entrypoint import typer
 from di_effect_tooling.repo.ci.emulation.local_changed_scope import LocalChangedScopeFacts
 from tests._namespace import TestNamespace
 from tests._namespace import command_result
-from tests.unit.di_effect_tooling.support.reporting import capture_emit_lines
+from tests._tooling_reporting_support import capture_emit_lines
 
 # ============================================================================
 # Tests
@@ -141,21 +141,76 @@ def test_run_injects_local_changed_scope_variables(
         'root': tmp_path,
         'output_path': module._LOCAL_SCOPE_MANIFEST,  # noqa: SLF001
     }
+    manifest_path = tmp_path / 'var/tmp/ci/gitlab-local/governance-facts.json'
+    manifest_mount = f'{manifest_path.parent}:{manifest_path.parent}:ro'
     assert captured['command'] == [
         '/usr/bin/gitlab-ci-local',
         '--file',
         '.config/ci/gitlab-ci.local.yml',
         'ci_fast',
+        '--volume',
+        manifest_mount,
         '--variable',
-        'DI_EFFECT_GOVERNANCE_FACTS_MANIFEST=var/tmp/ci/gitlab-local/governance-facts.json',
+        f'DI_EFFECT_GOVERNANCE_FACTS_MANIFEST={manifest_path}',
         '--variable',
         'DI_EFFECT_CHANGED_SCOPE_AUTHORITY=governance_facts',
-        '--variable',
-        'DI_EFFECT_GITLAB_LOCAL_GOVERNANCE_FACTS_JSON={"paths":["openspec/changes/demo/specs/runtime-readiness/spec.md"],"schema_version":1}',
         '--variable',
         'DI_EFFECT_GITLAB_LOCAL_REQUIRED_MCP_SERVICES=openspec',
         '--color=false',
     ]
+    assert 'DI_EFFECT_GITLAB_LOCAL_GOVERNANCE_FACTS_JSON=' not in ' '.join(captured['command'])
+
+
+def test_run_keeps_large_local_changed_scope_payload_out_of_gitlab_argv(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    captured = {}
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module,
+        'resolve_gitlab_ci_local_command',
+        lambda: ['/usr/bin/gitlab-ci-local'],
+    )
+
+    def _fake_materialize(_root: object, **_kwargs: object) -> object:
+        return LocalChangedScopeFacts(
+            payload={'schema_version': 1, 'paths': ['tests/test_demo.py']},
+            payload_json='{"paths":[' + ('"tests/test_demo.py",' * 5000) + ']}',
+            manifest_rel='var/tmp/ci/gitlab-local/governance-facts.json',
+            env_bindings=(
+                (
+                    'DI_EFFECT_GOVERNANCE_FACTS_MANIFEST',
+                    'var/tmp/ci/gitlab-local/governance-facts.json',
+                ),
+                ('DI_EFFECT_CHANGED_SCOPE_AUTHORITY', 'governance_facts'),
+            ),
+            cleanup_paths=(Path('var/tmp/ci/gitlab-local/governance-facts.json'),),
+            required_mcp_services=(),
+        )
+
+    def _fake_run(command: object, **_kwargs: object) -> object:  # noqa: ANN001
+        captured['command'] = list(command)
+        return command_result()
+
+    monkeypatch.setattr(module, 'materialize_local_changed_scope_facts', _fake_materialize)
+    monkeypatch.setattr(module, 'run_command', _fake_run)
+
+    code = module.run(
+        TestNamespace(
+            pipeline_file='.config/ci/gitlab-ci.local.matrix.yml',
+            job='python_portability_matrix',
+            list_jobs=False,
+            dry_run=False,
+            extra_args=[],
+            validate_backend='none',
+        )
+    )
+
+    command_text = ' '.join(captured['command'])
+    assert code == 0
+    assert 'DI_EFFECT_GITLAB_LOCAL_GOVERNANCE_FACTS_JSON=' not in command_text
+    assert 'tests/test_demo.py' not in command_text
+    assert len(command_text) < 2048
 
 
 def test_run_refuses_untracked_files_before_container_materialization(

@@ -18,6 +18,8 @@ from typing import Set
 from typing import Tuple
 from typing import Union
 
+from di_effect_tooling.repo.python_ast.patterns import is_docstring_expr
+
 # ============================================================================
 # Types and Constants
 # ============================================================================
@@ -84,11 +86,7 @@ def function_body_without_docstring(node: ast.AST) -> List[ast.stmt]:
     if not body:
         return body
     first = body[0]
-    if (
-        isinstance(first, ast.Expr)
-        and isinstance(first.value, ast.Constant)
-        and isinstance(first.value.value, str)
-    ):
+    if is_docstring_expr(first):
         return body[1:]
     return body
 

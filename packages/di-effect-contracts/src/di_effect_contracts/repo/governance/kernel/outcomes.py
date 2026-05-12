@@ -30,9 +30,9 @@ class GovernanceOutcome:
 
     plan: GovernancePlan
     status: str
-    chronicle_event: MapBackend[str, object] = field(factory=map_backend, converter=map_backend)
+    chronicle_event: 'MapBackend' = field(factory=map_backend, converter=map_backend)
     notes: str = ''
-    metadata: MapBackend[str, object] = field(factory=map_backend, converter=map_backend)
+    metadata: 'MapBackend' = field(factory=map_backend, converter=map_backend)
 
     def __attrs_post_init__(self) -> None:
         """Normalize outcome text fields."""

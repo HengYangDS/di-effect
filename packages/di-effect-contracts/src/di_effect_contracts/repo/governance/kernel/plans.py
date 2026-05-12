@@ -44,12 +44,12 @@ class GovernancePlan:
         factory=tuple,
         converter=tuple,
     )
-    transition_contract: MapBackend[str, object] = field(
+    transition_contract: 'MapBackend' = field(
         factory=map_backend,
         converter=map_backend,
     )
     proof_set_ids: Tuple[str, ...] = field(factory=tuple, converter=normalize_token_tuple)
-    metadata: MapBackend[str, object] = field(factory=map_backend, converter=map_backend)
+    metadata: 'MapBackend' = field(factory=map_backend, converter=map_backend)
 
 
 def build_governance_plan(

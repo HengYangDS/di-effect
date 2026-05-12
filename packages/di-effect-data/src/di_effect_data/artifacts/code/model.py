@@ -9,9 +9,10 @@ Boundary: no filesystem, JSON, or registry state.
 # Imports
 # ============================================================================
 
-from collections.abc import Iterable
-from collections.abc import Mapping
+from collections.abc import Mapping as MappingABC
 from typing import Dict
+from typing import Iterable
+from typing import Mapping
 from typing import Optional
 from typing import Tuple
 from typing import cast
@@ -53,7 +54,7 @@ class CodeArtifact:
         object.__setattr__(self, 'hash', hash_value)
         owner = _normalize_optional_str(self.owner, 'owner')
         object.__setattr__(self, 'owner', owner)
-        if not isinstance(self.params, Mapping):
+        if not isinstance(self.params, MappingABC):
             raise TypeError('params must be a mapping')
         object.__setattr__(self, 'params', dict(self.params))
         object.__setattr__(self, 'reads', _normalize_str_sequence(self.reads, 'reads'))

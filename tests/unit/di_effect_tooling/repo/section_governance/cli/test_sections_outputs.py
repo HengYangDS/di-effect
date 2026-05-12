@@ -17,7 +17,7 @@ from di_effect_tooling.repo.section_governance.model.policy import Policy
 from di_effect_tooling.repo.section_governance.model.results import FileResult
 from di_effect_tooling.repo.section_governance.model.rules import Profile
 from di_effect_tooling.repo.section_governance.model.rules import RuleSet
-from tests.unit.di_effect_tooling.support.reporting import capture_emit_lines
+from tests._tooling_reporting_support import capture_emit_lines
 
 # ============================================================================
 # Private Helpers

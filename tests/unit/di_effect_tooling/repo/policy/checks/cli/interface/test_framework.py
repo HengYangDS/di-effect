@@ -13,12 +13,10 @@ import di_effect_tooling.repo.policy.checks.cli.interface.framework as module
 import di_effect_tooling.repo.policy.checks.surfaces.cli.framework as inspection_module
 from tests._factories import write_text_fixture
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import assert_failure_report
-from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import capture_lines
-from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import capture_reports
-from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import (
-    patch_fingerprint_cache_hit,
-)
+from tests._policy_check_cli_reporting_support import assert_failure_report
+from tests._policy_check_cli_reporting_support import capture_lines
+from tests._policy_check_cli_reporting_support import capture_reports
+from tests._policy_check_cli_reporting_support import patch_fingerprint_cache_hit
 
 # ============================================================================
 # Tests

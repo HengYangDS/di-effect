@@ -15,6 +15,7 @@ from typing import Dict
 from typing import Generic
 from typing import Iterator
 from typing import Optional
+from typing import cast
 
 from di_effect_core.types import T
 
@@ -56,7 +57,7 @@ class ScopedContextVar(Generic[T]):
 
     def __init__(self, name: str, *, default: Optional[T] = None) -> None:
         """Initialize the scoped context variable."""
-        self._var: ContextVar[Optional[T]] = ContextVar(name, default=default)
+        self._var = ContextVar(name, default=default)  # type: ContextVar[Optional[T]]
 
     def get(self) -> Optional[T]:
         """Return the current value."""
@@ -76,9 +77,14 @@ class ScopedContextVar(Generic[T]):
 # Module State
 # ============================================================================
 
+_ContextDict = Dict[str, object]
+
 # Single contextvar holding a dictionary of scoped settings.
 # Use None as default to avoid mutable default issues (B039).
-_GLOBAL_CONTEXT: ContextVar[Optional[Dict[str, object]]] = ContextVar[Optional[Dict[str, object]]](
-    'global_context',
-    default=None,
+_GLOBAL_CONTEXT = cast(
+    'ContextVar[Optional[_ContextDict]]',
+    ContextVar(
+        'global_context',
+        default=None,
+    ),
 )

@@ -10,10 +10,8 @@ import pytest
 
 import di_effect_tooling.repo.module_layout.cache as module_layout_cache
 import di_effect_tooling.repo.policy.runtime.preflight.layout as module
-from tests.unit.di_effect_tooling.repo.policy.runtime.preflight_cache import preflight_cache_env
-from tests.unit.di_effect_tooling.repo.policy.runtime.preflight_cache import (
-    write_preflight_cache_hit,
-)
+from tests._policy_preflight_cache_support import preflight_cache_env
+from tests._policy_preflight_cache_support import write_preflight_cache_hit
 
 # ============================================================================
 # Tests

@@ -16,6 +16,7 @@ from typing import Dict
 from typing import Iterable
 from typing import List
 from typing import Optional
+from typing import Pattern
 from typing import Sequence
 
 import di_effect_tooling.repo.python_portability.cross_platform as cross_platform_policy
@@ -72,14 +73,14 @@ def _write_report(report_path: Path, payload: Dict[str, Any]) -> None:
     )
 
 
-def _compile_regex(pattern: str, *, label: str) -> re.Pattern:
+def _compile_regex(pattern: str, *, label: str) -> Pattern[str]:
     try:
         return re.compile(pattern, re.IGNORECASE)
     except re.error as exc:
         raise SystemExit(f'Invalid regex for {label}: {pattern!r} ({exc})') from exc
 
 
-def _compile_doc_regex(pattern: str, *, label: str) -> re.Pattern:
+def _compile_doc_regex(pattern: str, *, label: str) -> Pattern[str]:
     try:
         return re.compile(pattern)
     except re.error as exc:

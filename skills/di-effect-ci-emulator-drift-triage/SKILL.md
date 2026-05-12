@@ -21,10 +21,14 @@ emulators before remote publication.
 1. Establish the execution boundary.
 1. Confirm primary checkout state, current task worktree, branch role, and whether push is allowed.
 1. Read the closeout order in [`.config/ci/README.md`](../../.config/ci/README.md).
+1. Apply the pre-flight, in-flight, and post-closeout hardening loop in
+   [references/hosted_ci_drift_reference.md](references/hosted_ci_drift_reference.md).
 1. When Markdown, OpenSpec, or skill files changed, run the Markdown format and line-break checks
    before emulator copies make the file context harder to inspect.
 1. Reproduce through emulators before narrowing to focused tests.
 1. Run GitLab local fast when GitLab or general hosted bootstrap drift is suspected.
+1. Run the GitLab local portability matrix when interpreter compatibility, dev requirements, old
+   pip, or py36+ behavior is in scope.
 1. Run GitHub `act` fast when GitHub Actions, setup-python, cache, copied checkout, or thin git
    history behavior is in scope.
 1. Classify the first failing lane.
@@ -54,6 +58,10 @@ emulators before remote publication.
   branch through the repo task-branch workflow.
 - If MCP smoke reports a missing dependency, first verify the client interpreter and repo-local MCP
   venv selection before adding dependencies.
+- If a warning comes from repo-owned bootstrap, fix or classify it before closeout. Known external
+  action/runtime warnings may be recorded only after repo-owned warnings are absent.
+- If a failure appears only on py36 or an older container image, inspect language/runtime feature
+  assumptions and tool option drift before patching a single test.
 - If an active OpenSpec change reaches all tasks complete, archive through official OpenSpec
   semantics instead of leaving an active completed change.
 

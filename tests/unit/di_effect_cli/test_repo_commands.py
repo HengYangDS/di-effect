@@ -220,7 +220,7 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
             ['repo', 'check', 'governance', 'work-tracking-convergence', '--help'],
             (
                 'Work-Tracking Convergence Residue',
-                'di-effect repo check governance work-tracking-convergence',
+                'non-canonical MCP profile names',
             ),
         ),
     ],

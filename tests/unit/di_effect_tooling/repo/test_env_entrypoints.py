@@ -8,7 +8,7 @@ import pytest
 
 import di_effect_tooling.repo.host_env.__main__ as host_env_main
 import di_effect_tooling.repo.requirements.__main__ as requirements_main
-from tests.unit.di_effect_tooling.support.entrypoints import assert_help_module
+from tests._tooling_entrypoints_support import assert_help_module
 
 # ============================================================================
 # Test Data

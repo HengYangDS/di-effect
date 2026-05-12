@@ -28,6 +28,7 @@ from di_effect_tooling.repo.module_layout.rules.sections.dividers.spacing_policy
 from di_effect_tooling.repo.module_layout.rules.sections.dividers.spacing_policy import (
     line_starts_top_level_definition_text,
 )
+from di_effect_tooling.repo.python_ast.patterns import top_level_statement_spans
 
 # ============================================================================
 # Types and Constants
@@ -227,19 +228,13 @@ def _top_level_blocks(
 ) -> List[Tuple[int, int, ast.AST, List[str]]]:
     blocks: List[Tuple[int, int, ast.AST, List[str]]] = []
     cursor = 0
-    for node in tree.body:
-        start = getattr(node, 'lineno', None)
-        end = getattr(node, 'end_lineno', start)
-        if start is None or end is None:
-            continue
-        start_index = min(cursor, start - 1)
-        end_index = int(end)
+    for node, start_index, end_index in top_level_statement_spans(tree.body, len(lines)):
         blocks.append((start_index, end_index, node, lines[start_index:end_index]))
         cursor = end_index
     if cursor < len(lines):
         trailing = strip_blank_edges(lines[cursor:])
         if trailing and blocks:
-            start, end, node, block_lines = blocks[-1]
+            start, _end, node, block_lines = blocks[-1]
             blocks[-1] = (start, len(lines), node, [*block_lines, '', *trailing])
     return blocks
 

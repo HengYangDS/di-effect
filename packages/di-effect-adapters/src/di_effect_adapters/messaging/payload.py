@@ -33,7 +33,7 @@ def event_to_dict(event: Event) -> Mapping[str, object]:
     }
 
 
-def mapping_to_dict(value: Union[Mapping[str, object], MapBackend[str, object]]) -> dict:
+def mapping_to_dict(value: Union[Mapping[str, object], 'MapBackend']) -> dict:
     """Return a plain dict from Mapping or MapBackend."""
     if isinstance(value, MappingABC):
         return dict(value)

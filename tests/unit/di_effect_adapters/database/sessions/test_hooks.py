@@ -12,8 +12,8 @@ from di_effect_adapters.database.sessions.hooks import commit_session
 from di_effect_adapters.database.sessions.hooks import commit_session_async
 from di_effect_adapters.database.sessions.hooks import rollback_session
 from di_effect_adapters.database.sessions.hooks import rollback_session_async
-from tests.unit.di_effect_adapters.database.sessions.support.stubs import AsyncSession
-from tests.unit.di_effect_adapters.database.sessions.support.stubs import Session
+from tests._database_session_support import AsyncSession
+from tests._database_session_support import Session
 
 # ============================================================================
 # Tests

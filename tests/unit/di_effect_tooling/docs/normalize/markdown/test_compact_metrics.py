@@ -11,7 +11,7 @@ import pytest
 import di_effect_tooling.docs.normalize.markdown.compact_metrics as module
 from tests._factories import capture_write_text_path
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_tooling.support.reporting import silence_emit_lines
+from tests._tooling_reporting_support import silence_emit_lines
 
 # ============================================================================
 # Tests

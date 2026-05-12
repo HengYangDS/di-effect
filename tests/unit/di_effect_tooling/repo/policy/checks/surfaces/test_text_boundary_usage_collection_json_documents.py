@@ -9,12 +9,8 @@ from typing import Sequence
 
 import pytest
 
-from tests.unit.di_effect_tooling.repo.policy.checks.surfaces._text_boundary_usage_collection_test_support import (
-    assert_source_issues,
-)
-from tests.unit.di_effect_tooling.repo.policy.checks.surfaces._text_boundary_usage_collection_test_support import (
-    issues,
-)
+from tests._text_boundary_usage_collection_support import assert_source_issues
+from tests._text_boundary_usage_collection_support import issues
 
 # ============================================================================
 # Test Data

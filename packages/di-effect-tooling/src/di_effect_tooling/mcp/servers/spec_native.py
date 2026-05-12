@@ -317,8 +317,8 @@ def _server_checkout_drift_block(action_label: str) -> Optional[Dict[str, object
 # Module State
 # ============================================================================
 
-REPO_PATHS: RepoPaths = build_repo_paths()
-_SERVER_BOOT_CHECKOUT: Dict[str, str] = {}
+REPO_PATHS = build_repo_paths()  # type: RepoPaths
+_SERVER_BOOT_CHECKOUT = {}  # type: Dict[str, str]
 
 # ============================================================================
 # Main

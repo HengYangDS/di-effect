@@ -9,12 +9,8 @@ import sys
 from pathlib import Path
 
 import di_effect_tooling.repo.runtime.entrypoints.bootstrap as module
-from tests.unit.di_effect_tooling.repo.runtime.entrypoints.bootstrap._support import (
-    write_package_topology,
-)
-from tests.unit.di_effect_tooling.repo.runtime.entrypoints.bootstrap._support import (
-    write_repo_markers,
-)
+from tests._entrypoint_bootstrap_support import write_package_topology
+from tests._entrypoint_bootstrap_support import write_repo_markers
 
 # ============================================================================
 # Private Helpers

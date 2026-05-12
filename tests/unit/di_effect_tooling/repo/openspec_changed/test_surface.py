@@ -44,12 +44,8 @@ from di_effect_tooling.repo.openspec_spec.validation.findings import (
 )
 from di_effect_tooling.repo.openspec_spec.validation.findings import OpenSpecSpecFinding
 from tests._factories import write_text_fixture
-from tests.unit.di_effect_tooling.repo._surface_governance import (
-    assert_docstring_only_package_boundaries,
-)
-from tests.unit.di_effect_tooling.repo._surface_governance import (
-    assert_modules_do_not_declare_export_noise,
-)
+from tests._surface_governance import assert_docstring_only_package_boundaries
+from tests._surface_governance import assert_modules_do_not_declare_export_noise
 
 # ============================================================================
 # Private Helpers

@@ -13,7 +13,8 @@ from typing import Callable
 from typing import List
 from typing import Optional
 from typing import Sequence
-from typing import TypedDict
+
+from typing_extensions import TypedDict
 
 from di_effect_tooling.repo.policy.contracts.root_guidance import ROOT_GUIDANCE_DOC_TARGETS
 

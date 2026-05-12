@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import shlex
 from pathlib import Path
 from typing import Dict
 from typing import List
@@ -13,6 +12,7 @@ from typing import Sequence
 from typing import Set
 from typing import Union
 
+from di_effect_compat.stdlib.shlex import shell_join
 from di_effect_tooling.cli.command_plane_projection import canonicalize_command_plane_tokens
 
 from ._surface_core import _clean_token
@@ -62,7 +62,7 @@ def normalize_command_string(
         root=root,
         known_paths=known_paths,
     )
-    return shlex.join(normalized) if normalized else text
+    return shell_join(normalized) if normalized else text
 
 
 def command_tokens_to_repo_surface_paths(
@@ -122,7 +122,7 @@ def describe_command(
             known_paths=known_paths,
         )
         return {
-            'command': shlex.join(normalized) if normalized else text,
+            'command': shell_join(normalized) if normalized else text,
             'tool': _tool_token_from_normalized_command(normalized),
             'surface_paths': [],
         }

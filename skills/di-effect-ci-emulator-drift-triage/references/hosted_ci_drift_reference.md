@@ -10,7 +10,9 @@ Run these gates in this order for hosted CI bootstrap or emulator drift fixes:
 di-effect docs format markdown --check <changed-markdown-files>
 di-effect docs check content markdown-line-breaks --no-cache <changed-markdown-files>
 di-effect ci gitlab-local --pipeline-file .config/ci/gitlab-ci.local.yml --job ci_fast
+di-effect ci gitlab-local --pipeline-file .config/ci/gitlab-ci.local.matrix.yml --job python_portability_matrix
 di-effect ci act --job ci-fast
+di-effect ci gitlab-local --pipeline-file .gitlab-ci.yml --job python-portability
 di-effect ci gitlab-local --pipeline-file .gitlab-ci.yml --job docs
 di-effect ci templates sync --target github,gitlab --check --require-present
 di-effect docs sync registry --check
@@ -27,6 +29,22 @@ been patched.
 Use the changed Markdown paths for `<changed-markdown-files>`. If this check reports paths, run
 `di-effect docs format markdown` or `di-effect docs normalize markdown line-breaks` on the reported
 paths before rerunning emulators.
+
+## Hardening Loop
+
+Use this loop before, during, and after every hosted CI drift repair:
+
+| Phase         | Required action                                                                                              |
+| ------------- | ------------------------------------------------------------------------------------------------------------ |
+| Pre-flight    | Confirm primary worktree branch/cleanliness, task branch role, push boundary, and active OpenSpec scope      |
+| Pre-flight    | Generate or sync local MCP client configs before the evidence gate, then prove repo-local MCP venv use       |
+| Pre-flight    | Stage new canonical files before emulator runs so copied workspaces expose missing tracked material          |
+| In-flight     | Classify the first failing lane and warning before rerunning broad gates                                     |
+| In-flight     | Record interpreter evidence, copied-workspace behavior, and generated-artifact drift as mechanism data       |
+| In-flight     | Fix shared bootstrap, portability, command-plane, or cache ownership paths instead of a single symptom       |
+| Post-closeout | Run the emulator pair, portability matrix when interpreter drift is in scope, policy fast, and changed tests |
+| Post-closeout | Verify no task/integration branch is published, retire landed worktrees, and align dev/master locally        |
+| Post-closeout | Push only allowed public branches, then inspect remote CI and classify remote-only warnings separately       |
 
 ## Failure Record
 
@@ -66,9 +84,31 @@ Prefer mechanism fixes for these patterns:
 | GitLab local docs sees the whole repo as changed                 | Consume frontloaded governance-facts scope before synthetic baseline git fallback   |
 | pip/uv emits cache, deprecation, or hardlink warnings            | Initialize and re-own caches before pip, avoid deprecated flags, set `UV_LINK_MODE` |
 | Optional lychee checks emit a required-tool error                | Use quiet optional executable probes and an explicit skipped-check fallback         |
+| Hosted portability matrix fails across all Python lanes          | Treat it as shared bootstrap/planning drift before patching per-version symptoms    |
+| py36 startup reports `dataclass_transform` keyword errors        | Keep typing-extension keyword fallback inside `di_effect_compat.runtime.attrs`      |
+| py37/py38 startup reports `ABCMeta` not subscriptable            | Avoid runtime `collections.abc` generic bases in py36+ compatibility surfaces       |
+| py39 cannot resolve a modern dev tool such as `pre-commit`       | Align requirement markers and dev-toolchain checks with the active interpreter      |
+| Python planning tests require missing Node or `npx`              | Keep command construction pure and defer executable absence to execution lanes      |
+| xdist source scans race under `var/reports/tests/pytest-temp`    | Exclude runtime residue such as `var/` from source-boundary scans                   |
 | GitHub act emits `actions/setup-python` `punycode` deprecation   | Classify as external action/runtime noise after repo-owned bootstrap warnings clear |
 | Docs job emits `xdg-utils` missing manpage warning               | Classify as external Debian post-install noise when browser-backed docs checks pass |
 | Py36 gate catches new test syntax                                | Use typing-compatible annotations in governed paths                                 |
+| Py36 misses module-level `__getattr__` lazy constants            | Bind policy attributes eagerly through a shared helper instead of module fallback   |
+| Py36 `subprocess.run` rejects `stdin=None` with `input`          | Omit `stdin` when command kwargs already pass `input`                               |
+| Old Git rejects `git apply --allow-empty`                        | Detect the option failure and retry the shared handoff apply without that flag      |
+| Missing worktree path is not marked `prunable`                   | Treat absent paths as prunable/ref-only before closeout audit runs git in them      |
+| Py36 pip emits root-user warnings despite env vars               | Use the CI pip wrapper; preserve exit status and filter only the known warning line |
+
+## Mechanism Lessons
+
+- Interpreter drift is evidence about the bootstrap boundary. For py36, first check Python language
+  features, stdlib behavior, and tool marker compatibility before changing product logic.
+- Tool option drift belongs in shared helpers. If an older container Git or pip rejects a modern
+  option, normalize the option set once and cover it with unit tests.
+- Warning handling must preserve signal. Filter only a known benign warning after recording why it
+  is benign; emit all other stderr and keep the original command exit code.
+- Closeout cleanup must tolerate stale metadata. Missing worktree paths are repository state to
+  classify, not directories where audit code should run git commands.
 
 Remote verification is separate from local emulator proof. It requires an allowed submit branch
 push; do not publish task or integration branches.

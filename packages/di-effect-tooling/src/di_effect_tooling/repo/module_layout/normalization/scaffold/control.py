@@ -28,6 +28,7 @@ from di_effect_tooling.repo.module_layout.rules.ast_nodes import is_docstring
 from di_effect_tooling.repo.module_layout.rules.bootstrap import is_bootstrap_statement
 from di_effect_tooling.repo.module_layout.rules.bootstrap import main_guard_span
 from di_effect_tooling.repo.module_layout.rules.definitions import _definition_time_private_names
+from di_effect_tooling.repo.python_ast.patterns import top_level_statement_spans
 
 # ============================================================================
 # Public API
@@ -60,13 +61,12 @@ def scaffold_sections(
 
     sections: List[Tuple[str, List[str]]] = []
     cursor = first_body_line - 1
-    for node in body:
-        start = getattr(node, 'lineno', None)
-        end = getattr(node, 'end_lineno', start)
-        if start is None or end is None:
-            continue
-        start_index = min(cursor, start - 1)
-        cursor = end
+    for node, start_index, end_index in top_level_statement_spans(
+        body,
+        len(lines),
+        initial_cursor=first_body_line - 1,
+    ):
+        cursor = end_index
         section_name = classify_scaffold_node(
             node,
             context=context,
@@ -81,7 +81,7 @@ def scaffold_sections(
         if section_name is None:
             continue
         content = strip_divider_artifacts(
-            lines[start_index:end],
+            lines[start_index:end_index],
             strip_edges=section_name != 'Imports',
         )
         _append_scaffolded_section(sections, section_name, content)

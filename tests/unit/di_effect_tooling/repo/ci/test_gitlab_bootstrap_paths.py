@@ -24,6 +24,15 @@ _HOSTED_GITLAB_CI_SURFACES = (
     Path('.config/ci/gitlab-ci.yml.template'),
     Path('.gitlab-ci.yml'),
 )
+_LOCAL_GITLAB_CI_SURFACES = (
+    Path('.config/ci/gitlab-ci.local.yml'),
+    Path('.config/ci/gitlab-ci.local.matrix.yml'),
+)
+_GITLAB_PYTHON_PORTABILITY_MATRIX_SURFACES = (
+    Path('.config/ci/gitlab-ci.yml.template'),
+    Path('.gitlab-ci.yml'),
+    Path('.config/ci/gitlab-ci.local.matrix.yml'),
+)
 _HOSTED_GITHUB_CI_SURFACES = (
     Path('.config/ci/github-actions.yml.template'),
     Path('.github/workflows/ci.yml'),
@@ -76,6 +85,16 @@ def test_hosted_gitlab_repairs_local_linked_worktree_git_metadata(surface: Path)
     assert 'export CI_COMMIT_SHA=HEAD' in content
 
 
+@pytest.mark.parametrize('surface', _LOCAL_GITLAB_CI_SURFACES)
+def test_local_gitlab_emulator_repairs_container_git_metadata(surface: Path) -> None:
+    content = _read_surface(surface)
+
+    assert 'if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then' in content
+    assert 'rm -f .git' in content
+    assert 'git init -q' in content
+    assert 'git commit -q -m "local gitlab-ci baseline"' in content
+
+
 @pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)
 def test_hosted_gitlab_initializes_declared_policy_cache_files(surface: Path) -> None:
     content = _read_surface(surface)
@@ -89,17 +108,28 @@ def test_hosted_gitlab_initializes_declared_policy_cache_files(surface: Path) ->
 def test_gitlab_ci_initializes_cache_dirs_before_pip_bootstrap(surface: Path) -> None:
     content = _read_surface(surface)
 
-    if 'python -m pip install --upgrade' not in content or 'PIP_CACHE_DIR' not in content:
+    pip_bootstrap = 'di_effect_ci_pip_install --upgrade'
+    if pip_bootstrap not in content or 'PIP_CACHE_DIR' not in content:
         return
     assert 'PIP_NO_PYTHON_VERSION_WARNING' not in content
-    assert 'mkdir -p "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache' in content
+    assert 'mkdir -p "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache var/tmp/ci' in content
     assert 'chown -R "$(id -u):$(id -g)" "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache' in content
-    assert content.index('mkdir -p "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache') < content.index(
-        'python -m pip install --upgrade'
-    )
-    assert content.index('chown -R "$(id -u):$(id -g)"') < content.index(
-        'python -m pip install --upgrade'
-    )
+    assert content.index(
+        'mkdir -p "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache var/tmp/ci'
+    ) < content.index(pip_bootstrap)
+    assert content.index('chown -R "$(id -u):$(id -g)"') < content.index(pip_bootstrap)
+
+
+@pytest.mark.parametrize('surface', _GITLAB_CI_SURFACES)
+def test_gitlab_ci_pip_installs_use_root_warning_hardened_wrapper(surface: Path) -> None:
+    content = _read_surface(surface)
+
+    assert 'di_effect_ci_pip_install()' in content
+    assert "python -m pip install --help 2>/dev/null | grep -q -- '--root-user-action'" in content
+    assert 'python -m pip install --root-user-action=ignore "$@"' in content
+    assert 'pip_stderr="var/tmp/ci/pip-install.stderr"' in content
+    assert 'grep -v "WARNING: Running pip as the \'root\' user"' in content
+    assert 'return "${pip_status}"' in content
 
 
 @pytest.mark.parametrize('surface', _GITLAB_CI_SURFACES[:-1])
@@ -109,11 +139,36 @@ def test_gitlab_ci_disables_uv_hardlink_fallback_warning(surface: Path) -> None:
     assert 'UV_LINK_MODE: "copy"' in content
 
 
+@pytest.mark.parametrize('surface', _GITLAB_CI_SURFACES)
+def test_gitlab_ci_enables_cli_debug_for_ci_failure_diagnostics(surface: Path) -> None:
+    content = _read_surface(surface)
+
+    assert 'DI_EFFECT_CLI_DEBUG: "1"' in content
+
+
+@pytest.mark.parametrize('surface', _GITLAB_PYTHON_PORTABILITY_MATRIX_SURFACES)
+def test_gitlab_python_portability_matrix_applies_legacy_aarch64_constraints(
+    surface: Path,
+) -> None:
+    content = _read_surface(surface)
+
+    assert 'compat_constraints=""' in content
+    assert 'requirements-gitlab-python-compat-aarch64.txt' in content
+    assert '-c "${compat_constraints}" -r .config/requirements/requirements-dev.txt' in content
+
+
 @pytest.mark.parametrize('surface', _HOSTED_GITHUB_CI_SURFACES)
 def test_github_ci_does_not_export_deprecated_pip_python_warning_flag(surface: Path) -> None:
     content = _read_surface(surface)
 
     assert 'PIP_NO_PYTHON_VERSION_WARNING' not in content
+
+
+@pytest.mark.parametrize('surface', _HOSTED_GITHUB_CI_SURFACES)
+def test_hosted_github_enables_cli_debug_for_ci_failure_diagnostics(surface: Path) -> None:
+    content = _read_surface(surface)
+
+    assert 'DI_EFFECT_CLI_DEBUG: "1"' in content
 
 
 @pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)

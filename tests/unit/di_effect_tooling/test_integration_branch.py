@@ -51,7 +51,7 @@ def test_resolve_authoritative_integration_ref_prefers_remote_when_remote_is_des
         result = module.resolve_authoritative_integration_ref(tmp_path, branch_name='dev')
 
     assert result == 'origin/dev'
-    assert git_is_ancestor.call_args.kwargs == {'older': 'dev', 'newer': 'origin/dev'}
+    assert git_is_ancestor.call_args[1] == {'older': 'dev', 'newer': 'origin/dev'}
 
 
 def test_resolve_authoritative_integration_ref_prefers_local_when_local_is_descendant(

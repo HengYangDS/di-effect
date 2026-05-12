@@ -5,6 +5,7 @@
 # ============================================================================
 
 import ast
+import warnings
 from pathlib import Path
 from typing import Iterable
 from typing import NoReturn
@@ -328,6 +329,31 @@ def test_scan_file_accepts_safe_inline_python_command(tmp_path: Path) -> None:
     )
 
     hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
+
+    assert uses_typing_extensions is False
+    assert hits == []
+
+
+def test_scan_file_inline_python_command_avoids_ast_str_deprecation(tmp_path: Path) -> None:
+    path = write_text_fixture(
+        tmp_path / 'demo.py',
+        '\n'.join(
+            [
+                'from subprocess import run',
+                '',
+                "script = '\\n'.join([",
+                "    'from pathlib import Path',",
+                "    'print(Path.cwd())',",
+                '])',
+                "run(['python', '-c', script], check=False)",
+                '',
+            ]
+        ),
+    )
+
+    with warnings.catch_warnings():
+        warnings.simplefilter('error', DeprecationWarning)
+        hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
 
     assert uses_typing_extensions is False
     assert hits == []

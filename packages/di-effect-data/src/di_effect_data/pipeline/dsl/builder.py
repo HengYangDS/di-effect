@@ -51,7 +51,7 @@ class PipelineBuilder:
     _mode: str = 'batch'
     _owner: Optional[str] = None
     _tags: Tuple[str, ...] = attrs.field(factory=tuple)
-    _metadata: MapBackend[str, object] = attrs.field(
+    _metadata: 'MapBackend' = attrs.field(
         factory=map_backend,
         converter=map_backend,
     )

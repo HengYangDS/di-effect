@@ -1,0 +1,77 @@
+# Proposal: Harden Hosted Portability CI
+
+---
+
+## Why
+
+Hosted GitLab CI now reaches the Python portability matrix after the architecture lane passes, and
+every matrix lane fails for environment drift rather than product behavior. The failures show that
+the portability proof lane currently mixes package compatibility tests with host-only dev-tooling
+assumptions, pure command-planning tests require Node/npx, and py36/py38 startup imports can fail
+before the real test surface runs.
+
+This needs to be fixed as one mechanism because one-off patches would keep remote CI in a
+fail-one-lane-at-a-time loop.
+
+---
+
+## What Changes
+
+In scope:
+
+- Make hosted Python portability lanes bootstrap only version-compatible tooling and keep
+  `di-effect repo check runtime dev-toolchain` aligned with the active interpreter.
+- Harden py36+ compatibility runtime startup for `attrs` and persistent map backends.
+- Make command construction and planning tests independent of unavailable Node/npx executables.
+- Harden Typer context annotations and repository scans exposed by hosted Python matrix tests.
+- Record warning classification and closeout proof guidance in the CI drift skill reference.
+
+Out of scope:
+
+- Changing branch publication rules for `task/*` or `integration/*`.
+- Removing the hosted Python portability matrix.
+- Adding a new compatibility boundary beyond the existing py36+ contract.
+
+---
+
+## Capabilities
+
+### New Capabilities
+
+None.
+
+### Modified Capabilities
+
+- `proof-lane-execution`: subject=hosted-python-portability-proof-lane; reuse=extend; change=hosted
+  portability lanes must front-load version-compatible bootstrap and avoid host-only planning
+  dependencies; facet:lifecycle=validation,runtime; facet:surface=cli; facet:execution=container;
+  facet:consumer=agent,human; facet:authority=repo-local
+- `runtime-readiness`: subject=dev-toolchain-readiness-profile; reuse=extend; change=dev-toolchain
+  readiness checks must evaluate only tools applicable to the active Python 3.6 through 3.10+
+  interpreter; facet:lifecycle=runtime,validation; facet:surface=cli; facet:consumer=agent,human;
+  facet:authority=repo-local
+
+---
+
+## Impact
+
+- Affected code/tests:
+
+  - `.gitlab-ci.yml`
+  - `pyproject.toml`
+  - `.config/requirements/requirements-dev.txt`
+  - `packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py`
+  - `packages/di-effect-compat/src/di_effect_compat/runtime/map_backend.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/dev_toolchain.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/process/commands/discovery.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/docs/quality/markdown/lint_runtime.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/docs/mermaid/command_signatures.py`
+  - `tests/`
+  - `skills/di-effect-ci-emulator-drift-triage/references/hosted_ci_drift_reference.md`
+
+- Interfaces, migrations, or operational risks:
+
+  - Hosted GitLab pipelines for `dev` and `master` should stop failing on portability bootstrap
+    drift and expose real package/test regressions earlier.
+  - Local closeout must include GitLab local and GitHub act proof so warning classification is
+    captured before another remote push.

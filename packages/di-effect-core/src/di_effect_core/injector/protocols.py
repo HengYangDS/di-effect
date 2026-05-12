@@ -129,7 +129,7 @@ class _AsyncResolveOps(Protocol):
 
     async def resolve_all(
         self,
-        dep: Union[Mapping[str, object], MapBackend[str, object]],
+        dep: Union[Mapping[str, object], 'MapBackend'],
         overrides: Optional[Mapping[str, object]] = None,
     ) -> Dict[str, object]:
         """Resolve a mapping of dependencies asynchronously."""

@@ -11,10 +11,10 @@ import pytest
 
 import di_effect_tooling.repo.policy.checks.cli.layout.checks as module
 import di_effect_tooling.repo.policy.checks.surfaces.layout.repo_root as surface_module
-from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import assert_failure_report
-from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import capture_lines
-from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import capture_reports
-from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import patch_declared_check
+from tests._policy_check_cli_reporting_support import assert_failure_report
+from tests._policy_check_cli_reporting_support import capture_lines
+from tests._policy_check_cli_reporting_support import capture_reports
+from tests._policy_check_cli_reporting_support import patch_declared_check
 
 # ============================================================================
 # Tests

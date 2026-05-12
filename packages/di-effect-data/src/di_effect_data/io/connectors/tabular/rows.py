@@ -9,7 +9,8 @@ Boundary: No metadata parsing, file IO, or backend execution.
 # Imports
 # ============================================================================
 
-from collections.abc import Mapping
+from collections.abc import Mapping as MappingABC
+from typing import Mapping
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
@@ -29,7 +30,7 @@ def normalize_rows(rows: object) -> object:
         if hasattr(row, '_mapping'):
             row_mapping = cast(Mapping[object, object], row._mapping)
             normalized.append({str(key): value for key, value in row_mapping.items()})
-        elif isinstance(row, Mapping):
+        elif isinstance(row, MappingABC):
             row_mapping = cast(Mapping[object, object], row)
             normalized.append({str(key): value for key, value in row_mapping.items()})
         else:
@@ -46,10 +47,10 @@ def count_rows(data: object) -> Optional[int]:
 
 def mapping_rows(rows: object) -> Optional[Sequence[Mapping[str, object]]]:
     """Return rows when the payload is a sequence of mappings."""
-    if isinstance(rows, (list, tuple)) and (not rows or isinstance(rows[0], Mapping)):
+    if isinstance(rows, (list, tuple)) and (not rows or isinstance(rows[0], MappingABC)):
         normalized = []
         for row in rows:
-            if isinstance(row, Mapping):
+            if isinstance(row, MappingABC):
                 row_mapping = cast(Mapping[object, object], row)
                 normalized.append({str(key): value for key, value in row_mapping.items()})
         return normalized

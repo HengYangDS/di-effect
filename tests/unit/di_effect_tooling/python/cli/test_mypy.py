@@ -14,7 +14,7 @@ from di_effect_tooling.workflow.caching.scoped_batch_cache import compute_target
 from tests._factories import default_args
 from tests._json import load_json_mapping_file
 from tests._json import write_json_mapping_file
-from tests.unit.di_effect_tooling.support.reporting import capture_check_skips
+from tests._tooling_reporting_support import capture_check_skips
 
 # ============================================================================
 # Test Data

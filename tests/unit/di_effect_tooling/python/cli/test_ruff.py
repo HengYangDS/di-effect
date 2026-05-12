@@ -11,8 +11,8 @@ import pytest
 import di_effect_tooling.python.cli.ruff as run_ruff
 from tests._factories import namespace_args
 from tests._factories import path_args
-from tests.unit.di_effect_tooling.support.command_kernel import assert_main_delegates_to_run_app
-from tests.unit.di_effect_tooling.support.reporting import capture_emit_lines
+from tests._tooling_command_kernel_support import assert_main_delegates_to_run_app
+from tests._tooling_reporting_support import capture_emit_lines
 
 # ============================================================================
 # Tests

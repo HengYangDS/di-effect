@@ -14,8 +14,8 @@ from di_effect_tooling.cli.runtime_support.entrypoint import typer
 from tests._cli_output import invoke_with_stable_terminal
 from tests._cli_output import unwrapped_plain_output
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_tooling.support.command_kernel import assert_main_delegates_to_run_app
-from tests.unit.di_effect_tooling.support.reporting import capture_message_sink
+from tests._tooling_command_kernel_support import assert_main_delegates_to_run_app
+from tests._tooling_reporting_support import capture_message_sink
 
 # ============================================================================
 # Tests
@@ -232,3 +232,9 @@ def test_cli_help_renders_without_typer_context_errors() -> None:
     output = unwrapped_plain_output(result.output)
     assert 'Usage:' in output
     assert '--renderer-a' in output
+
+
+def test_custom_signature_omits_context_for_typer_compatibility() -> None:
+    signature = mermaid_layout_compare.run_command.__signature__  # type: ignore[attr-defined]
+
+    assert 'ctx' not in signature.parameters

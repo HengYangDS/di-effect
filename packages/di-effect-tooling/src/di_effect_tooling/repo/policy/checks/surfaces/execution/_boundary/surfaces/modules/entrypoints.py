@@ -26,6 +26,8 @@ from xml.etree import ElementTree as StdlibElementTree
 import di_effect_tooling.repo.policy.checks.surfaces.execution._boundary.policy.loading as boundary_policy
 from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.repo.python_ast.resolution.literals import is_literal_value
+from di_effect_tooling.repo.python_ast.resolution.literals import string_literal_value
 
 # ============================================================================
 # Types and Constants
@@ -120,7 +122,7 @@ def _is_main_guard(node: ast.AST) -> bool:
         return isinstance(expr, ast.Name) and expr.id == '__name__'
 
     def _is_main(expr: ast.AST) -> bool:
-        return isinstance(expr, ast.Constant) and expr.value == '__main__'
+        return is_literal_value(expr, '__main__')
 
     return (_is_name(left) and _is_main(right)) or (_is_name(right) and _is_main(left))
 
@@ -238,9 +240,10 @@ def _iter_command_array_module_references(tree: ast.AST) -> Iterable[Tuple[int, 
 def _iter_guidance_module_references(tree: ast.AST) -> Iterable[Tuple[int, str, str]]:
     findings: List[Tuple[int, str, str]] = []
     for node in ast.walk(tree):
-        if not isinstance(node, ast.Constant) or not isinstance(node.value, str):
+        text = string_literal_value(node)
+        if text is None:
             continue
-        for module_name in _GUIDANCE_MODULE_RE.findall(str(node.value).strip()):
+        for module_name in _GUIDANCE_MODULE_RE.findall(text.strip()):
             findings.append((int(getattr(node, 'lineno', 1) or 1), module_name, 'guidance string'))
     return tuple(findings)
 
@@ -254,9 +257,10 @@ def _call_name(node: ast.AST) -> str:
 
 
 def _literal_string(node: ast.AST) -> Optional[str]:
-    if not isinstance(node, ast.Constant) or not isinstance(node.value, str):
+    value = string_literal_value(node)
+    if value is None:
         return None
-    text = str(node.value).strip()
+    text = value.strip()
     return text or None
 
 

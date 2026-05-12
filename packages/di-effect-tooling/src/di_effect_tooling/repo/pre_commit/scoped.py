@@ -11,6 +11,7 @@ Boundary: file-scoped pre-commit execution only; stable public entrypoint stays 
 
 import contextlib
 import os
+import sys
 from argparse import Namespace
 from pathlib import Path
 from typing import Any
@@ -18,10 +19,8 @@ from typing import Iterator
 from typing import List
 from typing import Optional
 from typing import Sequence
+from typing import Tuple
 from typing import cast
-
-from pre_commit.commands import run as pre_commit_run
-from pre_commit.store import Store
 
 from di_effect_core.runtime.fingerprints.content import digest_bytes
 from di_effect_core.runtime.fingerprints.content import digest_chunks
@@ -37,6 +36,16 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 # ============================================================================
 
 DEFAULT_CONFIG_RELATIVE = Path('.pre-commit-fast.yaml')
+pre_commit_run: Any = None
+Store: Any = None
+try:
+    from pre_commit.commands import run as _pre_commit_run_module
+    from pre_commit.store import Store as _PreCommitStore
+except ImportError:
+    pass
+else:
+    pre_commit_run = _pre_commit_run_module
+    Store = _PreCommitStore
 
 # ============================================================================
 # Public API
@@ -127,8 +136,12 @@ def _iter_scope_snapshot_chunks(root: Path, scope_files: Sequence[str]) -> Itera
 
 
 @contextlib.contextmanager
-def _patch_scope_diff(root: Path, scope_files: Sequence[str]) -> Iterator[None]:
-    pre_commit_dynamic = cast(Any, pre_commit_run)
+def _patch_scope_diff(
+    pre_commit_run_module: Any,
+    root: Path,
+    scope_files: Sequence[str],
+) -> Iterator[None]:
+    pre_commit_dynamic = pre_commit_run_module
     original = pre_commit_dynamic._get_diff
 
     def _scoped_diff() -> bytes:
@@ -175,7 +188,30 @@ def _run_scoped_pre_commit(
     run_args: RuntimeNamespace,
     scope_files: Sequence[str],
 ) -> int:
-    with _patch_scope_diff(root, scope_files):
+    runtime = _pre_commit_runtime()
+    if runtime is None:
+        emit_line(_missing_pre_commit_dependency_message())
+        return 2
+    pre_commit_run_module, store_factory = runtime
+    with _patch_scope_diff(pre_commit_run_module, root, scope_files):
         return int(
-            pre_commit_run.run(config_file, Store(), cast(Namespace, run_args), environ=os.environ)
+            pre_commit_run_module.run(
+                config_file,
+                store_factory(),
+                cast(Namespace, run_args),
+                environ=os.environ,
+            )
         )
+
+
+def _pre_commit_runtime() -> Optional[Tuple[Any, Any]]:
+    if pre_commit_run is None or Store is None:
+        return None
+    return cast(Any, pre_commit_run), Store
+
+
+def _missing_pre_commit_dependency_message() -> str:
+    return (
+        'Pre-commit command failed: missing optional dependency pre_commit '
+        f'(python={sys.executable}); use a Python lane with pre-commit installed.'
+    )

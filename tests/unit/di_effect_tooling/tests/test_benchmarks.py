@@ -11,7 +11,7 @@ import pytest
 
 import di_effect_tooling.tests.benchmarks as module
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_tooling.support.reporting import capture_emit_lines
+from tests._tooling_reporting_support import capture_emit_lines
 
 # ============================================================================
 # Tests

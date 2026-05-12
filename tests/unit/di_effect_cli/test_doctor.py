@@ -21,14 +21,14 @@ from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
+from tests._doctor_support import DummyDistribution
+from tests._doctor_support import DummyEntryPoint
 from tests._json import load_json_mapping_file
 from tests._json import parse_json_mapping_text
 from tests._json import write_json_mapping_file
 from tests._namespace import TestNamespace
 from tests._namespace import module_double
 from tests._toml import write_toml_mapping_text_file
-from tests.unit.di_effect_cli._doctor import DummyDistribution
-from tests.unit.di_effect_cli._doctor import DummyEntryPoint
 
 # ============================================================================
 # Private Helpers

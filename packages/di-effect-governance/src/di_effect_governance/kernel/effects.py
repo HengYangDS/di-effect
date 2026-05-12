@@ -233,7 +233,7 @@ def _invoke_runtime_capability(
             )
         )
     if is_result_instance(value):
-        result_value = cast(Result[object, object], value)
+        result_value = cast('Result[object, object]', value)
         return result_value.map_error(lambda error: _coerce_governance_error(error, stage=stage))
     return Result.success(value)
 

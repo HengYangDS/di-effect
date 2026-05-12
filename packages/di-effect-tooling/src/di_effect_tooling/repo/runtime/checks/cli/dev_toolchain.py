@@ -50,12 +50,15 @@ DEV_REQUIREMENTS_LOCK = Path('.config/requirements/requirements-dev.lock')
 DEV_REQUIREMENTS_TXT = Path('.config/requirements/requirements-dev.txt')
 _EXTERNALLY_MANAGED_MARKERS = ('externally-managed-environment', 'externally managed')
 REQUIRED_MODULES: Tuple[Tuple[str, str], ...] = (
-    ('build', 'build'),
     ('pytest', 'pytest'),
-    ('ruff', 'ruff'),
     ('mypy', 'mypy'),
-    ('pre_commit', 'pre_commit'),
 )
+VERSIONED_REQUIRED_MODULES: Tuple[Tuple[str, str, Tuple[int, int]], ...] = (
+    ('ruff', 'ruff', (3, 7)),
+    ('build', 'build', (3, 9)),
+    ('pre_commit', 'pre_commit', (3, 10)),
+)
+MDFORMAT_MIN_PYTHON = (3, 9)
 
 # ============================================================================
 # Private Helpers
@@ -70,6 +73,8 @@ def _module_available(name: str) -> bool:
 
 
 def _check_mdformat_runtime(root: Path) -> Optional[str]:
+    if not _python_at_least(MDFORMAT_MIN_PYTHON):
+        return None
     try:
         ensure_mdformat_runtime(
             root,
@@ -81,9 +86,28 @@ def _check_mdformat_runtime(root: Path) -> Optional[str]:
     return None
 
 
+def _active_python_version() -> Tuple[int, int]:
+    """Return the active interpreter major/minor version."""
+    return sys.version_info[:2]
+
+
+def _python_at_least(minimum: Tuple[int, int]) -> bool:
+    """Return whether the active interpreter satisfies a minimum major/minor version."""
+    return _active_python_version() >= minimum
+
+
+def _required_modules_for_version(version: Tuple[int, int]) -> Tuple[Tuple[str, str], ...]:
+    """Return required dev-toolchain modules for one interpreter version."""
+    modules = list(REQUIRED_MODULES)
+    for label, module_name, minimum in VERSIONED_REQUIRED_MODULES:
+        if version >= minimum:
+            modules.append((label, module_name))
+    return tuple(modules)
+
+
 def _collect_issues(root: Path) -> List[str]:
     issues: List[str] = []
-    for label, module_name in REQUIRED_MODULES:
+    for label, module_name in _required_modules_for_version(_active_python_version()):
         if _module_available(module_name):
             continue
         issues.append(f'missing module for {label}: {module_name}')
@@ -202,7 +226,8 @@ def _run(args: object) -> int:
         emit_check_success(CHECK_TITLE, detail='active interpreter is ready')
         return 0
 
-    if not args.repair:
+    repair = bool(getattr(args, 'repair', False))
+    if not repair:
         emit_check_failure_report(
             CHECK_TITLE,
             rows=_render_rows(issues),

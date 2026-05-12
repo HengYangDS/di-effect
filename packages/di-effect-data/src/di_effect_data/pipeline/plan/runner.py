@@ -78,7 +78,7 @@ def run_pipeline_locally(
     return core_run_plan(
         plan,
         cast(
-            PlanRunner[PipelinePlan, Mapping[str, Result]],
+            'PlanRunner',
             DEFAULT_PIPELINE_RUNNER,
         ),
         overrides=overrides,

@@ -172,14 +172,22 @@ def _normalize_tz_suffix(value: str) -> str:
     return value
 
 
+def _strptime_tz_suffix_variants(value: str) -> Tuple[str, ...]:
+    """Return timezone suffix variants accepted across supported Python versions."""
+    if len(value) == _TZ_SUFFIX_LEN and value[_TZ_COLON_INDEX] == ':':
+        return (value, value[:_TZ_COLON_INDEX] + value[_TZ_COLON_INDEX + 1 :])
+    return (value,)
+
+
 def _parse_iso_with_format(base: str, tz_suffix: str, fmt: str) -> Optional[object]:
     """Parse ISO value with a single format."""
-    value = f'{base}{tz_suffix}'
-    try:
-        parsed = datetime.datetime.strptime(value, f'{fmt}%z')
-    except ValueError:
-        return None
-    return parsed
+    for suffix in _strptime_tz_suffix_variants(tz_suffix):
+        value = f'{base}{suffix}'
+        try:
+            return datetime.datetime.strptime(value, f'{fmt}%z')
+        except ValueError:
+            continue
+    return None
 
 
 def _parse_iso_manual(value: str) -> object:

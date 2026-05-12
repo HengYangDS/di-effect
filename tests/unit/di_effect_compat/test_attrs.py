@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import inspect
 import typing
 
 import pytest
@@ -89,6 +90,27 @@ def test_slots_policy_keeps_slots_for_non_generic(monkeypatch: pytest.MonkeyPatc
     assert '__slots__' in PlainMutable.__dict__
 
 
+def test_attrs_class_decorators_use_static_field_specifiers() -> None:
+    source = inspect.getsource(compat_attrs)
+    decorator_lines = [line.strip() for line in source.splitlines() if line.strip().startswith('@')]
+
+    assert (
+        decorator_lines.count('@typing_extensions.dataclass_transform(field_specifiers=(field,))')
+        == 3
+    )
+    assert (
+        '@typing_extensions.dataclass_transform(field_descriptors=(field,))' not in decorator_lines
+    )
+
+
+def test_dataclass_transform_accepts_field_specifiers() -> None:
+    decorator = compat_attrs.typing_extensions.dataclass_transform(
+        field_specifiers=(compat_attrs.field,),
+    )
+
+    assert callable(decorator)
+
+
 def test_supports_generic_slots_false_on_typeerror(monkeypatch: pytest.MonkeyPatch) -> None:
     compat_attrs._supports_generic_slots.cache_clear()
 
@@ -115,7 +137,7 @@ def test_supports_generic_slots_true(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_wrap_attrs_factory_passes_through_non_class() -> None:
-    calls = {}
+    calls: typing.Dict[str, object] = {}
 
     def factory(*args: object, **kwargs: object) -> str:
         calls['args'] = args

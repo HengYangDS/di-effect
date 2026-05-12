@@ -7,11 +7,9 @@
 from di_effect_adapters.database.dolphindb.sessions.reuse.client import DolphinDbSessionReuseClient
 from di_effect_adapters.database.dolphindb.sessions.reuse.pool import DolphinDbSessionReusePool
 from di_effect_stdlib.resources.resolver import resolve_resource_path
-from tests.unit.di_effect_adapters.database.dolphindb.helpers.config import DDB_RESOURCE_URI
-from tests.unit.di_effect_adapters.database.dolphindb.helpers.config import (
-    build_ddb_session_reuse_config,
-)
-from tests.unit.di_effect_adapters.database.dolphindb.helpers.stubs import RunFileSession
+from tests._dolphindb_support_config import DDB_RESOURCE_URI
+from tests._dolphindb_support_config import build_ddb_session_reuse_config
+from tests._dolphindb_support_stubs import RunFileSession
 
 # ============================================================================
 # Tests

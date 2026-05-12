@@ -9,7 +9,8 @@ Boundary: Configuration parsing only; consumer creation and event decoding live 
 # Imports
 # ============================================================================
 
-from collections.abc import Mapping
+from collections.abc import Mapping as MappingABC
+from typing import Mapping
 from typing import Optional
 from typing import Tuple
 from typing import cast
@@ -59,12 +60,12 @@ class KafkaSourceConfig:
 
 def parse_kafka_source_config(metadata: _Metadata) -> KafkaSourceConfig:
     """Parse metadata into a normalized Kafka source config."""
-    if not isinstance(metadata, Mapping):
+    if not isinstance(metadata, MappingABC):
         raise TypeError('metadata must be a mapping')
     raw_params = metadata.get(SOURCE_PARAMS_KEY)
     if raw_params is None:
         params: _Metadata = {}
-    elif isinstance(raw_params, Mapping):
+    elif isinstance(raw_params, MappingABC):
         params = cast(_Metadata, raw_params)
     else:
         message = f'{SOURCE_PARAMS_KEY} must be a mapping'

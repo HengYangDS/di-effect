@@ -9,21 +9,11 @@ from typing import Sequence
 
 import pytest
 
-from tests.unit.di_effect_tooling.repo.policy.checks.surfaces._text_boundary_usage_collection_test_support import (
-    assert_source_issues,
-)
-from tests.unit.di_effect_tooling.repo.policy.checks.surfaces._text_boundary_usage_collection_test_support import (
-    issue,
-)
-from tests.unit.di_effect_tooling.repo.policy.checks.surfaces._text_boundary_usage_collection_test_support import (
-    issues,
-)
-from tests.unit.di_effect_tooling.repo.policy.checks.surfaces._text_boundary_usage_collection_test_support import (
-    module,
-)
-from tests.unit.di_effect_tooling.repo.policy.checks.surfaces._text_boundary_usage_collection_test_support import (
-    write_python_file,
-)
+from tests._text_boundary_usage_collection_support import assert_source_issues
+from tests._text_boundary_usage_collection_support import issue
+from tests._text_boundary_usage_collection_support import issues
+from tests._text_boundary_usage_collection_support import module
+from tests._text_boundary_usage_collection_support import write_python_file
 
 # ============================================================================
 # Tests

@@ -14,8 +14,8 @@ from tests._factories import capture_run_local_prepared_command
 from tests._json import load_json_mapping_file
 from tests._json import write_json_document_file
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_tooling.support.reporting import capture_emit_lines
-from tests.unit.di_effect_tooling.support.reporting import capture_message_sink
+from tests._tooling_reporting_support import capture_emit_lines
+from tests._tooling_reporting_support import capture_message_sink
 
 # ============================================================================
 # Tests

@@ -79,7 +79,7 @@ def _to_edges(value: Sequence[Edge]) -> Tuple[Edge, ...]:
     return tuple(edges)
 
 
-def _to_deps(value: Optional[Mapping[str, object]]) -> Optional[MapBackend[str, object]]:
+def _to_deps(value: Optional[Mapping[str, object]]) -> Optional['MapBackend']:
     """Convert to deps."""
     if value is None:
         return None
@@ -132,15 +132,13 @@ def _topological_order(step_names: Iterable[str], edges: Iterable[Edge]) -> Tupl
     return kernel.topological_sort()
 
 
-def _infer_deps(fn: StepCallable) -> MapBackend[str, object]:
+def _infer_deps(fn: StepCallable) -> 'MapBackend':
     """Infer deps."""
     comp = _step_computation(fn)
     return map_backend(dict(comp.dep.items()))
 
 
-def _normalize_deps(
-    fn: StepCallable, deps: Optional[MapBackend[str, object]]
-) -> MapBackend[str, object]:
+def _normalize_deps(fn: StepCallable, deps: Optional['MapBackend']) -> 'MapBackend':
     """Normalize deps."""
     if deps is None:
         return _infer_deps(fn)

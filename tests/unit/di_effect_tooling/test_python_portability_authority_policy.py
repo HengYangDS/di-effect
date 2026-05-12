@@ -26,6 +26,7 @@ def test_defaults_are_loaded() -> None:
     assert 'python_portability.datetime' in by_name
     assert 'python_portability.metadata' in by_name
     assert 'python_portability.pathlib' in by_name
+    assert 'python_portability.shlex' in by_name
     assert 'python_portability.strings' in by_name
     assert by_name['python_portability.attrs'].raw_external_dependencies == ('attrs',)
     assert by_name['python_portability.toml'].raw_external_dependencies == ('tomli',)
@@ -40,6 +41,10 @@ def test_defaults_are_loaded() -> None:
         'unlink_missing_ok',
     )
     assert by_name['python_portability.strings'].canonical_symbols == ('removesuffix',)
+    assert by_name['python_portability.shlex'].canonical_symbols == ('shell_join',)
+    assert by_name['python_portability.shlex'].import_policy.disallowed_stdlib_module_symbols == (
+        ('shlex', 'join'),
+    )
     assert by_name['python_portability.attrs'].import_policy.disallowed_runtime_modules == (
         'attrs',
     )
@@ -62,6 +67,7 @@ def test_defaults_are_loaded() -> None:
     assert 'runtime.attrs' in policy_module.PYTHON_PORTABILITY_AUTHORITY_CANONICAL_MODULES
     assert 'stdlib.datetime' in policy_module.PYTHON_PORTABILITY_AUTHORITY_CANONICAL_MODULES
     assert 'stdlib.pathlib' in policy_module.PYTHON_PORTABILITY_AUTHORITY_CANONICAL_MODULES
+    assert 'stdlib.shlex' in policy_module.PYTHON_PORTABILITY_AUTHORITY_CANONICAL_MODULES
     assert 'stdlib.strings' in policy_module.PYTHON_PORTABILITY_AUTHORITY_CANONICAL_MODULES
     assert (
         'packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py'
