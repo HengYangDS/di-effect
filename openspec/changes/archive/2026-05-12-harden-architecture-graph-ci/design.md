@@ -8,8 +8,7 @@ The architecture job is a diagnostic lane: it should reveal architecture drift a
 breakage before those failures reach remote CI. The failure that triggered this change was not in
 the external tools themselves. It was an argument contract drift between the architecture graph
 orchestrator and owned command runtimes. The orchestrator built `RuntimeNamespace(format=...)`,
-while
-the pyan and pyreverse command runtimes read `args.output_format`.
+while the pyan and pyreverse command runtimes read `args.output_format`.
 
 The workflow also wrote the summary only after a step returned normally. A raised exception stopped
 the job before `var/reports/architecture/graph-summary.json` existed, so the hosted artifact warning
@@ -41,13 +40,12 @@ logging environment, making CI output harder to inspect.
   command-runtime contract.
 - Include `--format` in the displayed summary command for pyan and pyreverse so hosted artifacts
   show the effective format choice.
-- Catch only expected architecture step execution and shape exceptions
-  (`RuntimeError`, `OSError`, `ValueError`, `KeyError`, `TypeError`, and `AttributeError`) and
-  convert them into failed summary entries.
+- Catch only expected architecture step execution and shape exceptions (`RuntimeError`, `OSError`,
+  `ValueError`, `KeyError`, `TypeError`, and `AttributeError`) and convert them into failed summary
+  entries.
 - Leave interruption and process-control exceptions uncaught.
 - Raise pyan package loggers to at least `WARNING` only for the `create_callgraph` call, then
-  restore
-  their previous levels.
+  restore their previous levels.
 - Keep GitLab local emulation in the validation chain, but pair it with a full local graph command
   because uncommitted worktrees and changed-only CI emulation can legitimately skip graph execution.
 

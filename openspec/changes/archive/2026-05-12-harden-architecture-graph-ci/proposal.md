@@ -5,10 +5,10 @@
 ## Why
 
 Hosted architecture CI exposed two coupled defects in the graph workflow. The orchestrator passed
-legacy `format` fields into owned `pyan` and `pyreverse` command runtimes that read
-`output_format`, so clean CI failed with `output_format` before producing the architecture summary
-artifact. That missing summary then caused a secondary artifact warning for
-`var/reports/architecture/`, hiding the real root cause behind a weaker CI symptom.
+legacy `format` fields into owned `pyan` and `pyreverse` command runtimes that read `output_format`,
+so clean CI failed with `output_format` before producing the architecture summary artifact. That
+missing summary then caused a secondary artifact warning for `var/reports/architecture/`, hiding the
+real root cause behind a weaker CI symptom.
 
 The local full graph run also showed that third-party pyan info logging can flood CI output with
 thousands of analyzer lines. That is not a functional failure, but it weakens diagnostics and makes
