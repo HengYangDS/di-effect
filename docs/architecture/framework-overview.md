@@ -20,7 +20,7 @@ This report summarizes freshness compliance for governed documentation. Rules ar
 
 <!-- DOC-AUTO: doc_freshness_audit -->
 
-- Governed docs: 602
+- Governed docs: 549
 - Stale (age): 0
 - Missing metadata: 5
 

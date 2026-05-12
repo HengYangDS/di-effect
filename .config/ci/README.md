@@ -180,6 +180,12 @@ first failing gate has already been classified and fixed.
    di-effect docs artifacts control --check
    ```
 
+1. Verify generated documentation auto blocks:
+
+   ```bash
+   di-effect docs auto-blocks --check
+   ```
+
 1. Verify Python 3.6 compatibility for changed governed paths:
 
    ```bash

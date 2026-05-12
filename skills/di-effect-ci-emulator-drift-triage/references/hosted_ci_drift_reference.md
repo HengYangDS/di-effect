@@ -14,6 +14,7 @@ di-effect ci act --job ci-fast
 di-effect ci templates sync --target github,gitlab --check --require-present
 di-effect docs sync registry --check
 di-effect docs artifacts control --check
+di-effect docs auto-blocks --check
 di-effect repo check portability py36 --changed-only
 di-effect test changed --working-tree-scope --fallback none --fast --no-coverage --no-cov-fail
 ```
@@ -51,6 +52,7 @@ Prefer mechanism fixes for these patterns:
 | Hosted policy passes, then `var/tmp/ci/bin/di-effect` is missing | Keep CI command-plane bootstrap and helper binaries under stable `var/tools/ci/bin` |
 | Test fails only in `act` checkout                                | Thin git history, `HEAD~1` assumptions, or host-specific optional deps              |
 | Generated docs/policy drift late in CI                           | Command-plane sync/check for generated artifacts                                    |
+| Hosted docs reports auto blocks out of date                      | Run `di-effect docs auto-blocks` and keep `--check` in local closeout               |
 | Py36 gate catches new test syntax                                | Use typing-compatible annotations in governed paths                                 |
 
 Remote verification is separate from local emulator proof. It requires an allowed submit branch
