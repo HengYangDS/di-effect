@@ -325,18 +325,18 @@ def _decision_update(  # noqa: PLR0913
         '--review-date',
         help='Record Review Date value.',
     ),
-    change_class: str = typer.Option(
-        'Clarified',
+    change_class: Optional[str] = typer.Option(
+        None,
         '--change-class',
         help='Decision Change Ledger class.',
     ),
-    authority_delta: str = typer.Option(
-        'Metadata refreshed.',
+    authority_delta: Optional[str] = typer.Option(
+        None,
         '--authority-delta',
         help='Latest ledger authority delta text.',
     ),
-    evidence: str = typer.Option(
-        'decision-update CLI',
+    evidence: Optional[str] = typer.Option(
+        None,
         '--evidence',
         help='Latest ledger evidence text.',
     ),

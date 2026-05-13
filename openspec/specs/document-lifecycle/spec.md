@@ -61,7 +61,7 @@ configured for repository governance.
 #### Scenario: Policy naming step runs against governed docs root
 
 - GIVEN a policy execution that includes
-  [`packages/di-effect-tooling/src/di_effect_tooling/docs/governance/naming.py`][ref-3]
+  \[`packages/di-effect-tooling/src/di_effect_tooling/docs/governance/naming.py`\][ref-3]
 - WHEN [`run.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py)
   builds the command arguments
 - THEN it MUST pass `--root docs`
@@ -70,7 +70,7 @@ configured for repository governance.
 #### Scenario: Historical docs outside the governed docs root do not block the naming lane
 
 - GIVEN historical documentation outside the governed docs root
-- WHEN the SSOT naming gate runs through [`run.py`][ref-4]
+- WHEN the SSOT naming gate runs through \[`run.py`\][ref-4]
 - THEN those files MUST remain outside the enforced scope
 - AND the naming rule itself stays unchanged
 
@@ -517,40 +517,18 @@ implementation-link traceability.
 ADR and DEC governance MUST derive navigational decision artifacts from primary records and MUST
 keep decision update mechanics under one checked command surface.
 
-#### Scenario: generated README and dependency-map blocks stay synchronized
+#### Scenario: decision update preserves historical ledger rows
 
-- GIVEN primary ADR and DEC records contain canonical metadata and decision text
-- WHEN decision artifact synchronization runs
-- THEN ADR and DEC README index tables MUST be generated from primary records
-- AND ADR and DEC dependency-map rows MUST be generated from record references and supersession
-  edges
-- AND check mode MUST fail when generated blocks drift from source records
+- GIVEN an ADR or DEC already has a Decision Change Ledger row for the current version
+- WHEN the decision update command records a new semantic version
+- THEN the command MUST prepend the new row after the ledger header
+- AND prior ledger rows MUST remain present below the new row
+- AND generated decision artifacts MUST still refresh after the update unless explicitly disabled
 
-#### Scenario: implementation-link impact is authored
+#### Scenario: decision update rejects ambiguous or regressive ledger events
 
-- GIVEN an accepted ADR or DEC binds implementation paths
-- WHEN implementation-link validation runs
-- THEN each forward decision-to-implementation row MUST include non-empty impact text
-- AND derived reverse implementation rows MUST continue to be generated only from authored forward
-  path bindings
-
-#### Scenario: ADR frontmatter matches decision metadata
-
-- GIVEN a primary ADR record is checked
-- WHEN ADR metadata validation runs
-- THEN frontmatter MUST include the same decision-specific fields required for DEC records
-- AND frontmatter `decision_version`, `decision_changed`, and `record_reviewed` MUST match body
-  metadata
-
-#### Scenario: decision update CLI updates one authority slice
-
-- GIVEN an operator updates a decision record through the decision update CLI
-- WHEN the command succeeds
-- THEN body `Decision Version`, `Decision Change Date`, `Record Review Date`, frontmatter
-  projection, and latest `Decision Change Ledger` row MUST be aligned
-- AND derived decision artifacts MUST be refreshed
-
-[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/quality/ssot_metadata.py
-[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/quality/ssot_metadata.py
-[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/governance/naming/naming.py
-[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py
+- GIVEN an operator invokes the decision update command
+- WHEN the requested version is missing, malformed, not greater than the current version, or already
+  present in the Decision Change Ledger
+- THEN the command MUST fail without editing the record
+- AND the command MUST also fail when change class, authority delta, or evidence is absent

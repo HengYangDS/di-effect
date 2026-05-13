@@ -15,6 +15,7 @@ from typing import Dict
 from typing import List
 from typing import NamedTuple
 from typing import Optional
+from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
@@ -39,7 +40,12 @@ _HEADING_RE = re.compile(
 _LEDGER_HEADING = '## Decision Change Ledger'
 _LEDGER_ROW_RE = re.compile(r'^\|\s*[^|]+\|\s*[^|]+\|\s*[^|]+\|')
 _LEDGER_TABLE_HEADER_ROWS = 2
+_MIN_LEDGER_CELLS = 2
+_VERSION_RE = re.compile(r'^\d+\.\d+$')
+_DATE_RE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
+_CHANGE_CLASSES = frozenset({'Accepted', 'Amended', 'Clarified', 'Mechanized', 'Superseded'})
 _RecordLocation = NamedTuple('_RecordLocation', [('path', Path), ('kind', str)])
+_LedgerRow = NamedTuple('_LedgerRow', [('version', str), ('date', str)])
 
 # ============================================================================
 # Public API
@@ -56,31 +62,39 @@ def run(args: object) -> int:
         return emit_findings('Decision update', ['unknown decision record: {}'.format(record_id)])
     text = read_text(location.path, encoding='utf-8')
     fields = _metadata_fields(text)
-    version = _arg_or_field(args, 'version', fields, 'Decision Version')
-    change_date = _arg_or_field(args, 'change_date', fields, 'Decision Change Date')
-    review_date = _arg_or_field(args, 'review_date', fields, 'Record Review Date')
-    change_class = str(getattr(args, 'change_class', '') or 'Clarified').strip()
-    authority_delta = str(getattr(args, 'authority_delta', '') or 'Metadata refreshed.').strip()
-    evidence = str(getattr(args, 'evidence', '') or 'decision-update CLI').strip()
-    if not version:
-        findings.append(
-            '{}: --version is required when Decision Version is absent'.format(record_id)
+    version = _required_arg(args, 'version', '--version', record_id, findings)
+    change_date = _required_arg(args, 'change_date', '--change-date', record_id, findings)
+    review_date = _required_arg(args, 'review_date', '--review-date', record_id, findings)
+    change_class = _required_arg(args, 'change_class', '--change-class', record_id, findings)
+    authority_delta = _required_arg(
+        args,
+        'authority_delta',
+        '--authority-delta',
+        record_id,
+        findings,
+    )
+    evidence = _required_arg(args, 'evidence', '--evidence', record_id, findings)
+    ledger_rows = _ledger_rows(text)
+    findings.extend(
+        _update_invariant_findings(
+            record_id,
+            fields,
+            ledger_rows,
+            version=version,
+            change_date=change_date,
+            review_date=review_date,
+            change_class=change_class,
         )
-    if not change_date:
-        findings.append(
-            '{}: --change-date is required when Decision Change Date is absent'.format(record_id)
-        )
-    if not review_date:
-        findings.append(
-            '{}: --review-date is required when Record Review Date is absent'.format(record_id)
-        )
+    )
+    if _ledger_insert_index(text) is None:
+        findings.append('{}: Decision Change Ledger table header is required'.format(record_id))
     if findings:
         return emit_findings('Decision update', findings)
     next_text = _replace_metadata_field(text, 'Decision Version', version)
     next_text = _replace_metadata_field(next_text, 'Decision Change Date', change_date)
     next_text = _replace_metadata_field(next_text, 'Record Review Date', review_date)
     next_text = _replace_frontmatter(next_text, location=location)
-    next_text = _replace_latest_ledger_row(
+    next_text = _prepend_ledger_row(
         next_text,
         version=version,
         change_date=change_date,
@@ -123,9 +137,107 @@ def _metadata_fields(text: str) -> Dict[str, str]:
     return fields
 
 
-def _arg_or_field(args: object, attr: str, fields: Dict[str, str], field: str) -> str:
+def _required_arg(
+    args: object,
+    attr: str,
+    option: str,
+    record_id: str,
+    findings: List[str],
+) -> str:
     value = str(getattr(args, attr, '') or '').strip()
-    return value or fields.get(field, '')
+    if not value:
+        findings.append('{}: {} is required for every decision update'.format(record_id, option))
+    return value
+
+
+def _update_invariant_findings(
+    record_id: str,
+    fields: Dict[str, str],
+    ledger_rows: List[_LedgerRow],
+    *,
+    version: str,
+    change_date: str,
+    review_date: str,
+    change_class: str,
+) -> List[str]:
+    findings: List[str] = []
+    if version and not _VERSION_RE.match(version):
+        findings.append('{}: --version must use major.minor form'.format(record_id))
+    if change_date and not _DATE_RE.match(change_date):
+        findings.append('{}: --change-date must use YYYY-MM-DD'.format(record_id))
+    if review_date and not _DATE_RE.match(review_date):
+        findings.append('{}: --review-date must use YYYY-MM-DD'.format(record_id))
+    if (
+        change_date
+        and review_date
+        and _DATE_RE.match(change_date)
+        and _DATE_RE.match(review_date)
+        and review_date < change_date
+    ):
+        findings.append(
+            '{}: --review-date {} must not be earlier than --change-date {}'.format(
+                record_id,
+                review_date,
+                change_date,
+            )
+        )
+    if change_class and change_class not in _CHANGE_CLASSES:
+        findings.append(
+            '{}: --change-class {} is not allowed'.format(
+                record_id,
+                change_class,
+            )
+        )
+    findings.extend(_version_progress_findings(record_id, fields, ledger_rows, version))
+    findings.extend(_change_date_progress_findings(record_id, fields, change_date))
+    return findings
+
+
+def _version_progress_findings(
+    record_id: str,
+    fields: Dict[str, str],
+    ledger_rows: List[_LedgerRow],
+    version: str,
+) -> List[str]:
+    if not _VERSION_RE.match(version or ''):
+        return []
+    findings: List[str] = []
+    current_version = fields.get('Decision Version', '')
+    if _VERSION_RE.match(current_version) and _parse_version(version) <= _parse_version(
+        current_version
+    ):
+        findings.append(
+            '{}: --version {} must be greater than current Decision Version {}'.format(
+                record_id,
+                version,
+                current_version,
+            )
+        )
+    ledger_versions = {row.version for row in ledger_rows}
+    if version in ledger_versions:
+        findings.append(
+            '{}: --version {} already exists in Decision Change Ledger'.format(record_id, version)
+        )
+    return findings
+
+
+def _change_date_progress_findings(
+    record_id: str,
+    fields: Dict[str, str],
+    change_date: str,
+) -> List[str]:
+    current_date = fields.get('Decision Change Date', '')
+    if not (_DATE_RE.match(change_date or '') and _DATE_RE.match(current_date)):
+        return []
+    if change_date >= current_date:
+        return []
+    return [
+        '{}: --change-date {} must not be earlier than current Decision Change Date {}'.format(
+            record_id,
+            change_date,
+            current_date,
+        )
+    ]
 
 
 def _replace_metadata_field(text: str, field: str, value: str) -> str:
@@ -170,7 +282,7 @@ def _replace_frontmatter(text: str, *, location: _RecordLocation) -> str:
     return '\n'.join(header) + '\n' + body.lstrip('\n')
 
 
-def _replace_latest_ledger_row(
+def _prepend_ledger_row(
     text: str,
     *,
     version: str,
@@ -179,8 +291,6 @@ def _replace_latest_ledger_row(
     authority_delta: str,
     evidence: str,
 ) -> str:
-    if _LEDGER_HEADING not in text:
-        return text
     row = '| {} | {} | {} | {} | {} |'.format(
         _escape_cell(version),
         _escape_cell(change_date),
@@ -188,6 +298,17 @@ def _replace_latest_ledger_row(
         _escape_cell(authority_delta),
         _escape_cell(evidence),
     )
+    lines = text.splitlines()
+    insert_at = _ledger_insert_index(text)
+    if insert_at is None:
+        return text
+    lines.insert(insert_at, row)
+    return '\n'.join(lines).rstrip() + '\n'
+
+
+def _ledger_insert_index(text: str) -> Optional[int]:
+    if _LEDGER_HEADING not in text:
+        return None
     lines = text.splitlines()
     heading_index = lines.index(_LEDGER_HEADING)
     table_rows_seen = 0
@@ -198,12 +319,40 @@ def _replace_latest_ledger_row(
         if not _LEDGER_ROW_RE.match(line):
             continue
         table_rows_seen += 1
+        if table_rows_seen == _LEDGER_TABLE_HEADER_ROWS:
+            return index + 1
+    return None
+
+
+def _ledger_rows(text: str) -> List[_LedgerRow]:
+    if _LEDGER_HEADING not in text:
+        return []
+    lines = text.splitlines()
+    heading_index = lines.index(_LEDGER_HEADING)
+    rows: List[_LedgerRow] = []
+    table_rows_seen = 0
+    for index in range(heading_index + 1, len(lines)):
+        line = lines[index]
+        if line.startswith('## ') and index > heading_index + 1:
+            break
+        if not _LEDGER_ROW_RE.match(line):
+            continue
+        table_rows_seen += 1
         if table_rows_seen <= _LEDGER_TABLE_HEADER_ROWS:
             continue
-        lines[index] = row
-        return '\n'.join(lines).rstrip() + '\n'
-    lines.insert(heading_index + 1, row)
-    return '\n'.join(lines).rstrip() + '\n'
+        cells = _table_cells(line)
+        if len(cells) >= _MIN_LEDGER_CELLS:
+            rows.append(_LedgerRow(version=cells[0], date=cells[1]))
+    return rows
+
+
+def _table_cells(line: str) -> List[str]:
+    return [cell.strip() for cell in line.strip().strip('|').split('|')]
+
+
+def _parse_version(value: str) -> Tuple[int, int]:
+    major, minor = value.split('.', 1)
+    return int(major), int(minor)
 
 
 def _quote_yaml(value: str) -> str:
