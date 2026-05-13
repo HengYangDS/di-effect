@@ -121,18 +121,19 @@ def test_decision_update_rewrites_metadata_frontmatter_and_latest_ledger_row(
     assert 'id: ADR-001-demo\n' in updated
     assert 'id: ADR-001-001-demo' not in updated
     assert "summary: 'Existing summary'\n" in updated
+    assert 'supersedes:\n' in updated
+    assert 'superseded_by:\n' in updated
+    assert 'supersedes: \n' not in updated
+    assert 'superseded_by: \n' not in updated
     assert 'links:\n  spec: openspec/specs/demo/spec.md\n' in updated
+    assert '\n---\n\n# ADR-001: Demo\n' in updated
     assert 'decision_version: 1.1\n' in updated
     assert '- **Decision Version**: 1.1' in updated
-    assert (
-        '| 1.1 | 2026-05-13 | Mechanized | {} | {} |'.format(
-            _REAL_AUTHORITY_DELTA,
-            _REAL_EVIDENCE,
-        )
-        in updated
-    )
-    assert '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | Decision body |' in updated
-    assert updated.index('| 1.1 | 2026-05-13') < updated.index('| 1.0     | 2026-05-12')
+    assert '| 1.1     | 2026-05-13 | Mechanized   |' in updated
+    assert '| {} | {} |'.format(_REAL_AUTHORITY_DELTA, _REAL_EVIDENCE) in updated
+    assert '| 1.0     | 2026-05-12 | Accepted     | Initial ruling' in updated
+    assert 'Decision body' in updated
+    assert updated.index('| 1.1     | 2026-05-13') < updated.index('| 1.0     | 2026-05-12')
 
 
 def test_decision_update_reports_unknown_record(

@@ -407,6 +407,20 @@ so all linked worktrees observe one board, claim, and handoff surface.
 - THEN it MAY fall back to the canonical installed-package checkout root
 - AND that fallback MUST preserve existing non-checkout behavior
 
+#### Scenario: task-worktree post-create commands bind to the target checkout runtime
+
+- GIVEN `di-effect repo task-worktree create task/example-fix` creates or reuses a linked task
+  worktree from a different checkout
+- AND the parent process environment still points `DI_EFFECT_REPO_ROOT`, `PYTHONPATH`, or
+  `DI_EFFECT_PYTHON` at the parent checkout
+- WHEN post-create control-plane initialization, project-local MCP sync, or optional IDE bootstrap
+  commands run for the linked task worktree
+- THEN the child command environment MUST bind `DI_EFFECT_REPO_ROOT`, `PYTHONPATH`, and PATH to the
+  target worktree
+- AND it MUST NOT inherit a current-interpreter binding that forces the target wrapper back to the
+  parent checkout
+- AND current-checkout activation MUST load command modules from the target worktree
+
 ### Requirement: Task Worktree Bootstrap Preserves Primary IDE Separation
 
 Task-worktree bootstrap MUST prune stale `prunable` worktree metadata before deciding whether a

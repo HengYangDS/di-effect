@@ -39,9 +39,9 @@ and quality-gate rules are defined by the
 | [DEC-003](accepted/dec-003-architecture-tooling-likec4.md)                                 | Architecture Tooling Baseline (LikeC4)                      | 1.1     | 2026-05-12 | 2026-05-13 |
 | [DEC-004](accepted/dec-004-architecture-checks-python.md)                                  | Python Architecture Checks                                  | 1.1     | 2026-05-12 | 2026-05-13 |
 | [DEC-008](accepted/dec-008-openspec-only-sdd-toolchain.md)                                 | OpenSpec-Only SDD Toolchain                                 | 1.1     | 2026-05-12 | 2026-05-13 |
-| [DEC-009](accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md)    | Worktree-First Local Collaboration and GitLab Projection    | 1.2     | 2026-05-13 | 2026-05-13 |
+| [DEC-009](accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md)    | Worktree-First Local Collaboration and GitLab Projection    | 1.3     | 2026-05-13 | 2026-05-13 |
 | [DEC-010](accepted/dec-010-whole-repo-structural-compression-and-reuse-first-execution.md) | Whole-Repo Structural Compression and Reuse-First Execution | 1.0     | 2026-04-18 | 2026-05-13 |
-| [DEC-011](accepted/dec-011-single-command-plane-and-directive-driven-convergence.md)       | Single Command Plane and Directive-Driven Convergence       | 1.1     | 2026-05-03 | 2026-05-13 |
+| [DEC-011](accepted/dec-011-single-command-plane-and-directive-driven-convergence.md)       | Single Command Plane and Directive-Driven Convergence       | 1.2     | 2026-05-13 | 2026-05-13 |
 
 ### Superseded
 

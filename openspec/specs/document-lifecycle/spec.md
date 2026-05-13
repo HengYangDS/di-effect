@@ -571,3 +571,13 @@ checks read-only unless a check explicitly operates on derived artifacts.
 - WHEN authority delta or evidence contains only a known placeholder or generic non-evidence token
 - THEN the command MUST fail before writing a Decision Change Ledger row
 - AND the operator MUST provide a concrete body, spec, proof, or review artifact reference instead
+
+#### Scenario: decision update emits canonical Markdown structure
+
+- GIVEN an ADR or DEC primary record contains canonical frontmatter and a Decision Change Ledger
+- WHEN `di-effect docs decision update` records a new semantic decision version
+- THEN empty frontmatter scalar fields MUST render without trailing whitespace
+- AND the generated frontmatter block MUST be separated from the H1 by one blank line
+- AND the inserted Decision Change Ledger row MUST be rendered with the surrounding table in a
+  consistent canonical shape
+- AND prior ledger rows MUST remain present below the new latest row

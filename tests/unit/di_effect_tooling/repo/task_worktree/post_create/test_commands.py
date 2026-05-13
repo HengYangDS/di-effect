@@ -26,6 +26,11 @@ def test_initialize_control_plane_runtime_runs_control_plane_init(
     commands = []
     monkeypatch.setattr(
         module,
+        'apply_pythonpath',
+        lambda **kwargs: {'PATH': 'repo-bin', 'PYTHONPATH': str(kwargs['root'])},
+    )
+    monkeypatch.setattr(
+        module,
         'run_command',
         lambda command, **kwargs: commands.append((command, kwargs)) or command_result(),
     )
@@ -37,7 +42,11 @@ def test_initialize_control_plane_runtime_runs_control_plane_init(
             module.build_control_plane_cli_command('init', python_executable=module.sys.executable),
             {
                 'cwd': tmp_path,
-                'env': None,
+                'env': {
+                    'DI_EFFECT_REPO_ROOT': str(tmp_path),
+                    'PATH': 'repo-bin',
+                    'PYTHONPATH': str(tmp_path),
+                },
                 'capture_output': True,
                 'encoding': 'utf-8',
             },
@@ -49,6 +58,11 @@ def test_apply_ide_template_runs_public_command_plane_command(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     commands = []
+    monkeypatch.setattr(
+        module,
+        'apply_pythonpath',
+        lambda **kwargs: {'PATH': 'repo-bin', 'PYTHONPATH': str(kwargs['root'])},
+    )
     monkeypatch.setattr(
         module,
         'run_command',
@@ -66,7 +80,11 @@ def test_apply_ide_template_runs_public_command_plane_command(
             ),
             {
                 'cwd': tmp_path,
-                'env': None,
+                'env': {
+                    'DI_EFFECT_REPO_ROOT': str(tmp_path),
+                    'PATH': 'repo-bin',
+                    'PYTHONPATH': str(tmp_path),
+                },
                 'capture_output': True,
                 'encoding': 'utf-8',
             },
@@ -99,6 +117,11 @@ def test_sync_project_local_mcp_configs_runs_public_command_plane_command(
     commands = []
     monkeypatch.setattr(
         module,
+        'apply_pythonpath',
+        lambda **kwargs: {'PATH': 'repo-bin', 'PYTHONPATH': str(kwargs['root'])},
+    )
+    monkeypatch.setattr(
+        module,
         'run_command',
         lambda command, **kwargs: commands.append((command, kwargs)) or command_result(),
     )
@@ -115,9 +138,36 @@ def test_sync_project_local_mcp_configs_runs_public_command_plane_command(
             ),
             {
                 'cwd': tmp_path,
-                'env': None,
+                'env': {
+                    'DI_EFFECT_REPO_ROOT': str(tmp_path),
+                    'PATH': 'repo-bin',
+                    'PYTHONPATH': str(tmp_path),
+                },
                 'capture_output': True,
                 'encoding': 'utf-8',
             },
         )
     ]
+
+
+def test_command_env_binds_target_worktree_and_unsets_parent_python(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    captured = {}
+
+    def fake_apply_pythonpath(**kwargs):
+        captured.update(kwargs)
+        return {'DI_EFFECT_PYTHON': '/primary/python', 'PATH': 'path'}
+
+    monkeypatch.setattr(module, 'apply_pythonpath', fake_apply_pythonpath)
+
+    env = module._command_env(tmp_path, {'DI_EFFECT_PYTHON': '/primary/python'})  # noqa: SLF001
+
+    assert captured == {
+        'env': {'DI_EFFECT_PYTHON': '/primary/python'},
+        'root': tmp_path,
+        'bind_current_python': False,
+    }
+    assert env['DI_EFFECT_REPO_ROOT'] == str(tmp_path)
+    assert 'DI_EFFECT_PYTHON' not in env

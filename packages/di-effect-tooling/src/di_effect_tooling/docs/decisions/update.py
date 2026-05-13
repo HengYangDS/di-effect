@@ -422,8 +422,8 @@ def _replace_frontmatter(text: str, *, location: _RecordLocation) -> str:
             fields.get('Record Review Date', frontmatter.get('record_reviewed', ''))
         ),
         'summary: {}'.format(_quote_yaml(summary)),
-        'supersedes: {}'.format(supersedes),
-        'superseded_by: {}'.format(superseded_by),
+        _frontmatter_line('supersedes', supersedes),
+        _frontmatter_line('superseded_by', superseded_by),
     ]
     header.extend(links_block)
     header.append('---')
@@ -431,7 +431,7 @@ def _replace_frontmatter(text: str, *, location: _RecordLocation) -> str:
     if text.startswith('---\n'):
         _start, remainder = text.split('---\n', 1)
         _old, body = remainder.split('---\n', 1)
-    return '\n'.join(header) + '\n' + body.lstrip('\n')
+    return '\n'.join(header) + '\n\n' + body.lstrip('\n')
 
 
 def _prepend_ledger_row(
@@ -443,37 +443,58 @@ def _prepend_ledger_row(
     authority_delta: str,
     evidence: str,
 ) -> str:
-    row = '| {} | {} | {} | {} | {} |'.format(
+    new_cells = [
         _escape_cell(version),
         _escape_cell(change_date),
         _escape_cell(change_class),
         _escape_cell(authority_delta),
         _escape_cell(evidence),
-    )
+    ]
     lines = text.splitlines()
-    insert_at = _ledger_insert_index(text)
-    if insert_at is None:
+    table_range = _ledger_table_range(text)
+    if table_range is None:
         return text
-    lines.insert(insert_at, row)
+    table_start, table_end = table_range
+    table_rows = [_table_cells(line) for line in lines[table_start:table_end]]
+    if len(table_rows) < _LEDGER_TABLE_HEADER_ROWS:
+        return text
+    data_rows = [new_cells, *table_rows[_LEDGER_TABLE_HEADER_ROWS:]]
+    widths = _ledger_table_widths([table_rows[0], *data_rows])
+    rendered = [
+        _render_table_row(table_rows[0], widths),
+        _render_separator_row(widths),
+        *[_render_table_row(row, widths) for row in data_rows],
+    ]
+    lines[table_start:table_end] = rendered
     return '\n'.join(lines).rstrip() + '\n'
 
 
 def _ledger_insert_index(text: str) -> Optional[int]:
+    table_range = _ledger_table_range(text)
+    if table_range is None:
+        return None
+    return table_range[0] + _LEDGER_TABLE_HEADER_ROWS
+
+
+def _ledger_table_range(text: str) -> Optional[Tuple[int, int]]:
     if _LEDGER_HEADING not in text:
         return None
     lines = text.splitlines()
     heading_index = lines.index(_LEDGER_HEADING)
-    table_rows_seen = 0
+    table_start: Optional[int] = None
     for index in range(heading_index + 1, len(lines)):
         line = lines[index]
         if line.startswith('## ') and index > heading_index + 1:
             break
-        if not _LEDGER_ROW_RE.match(line):
+        if not line.startswith('|'):
+            if table_start is not None:
+                return table_start, index
             continue
-        table_rows_seen += 1
-        if table_rows_seen == _LEDGER_TABLE_HEADER_ROWS:
-            return index + 1
-    return None
+        if table_start is None:
+            table_start = index
+    if table_start is None:
+        return None
+    return table_start, len(lines)
 
 
 def _ledger_rows(text: str) -> List[_LedgerRow]:
@@ -512,8 +533,43 @@ def _quote_yaml(value: str) -> str:
     return "'{}'".format(token)
 
 
+def _frontmatter_line(field: str, value: str) -> str:
+    token = str(value or '').strip()
+    if not token:
+        return '{}:'.format(field)
+    return '{}: {}'.format(field, token)
+
+
 def _escape_cell(value: str) -> str:
     return str(value or '').replace('|', '\\|')
+
+
+def _ledger_table_widths(rows: List[List[str]]) -> List[int]:
+    width = max((len(row) for row in rows), default=0)
+    widths = [0] * width
+    for row in rows:
+        for index, cell in enumerate(row):
+            widths[index] = max(widths[index], len(cell))
+    return widths
+
+
+def _render_table_row(cells: List[str], widths: List[int]) -> str:
+    padded = [
+        '{}{}'.format(cell, ' ' * max(0, widths[index] - len(cell)))
+        for index, cell in enumerate(_pad_cells(cells, len(widths)))
+    ]
+    return '| {} |'.format(' | '.join(padded))
+
+
+def _render_separator_row(widths: List[int]) -> str:
+    cells = ['-' * max(3, width) for width in widths]
+    return '| {} |'.format(' | '.join(cells))
+
+
+def _pad_cells(cells: List[str], width: int) -> List[str]:
+    if len(cells) >= width:
+        return cells
+    return [*cells, *[''] * (width - len(cells))]
 
 
 def _format_path(root: Path, path: Path) -> str:
