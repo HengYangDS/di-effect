@@ -78,7 +78,16 @@ def read_openspec_workspace_consistency(root: Path) -> OpenSpecWorkspaceConsiste
     """Return repo-local OpenSpec workspace consistency facts."""
     active_dirs = tuple(_relative_dir(root, folder) for folder in active_change_dirs(root))
     archive_dirs = tuple(_relative_dir(root, folder) for folder in archived_change_dirs(root))
-    changed_paths = git_changed_files(root, None, None, include_untracked=True) or []
+    changed_paths = (
+        git_changed_files(
+            root,
+            None,
+            None,
+            include_untracked=True,
+            allow_bound_scope=False,
+        )
+        or []
+    )
     return OpenSpecWorkspaceConsistency(
         active_change_dirs=active_dirs,
         archived_change_dirs=archive_dirs,

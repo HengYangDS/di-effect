@@ -259,7 +259,10 @@ first failing gate has already been classified and fixed.
    ```
 
    Hosted policy treats a completed-but-active OpenSpec change as an error. Do not push `dev` or
-   `master` while an active change folder has a synchronized complete task block.
+   `master` while an active change folder has a synchronized complete task block. OpenSpec
+   post-archive pending-workspace advisories are valid only for real worktree, index, or untracked
+   lifecycle mutations; a CI changed-scope diff containing archived paths must not be treated as a
+   dirty workspace.
 
 If an emulator fails, stop broad reruns and capture the failing command, exit code, first failing
 lane, interpreter path evidence such as `python=...`, and the smallest command that reproduces the
