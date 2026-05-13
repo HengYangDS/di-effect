@@ -2696,7 +2696,7 @@
       "path": "operations/decision-record-closeout-plan.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 11122,
+      "size_bytes": 11209,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",

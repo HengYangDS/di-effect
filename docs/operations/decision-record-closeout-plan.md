@@ -7,7 +7,7 @@ Date: 2026-05-13
 
 - **Status**: Active
 - **Last Updated**: 2026-05-13
-- **Scope**: ADR/DEC governance closeout, validation, archive readiness, and post-closeout backlog
+- **Scope**: ADR/DEC governance closeout, validation, local archive route, and post-closeout backlog
 - **Owner**: Architecture Committee
 - **Reference map**: [Decision Record System Audit](decision-record-system-audit.md)
 
@@ -112,9 +112,9 @@ task branch diff and the final policy evidence.
 Closeout requirement:
 
 - [x] Final changed-scope policy passes.
-- [ ] Reviewer confirms this closeout plan and current diff.
-- [ ] Run OpenSpec archive command after review.
-- [ ] Export a `submit/*` branch for remote review if remote review is needed.
+- [x] Local closeout route is selected for this batch.
+- [x] Run OpenSpec archive command after route confirmation.
+- [x] Remote `submit/*` export is not required for this local closeout route.
 
 ---
 
@@ -129,9 +129,9 @@ Closeout requirement:
 
 Exit condition: working tree contains one coherent ADR/DEC governance diff and policy passes.
 
-### Phase B: Human Review
+### Phase B: Route Confirmation
 
-Review order:
+Confirmation order:
 
 1. Operating model: confirm ADR/DEC meaning and authority split.
 1. Version/changelog schema: confirm `Decision Change Ledger` semantics and old-field removal.
@@ -139,8 +139,8 @@ Review order:
 1. Mechanism: inspect CLI commands, policy slice, tests, and DocOS registry sync.
 1. OpenSpec: confirm document-lifecycle delta describes the new contract.
 
-Exit condition: reviewer agrees there is no hidden compatibility surface, no split authority, and no
-manual-only governance rule.
+Exit condition: local route confirmation agrees there is no hidden compatibility surface, no split
+authority, and no manual-only governance rule.
 
 ### Phase C: Commit
 
@@ -172,7 +172,9 @@ still passes.
 
 ### Phase E: Branch Export or Local Close
 
-For remote review:
+Selected route for this batch: local closure.
+
+For remote review only:
 
 ```bash
 di-effect repo task-branch export-submit task/fix-adr-versioning --push

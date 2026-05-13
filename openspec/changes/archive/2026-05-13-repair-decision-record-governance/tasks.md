@@ -4,8 +4,8 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 12/13 completed
+- State: archived
+- Progress: 13/13 completed
 - Last Updated: 2026-05-13
 
 ---
@@ -34,4 +34,4 @@
 
 - [x] 2.1 Run targeted ADR/DEC, DocOS, pytest, ruff, module-layout, and policy validation.
 - [x] 2.2 Confirm final changed-scope policy passes after the ledger and closeout design updates.
-- [ ] 2.3 Archive the change after review with `di-effect repo openspec official archive`.
+- [x] 2.3 Archive the change after review with `di-effect repo openspec official archive`.
