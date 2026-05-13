@@ -66,45 +66,49 @@ Capture these fields before changing strategy:
 
 Prefer mechanism fixes for these patterns:
 
-| Symptom                                                          | Mechanism to inspect                                                                |
-| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Empty changed scope in emulator                                  | Host governance facts transport and copied workspace baseline                       |
-| MCP dependency missing in hosted Python                          | MCP smoke client re-exec and repo-local MCP venv selection                          |
-| MCP smoke `deadline exceeded` after venv re-exec                 | Outer smoke deadline must include init, list-tools, and tool-call time              |
-| Startup `sitecustomize` noise during pip or venv bootstrap       | Optional startup hook imports and dependency timing                                 |
-| Hosted gitleaks says no hook exists in stage `manual`            | Align full pre-commit config selection, templates, and local CLI stage              |
-| Hosted policy passes, then `var/tmp/ci/bin/di-effect` is missing | Keep CI command-plane bootstrap and helper binaries under stable `var/tools/ci/bin` |
-| Test fails only in `act` checkout                                | Thin git history, `HEAD~1` assumptions, or host-specific optional deps              |
-| Generated docs/policy drift late in CI                           | Command-plane sync/check for generated artifacts                                    |
-| Hosted docs reports auto blocks out of date                      | Run `di-effect docs auto-blocks` and keep `--check` in local closeout               |
-| Hosted docs reports reference-break normalization                | Run `di-effect docs normalize markdown reference-breaks` before closeout            |
-| Hosted docs cannot find `markdownlint-cli2`                      | Use tracked `npx` fallback and run the hosted docs job locally before closeout      |
-| GitLab local logs `fatal: not a git repository` in a task tree   | Repair copied linked-worktree git metadata and fail closed on changed-path filters  |
-| GitLab local warns about a missing cache/artifact path           | Align declared cache/artifact paths with files initialized by the job bootstrap     |
-| GitLab local docs sees the whole repo as changed                 | Consume frontloaded governance-facts scope before synthetic baseline git fallback   |
-| pip/uv emits cache, deprecation, or hardlink warnings            | Initialize and re-own caches before pip, avoid deprecated flags, set `UV_LINK_MODE` |
-| Optional lychee checks emit a required-tool error                | Use quiet optional executable probes and an explicit skipped-check fallback         |
-| Hosted portability matrix fails across all Python lanes          | Treat it as shared bootstrap/planning drift before patching per-version symptoms    |
-| py36 startup reports `dataclass_transform` keyword errors        | Keep typing-extension keyword fallback inside `di_effect_compat.runtime.attrs`      |
-| py37/py38 startup reports `ABCMeta` not subscriptable            | Avoid runtime `collections.abc` generic bases in py36+ compatibility surfaces       |
-| py39 cannot resolve a modern dev tool such as `pre-commit`       | Align requirement markers and dev-toolchain checks with the active interpreter      |
-| Python planning tests require missing Node or `npx`              | Keep command construction pure and defer executable absence to execution lanes      |
-| xdist source scans race under `var/reports/tests/pytest-temp`    | Exclude runtime residue such as `var/` from source-boundary scans                   |
-| GitHub act emits `actions/setup-python` `punycode` deprecation   | Classify as external action/runtime noise after repo-owned bootstrap warnings clear |
-| Docs job emits `xdg-utils` missing manpage warning               | Classify as external Debian post-install noise when browser-backed docs checks pass |
-| Py36 gate catches new test syntax                                | Use typing-compatible annotations in governed paths                                 |
-| Py36 misses module-level `__getattr__` lazy constants            | Bind policy attributes eagerly through a shared helper instead of module fallback   |
-| Py36 `subprocess.run` rejects `stdin=None` with `input`          | Omit `stdin` when command kwargs already pass `input`                               |
-| Old Git rejects `git apply --allow-empty`                        | Detect the option failure and retry the shared handoff apply without that flag      |
-| Missing worktree path is not marked `prunable`                   | Treat absent paths as prunable/ref-only before closeout audit runs git in them      |
-| Py36 pip emits root-user warnings despite env vars               | Use the CI pip wrapper; preserve exit status and filter only the known warning line |
+| Symptom                                                          | Mechanism to inspect                                                                      |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Empty changed scope in emulator                                  | Host governance facts transport and copied workspace baseline                             |
+| MCP dependency missing in hosted Python                          | MCP smoke client re-exec and repo-local MCP venv selection                                |
+| MCP smoke `deadline exceeded` after venv re-exec                 | Outer smoke deadline must include init, list-tools, and tool-call time                    |
+| Startup `sitecustomize` noise during pip or venv bootstrap       | Optional startup hook imports and dependency timing                                       |
+| Hosted gitleaks says no hook exists in stage `manual`            | Align full pre-commit config selection, templates, and local CLI stage                    |
+| Hosted policy passes, then `var/tmp/ci/bin/di-effect` is missing | Keep CI command-plane bootstrap and helper binaries under stable `var/tools/ci/bin`       |
+| Test fails only in `act` checkout                                | Thin git history, `HEAD~1` assumptions, or host-specific optional deps                    |
+| Generated docs/policy drift late in CI                           | Command-plane sync/check for generated artifacts                                          |
+| Hosted docs reports auto blocks out of date                      | Run `di-effect docs auto-blocks` and keep `--check` in local closeout                     |
+| Hosted docs reports reference-break normalization                | Run `di-effect docs normalize markdown reference-breaks` before closeout                  |
+| Hosted docs cannot find `markdownlint-cli2`                      | Use tracked `npx` fallback and run the hosted docs job locally before closeout            |
+| GitLab local logs `fatal: not a git repository` in a task tree   | Repair copied linked-worktree git metadata and fail closed on changed-path filters        |
+| GitLab local warns about a missing cache/artifact path           | Align declared cache/artifact paths with files initialized by the job bootstrap           |
+| GitLab local docs sees the whole repo as changed                 | Consume frontloaded governance-facts scope before synthetic baseline git fallback         |
+| pip/uv emits cache, deprecation, or hardlink warnings            | Initialize and re-own caches before pip, avoid deprecated flags, set `UV_LINK_MODE`       |
+| Optional lychee checks emit a required-tool error                | Use quiet optional executable probes and an explicit skipped-check fallback               |
+| Hosted portability matrix fails across all Python lanes          | Treat it as shared bootstrap/planning drift before patching per-version symptoms          |
+| py36 startup reports `dataclass_transform` keyword errors        | Keep typing-extension keyword fallback inside `di_effect_compat.runtime.attrs`            |
+| py37/py38 startup reports `ABCMeta` not subscriptable            | Avoid runtime `collections.abc` generic bases in py36+ compatibility surfaces             |
+| py39 cannot resolve a modern dev tool such as `pre-commit`       | Align requirement markers and dev-toolchain checks with the active interpreter            |
+| Python planning tests require missing Node or `npx`              | Keep command construction pure and defer executable absence to execution lanes            |
+| xdist source scans race under `var/reports/tests/pytest-temp`    | Exclude runtime residue such as `var/` from source-boundary scans                         |
+| GitHub act emits `actions/setup-python` `punycode` deprecation   | Classify as external action/runtime noise after repo-owned bootstrap warnings clear       |
+| Docs job emits `xdg-utils` missing manpage warning               | Classify as external Debian post-install noise when browser-backed docs checks pass       |
+| Py36 gate catches new test syntax                                | Use typing-compatible annotations in governed paths                                       |
+| Import-time consumers miss lazy policy constants                 | Prebind policy attributes through the shared helper instead of relying on module fallback |
+| Optional service import test fails across all Python lanes       | Patch the repo-owned lazy import boundary instead of module-level implementation details  |
+| Py36 `subprocess.run` rejects `stdin=None` with `input`          | Omit `stdin` when command kwargs already pass `input`                                     |
+| Old Git rejects `git apply --allow-empty`                        | Detect the option failure and retry the shared handoff apply without that flag            |
+| Missing worktree path is not marked `prunable`                   | Treat absent paths as prunable/ref-only before closeout audit runs git in them            |
+| Py36 pip emits root-user warnings despite env vars               | Use the CI pip wrapper; preserve exit status and filter only the known warning line       |
 
 ## Mechanism Lessons
 
-- Interpreter drift is evidence about the bootstrap boundary. For py36, first check Python language
-  features, stdlib behavior, and tool marker compatibility before changing product logic.
+- Interpreter drift is evidence about the bootstrap boundary. First check Python language features,
+  stdlib behavior, import-time attribute availability, and tool marker compatibility before changing
+  product logic.
 - Tool option drift belongs in shared helpers. If an older container Git or pip rejects a modern
   option, normalize the option set once and cover it with unit tests.
+- Optional dependency tests should verify the public lazy-load behavior. Avoid monkeypatching
+  incidental module imports when a small repo-owned import helper can represent the boundary.
 - Warning handling must preserve signal. Filter only a known benign warning after recording why it
   is benign; emit all other stderr and keep the original command exit code.
 - Closeout cleanup must tolerate stale metadata. Missing worktree paths are repository state to

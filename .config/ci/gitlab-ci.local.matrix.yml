@@ -50,6 +50,8 @@ python_portability_matrix:
     if command -v chown >/dev/null 2>&1; then
       chown -R "$(id -u):$(id -g)" "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache 2>/dev/null || true
     fi
+    : > "${PIP_CACHE_DIR}/.gitlab-cache-keep"
+    : > "${UV_CACHE_DIR}/.gitlab-cache-keep"
     di_effect_ci_pip_install() {
       if python -m pip install --help 2>/dev/null | grep -q -- '--root-user-action'; then
         python -m pip install --root-user-action=ignore "$@"

@@ -585,6 +585,12 @@ def test_materialize_registry_preserves_existing_date_when_only_clock_changes(
     monkeypatch.setattr(
         registry_materialize.registry_sync_cache, 'resolve_cache_enabled', lambda: False
     )
+    monkeypatch.setattr(
+        registry_materialize,
+        'format_strict_markdown',
+        lambda _path, content, *, config_dir=None: content,
+    )
+    monkeypatch.setattr(registry_materialize, 'resolve_mdformat_config_dir', lambda _root: None)
     monkeypatch.setattr(registry_render, 'utc_today_iso', lambda: '2026-05-12')
 
     summary = registry_materialize.materialize_registry(

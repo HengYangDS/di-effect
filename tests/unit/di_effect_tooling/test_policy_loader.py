@@ -10,7 +10,6 @@ from typing import cast
 
 import pytest
 
-import di_effect_tooling.repo.runtime.policy.loading as policy_loading
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_bool_fields
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_float_fields
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_int_fields
@@ -255,17 +254,13 @@ def test_toml_policy_values_projects_into_fresh_namespace(
     ) == {'LIMIT_MAX': 10}
 
 
-def test_bind_lazy_policy_attributes_eager_binds_for_py36_from_import(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_bind_lazy_policy_attributes_prebinds_default_values_from_import() -> None:
     namespace = {'__name__': 'policy_module', '__file__': __file__}
     loads = []
 
     def _load_values() -> Dict[str, object]:
         loads.append('load')
         return {'VALUE': 7}
-
-    monkeypatch.setattr(policy_loading.sys, 'version_info', (3, 6, 15))
 
     bind_lazy_policy_attributes(namespace, names=('VALUE',), values_loader=_load_values)
 

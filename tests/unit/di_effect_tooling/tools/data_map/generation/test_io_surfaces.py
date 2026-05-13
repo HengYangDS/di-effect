@@ -36,12 +36,10 @@ def test_app_load_snapshot_uses_mapping_helper(
 
 
 def test_app_import_does_not_require_fastapi(monkeypatch: pytest.MonkeyPatch) -> None:
-    def _missing_fastapi(name: str) -> object:
-        if name == 'fastapi':
-            raise ImportError(name)
-        raise AssertionError(name)
+    def _missing_fastapi() -> object:
+        raise ImportError('fastapi')
 
-    monkeypatch.setattr(data_map_app.importlib, 'import_module', _missing_fastapi)
+    monkeypatch.setattr(data_map_app, '_import_fastapi', _missing_fastapi)
 
     assert data_map_app._build_app() is None  # noqa: SLF001
 
@@ -63,9 +61,7 @@ def test_app_registers_data_map_route_when_fastapi_available(
             return _register
 
     monkeypatch.setattr(
-        data_map_app.importlib,
-        'import_module',
-        lambda name: SimpleNamespace(FastAPI=_FakeFastAPI) if name == 'fastapi' else None,
+        data_map_app, '_import_fastapi', lambda: SimpleNamespace(FastAPI=_FakeFastAPI)
     )
 
     app = data_map_app._build_app()  # noqa: SLF001

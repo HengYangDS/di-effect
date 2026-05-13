@@ -17,6 +17,8 @@ the proof lanes that actually execute those tools.
 - THEN dependency resolution MUST NOT request packages whose declared Python support excludes the
   active interpreter
 - AND readiness checks MUST NOT require those incompatible host-only tools in that lane
+- AND policy modules that expose lazy TOML-backed attributes MUST prebind default attributes through
+  the shared helper so import-time consumers do not depend on module-level fallback behavior
 
 #### Scenario: command planning does not require Node
 
@@ -32,6 +34,15 @@ the proof lanes that actually execute those tools.
 - THEN the tests MUST exclude runtime residue directories
 - AND concurrent cleanup of pytest temporary directories MUST NOT fail the source-boundary scan
 
+#### Scenario: optional service imports are tested through lazy boundaries
+
+- GIVEN a Python portability lane imports a service module whose web framework dependency is
+  optional
+- WHEN tests simulate the missing optional dependency
+- THEN the tests MUST patch a repo-owned lazy import boundary
+- AND they MUST NOT depend on incidental module-level imports such as `importlib`
+- AND the module import MUST still succeed when the optional dependency is unavailable
+
 ### Requirement: Emulator Bootstrap Warnings Are Owned Or Classified
 
 Local emulator proof lanes MUST make repo-owned bootstrap warnings actionable before remote
@@ -45,6 +56,13 @@ publication, and MUST NOT hide command failures while suppressing known legacy-t
 - THEN the known pip root-user warning line MUST NOT remain as unclassified proof-lane noise
 - AND non-root-warning stderr MUST still be emitted
 - AND the wrapper MUST return pip's original exit code
+
+#### Scenario: empty cache directories do not produce repo-owned warnings
+
+- GIVEN a hosted GitLab job starts with empty pip and uv cache directories
+- WHEN the CI bootstrap prepares repo-local cache paths
+- THEN the bootstrap MUST seed those cache directories before GitLab cache upload
+- AND the job MUST NOT emit repo-owned `no matching files` warnings for those cache paths
 
 #### Scenario: old Git apply options are detected before handoff fails
 

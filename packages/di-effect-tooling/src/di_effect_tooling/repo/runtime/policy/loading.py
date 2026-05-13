@@ -246,6 +246,7 @@ def bind_lazy_policy_attributes(
     def _dir() -> list:
         return sorted(set(namespace) | set(attribute_names))
 
+    namespace.update(_default_policy_values())
     namespace['__getattr__'] = _getattr
     namespace['__dir__'] = _dir
     return _default_policy_values

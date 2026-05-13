@@ -64,10 +64,10 @@ is needed.
 - Treat warnings as bootstrap evidence: repo-owned warnings from pip, uv, copied git metadata,
   fallback interpreters, and missing cache/artifact paths must either be eliminated in the shared
   bootstrap or explicitly classified after the emulator lane passes.
-- Keep legacy-host fallbacks mechanism-level: py36 lacks module-level `__getattr__`, old Git can
-  lack `git apply --allow-empty`, and stale worktree paths can be omitted from Git's `prunable`
-  metadata. Shared helpers must normalize those host differences before closeout logic or tests
-  consume them.
+- Keep legacy-host fallbacks mechanism-level: import-time policy consumers can run before lazy
+  module fallback behavior is available, old Git can lack `git apply --allow-empty`, and stale
+  worktree paths can be omitted from Git's `prunable` metadata. Shared helpers must normalize those
+  host differences before closeout logic or tests consume them.
 
 ---
 

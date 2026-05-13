@@ -178,7 +178,9 @@ first failing gate has already been classified and fixed.
    Scan the matrix logs for warnings as well as failures. Py36/old-container signals such as
    module-level `__getattr__`, `subprocess.run` kwargs, old Git option support, stale worktree
    metadata, and pip root-user warnings should be fixed in shared helpers or classified before
-   closeout.
+   closeout. If an optional-service import test fails across every matrix interpreter, verify that
+   the test patches a repo-owned lazy import boundary instead of a module-level implementation
+   detail such as `importlib`.
 
 1. Run the GitHub Actions local fast emulator:
 
@@ -202,7 +204,10 @@ first failing gate has already been classified and fixed.
    warnings, uv hardlink fallback warnings, and unavailable external tools are drift signals unless
    they are intentionally documented. Debian package post-install messages such as the `xdg-utils`
    `update-alternatives` missing manpage warning are external package noise when the browser-backed
-   docs checks and markdownlint pass.
+   docs checks and markdownlint pass. Hosted GitLab bootstrap pre-seeds the pip and uv cache
+   directories with sentinel files so empty cache uploads do not produce repo-owned
+   `no matching files` warnings; a first-run cache miss is classified as runner cache state rather
+   than source drift.
 
 1. Verify hosted template projections are in sync:
 

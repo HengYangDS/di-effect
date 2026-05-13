@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 19/20 completed
+- Progress: 24/25 completed
 - Last Updated: 2026-05-13
 
 ---
@@ -36,6 +36,11 @@
   deletion candidates.
 - [x] 1.9 Harden DocOS registry materialization so wall-clock-only date changes do not create hosted
   policy drift.
+- [x] 1.10 Seed GitLab pip/uv cache directories so empty cache uploads do not emit repo-owned
+  warning noise.
+- [x] 1.11 Prebind lazy TOML-backed policy module attributes through the shared policy helper.
+- [x] 1.12 Harden optional-service import tests to patch repo-owned lazy import boundaries instead
+  of incidental module-level imports.
 
 ---
 
@@ -49,5 +54,8 @@
 - [x] 2.5 Validate OpenSpec changes/specs and archive layout before local closeout.
 - [x] 2.6 Add branch cleanup regression coverage for linked-worktree marker parsing.
 - [x] 2.7 Add DocOS registry regression coverage for cross-day deterministic checks.
-- [ ] 2.8 Close out locally to `dev`, `master`, and `integration/dev`, push only `dev` and `master`,
-  and monitor remote CI to terminal state.
+- [x] 2.8 Document GitLab cache warning classification and harden bootstrap cache path setup.
+- [x] 2.9 Keep DocOS registry clock-stability coverage independent of host-only markdown formatter
+  runtime in legacy portability lanes.
+- [ ] 2.10 Close out locally to `dev`, `master`, and `integration/dev`, push only `dev` and
+  `master`, and monitor remote CI to terminal state.
