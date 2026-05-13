@@ -251,6 +251,16 @@ first failing gate has already been classified and fixed.
    di-effect test changed --working-tree-scope --fallback none --fast --no-coverage --no-cov-fail
    ```
 
+1. If an active OpenSpec change now has every task complete, archive it before remote verification:
+
+   ```bash
+   di-effect repo openspec official archive <change-slug> --yes
+   di-effect repo openspec archive-layout --check
+   ```
+
+   Hosted policy treats a completed-but-active OpenSpec change as an error. Do not push `dev` or
+   `master` while an active change folder has a synchronized complete task block.
+
 If an emulator fails, stop broad reruns and capture the failing command, exit code, first failing
 lane, interpreter path evidence such as `python=...`, and the smallest command that reproduces the
 failure. GitLab local failures should be triaged from `.gitlab-ci-local/output/<job>.log`; GitHub
@@ -270,6 +280,8 @@ instead of pushing a task branch.
   `DI_EFFECT_POLICY_CHANGED_ONLY=0` to force full mode.
 - Policy runs generate `var/reports/compliance/format-compliance.json`; archive it as a CI artifact
   when available.
+- Hosted policy jobs finalize `var/reports/compliance` after cleanup-capable gates so failed jobs do
+  not emit `no matching files` artifact warnings.
 - Policy runs also generate `var/reports/compliance/cross-platform-portability.json` via
   `check_cross_platform_portability --report-path ...`.
 - `run_ci_pipeline --auto-scan-refactor-opportunities` emits ranked opportunity artifacts under
@@ -404,6 +416,8 @@ These templates rely on repo tooling (see [`docs/guides/reference/runbook-regist
   lane has intentionally made link checking mandatory.
 - Treat emulator warnings as drift signals. Missing artifact/cache paths, copied-worktree git
   failures, and skipped changed-path gates must be fixed or made explicit before closeout.
+- Missing hosted artifact-path warnings should be fixed at the job finalization or template layer,
+  not by relying on early placeholders that policy cleanup can remove before artifact upload.
 - GitLab template assumes Linux container runners; use custom runners when adding Windows/macOS
   jobs.
 - Policy jobs include the IDE sync check

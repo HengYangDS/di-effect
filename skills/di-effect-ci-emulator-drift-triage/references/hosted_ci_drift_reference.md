@@ -46,6 +46,7 @@ Use this loop before, during, and after every hosted CI drift repair:
 | In-flight     | Record interpreter evidence, copied-workspace behavior, and generated-artifact drift as mechanism data       |
 | In-flight     | Fix shared bootstrap, portability, command-plane, or cache ownership paths instead of a single symptom       |
 | Post-closeout | Run the emulator pair, portability matrix when interpreter drift is in scope, policy fast, and changed tests |
+| Post-closeout | Archive any active OpenSpec change whose tasks are all complete before remote verification                   |
 | Post-closeout | Verify no task/integration branch is published, retire landed worktrees, and align dev/master locally        |
 | Post-closeout | Push only allowed public branches, then inspect remote CI and classify remote-only warnings separately       |
 
@@ -84,6 +85,8 @@ Prefer mechanism fixes for these patterns:
 | Hosted docs cannot find `markdownlint-cli2`                      | Use tracked `npx` fallback and run the hosted docs job locally before closeout            |
 | GitLab local logs `fatal: not a git repository` in a task tree   | Repair copied linked-worktree git metadata and fail closed on changed-path filters        |
 | GitLab local warns about a missing cache/artifact path           | Align declared cache/artifact paths with files initialized by the job bootstrap           |
+| Hosted GitLab warns `no matching files` for policy artifacts     | Finalize artifact roots after cleanup-capable policy gates, then upload/fail closed       |
+| Hosted policy fails on a completed active OpenSpec change        | Archive the change through official OpenSpec semantics before remote verification         |
 | GitLab local docs sees the whole repo as changed                 | Consume frontloaded governance-facts scope before synthetic baseline git fallback         |
 | pip/uv emits cache, deprecation, or hardlink warnings            | Initialize and re-own caches before pip, avoid deprecated flags, set `UV_LINK_MODE`       |
 | Optional lychee checks emit a required-tool error                | Use quiet optional executable probes and an explicit skipped-check fallback               |
@@ -137,6 +140,12 @@ Prefer mechanism fixes for these patterns:
   owns coverage policy.
 - Closeout cleanup must tolerate stale metadata. Missing worktree paths are repository state to
   classify, not directories where audit code should run git commands.
+- A completed active OpenSpec change is not closed work. Archive it with official OpenSpec semantics
+  before publishing `dev`/`master`, because hosted policy intentionally fails when tasks are
+  complete but the lifecycle remains active.
+- Artifact placeholders created at job start are not enough when policy cleanup can prune disposable
+  report paths. Hosted templates must finalize required artifact directories after gates and before
+  upload, with missing compliance artifacts treated as a hard failure where supported.
 
 Remote verification is separate from local emulator proof. It requires an allowed submit branch
 push; do not publish task or integration branches.

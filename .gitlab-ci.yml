@@ -415,6 +415,10 @@ policy:
     else
       di-effect repo check governance exception-budget --base HEAD
     fi
+  after_script:
+  - mkdir -p var/artifacts/likec4 var/reports/compliance
+  - test -s var/artifacts/likec4/placeholder.txt || printf 'placeholder\n' > var/artifacts/likec4/placeholder.txt
+  - test -s var/reports/compliance/placeholder.txt || printf 'placeholder\n' > var/reports/compliance/placeholder.txt
   artifacts:
     when: always
     paths:

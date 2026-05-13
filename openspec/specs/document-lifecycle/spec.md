@@ -19,20 +19,16 @@ freshness field with `Last Updated`, `Date`, or `Updated`.
 #### Scenario: governed SSOT docs require reference map metadata
 
 - GIVEN a governed SSOT document under [`docs/`](../../../docs/README.md)
-- WHEN
-  `packages/di-effect-tooling/src/di_effect_tooling/docs/quality/ssot_metadata.py`
-    ([source][ref-1])
-  validates the file
+- WHEN `packages/di-effect-tooling/src/di_effect_tooling/docs/quality/ssot_metadata.py`
+  ([source][ref-1]) validates the file
 - THEN the document MUST expose `Status` and `Reference map` metadata after the H1
 - AND non-ADR docs MUST expose `Last Updated`
 
 #### Scenario: governed SSOT metadata uses one parser-stable block
 
 - GIVEN a governed SSOT document under [`docs/`](../../../docs/README.md)
-- WHEN
-  `packages/di-effect-tooling/src/di_effect_tooling/docs/quality/ssot_metadata.py`
-    ([source][ref-2])
-  validates the file
+- WHEN `packages/di-effect-tooling/src/di_effect_tooling/docs/quality/ssot_metadata.py`
+  ([source][ref-2]) validates the file
 - THEN the first non-blank lines after the H1 MUST form one contiguous metadata block
 - AND each metadata entry MUST use a top-level single-line `- **Key**:` bullet
 - AND the metadata block MUST end before body paragraphs, tables, code fences, or ordinary body
@@ -74,8 +70,7 @@ configured for repository governance.
 #### Scenario: Historical docs outside the governed docs root do not block the naming lane
 
 - GIVEN historical documentation outside the governed docs root
-- WHEN the SSOT naming gate runs through
-  [`run.py`][ref-4]
+- WHEN the SSOT naming gate runs through [`run.py`][ref-4]
 - THEN those files MUST remain outside the enforced scope
 - AND the naming rule itself stays unchanged
 
@@ -450,8 +445,28 @@ those commands become the endorsed worktree closeout path.
   semantics used by the canonical runbook surfaces
 - AND maintainers MUST NOT rewrite unrelated helper descriptions just to publish that entry
 
-[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/governance/naming/naming.py
-[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py
+### Requirement: DocOS Registry Materialization Is Clock-Stable
+
+DocOS registry materialization MUST keep generated registry outputs deterministic across
+wall-clock-only changes, and MUST update generated freshness dates only when the registry content
+itself changes.
+
+#### Scenario: check mode ignores date-only clock drift
+
+- GIVEN the tracked DocOS registry outputs already match the current document inventory
+- AND the current wall-clock date differs from the existing generated registry date
+- WHEN `di-effect docs sync registry --check` runs
+- THEN the check MUST pass without rewriting the generated date fields
+- AND hosted CI MUST NOT fail solely because local closeout and hosted policy ran on different dates
+
+#### Scenario: content drift still updates freshness date
+
+- GIVEN the document inventory, taxonomy, redirects, or registry records change
+- WHEN maintainers regenerate the DocOS registry outputs
+- THEN the generated registry date fields MAY update to the active run date
+- AND the check mode MUST still report the registry outputs as out of date before regeneration
 
 [ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/quality/ssot_metadata.py
 [ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/quality/ssot_metadata.py
+[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/governance/naming/naming.py
+[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py
