@@ -198,6 +198,8 @@ def test_run_injects_local_changed_scope_variables(
         '--volume',
         manifest_mount,
         '--variable',
+        'DI_EFFECT_GITLAB_LOCAL_EMULATOR=1',
+        '--variable',
         f'DI_EFFECT_GOVERNANCE_FACTS_MANIFEST={manifest_path}',
         '--variable',
         'DI_EFFECT_CHANGED_SCOPE_AUTHORITY=governance_facts',
@@ -255,6 +257,7 @@ def test_run_keeps_large_local_changed_scope_payload_out_of_gitlab_argv(
 
     command_text = ' '.join(captured['command'])
     assert code == 0
+    assert 'DI_EFFECT_GITLAB_LOCAL_EMULATOR=1' in command_text
     assert 'DI_EFFECT_GITLAB_LOCAL_GOVERNANCE_FACTS_JSON=' not in command_text
     assert 'tests/test_demo.py' not in command_text
     assert len(command_text) < 2048

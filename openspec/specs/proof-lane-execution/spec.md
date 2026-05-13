@@ -1837,11 +1837,12 @@ publication, and MUST NOT hide command failures while suppressing known legacy-t
 - AND non-root-warning stderr MUST still be emitted
 - AND the wrapper MUST return pip's original exit code
 
-#### Scenario: empty cache directories do not produce repo-owned warnings
+#### Scenario: empty cache directories use visible GitLab sentinels
 
 - GIVEN a hosted GitLab job starts with empty pip and uv cache directories
 - WHEN the CI bootstrap prepares repo-local cache paths
-- THEN the bootstrap MUST seed those cache directories before GitLab cache upload
+- THEN the bootstrap MUST seed those cache directories with GitLab-matchable non-hidden sentinel
+  entries before GitLab cache upload
 - AND the job MUST NOT emit repo-owned `no matching files` warnings for those cache paths
 
 #### Scenario: old Git apply options are detected before handoff fails
@@ -1893,6 +1894,15 @@ and hosted-CI emulation semantics.
 - WHEN `di-effect ci gitlab-local` runs from that task worktree
 - THEN local changed-scope governance facts MUST still be frontloaded into the job
 - AND the task worktree MUST continue to exercise the same CI job surface as hosted emulation
+
+#### Scenario: synthetic Git metadata repair is explicitly emulator-scoped
+
+- GIVEN gitlab-ci-local materializes a linked task worktree without hosted-style Git metadata
+- WHEN the GitLab bootstrap evaluates whether to repair synthetic Git metadata
+- THEN `di-effect ci gitlab-local` MUST expose an explicit local-emulator marker to the job
+- AND the template MAY repair synthetic metadata only when that marker is present or the checkout
+  carries linked-worktree metadata
+- AND real hosted CI MUST fail closed when Git metadata is missing without the local-emulator marker
 
 [ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/imports/contracts.py
 [ref-10]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/ops/bootstrap_agentic_team_workspace.py

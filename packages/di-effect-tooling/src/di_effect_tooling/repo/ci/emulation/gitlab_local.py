@@ -81,6 +81,7 @@ _BOOL_FALSE = frozenset({'0', 'false', 'no', 'n', 'off'})
 _VALIDATION_BACKENDS = frozenset({'none', 'auto', 'glab', 'gitlab-ci-local'})
 _LOCAL_SCOPE_MANIFEST = Path('var') / 'tmp' / 'ci' / 'gitlab-local' / 'governance-facts.json'
 _LOCAL_SCOPE_PAYLOAD_ENV = 'DI_EFFECT_GITLAB_LOCAL_GOVERNANCE_FACTS_JSON'
+_LOCAL_EMULATOR_ENV = 'DI_EFFECT_GITLAB_LOCAL_EMULATOR'
 _LOCAL_REQUIRED_MCP_SERVICES_ENV = 'DI_EFFECT_GITLAB_LOCAL_REQUIRED_MCP_SERVICES'
 _GITLAB_LOCAL_RSYNC_SHIM_DIR = Path('var') / 'tmp' / 'ci' / 'gitlab-local' / 'bin'
 _RSYNC_SHIM_NAME = 'rsync'
@@ -342,6 +343,7 @@ def _local_changed_scope_variable_args(
         required_mcp_services = ' '.join(facts.required_mcp_services)
         cleanup_paths = facts.cleanup_paths
     variables = (
+        (_LOCAL_EMULATOR_ENV, '1'),
         *env_bindings,
         (_LOCAL_REQUIRED_MCP_SERVICES_ENV, required_mcp_services),
     )

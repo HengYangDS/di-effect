@@ -221,6 +221,7 @@ def test_optional_pydantic_smoke_isolates_dependency_lock_runtime() -> None:
 def test_hosted_gitlab_materializes_frontloaded_local_governance_facts(surface: Path) -> None:
     content = _read_surface(surface)
 
+    assert 'DI_EFFECT_GITLAB_LOCAL_EMULATOR' in content
     assert 'DI_EFFECT_GITLAB_LOCAL_GOVERNANCE_FACTS_JSON' in content
     assert 'DI_EFFECT_GOVERNANCE_FACTS_MANIFEST' in content
     assert 'DI_EFFECT_CHANGED_SCOPE_AUTHORITY' in content

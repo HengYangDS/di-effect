@@ -85,7 +85,7 @@ Prefer mechanism fixes for these patterns:
 | Hosted docs cannot find `markdownlint-cli2`                      | Use tracked `npx` fallback and run the hosted docs job locally before closeout            |
 | GitLab local rsync reports `mkstempsock` in primary checkout     | Exclude root `.git/` from gitlab-ci-local materialization; fsmonitor sockets are not CI   |
 | GitLab local logs `fatal: not a git repository` in a task tree   | Repair copied linked-worktree git metadata and fail closed on changed-path filters        |
-| GitLab local warns about a missing cache/artifact path           | Align declared cache/artifact paths with files initialized by the job bootstrap           |
+| GitLab local warns about a missing cache/artifact path           | Align declared cache/artifact paths with non-hidden sentinel files in job bootstrap       |
 | Hosted GitLab warns `no matching files` for policy artifacts     | Finalize artifact roots after cleanup-capable policy gates, then upload/fail closed       |
 | Hosted policy fails on a completed active OpenSpec change        | Archive the change through official OpenSpec semantics before remote verification         |
 | Hosted policy warns that OpenSpec archive paths are pending      | Pending lifecycle means real worktree/index state, not a bound CI changed-scope manifest  |
@@ -137,6 +137,9 @@ Prefer mechanism fixes for these patterns:
   new warning inside the owned smoke proof should fail the emulator before remote CI.
 - Disposable smoke venvs still need repo runtime packages installed as packages. Plain `PYTHONPATH`
   source import can miss package dependencies and turns optional-lane proof into import-path luck.
+- CI cache paths need non-hidden sentinel files. Hidden-only keep files can still be treated as an
+  empty match set by hosted cache upload, so warning-free bootstrap should write a visible sentinel
+  under each declared cache directory.
 - A full-suite test pass plus a coverage fail is a gate-design failure, not a product regression.
   Keep the report artifact if useful, but put fail-under enforcement in the lane that explicitly
   owns coverage policy.
