@@ -307,7 +307,12 @@ instead of pushing a task branch.
 - Cross-platform portability guardrails are configured in
   [`.config/ci/cross-platform-portability.toml`](cross-platform-portability.toml).
 - Python 3.12 jobs install from `.lock` files for faster, pinned resolution.
-- Additional jobs validate pydantic v1 vs v2 behavior using optional lockfiles.
+- The default hosted test job keeps coverage XML/JUnit artifacts but runs
+  `di-effect test run --no-cov-fail`; repository-wide coverage fail-under is not a hosted test-stage
+  gate until a dedicated coverage lane owns that threshold.
+- Additional jobs validate pydantic v1 vs v2 behavior using optional lockfiles in an isolated smoke
+  venv. Optional dependency lockfiles must not mutate the interpreter that runs the `di-effect`
+  command plane.
 - Pydantic2 profiles (orchestration/governance/db/dataeng) are isolated; enable them explicitly in
   CI to avoid dependency conflicts.
 - Policy jobs can run changed-only when a base SHA is available; disable with
@@ -362,6 +367,25 @@ These templates rely on repo tooling (see [`docs/guides/reference/runbook-regist
 - Hosted policy lanes and the local GitLab fast emulator run repo-local MCP smoke before policy when
   the changed scope touches MCP-sensitive surfaces, so MCP service evidence is produced before the
   policy gate evaluates it.
+- Hosted pydantic test lanes run [`run_optional_pydantic_smoke.sh`](run_optional_pydantic_smoke.sh),
+  which creates a disposable venv, installs repo-local runtime packages plus the selected optional
+  lockfile, runs `pip check`, asserts the expected pydantic major version, and executes focused
+  runtime compatibility tests. This keeps resolver warnings and dependency conflicts inside the lane
+  that owns them instead of breaking the shared command-plane interpreter.
+- Optional profile lockfiles must encode the same Python markers as the package metadata. Native
+  build fallbacks such as `soda-core-pandas-dask -> dask-sql` are not acceptable in the Python 3.12
+  hosted-smoke baseline; constrain them in the package optional-dependency SSOT and regenerate the
+  manifest/lock instead of skipping the failing profile lane.
+- Optional pydantic smoke treats warnings as failures, disables third-party pytest plugin autoload,
+  explicitly loads the repo-required `pytest-timeout` plugin, and clears the entry-point-based
+  `required_plugins` check for this isolated smoke. Known third-party governance-profile warnings
+  from `openmetadata-ingestion`/ `pkg_resources` and pydantic's `SchemaDiffResult.schema` shadowing
+  are narrowly allowlisted at the pytest boundary so new warnings remain visible and fail closed
+  without expanding the proof surface through optional plugin import side effects.
+- When remote failures land in the hosted test stage, reproduce the exact job through the hosted
+  template before pushing another fix, for example:
+  `di-effect ci gitlab-local --pipeline-file .gitlab-ci.yml --job tests` and
+  `di-effect ci gitlab-local --pipeline-file .gitlab-ci.yml --job tests-pydantic1`.
 - GitLab command-plane bootstrap paths and downloaded helper binaries live under `var/tools/ci/bin`,
   not `var/tmp`. Policy and cleanup gates may prune disposable temp state before later script blocks
   re-enter `di-effect`, while hosted shells can keep resolved command paths for the job lifetime.

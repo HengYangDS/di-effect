@@ -411,6 +411,8 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
             'soda',
             '3.5.6',
             min_python='3.9',
+            requirement="soda-core-pandas-dask>=3.5.6; python_version >= '3.9' "
+            "and python_version < '3.12'",
         ),
         _package(ids.ECOSYSTEM_PACKAGE_SQLALCHEMY, 'sqlalchemy', '2.0.49'),
         _package(

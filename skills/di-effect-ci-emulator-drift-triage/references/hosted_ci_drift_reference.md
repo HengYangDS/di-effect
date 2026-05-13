@@ -13,6 +13,9 @@ di-effect ci gitlab-local --pipeline-file .config/ci/gitlab-ci.local.yml --job c
 di-effect ci gitlab-local --pipeline-file .config/ci/gitlab-ci.local.matrix.yml --job python_portability_matrix
 di-effect ci act --job ci-fast
 di-effect ci gitlab-local --pipeline-file .gitlab-ci.yml --job python-portability
+di-effect ci gitlab-local --pipeline-file .gitlab-ci.yml --job tests
+di-effect ci gitlab-local --pipeline-file .gitlab-ci.yml --job tests-pydantic1
+di-effect ci gitlab-local --pipeline-file .gitlab-ci.yml --job tests-pydantic2
 di-effect ci gitlab-local --pipeline-file .gitlab-ci.yml --job docs
 di-effect ci templates sync --target github,gitlab --check --require-present
 di-effect docs sync registry --check
@@ -84,6 +87,11 @@ Prefer mechanism fixes for these patterns:
 | GitLab local docs sees the whole repo as changed                 | Consume frontloaded governance-facts scope before synthetic baseline git fallback         |
 | pip/uv emits cache, deprecation, or hardlink warnings            | Initialize and re-own caches before pip, avoid deprecated flags, set `UV_LINK_MODE`       |
 | Optional lychee checks emit a required-tool error                | Use quiet optional executable probes and an explicit skipped-check fallback               |
+| Hosted tests pass, then coverage fail-under fails the job        | Keep coverage artifacts but disable fail-under unless a dedicated coverage lane owns it   |
+| Optional pydantic lane breaks `di-effect` after lock install     | Run optional locks in an isolated smoke venv; do not mutate the command-plane interpreter |
+| Optional lock install emits resolver conflict warnings           | Add `pip check` inside the isolated lane and fix/own conflicts there before remote push   |
+| Optional profile falls back to native source build in py312 CI   | Align the package optional-dependency Python marker, generated manifest, and lockfile     |
+| Optional profile emits a third-party runtime warning             | Run smoke tests with warnings-as-errors and narrowly allowlist only classified warnings   |
 | Hosted portability matrix fails across all Python lanes          | Treat it as shared bootstrap/planning drift before patching per-version symptoms          |
 | py36 startup reports `dataclass_transform` keyword errors        | Keep typing-extension keyword fallback inside `di_effect_compat.runtime.attrs`            |
 | py37/py38 startup reports `ABCMeta` not subscriptable            | Avoid runtime `collections.abc` generic bases in py36+ compatibility surfaces             |
@@ -111,6 +119,22 @@ Prefer mechanism fixes for these patterns:
   incidental module imports when a small repo-owned import helper can represent the boundary.
 - Warning handling must preserve signal. Filter only a known benign warning after recording why it
   is benign; emit all other stderr and keep the original command exit code.
+- Optional dependency lockfiles are not command-plane environments. Install them into disposable
+  smoke venvs, run `pip check`, assert the selected runtime version, and execute focused tests that
+  prove the optional boundary.
+- Optional dependency profile markers are part of the proof contract. If a profile is documented as
+  unsupported on Python 3.12, the package optional-dependency metadata, generated manifest,
+  lockfile, and hosted smoke lane must all encode that boundary so the emulator fails before a
+  remote source build or toolchain requirement appears.
+- Optional profile warnings are not ignored. Smoke pytest disables third-party plugin autoload,
+  explicitly loads repo-required pytest plugins, clears entry-point-based `required_plugins` checks,
+  runs with warnings-as-errors, and only narrowly allowlists classified third-party warnings; any
+  new warning inside the owned smoke proof should fail the emulator before remote CI.
+- Disposable smoke venvs still need repo runtime packages installed as packages. Plain `PYTHONPATH`
+  source import can miss package dependencies and turns optional-lane proof into import-path luck.
+- A full-suite test pass plus a coverage fail is a gate-design failure, not a product regression.
+  Keep the report artifact if useful, but put fail-under enforcement in the lane that explicitly
+  owns coverage policy.
 - Closeout cleanup must tolerate stale metadata. Missing worktree paths are repository state to
   classify, not directories where audit code should run git commands.
 

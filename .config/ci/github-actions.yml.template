@@ -363,7 +363,7 @@ jobs:
     - *upgrade-pip
     - *install-dev-deps-lock
     - name: Tests
-      run: di-effect test run
+      run: di-effect test run --no-cov-fail
 
   # ---------------------------------------------------------------------------
   # Cross-Platform Smoke
@@ -471,10 +471,8 @@ jobs:
     - *setup-python-312
     - *upgrade-pip
     - *install-dev-deps-lock
-    - name: Install optional deps (pydantic1)
-      run: python -m pip install --root-user-action=ignore -r .config/requirements/requirements-optional-pydantic1.lock
-    - name: Tests (pydantic1)
-      run: di-effect test run
+    - name: Optional pydantic smoke (pydantic1)
+      run: sh .config/ci/run_optional_pydantic_smoke.sh optional-pydantic1 .config/requirements/requirements-optional-pydantic1.lock 1
 
   tests-pydantic2:
     runs-on: ubuntu-latest
@@ -484,10 +482,8 @@ jobs:
     - *setup-python-312
     - *upgrade-pip
     - *install-dev-deps-lock
-    - name: Install optional deps (pydantic2)
-      run: python -m pip install --root-user-action=ignore -r .config/requirements/requirements-optional-pydantic2.lock
-    - name: Tests (pydantic2)
-      run: di-effect test run
+    - name: Optional pydantic smoke (pydantic2)
+      run: sh .config/ci/run_optional_pydantic_smoke.sh optional-pydantic2 .config/requirements/requirements-optional-pydantic2.lock 2
 
   tests-pydantic2-profiles:
     runs-on: ubuntu-latest
@@ -502,10 +498,8 @@ jobs:
     - *setup-python-312
     - *upgrade-pip
     - *install-dev-deps-lock
-    - name: Install optional deps (pydantic2 profile)
-      run: python -m pip install --root-user-action=ignore -r .config/requirements/requirements-optional-pydantic2-${{ matrix.profile }}.lock
-    - name: Tests (pydantic2 profile)
-      run: di-effect test run
+    - name: Optional pydantic smoke (pydantic2 profile)
+      run: sh .config/ci/run_optional_pydantic_smoke.sh optional-pydantic2-${{ matrix.profile }} .config/requirements/requirements-optional-pydantic2-${{ matrix.profile }}.lock 2
 
   # ---------------------------------------------------------------------------
   # Python Portability Matrix

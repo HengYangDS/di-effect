@@ -37,6 +37,10 @@ _HOSTED_GITHUB_CI_SURFACES = (
     Path('.config/ci/github-actions.yml.template'),
     Path('.github/workflows/ci.yml'),
 )
+_HOSTED_CI_SURFACES = (
+    *_HOSTED_GITLAB_CI_SURFACES,
+    *_HOSTED_GITHUB_CI_SURFACES,
+)
 _HOSTED_CI_CHANGED_PATH_FILTER_SURFACES = (
     *_HOSTED_GITLAB_CI_SURFACES,
     *_HOSTED_GITHUB_CI_SURFACES,
@@ -169,6 +173,48 @@ def test_hosted_github_enables_cli_debug_for_ci_failure_diagnostics(surface: Pat
     content = _read_surface(surface)
 
     assert 'DI_EFFECT_CLI_DEBUG: "1"' in content
+
+
+@pytest.mark.parametrize('surface', _HOSTED_CI_SURFACES)
+def test_hosted_default_test_stage_keeps_coverage_artifacts_without_fail_under(
+    surface: Path,
+) -> None:
+    content = _read_surface(surface)
+
+    assert 'di-effect test run --no-cov-fail' in content
+
+
+@pytest.mark.parametrize('surface', _HOSTED_CI_SURFACES)
+def test_hosted_optional_pydantic_lanes_use_isolated_smoke(surface: Path) -> None:
+    content = _read_surface(surface)
+
+    assert 'run_optional_pydantic_smoke.sh optional-pydantic1' in content
+    assert 'run_optional_pydantic_smoke.sh optional-pydantic2 ' in content
+    assert 'run_optional_pydantic_smoke.sh optional-pydantic2-' in content
+    assert 'requirements-optional-pydantic1.lock 1' in content
+    assert 'requirements-optional-pydantic2.lock 2' in content
+
+
+def test_optional_pydantic_smoke_isolates_dependency_lock_runtime() -> None:
+    content = _read_surface(Path('.config/ci/run_optional_pydantic_smoke.sh'))
+
+    assert 'python -m venv "${venv_dir}"' in content
+    assert '"${root}/packages/di-effect-core"' in content
+    assert '"${root}/packages/di-effect-stdlib"' in content
+    assert (
+        '"${venv_python}" -m pip install --disable-pip-version-check -e "${package_dir}"' in content
+    )
+    assert '"${venv_python}" -m pip check' in content
+    assert 'actual_major="$(' in content
+    assert 'export PYTEST_DISABLE_PLUGIN_AUTOLOAD=1' in content
+    assert '-p pytest_timeout' in content
+    assert '-o required_plugins=' in content
+    assert "classified_pythonwarnings='error," in content
+    assert 'export PYTHONWARNINGS="${classified_pythonwarnings}"' in content
+    assert 'pkg_resources is deprecated as an API' in content
+    assert 'Field name .schema. in .SchemaDiffResult. shadows' in content
+    assert 'tests/unit/di_effect_stdlib/test_pydantic_runtime_matrix.py' in content
+    assert 'di-effect test run' not in content
 
 
 @pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)

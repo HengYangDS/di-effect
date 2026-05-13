@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 24/25 completed
+- Progress: 29/30 completed
 - Last Updated: 2026-05-13
 
 ---
@@ -41,6 +41,14 @@
 - [x] 1.11 Prebind lazy TOML-backed policy module attributes through the shared policy helper.
 - [x] 1.12 Harden optional-service import tests to patch repo-owned lazy import boundaries instead
   of incidental module-level imports.
+- [x] 1.13 Split hosted test-stage concerns so full tests keep coverage artifacts without fail-under
+  enforcement, and optional pydantic locks run inside isolated smoke venvs with `pip check` and
+  runtime-version proof.
+- [x] 1.14 Align the dataeng/soda optional-dependency Python boundary across package metadata,
+  generated manifests, lockfiles, and hosted smoke proof so Python 3.12 does not fall back to a
+  `dask-sql` native source build.
+- [x] 1.15 Make optional pydantic smoke warning handling fail closed while narrowly allowlisting the
+  classified third-party governance-profile warnings.
 
 ---
 
@@ -57,5 +65,9 @@
 - [x] 2.8 Document GitLab cache warning classification and harden bootstrap cache path setup.
 - [x] 2.9 Keep DocOS registry clock-stability coverage independent of host-only markdown formatter
   runtime in legacy portability lanes.
-- [ ] 2.10 Close out locally to `dev`, `master`, and `integration/dev`, push only `dev` and
+- [x] 2.10 Add hosted test-stage drift guidance covering coverage fail-under and optional dependency
+  isolation.
+- [x] 2.11 Run hosted-template local GitLab proof for `tests`, `tests-pydantic1`, and
+  `tests-pydantic2` before closeout.
+- [ ] 2.12 Close out locally to `dev`, `master`, and `integration/dev`, push only `dev` and
   `master`, and monitor remote CI to terminal state.

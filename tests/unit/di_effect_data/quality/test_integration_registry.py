@@ -57,6 +57,23 @@ def test_generated_dataeng_requirements_follow_quality_registry() -> None:
         assert integration_descriptor(integration).package.requirement in text
 
 
+def test_py312_dataeng_lock_excludes_soda_dask_sql_source_build_path() -> None:
+    root = repository_root()
+    manifest_text = (
+        root / '.config/requirements/requirements-optional-pydantic2-dataeng.txt'
+    ).read_text(encoding='utf-8')
+    lock_text = (
+        root / '.config/requirements/requirements-optional-pydantic2-dataeng.lock'
+    ).read_text(encoding='utf-8')
+    expected_requirement = (
+        "soda-core-pandas-dask>=3.5.6; python_version >= '3.9' and python_version < '3.12'"
+    )
+
+    assert expected_requirement in manifest_text
+    assert 'soda-core-pandas-dask' not in lock_text
+    assert 'dask-sql' not in lock_text
+
+
 def test_quality_engine_surface_does_not_redeclare_engine_optional_facts() -> None:
     text = (
         repository_root() / 'packages/di-effect-data/src/di_effect_data/quality/engines.py'

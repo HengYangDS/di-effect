@@ -36,6 +36,10 @@ In scope:
 - Keep optional-service import tests anchored on repo-owned lazy import boundaries so all Python
   matrix lanes can prove missing optional dependencies without depending on module-level
   implementation details.
+- Keep hosted full-test lanes from treating repository-wide coverage fail-under as a test-stage
+  failure while preserving coverage artifacts for diagnosis.
+- Run pydantic optional lockfiles in isolated smoke environments with `pip check` and runtime major
+  version proof, so optional resolver drift cannot corrupt the shared command-plane interpreter.
 
 Out of scope:
 
@@ -66,6 +70,11 @@ None.
   generated outputs must remain deterministic across wall-clock-only changes and update freshness
   dates only when registry content changes; facet:lifecycle=validation,runtime; facet:surface=cli;
   facet:consumer=agent,human; facet:authority=repo-local
+- `proof-lane-execution`: subject=hosted-test-stage-proof-lane; reuse=extend; change=hosted full
+  tests must separate test success, coverage artifact generation, coverage threshold enforcement,
+  and optional dependency compatibility into owned lanes; facet:lifecycle=validation,runtime;
+  facet:surface=cli; facet:execution=container; facet:consumer=agent,human;
+  facet:authority=repo-local
 
 ---
 
@@ -77,6 +86,9 @@ None.
   - `.config/ci/gitlab-ci.yml.template`
   - `.config/ci/gitlab-ci.local.yml`
   - `.config/ci/gitlab-ci.local.matrix.yml`
+  - `.config/ci/github-actions.yml.template`
+  - `.config/ci/run_optional_pydantic_smoke.sh`
+  - `.github/workflows/ci.yml`
   - `.config/ci/README.md`
   - `pyproject.toml`
   - `.config/requirements/requirements-dev.txt`
@@ -97,6 +109,6 @@ None.
 - Interfaces, migrations, or operational risks:
 
   - Hosted GitLab pipelines for `dev` and `master` should stop failing on portability bootstrap
-    drift and expose real package/test regressions earlier.
+    drift or test-stage gate conflation and expose real package/test regressions earlier.
   - Local closeout must include GitLab local and GitHub act proof so warning classification is
     captured before another remote push.

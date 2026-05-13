@@ -68,6 +68,21 @@ is needed.
   module fallback behavior is available, old Git can lack `git apply --allow-empty`, and stale
   worktree paths can be omitted from Git's `prunable` metadata. Shared helpers must normalize those
   host differences before closeout logic or tests consume them.
+- Keep hosted test-stage gates single-purpose: full tests can produce coverage reports, but the
+  global coverage fail-under belongs to a dedicated coverage owner rather than the default hosted
+  test job.
+- Isolate optional dependency tracks: pydantic1/pydantic2 lockfiles must be installed in disposable
+  smoke venvs together with the repo runtime packages under test, checked with `pip check`, and
+  proven with focused runtime compatibility tests instead of mutating the interpreter that invokes
+  `di-effect`.
+- Treat optional profile Python markers as CI contract: when a profile is unsupported on the
+  hosted-smoke interpreter, the package optional-dependency SSOT, generated manifest, and lockfile
+  must agree so CI fails on metadata drift instead of falling into native source builds.
+- Fail closed on optional-smoke warnings: run the focused pytest proof with third-party plugin
+  autoload disabled, repo-required pytest plugins explicitly loaded, entry-point-based
+  `required_plugins` checks cleared for the isolated smoke, warnings-as-errors enabled, and narrowly
+  allowlist only classified third-party governance-profile warnings so new warnings remain
+  gate-visible without optional dependency pytest plugins expanding the proof surface.
 
 ---
 
@@ -84,6 +99,8 @@ is needed.
 - Filtering known legacy pip root warnings could mask a real pip failure if implemented as a broad
   pipe: mitigate by wrapping `pip install`, preserving the original exit code, and filtering only
   the exact root-user warning line when `--root-user-action=ignore` is unavailable.
+- Isolated optional smoke venvs add setup time to pydantic lanes: mitigate by running focused
+  compatibility selectors and using the default full-test lane as the single full-suite owner.
 
 ---
 
@@ -94,6 +111,8 @@ is needed.
 - Patch dev-toolchain readiness to use interpreter-aware tool requirements.
 - Patch command planning, Typer context signatures, and tests exposed by hosted matrix jobs.
 - Validate focused tests, GitLab local portability/fast jobs, GitHub act, and OpenSpec/skill gates.
+- Validate hosted-template GitLab local `tests`, `tests-pydantic1`, and `tests-pydantic2` jobs when
+  remote failures land in the hosted test stage.
 - Archive the OpenSpec change during local closeout.
 
 ---
