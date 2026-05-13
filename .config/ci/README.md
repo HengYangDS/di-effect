@@ -404,6 +404,10 @@ These templates rely on repo tooling (see [`docs/guides/reference/runbook-regist
 - `di-effect ci gitlab-local` refuses non-dry-run execution while untracked files are present
   because gitlab-ci-local container materialization excludes untracked files. Stage or commit new
   files before using the local GitLab emulator as hosted CI proof.
+- `di-effect ci gitlab-local` wraps the `rsync` used by gitlab-ci-local so primary checkouts do not
+  copy the root `.git/` directory into the Docker materialization tree. This keeps Git fsmonitor
+  sockets and worktree metadata out of the copied source while preserving task linked-worktree
+  behavior.
 - Hosted GitLab local docs jobs consume the governance-facts changed scope frontloaded by
   `di-effect ci gitlab-local` before falling back to in-container git diffs. Synthetic git baselines
   are for copied-worktree repair only; they must not expand a changed-only docs lane into an

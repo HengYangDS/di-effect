@@ -4,12 +4,15 @@
 # Imports
 # ============================================================================
 
+import os
 from pathlib import Path
 from typing import NoReturn
 
 import pytest
 
 import di_effect_tooling.repo.ci.emulation.gitlab_local as module
+from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
 from di_effect_tooling.repo.ci.emulation.local_changed_scope import LocalChangedScopeFacts
 from tests._namespace import TestNamespace
@@ -85,6 +88,50 @@ def test_run_executes_command(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -
     )
     assert code == 0
     assert captured['command'][0] == 'gitlab-ci-local'
+
+
+def test_run_injects_rsync_shim_that_excludes_git_dir(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    captured = {}
+    real_rsync = tmp_path / 'tools' / 'rsync'
+    real_rsync.parent.mkdir(parents=True)
+    write_text(real_rsync, '#!/bin/sh\n')
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module.shutil, 'which', lambda name: str(real_rsync) if name == 'rsync' else None
+    )
+    monkeypatch.setattr(
+        module,
+        'build_command',
+        lambda **_kwargs: ['gitlab-ci-local', '--list'],
+    )
+
+    def _fake_run(command: object, **kwargs: object) -> object:  # noqa: ANN001
+        captured['command'] = list(command)
+        captured['env'] = kwargs.get('env')
+        return command_result()
+
+    monkeypatch.setattr(module, 'run_command', _fake_run)
+
+    code = module.run(
+        TestNamespace(
+            pipeline_file='.gitlab-ci.yml',
+            job='',
+            list_jobs=True,
+            dry_run=False,
+            extra_args=[],
+        )
+    )
+
+    shim_dir = tmp_path / 'var' / 'tmp' / 'ci' / 'gitlab-local' / 'bin'
+    shim = shim_dir / 'rsync'
+    assert code == 0
+    assert captured['command'][0] == 'gitlab-ci-local'
+    assert captured['env']['PATH'].split(os.pathsep)[0] == str(shim_dir)
+    shim_text = read_text(shim)
+    assert "--exclude '/.git/'" in shim_text
+    assert "--exclude '/.git'" in shim_text
 
 
 def test_run_injects_local_changed_scope_variables(

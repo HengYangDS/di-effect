@@ -83,6 +83,7 @@ Prefer mechanism fixes for these patterns:
 | Hosted docs reports auto blocks out of date                      | Run `di-effect docs auto-blocks` and keep `--check` in local closeout                     |
 | Hosted docs reports reference-break normalization                | Run `di-effect docs normalize markdown reference-breaks` before closeout                  |
 | Hosted docs cannot find `markdownlint-cli2`                      | Use tracked `npx` fallback and run the hosted docs job locally before closeout            |
+| GitLab local rsync reports `mkstempsock` in primary checkout     | Exclude root `.git/` from gitlab-ci-local materialization; fsmonitor sockets are not CI   |
 | GitLab local logs `fatal: not a git repository` in a task tree   | Repair copied linked-worktree git metadata and fail closed on changed-path filters        |
 | GitLab local warns about a missing cache/artifact path           | Align declared cache/artifact paths with files initialized by the job bootstrap           |
 | Hosted GitLab warns `no matching files` for policy artifacts     | Finalize artifact roots after cleanup-capable policy gates, then upload/fail closed       |
@@ -146,6 +147,9 @@ Prefer mechanism fixes for these patterns:
 - Artifact placeholders created at job start are not enough when policy cleanup can prune disposable
   report paths. Hosted templates must finalize required artifact directories after gates and before
   upload, with missing compliance artifacts treated as a hard failure where supported.
+- Primary and linked worktrees expose different Git metadata shapes. Local emulators must normalize
+  source materialization at the command boundary, so a primary `.git/` directory with fsmonitor
+  sockets cannot fail after the same job already passed from a linked task worktree.
 
 Remote verification is separate from local emulator proof. It requires an allowed submit branch
 push; do not publish task or integration branches.

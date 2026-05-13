@@ -11,6 +11,8 @@ Boundary: CLI binding plus local GitLab lane execution only.
 # Imports
 # ============================================================================
 
+import os
+import shutil
 import subprocess
 from pathlib import Path
 from typing import Dict
@@ -19,6 +21,8 @@ from typing import Optional
 from typing import Tuple
 
 import di_effect_compat.runtime.attrs as attrs
+from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -78,6 +82,8 @@ _VALIDATION_BACKENDS = frozenset({'none', 'auto', 'glab', 'gitlab-ci-local'})
 _LOCAL_SCOPE_MANIFEST = Path('var') / 'tmp' / 'ci' / 'gitlab-local' / 'governance-facts.json'
 _LOCAL_SCOPE_PAYLOAD_ENV = 'DI_EFFECT_GITLAB_LOCAL_GOVERNANCE_FACTS_JSON'
 _LOCAL_REQUIRED_MCP_SERVICES_ENV = 'DI_EFFECT_GITLAB_LOCAL_REQUIRED_MCP_SERVICES'
+_GITLAB_LOCAL_RSYNC_SHIM_DIR = Path('var') / 'tmp' / 'ci' / 'gitlab-local' / 'bin'
+_RSYNC_SHIM_NAME = 'rsync'
 _GITLAB_LOCAL_VOLUME_OPTION = '--volume'
 _UNTRACKED_PREVIEW_LIMIT = 12
 
@@ -173,8 +179,9 @@ def run(args: RuntimeNamespace) -> int:
         return 1
     prepared_args, cleanup_paths = _with_local_changed_scope_variables(args, root=root)
     command = build_command(args=prepared_args)
+    env = _gitlab_local_command_env(root=root)
     try:
-        result = run_command(command, cwd=root, check=False)
+        result = run_command(command, cwd=root, env=env, check=False)
         return command_exit_code(result)
     finally:
         cleanup_local_changed_scope_files(root=root, paths=cleanup_paths)
@@ -248,6 +255,42 @@ def _repo_untracked_paths(root: Path) -> Tuple[str, ...]:
         seen.add(path)
         paths.append(path)
     return tuple(paths)
+
+
+def _gitlab_local_command_env(*, root: Path) -> Dict[str, str]:
+    env = dict(os.environ)
+    shim_dir = _ensure_gitlab_local_rsync_shim(root=root)
+    if shim_dir is None:
+        return env
+    current_path = env.get('PATH', '')
+    env['PATH'] = str(shim_dir) if not current_path else f'{shim_dir}{os.pathsep}{current_path}'
+    return env
+
+
+def _ensure_gitlab_local_rsync_shim(*, root: Path) -> Optional[Path]:
+    real_rsync = shutil.which(_RSYNC_SHIM_NAME)
+    if not real_rsync:
+        return None
+    shim_dir = root / _GITLAB_LOCAL_RSYNC_SHIM_DIR
+    shim_dir.mkdir(parents=True, exist_ok=True)
+    shim_path = shim_dir / _RSYNC_SHIM_NAME
+    content = _render_rsync_shim(real_rsync=Path(real_rsync))
+    if not shim_path.exists() or read_text(shim_path) != content:
+        write_text(shim_path, content)
+    shim_path.chmod(0o755)
+    return shim_dir
+
+
+def _render_rsync_shim(*, real_rsync: Path) -> str:
+    return (
+        '#!/bin/sh\n'
+        f'exec {_shell_quote(str(real_rsync))} '
+        "--exclude '/.git/' --exclude '/.git' \"$@\"\n"
+    )
+
+
+def _shell_quote(value: str) -> str:
+    return "'" + value.replace("'", "'\"'\"'") + "'"
 
 
 def _with_local_changed_scope_variables(
