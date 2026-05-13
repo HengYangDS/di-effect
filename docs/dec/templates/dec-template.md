@@ -93,6 +93,9 @@ Key implementation details or migration steps.
   implementation paths.
 - [ ] Regenerate derived reverse rows with
   `di-effect docs check quality dec-code-links --update-derived`.
+- [ ] For semantic updates after acceptance, run
+  `di-effect docs decision update --from-version ... --dry-run`, review the planned transition, then
+  rerun without `--dry-run`.
 - [ ] Run `di-effect docs check quality dec-metadata`.
 - [ ] Run `di-effect docs check quality dec-code-links`.
 - [ ] Run `di-effect docs check quality decision-integrity`.
@@ -103,6 +106,10 @@ Key implementation details or migration steps.
 
 This ledger records semantic changes to the ruling, not editorial maintenance. Use reverse
 chronological order. Editorial-only changes update `Record Review Date` without adding a ledger row.
+
+For semantic updates after acceptance, use
+`di-effect docs decision update --from-version ... --dry-run` first, then rerun without `--dry-run`.
+Evidence must point to a body section, spec, proof, registry, or review artifact.
 
 | Version | Date       | Change Class | Authority Delta | Evidence      |
 | ------- | ---------- | ------------ | --------------- | ------------- |

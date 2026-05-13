@@ -424,6 +424,10 @@ This ledger records semantic changes to the ruling, not editorial maintenance. U
 chronological order. Record minor versions only (`X.Y`); editorial-only changes update
 `Record Review Date` without adding a ledger row.
 
+For semantic updates after acceptance, use
+`di-effect docs decision update --from-version ... --dry-run` first, then rerun without `--dry-run`.
+Evidence must point to a body section, spec, proof, registry, or review artifact.
+
 | Version | Date       | Change Class | Authority Delta                      | Evidence             |
 | ------- | ---------- | ------------ | ------------------------------------ | -------------------- |
 | 2.1     | YYYY-MM-DD | Clarified    | Consolidation and consistency rollup | Decision body        |

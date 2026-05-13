@@ -130,6 +130,32 @@ The table is newest-first. `Authority Delta` states what changed in the ruling. 
 the body section, linked spec, implementation proof, registry, or generated artifact that supports
 the change.
 
+### Semantic Update Command
+
+Use the authoring command for semantic decision revisions instead of editing version metadata and
+ledger rows by hand:
+
+```bash
+di-effect docs decision update ADR-041 \
+  --from-version 1.2 \
+  --version 1.3 \
+  --change-date 2026-05-13 \
+  --review-date 2026-05-13 \
+  --change-class Mechanized \
+  --authority-delta "Mechanized decision update authoring safety." \
+  --evidence "openspec/changes/archive/2026-05-13-harden-decision-update-authoring-safety/" \
+  --dry-run
+```
+
+`--from-version` is the optimistic authority guard: it must match the current `Decision Version` the
+caller reviewed. Run `--dry-run` first to validate the planned transition without writing the record
+or refreshing generated artifacts, then rerun without `--dry-run` after reviewing the exact record
+path and version transition.
+
+Ledger evidence must identify concrete support: a body section, OpenSpec change/spec, proof output,
+registry artifact, or review artifact. Placeholder text such as `todo`, `test`, `unit test`, or
+`Automated metadata update.` is not evidence and must not enter the ledger.
+
 ---
 
 ## Required Structure
@@ -221,6 +247,8 @@ or DEC edits do not have to rediscover the governance boundary.
   registry sync.
 - Prefer updating an existing decision over adding a new one when the subject and authority boundary
   are unchanged.
+- Use `di-effect docs decision update --from-version ... --dry-run` before every semantic decision
+  version change, then rerun without `--dry-run` after reviewing the planned transition.
 - Create a new record when the ruling changes ownership, reverses prior authority, or establishes a
   new durable boundary.
 - Do not preserve retired authority with forwarding records, alias shells, or compatibility
@@ -233,5 +261,6 @@ or DEC edits do not have to rediscover the governance boundary.
 
 | Version | Date       | Change                                           |
 | ------- | ---------- | ------------------------------------------------ |
+| 2.1     | 2026-05-13 | Require guarded decision update authoring        |
 | 2.0     | 2026-05-13 | Split decision change ledger from record review  |
 | 1.0     | 2026-05-12 | Define ADR/DEC operating model and quality gates |

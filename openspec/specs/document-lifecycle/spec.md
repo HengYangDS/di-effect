@@ -541,3 +541,26 @@ checks read-only unless a check explicitly operates on derived artifacts.
   present in the Decision Change Ledger
 - THEN the command MUST fail without editing the record
 - AND the command MUST also fail when change class, authority delta, or evidence is absent
+
+#### Scenario: decision update requires a matching source version
+
+- GIVEN an operator invokes the decision update command for an ADR or DEC
+- WHEN `--from-version` is missing, malformed, or different from the record's current
+  `Decision Version`
+- THEN the command MUST fail without editing the record
+- AND no generated decision artifact refresh MUST run
+
+#### Scenario: decision update dry-run validates without writing
+
+- GIVEN an operator invokes the decision update command with `--dry-run`
+- WHEN all semantic update inputs are valid
+- THEN the command MUST report the record path and version transition
+- AND the primary record MUST remain unchanged
+- AND no generated decision artifact refresh MUST run
+
+#### Scenario: decision update rejects placeholder ledger evidence
+
+- GIVEN an operator invokes the decision update command for an ADR or DEC
+- WHEN authority delta or evidence contains only a known placeholder or generic non-evidence token
+- THEN the command MUST fail before writing a Decision Change Ledger row
+- AND the operator MUST provide a concrete body, spec, proof, or review artifact reference instead

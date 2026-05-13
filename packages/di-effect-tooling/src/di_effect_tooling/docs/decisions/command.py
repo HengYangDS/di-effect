@@ -47,6 +47,11 @@ def _main(_ctx: typer.Context) -> None:
 def _update(  # noqa: PLR0913
     ctx: typer.Context,
     record_id: str = _DECISION_RECORD_ID_ARGUMENT,
+    from_version: Optional[str] = typer.Option(
+        None,
+        '--from-version',
+        help='Current Decision Version expected by the caller.',
+    ),
     version: Optional[str] = typer.Option(None, '--version', help='Decision Version value.'),
     change_date: Optional[str] = typer.Option(
         None,
@@ -77,6 +82,11 @@ def _update(  # noqa: PLR0913
         True,
         '--refresh-derived/--no-refresh-derived',
         help='Refresh generated decision artifacts after updating the record.',
+    ),
+    dry_run: bool = typer.Option(
+        False,
+        '--dry-run',
+        help='Validate and preview without editing records or refreshing generated artifacts.',
     ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,

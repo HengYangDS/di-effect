@@ -18,13 +18,15 @@ from tests._tooling_command_kernel_support import assert_run_prepares_cli_args_b
 COMMAND_ATTR = '_update'
 RUN_KWARGS = {
     'record_id': 'ADR-041',
+    'from_version': '1.2',
     'version': '1.3',
     'change_date': '2026-05-13',
     'review_date': '2026-05-13',
     'change_class': 'Mechanized',
-    'authority_delta': 'Automated metadata update.',
-    'evidence': 'unit test',
+    'authority_delta': 'Mechanized decision update authoring safety.',
+    'evidence': 'openspec/changes/archive/2026-05-13-harden-decision-update-authoring-safety/',
     'refresh_derived': False,
+    'dry_run': False,
 }
 
 # ============================================================================

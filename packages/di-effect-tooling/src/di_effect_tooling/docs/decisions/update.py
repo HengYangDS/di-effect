@@ -44,6 +44,9 @@ _MIN_LEDGER_CELLS = 2
 _VERSION_RE = re.compile(r'^\d+\.\d+$')
 _DATE_RE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 _CHANGE_CLASSES = frozenset({'Accepted', 'Amended', 'Clarified', 'Mechanized', 'Superseded'})
+_PLACEHOLDER_VALUES = frozenset({'...', 'todo', 'tbd', 'n/a', 'na', 'none', 'placeholder'})
+_GENERIC_AUTHORITY_VALUES = frozenset({'automated metadata update', 'metadata update', 'update'})
+_GENERIC_EVIDENCE_VALUES = frozenset({'unit test', 'test', 'tests', 'decision body'})
 _RecordLocation = NamedTuple('_RecordLocation', [('path', Path), ('kind', str)])
 _LedgerRow = NamedTuple('_LedgerRow', [('version', str), ('date', str)])
 
@@ -62,6 +65,7 @@ def run(args: object) -> int:
         return emit_findings('Decision update', ['unknown decision record: {}'.format(record_id)])
     text = read_text(location.path, encoding='utf-8')
     fields = _metadata_fields(text)
+    from_version = _required_arg(args, 'from_version', '--from-version', record_id, findings)
     version = _required_arg(args, 'version', '--version', record_id, findings)
     change_date = _required_arg(args, 'change_date', '--change-date', record_id, findings)
     review_date = _required_arg(args, 'review_date', '--review-date', record_id, findings)
@@ -80,12 +84,14 @@ def run(args: object) -> int:
             record_id,
             fields,
             ledger_rows,
+            from_version=from_version,
             version=version,
             change_date=change_date,
             review_date=review_date,
             change_class=change_class,
         )
     )
+    findings.extend(_evidence_quality_findings(record_id, authority_delta, evidence))
     if _ledger_insert_index(text) is None:
         findings.append('{}: Decision Change Ledger table header is required'.format(record_id))
     if findings:
@@ -102,6 +108,17 @@ def run(args: object) -> int:
         authority_delta=authority_delta,
         evidence=evidence,
     )
+    if bool(getattr(args, 'dry_run', False)):
+        return emit_findings(
+            'Decision update',
+            [],
+            success_detail='{} dry-run: {} {} -> {}'.format(
+                record_id,
+                _format_path(root, location.path),
+                from_version,
+                version,
+            ),
+        )
     if next_text != text:
         write_text(location.path, next_text, encoding='utf-8', newline='\n')
     if bool(getattr(args, 'refresh_derived', True)):
@@ -155,6 +172,7 @@ def _update_invariant_findings(
     fields: Dict[str, str],
     ledger_rows: List[_LedgerRow],
     *,
+    from_version: str,
     version: str,
     change_date: str,
     review_date: str,
@@ -188,8 +206,43 @@ def _update_invariant_findings(
                 change_class,
             )
         )
+    findings.extend(_source_version_findings(record_id, fields, from_version))
     findings.extend(_version_progress_findings(record_id, fields, ledger_rows, version))
     findings.extend(_change_date_progress_findings(record_id, fields, change_date))
+    return findings
+
+
+def _source_version_findings(
+    record_id: str,
+    fields: Dict[str, str],
+    from_version: str,
+) -> List[str]:
+    if not from_version:
+        return []
+    findings: List[str] = []
+    if not _VERSION_RE.match(from_version):
+        findings.append('{}: --from-version must use major.minor form'.format(record_id))
+        return findings
+    current_version = fields.get('Decision Version', '')
+    if not current_version:
+        findings.append('{}: current Decision Version is required before update'.format(record_id))
+        return findings
+    if not _VERSION_RE.match(current_version):
+        findings.append(
+            '{}: current Decision Version {} must use major.minor form'.format(
+                record_id,
+                current_version,
+            )
+        )
+        return findings
+    if from_version != current_version:
+        findings.append(
+            '{}: --from-version {} must match current Decision Version {}'.format(
+                record_id,
+                from_version,
+                current_version,
+            )
+        )
     return findings
 
 
@@ -238,6 +291,36 @@ def _change_date_progress_findings(
             current_date,
         )
     ]
+
+
+def _evidence_quality_findings(
+    record_id: str,
+    authority_delta: str,
+    evidence: str,
+) -> List[str]:
+    findings: List[str] = []
+    if authority_delta and _is_placeholder_value(authority_delta, _GENERIC_AUTHORITY_VALUES):
+        findings.append(
+            '{}: --authority-delta must describe the concrete authority change'.format(record_id)
+        )
+    if evidence and _is_placeholder_value(evidence, _GENERIC_EVIDENCE_VALUES):
+        findings.append(
+            '{}: --evidence must reference concrete body, spec, proof, or review evidence'.format(
+                record_id
+            )
+        )
+    return findings
+
+
+def _is_placeholder_value(value: str, generic_values: frozenset) -> bool:
+    normalized = _normalize_ledger_value(value)
+    return normalized in _PLACEHOLDER_VALUES or normalized in generic_values
+
+
+def _normalize_ledger_value(value: str) -> str:
+    normalized = str(value or '').strip().lower()
+    normalized = re.sub(r'[\s\t]+', ' ', normalized)
+    return normalized.strip(' .,:;')
 
 
 def _replace_metadata_field(text: str, field: str, value: str) -> str:

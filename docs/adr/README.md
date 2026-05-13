@@ -183,8 +183,10 @@ ADRs must follow the unified structure (see
 - [ ] Update the forward ADR-to-code rows in [`adr-code-links.md`](adr-code-links.md).
 - [ ] Regenerate derived code-to-ADR rows with
   `di-effect docs check quality adr-code-links --update-derived`.
-- [ ] Keep `Decision Version`, `Decision Change Date`, and the latest `Decision Change Ledger` row
-  aligned.
+- [ ] For semantic ADR revisions, run `di-effect docs decision update --from-version ... --dry-run`,
+  review the planned transition, then rerun without `--dry-run`.
+- [ ] Use concrete ledger evidence: body section, OpenSpec change/spec, proof, registry, or review
+  artifact; do not use placeholder text such as `test` or `unit test`.
 - [ ] Run `di-effect docs check quality adr-code-links`.
 
 ---
@@ -217,6 +219,7 @@ ADRs must follow the unified structure (see
 
 | Version | Date       | Change                                                            |
 | ------- | ---------- | ----------------------------------------------------------------- |
+| 3.7     | 2026-05-13 | Point semantic ADR updates at guarded authoring command           |
 | 3.6     | 2026-05-12 | Link decision-record operating model and decision-version field   |
 | 3.5     | 2026-05-12 | Add ADR-036 through ADR-041 coverage and reading paths            |
 | 3.4     | 2026-02-28 | Require ADR/code link registry updates for new ADRs               |
