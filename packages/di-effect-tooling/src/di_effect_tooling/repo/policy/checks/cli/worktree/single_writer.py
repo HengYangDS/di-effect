@@ -30,8 +30,9 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 CHECK_TITLE = 'Shared worktree single-writer isolation'
 CHECK_HINT = (
-    'Keep one active agent session per checkout root. Close extra Codex/agent app-server '
-    'sessions or move concurrent work into separate linked task worktrees.'
+    'Keep one active writer session per checkout root. Close or move other active Codex/agent '
+    'sessions into separate linked task worktrees; clean up stale processes only as an explicit '
+    'operator action outside this read-only check.'
 )
 app, run, _run_app = build_prepared_command_entrypoint(
     app_help='Check that one checkout root has at most one active local agent session.',

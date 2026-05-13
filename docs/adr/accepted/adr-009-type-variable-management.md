@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-009-type-variable-management
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-26
+decision_version: 3.6
+decision_changed: 2026-02-28
+record_reviewed: 2026-05-13
+summary: Type Variable Management
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-009: Type Variable Management

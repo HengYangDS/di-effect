@@ -1,3 +1,18 @@
+---
+id: ADR-032-python-portability-boundary
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-26
+decision_version: 1.7
+decision_changed: 2026-04-01
+record_reviewed: 2026-05-13
+summary: Python Portability Package Boundary
+supersedes:
+superseded_by:
+links:
+---
+
 # ADR-032: Python Portability Package Boundary
 
 - **Decision Makers**: Architecture Committee | Tech Lead

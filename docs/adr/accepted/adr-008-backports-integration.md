@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-008-backports-integration
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-21
+decision_version: 3.11
+decision_changed: 2026-04-01
+record_reviewed: 2026-05-13
+summary: Backports Integration
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-008: Backports Integration

@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-017-hkt-simulation
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-21
+decision_version: 1.3
+decision_changed: 2026-01-26
+record_reviewed: 2026-05-13
+summary: Higher-Kinded Types Simulation
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-017: Higher-Kinded Types Simulation

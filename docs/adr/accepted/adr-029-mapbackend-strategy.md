@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-029-mapbackend-strategy
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-26
+decision_version: 1.6
+decision_changed: 2026-03-01
+record_reviewed: 2026-05-13
+summary: MapBackend Strategy and Diagnostics
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-029: MapBackend Strategy and Diagnostics

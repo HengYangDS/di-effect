@@ -1,3 +1,18 @@
+---
+id: ADR-026-serialization-strategy
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-24
+decision_version: 1.5
+decision_changed: 2026-02-19
+record_reviewed: 2026-05-13
+summary: Serde Serialization Strategy
+supersedes:
+superseded_by:
+links:
+---
+
 # ADR-026: Serde Serialization Strategy
 
 - **Decision Makers**: Architecture Committee | Tech Lead

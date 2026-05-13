@@ -1,5 +1,21 @@
+---
+id: ADR-0000-short-slug
+kind: ADR
+status: Draft
+owner: architecture-committee
+date: YYYY-MM-DD
+decision_version: X.Y
+decision_changed: YYYY-MM-DD
+record_reviewed: YYYY-MM-DD
+summary: '[one-line summary]'
+supersedes:
+superseded_by:
+links:
+---
+
 # ADR-0000: [English Title]
 
+- **Record Review Date**: YYYY-MM-DD
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P0 | P1 | P2
 - **Status**: Draft
@@ -9,7 +25,6 @@
 - **Decision Change Date**: YYYY-MM-DD
 - **Scope**: [System] / [Core | Module | Global] / [Subsystem]
 - **Constraints**: See [Constraints](#constraints)
-- **Record Review Date**: YYYY-MM-DD
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: \[One sentence describing the boundary (avoid duplication with "Scope";

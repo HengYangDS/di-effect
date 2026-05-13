@@ -9,9 +9,12 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.docs.quality.decisions.decision_records as module
+from di_effect_tooling.docs.quality.decisions.adr_metadata import ADR_METADATA_SPEC
 from di_effect_tooling.docs.quality.decisions.dec_metadata import DEC_METADATA_SPEC
 from tests._docs_reporting_checks_support import assert_check_success
+from tests._docs_reporting_checks_support import assert_failure_metadata
 from tests._docs_reporting_checks_support import capture_lines
+from tests._docs_reporting_checks_support import capture_reports
 from tests._namespace import TestNamespace
 
 # ============================================================================
@@ -53,6 +56,32 @@ def _complete_dec() -> str:
             '- **Decision Change Date**: 2026-05-12',
             '- **Scope**: Demo',
             '- **Reference map**: [DEC Index](../README.md)',
+            '',
+            '## Decision Change Ledger',
+            '',
+            '| Version | Date       | Change Class | Authority Delta | Evidence      |',
+            '| ------- | ---------- | ------------ | --------------- | ------------- |',
+            '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | Decision body |',
+            '',
+        ]
+    )
+
+
+def _adr_without_frontmatter() -> str:
+    return '\n'.join(
+        [
+            '# ADR-001: Demo',
+            '',
+            '- **Record Review Date**: 2026-05-13',
+            '- **Decision Makers**: Architecture Committee | Tech Lead',
+            '- **Priority**: P0',
+            '- **Status**: Accepted',
+            '- **Decision Date**: 2026-05-12',
+            '- **Decision Version**: 1.0',
+            '- **Decision Change Date**: 2026-05-12',
+            '- **Scope**: Demo',
+            '- **Constraints**: See [Constraints](#constraints)',
+            '- **Reference map**: [ADR Index](../adr-index.md)',
             '',
             '## Decision Change Ledger',
             '',
@@ -152,3 +181,40 @@ def test_decision_metadata_run_passes_complete_dec_record(
 
     assert exit_code == 0
     assert_check_success(messages, 'DEC metadata', detail='1 DEC primary file(s) checked')
+
+
+def test_adr_metadata_requires_canonical_frontmatter(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    record = _write(
+        tmp_path / 'docs' / 'adr' / 'accepted' / 'adr-001-demo.md',
+        _adr_without_frontmatter(),
+    )
+    _write(
+        tmp_path / 'docs' / 'adr' / 'README.md',
+        '# ADR Index\n\n[ADR-001](accepted/adr-001-demo.md)\n',
+    )
+    _write(
+        tmp_path / 'docs' / 'adr' / 'adr-index.md',
+        '# ADR Index\n\n[ADR-001](accepted/adr-001-demo.md)\n',
+    )
+    _write(
+        tmp_path / 'docs' / 'adr' / 'adr-dependency-map.md',
+        '| ADR     | References |\n| ------- | ---------- |\n| ADR-001 | -          |\n',
+    )
+    reports = capture_reports(monkeypatch)
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'selected_markdown_paths', lambda *args, **kwargs: [record])
+
+    exit_code = module.run_decision_record_metadata(
+        TestNamespace(paths=[]),
+        spec=ADR_METADATA_SPEC,
+        title='ADR metadata',
+    )
+
+    assert exit_code == 1
+    report = assert_failure_metadata(reports, 'ADR metadata')
+    assert 'docs/adr/accepted/adr-001-demo.md: frontmatter id must be ADR-001-demo' in report
+    assert 'frontmatter decision_version must be declared' in report

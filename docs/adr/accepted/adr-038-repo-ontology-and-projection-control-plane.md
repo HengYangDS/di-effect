@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-038-repo-ontology-and-projection-control-plane
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-03-26
+decision_version: 1.0
+decision_changed: 2026-03-26
+record_reviewed: 2026-05-13
+summary: Repo Ontology and Projection Control Plane
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-038: Repo Ontology and Projection Control Plane

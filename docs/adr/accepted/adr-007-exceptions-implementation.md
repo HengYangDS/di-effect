@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-007-exceptions-implementation
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-21
+decision_version: 3.1
+decision_changed: 2026-01-26
+record_reviewed: 2026-05-13
+summary: Framework Exceptions Taxonomy
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-007: Framework Exceptions Taxonomy

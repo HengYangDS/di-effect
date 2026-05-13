@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-024-result-extensions
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-26
+decision_version: 1.5
+decision_changed: 2026-02-28
+record_reviewed: 2026-05-13
+summary: Optional Result Combinator Extensions
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-024: Optional Result Combinator Extensions

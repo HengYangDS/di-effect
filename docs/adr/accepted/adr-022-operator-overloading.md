@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-022-operator-overloading
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-23
+decision_version: 7.1
+decision_changed: 2026-01-26
+record_reviewed: 2026-05-13
+summary: Operator Overloading and Algebraic Laws Specification
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-022: Operator Overloading and Algebraic Laws Specification

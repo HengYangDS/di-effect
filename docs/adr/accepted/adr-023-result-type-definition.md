@@ -1,3 +1,18 @@
+---
+id: ADR-023-result-type-definition
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-26
+decision_version: 4.9
+decision_changed: 2026-02-28
+record_reviewed: 2026-05-13
+summary: Result Type Definition
+supersedes:
+superseded_by:
+links:
+---
+
 # ADR-023: Result Type Definition
 
 - **Decision Makers**: Architecture Committee | Tech Lead

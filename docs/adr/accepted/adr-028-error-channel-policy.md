@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-028-error-channel-policy
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-26
+decision_version: 1.1
+decision_changed: 2026-02-28
+record_reviewed: 2026-05-13
+summary: Exception vs Result Error Channel Policy
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-028: Exception vs Result Error Channel Policy

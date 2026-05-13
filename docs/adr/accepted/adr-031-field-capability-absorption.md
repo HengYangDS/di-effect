@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-031-field-capability-absorption
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-26
+decision_version: 2.0
+decision_changed: 2026-01-26
+record_reviewed: 2026-05-13
+summary: No-Facade Field Capability Absorption
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-031: No-Facade Field Capability Absorption

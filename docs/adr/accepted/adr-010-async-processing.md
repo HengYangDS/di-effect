@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-010-async-processing
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-21
+decision_version: 2.3
+decision_changed: 2026-02-28
+record_reviewed: 2026-05-13
+summary: Async Injector Architecture
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-010: Async Injector Architecture

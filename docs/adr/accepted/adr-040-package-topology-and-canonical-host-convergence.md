@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-040-package-topology-and-canonical-host-convergence
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-04-11
+decision_version: 1.4
+decision_changed: 2026-05-12
+record_reviewed: 2026-05-13
+summary: Package Topology and Canonical Host Convergence
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-040: Package Topology and Canonical Host Convergence

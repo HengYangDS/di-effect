@@ -46,9 +46,9 @@ def test_decision_code_links_run_validates_bidirectional_registry(
                 '',
                 '## DEC to Implementation Mapping',
                 '',
-                '| DEC     | Implementation Paths |',
-                '| ------- | -------------------- |',
-                '| DEC-001 | [`tools/demo`](../../tools/demo) |',
+                '| DEC     | Implementation Paths | Impact |',
+                '| ------- | -------------------- | ------ |',
+                '| DEC-001 | [`tools/demo`](../../tools/demo) | Governs demo tooling. |',
                 '',
                 '## Implementation to DEC Mapping',
                 '',
@@ -94,10 +94,10 @@ def test_decision_code_links_requires_canonical_derived_reverse_order(
                 '',
                 '## DEC to Implementation Mapping',
                 '',
-                '| DEC     | Implementation Paths |',
-                '| ------- | -------------------- |',
-                '| DEC-001 | [`tools/b`](../../tools/b) |',
-                '| DEC-002 | [`tools/a`](../../tools/a) |',
+                '| DEC     | Implementation Paths | Impact |',
+                '| ------- | -------------------- | ------ |',
+                '| DEC-001 | [`tools/b`](../../tools/b) | Governs B. |',
+                '| DEC-002 | [`tools/a`](../../tools/a) | Governs A. |',
                 '',
                 '## Implementation to DEC Mapping',
                 '',
@@ -142,10 +142,10 @@ def test_decision_code_links_update_derived_rewrites_reverse_mapping(
                 '',
                 '## DEC to Implementation Mapping',
                 '',
-                '| DEC     | Implementation Paths |',
-                '| ------- | -------------------- |',
-                '| DEC-001 | [`tools/b`](../../tools/b), [`tools/a`](../../tools/a) |',
-                '| DEC-002 | [`tools/a`](../../tools/a) |',
+                '| DEC     | Implementation Paths | Impact |',
+                '| ------- | -------------------- | ------ |',
+                '| DEC-001 | [`tools/b`](../../tools/b), [`tools/a`](../../tools/a) | Governs A and B. |',
+                '| DEC-002 | [`tools/a`](../../tools/a) | Governs A. |',
                 '',
                 '## Implementation to DEC Mapping',
                 '',
@@ -177,6 +177,49 @@ def test_decision_code_links_update_derived_rewrites_reverse_mapping(
     )
     updated = registry.read_text(encoding='utf-8')
     assert '| [`tools/a`](../../tools/a) | DEC-001, DEC-002 |' in updated
-    assert '| [`tools/b`](../../tools/b) | DEC-001 |' in updated
+    assert '[`tools/b`](../../tools/b) | DEC-001' in updated
     assert 'tools/stale' not in updated
     assert updated.index('tools/a') < updated.index('tools/b', updated.index('## Implementation'))
+
+
+def test_decision_code_links_require_forward_impact_text(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _write(tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md', '# DEC-001: Demo\n')
+    _write(tmp_path / 'tools' / 'demo' / 'README.md', '# Demo\n')
+    _write(
+        tmp_path / 'docs' / 'dec' / 'dec-code-links.md',
+        '\n'.join(
+            [
+                '# DEC Implementation Link Registry',
+                '',
+                '## DEC to Implementation Mapping',
+                '',
+                '| DEC     | Implementation Paths | Impact |',
+                '| ------- | -------------------- | ------ |',
+                '| DEC-001 | [`tools/demo`](../../tools/demo) | - |',
+                '',
+                '## Implementation to DEC Mapping',
+                '',
+                '| Implementation Path | DECs    |',
+                '| ------------------- | ------- |',
+                '| [`tools/demo`](../../tools/demo) | DEC-001 |',
+                '',
+                '## Maintenance Notes',
+                '',
+            ]
+        ),
+    )
+    reports = capture_reports(monkeypatch)
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+
+    exit_code = module.run_decision_code_links(
+        TestNamespace(),
+        spec=DEC_CODE_LINK_SPEC,
+    )
+
+    assert exit_code == 1
+    report = assert_failure_metadata(reports, 'DEC implementation links')
+    assert 'forward row for DEC-001 must include impact text' in report

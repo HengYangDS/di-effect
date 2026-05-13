@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-019-visualization
+kind: ADR
+status: superseded
+owner: architecture-committee
+date: 2026-01-21
+decision_version: 3.0
+decision_changed: 2026-01-26
+record_reviewed: 2026-05-13
+summary: Dependency Graph Visualization
+supersedes:
+superseded_by: ADR-018
+links:
 ---
 
 # ADR-019: Dependency Graph Visualization

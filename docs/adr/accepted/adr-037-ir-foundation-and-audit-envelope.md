@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-037-ir-foundation-and-audit-envelope
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-02-26
+decision_version: 1.1
+decision_changed: 2026-02-27
+record_reviewed: 2026-05-13
+summary: Unified IR Foundation and Audit Envelope
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-037: Unified IR Foundation and Audit Envelope

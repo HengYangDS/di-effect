@@ -31,6 +31,8 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 _LINK_RE = re.compile(r'\[[^\]]+\]\(([^)]+)\)')
 _MIN_TABLE_CELLS = 2
+_IMPACT_CELL_INDEX = 2
+_MIN_TABLE_COLUMN_WIDTH = 3
 
 # ============================================================================
 # Public API
@@ -128,9 +130,16 @@ def _parse_forward_rows(
 ) -> Dict[str, Set[str]]:
     rows: Dict[str, Set[str]] = {}
     for line in _section_lines(text, spec.forward_heading, spec.reverse_heading):
-        record_id, cell = _first_cell_record_id(line, spec.prefix)
+        record_id, cell, impact = _forward_row_cells(line, spec.prefix)
         if record_id is None:
             continue
+        if not impact or impact == '-':
+            findings.append(
+                '{}: forward row for {} must include impact text'.format(
+                    spec.registry_path,
+                    record_id,
+                )
+            )
         paths = _registry_paths(root, spec, registry_path, cell, findings)
         rows[record_id] = paths
         if not paths:
@@ -222,14 +231,15 @@ def _section_lines(text: str, start: str, end: str) -> List[str]:
     return section.splitlines()
 
 
-def _first_cell_record_id(line: str, prefix: str) -> tuple:
+def _forward_row_cells(line: str, prefix: str) -> tuple:
     cells = _table_cells(line)
     if len(cells) < _MIN_TABLE_CELLS:
-        return None, ''
+        return None, '', ''
     record_id = _first_record_id(cells[0], prefix)
     if record_id is None:
-        return None, ''
-    return record_id, cells[1]
+        return None, '', ''
+    impact = cells[_IMPACT_CELL_INDEX].strip() if len(cells) > _IMPACT_CELL_INDEX else ''
+    return record_id, cells[1], impact
 
 
 def _table_cells(line: str) -> List[str]:
@@ -363,16 +373,16 @@ def _render_reverse_section(
     lines = [
         spec.reverse_heading,
         '',
-        '| {} | {}s |'.format(spec.reverse_path_label, spec.prefix),
-        '| --- | --- |',
     ]
+    rows = []
     for path in sorted(reverse):
-        lines.append(
-            '| {} | {} |'.format(
+        rows.append(
+            [
                 _path_link(root, registry_path, path),
                 ', '.join(sorted(reverse[path])),
-            )
+            ]
         )
+    lines.extend(_markdown_table([spec.reverse_path_label, '{}s'.format(spec.prefix)], rows))
     return '\n'.join(lines) + '\n'
 
 
@@ -387,6 +397,26 @@ def _reverse_from_forward(forward: Dict[str, Set[str]]) -> Dict[str, Set[str]]:
 def _path_link(root: Path, registry_path: Path, path: str) -> str:
     target = os.path.relpath(root / path, registry_path.parent)
     return '[`{}`]({})'.format(path, target.replace(os.sep, '/'))
+
+
+def _markdown_table(headers: Sequence[str], rows: Sequence[Sequence[str]]) -> List[str]:
+    all_rows = [list(headers), *[list(row) for row in rows]]
+    widths = [
+        max(_MIN_TABLE_COLUMN_WIDTH, *(len(row[index]) for row in all_rows))
+        for index in range(len(headers))
+    ]
+    lines = [
+        _markdown_table_row(headers, widths),
+        _markdown_table_row(['-' * width for width in widths], widths),
+    ]
+    for row in rows:
+        lines.append(_markdown_table_row(row, widths))
+    return lines
+
+
+def _markdown_table_row(cells: Sequence[str], widths: Sequence[int]) -> str:
+    padded = [str(cell).ljust(widths[index]) for index, cell in enumerate(cells)]
+    return '| {} |'.format(' | '.join(padded))
 
 
 def _accepted_record_ids(root: Path, spec: DecisionCodeLinkSpec) -> List[str]:

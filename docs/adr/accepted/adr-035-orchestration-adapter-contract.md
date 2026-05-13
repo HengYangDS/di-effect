@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-035-orchestration-adapter-contract
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-26
+decision_version: 1.1
+decision_changed: 2026-04-19
+record_reviewed: 2026-05-13
+summary: Orchestration Adapter Contract
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-035: Orchestration Adapter Contract

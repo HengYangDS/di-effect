@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-033-dependency-cycle-policy
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-26
+decision_version: 1.0
+decision_changed: 2026-01-26
+record_reviewed: 2026-05-13
+summary: Dependency Cycle Policy
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-033: Dependency Cycle Policy

@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-001-immutability
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-23
+decision_version: 2.12
+decision_changed: 2026-03-01
+record_reviewed: 2026-05-13
+summary: Core Data Structure Immutability
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-001: Core Data Structure Immutability

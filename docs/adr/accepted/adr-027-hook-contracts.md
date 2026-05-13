@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-027-hook-contracts
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-26
+decision_version: 1.4
+decision_changed: 2026-02-18
+record_reviewed: 2026-05-13
+summary: Hook Contracts and Event Taxonomy
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-027: Hook Contracts and Event Taxonomy

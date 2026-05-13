@@ -1,3 +1,18 @@
+---
+id: ADR-036-resource-limits-placement
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-02-19
+decision_version: 1.4
+decision_changed: 2026-02-20
+record_reviewed: 2026-05-13
+summary: Resource Limits and Safety Boundaries Placement
+supersedes:
+superseded_by:
+links:
+---
+
 # ADR-036: Resource Limits and Safety Boundaries Placement
 
 - **Decision Makers**: Architecture Committee | Tech Lead

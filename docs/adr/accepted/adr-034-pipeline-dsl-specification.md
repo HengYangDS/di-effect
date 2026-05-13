@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-034-pipeline-dsl-specification
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-26
+decision_version: 1.2
+decision_changed: 2026-02-11
+record_reviewed: 2026-05-13
+summary: Pipeline DSL Extension Contract
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-034: Pipeline DSL Extension Contract

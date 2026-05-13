@@ -38,12 +38,12 @@ ADR_METADATA_SPEC = DecisionRecordMetadataSpec(
         'Constraints',
         'Reference map',
     ),
-    frontmatter_id_required=False,
-    frontmatter_kind_required=False,
-    frontmatter_status_required=False,
-    frontmatter_decision_version_required=False,
-    frontmatter_decision_changed_required=False,
-    frontmatter_record_reviewed_required=False,
+    frontmatter_id_required=True,
+    frontmatter_kind_required=True,
+    frontmatter_status_required=True,
+    frontmatter_decision_version_required=True,
+    frontmatter_decision_changed_required=True,
+    frontmatter_record_reviewed_required=True,
     readme_covers_all_records=True,
 )
 

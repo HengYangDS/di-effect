@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-020-enterprise-architecture
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-26
+decision_version: 1.7
+decision_changed: 2026-02-01
+record_reviewed: 2026-05-13
+summary: Enterprise Architecture and Ecosystem Layout
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-020: Enterprise Architecture and Ecosystem Layout

@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-041-mece-package-ontology-and-extension-modes
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-04-11
+decision_version: 1.2
+decision_changed: 2026-05-12
+record_reviewed: 2026-05-13
+summary: MECE Package Ontology and Extension Modes
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-041: MECE Package Ontology and Extension Modes

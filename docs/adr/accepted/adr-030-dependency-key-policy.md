@@ -1,3 +1,18 @@
+---
+id: ADR-030-dependency-key-policy
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-26
+decision_version: 1.1
+decision_changed: 2026-01-26
+record_reviewed: 2026-05-13
+summary: Dependency Key Identity Policy
+supersedes:
+superseded_by:
+links:
+---
+
 # ADR-030: Dependency Key Identity Policy
 
 - **Decision Makers**: Architecture Committee | Tech Lead

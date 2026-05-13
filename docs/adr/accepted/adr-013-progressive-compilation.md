@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-013-progressive-compilation
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-21
+decision_version: 2.4
+decision_changed: 2026-01-31
+record_reviewed: 2026-05-13
+summary: Progressive Execution Plan Compilation
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-013: Progressive Execution Plan Compilation

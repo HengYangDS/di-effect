@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-025-optional-dependencies
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-24
+decision_version: 1.5
+decision_changed: 2026-02-18
+record_reviewed: 2026-05-13
+summary: Optional Dependency Resolution Policy
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-025: Optional Dependency Resolution Policy

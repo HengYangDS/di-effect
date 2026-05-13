@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-039-unified-subject-transition-kernel-and-docker-first-local-persistence
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-04-07
+decision_version: 1.1
+decision_changed: 2026-04-19
+record_reviewed: 2026-05-13
+summary: Unified Subject-Transition Kernel and Docker-First Local Persistence
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-039: Unified Subject-Transition Kernel and Docker-First Local Persistence
