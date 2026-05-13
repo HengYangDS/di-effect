@@ -192,23 +192,23 @@ links:
 ```
 
 Primary ADR frontmatter uses the same machine-readable decision schema as DEC frontmatter. Body
-metadata remains the human-readable mirror, and date/version frontmatter fields must match it.
-The canonical field order is part of the machine contract, and the frontmatter block must be
-followed by one blank line before the H1.
+metadata remains the human-readable mirror, and date/version frontmatter fields must match it. The
+canonical field order is part of the machine contract, and the frontmatter block must be followed by
+one blank line before the H1.
 
 ---
 
 ## ADR Author Checklist
 
-- [ ] Update the forward ADR-to-code rows in [`adr-code-links.md`](adr-code-links.md) with
-  concrete impact text for each bound path group.
+- [ ] Update the forward ADR-to-code rows in [`adr-code-links.md`](adr-code-links.md) with concrete
+  impact text for each bound path group.
 - [ ] Regenerate derived code-to-ADR rows with
   `di-effect docs check quality adr-code-links --update-derived`.
 - [ ] Keep canonical frontmatter, body metadata, and Decision Change Ledger aligned.
 - [ ] For semantic ADR revisions, run `di-effect docs decision update --from-version ... --dry-run`,
   review the planned transition, then rerun without `--dry-run`.
 - [ ] Use concrete ledger evidence: body section, OpenSpec change/spec, proof, registry, or review
-  artifact; do not use placeholder text such as `test` or `unit test`.
+  artifact; do not use placeholder text such as `Decision body`, `test`, or `unit test`.
 - [ ] Run `di-effect docs check quality adr-code-links`.
 - [ ] Run `di-effect docs check quality adr-metadata`.
 
@@ -242,6 +242,7 @@ followed by one blank line before the H1.
 
 | Version | Date       | Change                                                            |
 | ------- | ---------- | ----------------------------------------------------------------- |
+| 3.10    | 2026-05-13 | Require concrete ADR ledger evidence in history gates             |
 | 3.9     | 2026-05-13 | Require ordered machine frontmatter and concrete ADR impact links |
 | 3.8     | 2026-05-13 | Require canonical ADR decision frontmatter                        |
 | 3.7     | 2026-05-13 | Point semantic ADR updates at guarded authoring command           |

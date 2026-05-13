@@ -236,10 +236,10 @@ collaborative capability. Removing historical second-authority residue does not.
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                                      | Evidence      |
-| ------- | ---------- | ------------ | -------------------------------------------------------------------- | ------------- |
-| 1.1     | 2026-04-19 | Clarified    | Clarify durable execution boundary vs external orchestrator adapters | Decision body |
-| 1.0     | 2026-04-07 | Accepted     | Initial acceptance of the subject-transition kernel and persistence  | Decision body |
+| Version | Date       | Change Class | Authority Delta                                                      | Evidence              |
+| ------- | ---------- | ------------ | -------------------------------------------------------------------- | --------------------- |
+| 1.1     | 2026-04-19 | Clarified    | Clarify durable execution boundary vs external orchestrator adapters | [Decision](#decision) |
+| 1.0     | 2026-04-07 | Accepted     | Initial acceptance of the subject-transition kernel and persistence  | [Decision](#decision) |
 
 [ref-1]: ../../operations/blueprint/bp-024-full-mechanism-coverage-and-convergence-map.md
 [ref-2]: ../../guides/reference/docker-first-runtime-governance-roadmap.md

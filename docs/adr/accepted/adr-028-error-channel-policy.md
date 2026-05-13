@@ -311,10 +311,10 @@ def price_handler() -> Result[Exception, int]:
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                              | Evidence      |
-| ------- | ---------- | ------------ | -------------------------------------------- | ------------- |
-| 1.1     | 2026-02-28 | Amended      | Doc maintenance: update Result import paths. | Decision body |
-| 1.0     | 2026-01-26 | Accepted     | Initial version                              | Decision body |
+| Version | Date       | Change Class | Authority Delta                              | Evidence              |
+| ------- | ---------- | ------------ | -------------------------------------------- | --------------------- |
+| 1.1     | 2026-02-28 | Amended      | Doc maintenance: update Result import paths. | [Decision](#decision) |
+| 1.0     | 2026-01-26 | Accepted     | Initial version                              | [Decision](#decision) |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

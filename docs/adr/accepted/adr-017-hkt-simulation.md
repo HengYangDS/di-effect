@@ -275,10 +275,10 @@ Notes:
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                 | Evidence      |
-| ------- | ---------- | ------------ | ----------------------------------------------- | ------------- |
-| 1.3     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC | Decision body |
-| 1.0     | 2026-01-21 | Amended      | Rejected HKT simulation                         | Decision body |
+| Version | Date       | Change Class | Authority Delta                                 | Evidence                                                                |
+| ------- | ---------- | ------------ | ----------------------------------------------- | ----------------------------------------------------------------------- |
+| 1.3     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC | [Performance and Stability Targets](#performance-and-stability-targets) |
+| 1.0     | 2026-01-21 | Amended      | Rejected HKT simulation                         | [Decision](#decision)                                                   |
 
 [ref-1]: ../../../rules/guidelines/implementation_reference.md#structural-patterns-protocol-abc-composition
 [ref-2]: ../../../rules/guidelines/context_rationale.md#type-system

@@ -779,11 +779,11 @@ and manifests. That is the root cause of repeated duplication and broken SSOT.
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                                                                | Evidence      |
-| ------- | ---------- | ------------ | ---------------------------------------------------------------------------------------------- | ------------- |
-| 1.2     | 2026-05-12 | Clarified    | Align shared surface ownership with the physical `di-effect-surface` package                   | Decision body |
-| 1.1     | 2026-04-11 | Amended      | Reframe the package ontology as system/capability (`system` + `capability`) plus shared shells | Decision body |
-| 1.0     | 2026-04-11 | Accepted     | Initial first-principles package ontology and extension mode redesign                          | Decision body |
+| Version | Date       | Change Class | Authority Delta                                                                                | Evidence              |
+| ------- | ---------- | ------------ | ---------------------------------------------------------------------------------------------- | --------------------- |
+| 1.2     | 2026-05-12 | Clarified    | Align shared surface ownership with the physical `di-effect-surface` package                   | [Decision](#decision) |
+| 1.1     | 2026-04-11 | Amended      | Reframe the package ontology as system/capability (`system` + `capability`) plus shared shells | [Decision](#decision) |
+| 1.0     | 2026-04-11 | Accepted     | Initial first-principles package ontology and extension mode redesign                          | [Decision](#decision) |
 
 [ref-1]: adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
 [ref-2]: adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md

@@ -232,10 +232,10 @@ surfaces.
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                                                    | Evidence      |
-| ------- | ---------- | ------------ | ---------------------------------------------------------------------------------- | ------------- |
-| 1.4     | 2026-05-12 | Amended      | Replace obsolete package-axis wording with track/role/disposition topology terms   | Decision body |
-| 1.3     | 2026-05-12 | Clarified    | Restore full ADR text and align active hosts with package metadata policy v3       | Decision body |
-| 1.2     | 2026-04-11 | Amended      | Add `di-effect-contracts` as an active shared contracts host                       | Decision body |
-| 1.1     | 2026-04-11 | Amended      | Replace flat position labels with `track + role`; mark perf as dissolution residue | Decision body |
-| 1.0     | 2026-04-11 | Accepted     | Initial package topology and canonical host convergence decision                   | Decision body |
+| Version | Date       | Change Class | Authority Delta                                                                    | Evidence                                                        |
+| ------- | ---------- | ------------ | ---------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| 1.4     | 2026-05-12 | Amended      | Replace obsolete package-axis wording with track/role/disposition topology terms   | [Decision](#decision)                                           |
+| 1.3     | 2026-05-12 | Clarified    | Restore full ADR text and align active hosts with package metadata policy v3       | frontmatter + [Decision Change Ledger](#decision-change-ledger) |
+| 1.2     | 2026-04-11 | Amended      | Add `di-effect-contracts` as an active shared contracts host                       | [Decision](#decision)                                           |
+| 1.1     | 2026-04-11 | Amended      | Replace flat position labels with `track + role`; mark perf as dissolution residue | [Decision](#decision)                                           |
+| 1.0     | 2026-04-11 | Accepted     | Initial package topology and canonical host convergence decision                   | [Decision](#decision)                                           |

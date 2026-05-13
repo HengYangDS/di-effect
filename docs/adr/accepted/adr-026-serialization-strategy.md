@@ -422,13 +422,13 @@ Notes:
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                                | Evidence      |
-| ------- | ---------- | ------------ | -------------------------------------------------------------- | ------------- |
-| 1.5     | 2026-02-19 | Amended      | Shorten Mermaid labels to meet SSOT lint limits                | Decision body |
-| 1.4     | 2026-02-18 | Clarified    | Align hook and optional import paths with core layout          | Decision body |
-| 1.3     | 2026-01-29 | Clarified    | Align optional availability checks with `optional_available()` | Decision body |
-| 1.2     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC                | Decision body |
-| 1.0     | 2026-01-24 | Accepted     | Initial draft and library evaluation                           | Decision body |
+| Version | Date       | Change Class | Authority Delta                                                | Evidence                                                                |
+| ------- | ---------- | ------------ | -------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| 1.5     | 2026-02-19 | Amended      | Shorten Mermaid labels to meet SSOT lint limits                | [Decision](#decision)                                                   |
+| 1.4     | 2026-02-18 | Clarified    | Align hook and optional import paths with core layout          | [Decision](#decision)                                                   |
+| 1.3     | 2026-01-29 | Clarified    | Align optional availability checks with `optional_available()` | [Decision](#decision)                                                   |
+| 1.2     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC                | [Performance and Stability Targets](#performance-and-stability-targets) |
+| 1.0     | 2026-01-24 | Accepted     | Initial draft and library evaluation                           | [Decision](#decision)                                                   |
 
 [ref-1]: ../../../packages/di-effect-core/src/di_effect_core/optional/core.py
 [ref-2]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py

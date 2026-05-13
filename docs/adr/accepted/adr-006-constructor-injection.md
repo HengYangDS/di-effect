@@ -289,11 +289,11 @@ Notes:
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                        | Evidence      |
-| ------- | ---------- | ------------ | ------------------------------------------------------ | ------------- |
-| 2.3     | 2026-01-29 | Amended      | Reinforce app-layer minimization and dependency policy | Decision body |
-| 2.2     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC        | Decision body |
-| 1.0     | 2026-01-21 | Accepted     | Initial constructor injection decision                 | Decision body |
+| Version | Date       | Change Class | Authority Delta                                        | Evidence                                                                |
+| ------- | ---------- | ------------ | ------------------------------------------------------ | ----------------------------------------------------------------------- |
+| 2.3     | 2026-01-29 | Amended      | Reinforce app-layer minimization and dependency policy | [Decision](#decision)                                                   |
+| 2.2     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC        | [Performance and Stability Targets](#performance-and-stability-targets) |
+| 1.0     | 2026-01-21 | Accepted     | Initial constructor injection decision                 | [Decision](#decision)                                                   |
 
 [ref-1]: ../../../rules/guidelines/context_rationale.md#code-standards
 [ref-2]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py

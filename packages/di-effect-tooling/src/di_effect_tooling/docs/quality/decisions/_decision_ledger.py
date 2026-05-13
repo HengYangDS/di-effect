@@ -17,6 +17,8 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_tooling.docs.decisions.ledger_quality import is_generic_ledger_evidence
+
 # ============================================================================
 # Types and Constants
 # ============================================================================
@@ -200,6 +202,11 @@ def _row_value_findings(rel: str, row: _LedgerRow) -> List[str]:
         findings.append('{}: Decision Change Ledger authority delta must be non-empty'.format(rel))
     if not row.evidence:
         findings.append('{}: Decision Change Ledger evidence must be non-empty'.format(rel))
+    elif is_generic_ledger_evidence(row.evidence):
+        findings.append(
+            '{}: Decision Change Ledger evidence must identify concrete body, spec, proof, '
+            'registry, or review evidence'.format(rel)
+        )
     return findings
 
 

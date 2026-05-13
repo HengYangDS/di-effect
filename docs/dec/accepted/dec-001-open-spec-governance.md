@@ -109,10 +109,10 @@ links:
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                              | Evidence      |
-| ------- | ---------- | ------------ | -------------------------------------------- | ------------- |
-| 1.1     | 2026-05-12 | Amended      | Normalize DEC metadata and OpenSpec boundary | Decision body |
-| 1.0     | 2026-03-24 | Accepted     | Initial accepted OpenSpec governance record  | Decision body |
+| Version | Date       | Change Class | Authority Delta                              | Evidence                                                        |
+| ------- | ---------- | ------------ | -------------------------------------------- | --------------------------------------------------------------- |
+| 1.1     | 2026-05-12 | Amended      | Normalize DEC metadata and OpenSpec boundary | frontmatter + [Decision Change Ledger](#decision-change-ledger) |
+| 1.0     | 2026-03-24 | Accepted     | Initial accepted OpenSpec governance record  | [Decision](#decision)                                           |
 
 [ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/spec_deltas.py
 [ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/spec_deltas.py

@@ -19,6 +19,8 @@ from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
+from di_effect_tooling.docs.decisions.ledger_quality import is_generic_authority_delta
+from di_effect_tooling.docs.decisions.ledger_quality import is_generic_ledger_evidence
 from di_effect_tooling.docs.quality.decisions.decision_automation.artifacts import (
     sync_decision_artifacts,
 )
@@ -44,9 +46,6 @@ _MIN_LEDGER_CELLS = 2
 _VERSION_RE = re.compile(r'^\d+\.\d+$')
 _DATE_RE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 _CHANGE_CLASSES = frozenset({'Accepted', 'Amended', 'Clarified', 'Mechanized', 'Superseded'})
-_PLACEHOLDER_VALUES = frozenset({'...', 'todo', 'tbd', 'n/a', 'na', 'none', 'placeholder'})
-_GENERIC_AUTHORITY_VALUES = frozenset({'automated metadata update', 'metadata update', 'update'})
-_GENERIC_EVIDENCE_VALUES = frozenset({'unit test', 'test', 'tests', 'decision body'})
 _RecordLocation = NamedTuple('_RecordLocation', [('path', Path), ('kind', str)])
 _LedgerRow = NamedTuple('_LedgerRow', [('version', str), ('date', str)])
 
@@ -299,28 +298,17 @@ def _evidence_quality_findings(
     evidence: str,
 ) -> List[str]:
     findings: List[str] = []
-    if authority_delta and _is_placeholder_value(authority_delta, _GENERIC_AUTHORITY_VALUES):
+    if authority_delta and is_generic_authority_delta(authority_delta):
         findings.append(
             '{}: --authority-delta must describe the concrete authority change'.format(record_id)
         )
-    if evidence and _is_placeholder_value(evidence, _GENERIC_EVIDENCE_VALUES):
+    if evidence and is_generic_ledger_evidence(evidence):
         findings.append(
             '{}: --evidence must reference concrete body, spec, proof, or review evidence'.format(
                 record_id
             )
         )
     return findings
-
-
-def _is_placeholder_value(value: str, generic_values: frozenset) -> bool:
-    normalized = _normalize_ledger_value(value)
-    return normalized in _PLACEHOLDER_VALUES or normalized in generic_values
-
-
-def _normalize_ledger_value(value: str) -> str:
-    normalized = str(value or '').strip().lower()
-    normalized = re.sub(r'[\s\t]+', ' ', normalized)
-    return normalized.strip(' .,:;')
 
 
 def _replace_metadata_field(text: str, field: str, value: str) -> str:

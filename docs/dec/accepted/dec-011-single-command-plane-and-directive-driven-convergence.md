@@ -7,7 +7,7 @@ date: 2026-04-21
 decision_version: 1.2
 decision_changed: 2026-05-13
 record_reviewed: 2026-05-13
-summary: 'Converge the repository onto one public root CLI, retire the former root script tree, and enforce that end state through tracked directives plus runtime control-plane propagation.'
+summary: Converge the repository onto one public root CLI, retire the former root script tree, and enforce that end state through tracked directives plus runtime control-plane propagation.
 supersedes:
 superseded_by:
 links:
@@ -129,8 +129,8 @@ end state instead of continuing to stabilize residue.
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                                                       | Evidence                                                                                    |
-| ------- | ---------- | ------------ | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| 1.2     | 2026-05-13 | Mechanized   | Mechanize command-plane post-create re-entry through the target worktree runtime.     | packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/post_create/commands.py |
-| 1.1     | 2026-05-03 | Clarified    | Record completed root script tree retirement                                          | Decision body                                                                               |
-| 1.0     | 2026-04-21 | Accepted     | Initial version                                                                       | Decision body                                                                               |
+| Version | Date       | Change Class | Authority Delta                                                                   | Evidence                                                                                    |
+| ------- | ---------- | ------------ | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| 1.2     | 2026-05-13 | Mechanized   | Mechanize command-plane post-create re-entry through the target worktree runtime. | packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/post_create/commands.py |
+| 1.1     | 2026-05-03 | Clarified    | Record completed root script tree retirement                                      | [Decision](#decision)                                                                       |
+| 1.0     | 2026-04-21 | Accepted     | Initial version                                                                   | [Decision](#decision)                                                                       |

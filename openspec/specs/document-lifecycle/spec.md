@@ -493,6 +493,18 @@ registry classification, and implementation-link traceability.
 - AND primary ADR and DEC frontmatter MUST reject old generic DocOS primary headers such as
   `Status`, `Date`, or `updated`
 
+#### Scenario: Decision ledger evidence is concrete
+
+- GIVEN a primary ADR or DEC record under `docs/adr/accepted/`, `docs/adr/archive/`,
+  `docs/dec/accepted/`, or `docs/dec/archive/`
+- WHEN repository documentation quality gates validate the `Decision Change Ledger`
+- THEN every evidence cell MUST identify concrete support such as a body section, OpenSpec change or
+  spec, proof output, registry artifact, or review artifact
+- AND generic tokens such as `Decision body`, `test`, `unit test`, `todo`, `-`, or
+  `Automated metadata update.` MUST be rejected
+- AND existing-record validation and decision-update authoring MUST use the same generic-evidence
+  classifier
+
 #### Scenario: supersession is graph-checked
 
 - GIVEN an accepted decision record supersedes another decision record
@@ -520,10 +532,9 @@ registry classification, and implementation-link traceability.
 - AND each implementation path MUST have a reverse row that references the same decision
 - AND the reverse implementation-link table MUST be generated from the forward table in canonical
   path order
-- AND the authored forward row MUST include concrete impact text for the listed implementation
-  paths
-- AND generic placeholders such as `Governs ADR-001 implementation paths.`, `Governs DEC-001
-  implementation paths.`, `todo`, or `-` MUST be rejected
+- AND the authored forward row MUST include concrete impact text for the listed implementation paths
+- AND generic placeholders such as `Governs ADR-001 implementation paths.`,
+  `Governs DEC-001 implementation paths.`, `todo`, or `-` MUST be rejected
 
 ### Requirement: Decision Record Automation
 

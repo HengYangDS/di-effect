@@ -82,9 +82,9 @@ links:
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                 | Evidence      |
-| ------- | ---------- | ------------ | ----------------------------------------------- | ------------- |
-| 1.1     | 2026-05-12 | Superseded   | Mark Structurizr baseline superseded by DEC-003 | Decision body |
-| 1.0     | 2026-03-22 | Accepted     | Initial Structurizr architecture tooling record | Decision body |
+| Version | Date       | Change Class | Authority Delta                                 | Evidence              |
+| ------- | ---------- | ------------ | ----------------------------------------------- | --------------------- |
+| 1.1     | 2026-05-12 | Superseded   | Mark Structurizr baseline superseded by DEC-003 | [Decision](#decision) |
+| 1.0     | 2026-03-22 | Accepted     | Initial Structurizr architecture tooling record | [Decision](#decision) |
 
 [ref-1]: ../../../openspec/specs/architecture-modeling/spec.md

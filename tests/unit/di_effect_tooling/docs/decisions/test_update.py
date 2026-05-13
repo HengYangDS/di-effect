@@ -65,9 +65,9 @@ def _decision_record(kind: str) -> str:
             '',
             '## Decision Change Ledger',
             '',
-            '| Version | Date       | Change Class | Authority Delta | Evidence      |',
-            '| ------- | ---------- | ------------ | --------------- | ------------- |',
-            '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | Decision body |',
+            '| Version | Date       | Change Class | Authority Delta | Evidence              |',
+            '| ------- | ---------- | ------------ | --------------- | --------------------- |',
+            '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | [Decision](#decision) |',
             '',
         ]
     )
@@ -132,7 +132,7 @@ def test_decision_update_rewrites_metadata_frontmatter_and_latest_ledger_row(
     assert '| 1.1     | 2026-05-13 | Mechanized   |' in updated
     assert '| {} | {} |'.format(_REAL_AUTHORITY_DELTA, _REAL_EVIDENCE) in updated
     assert '| 1.0     | 2026-05-12 | Accepted     | Initial ruling' in updated
-    assert 'Decision body' in updated
+    assert '[Decision](#decision)' in updated
     assert updated.index('| 1.1     | 2026-05-13') < updated.index('| 1.0     | 2026-05-12')
 
 

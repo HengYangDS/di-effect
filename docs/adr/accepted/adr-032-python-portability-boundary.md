@@ -315,16 +315,16 @@ current = metadata.version("di-effect-core")
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                                                                                                                      | Evidence      |
-| ------- | ---------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| 1.7     | 2026-04-01 | Amended      | Add single-authority governance rule and tracked policy for canonical python portability capability ownership                                        | Decision body |
-| 1.6     | 2026-02-13 | Amended      | Add fail-fast rule for required Python-portability dependencies                                                                                      | Decision body |
-| 1.5     | 2026-01-28 | Amended      | Split backports into per-capability Python-portability modules                                                                                       | Decision body |
-| 1.4     | 2026-01-28 | Amended      | Rename backend selector module to [`map_backend`](../../../packages/di-effect-compat/src/di_effect_compat/runtime/map_backend.py)                    | Decision body |
-| 1.3     | 2026-01-28 | Amended      | Remove backports re-export shell; `di-effect-compat` surface defined                                                                                 | Decision body |
-| 1.2     | 2026-01-28 | Amended      | Introduce capability-driven [`di_effect_compat.runtime.attrs`](../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py) slots guard | Decision body |
-| 1.1     | 2026-01-26 | Amended      | Remove core re-export requirement                                                                                                                    | Decision body |
-| 1.0     | 2026-01-26 | Accepted     | Initial version                                                                                                                                      | Decision body |
+| Version | Date       | Change Class | Authority Delta                                                                                                                                      | Evidence              |
+| ------- | ---------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| 1.7     | 2026-04-01 | Amended      | Add single-authority governance rule and tracked policy for canonical python portability capability ownership                                        | [Decision](#decision) |
+| 1.6     | 2026-02-13 | Amended      | Add fail-fast rule for required Python-portability dependencies                                                                                      | [Decision](#decision) |
+| 1.5     | 2026-01-28 | Amended      | Split backports into per-capability Python-portability modules                                                                                       | [Decision](#decision) |
+| 1.4     | 2026-01-28 | Amended      | Rename backend selector module to [`map_backend`](../../../packages/di-effect-compat/src/di_effect_compat/runtime/map_backend.py)                    | [Decision](#decision) |
+| 1.3     | 2026-01-28 | Amended      | Remove backports re-export shell; `di-effect-compat` surface defined                                                                                 | [Decision](#decision) |
+| 1.2     | 2026-01-28 | Amended      | Introduce capability-driven [`di_effect_compat.runtime.attrs`](../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py) slots guard | [Decision](#decision) |
+| 1.1     | 2026-01-26 | Amended      | Remove core re-export requirement                                                                                                                    | [Decision](#decision) |
+| 1.0     | 2026-01-26 | Accepted     | Initial version                                                                                                                                      | [Decision](#decision) |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-10]: ../../../packages/di-effect-compat/src/di_effect_compat/stdlib/strings.py

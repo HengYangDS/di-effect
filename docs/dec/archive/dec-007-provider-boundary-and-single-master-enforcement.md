@@ -89,10 +89,10 @@ stage gates to prevent dual-master drift and hidden operator state.
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                       | Evidence      |
-| ------- | ---------- | ------------ | ----------------------------------------------------- | ------------- |
-| 1.1     | 2026-05-12 | Superseded   | Move superseded DEC to archive and normalize metadata | Decision body |
-| 1.0     | 2026-03-22 | Superseded   | Mark provider boundary enforcement superseded         | Decision body |
+| Version | Date       | Change Class | Authority Delta                                       | Evidence                                                        |
+| ------- | ---------- | ------------ | ----------------------------------------------------- | --------------------------------------------------------------- |
+| 1.1     | 2026-05-12 | Superseded   | Move superseded DEC to archive and normalize metadata | frontmatter + [Decision Change Ledger](#decision-change-ledger) |
+| 1.0     | 2026-03-22 | Superseded   | Mark provider boundary enforcement superseded         | [Decision](#decision)                                           |
 
 [ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/control_plane_lock.py
 [ref-2]: ../../../openspec/specs/control-plane-coordination/spec.md

@@ -59,9 +59,9 @@ def _complete_dec() -> str:
             '',
             '## Decision Change Ledger',
             '',
-            '| Version | Date       | Change Class | Authority Delta | Evidence      |',
-            '| ------- | ---------- | ------------ | --------------- | ------------- |',
-            '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | Decision body |',
+            '| Version | Date       | Change Class | Authority Delta | Evidence              |',
+            '| ------- | ---------- | ------------ | --------------- | --------------------- |',
+            '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | [Decision](#decision) |',
             '',
         ]
     )
@@ -85,9 +85,9 @@ def _adr_without_frontmatter() -> str:
             '',
             '## Decision Change Ledger',
             '',
-            '| Version | Date       | Change Class | Authority Delta | Evidence      |',
-            '| ------- | ---------- | ------------ | --------------- | ------------- |',
-            '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | Decision body |',
+            '| Version | Date       | Change Class | Authority Delta | Evidence              |',
+            '| ------- | ---------- | ------------ | --------------- | --------------------- |',
+            '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | [Decision](#decision) |',
             '',
         ]
     )
@@ -105,10 +105,10 @@ def test_decision_change_ledger_requires_latest_row_first() -> None:
             [
                 '## Decision Change Ledger',
                 '',
-                '| Version | Date       | Change Class | Authority Delta | Evidence      |',
-                '| ------- | ---------- | ------------ | --------------- | ------------- |',
-                '| 1.0     | 2026-05-01 | Accepted     | Initial ruling  | Decision body |',
-                '| 1.1     | 2026-05-12 | Amended      | Update ruling   | Decision body |',
+                '| Version | Date       | Change Class | Authority Delta | Evidence              |',
+                '| ------- | ---------- | ------------ | --------------- | --------------------- |',
+                '| 1.0     | 2026-05-01 | Accepted     | Initial ruling  | [Decision](#decision) |',
+                '| 1.1     | 2026-05-12 | Amended      | Update ruling   | [Decision](#decision) |',
             ]
         ),
         {
@@ -127,6 +127,31 @@ def test_decision_change_ledger_requires_latest_row_first() -> None:
         '1.1 follows 1.0',
         'docs/dec/accepted/dec-001-demo.md: Decision Change Ledger dates must be newest first; '
         '2026-05-12 follows 2026-05-01',
+    ]
+
+
+def test_decision_change_ledger_rejects_generic_evidence() -> None:
+    findings = module.decision_change_ledger_findings(
+        'docs/dec/accepted/dec-001-demo.md',
+        '\n'.join(
+            [
+                '## Decision Change Ledger',
+                '',
+                '| Version | Date       | Change Class | Authority Delta | Evidence      |',
+                '| ------- | ---------- | ------------ | --------------- | ------------- |',
+                '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | Decision body |',
+            ]
+        ),
+        {
+            'Decision Change Date': '2026-05-12',
+            'Decision Version': '1.0',
+            'Status': 'Accepted',
+        },
+    )
+
+    assert findings == [
+        'docs/dec/accepted/dec-001-demo.md: Decision Change Ledger evidence must identify '
+        'concrete body, spec, proof, registry, or review evidence',
     ]
 
 

@@ -95,18 +95,19 @@ work.
 - For semantic DEC revisions, run `di-effect docs decision update --from-version ... --dry-run`,
   review the planned transition, then rerun without `--dry-run`.
 - Use concrete ledger evidence: body section, OpenSpec change/spec, proof, registry, or review
-  artifact; do not use placeholder text such as `test` or `unit test`.
+  artifact; do not use placeholder text such as `Decision body`, `test`, or `unit test`.
 - Run `di-effect docs check quality dec-metadata` and `di-effect docs check quality dec-code-links`.
 
 ---
 
 ## Version History
 
-| Version | Date       | Change                                               |
-| ------- | ---------- | ---------------------------------------------------- |
+| Version | Date       | Change                                                            |
+| ------- | ---------- | ----------------------------------------------------------------- |
+| 1.6     | 2026-05-13 | Require concrete DEC ledger evidence in history gates             |
 | 1.5     | 2026-05-13 | Require ordered machine frontmatter and concrete DEC impact links |
-| 1.4     | 2026-05-13 | Require canonical shared decision frontmatter        |
-| 1.3     | 2026-05-13 | Point semantic DEC updates at guarded authoring flow |
-| 1.2     | 2026-05-12 | Link shared decision-record operating model          |
-| 1.1     | 2026-05-12 | Add complete DEC index, archive split, and map gates |
-| 1.0     | 2026-04-21 | Initial DEC reading guide                            |
+| 1.4     | 2026-05-13 | Require canonical shared decision frontmatter                     |
+| 1.3     | 2026-05-13 | Point semantic DEC updates at guarded authoring flow              |
+| 1.2     | 2026-05-12 | Link shared decision-record operating model                       |
+| 1.1     | 2026-05-12 | Add complete DEC index, archive split, and map gates              |
+| 1.0     | 2026-04-21 | Initial DEC reading guide                                         |

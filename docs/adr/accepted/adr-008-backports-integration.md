@@ -478,17 +478,17 @@ Notes:
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                                                                                                        | Evidence      |
-| ------- | ---------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| 3.11    | 2026-04-01 | Amended      | Add single-authority governance rule and require tracked canonical-authority policy updates for new exceptions                         | Decision body |
-| 3.10    | 2026-02-14 | Amended      | Require direct public exports in python portability capability modules (no private alias re-exports)                                   | Decision body |
-| 3.9     | 2026-01-31 | Amended      | Split runtime backports into per-capability di_effect_python portability modules; update Python-portability boundary wording           | Decision body |
-| 3.8     | 2026-01-28 | Amended      | Use backports.cached_property fallback; remove slots-safe guarantee                                                                    | Decision body |
-| 3.7     | 2026-01-28 | Amended      | Remove backports re-export shim; compat surface defined in di_effect_compat                                                            | Decision body |
-| 3.6     | 2026-01-28 | Amended      | Feature-oriented python portability modules and slots-safe cached_property fallback                                                    | Decision body |
-| 3.5     | 2026-01-27 | Clarified    | Remove core re-export requirement; centralize ADR budget targets in BENCHMARK_SPEC; document asyncio.run/create_task fallback strategy | Decision body |
-| 3.4     | 2026-01-26 | Clarified    | Align Python-portability boundary and re-export paths                                                                                  | Decision body |
-| 1.0     | 2026-01-21 | Accepted     | Initial version, backports policy defined                                                                                              | Decision body |
+| Version | Date       | Change Class | Authority Delta                                                                                                                        | Evidence                                                                |
+| ------- | ---------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| 3.11    | 2026-04-01 | Amended      | Add single-authority governance rule and require tracked canonical-authority policy updates for new exceptions                         | [Decision](#decision)                                                   |
+| 3.10    | 2026-02-14 | Amended      | Require direct public exports in python portability capability modules (no private alias re-exports)                                   | [Decision](#decision)                                                   |
+| 3.9     | 2026-01-31 | Amended      | Split runtime backports into per-capability di_effect_python portability modules; update Python-portability boundary wording           | [Decision](#decision)                                                   |
+| 3.8     | 2026-01-28 | Amended      | Use backports.cached_property fallback; remove slots-safe guarantee                                                                    | [Decision](#decision)                                                   |
+| 3.7     | 2026-01-28 | Amended      | Remove backports re-export shim; compat surface defined in di_effect_compat                                                            | [Decision](#decision)                                                   |
+| 3.6     | 2026-01-28 | Amended      | Feature-oriented python portability modules and slots-safe cached_property fallback                                                    | [Decision](#decision)                                                   |
+| 3.5     | 2026-01-27 | Clarified    | Remove core re-export requirement; centralize ADR budget targets in BENCHMARK_SPEC; document asyncio.run/create_task fallback strategy | [Performance and Stability Targets](#performance-and-stability-targets) |
+| 3.4     | 2026-01-26 | Clarified    | Align Python-portability boundary and re-export paths                                                                                  | [Decision](#decision)                                                   |
+| 1.0     | 2026-01-21 | Accepted     | Initial version, backports policy defined                                                                                              | [Decision](#decision)                                                   |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/__init__.py
 [ref-10]: ../../../packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py

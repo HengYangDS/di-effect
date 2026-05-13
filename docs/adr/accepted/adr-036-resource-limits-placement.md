@@ -523,13 +523,13 @@ class MetricsPlugin:
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                               | Evidence      |
-| ------- | ---------- | ------------ | ------------------------------------------------------------- | ------------- |
-| 1.4     | 2026-02-20 | Amended      | Shorten diagram labels; refresh metadata                      | Decision body |
-| 1.3     | 2026-02-19 | Mechanized   | Clarify opt-out behavior and config-based enforcement example | Decision body |
-| 1.2     | 2026-02-19 | Amended      | Note breaking change for global resource limit helpers        | Decision body |
-| 1.1     | 2026-02-19 | Clarified    | Document configurable limits and align exception names        | Decision body |
-| 1.0     | 2026-02-19 | Accepted     | Initial version defining resource limits placement            | Decision body |
+| Version | Date       | Change Class | Authority Delta                                               | Evidence                                                        |
+| ------- | ---------- | ------------ | ------------------------------------------------------------- | --------------------------------------------------------------- |
+| 1.4     | 2026-02-20 | Amended      | Shorten diagram labels; refresh metadata                      | frontmatter + [Decision Change Ledger](#decision-change-ledger) |
+| 1.3     | 2026-02-19 | Mechanized   | Clarify opt-out behavior and config-based enforcement example | [Decision](#decision)                                           |
+| 1.2     | 2026-02-19 | Amended      | Note breaking change for global resource limit helpers        | [Decision](#decision)                                           |
+| 1.1     | 2026-02-19 | Clarified    | Document configurable limits and align exception names        | [Decision](#decision)                                           |
+| 1.0     | 2026-02-19 | Accepted     | Initial version defining resource limits placement            | [Decision](#decision)                                           |
 
 [ref-1]: ../../../packages/di-effect-core/src/di_effect_core/injector/resolve_ops/resolve.py
 [ref-10]: ../../../packages/di-effect-adapters/src/di_effect_adapters/cache/redis.py

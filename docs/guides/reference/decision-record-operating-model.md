@@ -122,9 +122,9 @@ increment `Decision Version` and must not add a ledger row.
 
 Primary ADR/DEC records must use this table:
 
-| Version | Date       | Change Class | Authority Delta | Evidence      |
-| ------- | ---------- | ------------ | --------------- | ------------- |
-| 1.0     | YYYY-MM-DD | Accepted     | Initial ruling  | Decision body |
+| Version | Date       | Change Class | Authority Delta | Evidence              |
+| ------- | ---------- | ------------ | --------------- | --------------------- |
+| 1.0     | YYYY-MM-DD | Accepted     | Initial ruling  | [Decision](#decision) |
 
 The table is newest-first. `Authority Delta` states what changed in the ruling. `Evidence` points to
 the body section, linked spec, implementation proof, registry, or generated artifact that supports
@@ -153,8 +153,8 @@ or refreshing generated artifacts, then rerun without `--dry-run` after reviewin
 path and version transition.
 
 Ledger evidence must identify concrete support: a body section, OpenSpec change/spec, proof output,
-registry artifact, or review artifact. Placeholder text such as `todo`, `test`, `unit test`, or
-`Automated metadata update.` is not evidence and must not enter the ledger.
+registry artifact, or review artifact. Placeholder text such as `Decision body`, `todo`, `test`,
+`unit test`, or `Automated metadata update.` is not evidence and must not enter the ledger.
 
 ---
 
@@ -271,10 +271,11 @@ or DEC edits do not have to rediscover the governance boundary.
 
 ## Version History
 
-| Version | Date       | Change                                           |
-| ------- | ---------- | ------------------------------------------------ |
+| Version | Date       | Change                                                  |
+| ------- | ---------- | ------------------------------------------------------- |
+| 2.4     | 2026-05-13 | Require concrete ledger evidence in history gates       |
 | 2.3     | 2026-05-13 | Require machine-truth ordering and concrete link impact |
-| 2.2     | 2026-05-13 | Converge ADR and DEC frontmatter schema          |
-| 2.1     | 2026-05-13 | Require guarded decision update authoring        |
-| 2.0     | 2026-05-13 | Split decision change ledger from record review  |
-| 1.0     | 2026-05-12 | Define ADR/DEC operating model and quality gates |
+| 2.2     | 2026-05-13 | Converge ADR and DEC frontmatter schema                 |
+| 2.1     | 2026-05-13 | Require guarded decision update authoring               |
+| 2.0     | 2026-05-13 | Split decision change ledger from record review         |
+| 1.0     | 2026-05-12 | Define ADR/DEC operating model and quality gates        |

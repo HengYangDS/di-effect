@@ -294,9 +294,9 @@ def detect_cycles(edges: Iterable[Edge]) -> List[object]:
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta | Evidence      |
-| ------- | ---------- | ------------ | --------------- | ------------- |
-| 1.0     | 2026-01-26 | Accepted     | Initial version | Decision body |
+| Version | Date       | Change Class | Authority Delta | Evidence              |
+| ------- | ---------- | ------------ | --------------- | --------------------- |
+| 1.0     | 2026-01-26 | Accepted     | Initial version | [Decision](#decision) |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

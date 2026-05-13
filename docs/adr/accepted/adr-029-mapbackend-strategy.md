@@ -297,15 +297,15 @@ semantics contract, diagnostics payload, and performance notes.
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                                         | Evidence      |
-| ------- | ---------- | ------------ | ----------------------------------------------------------------------- | ------------- |
-| 1.6     | 2026-03-01 | Amended      | Move appendix content to appendix; add contract summary                 | Decision body |
-| 1.5     | 2026-03-01 | Amended      | Add explicit backend selection and reset helpers                        | Decision body |
-| 1.4     | 2026-02-13 | Amended      | Require pyrsistent typing surface; missing deps fail fast               | Decision body |
-| 1.3     | 2026-01-28 | Amended      | Rename python portability module to map_backend; remove backends naming | Decision body |
-| 1.2     | 2026-01-26 | Amended      | Remove core re-export requirement                                       | Decision body |
-| 1.1     | 2026-01-26 | Amended      | Add Python-portability boundary ownership and re-export                 | Decision body |
-| 1.0     | 2026-01-26 | Accepted     | Initial version                                                         | Decision body |
+| Version | Date       | Change Class | Authority Delta                                                         | Evidence              |
+| ------- | ---------- | ------------ | ----------------------------------------------------------------------- | --------------------- |
+| 1.6     | 2026-03-01 | Amended      | Move appendix content to appendix; add contract summary                 | [Appendix](#appendix) |
+| 1.5     | 2026-03-01 | Amended      | Add explicit backend selection and reset helpers                        | [Decision](#decision) |
+| 1.4     | 2026-02-13 | Amended      | Require pyrsistent typing surface; missing deps fail fast               | [Decision](#decision) |
+| 1.3     | 2026-01-28 | Amended      | Rename python portability module to map_backend; remove backends naming | [Decision](#decision) |
+| 1.2     | 2026-01-26 | Amended      | Remove core re-export requirement                                       | [Decision](#decision) |
+| 1.1     | 2026-01-26 | Amended      | Add Python-portability boundary ownership and re-export                 | [Decision](#decision) |
+| 1.0     | 2026-01-26 | Accepted     | Initial version                                                         | [Decision](#decision) |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/map_backend.py
 [ref-2]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py

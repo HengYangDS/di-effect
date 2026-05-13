@@ -90,10 +90,10 @@ links:
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                              | Evidence      |
-| ------- | ---------- | ------------ | -------------------------------------------- | ------------- |
-| 1.1     | 2026-05-12 | Amended      | Normalize DEC metadata and command reference | Decision body |
-| 1.0     | 2026-03-22 | Accepted     | Initial Python architecture checks record    | Decision body |
+| Version | Date       | Change Class | Authority Delta                              | Evidence                                                        |
+| ------- | ---------- | ------------ | -------------------------------------------- | --------------------------------------------------------------- |
+| 1.1     | 2026-05-12 | Amended      | Normalize DEC metadata and command reference | frontmatter + [Decision Change Ledger](#decision-change-ledger) |
+| 1.0     | 2026-03-22 | Accepted     | Initial Python architecture checks record    | [Decision](#decision)                                           |
 
 [ref-1]: ../../../openspec/specs/layer-direction/spec.md
 [ref-2]: ../../../openspec/specs/package-isolation/spec.md

@@ -87,9 +87,9 @@ links:
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                 | Evidence      |
-| ------- | ---------- | ------------ | ----------------------------------------------- | ------------- |
-| 1.1     | 2026-05-12 | Amended      | Make DEC-003 the active replacement for DEC-002 | Decision body |
-| 1.0     | 2026-03-22 | Accepted     | Initial LikeC4 architecture tooling record      | Decision body |
+| Version | Date       | Change Class | Authority Delta                                 | Evidence              |
+| ------- | ---------- | ------------ | ----------------------------------------------- | --------------------- |
+| 1.1     | 2026-05-12 | Amended      | Make DEC-003 the active replacement for DEC-002 | [Decision](#decision) |
+| 1.0     | 2026-03-22 | Accepted     | Initial LikeC4 architecture tooling record      | [Decision](#decision) |
 
 [ref-1]: ../../../openspec/specs/architecture-modeling/spec.md

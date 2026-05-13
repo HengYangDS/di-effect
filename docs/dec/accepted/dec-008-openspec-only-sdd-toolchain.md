@@ -85,10 +85,10 @@ governance text, and avoidable operational overhead.
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                       | Evidence      |
-| ------- | ---------- | ------------ | ------------------------------------- | ------------- |
-| 1.1     | 2026-05-12 | Amended      | Normalize DEC metadata and versioning | Decision body |
-| 1.0     | 2026-03-22 | Accepted     | Initial OpenSpec-only SDD record      | Decision body |
+| Version | Date       | Change Class | Authority Delta                       | Evidence                                                        |
+| ------- | ---------- | ------------ | ------------------------------------- | --------------------------------------------------------------- |
+| 1.1     | 2026-05-12 | Amended      | Normalize DEC metadata and versioning | frontmatter + [Decision Change Ledger](#decision-change-ledger) |
+| 1.0     | 2026-03-22 | Accepted     | Initial OpenSpec-only SDD record      | [Decision](#decision)                                           |
 
 [ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/toolchain_probe.py
 [ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native.py

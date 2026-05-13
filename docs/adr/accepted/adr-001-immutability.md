@@ -386,17 +386,17 @@ supporting material only.
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                                                      | Evidence      |
-| ------- | ---------- | ------------ | ------------------------------------------------------------------------------------ | ------------- |
-| 2.12    | 2026-03-01 | Amended      | Move appendix content back to ADR-001 appendix file                                  | Decision body |
-| 2.11    | 2026-03-01 | Amended      | Inline ADR-001 appendix content into the main ADR                                    | Decision body |
-| 2.10    | 2026-02-20 | Amended      | Add explicit MapBackend selection to computation examples                            | Decision body |
-| 2.9     | 2026-01-31 | Clarified    | Align canonicalization test wording with version-based stability                     | Decision body |
-| 2.8     | 2026-01-31 | Clarified    | Clarify deterministic plan normalization acceptance criteria                         | Decision body |
-| 2.7     | 2026-01-31 | Clarified    | Align immutability examples with attrs/tuples and graph map_backend/pset             | Decision body |
-| 2.6     | 2026-01-28 | Clarified    | Clarify cached_property relies on **dict** on older Python                           | Decision body |
-| 2.5     | 2026-01-26 | Amended      | Split MapBackend strategy/diagnostics into [ADR-029](adr-029-mapbackend-strategy.md) | Decision body |
-| 1.0     | 2026-01-21 | Accepted     | Initial version, pyrsistent-only approach                                            | Decision body |
+| Version | Date       | Change Class | Authority Delta                                                                      | Evidence              |
+| ------- | ---------- | ------------ | ------------------------------------------------------------------------------------ | --------------------- |
+| 2.12    | 2026-03-01 | Amended      | Move appendix content back to ADR-001 appendix file                                  | [Appendix](#appendix) |
+| 2.11    | 2026-03-01 | Amended      | Inline ADR-001 appendix content into the main ADR                                    | [Appendix](#appendix) |
+| 2.10    | 2026-02-20 | Amended      | Add explicit MapBackend selection to computation examples                            | [Decision](#decision) |
+| 2.9     | 2026-01-31 | Clarified    | Align canonicalization test wording with version-based stability                     | [Decision](#decision) |
+| 2.8     | 2026-01-31 | Clarified    | Clarify deterministic plan normalization acceptance criteria                         | [Decision](#decision) |
+| 2.7     | 2026-01-31 | Clarified    | Align immutability examples with attrs/tuples and graph map_backend/pset             | [Decision](#decision) |
+| 2.6     | 2026-01-28 | Clarified    | Clarify cached_property relies on **dict** on older Python                           | [Decision](#decision) |
+| 2.5     | 2026-01-26 | Amended      | Split MapBackend strategy/diagnostics into [ADR-029](adr-029-mapbackend-strategy.md) | [Decision](#decision) |
+| 1.0     | 2026-01-21 | Accepted     | Initial version, pyrsistent-only approach                                            | [Decision](#decision) |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

@@ -469,10 +469,10 @@ Alternative is associative with an identity element but is generally not commuta
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                 | Evidence      |
-| ------- | ---------- | ------------ | ----------------------------------------------- | ------------- |
-| 7.1     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC | Decision body |
-| 6.0     | 2026-01-23 | Accepted     | Initial minimal operator set                    | Decision body |
+| Version | Date       | Change Class | Authority Delta                                 | Evidence                                                                |
+| ------- | ---------- | ------------ | ----------------------------------------------- | ----------------------------------------------------------------------- |
+| 7.1     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC | [Performance and Stability Targets](#performance-and-stability-targets) |
+| 6.0     | 2026-01-23 | Accepted     | Initial minimal operator set                    | [Decision](#decision)                                                   |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
