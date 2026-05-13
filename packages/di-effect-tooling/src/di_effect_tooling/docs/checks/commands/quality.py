@@ -17,6 +17,11 @@ import di_effect_tooling.docs.quality.corpus.depth as corpus_depth
 import di_effect_tooling.docs.quality.corpus.no_cjk as corpus_no_cjk
 import di_effect_tooling.docs.quality.corpus.size as corpus_size
 import di_effect_tooling.docs.quality.corpus.uniqueness as corpus_uniqueness
+import di_effect_tooling.docs.quality.decisions.adr_code_links as adr_code_links_runtime
+import di_effect_tooling.docs.quality.decisions.adr_metadata as adr_metadata_runtime
+import di_effect_tooling.docs.quality.decisions.dec_code_links as dec_code_links_runtime
+import di_effect_tooling.docs.quality.decisions.dec_metadata as dec_metadata_runtime
+import di_effect_tooling.docs.quality.decisions.decision_integrity as decision_integrity_runtime
 import di_effect_tooling.docs.quality.markdown.lint_check as markdown_lint_check
 import di_effect_tooling.docs.quality.scan_runtime as scan_runtime
 import di_effect_tooling.docs.quality.signals.freshness as docs_freshness
@@ -55,8 +60,11 @@ def _run_mermaid_render_scan(args: object) -> int:
     return scan_runtime.run_simple_scan(args, title='Mermaid render')
 
 
-adr_code_links_validation = _scan_surface('ADR code links')
-adr_metadata_validation = _scan_surface('ADR metadata')
+adr_code_links_validation = RuntimeNamespace(run=adr_code_links_runtime.run)
+adr_metadata_validation = RuntimeNamespace(run=adr_metadata_runtime.run)
+dec_code_links_validation = RuntimeNamespace(run=dec_code_links_runtime.run)
+dec_metadata_validation = RuntimeNamespace(run=dec_metadata_runtime.run)
+decision_integrity_validation = RuntimeNamespace(run=decision_integrity_runtime.run)
 ssot_metadata_validation = _scan_surface('SSOT metadata')
 superseded_adr_refs_validation = _scan_surface('Superseded ADR references')
 version_history_validation = _scan_surface('Version history')
@@ -92,6 +100,11 @@ _COMMON_PATHS_ARGUMENT = typer.Argument(
 _ADR_PATHS_ARGUMENT = typer.Argument(
     None,
     help='ADR files or directories to scan.',
+)
+
+_DEC_PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='DEC files or directories to scan.',
 )
 
 _FRESHNESS_PATHS_ARGUMENT = typer.Argument(
@@ -133,6 +146,12 @@ _WARN_ONLY_OPTION = typer.Option(
     False,
     '--warn-only',
     help='Report findings without failing.',
+)
+
+_UPDATE_DERIVED_OPTION = typer.Option(
+    False,
+    '--update-derived',
+    help='Rewrite derived implementation-to-decision rows from the forward mapping.',
 )
 
 
@@ -220,11 +239,49 @@ def _adr_metadata(
 @app.command(name='adr-code-links')
 def _adr_code_links(
     ctx: typer.Context,
+    update_derived: bool = _UPDATE_DERIVED_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=adr_code_links_validation.run)
+
+
+@app.command(name='dec-metadata')
+def _dec_metadata(
+    ctx: typer.Context,
+    paths: List[Path] = _DEC_PATHS_ARGUMENT,
+    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(
+        locals(),
+        post_prepare=apply_scoped_target_paths,
+        runner=dec_metadata_validation.run,
+    )
+
+
+@app.command(name='dec-code-links')
+def _dec_code_links(
+    ctx: typer.Context,
+    update_derived: bool = _UPDATE_DERIVED_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(locals(), runner=dec_code_links_validation.run)
+
+
+@app.command(name='decision-integrity')
+def _decision_integrity(
+    ctx: typer.Context,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(locals(), runner=decision_integrity_validation.run)
 
 
 @app.command(name='superseded-adr-refs')

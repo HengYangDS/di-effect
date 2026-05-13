@@ -9,9 +9,9 @@ Date: 2026-04-14
 - **Priority**: P0
 - **Status**: Accepted
 - **Decision Date**: 2026-01-21
-- **Updated**: 2026-02-28
-- **Last Updated**: 2026-03-01
-- **Latest Version**: 3.5
+- **Decision Version**: 3.5
+- **Decision Change Date**: 2026-02-28
+- **Record Review Date**: 2026-05-13
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
@@ -45,7 +45,7 @@ Date: 2026-04-14
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
-- [Version History](#version-history)
+- [Decision Change Ledger](#decision-change-ledger)
 
 ---
 
@@ -355,13 +355,13 @@ Notes:
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                          |
-| ------- | ---------- | ----------------------------------------------- |
-| 3.5     | 2026-02-28 | Doc maintenance: update Result import paths.    |
-| 3.4     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
-| 1.0     | 2026-01-21 | Initial three-layer concept                     |
+| Version | Date       | Change Class | Authority Delta                                 | Evidence      |
+| ------- | ---------- | ------------ | ----------------------------------------------- | ------------- |
+| 3.5     | 2026-02-28 | Amended      | Doc maintenance: update Result import paths.    | Decision body |
+| 3.4     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC | Decision body |
+| 1.0     | 2026-01-21 | Accepted     | Initial three-layer concept                     | Decision body |
 
 [ref-1]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
 [ref-2]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py

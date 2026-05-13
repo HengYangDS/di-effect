@@ -1,21 +1,27 @@
 ---
 id: DEC-004-architecture-checks-python
+kind: DEC
 status: accepted
-owner: unassigned
+owner: architecture-committee
 date: 2026-03-08
+decision_version: 1.1
+decision_changed: 2026-05-12
+record_reviewed: 2026-05-13
 summary: Adopt Import Linter for import-boundary checks (compat must not import core; core must not import extension packages).
 supersedes:
 superseded_by:
 links:
-
-  - openspec/specs/layer-direction/spec.md
-  - openspec/specs/package-isolation/spec.md
 ---
 
-# Python Architecture Checks
+# DEC-004: Python Architecture Checks
 
-- **Last Updated**: 2026-03-22
+- **Record Review Date**: 2026-05-13
+- **Decision Makers**: Architecture Committee | Repository Steward
 - **Status**: Accepted
+- **Decision Date**: 2026-03-08
+- **Decision Version**: 1.1
+- **Decision Change Date**: 2026-05-12
+- **Scope**: Python architecture checks | Import boundaries | Quality tooling
 - **Reference map**: [DEC Index](../README.md)
 
 ## Summary
@@ -64,7 +70,7 @@ links:
 - Import graphs can be exported for deeper dependency analysis when the relevant scope requires it.
 - Security and dependency audits are available through package-owned
   `di-effect repo check quality ...` entries.
-- Docstring coverage is available via a repo run script.
+- Docstring coverage is available through `di-effect repo check quality docstr-coverage`.
 
 ---
 
@@ -79,6 +85,15 @@ links:
 - Import Linter: <https://github.com/seddonym/import-linter>
 - Layer direction spec: [`openspec/specs/layer-direction/spec.md`][ref-1]
 - Package isolation spec: [`openspec/specs/package-isolation/spec.md`][ref-2]
+
+---
+
+## Decision Change Ledger
+
+| Version | Date       | Change Class | Authority Delta                              | Evidence      |
+| ------- | ---------- | ------------ | -------------------------------------------- | ------------- |
+| 1.1     | 2026-05-12 | Amended      | Normalize DEC metadata and command reference | Decision body |
+| 1.0     | 2026-03-22 | Accepted     | Initial Python architecture checks record    | Decision body |
 
 [ref-1]: ../../../openspec/specs/layer-direction/spec.md
 [ref-2]: ../../../openspec/specs/package-isolation/spec.md

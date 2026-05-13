@@ -16,6 +16,7 @@ from typing import Dict
 from typing import Iterable
 from typing import List
 from typing import Mapping
+from typing import Match
 from typing import Optional
 from typing import Sequence
 from typing import Set
@@ -34,8 +35,18 @@ from di_effect_tooling.repo.paths.strings import normalize_rel_path
 _DOC_ID_RE = re.compile(r'^DOC-([A-Z0-9]+)-(\d{3,})$')
 _HEADING_RE = re.compile(r'^#\s+(.+?)\s*$', re.MULTILINE)
 _STATUS_LINE_RE = re.compile(r'^(?:status|-\s+\*\*Status\*\*):\s*(.+?)\s*$', re.I | re.M)
+_BODY_STATUS_LINE_RE = re.compile(r'^-\s+\*\*Status\*\*:[ \t]*(.+?)\s*$', re.I | re.M)
 _MARKDOWN_LINK_RE = re.compile(r'^\[`?([^`\]]+)`?\]\([^)]+\)$')
 _DEFAULT_OWNER = 'architecture-committee'
+_REGISTRY_STATUSES = {
+    'accepted',
+    'active',
+    'archived',
+    'complete',
+    'deprecated',
+    'draft',
+    'superseded',
+}
 _NON_SOURCE_STATUSES = {'archived', 'deprecated', 'draft', 'superseded'}
 _REGISTRY_MD_MIN_CELLS = 4
 _REGISTRY_MD_NOTES_CELL_INDEX = 4
@@ -259,6 +270,7 @@ def _build_document_row(
     doc_type = _resolve_doc_type(rel_path, domain, existing)
     owner = str(existing.get('owner') or domain.get('default_owner') or _DEFAULT_OWNER)
     review_after = str(existing.get('review_after') or _default_review_after())
+    source_of_truth = _resolve_source_of_truth(existing, status, doc_type)
     return {
         'doc_id': doc_id,
         'path': rel_path,
@@ -268,7 +280,11 @@ def _build_document_row(
         'status': status,
         'owner': owner,
         'review_after': review_after,
-        'source_of_truth': _resolve_source_of_truth(existing, status, doc_type),
+        'source_of_truth': source_of_truth,
+        'knowledge_class': _resolve_knowledge_class(existing, rel_path, status, doc_type),
+        'authority': _resolve_authority(existing, rel_path, status, source_of_truth),
+        'render': _resolve_render(existing, rel_path),
+        'portal': _resolve_portal(existing, rel_path, status, doc_type, source_of_truth),
         'notes': str(existing.get('notes') or ''),
     }
 
@@ -312,27 +328,40 @@ def _resolve_title(path: Path, rel_path: str) -> str:
 def _resolve_status(path: Path, rel_path: str, existing: Mapping[str, object]) -> str:
     raw_existing_status = str(existing.get('status') or '').strip()
     existing_status = _normalize_status(raw_existing_status) if raw_existing_status else ''
+    if existing_status and existing_status not in _REGISTRY_STATUSES:
+        existing_status = ''
+    declared = _read_declared_status(path, rel_path)
+    declared_status = _normalize_status(declared) if declared else ''
+    if declared_status and declared_status not in _REGISTRY_STATUSES:
+        declared_status = ''
     if '/archive/' in f'/{rel_path}':
         if existing_status and existing_status != 'active':
             return existing_status
+        if declared_status and declared_status != 'active':
+            return declared_status
         return 'archived'
     if existing_status:
         return existing_status
-    declared = _read_declared_status(path)
-    if declared:
-        return _normalize_status(declared)
+    if declared_status:
+        return declared_status
     return 'active'
 
 
-def _read_declared_status(path: Path) -> str:
+def _read_declared_status(path: Path, rel_path: str) -> str:
     try:
         content = read_text(path, encoding='utf-8')
     except OSError:
         return ''
-    match = _STATUS_LINE_RE.search(content)
+    match = _declared_status_match(content, rel_path)
     if match is None:
         return ''
     return match.group(1).split('|', 1)[0].strip()
+
+
+def _declared_status_match(content: str, rel_path: str) -> Optional[Match[str]]:
+    if _is_primary_decision_record_path(rel_path):
+        return _BODY_STATUS_LINE_RE.search(content)
+    return _STATUS_LINE_RE.search(content)
 
 
 def _normalize_status(value: str) -> str:
@@ -345,6 +374,9 @@ def _resolve_doc_type(
     domain: Mapping[str, object],
     existing: Mapping[str, object],
 ) -> str:
+    domain_code = _domain_code(domain)
+    if _is_decision_record_path(rel_path, domain_code):
+        return 'decision'
     existing_type = str(existing.get('type') or '').strip().lower()
     if existing_type:
         return existing_type
@@ -362,6 +394,34 @@ def _resolve_doc_type(
     return 'spec'
 
 
+def _is_decision_record_path(rel_path: str, domain_code: str) -> bool:
+    prefix = domain_code.lower()
+    if domain_code not in {'ADR', 'DEC'}:
+        return False
+    lowered = rel_path.lower()
+    return lowered.startswith(
+        (
+            f'{prefix}/accepted/{prefix}-',
+            f'{prefix}/archive/{prefix}-',
+        )
+    ) and bool(
+        re.match(
+            rf'^{prefix}/(?:accepted|archive)/{prefix}-\d{{3}}-[^/]+\.md$',
+            lowered,
+        )
+    )
+
+
+def _is_primary_decision_record_path(rel_path: str) -> bool:
+    lowered = rel_path.lower()
+    return bool(
+        re.match(
+            r'^(adr|dec)/(?:accepted|archive)/\1-\d{3}-[^/]+\.md$',
+            lowered,
+        )
+    )
+
+
 def _is_template_path(rel_path: str) -> bool:
     lowered = rel_path.lower()
     return '/templates/' in f'/{lowered}' or lowered.endswith('-template.md')
@@ -372,6 +432,73 @@ def _resolve_source_of_truth(existing: Mapping[str, object], status: str, doc_ty
         return bool(existing.get('source_of_truth'))
     _ = doc_type
     return status not in _NON_SOURCE_STATUSES
+
+
+def _resolve_knowledge_class(
+    existing: Mapping[str, object],
+    rel_path: str,
+    status: str,
+    doc_type: str,
+) -> str:
+    existing_value = str(existing.get('knowledge_class') or '').strip()
+    if existing_value:
+        return existing_value
+    if _is_archival_record(rel_path, status, doc_type):
+        return 'archival'
+    if doc_type in {'decision', 'spec', 'reference', 'index'}:
+        return 'normative'
+    if doc_type in {'guide', 'how-to', 'tutorial', 'template', 'plan'}:
+        return 'procedural'
+    return 'descriptive'
+
+
+def _resolve_authority(
+    existing: Mapping[str, object],
+    rel_path: str,
+    status: str,
+    source_of_truth: bool,
+) -> str:
+    existing_value = str(existing.get('authority') or '').strip()
+    if existing_value:
+        return existing_value
+    if _is_archival_record(rel_path, status, ''):
+        return 'historical'
+    if rel_path.startswith('_generated/'):
+        return 'derived'
+    return 'canonical' if source_of_truth else 'derived'
+
+
+def _resolve_render(existing: Mapping[str, object], rel_path: str) -> str:
+    existing_value = str(existing.get('render') or '').strip()
+    if existing_value:
+        return existing_value
+    return 'sphinx' if Path(rel_path).suffix.lower() == '.md' else 'skip'
+
+
+def _resolve_portal(
+    existing: Mapping[str, object],
+    rel_path: str,
+    status: str,
+    doc_type: str,
+    source_of_truth: bool,
+) -> bool:
+    if 'portal' in existing:
+        return bool(existing.get('portal'))
+    if not source_of_truth:
+        return False
+    if rel_path.startswith('_generated/'):
+        return False
+    if _is_archival_record(rel_path, status, doc_type):
+        return False
+    return doc_type != 'template'
+
+
+def _is_archival_record(rel_path: str, status: str, doc_type: str) -> bool:
+    return (
+        status in {'archived', 'deprecated', 'superseded'}
+        or doc_type == 'archive'
+        or '/archive/' in f'/{rel_path}'
+    )
 
 
 def _default_review_after() -> str:

@@ -226,6 +226,12 @@ def _build_docs_context(request: '_PolicyStepBuildRequest') -> PolicyStepContext
         raw_adr_targets,
         label='adr-docs',
     )
+    raw_dec_targets = [path for path in ssot_targets if path.startswith(f'{DOCS_DIRNAME}/dec/')]
+    dec_targets_file = _target_file_for_too_large_targets(
+        request.root,
+        raw_dec_targets,
+        label='dec-docs',
+    )
 
     return {
         'mermaid_command': mermaid_command,
@@ -245,6 +251,8 @@ def _build_docs_context(request: '_PolicyStepBuildRequest') -> PolicyStepContext
         'ssot_scan_targets_file': ssot_targets_file,
         'adr_targets': _inline_targets(raw_adr_targets),
         'adr_targets_file': adr_targets_file,
+        'dec_targets': _inline_targets(raw_dec_targets),
+        'dec_targets_file': dec_targets_file,
     }
 
 

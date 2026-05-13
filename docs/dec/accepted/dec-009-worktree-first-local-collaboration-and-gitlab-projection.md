@@ -1,23 +1,30 @@
 ---
 id: DEC-009-worktree-first-local-collaboration-and-gitlab-projection
+kind: DEC
 status: accepted
 owner: architecture-committee
 date: 2026-04-07
-updated: 2026-04-07
+decision_version: 1.1
+decision_changed: 2026-05-12
+record_reviewed: 2026-05-13
 summary: Adopt worktree-first local collaboration, GitLab remote projection, and remove second-authority/fixed-seat canonical semantics.
 supersedes:
-  - DEC-006-enterprise-agentic-control-plane
-  - DEC-007-provider-boundary-and-single-master-enforcement
 superseded_by:
 links:
   - docs/adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
   - rules/agents/coordination.md
 ---
 
-# Worktree-First Local Collaboration and GitLab Projection
+# DEC-009: Worktree-First Local Collaboration and GitLab Projection
 
-- **Last Updated**: 2026-04-07
+- **Record Review Date**: 2026-05-13
+- **Decision Makers**: Architecture Committee | Repository Steward
 - **Status**: Accepted
+- **Decision Date**: 2026-04-07
+- **Decision Version**: 1.1
+- **Decision Change Date**: 2026-05-12
+- **Supersedes**: DEC-006, DEC-007
+- **Scope**: Collaboration workflow | Worktree parallelism | GitLab projection
 - **Reference map**: [DEC Index](../README.md)
 
 ## Summary
@@ -66,3 +73,12 @@ avoidable semantic residue.
 - Keep a second authority as canonical task authority (rejected: unnecessary second center).
 - Keep fixed seat counts as architecture (rejected: overfit historical org shape).
 - Make GitLab local execution truth (rejected: violates local-first runtime boundary).
+
+---
+
+## Decision Change Ledger
+
+| Version | Date       | Change Class | Authority Delta                       | Evidence      |
+| ------- | ---------- | ------------ | ------------------------------------- | ------------- |
+| 1.1     | 2026-05-12 | Amended      | Normalize DEC metadata and versioning | Decision body |
+| 1.0     | 2026-04-07 | Accepted     | Initial collaboration decision        | Decision body |

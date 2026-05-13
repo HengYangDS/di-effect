@@ -8,10 +8,10 @@ Date: 2026-04-14
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P2
 - **Status**: Accepted
-- **Last Updated**: 2026-04-19
+- **Record Review Date**: 2026-05-13
 - **Decision Date**: 2026-01-26
-- **Updated**: 2026-04-19
-- **Latest Version**: 1.1
+- **Decision Version**: 1.1
+- **Decision Change Date**: 2026-04-19
 - **Scope**: [di-effect-orchestration](../../../packages/di-effect-orchestration/README.md) / Module
   / orchestration adapters
 - **Constraints**: See [Constraints](#constraints)
@@ -46,7 +46,7 @@ Date: 2026-04-14
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
-- [Version History](#version-history)
+- [Decision Change Ledger](#decision-change-ledger)
 
 ---
 
@@ -411,12 +411,12 @@ class OrchestrationAdapter(Protocol):
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                        |
-| ------- | ---------- | --------------------------------------------- |
-| 1.1     | 2026-04-19 | Clarify adapter boundary vs durable execution |
-| 1.0     | 2026-01-26 | Initial version                               |
+| Version | Date       | Change Class | Authority Delta                               | Evidence      |
+| ------- | ---------- | ------------ | --------------------------------------------- | ------------- |
+| 1.1     | 2026-04-19 | Clarified    | Clarify adapter boundary vs durable execution | Decision body |
+| 1.0     | 2026-01-26 | Accepted     | Initial version                               | Decision body |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

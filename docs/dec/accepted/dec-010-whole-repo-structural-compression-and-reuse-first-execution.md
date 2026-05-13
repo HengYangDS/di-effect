@@ -1,9 +1,12 @@
 ---
 id: DEC-010-whole-repo-structural-compression-and-reuse-first-execution
+kind: DEC
 status: accepted
 owner: architecture-committee
 date: 2026-04-18
-updated: 2026-04-18
+decision_version: 1.0
+decision_changed: 2026-04-18
+record_reviewed: 2026-05-13
 summary: Adopt whole-repo structural compression and reuse-first code reduction as an explicit optimization target under semantic-fidelity constraints.
 supersedes:
 superseded_by:
@@ -14,10 +17,12 @@ links:
 
 # DEC-010: Whole-Repo Structural Compression and Reuse-First Execution
 
-- **Last Updated**: 2026-04-18
+- **Record Review Date**: 2026-05-13
 - **Decision Makers**: Architecture Committee | Repository Steward
 - **Status**: Accepted
 - **Decision Date**: 2026-04-18
+- **Decision Version**: 1.0
+- **Decision Change Date**: 2026-04-18
 - **Scope**: Kernel convergence | Tooling policy | Whole-repo execution posture
 - **Reference map**: [DEC Index](../README.md)
 
@@ -139,8 +144,8 @@ Indicative planning baseline for the active convergence program:
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change          |
-| ------- | ---------- | --------------- |
-| 1.0     | 2026-04-18 | Initial version |
+| Version | Date       | Change Class | Authority Delta | Evidence      |
+| ------- | ---------- | ------------ | --------------- | ------------- |
+| 1.0     | 2026-04-18 | Accepted     | Initial version | Decision body |

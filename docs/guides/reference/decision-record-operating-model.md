@@ -1,0 +1,237 @@
+---
+Status: Active
+Date: 2026-05-12
+---
+
+# Decision Record Operating Model
+
+- **Status**: Active
+- **Last Updated**: 2026-05-13
+- **Scope**: ADR and DEC lifecycle, versioning, authority, and quality gates
+- **Owner**: Architecture Committee
+- **Reference map**: [Reference Guides Index](README.md)
+
+This guide is the operating contract for repository decision records. It defines the shared system
+behind Architecture Decision Records (ADR) and tooling/process Decision Records (DEC), while keeping
+their authority boundaries separate.
+
+---
+
+## Purpose
+
+Decision records exist to preserve durable judgment. They do not replace specifications, runbooks,
+generated registries, or code. A good decision record answers four questions with no ambiguity:
+
+1. **Position**: which authority surface owns this subject?
+1. **Meaning**: what ruling constrains future work?
+1. **Role**: which downstream specs, code, tools, or processes must obey it?
+1. **Evidence**: why is this ruling still credible?
+
+ADR and DEC share one record mechanism because they both preserve decisions. They differ only in
+subject ownership: ADR governs architecture, while DEC governs process and tooling authority.
+
+---
+
+## Authority Model
+
+Decision records are durable rulings, not current behavior specifications.
+
+| Surface          | Owns                                                                    | Does Not Own                                     |
+| ---------------- | ----------------------------------------------------------------------- | ------------------------------------------------ |
+| Tao              | Judgment, compression, boundary, and evidence interpretation            | Concrete implementation paths                    |
+| ADR              | Architecture invariants, runtime semantics, package ontology, contracts | Tool workflow, collaboration mechanics, runbooks |
+| DEC              | Tooling, process, projection, collaboration, command-plane choices      | Kernel architecture or live behavior contracts   |
+| OpenSpec spec    | Current behavior requirements and scenarios                             | Historical decision rationale                    |
+| Guide / runbook  | How to use, operate, or execute                                         | Durable authority unless backed by ADR/DEC/spec  |
+| Registry / index | Derived navigation and inventory                                        | New truth not present in source decision records |
+
+When two surfaces appear to conflict, use the smallest authoritative surface that owns the subject.
+If the subject is behavior, update OpenSpec. If it is architecture, update ADR. If it is tooling or
+process, update DEC. If it is only usage, update a guide or runbook.
+
+---
+
+## Record Kinds
+
+### ADR
+
+Use an ADR when a change modifies or establishes:
+
+- kernel semantics, runtime contracts, type or error boundaries;
+- package topology, package ontology, or canonical host ownership;
+- architecture-level extension contracts, portability boundaries, or invariants;
+- repository-system architecture that constrains implementation choices.
+
+### DEC
+
+Use a DEC when a change modifies or establishes:
+
+- tooling selection, command-plane policy, collaboration model, or projection mechanics;
+- documentation, registry, OpenSpec, worktree, CI, or agent workflow policy;
+- operational authority that is durable but not a kernel/runtime architecture decision.
+
+---
+
+## Lifecycle
+
+| Status     | Directory        | Meaning                                               | Rules                                   |
+| ---------- | ---------------- | ----------------------------------------------------- | --------------------------------------- |
+| Draft      | `templates/`     | Starting point or unaccepted proposal shape           | Not normative                           |
+| Accepted   | `accepted/`      | Active decision                                       | Appears in active reading order         |
+| Superseded | `archive/`       | Historical record replaced by another decision        | Must declare a valid superseding record |
+| Archived   | archive-only use | Historical non-decision material, not primary ADR/DEC | Not used for primary ADR/DEC files      |
+
+Accepted records must not live under `archive/`. Superseded primary records must not live under
+`accepted/`. Supersession is a graph edge, not a prose-only note.
+
+---
+
+## Version Semantics
+
+Decision records carry two clocks and one ledger. They must not collapse these concepts.
+
+| Field                  | Meaning                                       | Update When                                        |
+| ---------------------- | --------------------------------------------- | -------------------------------------------------- |
+| `Decision Date`        | Date the decision was first accepted          | Only when the record is created                    |
+| `Decision Version`     | Latest semantic decision revision             | When the ruling or its normative rationale changes |
+| `Decision Change Date` | Date of the latest semantic decision revision | Same time as `Decision Version`                    |
+| `Record Review Date`   | Documentation freshness and schema review     | Editorial maintenance or decision-record migration |
+| Registry `updated`     | Generated DocOS registry materialization date | Registry sync regenerates derived artifacts        |
+
+`Latest Version`, body-level `Updated`, and body-level `Last Updated` are deprecated for primary
+ADR/DEC files. They mixed semantic decision changes with document maintenance and made changelogs
+look precise while staying ambiguous.
+
+`Decision Change Ledger` is the only changelog for semantic decision authority. Its latest row must
+match `Decision Version` and `Decision Change Date`.
+
+### Change Classes
+
+| Class        | Meaning                                                                |
+| ------------ | ---------------------------------------------------------------------- |
+| `Accepted`   | Initial accepted ruling.                                               |
+| `Amended`    | Normative ruling changed without replacing the decision identity.      |
+| `Clarified`  | Existing ruling made more precise without expanding its authority.     |
+| `Mechanized` | Enforcement, generated surfaces, or implementation evidence was added. |
+| `Superseded` | Record lost current authority and now points to a replacing decision.  |
+
+Editorial cleanup that does not change the ruling updates `Record Review Date` only. It must not
+increment `Decision Version` and must not add a ledger row.
+
+### Ledger Shape
+
+Primary ADR/DEC records must use this table:
+
+| Version | Date       | Change Class | Authority Delta | Evidence      |
+| ------- | ---------- | ------------ | --------------- | ------------- |
+| 1.0     | YYYY-MM-DD | Accepted     | Initial ruling  | Decision body |
+
+The table is newest-first. `Authority Delta` states what changed in the ruling. `Evidence` points to
+the body section, linked spec, implementation proof, registry, or generated artifact that supports
+the change.
+
+---
+
+## Required Structure
+
+Primary ADR and DEC files must have:
+
+- canonical file name: `adr-###-slug.md` or `dec-###-slug.md`;
+- canonical H1: `# ADR-###: Title` or `# DEC-###: Title`;
+- metadata block with status, dates, `Decision Version`, `Decision Change Date`,
+  `Record Review Date`, scope, and reference map;
+- `Decision Change Ledger` table with newest semantic decision change first;
+- source-map coverage in README/index, dependency map, registry, and implementation link registry
+  when the decision binds implementation paths.
+
+DEC files additionally use frontmatter as their machine-readable record header. ADR files may keep
+their existing DocOS frontmatter, but their body metadata is still authoritative for ADR checks. DEC
+frontmatter uses `decision_changed` and `record_reviewed`; `updated` is not valid for primary DEC
+records.
+
+---
+
+## Supersession
+
+Supersession rules:
+
+- archived primary records must declare `Superseded By`;
+- accepted records that replace older records should declare `Supersedes`;
+- every declared target must exist;
+- accepted records may supersede archived records;
+- archived records may point to accepted records;
+- supersession edges must not form cycles;
+- a superseded record may be linked for history, but must not be cited as current truth.
+
+---
+
+## Implementation Links
+
+Decision-to-code or decision-to-implementation links are required when a decision binds concrete
+packages, commands, configs, specs, hooks, generated artifacts, or operational directories.
+
+The registry must be bidirectional:
+
+- ADRs use [`docs/adr/adr-code-links.md`](../../adr/adr-code-links.md);
+- DECs use [`docs/dec/dec-code-links.md`](../../dec/dec-code-links.md).
+
+The forward table is the authored source. The reverse table is derived from it in canonical path
+order so a reader can start from code or config and find the governing decision. After editing a
+forward table, regenerate the derived side before running the check:
+
+```bash
+di-effect docs check quality adr-code-links --update-derived
+di-effect docs check quality dec-code-links --update-derived
+```
+
+---
+
+## Required Checks
+
+Run these checks after any ADR/DEC change:
+
+```bash
+di-effect docs check quality adr-metadata
+di-effect docs check quality adr-code-links
+di-effect docs check quality dec-metadata
+di-effect docs check quality dec-code-links
+di-effect docs check quality decision-integrity
+di-effect docs sync registry --check
+di-effect docs artifacts control --check
+di-effect docs toctree --check
+```
+
+Changed-scope policy runs the same checks for ADR and DEC surfaces. Full decision audits should use
+the unscoped commands above.
+
+---
+
+## Closeout
+
+Decision-record governance changes close through the
+[Decision Record Governance Closeout Plan](../../operations/decision-record-closeout-plan.md). That
+plan defines the review order, archive readiness criteria, and post-closeout backlog so routine ADR
+or DEC edits do not have to rediscover the governance boundary.
+
+---
+
+## Maintenance Rules
+
+- Add or move a primary record only with its README/index, dependency map, implementation links, and
+  registry sync.
+- Prefer updating an existing decision over adding a new one when the subject and authority boundary
+  are unchanged.
+- Create a new record when the ruling changes ownership, reverses prior authority, or establishes a
+  new durable boundary.
+- Do not preserve retired authority with forwarding records, alias shells, or compatibility
+  exceptions outside the approved compatibility boundary.
+- Keep prose concise: state the ruling, its reason, its consequences, and its evidence.
+
+---
+
+## Version History
+
+| Version | Date       | Change                                           |
+| ------- | ---------- | ------------------------------------------------ |
+| 2.0     | 2026-05-13 | Split decision change ledger from record review  |
+| 1.0     | 2026-05-12 | Define ADR/DEC operating model and quality gates |

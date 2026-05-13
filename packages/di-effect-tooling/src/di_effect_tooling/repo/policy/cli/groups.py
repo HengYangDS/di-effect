@@ -78,8 +78,15 @@ _GROUP_RULES: Tuple[dict, ...] = (
     },
     {
         'group': 'docs',
-        'label_tokens': ('markdown', 'doc ', 'docs', 'mermaid', 'adr'),
-        'requires': ('docs', 'docs_ssot', 'docs_ssot_md', 'docs_ssot_adr', 'markdown'),
+        'label_tokens': ('markdown', 'doc ', 'docs', 'mermaid', 'adr', 'dec'),
+        'requires': (
+            'docs',
+            'docs_ssot',
+            'docs_ssot_md',
+            'docs_ssot_adr',
+            'docs_ssot_dec',
+            'markdown',
+        ),
     },
     {
         'group': 'python_quality',

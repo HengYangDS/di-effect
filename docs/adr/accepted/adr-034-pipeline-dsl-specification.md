@@ -8,10 +8,10 @@ Date: 2026-04-14
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P1
 - **Status**: Accepted
-- **Last Updated**: 2026-03-01
+- **Record Review Date**: 2026-05-13
 - **Decision Date**: 2026-01-26
-- **Updated**: 2026-02-11
-- **Latest Version**: 1.2
+- **Decision Version**: 1.2
+- **Decision Change Date**: 2026-02-11
 - **Scope**: [di-effect-data](../../../packages/di-effect-data/README.md) / Module / pipeline DSL
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
@@ -40,7 +40,7 @@ Date: 2026-04-14
 
 - [References](#references)
 - [Appendix](#appendix)
-- [Version History](#version-history)
+- [Decision Change Ledger](#decision-change-ledger)
 
 ---
 
@@ -314,13 +314,13 @@ class PipelineSpec:
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                                                        |
-| ------- | ---------- | ----------------------------------------------------------------------------- |
-| 1.2     | 2026-02-11 | Allow StepSpec fn to accept Computation/Effect wrappers                       |
-| 1.1     | 2026-02-03 | Allow edge inference from inputs/outputs and step references in builder edges |
-| 1.0     | 2026-01-26 | Initial version                                                               |
+| Version | Date       | Change Class | Authority Delta                                                               | Evidence      |
+| ------- | ---------- | ------------ | ----------------------------------------------------------------------------- | ------------- |
+| 1.2     | 2026-02-11 | Amended      | Allow StepSpec fn to accept Computation/Effect wrappers                       | Decision body |
+| 1.1     | 2026-02-03 | Amended      | Allow edge inference from inputs/outputs and step references in builder edges | Decision body |
+| 1.0     | 2026-01-26 | Accepted     | Initial version                                                               | Decision body |
 
 [ref-1]: ../../../packages/di-effect-core/src/di_effect_core/computation/core.py
 [ref-10]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml

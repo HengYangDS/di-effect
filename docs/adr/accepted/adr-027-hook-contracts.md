@@ -8,10 +8,10 @@ Date: 2026-04-14
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P1
 - **Status**: Accepted
-- **Last Updated**: 2026-03-01
+- **Record Review Date**: 2026-05-13
 - **Decision Date**: 2026-01-26
-- **Updated**: 2026-02-18
-- **Latest Version**: 1.4
+- **Decision Version**: 1.4
+- **Decision Change Date**: 2026-02-18
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core / hooks
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
@@ -46,7 +46,7 @@ Date: 2026-04-14
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
-- [Version History](#version-history)
+- [Decision Change Ledger](#decision-change-ledger)
 
 ---
 
@@ -338,15 +338,15 @@ def emit_event(pm, event) -> None:
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                                                  |
-| ------- | ---------- | ----------------------------------------------------------------------- |
-| 1.4     | 2026-02-18 | Align hook module paths to `hooks.core` and optional hooks adapter      |
-| 1.3     | 2026-02-10 | Add schema_version + context identifiers + error_code in event payloads |
-| 1.2     | 2026-01-31 | Switch to event envelope (`on_event`) and encoder hook (`encode`)       |
-| 1.1     | 2026-01-29 | Reinforce data-only hooks and dependency policy                         |
-| 1.0     | 2026-01-26 | Initial version                                                         |
+| Version | Date       | Change Class | Authority Delta                                                         | Evidence      |
+| ------- | ---------- | ------------ | ----------------------------------------------------------------------- | ------------- |
+| 1.4     | 2026-02-18 | Clarified    | Align hook module paths to `hooks.core` and optional hooks adapter      | Decision body |
+| 1.3     | 2026-02-10 | Amended      | Add schema_version + context identifiers + error_code in event payloads | Decision body |
+| 1.2     | 2026-01-31 | Amended      | Switch to event envelope (`on_event`) and encoder hook (`encode`)       | Decision body |
+| 1.1     | 2026-01-29 | Amended      | Reinforce data-only hooks and dependency policy                         | Decision body |
+| 1.0     | 2026-01-26 | Accepted     | Initial version                                                         | Decision body |
 
 [ref-1]: ../../../packages/di-effect-core/src/di_effect_core/hooks/core.py
 [ref-2]: ../../../packages/di-effect-core/src/di_effect_core/hooks/core.py

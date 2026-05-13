@@ -9,11 +9,11 @@ Date: 2026-04-14
 - **Priority**: P0
 - **Status**: Accepted
 - **Decision Date**: 2026-04-11
-- **Updated**: 2026-04-11
-- **Latest Version**: 1.1
+- **Decision Version**: 1.2
+- **Decision Change Date**: 2026-05-12
 - **Scope**: [di-effect](../../../README.md) / Global / Package Ontology
 - **Constraints**: See [Constraints](#constraints)
-- **Last Updated**: 2026-04-11
+- **Record Review Date**: 2026-05-13
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: [ADR-040](adr-040-package-topology-and-canonical-host-convergence.md)
@@ -185,23 +185,23 @@ Within those tracks, package roles stay minimal:
 
 The target canonical package array is therefore:
 
-| Track        | Role         | Canonical package                     | Meaning                                                          |
-| ------------ | ------------ | ------------------------------------- | ---------------------------------------------------------------- |
-| `shared`     | `kernel`     | `di-effect-core`                      | pure kernel semantics                                            |
-| `shared`     | `foundation` | `di-effect-compat`                    | version and runtime compatibility boundary                       |
-| `shared`     | `foundation` | `di-effect-stdlib`                    | generic utility substrate                                        |
-| `shared`     | `contracts`  | `di-effect-contracts`                 | provider-neutral declarations, schemas, registries, manifests    |
-| `shared`     | `surface`    | `di-effect-core (runtime.invocation)` | CLI, MCP, API, web, and other invocation surfaces                |
-| `shared`     | `adapter`    | `di-effect-adapters`                  | provider-specific integrations and backend bindings              |
-| `shared`     | `proof`      | `di-effect-test`                      | shared verification helpers and fixtures                         |
-| `system`     | `subject`    | `di-effect-governance`                | subject-transition-chronicle and repository governance semantics |
-| `system`     | `surface`    | `di-effect-cli`                       | local human and agent interaction shell for the repository       |
-| `system`     | `operations` | `di-effect-tooling`                   | build, sync, generation, packaging, docsops, quality automation  |
-| `capability` | `subject`    | `di-effect-ai`                        | provider-neutral agent and model semantics                       |
-| `capability` | `subject`    | `di-effect-data`                      | data-domain runtime and transforms                               |
-| `capability` | `subject`    | `di-effect-orchestration`             | provider-neutral orchestration semantics                         |
-| `capability` | `subject`    | `di-effect-observability`             | provider-neutral observation semantics                           |
-| `capability` | `subject`    | `di-effect-security`                  | provider-neutral security semantics                              |
+| Track        | Role         | Canonical package         | Meaning                                                          |
+| ------------ | ------------ | ------------------------- | ---------------------------------------------------------------- |
+| `shared`     | `kernel`     | `di-effect-core`          | pure kernel semantics                                            |
+| `shared`     | `foundation` | `di-effect-compat`        | version and runtime compatibility boundary                       |
+| `shared`     | `foundation` | `di-effect-stdlib`        | generic utility substrate                                        |
+| `shared`     | `contracts`  | `di-effect-contracts`     | provider-neutral declarations, schemas, registries, manifests    |
+| `shared`     | `surface`    | `di-effect-surface`       | CLI, MCP, API, web, and other invocation surfaces                |
+| `shared`     | `adapter`    | `di-effect-adapters`      | provider-specific integrations and backend bindings              |
+| `shared`     | `proof`      | `di-effect-test`          | shared verification helpers and fixtures                         |
+| `system`     | `subject`    | `di-effect-governance`    | subject-transition-chronicle and repository governance semantics |
+| `system`     | `surface`    | `di-effect-cli`           | local human and agent interaction shell for the repository       |
+| `system`     | `operations` | `di-effect-tooling`       | build, sync, generation, packaging, docsops, quality automation  |
+| `capability` | `subject`    | `di-effect-ai`            | provider-neutral agent and model semantics                       |
+| `capability` | `subject`    | `di-effect-data`          | data-domain runtime and transforms                               |
+| `capability` | `subject`    | `di-effect-orchestration` | provider-neutral orchestration semantics                         |
+| `capability` | `subject`    | `di-effect-observability` | provider-neutral observation semantics                           |
+| `capability` | `subject`    | `di-effect-security`      | provider-neutral security semantics                              |
 
 There is intentionally no target-state root package for `db`, `cloud`, `api`, `web`, or `perf`.
 Those are staging shells or residue, not ontology anchors. `di-effect-cli` is treated differently:
@@ -427,7 +427,7 @@ It loses:
 - lineage/governed relationship models
 - repository self-correction loops and reflection facts
 
-### `di-effect-core (runtime.invocation)` Must Own Invocation
+### `di-effect-surface` Must Own Invocation
 
 All human-facing or agent-facing entry surfaces belong together:
 
@@ -460,7 +460,7 @@ shared shells:
 
 - governance meaning -> `di-effect-governance`
 - automation and operations -> `di-effect-tooling`
-- invocation surfaces -> `di-effect-core (runtime.invocation)`
+- invocation surfaces -> `di-effect-surface`
 - provider shells -> `di-effect-adapters`
 
 ---
@@ -767,12 +767,13 @@ and manifests. That is the root cause of repeated duplication and broken SSOT.
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                                                                         |
-| ------- | ---------- | ---------------------------------------------------------------------------------------------- |
-| 1.0     | 2026-04-11 | Initial first-principles package ontology and extension mode redesign                          |
-| 1.1     | 2026-04-11 | Reframe the package ontology as system/capability (`system` + `capability`) plus shared shells |
+| Version | Date       | Change Class | Authority Delta                                                                                | Evidence      |
+| ------- | ---------- | ------------ | ---------------------------------------------------------------------------------------------- | ------------- |
+| 1.2     | 2026-05-12 | Clarified    | Align shared surface ownership with the physical `di-effect-surface` package                   | Decision body |
+| 1.1     | 2026-04-11 | Amended      | Reframe the package ontology as system/capability (`system` + `capability`) plus shared shells | Decision body |
+| 1.0     | 2026-04-11 | Accepted     | Initial first-principles package ontology and extension mode redesign                          | Decision body |
 
 [ref-1]: adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
 [ref-2]: adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md

@@ -5,7 +5,7 @@ Date: 2026-04-14
 
 # Architecture Decision Records (ADR)
 
-- **Last Updated**: 2026-03-22
+- **Last Updated**: 2026-05-13
 - **Scope**: ADR index and reading guide
 - **Status**: Active
 - **Reference map**: [ADR Index](adr-index.md)
@@ -18,7 +18,9 @@ file stays the entry point.
 Tooling and process decisions live in a separate directory: [`docs/dec/`](../dec/README.md).
 
 Superseded records are kept under [`archive/`](archive/) and are not part of the default reading
-order. ADR audit materials and supporting analysis live under [`reports/`](reports/).
+order. ADR audit materials and supporting analysis live under [`reports/`](reports/). ADR/DEC
+lifecycle, versioning, supersession, and gate semantics are defined by the
+[Decision Record Operating Model](../guides/reference/decision-record-operating-model.md).
 
 ---
 
@@ -26,38 +28,43 @@ order. ADR audit materials and supporting analysis live under [`reports/`](repor
 
 ### Core, must-read
 
-| ADR                                                        | Title                                    | Topic                | Status   |
-| ---------------------------------------------------------- | ---------------------------------------- | -------------------- | -------- |
-| [ADR-001](accepted/adr-001-immutability.md)                | Core Data Structure Immutability         | Core data structures | Accepted |
-| [ADR-002](accepted/adr-002-effect-five-layer.md)           | Five-Layer Effect Architecture           | Core architecture    | Accepted |
-| [ADR-004](accepted/adr-004-di-run-return.md)               | Injector.run Return Semantics            | Dependency injection | Accepted |
-| [ADR-005](accepted/adr-005-scope-abstraction.md)           | Scope Lifecycle Abstraction              | Lifecycle            | Accepted |
-| [ADR-009](accepted/adr-009-type-variable-management.md)    | Type Variable Management                 | Type system          | Accepted |
-| [ADR-023](accepted/adr-023-result-type-definition.md)      | Result Type Definition                   | Type system          | Accepted |
-| [ADR-028](accepted/adr-028-error-channel-policy.md)        | Exception vs Result Error Channel Policy | Error boundary       | Accepted |
-| [ADR-029](accepted/adr-029-mapbackend-strategy.md)         | MapBackend Strategy and Diagnostics      | Core backends        | Accepted |
-| [ADR-030](accepted/adr-030-dependency-key-policy.md)       | Dependency Key Identity Policy           | Dependency identity  | Accepted |
-| [ADR-032](accepted/adr-032-python-portability-boundary.md) | Python Portability Package Boundary      | Python Portability   | Accepted |
-| [ADR-033](accepted/adr-033-dependency-cycle-policy.md)     | Dependency Cycle Policy                  | Dependency graph     | Accepted |
+| ADR                                                                                                 | Title                                                                | Topic                | Status   |
+| --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | -------------------- | -------- |
+| [ADR-001](accepted/adr-001-immutability.md)                                                         | Core Data Structure Immutability                                     | Core data structures | Accepted |
+| [ADR-002](accepted/adr-002-effect-five-layer.md)                                                    | Five-Layer Effect Architecture                                       | Core architecture    | Accepted |
+| [ADR-004](accepted/adr-004-di-run-return.md)                                                        | Injector.run Return Semantics                                        | Dependency injection | Accepted |
+| [ADR-005](accepted/adr-005-scope-abstraction.md)                                                    | Scope Lifecycle Abstraction                                          | Lifecycle            | Accepted |
+| [ADR-009](accepted/adr-009-type-variable-management.md)                                             | Type Variable Management                                             | Type system          | Accepted |
+| [ADR-023](accepted/adr-023-result-type-definition.md)                                               | Result Type Definition                                               | Type system          | Accepted |
+| [ADR-028](accepted/adr-028-error-channel-policy.md)                                                 | Exception vs Result Error Channel Policy                             | Error boundary       | Accepted |
+| [ADR-029](accepted/adr-029-mapbackend-strategy.md)                                                  | MapBackend Strategy and Diagnostics                                  | Core backends        | Accepted |
+| [ADR-030](accepted/adr-030-dependency-key-policy.md)                                                | Dependency Key Identity Policy                                       | Dependency identity  | Accepted |
+| [ADR-032](accepted/adr-032-python-portability-boundary.md)                                          | Python Portability Package Boundary                                  | Python Portability   | Accepted |
+| [ADR-033](accepted/adr-033-dependency-cycle-policy.md)                                              | Dependency Cycle Policy                                              | Dependency graph     | Accepted |
+| [ADR-038](accepted/adr-038-repo-ontology-and-projection-control-plane.md)                           | Repo Ontology and Projection Control Plane                           | Repo ontology        | Accepted |
+| [ADR-039](accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md) | Unified Subject-Transition Kernel and Docker-First Local Persistence | Repo kernel          | Accepted |
+| [ADR-040](accepted/adr-040-package-topology-and-canonical-host-convergence.md)                      | Package Topology and Canonical Host Convergence                      | Package topology     | Accepted |
+| [ADR-041](accepted/adr-041-mece-package-ontology-and-extension-modes.md)                            | MECE Package Ontology and Extension Modes                            | Package ontology     | Accepted |
 
 ### Recommended
 
-| ADR                                                             | Title                                        | Topic                 | Status   |
-| --------------------------------------------------------------- | -------------------------------------------- | --------------------- | -------- |
-| [ADR-003](accepted/adr-003-effect-standardization.md)           | Core Effect Type Standardization             | Type system           | Accepted |
-| [ADR-006](accepted/adr-006-constructor-injection.md)            | Constructor Injection Strategy               | Dependency injection  | Accepted |
-| [ADR-031](accepted/adr-031-field-capability-absorption.md)      | No-Facade Field Capability Absorption        | Capability absorption | Accepted |
-| [ADR-007](accepted/adr-007-exceptions-implementation.md)        | Framework Exceptions Taxonomy                | Error system          | Accepted |
-| [ADR-008](accepted/adr-008-backports-integration.md)            | Backports Integration                        | Python Portability    | Accepted |
-| [ADR-010](accepted/adr-010-async-processing.md)                 | Async Injector Architecture                  | Concurrency           | Accepted |
-| [ADR-011](accepted/adr-011-observability-strategy.md)           | Observability Strategy                       | Observability         | Accepted |
-| [ADR-012](accepted/adr-012-thread-safety.md)                    | Thread Safety Strategy                       | Concurrency           | Accepted |
-| [ADR-013](accepted/adr-013-progressive-compilation.md)          | Progressive Execution Plan Compilation       | Performance           | Accepted |
-| [ADR-020](accepted/adr-020-enterprise-architecture.md)          | Enterprise Architecture and Ecosystem Layout | Ecosystem planning    | Accepted |
-| [ADR-025](accepted/adr-025-optional-dependencies.md)            | Optional Dependency Resolution Policy        | Dependency management | Accepted |
-| [ADR-027](accepted/adr-027-hook-contracts.md)                   | Hook Contracts and Event Taxonomy            | Observability         | Accepted |
-| [ADR-034](accepted/adr-034-pipeline-dsl-specification.md)       | Pipeline DSL Extension Contract              | Pipeline DSL          | Accepted |
-| [ADR-037](accepted/adr-037-ir-foundation-and-audit-envelope.md) | Unified IR Foundation and Audit Envelope     | IR + governance       | Accepted |
+| ADR                                                             | Title                                           | Topic                 | Status   |
+| --------------------------------------------------------------- | ----------------------------------------------- | --------------------- | -------- |
+| [ADR-003](accepted/adr-003-effect-standardization.md)           | Core Effect Type Standardization                | Type system           | Accepted |
+| [ADR-006](accepted/adr-006-constructor-injection.md)            | Constructor Injection Strategy                  | Dependency injection  | Accepted |
+| [ADR-031](accepted/adr-031-field-capability-absorption.md)      | No-Facade Field Capability Absorption           | Capability absorption | Accepted |
+| [ADR-007](accepted/adr-007-exceptions-implementation.md)        | Framework Exceptions Taxonomy                   | Error system          | Accepted |
+| [ADR-008](accepted/adr-008-backports-integration.md)            | Backports Integration                           | Python Portability    | Accepted |
+| [ADR-010](accepted/adr-010-async-processing.md)                 | Async Injector Architecture                     | Concurrency           | Accepted |
+| [ADR-011](accepted/adr-011-observability-strategy.md)           | Observability Strategy                          | Observability         | Accepted |
+| [ADR-012](accepted/adr-012-thread-safety.md)                    | Thread Safety Strategy                          | Concurrency           | Accepted |
+| [ADR-013](accepted/adr-013-progressive-compilation.md)          | Progressive Execution Plan Compilation          | Performance           | Accepted |
+| [ADR-020](accepted/adr-020-enterprise-architecture.md)          | Enterprise Architecture and Ecosystem Layout    | Ecosystem planning    | Accepted |
+| [ADR-025](accepted/adr-025-optional-dependencies.md)            | Optional Dependency Resolution Policy           | Dependency management | Accepted |
+| [ADR-027](accepted/adr-027-hook-contracts.md)                   | Hook Contracts and Event Taxonomy               | Observability         | Accepted |
+| [ADR-036](accepted/adr-036-resource-limits-placement.md)        | Resource Limits and Safety Boundaries Placement | Runtime safety        | Accepted |
+| [ADR-034](accepted/adr-034-pipeline-dsl-specification.md)       | Pipeline DSL Extension Contract                 | Pipeline DSL          | Accepted |
+| [ADR-037](accepted/adr-037-ir-foundation-and-audit-envelope.md) | Unified IR Foundation and Audit Envelope        | IR + governance       | Accepted |
 
 ### Extensions and optional
 
@@ -107,7 +114,8 @@ Core -> Recommended -> Extensions and optional to build the overall understandin
 - **Concurrency and performance**: [ADR-010](accepted/adr-010-async-processing.md) ->
   [ADR-012](accepted/adr-012-thread-safety.md) ->
   [ADR-013](accepted/adr-013-progressive-compilation.md) ->
-  [ADR-014](accepted/adr-014-parallel-resolution.md)
+  [ADR-014](accepted/adr-014-parallel-resolution.md) ->
+  [ADR-036](accepted/adr-036-resource-limits-placement.md)
 
 **Continued**:
 
@@ -122,7 +130,13 @@ Core -> Recommended -> Extensions and optional to build the overall understandin
   [ADR-023](accepted/adr-023-result-type-definition.md)
 - **Pipeline and orchestration**: [ADR-034](accepted/adr-034-pipeline-dsl-specification.md) ->
   [ADR-035](accepted/adr-035-orchestration-adapter-contract.md) ->
+  [ADR-037](accepted/adr-037-ir-foundation-and-audit-envelope.md) ->
   [ADR-020](accepted/adr-020-enterprise-architecture.md)
+- **Repository governance and package ontology**:
+  [ADR-038](accepted/adr-038-repo-ontology-and-projection-control-plane.md) ->
+  [ADR-039](accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md)
+  -> [ADR-040](accepted/adr-040-package-topology-and-canonical-host-convergence.md) ->
+  [ADR-041](accepted/adr-041-mece-package-ontology-and-extension-modes.md)
 
 ---
 
@@ -138,8 +152,9 @@ ADRs must follow the unified structure (see
 - **Priority**: ...
 - **Status**: Draft / Accepted / Superseded
 - **Decision Date**: YYYY-MM-DD
-- **Updated**: 2026-03-01
-- **Latest Version**: X.Y
+- **Decision Version**: X.Y
+- **Decision Change Date**: YYYY-MM-DD
+- **Record Review Date**: YYYY-MM-DD
 - **Scope**: [System] / [Core | Module | Global] / [Subsystem]
 - **Constraints**: See [Constraints](#constraints)
 
@@ -159,14 +174,18 @@ ADRs must follow the unified structure (see
 ---
 ## References
 ---
-## Version History
+## Decision Change Ledger
 ```
 
 ---
 
 ## ADR Author Checklist
 
-- [ ] Update [`adr-code-links.md`](adr-code-links.md) with ADR-to-code and code-to-ADR entries.
+- [ ] Update the forward ADR-to-code rows in [`adr-code-links.md`](adr-code-links.md).
+- [ ] Regenerate derived code-to-ADR rows with
+  `di-effect docs check quality adr-code-links --update-derived`.
+- [ ] Keep `Decision Version`, `Decision Change Date`, and the latest `Decision Change Ledger` row
+  aligned.
 - [ ] Run `di-effect docs check quality adr-code-links`.
 
 ---
@@ -176,6 +195,8 @@ ADRs must follow the unified structure (see
 - [ADR Index (di-effect-core)](adr-index.md) - ADR reading order SSOT
 - [ADR: Dependency Map - di-effect-core](adr-dependency-map.md) - ADR dependency map
 - [ADR Code Link Registry](adr-code-links.md) - ADR/code bidirectional link registry
+- [Decision Record Operating Model](../guides/reference/decision-record-operating-model.md) - shared
+  ADR/DEC lifecycle and versioning contract
 - [ADR: Audit Report - di-effect-core End State](reports/adr-audit-report.md) - ADR audit report and
   SSOT alignment review
 
@@ -197,6 +218,8 @@ ADRs must follow the unified structure (see
 
 | Version | Date       | Change                                                            |
 | ------- | ---------- | ----------------------------------------------------------------- |
+| 3.6     | 2026-05-12 | Link decision-record operating model and decision-version field   |
+| 3.5     | 2026-05-12 | Add ADR-036 through ADR-041 coverage and reading paths            |
 | 3.4     | 2026-02-28 | Require ADR/code link registry updates for new ADRs               |
 | 3.3     | 2026-02-28 | Add ADR/code bidirectional link registry                          |
 | 3.2     | 2026-01-27 | Promote ADR-034/035 to Accepted (implementation gates defined)    |

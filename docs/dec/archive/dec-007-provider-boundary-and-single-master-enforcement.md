@@ -1,23 +1,28 @@
 ---
 id: DEC-007-provider-boundary-and-single-master-enforcement
+kind: DEC
 status: superseded
 owner: architecture-committee
 date: 2026-03-08
-updated: 2026-03-22
+decision_version: 1.1
+decision_changed: 2026-05-12
+record_reviewed: 2026-05-13
 summary: Enforce provider-readiness productionization and single-master authority lock.
 supersedes:
 superseded_by:
-  - DEC-009-worktree-first-local-collaboration-and-gitlab-projection
 links:
-
-  - openspec/specs/control-plane-coordination/spec.md
-  - openspec/specs/provider-boundaries/spec.md
 ---
 
-# Provider Boundary and Single-Master Enforcement
+# DEC-007: Provider Boundary and Single-Master Enforcement
 
-- **Last Updated**: 2026-03-22
+- **Record Review Date**: 2026-05-13
+- **Decision Makers**: Architecture Committee | Repository Steward
 - **Status**: Superseded
+- **Decision Date**: 2026-03-08
+- **Decision Version**: 1.1
+- **Decision Change Date**: 2026-05-12
+- **Superseded By**: DEC-009
+- **Scope**: Historical provider boundary enforcement | Archive
 - **Reference map**: [DEC Index](../README.md)
 
 ## Summary
@@ -79,6 +84,15 @@ stage gates to prevent dual-master drift and hidden operator state.
   `work_tracking/control_plane_lock.py` ([source][ref-1])
 - Control-plane coordination spec: [`openspec/specs/control-plane-coordination/spec.md`][ref-2]
 - Provider boundary spec: [`openspec/specs/provider-boundaries/spec.md`][ref-3]
+
+---
+
+## Decision Change Ledger
+
+| Version | Date       | Change Class | Authority Delta                                       | Evidence      |
+| ------- | ---------- | ------------ | ----------------------------------------------------- | ------------- |
+| 1.1     | 2026-05-12 | Superseded   | Move superseded DEC to archive and normalize metadata | Decision body |
+| 1.0     | 2026-03-22 | Superseded   | Mark provider boundary enforcement superseded         | Decision body |
 
 [ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/control_plane_lock.py
 [ref-2]: ../../../openspec/specs/control-plane-coordination/spec.md

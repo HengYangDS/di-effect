@@ -8,10 +8,10 @@ Date: 2026-04-14
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P1
 - **Status**: Accepted
-- **Last Updated**: 2026-03-01
+- **Record Review Date**: 2026-05-13
 - **Decision Date**: 2026-01-21
-- **Updated**: 2026-01-31
-- **Latest Version**: 2.4
+- **Decision Version**: 2.4
+- **Decision Change Date**: 2026-01-31
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
@@ -42,7 +42,7 @@ Date: 2026-04-14
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
-- [Version History](#version-history)
+- [Decision Change Ledger](#decision-change-ledger)
 
 ---
 
@@ -306,14 +306,14 @@ Notes:
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                                       |
-| ------- | ---------- | ------------------------------------------------------------ |
-| 2.4     | 2026-01-31 | Clarify plan cache key is process-local and not persisted    |
-| 2.3     | 2026-01-31 | Pre-split ExecutionPlan dependencies for hot-path resolution |
-| 2.2     | 2026-01-27 | Allow precomputed dependency keys/registrations in plans     |
-| 1.0     | 2026-01-21 | Initial versioned plan strategy                              |
+| Version | Date       | Change Class | Authority Delta                                              | Evidence      |
+| ------- | ---------- | ------------ | ------------------------------------------------------------ | ------------- |
+| 2.4     | 2026-01-31 | Clarified    | Clarify plan cache key is process-local and not persisted    | Decision body |
+| 2.3     | 2026-01-31 | Amended      | Pre-split ExecutionPlan dependencies for hot-path resolution | Decision body |
+| 2.2     | 2026-01-27 | Amended      | Allow precomputed dependency keys/registrations in plans     | Decision body |
+| 1.0     | 2026-01-21 | Accepted     | Initial versioned plan strategy                              | Decision body |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

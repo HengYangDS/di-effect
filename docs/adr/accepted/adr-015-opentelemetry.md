@@ -8,10 +8,10 @@ Date: 2026-04-14
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P2
 - **Status**: Accepted
-- **Last Updated**: 2026-03-01
+- **Record Review Date**: 2026-05-13
 - **Decision Date**: 2026-01-21
-- **Updated**: 2026-01-26
-- **Latest Version**: 2.3
+- **Decision Version**: 2.3
+- **Decision Change Date**: 2026-01-26
 - **Scope**: [di-effect-observability](../../../packages/di-effect-observability/README.md) / Module
   / observability extensions
 - **Constraints**: See [Constraints](#constraints)
@@ -46,7 +46,7 @@ Date: 2026-04-14
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
-- [Version History](#version-history)
+- [Decision Change Ledger](#decision-change-ledger)
 
 ---
 
@@ -272,13 +272,13 @@ Notes:
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                                |
-| ------- | ---------- | ----------------------------------------------------- |
-| 2.3     | 2026-01-26 | Move OTel API/SDK to extensions; keep core hooks only |
-| 2.2     | 2026-01-26 | Clarify exporter boundary                             |
-| 1.0     | 2026-01-21 | Plugin-based integration proposed                     |
+| Version | Date       | Change Class | Authority Delta                                       | Evidence      |
+| ------- | ---------- | ------------ | ----------------------------------------------------- | ------------- |
+| 2.3     | 2026-01-26 | Amended      | Move OTel API/SDK to extensions; keep core hooks only | Decision body |
+| 2.2     | 2026-01-26 | Clarified    | Clarify exporter boundary                             | Decision body |
+| 1.0     | 2026-01-21 | Amended      | Plugin-based integration proposed                     | Decision body |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

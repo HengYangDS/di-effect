@@ -9,9 +9,9 @@ Date: 2026-04-14
 - **Priority**: P2
 - **Status**: Accepted
 - **Decision Date**: 2026-01-26
-- **Updated**: 2026-02-28
-- **Last Updated**: 2026-03-01
-- **Latest Version**: 1.5
+- **Decision Version**: 1.5
+- **Decision Change Date**: 2026-02-28
+- **Record Review Date**: 2026-05-13
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Modules /
   result.combinators + result.inspectors
 - **Constraints**: See [Constraints](#constraints)
@@ -45,7 +45,7 @@ Date: 2026-04-14
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
-- [Version History](#version-history)
+- [Decision Change Ledger](#decision-change-ledger)
 
 ---
 
@@ -465,14 +465,14 @@ Extensions must not add new constructors or capture exceptions implicitly.
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                            |
-| ------- | ---------- | ------------------------------------------------- |
-| 1.5     | 2026-02-28 | Doc maintenance: update Result import paths.      |
-| 1.4     | 2026-01-26 | Promote to Accepted                               |
-| 1.3     | 2026-01-26 | Tighten swap type constraints and prototype notes |
-| 1.0     | 2026-01-24 | Initial result extensions scope                   |
+| Version | Date       | Change Class | Authority Delta                                   | Evidence      |
+| ------- | ---------- | ------------ | ------------------------------------------------- | ------------- |
+| 1.5     | 2026-02-28 | Amended      | Doc maintenance: update Result import paths.      | Decision body |
+| 1.4     | 2026-01-26 | Amended      | Promote to Accepted                               | Decision body |
+| 1.3     | 2026-01-26 | Amended      | Tighten swap type constraints and prototype notes | Decision body |
+| 1.0     | 2026-01-24 | Accepted     | Initial result extensions scope                   | Decision body |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

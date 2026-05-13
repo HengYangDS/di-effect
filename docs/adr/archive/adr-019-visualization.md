@@ -8,10 +8,11 @@ Date: 2026-04-14
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P2
 - **Status**: Superseded
-- **Last Updated**: 2026-03-01
+- **Record Review Date**: 2026-05-13
 - **Decision Date**: 2026-01-21
-- **Updated**: 2026-01-26
-- **Latest Version**: 3.0
+- **Decision Version**: 3.0
+- **Decision Change Date**: 2026-01-26
+- **Superseded By**: ADR-018
 - **Scope**: di-effect-core / Module / graph tooling
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
@@ -39,7 +40,7 @@ Date: 2026-04-14
 **Continued**:
 
 - [References](#references)
-- [Version History](#version-history)
+- [Decision Change Ledger](#decision-change-ledger)
 
 ---
 
@@ -116,9 +117,9 @@ as a single SSOT in ADR-018. This ADR remains only as a historical pointer.
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                       |
-| ------- | ---------- | -------------------------------------------- |
-| 3.0     | 2026-01-26 | Restore ADR template sections and invariants |
-| 1.0     | 2026-01-21 | Initial visualization interface              |
+| Version | Date       | Change Class | Authority Delta                              | Evidence      |
+| ------- | ---------- | ------------ | -------------------------------------------- | ------------- |
+| 3.0     | 2026-01-26 | Superseded   | Restore ADR template sections and invariants | Decision body |
+| 1.0     | 2026-01-21 | Accepted     | Initial visualization interface              | Decision body |

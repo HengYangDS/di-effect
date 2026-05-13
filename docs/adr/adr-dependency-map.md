@@ -6,7 +6,7 @@ Date: 2026-04-14
 # ADR: Dependency Map - di-effect-core
 
 - **Status**: Active
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-05-12
 - **Reference map**: [ADR Index](adr-index.md)
 
 ---
@@ -76,6 +76,12 @@ By ADR:
 | ADR-033-DEPENDENCY_CYCLE_POLICY        | ADR-001, ADR-007, ADR-008, ADR-028, ADR-030                                              |
 | ADR-034-PIPELINE_DSL_SPECIFICATION     | ADR-002, ADR-009, ADR-020, ADR-021, ADR-023, ADR-028, ADR-030                            |
 | ADR-035-ORCHESTRATION_ADAPTER_CONTRACT | ADR-002, ADR-009, ADR-020, ADR-021, ADR-023, ADR-025, ADR-027, ADR-028, ADR-030, ADR-034 |
+| ADR-036-RESOURCE_LIMITS_PLACEMENT      | ADR-011, ADR-020, ADR-025, ADR-027, ADR-028                                              |
+| ADR-037-IR_FOUNDATION_AND_AUDIT        | ADR-002, ADR-023, ADR-027, ADR-028, ADR-034, ADR-035                                     |
+| ADR-038-REPO_ONTOLOGY_CONTROL_PLANE    | ADR-002, ADR-020                                                                         |
+| ADR-039-SUBJECT_TRANSITION_KERNEL      | ADR-002, ADR-038                                                                         |
+| ADR-040-PACKAGE_TOPOLOGY               | ADR-020, ADR-039, ADR-041                                                                |
+| ADR-041-MECE_PACKAGE_ONTOLOGY          | ADR-020, ADR-038, ADR-039, ADR-040                                                       |
 
 [ref-1]: ../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
 [ref-2]: ../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml

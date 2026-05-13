@@ -54,6 +54,8 @@ def build_docs_and_reporting_steps(
     ssot_scan_targets_file: Optional[str],
     adr_targets: List[str],
     adr_targets_file: Optional[str],
+    dec_targets: List[str],
+    dec_targets_file: Optional[str],
     markdown_targets_for_checks: List[str],
     markdown_targets_file: Optional[str],
     mermaid_command: List[str],
@@ -131,6 +133,26 @@ def build_docs_and_reporting_steps(
             'Check ADR code links',
             build_docs_quality_check_command('adr-code-links'),
             requires=['docs_ssot_adr', 'packages'],
+        ),
+        build_policy_step(
+            'Check DEC metadata',
+            _with_targets_file(
+                build_docs_quality_check_command('dec-metadata', *dec_targets)
+                if dec_targets
+                else build_docs_quality_check_command('dec-metadata'),
+                dec_targets_file,
+            ),
+            requires=['docs_ssot_dec'],
+        ),
+        build_policy_step(
+            'Check DEC implementation links',
+            build_docs_quality_check_command('dec-code-links'),
+            requires=['docs_ssot_dec', 'packages'],
+        ),
+        build_policy_step(
+            'Check decision integrity',
+            build_docs_quality_check_command('decision-integrity'),
+            requires=['docs_ssot_adr', 'docs_ssot_dec'],
         ),
         build_policy_step(
             'Check superseded ADR references',

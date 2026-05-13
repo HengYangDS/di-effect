@@ -70,6 +70,7 @@ def test_build_markdown_lint_command_uses_scoped_runner() -> None:
 def test_build_docs_and_reporting_steps_use_module_entrypoints() -> None:
     target = 'docs/guides/reference/spec-workflow.md'
     adr_target = 'docs/adr/accepted/adr-001.md'
+    dec_target = 'docs/dec/accepted/dec-001.md'
     mermaid_command = build_docs_quality_check_command('mermaid-render', '--root', 'docs', target)
     steps = module.build_docs_and_reporting_steps(
         docs_root_value='docs',
@@ -77,6 +78,8 @@ def test_build_docs_and_reporting_steps_use_module_entrypoints() -> None:
         ssot_scan_targets_file=None,
         adr_targets=[adr_target],
         adr_targets_file=None,
+        dec_targets=[dec_target],
+        dec_targets_file=None,
         markdown_targets_for_checks=[target],
         markdown_targets_file=None,
         mermaid_command=mermaid_command,
@@ -106,6 +109,9 @@ def test_build_docs_and_reporting_steps_use_module_entrypoints() -> None:
         'Check doc registry': build_docs_governance_check_command('registry-validation', target),
         'Check ADR metadata': build_docs_quality_check_command('adr-metadata', adr_target),
         'Check ADR code links': build_docs_quality_check_command('adr-code-links'),
+        'Check DEC metadata': build_docs_quality_check_command('dec-metadata', dec_target),
+        'Check DEC implementation links': build_docs_quality_check_command('dec-code-links'),
+        'Check decision integrity': build_docs_quality_check_command('decision-integrity'),
         'Check superseded ADR references': build_docs_quality_check_command(
             'superseded-adr-refs', target
         ),
@@ -159,6 +165,8 @@ def test_build_docs_and_reporting_steps_pass_target_files() -> None:
         ssot_scan_targets_file='var/cache/policy/scoped_targets/ssot.txt',
         adr_targets=[],
         adr_targets_file='var/cache/policy/scoped_targets/adr.txt',
+        dec_targets=[],
+        dec_targets_file='var/cache/policy/scoped_targets/dec.txt',
         markdown_targets_for_checks=[],
         markdown_targets_file='var/cache/policy/scoped_targets/markdown.txt',
         mermaid_command=mermaid_command,
@@ -174,6 +182,11 @@ def test_build_docs_and_reporting_steps_pass_target_files() -> None:
         *build_docs_quality_check_command('adr-metadata'),
         '--targets-file',
         'var/cache/policy/scoped_targets/adr.txt',
+    ]
+    assert by_label['Check DEC metadata']['command'] == [
+        *build_docs_quality_check_command('dec-metadata'),
+        '--targets-file',
+        'var/cache/policy/scoped_targets/dec.txt',
     ]
     assert by_label['Check markdown lint']['command'] == [
         *build_docs_quality_check_command('markdown-lint'),

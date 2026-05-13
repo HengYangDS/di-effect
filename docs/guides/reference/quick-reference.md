@@ -262,9 +262,9 @@ first with `di = di.use(Injector())`.
 ## ADR At-a-Glance
 
 - **Status**: Active
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-05-12
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
-- 35 ADRs registered (34 Accepted / 0 Draft / 1 Superseded), see
+- 41 ADRs registered (40 Accepted / 0 Draft / 1 Superseded), see
   [Architecture Decision Records (ADR)](../../adr/README.md)
 - Key decisions:
 
@@ -280,6 +280,13 @@ first with `di = di.use(Injector())`.
   - [ADR-031 Field capability absorption (no facade)][ref-5]
   - [ADR-032 Python-portability boundary][ref-6]
   - [ADR-033 cycle policy](../../adr/accepted/adr-033-dependency-cycle-policy.md)
+  - [ADR-038 repo
+    ontology](../../adr/accepted/adr-038-repo-ontology-and-projection-control-plane.md)
+  - [ADR-039 subject-transition kernel](../../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md)
+  - [ADR-040 package
+    topology](../../adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md)
+  - [ADR-041 package
+    ontology](../../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md)
 
 ---
 

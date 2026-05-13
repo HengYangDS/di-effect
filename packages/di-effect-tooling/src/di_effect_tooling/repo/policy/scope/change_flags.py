@@ -221,6 +221,9 @@ def _build_change_flags(paths: List[str]) -> Dict[str, bool]:
         'docs_ssot_adr': any(
             path.startswith(f'{DOCS_DIRNAME}/adr/') and path.endswith('.md') for path in normalized
         ),
+        'docs_ssot_dec': any(
+            path.startswith(f'{DOCS_DIRNAME}/dec/') and path.endswith('.md') for path in normalized
+        ),
         'toml': _has_suffix(normalized, ['.toml']),
         'lint_config': _has_prefix(normalized, ['.config/lint/']),
         'doc_naming_policy': any(

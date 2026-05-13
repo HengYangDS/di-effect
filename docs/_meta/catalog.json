@@ -1,6 +1,6 @@
 {
   "generated": true,
-  "entry_count": 548,
+  "entry_count": 553,
   "collections": [
     {
       "id": "getting-started",
@@ -123,6 +123,10 @@
       "zone": "ROOT",
       "exists": true,
       "size_bytes": 10923,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
@@ -130,6 +134,10 @@
       "zone": "ROOT",
       "exists": true,
       "size_bytes": 7055,
+      "knowledge_class": "normative",
+      "authority": "derived",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -137,6 +145,10 @@
       "zone": "ROOT",
       "exists": true,
       "size_bytes": 412195,
+      "knowledge_class": "normative",
+      "authority": "derived",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -144,6 +156,10 @@
       "zone": "ROOT",
       "exists": true,
       "size_bytes": 42724,
+      "knowledge_class": "normative",
+      "authority": "derived",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -151,216 +167,340 @@
       "zone": "ROOT",
       "exists": true,
       "size_bytes": 1220,
+      "knowledge_class": "normative",
+      "authority": "derived",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
       "path": "adr/README.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 11979,
+      "size_bytes": 15215,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
       "path": "adr/accepted/adr-001-immutability.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 20161,
-      "type": "spec"
+      "size_bytes": 20544,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "decision"
     },
     {
       "path": "adr/accepted/adr-001-immutability/appendix.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 6534,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
       "path": "adr/accepted/adr-002-effect-five-layer.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 13673,
+      "size_bytes": 13870,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-003-effect-standardization.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 10487,
+      "size_bytes": 10684,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-004-di-run-return.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 11113,
+      "size_bytes": 11310,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-005-scope-abstraction.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 12956,
+      "size_bytes": 13153,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-006-constructor-injection.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 9772,
+      "size_bytes": 9969,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-007-exceptions-implementation.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 13345,
+      "size_bytes": 13511,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-008-backports-integration.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 27107,
+      "size_bytes": 27490,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-009-type-variable-management.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 15931,
+      "size_bytes": 16128,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-010-async-processing.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 11271,
+      "size_bytes": 11468,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-011-observability-strategy.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 9718,
+      "size_bytes": 9884,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-012-thread-safety.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 9285,
+      "size_bytes": 9451,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-013-progressive-compilation.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 10583,
+      "size_bytes": 10811,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-014-parallel-resolution.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 9258,
+      "size_bytes": 9424,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-015-opentelemetry.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 9119,
-      "type": "spec"
+      "size_bytes": 9316,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "decision"
     },
     {
       "path": "adr/accepted/adr-016-global-cache.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 8532,
+      "size_bytes": 8698,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-017-hkt-simulation.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 9258,
+      "size_bytes": 9424,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-018-graph-persistence.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 12192,
+      "size_bytes": 12415,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-020-enterprise-architecture.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 16916,
+      "size_bytes": 17175,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-021-config-dsl-syntax-sugar.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 12354,
+      "size_bytes": 12520,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-022-operator-overloading.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 17960,
+      "size_bytes": 18126,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-023-result-type-definition.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 20197,
+      "size_bytes": 20394,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-024-result-extensions.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 17019,
+      "size_bytes": 17247,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-025-optional-dependencies.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 18182,
-      "type": "spec"
+      "size_bytes": 18441,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "decision"
     },
     {
       "path": "adr/accepted/adr-026-serialization-strategy.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 18737,
+      "size_bytes": 18996,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-027-hook-contracts.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 14610,
+      "size_bytes": 14869,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-028-error-channel-policy.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 12697,
+      "size_bytes": 12863,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-029-mapbackend-strategy.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 12538,
+      "size_bytes": 12859,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
@@ -368,104 +508,164 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 8381,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
       "path": "adr/accepted/adr-030-dependency-key-policy.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 13990,
+      "size_bytes": 14156,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-031-field-capability-absorption.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 12507,
+      "size_bytes": 12673,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-032-python-portability-boundary.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 24430,
+      "size_bytes": 24782,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-033-dependency-cycle-policy.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 11028,
+      "size_bytes": 11163,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-034-pipeline-dsl-specification.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 15659,
+      "size_bytes": 15856,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-035-orchestration-adapter-contract.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 20214,
+      "size_bytes": 20380,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-036-resource-limits-placement.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 25104,
+      "size_bytes": 25363,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-037-ir-foundation-and-audit-envelope.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 9536,
+      "size_bytes": 9702,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-038-repo-ontology-and-projection-control-plane.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 13166,
+      "size_bytes": 13301,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 11903,
-      "type": "spec"
+      "size_bytes": 12055,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "decision"
     },
     {
       "path": "adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 1026,
-      "type": "spec"
+      "size_bytes": 12514,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "decision"
     },
     {
       "path": "adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 33144,
-      "type": "spec"
+      "size_bytes": 33209,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "decision"
     },
     {
       "path": "adr/adr-code-links.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 33003,
+      "size_bytes": 39012,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "reference"
     },
     {
       "path": "adr/adr-dependency-map.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 6108,
+      "size_bytes": 6912,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
@@ -473,27 +673,43 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 17819,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/archive/adr-019-visualization.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 3548,
-      "type": "spec"
+      "size_bytes": 3743,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
+      "type": "decision"
     },
     {
       "path": "adr/reports/adr-audit-report.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 3589,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/reports/adr-audit-report/aar-001-executive-intent.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 1209,
+      "size_bytes": 1228,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -501,6 +717,10 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 763,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -508,6 +728,10 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 1907,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -515,6 +739,10 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 2636,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -522,6 +750,10 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 2726,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -529,13 +761,21 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 931,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
       "path": "adr/reports/adr-audit-report/aar-007-scope-and-inputs.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 1840,
+      "size_bytes": 1837,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -543,6 +783,10 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 602,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -550,6 +794,10 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 1354,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -557,6 +805,10 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 6491,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -564,6 +816,10 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 4230,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -571,6 +827,10 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 1295,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -578,6 +838,10 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 8422,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -585,6 +849,10 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 5036,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -592,6 +860,10 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 2808,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -599,6 +871,10 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 5156,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -606,6 +882,10 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 13872,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -613,6 +893,10 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 1399,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -620,6 +904,10 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 2301,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -627,6 +915,10 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 2929,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -634,6 +926,10 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 6312,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -641,6 +937,10 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 3955,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -648,6 +948,10 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 1552,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -655,6 +959,10 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 1346,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -662,6 +970,10 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 885,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -669,6 +981,10 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 8159,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -676,6 +992,10 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 7466,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -683,13 +1003,21 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 1955,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
       "path": "adr/reports/adr-audit-report/aar-029-adr-set-shape-snapshot.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 900,
+      "size_bytes": 911,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -697,6 +1025,10 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 789,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -704,6 +1036,10 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 2539,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -711,6 +1047,10 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 1619,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -718,6 +1058,10 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 626,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -725,6 +1069,10 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 1178,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -732,13 +1080,21 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 2087,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
       "path": "adr/templates/adr-template.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 12020,
+      "size_bytes": 12416,
+      "knowledge_class": "procedural",
+      "authority": "derived",
+      "render": "sphinx",
+      "portal": false,
       "type": "template"
     },
     {
@@ -746,6 +1102,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 1929,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
@@ -753,6 +1113,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 1558,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -760,6 +1124,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 4734,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -767,6 +1135,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 5177,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -774,6 +1146,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 12826,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -781,6 +1157,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 3851,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -788,6 +1168,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 7078,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -795,6 +1179,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 17582,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -802,6 +1190,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 14408,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -809,6 +1201,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 19918,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -816,6 +1212,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 23612,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -823,6 +1223,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 18498,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -830,6 +1234,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 1012,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -837,6 +1245,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 4698,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -844,6 +1256,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 10620,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -851,6 +1267,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 10066,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -858,6 +1278,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 11236,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -865,6 +1289,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 15610,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -872,6 +1300,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 6890,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -879,6 +1311,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 7951,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -886,6 +1322,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 5126,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -893,6 +1333,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 9548,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -900,6 +1344,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 15524,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -907,6 +1355,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 14614,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -914,6 +1366,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 935,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -921,6 +1377,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 3965,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -928,6 +1388,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 4737,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -935,6 +1399,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 6186,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -942,6 +1410,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 3840,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -949,6 +1421,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 19973,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -956,6 +1432,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 16227,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -963,6 +1443,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 1351,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -970,6 +1454,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 27925,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -977,6 +1465,10 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 14401,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -984,97 +1476,175 @@
       "zone": "ARCH",
       "exists": true,
       "size_bytes": 6458,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
       "path": "dec/README.md",
       "zone": "DEC",
       "exists": true,
-      "size_bytes": 1977,
+      "size_bytes": 6275,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
       "path": "dec/accepted/dec-001-open-spec-governance.md",
       "zone": "DEC",
       "exists": true,
-      "size_bytes": 5302,
-      "type": "decision"
-    },
-    {
-      "path": "dec/accepted/dec-002-architecture-tooling-structurizr.md",
-      "zone": "DEC",
-      "exists": true,
-      "size_bytes": 1941,
+      "size_bytes": 5947,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "dec/accepted/dec-003-architecture-tooling-likec4.md",
       "zone": "DEC",
       "exists": true,
-      "size_bytes": 2111,
+      "size_bytes": 3089,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "dec/accepted/dec-004-architecture-checks-python.md",
       "zone": "DEC",
       "exists": true,
-      "size_bytes": 2838,
-      "type": "decision"
-    },
-    {
-      "path": "dec/accepted/dec-006-enterprise-agentic-control-plane.md",
-      "zone": "DEC",
-      "exists": true,
-      "size_bytes": 3973,
-      "type": "decision"
-    },
-    {
-      "path": "dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md",
-      "zone": "DEC",
-      "exists": true,
-      "size_bytes": 3004,
+      "size_bytes": 3587,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "dec/accepted/dec-008-openspec-only-sdd-toolchain.md",
       "zone": "DEC",
       "exists": true,
-      "size_bytes": 2516,
+      "size_bytes": 3250,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md",
       "zone": "DEC",
       "exists": true,
-      "size_bytes": 2243,
-      "type": "spec"
+      "size_bytes": 2919,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "decision"
     },
     {
       "path": "dec/accepted/dec-010-whole-repo-structural-compression-and-reuse-first-execution.md",
       "zone": "DEC",
       "exists": true,
-      "size_bytes": 6966,
-      "type": "spec"
+      "size_bytes": 7208,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "decision"
     },
     {
       "path": "dec/accepted/dec-011-single-command-plane-and-directive-driven-convergence.md",
       "zone": "DEC",
       "exists": true,
-      "size_bytes": 6279,
-      "type": "spec"
+      "size_bytes": 6552,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "decision"
+    },
+    {
+      "path": "dec/archive/dec-002-architecture-tooling-structurizr.md",
+      "zone": "DEC",
+      "exists": true,
+      "size_bytes": 2880,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
+      "type": "decision"
     },
     {
       "path": "dec/archive/dec-005-superseded-sdd-tooling-selection.md",
       "zone": "DEC",
       "exists": true,
-      "size_bytes": 1392,
-      "type": "spec"
+      "size_bytes": 2151,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
+      "type": "decision"
+    },
+    {
+      "path": "dec/archive/dec-006-enterprise-agentic-control-plane.md",
+      "zone": "DEC",
+      "exists": true,
+      "size_bytes": 4831,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
+      "type": "decision"
+    },
+    {
+      "path": "dec/archive/dec-007-provider-boundary-and-single-master-enforcement.md",
+      "zone": "DEC",
+      "exists": true,
+      "size_bytes": 3657,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
+      "type": "decision"
+    },
+    {
+      "path": "dec/dec-code-links.md",
+      "zone": "DEC",
+      "exists": true,
+      "size_bytes": 13563,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "index"
+    },
+    {
+      "path": "dec/dec-dependency-map.md",
+      "zone": "DEC",
+      "exists": true,
+      "size_bytes": 1239,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "index"
     },
     {
       "path": "dec/templates/dec-template.md",
       "zone": "DEC",
       "exists": true,
-      "size_bytes": 1698,
+      "size_bytes": 2741,
+      "knowledge_class": "procedural",
+      "authority": "derived",
+      "render": "sphinx",
+      "portal": false,
       "type": "template"
     },
     {
@@ -1082,6 +1652,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 767,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
@@ -1089,6 +1663,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 10479,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
@@ -1096,6 +1674,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 39147,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1103,6 +1685,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 75368,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1110,6 +1696,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 3902,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1117,6 +1707,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 21313,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1124,6 +1718,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 4210,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1131,6 +1729,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 34126,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1138,6 +1740,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 42815,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1145,6 +1751,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 15322,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1152,6 +1762,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 8758,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "guide"
     },
     {
@@ -1159,6 +1773,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 44121,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1166,6 +1784,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 15289,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1173,6 +1795,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 3038,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1180,6 +1806,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 25346,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1187,6 +1817,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 22457,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1194,6 +1828,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 2988,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1201,6 +1839,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 17301,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1208,6 +1850,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 43993,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1215,6 +1861,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 15805,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1222,6 +1872,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 36161,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1229,6 +1883,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 235,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
@@ -1236,6 +1894,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 8998,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
@@ -1243,6 +1905,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 8609,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1250,6 +1916,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 12193,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1257,13 +1927,21 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 12230,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
       "path": "guides/reference/README.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 3739,
+      "size_bytes": 3875,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
@@ -1271,6 +1949,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 7972,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1278,6 +1960,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 29037,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1285,6 +1971,21 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 3539,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "guide"
+    },
+    {
+      "path": "guides/reference/decision-record-operating-model.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 11021,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "guide"
     },
     {
@@ -1292,6 +1993,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 35020,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "guide"
     },
     {
@@ -1299,6 +2004,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 8364,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "guide"
     },
     {
@@ -1306,6 +2015,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 17897,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "guide"
     },
     {
@@ -1313,6 +2026,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 13789,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "guide"
     },
     {
@@ -1320,6 +2037,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 12977,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "guide"
     },
     {
@@ -1327,6 +2048,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 26769,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "guide"
     },
     {
@@ -1334,6 +2059,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 43047,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "guide"
     },
     {
@@ -1341,6 +2070,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 31411,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "guide"
     },
     {
@@ -1348,13 +2081,21 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 17532,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "guide"
     },
     {
       "path": "guides/reference/quick-reference.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 24810,
+      "size_bytes": 25278,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "guide"
     },
     {
@@ -1362,6 +2103,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 9155,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "guide"
     },
     {
@@ -1369,6 +2114,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 20467,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "guide"
     },
     {
@@ -1376,6 +2125,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 42099,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1383,6 +2136,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 14723,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "guide"
     },
     {
@@ -1390,6 +2147,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 47914,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "guide"
     },
     {
@@ -1397,6 +2158,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 316486,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1404,6 +2169,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 22029,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1411,6 +2180,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 11205,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1418,6 +2191,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 9674,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1425,6 +2202,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 1256,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
@@ -1432,6 +2213,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 27005,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1439,6 +2224,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 17751,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1446,6 +2235,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 6807,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1453,6 +2246,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 19549,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1460,6 +2257,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 28944,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1467,6 +2268,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 5797,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1474,6 +2279,10 @@
       "zone": "ONBOARD",
       "exists": true,
       "size_bytes": 16423,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1481,6 +2290,10 @@
       "zone": "ONBOARD",
       "exists": true,
       "size_bytes": 4535,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1488,6 +2301,10 @@
       "zone": "ONBOARD",
       "exists": true,
       "size_bytes": 5142,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1495,6 +2312,10 @@
       "zone": "ONBOARD",
       "exists": true,
       "size_bytes": 653,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1502,6 +2323,10 @@
       "zone": "ONBOARD",
       "exists": true,
       "size_bytes": 6655,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1509,6 +2334,10 @@
       "zone": "ONBOARD",
       "exists": true,
       "size_bytes": 284,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1516,6 +2345,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 3512,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1523,6 +2356,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 4771,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
@@ -1530,6 +2367,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 21108,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1537,6 +2378,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 13947,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1544,6 +2389,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 27701,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1551,6 +2400,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 15227,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1558,6 +2411,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 7849,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1565,6 +2422,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 1692,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1572,6 +2433,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 9449,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1579,6 +2444,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 10232,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1586,6 +2455,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 7865,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1593,6 +2466,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 5761,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1600,6 +2477,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 2177,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1607,6 +2488,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 2004,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1614,6 +2499,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 3458,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1621,6 +2510,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 4143,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1628,6 +2521,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 4516,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1635,6 +2532,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 7001,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1642,6 +2543,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 3767,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1649,6 +2554,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 1308,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1656,6 +2565,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 1318,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1663,6 +2576,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 5554,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1670,6 +2587,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 4916,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1677,6 +2598,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 12110,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1684,6 +2609,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 16503,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1691,6 +2620,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 8986,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1698,6 +2631,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 20241,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1705,6 +2642,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 28711,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1712,6 +2653,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 11730,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1719,6 +2664,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 3695,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1726,6 +2675,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 5882,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1733,6 +2686,32 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 6465,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "reference"
+    },
+    {
+      "path": "operations/decision-record-closeout-plan.md",
+      "zone": "OPS",
+      "exists": true,
+      "size_bytes": 11122,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "reference"
+    },
+    {
+      "path": "operations/decision-record-system-audit.md",
+      "zone": "OPS",
+      "exists": true,
+      "size_bytes": 6785,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "reference"
     },
     {
@@ -1740,6 +2719,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 9828,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1747,13 +2730,21 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 2309,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
       "path": "operations/registry-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 146282,
+      "size_bytes": 147719,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1761,6 +2752,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 17791,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1768,6 +2763,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 3342,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
@@ -1775,6 +2774,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 7537,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1782,6 +2785,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 15552,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1789,6 +2796,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 4645,
+      "knowledge_class": "normative",
+      "authority": "derived",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1796,6 +2807,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 4949,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
@@ -1803,6 +2818,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 3905,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1810,6 +2829,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 4869,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1817,6 +2840,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 7651,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1824,6 +2851,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 3879,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1831,6 +2862,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 5507,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1838,6 +2873,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 5715,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1845,6 +2884,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 4623,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1852,6 +2895,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 7671,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1859,6 +2906,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 2741,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1866,6 +2917,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 19481,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1873,6 +2928,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 11873,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1880,6 +2939,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 25799,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1887,6 +2950,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 1646,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1894,6 +2961,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 6265,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
@@ -1901,6 +2972,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 2353,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "plan"
     },
     {
@@ -1908,6 +2983,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 1015,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": false,
       "type": "template"
     },
     {
@@ -1915,6 +2994,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 5627,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "plan"
     },
     {
@@ -1922,6 +3005,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 6544,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1929,6 +3016,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 7996,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1936,6 +3027,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 19026,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1943,6 +3038,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 9963,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1950,6 +3049,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 4349,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -1957,6 +3060,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 10499,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1964,6 +3071,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 1019,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1971,6 +3082,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 1061,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1978,6 +3093,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 4490,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1985,6 +3104,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 944,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1992,6 +3115,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 551,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "plan"
     },
     {
@@ -1999,6 +3126,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 464,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "plan"
     },
     {
@@ -2006,6 +3137,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 971,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "plan"
     },
     {
@@ -2013,6 +3148,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 608,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "plan"
     },
     {
@@ -2020,6 +3159,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 507,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "plan"
     },
     {
@@ -2027,6 +3170,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 618,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "plan"
     },
     {
@@ -2034,6 +3181,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 923,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "plan"
     },
     {
@@ -2041,6 +3192,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 1282,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "plan"
     },
     {
@@ -2048,6 +3203,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 1906,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "plan"
     },
     {
@@ -2055,6 +3214,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 540,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "plan"
     },
     {
@@ -2062,6 +3225,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 1222,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "plan"
     },
     {
@@ -2069,6 +3236,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 308,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "plan"
     },
     {
@@ -2076,6 +3247,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 1620,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2083,6 +3258,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 6978,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2090,6 +3269,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 537,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2097,6 +3280,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 358,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2104,6 +3291,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 1422,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2111,6 +3302,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 783,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2118,6 +3313,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 1256,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2125,6 +3324,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 3836,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2132,6 +3335,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 1883,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2139,6 +3346,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 3034,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2146,6 +3357,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 6438,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2153,6 +3368,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 6180,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2160,6 +3379,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 2970,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2167,6 +3390,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 4333,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2174,6 +3401,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 8069,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2181,6 +3412,10 @@
       "zone": "PORTAL",
       "exists": true,
       "size_bytes": 10288,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
@@ -2188,6 +3423,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 18750,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
@@ -2195,6 +3434,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 10415,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -2202,6 +3445,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1278,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2209,6 +3456,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 14801,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
@@ -2216,6 +3467,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 939,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2223,6 +3478,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 872,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2230,6 +3489,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1242,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2237,6 +3500,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1774,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2244,6 +3511,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1624,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2251,6 +3522,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 4276,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2258,6 +3533,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 964,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2265,6 +3544,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 613,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2272,6 +3555,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1003,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2279,6 +3566,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 810,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2286,6 +3577,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 997,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2293,6 +3588,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1024,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2300,6 +3599,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 592,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2307,6 +3610,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1024,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2314,6 +3621,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 616,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2321,6 +3632,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 665,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2328,6 +3643,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 313,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2335,6 +3654,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1412,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2342,6 +3665,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 693,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2349,6 +3676,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 729,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2356,6 +3687,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1613,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2363,6 +3698,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 895,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2370,6 +3709,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 988,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2377,6 +3720,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 483,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2384,6 +3731,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 655,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2391,6 +3742,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 485,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2398,6 +3753,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 457,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2405,6 +3764,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 449,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2412,6 +3775,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 481,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2419,6 +3786,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 432,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2426,6 +3797,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 929,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2433,6 +3808,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1001,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2440,6 +3819,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 902,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2447,6 +3830,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1155,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2454,6 +3841,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 633,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2461,6 +3852,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1129,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2468,6 +3863,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 529,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2475,6 +3874,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 291,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2482,6 +3885,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 259,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2489,6 +3896,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 294,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2496,6 +3907,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 990,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2503,6 +3918,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 275,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2510,6 +3929,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 5295,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2517,6 +3940,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 274,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2524,6 +3951,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 462,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2531,6 +3962,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 632,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2538,6 +3973,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 505,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2545,6 +3984,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 432,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2552,6 +3995,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 922,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2559,6 +4006,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 204,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2566,6 +4017,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 2950,
+      "knowledge_class": "normative",
+      "authority": "derived",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -2573,6 +4028,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1552,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2580,6 +4039,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 876,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2587,6 +4050,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1939,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2594,6 +4061,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1167,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2601,6 +4072,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1412,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2608,6 +4083,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1433,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2615,6 +4094,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 688,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2622,6 +4105,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1068,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2629,6 +4116,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1471,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2636,6 +4127,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 716,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2643,6 +4138,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1483,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2650,6 +4149,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1242,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2657,6 +4160,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1839,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2664,6 +4171,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 864,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2671,6 +4182,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1580,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2678,6 +4193,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1434,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2685,6 +4204,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 4520,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2692,6 +4215,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 415,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2699,6 +4226,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1894,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2706,6 +4237,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1786,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2713,6 +4248,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1590,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2720,6 +4259,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1021,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2727,6 +4270,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1050,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2734,6 +4281,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1701,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2741,6 +4292,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 583,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2748,6 +4303,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 2681,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2755,6 +4314,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1181,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2762,6 +4325,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 825,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2769,6 +4336,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 534,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2776,6 +4347,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1152,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2783,6 +4358,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1245,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2790,6 +4369,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 4012,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2797,6 +4380,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 584,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2804,6 +4391,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 122,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2811,6 +4402,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 4514,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2818,6 +4413,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 821,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2825,6 +4424,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 537,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2832,6 +4435,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1587,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2839,6 +4446,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1869,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2846,6 +4457,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 867,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2853,6 +4468,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 765,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2860,6 +4479,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 3103,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2867,6 +4490,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1167,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2874,6 +4501,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 777,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2881,6 +4512,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1543,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2888,6 +4523,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 597,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2895,6 +4534,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1655,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2902,6 +4545,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1944,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2909,6 +4556,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 952,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2916,6 +4567,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 980,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2923,6 +4578,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1271,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2930,6 +4589,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 9165,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
@@ -2937,6 +4600,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1123,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2944,6 +4611,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 561,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2951,6 +4622,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 480,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2958,6 +4633,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 2998,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2965,6 +4644,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 990,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2972,6 +4655,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 501,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2979,6 +4666,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 600,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2986,6 +4677,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 9885,
+      "knowledge_class": "normative",
+      "authority": "derived",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -2993,6 +4688,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 385,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3000,6 +4699,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 229,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3007,6 +4710,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 390,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3014,6 +4721,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 791,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3021,6 +4732,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 274,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3028,6 +4743,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 2644,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3035,6 +4754,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1684,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3042,6 +4765,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1624,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3049,6 +4776,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 4159,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3056,6 +4787,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1745,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3063,6 +4798,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1168,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3070,6 +4809,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 893,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3077,6 +4820,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1507,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3084,6 +4831,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 2830,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3091,6 +4842,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1380,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3098,6 +4853,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1278,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3105,6 +4864,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 417,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3112,6 +4875,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 630,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3119,6 +4886,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 2346,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3126,6 +4897,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 13501,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3133,6 +4908,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 245,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3140,6 +4919,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 888,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3147,6 +4930,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 987,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3154,6 +4941,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 726,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3161,6 +4952,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 752,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3168,6 +4963,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 2652,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3175,6 +4974,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 923,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3182,6 +4985,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1133,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3189,6 +4996,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 544,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3196,6 +5007,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 288,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3203,6 +5018,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 334,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3210,6 +5029,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 627,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3217,6 +5040,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1703,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3224,6 +5051,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 257,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3231,6 +5062,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 352,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3238,6 +5073,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 262,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3245,6 +5084,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1509,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3252,6 +5095,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 223,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3259,6 +5106,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 227,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3266,6 +5117,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 408,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3273,6 +5128,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 323,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3280,6 +5139,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 521,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3287,6 +5150,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1463,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3294,6 +5161,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 907,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3301,6 +5172,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1216,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3308,6 +5183,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1393,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3315,6 +5194,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 2533,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3322,6 +5205,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 487,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3329,6 +5216,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 2480,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3336,6 +5227,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 376,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3343,6 +5238,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 366,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3350,6 +5249,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 641,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3357,6 +5260,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 269,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3364,6 +5271,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 901,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3371,6 +5282,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 819,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3378,6 +5293,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 2076,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3385,6 +5304,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 399,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3392,6 +5315,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 929,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3399,6 +5326,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1093,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3406,6 +5337,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1131,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3413,6 +5348,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 860,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3420,6 +5359,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 675,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3427,6 +5370,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 956,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3434,6 +5381,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 3140,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3441,6 +5392,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 3622,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3448,6 +5403,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 705,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3455,6 +5414,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 3526,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3462,6 +5425,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 840,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3469,6 +5436,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 384,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3476,6 +5447,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1247,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3483,6 +5458,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 454,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3490,6 +5469,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 801,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3497,6 +5480,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 7305,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3504,6 +5491,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1283,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3511,6 +5502,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 318,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3518,6 +5513,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 905,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3525,6 +5524,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 544,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3532,6 +5535,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 415,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3539,6 +5546,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 631,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3546,6 +5557,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 357,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3553,6 +5568,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 2395,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3560,6 +5579,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 2241,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3567,6 +5590,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1173,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3574,6 +5601,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 930,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3581,6 +5612,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 500,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3588,6 +5623,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 2681,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3595,6 +5634,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 496,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3602,6 +5645,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 476,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3609,6 +5656,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 2231,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3616,6 +5667,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 5545,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3623,6 +5678,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 867,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3630,6 +5689,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 711,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3637,6 +5700,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 269,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3644,6 +5711,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 588,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3651,6 +5722,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 2174,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3658,6 +5733,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 456,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3665,6 +5744,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1203,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3672,6 +5755,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 245,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3679,6 +5766,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 2283,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3686,6 +5777,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 660,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3693,6 +5788,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1981,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3700,6 +5799,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 483,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3707,6 +5810,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1220,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3714,6 +5821,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1123,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3721,6 +5832,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 659,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3728,6 +5843,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 374,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3735,6 +5854,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 495,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3742,6 +5865,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 472,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3749,6 +5876,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 397,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3756,6 +5887,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 377,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3763,6 +5898,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 397,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3770,6 +5909,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 455,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3777,6 +5920,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1025,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3784,6 +5931,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 735,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3791,6 +5942,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 3573,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3798,6 +5953,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1042,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3805,6 +5964,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 2379,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3812,6 +5975,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 854,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3819,6 +5986,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 374,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3826,6 +5997,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1060,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3833,6 +6008,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 685,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3840,6 +6019,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1042,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3847,6 +6030,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 304,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3854,6 +6041,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1052,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3861,6 +6052,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 325,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3868,6 +6063,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1245,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3875,6 +6074,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1147,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3882,6 +6085,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 736,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3889,6 +6096,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 681,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3896,6 +6107,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 965,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3903,6 +6118,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 423,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3910,6 +6129,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1478,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3917,6 +6140,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1463,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3924,6 +6151,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1609,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3931,6 +6162,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1174,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3938,6 +6173,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 576,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3945,6 +6184,10 @@
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 1198,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -3952,6 +6195,10 @@
       "zone": "ROOT",
       "exists": true,
       "size_bytes": 3050,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     }
   ]

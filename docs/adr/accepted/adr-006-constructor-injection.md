@@ -8,10 +8,10 @@ Date: 2026-04-14
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P1
 - **Status**: Accepted
-- **Last Updated**: 2026-03-01
+- **Record Review Date**: 2026-05-13
 - **Decision Date**: 2026-01-21
-- **Updated**: 2026-01-29
-- **Latest Version**: 2.3
+- **Decision Version**: 2.3
+- **Decision Change Date**: 2026-01-29
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
@@ -41,7 +41,7 @@ Date: 2026-04-14
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
-- [Version History](#version-history)
+- [Decision Change Ledger](#decision-change-ledger)
 
 ---
 
@@ -277,13 +277,13 @@ Notes:
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                                 |
-| ------- | ---------- | ------------------------------------------------------ |
-| 2.3     | 2026-01-29 | Reinforce app-layer minimization and dependency policy |
-| 2.2     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC        |
-| 1.0     | 2026-01-21 | Initial constructor injection decision                 |
+| Version | Date       | Change Class | Authority Delta                                        | Evidence      |
+| ------- | ---------- | ------------ | ------------------------------------------------------ | ------------- |
+| 2.3     | 2026-01-29 | Amended      | Reinforce app-layer minimization and dependency policy | Decision body |
+| 2.2     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC        | Decision body |
+| 1.0     | 2026-01-21 | Accepted     | Initial constructor injection decision                 | Decision body |
 
 [ref-1]: ../../../rules/guidelines/context_rationale.md#code-standards
 [ref-2]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py

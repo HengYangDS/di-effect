@@ -1,9 +1,12 @@
 ---
 id: DEC-006-enterprise-agentic-control-plane
+kind: DEC
 status: superseded
 owner: architecture-committee
 date: 2026-03-08
-updated: 2026-04-14
+decision_version: 1.1
+decision_changed: 2026-05-12
+record_reviewed: 2026-05-13
 summary: Adopt single-master work-tracking control plane with provider adapter boundary, OpenSpec governance, and Docker-first runtime.
 supersedes: ''
 superseded_by: DEC-009-worktree-first-local-collaboration-and-gitlab-projection
@@ -12,10 +15,16 @@ links:
   - openspec/specs/provider-boundaries/spec.md
 ---
 
-# Enterprise Agentic Control Plane
+# DEC-006: Enterprise Agentic Control Plane
 
-- **Last Updated**: 2026-04-14
+- **Record Review Date**: 2026-05-13
+- **Decision Makers**: Architecture Committee | Repository Steward
 - **Status**: Superseded
+- **Decision Date**: 2026-03-08
+- **Decision Version**: 1.1
+- **Decision Change Date**: 2026-05-12
+- **Superseded By**: DEC-009
+- **Scope**: Historical control-plane model | Provider boundary | Archive
 - **Reference map**: [DEC Index](../README.md)
 
 ## Summary
@@ -25,7 +34,7 @@ links:
 - At the time of acceptance, the then-current master provider followed the pre-control-plane
   authority model.
 - The active collaboration model is now defined by
-  [DEC-009](dec-009-worktree-first-local-collaboration-and-gitlab-projection.md).
+  [DEC-009](../accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md).
 - Keep OpenSpec as repo-level design governance and enforce Docker-first runtime execution.
 - Provider adapters (GitLab and any historical second-authority residue) are pluggable through
   `WorkProvider` boundary.
@@ -51,7 +60,7 @@ explicit to support human + multi-agent collaboration and cross-dialog recoverab
 - Docker-first runtime is mandatory for policy and release-critical workflows.
 - The original target state assumed no compatibility residue after cutover acceptance; this was
   relaxed and redefined in a follow-up decision by
-  [DEC-009](dec-009-worktree-first-local-collaboration-and-gitlab-projection.md).
+  [DEC-009](../accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md).
 
 ---
 
@@ -86,6 +95,15 @@ explicit to support human + multi-agent collaboration and cross-dialog recoverab
 - Control-plane coordination spec: [`openspec/specs/control-plane-coordination/spec.md`][ref-3]
 - Provider boundary spec: [`openspec/specs/provider-boundaries/spec.md`][ref-4]
 - Provider boundary: [`packages/di-effect-tooling/src/di_effect_tooling/work_tracking/`][ref-5]
+
+---
+
+## Decision Change Ledger
+
+| Version | Date       | Change Class | Authority Delta                                       | Evidence      |
+| ------- | ---------- | ------------ | ----------------------------------------------------- | ------------- |
+| 1.1     | 2026-05-12 | Superseded   | Move superseded DEC to archive and normalize metadata | Decision body |
+| 1.0     | 2026-04-14 | Superseded   | Mark historical control-plane model superseded        | Decision body |
 
 [ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/control_plane_lock.py
 [ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/control_plane_lock.py

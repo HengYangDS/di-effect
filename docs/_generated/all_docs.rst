@@ -132,16 +132,18 @@ All Docs
    ../architecture/type-system/effect-and-monad-laws
    ../dec/README
    ../dec/accepted/dec-001-open-spec-governance
-   ../dec/accepted/dec-002-architecture-tooling-structurizr
    ../dec/accepted/dec-003-architecture-tooling-likec4
    ../dec/accepted/dec-004-architecture-checks-python
-   ../dec/accepted/dec-006-enterprise-agentic-control-plane
-   ../dec/accepted/dec-007-provider-boundary-and-single-master-enforcement
    ../dec/accepted/dec-008-openspec-only-sdd-toolchain
    ../dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection
    ../dec/accepted/dec-010-whole-repo-structural-compression-and-reuse-first-execution
    ../dec/accepted/dec-011-single-command-plane-and-directive-driven-convergence
+   ../dec/archive/dec-002-architecture-tooling-structurizr
    ../dec/archive/dec-005-superseded-sdd-tooling-selection
+   ../dec/archive/dec-006-enterprise-agentic-control-plane
+   ../dec/archive/dec-007-provider-boundary-and-single-master-enforcement
+   ../dec/dec-code-links
+   ../dec/dec-dependency-map
    ../dec/templates/dec-template
    ../guides/README
    ../guides/data-platform/README
@@ -173,6 +175,7 @@ All Docs
    ../guides/reference/archive/control-plane-unified-operating-baseline
    ../guides/reference/autonomous-execution
    ../guides/reference/cli-config-precedence
+   ../guides/reference/decision-record-operating-model
    ../guides/reference/developer-cheatsheet
    ../guides/reference/docker-first-runtime-governance-roadmap
    ../guides/reference/documentation-operating-model
@@ -237,6 +240,8 @@ All Docs
    ../operations/ci-checklist
    ../operations/ci-contract
    ../operations/closeout/kernel-convergence-closeout
+   ../operations/decision-record-closeout-plan
+   ../operations/decision-record-system-audit
    ../operations/deployment-checklist
    ../operations/notice
    ../operations/registry-guide

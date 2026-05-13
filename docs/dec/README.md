@@ -5,7 +5,7 @@ Date: 2026-04-14
 
 # Tooling and Process Decisions (DEC)
 
-- **Last Updated**: 2026-04-21
+- **Last Updated**: 2026-05-13
 - **Status**: Active
 - **Reference map**: [Docs Index](../README.md)
 
@@ -19,7 +19,38 @@ intent live in [`openspec/specs/README.md`](../../openspec/specs/README.md) and
 [`openspec/changes/README.md`](../../openspec/changes/README.md).
 
 Superseded records are kept under [`archive/`](archive/) and are not part of the default reading
-order. New DECs should be created from the [DEC template](templates/dec-template.md).
+order. New DECs must start from the [DEC template](templates/dec-template.md), update
+[DEC dependency map](dec-dependency-map.md), and update
+[DEC implementation links](dec-code-links.md). Shared ADR/DEC lifecycle, versioning, supersession,
+and quality-gate rules are defined by the
+[Decision Record Operating Model](../guides/reference/decision-record-operating-model.md).
+
+---
+
+## Index
+
+### Active
+
+| DEC                                                                                        | Title                                                       | Topic                  | Status   |
+| ------------------------------------------------------------------------------------------ | ----------------------------------------------------------- | ---------------------- | -------- |
+| [DEC-001](accepted/dec-001-open-spec-governance.md)                                        | OpenSpec Governance                                         | OpenSpec governance    | Accepted |
+| [DEC-003](accepted/dec-003-architecture-tooling-likec4.md)                                 | Architecture Tooling Baseline (LikeC4)                      | Architecture modeling  | Accepted |
+| [DEC-004](accepted/dec-004-architecture-checks-python.md)                                  | Python Architecture Checks                                  | Architecture checks    | Accepted |
+| [DEC-008](accepted/dec-008-openspec-only-sdd-toolchain.md)                                 | OpenSpec-Only SDD Toolchain                                 | SDD toolchain          | Accepted |
+| [DEC-009](accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md)    | Worktree-First Local Collaboration and GitLab Projection    | Collaboration          | Accepted |
+| [DEC-010](accepted/dec-010-whole-repo-structural-compression-and-reuse-first-execution.md) | Whole-Repo Structural Compression and Reuse-First Execution | Structural compression | Accepted |
+| [DEC-011](accepted/dec-011-single-command-plane-and-directive-driven-convergence.md)       | Single Command Plane and Directive-Driven Convergence       | Command plane          | Accepted |
+
+### Superseded
+
+| DEC                                                                           | Title                                           | Superseded By | Status     |
+| ----------------------------------------------------------------------------- | ----------------------------------------------- | ------------- | ---------- |
+| [DEC-002](archive/dec-002-architecture-tooling-structurizr.md)                | Architecture Tooling Baseline (Structurizr)     | DEC-003       | Superseded |
+| [DEC-005](archive/dec-005-superseded-sdd-tooling-selection.md)                | Historical SDD Tooling Selection                | DEC-008       | Superseded |
+| [DEC-006](archive/dec-006-enterprise-agentic-control-plane.md)                | Enterprise Agentic Control Plane                | DEC-009       | Superseded |
+| [DEC-007](archive/dec-007-provider-boundary-and-single-master-enforcement.md) | Provider Boundary and Single-Master Enforcement | DEC-009       | Superseded |
+
+---
 
 ## Boundary
 
@@ -32,10 +63,38 @@ Use the smallest authoritative surface that matches the change:
    policy still needs a durable ruling;
 1. use a guide or runbook when no new durable decision is required.
 
-The active highest-level collaboration DEC is
+The active collaboration DEC is
 [DEC-009](accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md). It keeps
 `git worktree` as the canonical local parallel substrate and GitLab as the remote projection surface
-without turning either into a second truth center. The active command-plane convergence DEC is
+without turning either into a second truth center.
+
+The active command-plane convergence DEC is
 [DEC-011](accepted/dec-011-single-command-plane-and-directive-driven-convergence.md). It collapses
 public command authority onto `di-effect` and requires directive-driven contraction of governed
 work.
+
+---
+
+## Maintenance
+
+- Update this index whenever a DEC is added, accepted, superseded, or archived.
+- Update [DEC dependency map](dec-dependency-map.md) when a DEC references another DEC.
+- Update the forward rows in [DEC implementation links](dec-code-links.md) when an accepted DEC
+  binds tooling, configuration, command, spec, or operational implementation paths; regenerate the
+  derived reverse rows with `di-effect docs check quality dec-code-links --update-derived`.
+- Follow the
+  [Decision Record Operating Model](../guides/reference/decision-record-operating-model.md) for
+  lifecycle, versioning, and supersession changes.
+- Keep `Decision Version`, `Decision Change Date`, and the latest `Decision Change Ledger` row
+  aligned.
+- Run `di-effect docs check quality dec-metadata` and `di-effect docs check quality dec-code-links`.
+
+---
+
+## Version History
+
+| Version | Date       | Change                                               |
+| ------- | ---------- | ---------------------------------------------------- |
+| 1.2     | 2026-05-12 | Link shared decision-record operating model          |
+| 1.1     | 2026-05-12 | Add complete DEC index, archive split, and map gates |
+| 1.0     | 2026-04-21 | Initial DEC reading guide                            |

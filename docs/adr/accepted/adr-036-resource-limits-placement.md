@@ -3,10 +3,10 @@
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P1
 - **Status**: Accepted
-- **Last Updated**: 2026-03-01
+- **Record Review Date**: 2026-05-13
 - **Decision Date**: 2026-02-19
-- **Updated**: 2026-02-20
-- **Latest Version**: 1.4
+- **Decision Version**: 1.4
+- **Decision Change Date**: 2026-02-20
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Architecture / package
   boundaries
 - **Constraints**: See [Constraints](#constraints)
@@ -40,7 +40,7 @@
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
-- [Version History](#version-history)
+- [Decision Change Ledger](#decision-change-ledger)
 
 ---
 
@@ -506,15 +506,15 @@ class MetricsPlugin:
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                                        |
-| ------- | ---------- | ------------------------------------------------------------- |
-| 1.4     | 2026-02-20 | Shorten diagram labels; refresh metadata                      |
-| 1.3     | 2026-02-19 | Clarify opt-out behavior and config-based enforcement example |
-| 1.2     | 2026-02-19 | Note breaking change for global resource limit helpers        |
-| 1.1     | 2026-02-19 | Document configurable limits and align exception names        |
-| 1.0     | 2026-02-19 | Initial version defining resource limits placement            |
+| Version | Date       | Change Class | Authority Delta                                               | Evidence      |
+| ------- | ---------- | ------------ | ------------------------------------------------------------- | ------------- |
+| 1.4     | 2026-02-20 | Amended      | Shorten diagram labels; refresh metadata                      | Decision body |
+| 1.3     | 2026-02-19 | Mechanized   | Clarify opt-out behavior and config-based enforcement example | Decision body |
+| 1.2     | 2026-02-19 | Amended      | Note breaking change for global resource limit helpers        | Decision body |
+| 1.1     | 2026-02-19 | Clarified    | Document configurable limits and align exception names        | Decision body |
+| 1.0     | 2026-02-19 | Accepted     | Initial version defining resource limits placement            | Decision body |
 
 [ref-1]: ../../../packages/di-effect-core/src/di_effect_core/injector/resolve_ops/resolve.py
 [ref-10]: ../../../packages/di-effect-adapters/src/di_effect_adapters/cache/redis.py

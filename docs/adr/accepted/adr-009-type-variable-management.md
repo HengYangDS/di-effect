@@ -9,9 +9,9 @@ Date: 2026-04-14
 - **Priority**: P0
 - **Status**: Accepted
 - **Decision Date**: 2026-01-26
-- **Updated**: 2026-02-28
-- **Last Updated**: 2026-03-01
-- **Latest Version**: 3.6
+- **Decision Version**: 3.6
+- **Decision Change Date**: 2026-02-28
+- **Record Review Date**: 2026-05-13
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core / type system
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
@@ -44,7 +44,7 @@ Date: 2026-04-14
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
-- [Version History](#version-history)
+- [Decision Change Ledger](#decision-change-ledger)
 
 ---
 
@@ -371,13 +371,13 @@ not the registry definition.
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                                  |
-| ------- | ---------- | ------------------------------------------------------- |
-| 3.6     | 2026-02-28 | Doc maintenance: update Result import paths.            |
-| 3.5     | 2026-01-26 | Clarify R as dependency/context (remove Reader wording) |
-| 1.0     | 2026-01-21 | Initial policy draft                                    |
+| Version | Date       | Change Class | Authority Delta                                         | Evidence      |
+| ------- | ---------- | ------------ | ------------------------------------------------------- | ------------- |
+| 3.6     | 2026-02-28 | Amended      | Doc maintenance: update Result import paths.            | Decision body |
+| 3.5     | 2026-01-26 | Clarified    | Clarify R as dependency/context (remove Reader wording) | Decision body |
+| 1.0     | 2026-01-21 | Accepted     | Initial policy draft                                    | Decision body |
 
 [ref-1]: ../../../packages/di-effect-core/src/di_effect_core/types.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#type-system

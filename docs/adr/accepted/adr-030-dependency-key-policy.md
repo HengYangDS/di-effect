@@ -3,10 +3,10 @@
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P0
 - **Status**: Accepted
-- **Last Updated**: 2026-03-01
+- **Record Review Date**: 2026-05-13
 - **Decision Date**: 2026-01-26
-- **Updated**: 2026-01-26
-- **Latest Version**: 1.1
+- **Decision Version**: 1.1
+- **Decision Change Date**: 2026-01-26
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core / dependency
   identity
 - **Constraints**: See [Constraints](#constraints)
@@ -41,7 +41,7 @@
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
-- [Version History](#version-history)
+- [Decision Change Ledger](#decision-change-ledger)
 
 ---
 
@@ -311,12 +311,12 @@ def name_key_from_path(path: Path) -> NameKey:
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                                                                         |
-| ------- | ---------- | ---------------------------------------------------------------------------------------------- |
-| 1.1     | 2026-01-26 | Allow bare type shorthand at API boundaries; clarify normalization and key metadata properties |
-| 1.0     | 2026-01-26 | Initial version                                                                                |
+| Version | Date       | Change Class | Authority Delta                                                                                | Evidence      |
+| ------- | ---------- | ------------ | ---------------------------------------------------------------------------------------------- | ------------- |
+| 1.1     | 2026-01-26 | Clarified    | Allow bare type shorthand at API boundaries; clarify normalization and key metadata properties | Decision body |
+| 1.0     | 2026-01-26 | Accepted     | Initial version                                                                                | Decision body |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

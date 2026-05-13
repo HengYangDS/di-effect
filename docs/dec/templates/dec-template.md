@@ -1,9 +1,12 @@
 ---
 id: DEC-0000-short-slug
+kind: DEC
 status: Draft
 owner: '[team or individual]'
 date: YYYY-MM-DD
-updated: YYYY-MM-DD
+decision_version: X.Y
+decision_changed: YYYY-MM-DD
+record_reviewed: YYYY-MM-DD
 summary: '[one-line summary]'
 supersedes: ''
 superseded_by: ''
@@ -12,10 +15,12 @@ links: []
 
 # DEC-0000: [English Title]
 
-- **Last Updated**: 2026-03-31 (replace when creating the DEC)
+- **Record Review Date**: YYYY-MM-DD
 - **Decision Makers**: [Team] | [Role]
 - **Status**: Draft | Accepted | Superseded
 - **Decision Date**: YYYY-MM-DD
+- **Decision Version**: X.Y
+- **Decision Change Date**: YYYY-MM-DD
 - **Scope**: [SDD workflow | Modeling tools | Quality tooling | Control plane | ...]
 - **Reference map**: [DEC Index](../README.md)
 
@@ -23,6 +28,7 @@ Reference maps:
 
 - [ADR Index](../../adr/README.md)
 - [OpenSpec Change Workflow](../../../openspec/changes/README.md)
+- [Decision Record Operating Model](../../guides/reference/decision-record-operating-model.md)
 
 ---
 
@@ -79,8 +85,25 @@ Key implementation details or migration steps.
 
 ---
 
-## Version History
+## Author Checklist
 
-| Version | Date       | Change          |
-| ------- | ---------- | --------------- |
-| 1.0     | YYYY-MM-DD | Initial version |
+- [ ] Update [`../README.md`](../README.md).
+- [ ] Update [`../dec-dependency-map.md`](../dec-dependency-map.md).
+- [ ] Update the forward row in [`../dec-code-links.md`](../dec-code-links.md) when the DEC binds
+  implementation paths.
+- [ ] Regenerate derived reverse rows with
+  `di-effect docs check quality dec-code-links --update-derived`.
+- [ ] Run `di-effect docs check quality dec-metadata`.
+- [ ] Run `di-effect docs check quality dec-code-links`.
+- [ ] Run `di-effect docs check quality decision-integrity`.
+
+---
+
+## Decision Change Ledger
+
+This ledger records semantic changes to the ruling, not editorial maintenance. Use reverse
+chronological order. Editorial-only changes update `Record Review Date` without adding a ledger row.
+
+| Version | Date       | Change Class | Authority Delta | Evidence      |
+| ------- | ---------- | ------------ | --------------- | ------------- |
+| 1.0     | YYYY-MM-DD | Accepted     | Initial ruling  | Decision body |

@@ -5,11 +5,11 @@
 - **Status**: Draft
 - **Status Options**: Draft | Accepted | Superseded
 - **Decision Date**: YYYY-MM-DD
-- **Updated**: YYYY-MM-DD
-- **Latest Version**: X.Y
+- **Decision Version**: X.Y
+- **Decision Change Date**: YYYY-MM-DD
 - **Scope**: [System] / [Core | Module | Global] / [Subsystem]
 - **Constraints**: See [Constraints](#constraints)
-- **Last Updated**: 2026-03-01
+- **Record Review Date**: YYYY-MM-DD
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: \[One sentence describing the boundary (avoid duplication with "Scope";
@@ -22,6 +22,9 @@
 >
 > **Usage**: \[Start from invariants and assumptions, then constraints and design; state explicit
 > in/out-of-scope; remove optional sections instead of labeling them; keep SSOT references\]
+>
+> **Operating Model**: Follow
+> [Decision Record Operating Model](../../guides/reference/decision-record-operating-model.md).
 
 ---
 
@@ -71,7 +74,7 @@ Trigger checklist (create an ADR if any apply):
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
-- [Version History](#version-history)
+- [Decision Change Ledger](#decision-change-ledger)
 
 ---
 
@@ -400,15 +403,16 @@ Remove this section if scoring is not needed.
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-Keep 3-5 milestone entries. Use reverse chronological order (newest first). Record minor versions
-only (X.Y); roll patch-level fixes into the minor entry. Use `YYYY-MM-DD` in the Date column.
+This ledger records semantic changes to the ruling, not editorial maintenance. Use reverse
+chronological order. Record minor versions only (`X.Y`); editorial-only changes update
+`Record Review Date` without adding a ledger row.
 
-| Version | Date       | Change                               |
-| ------- | ---------- | ------------------------------------ |
-| 2.1     | YYYY-MM-DD | Consolidation and consistency rollup |
-| 2.0     | YYYY-MM-DD | Major upgrade/restructure            |
-| 1.0     | YYYY-MM-DD | Initial version                      |
+| Version | Date       | Change Class | Authority Delta                      | Evidence             |
+| ------- | ---------- | ------------ | ------------------------------------ | -------------------- |
+| 2.1     | YYYY-MM-DD | Clarified    | Consolidation and consistency rollup | Decision body        |
+| 2.0     | YYYY-MM-DD | Amended      | Major upgrade or restructure         | Linked spec or proof |
+| 1.0     | YYYY-MM-DD | Accepted     | Initial ruling                       | Decision body        |
 
 [ref-1]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

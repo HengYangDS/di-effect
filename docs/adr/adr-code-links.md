@@ -1,14 +1,15 @@
 # ADR Code Link Registry
 
 - **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Scope**: ADR-to-code and code-to-ADR bidirectional mapping
+- **Last Updated**: 2026-05-12
+- **Scope**: authored ADR-to-code mapping and derived code-to-ADR mapping
 - **Reference map**: [ADR Index](adr-index.md)
 
 Canonical registry used by
-`packages/di-effect-tooling/src/di_effect_tooling/docs/quality/adr_code_links.py` ([source][ref-1])
-to validate ADR and code linkage consistency in both directions. Code-path cells may use clickable
-Markdown links as long as they still resolve to tracked repo targets.
+`packages/di-effect-tooling/src/di_effect_tooling/docs/quality/decisions/adr_code_links.py`
+([source][ref-1]) to validate ADR and code linkage consistency in both directions. The ADR-to-code
+table is authored; the code-to-ADR table is derived from it with `--update-derived`. Code-path cells
+may use clickable Markdown links as long as they still resolve to tracked repo targets.
 
 ---
 
@@ -52,6 +53,10 @@ Markdown links as long as they still resolve to tracked repo targets.
 | ADR-035 | [`packages/di-effect-orchestration/src/di_effect_orchestration`](../../packages/di-effect-orchestration/src/di_effect_orchestration)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ADR-036 | [`packages/di-effect-core/src/di_effect_core/runtime`](../../packages/di-effect-core/src/di_effect_core/runtime), [`packages/di-effect-stdlib/src/di_effect_stdlib/runtime/parallel.py`](../../packages/di-effect-stdlib/src/di_effect_stdlib/runtime/parallel.py), [`packages/di-effect-adapters/src/di_effect_adapters/cache/redis.py`](../../packages/di-effect-adapters/src/di_effect_adapters/cache/redis.py), [`packages/di-effect-observability/src/di_effect_observability`](../../packages/di-effect-observability/src/di_effect_observability), [`packages/di-effect-security/src/di_effect_security`](../../packages/di-effect-security/src/di_effect_security) |
 | ADR-037 | [`packages/di-effect-data/src/di_effect_data/ir`](../../packages/di-effect-data/src/di_effect_data/ir)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ADR-038 | [`system/tao.md`](../../system/tao.md), [`docs/_meta`](../_meta), [`.config/tooling/repo/meta`](../../.config/tooling/repo/meta), [`packages/di-effect-tooling/src/di_effect_tooling/repo/repo_ontology`](../../packages/di-effect-tooling/src/di_effect_tooling/repo/repo_ontology)                                                                                                                                                                                                                                                                                                                                                                                       |
+| ADR-039 | [`packages/di-effect-contracts/src/di_effect_contracts/repo/transitions`](../../packages/di-effect-contracts/src/di_effect_contracts/repo/transitions), [`packages/di-effect-governance/src/di_effect_governance/kernel`](../../packages/di-effect-governance/src/di_effect_governance/kernel), [`packages/di-effect-governance/src/di_effect_governance/runtime/temporal`](../../packages/di-effect-governance/src/di_effect_governance/runtime/temporal), [`packages/di-effect-tooling/src/di_effect_tooling/repo/task_execution`](../../packages/di-effect-tooling/src/di_effect_tooling/repo/task_execution)                                                           |
+| ADR-040 | [`packages/`](../../packages/), [`.config/tooling/repo/package_metadata.toml`](../../.config/tooling/repo/package_metadata.toml), [`packages/di-effect-tooling/src/di_effect_tooling/repo/package/policy`](../../packages/di-effect-tooling/src/di_effect_tooling/repo/package/policy), [`packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata`](../../packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata)                                                                                                                                                                                                                           |
+| ADR-041 | [`.config/tooling/repo/package_metadata.toml`](../../.config/tooling/repo/package_metadata.toml), [`packages/di-effect-contracts/src/di_effect_contracts`](../../packages/di-effect-contracts/src/di_effect_contracts), [`packages/di-effect-surface/src/di_effect_surface`](../../packages/di-effect-surface/src/di_effect_surface), [`packages/di-effect-adapters/src/di_effect_adapters`](../../packages/di-effect-adapters/src/di_effect_adapters)                                                                                                                                                                                                                     |
 
 ---
 
@@ -59,8 +64,15 @@ Markdown links as long as they still resolve to tracked repo targets.
 
 | Code Path                                                                                                                                                  | ADRs                                                          |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| [`packages/`](../../packages/)                                                                                                                             | ADR-020                                                       |
+| [`.config/tooling/repo/meta`](../../.config/tooling/repo/meta)                                                                                             | ADR-038                                                       |
+| [`.config/tooling/repo/package_metadata.toml`](../../.config/tooling/repo/package_metadata.toml)                                                           | ADR-040, ADR-041                                              |
+| [`docs/_meta`](../_meta)                                                                                                                                   | ADR-038                                                       |
+| [`packages`](../../packages)                                                                                                                               | ADR-020, ADR-040                                              |
+| [`packages/di-effect-adapters/src/di_effect_adapters`](../../packages/di-effect-adapters/src/di_effect_adapters)                                           | ADR-041                                                       |
+| [`packages/di-effect-adapters/src/di_effect_adapters/cache/redis.py`](../../packages/di-effect-adapters/src/di_effect_adapters/cache/redis.py)             | ADR-016, ADR-036                                              |
 | [`packages/di-effect-compat/src/di_effect_compat`](../../packages/di-effect-compat/src/di_effect_compat)                                                   | ADR-008, ADR-029, ADR-032                                     |
+| [`packages/di-effect-contracts/src/di_effect_contracts`](../../packages/di-effect-contracts/src/di_effect_contracts)                                       | ADR-041                                                       |
+| [`packages/di-effect-contracts/src/di_effect_contracts/repo/transitions`](../../packages/di-effect-contracts/src/di_effect_contracts/repo/transitions)     | ADR-039                                                       |
 | [`packages/di-effect-core/src/di_effect_core`](../../packages/di-effect-core/src/di_effect_core)                                                           | ADR-002                                                       |
 | [`packages/di-effect-core/src/di_effect_core/collections`](../../packages/di-effect-core/src/di_effect_core/collections)                                   | ADR-001                                                       |
 | [`packages/di-effect-core/src/di_effect_core/compiler`](../../packages/di-effect-core/src/di_effect_core/compiler)                                         | ADR-013                                                       |
@@ -80,21 +92,28 @@ Markdown links as long as they still resolve to tracked repo targets.
 | [`packages/di-effect-core/src/di_effect_core/scope`](../../packages/di-effect-core/src/di_effect_core/scope)                                               | ADR-005                                                       |
 | [`packages/di-effect-core/src/di_effect_core/serde`](../../packages/di-effect-core/src/di_effect_core/serde)                                               | ADR-026                                                       |
 | [`packages/di-effect-core/src/di_effect_core/typing`](../../packages/di-effect-core/src/di_effect_core/typing)                                             | ADR-009, ADR-017                                              |
-| [`packages/di-effect-adapters/src/di_effect_adapters/cache/redis.py`](../../packages/di-effect-adapters/src/di_effect_adapters/cache/redis.py)             | ADR-016, ADR-036                                              |
 | [`packages/di-effect-data/src/di_effect_data/ir`](../../packages/di-effect-data/src/di_effect_data/ir)                                                     | ADR-037                                                       |
 | [`packages/di-effect-data/src/di_effect_data/pipeline`](../../packages/di-effect-data/src/di_effect_data/pipeline)                                         | ADR-034                                                       |
+| [`packages/di-effect-governance/src/di_effect_governance/kernel`](../../packages/di-effect-governance/src/di_effect_governance/kernel)                     | ADR-039                                                       |
+| [`packages/di-effect-governance/src/di_effect_governance/runtime/temporal`](../../packages/di-effect-governance/src/di_effect_governance/runtime/temporal) | ADR-039                                                       |
 | [`packages/di-effect-observability/src/di_effect_observability`](../../packages/di-effect-observability/src/di_effect_observability)                       | ADR-011, ADR-015, ADR-036                                     |
 | [`packages/di-effect-orchestration/src/di_effect_orchestration`](../../packages/di-effect-orchestration/src/di_effect_orchestration)                       | ADR-035                                                       |
 | [`packages/di-effect-security/src/di_effect_security`](../../packages/di-effect-security/src/di_effect_security)                                           | ADR-036                                                       |
 | [`packages/di-effect-stdlib/src/di_effect_stdlib/interop/serialization.py`](../../packages/di-effect-stdlib/src/di_effect_stdlib/interop/serialization.py) | ADR-026                                                       |
 | [`packages/di-effect-stdlib/src/di_effect_stdlib/runtime/parallel.py`](../../packages/di-effect-stdlib/src/di_effect_stdlib/runtime/parallel.py)           | ADR-036                                                       |
-
----
+| [`packages/di-effect-surface/src/di_effect_surface`](../../packages/di-effect-surface/src/di_effect_surface)                                               | ADR-041                                                       |
+| [`packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata`](../../packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata)   | ADR-040                                                       |
+| [`packages/di-effect-tooling/src/di_effect_tooling/repo/package/policy`](../../packages/di-effect-tooling/src/di_effect_tooling/repo/package/policy)       | ADR-040                                                       |
+| [`packages/di-effect-tooling/src/di_effect_tooling/repo/repo_ontology`](../../packages/di-effect-tooling/src/di_effect_tooling/repo/repo_ontology)         | ADR-038                                                       |
+| [`packages/di-effect-tooling/src/di_effect_tooling/repo/task_execution`](../../packages/di-effect-tooling/src/di_effect_tooling/repo/task_execution)       | ADR-039                                                       |
+| [`system/tao.md`](../../system/tao.md)                                                                                                                     | ADR-038                                                       |
 
 ## Maintenance Notes
 
-- Update both tables in the same commit.
+- Edit the ADR-to-code table only.
+- Regenerate the code-to-ADR table with
+  `di-effect docs check quality adr-code-links --update-derived`.
 - Prefer module/package paths; avoid single-file links unless required.
 - Keep ADR IDs canonical (`ADR-###`).
 
-[ref-1]: ../../packages/di-effect-tooling/src/di_effect_tooling/docs/quality/adr_code_links.py
+[ref-1]: ../../packages/di-effect-tooling/src/di_effect_tooling/docs/quality/decisions/adr_code_links.py

@@ -1,9 +1,12 @@
 ---
 id: DEC-011-single-command-plane-and-directive-driven-convergence
+kind: DEC
 status: accepted
 owner: architecture-committee
 date: 2026-04-21
-updated: 2026-05-03
+decision_version: 1.1
+decision_changed: 2026-05-03
+record_reviewed: 2026-05-13
 summary: Converge the repository onto one public root CLI, retire the former root script tree, and enforce that end state through tracked directives plus runtime control-plane propagation.
 supersedes:
 superseded_by:
@@ -17,10 +20,12 @@ links:
 
 # DEC-011: Single Command Plane and Directive-Driven Convergence
 
-- **Last Updated**: 2026-05-03
+- **Record Review Date**: 2026-05-13
 - **Decision Makers**: Architecture Committee | Repository Steward
 - **Status**: Accepted
 - **Decision Date**: 2026-04-21
+- **Decision Version**: 1.1
+- **Decision Change Date**: 2026-05-03
 - **Scope**: Command plane | Collaboration runtime | Whole-repo convergence
 - **Reference map**: [DEC Index](../README.md)
 
@@ -122,9 +127,9 @@ end state instead of continuing to stabilize residue.
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                       |
-| ------- | ---------- | -------------------------------------------- |
-| 1.0     | 2026-04-21 | Initial version                              |
-| 1.1     | 2026-05-03 | Record completed root script tree retirement |
+| Version | Date       | Change Class | Authority Delta                              | Evidence      |
+| ------- | ---------- | ------------ | -------------------------------------------- | ------------- |
+| 1.1     | 2026-05-03 | Clarified    | Record completed root script tree retirement | Decision body |
+| 1.0     | 2026-04-21 | Accepted     | Initial version                              | Decision body |

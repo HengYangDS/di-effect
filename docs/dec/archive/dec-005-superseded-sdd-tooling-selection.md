@@ -1,18 +1,28 @@
 ---
 id: DEC-005-superseded-sdd-tooling-selection
+kind: DEC
 status: superseded
 owner: architecture-committee
 date: 2026-02-23
+decision_version: 1.1
+decision_changed: 2026-05-12
+record_reviewed: 2026-05-13
 summary: Historical SDD tooling selection retained only for audit traceability.
 superseded_by: docs/dec/accepted/dec-008-openspec-only-sdd-toolchain.md
 links:
   spec: openspec/specs/official-surface-reuse/spec.md
 ---
 
-# Historical SDD Tooling Selection (Superseded)
+# DEC-005: Historical SDD Tooling Selection
 
-- **Last Updated**: 2026-03-22
+- **Record Review Date**: 2026-05-13
+- **Decision Makers**: Architecture Committee | Repository Steward
 - **Status**: Superseded
+- **Decision Date**: 2026-02-23
+- **Decision Version**: 1.1
+- **Decision Change Date**: 2026-05-12
+- **Superseded By**: DEC-008
+- **Scope**: Historical SDD tooling selection | Archive
 - **Reference map**: [DEC Index](../README.md)
 
 ## Summary
@@ -46,6 +56,15 @@ follow the current [spec workflow](../../guides/reference/spec-workflow.md).
 
 - Superseded by: [DEC-008: OpenSpec-Only SDD Toolchain][ref-2]
 - Current workflow: [Spec Workflow](../../guides/reference/spec-workflow.md)
+
+---
+
+## Decision Change Ledger
+
+| Version | Date       | Change Class | Authority Delta                       | Evidence      |
+| ------- | ---------- | ------------ | ------------------------------------- | ------------- |
+| 1.1     | 2026-05-12 | Superseded   | Normalize DEC metadata and versioning | Decision body |
+| 1.0     | 2026-03-22 | Accepted     | Initial archive record                | Decision body |
 
 [ref-1]: ../accepted/dec-008-openspec-only-sdd-toolchain.md
 [ref-2]: ../accepted/dec-008-openspec-only-sdd-toolchain.md

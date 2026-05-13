@@ -1,28 +1,37 @@
 ---
 id: DEC-002-architecture-tooling-structurizr
-status: accepted
-owner: unassigned
+kind: DEC
+status: superseded
+owner: architecture-committee
 date: 2026-03-08
-summary: Adopt Structurizr DSL + Structurizr CLI for repo-level architecture modeling.
+decision_version: 1.1
+decision_changed: 2026-05-12
+record_reviewed: 2026-05-13
+summary: Historical Structurizr modeling baseline superseded by the LikeC4 architecture modeling decision.
 supersedes:
-superseded_by:
+superseded_by: docs/dec/accepted/dec-003-architecture-tooling-likec4.md
 links:
-
-  - openspec/specs/architecture-modeling/spec.md
 ---
 
-# Architecture Tooling Baseline (Structurizr)
+# DEC-002: Architecture Tooling Baseline (Structurizr)
 
-- **Last Updated**: 2026-03-22
-- **Status**: Accepted
+- **Record Review Date**: 2026-05-13
+- **Decision Makers**: Architecture Committee | Repository Steward
+- **Status**: Superseded
+- **Decision Date**: 2026-03-08
+- **Decision Version**: 1.1
+- **Decision Change Date**: 2026-05-12
+- **Superseded By**: DEC-003
+- **Scope**: Architecture modeling | Historical tooling baseline
 - **Reference map**: [DEC Index](../README.md)
 
 ## Summary
 
-- Adopt Structurizr DSL + Structurizr CLI for repo-level architecture modeling.
+- Historical record: adopted Structurizr DSL + Structurizr CLI for repo-level architecture modeling.
 - Export diagrams to Mermaid for documentation and review.
 - Keep Mermaid 9.1.7 compatible output and existing lint/render gates.
-- Monitor Structurizr vNext and re-evaluate when the consolidated tooling stabilizes.
+- Superseded by [DEC-003](../accepted/dec-003-architecture-tooling-likec4.md); active architecture
+  modeling now uses the LikeC4 baseline.
 
 ---
 
@@ -68,5 +77,14 @@ links:
 
 - Structurizr DSL reference: <https://docs.structurizr.com/dsl>
 - Architecture modeling spec: [`openspec/specs/architecture-modeling/spec.md`][ref-1]
+
+---
+
+## Decision Change Ledger
+
+| Version | Date       | Change Class | Authority Delta                                 | Evidence      |
+| ------- | ---------- | ------------ | ----------------------------------------------- | ------------- |
+| 1.1     | 2026-05-12 | Superseded   | Mark Structurizr baseline superseded by DEC-003 | Decision body |
+| 1.0     | 2026-03-22 | Accepted     | Initial Structurizr architecture tooling record | Decision body |
 
 [ref-1]: ../../../openspec/specs/architecture-modeling/spec.md
