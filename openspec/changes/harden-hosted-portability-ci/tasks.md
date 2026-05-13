@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 29/30 completed
+- Progress: 30/30 completed
 - Last Updated: 2026-05-13
 
 ---
@@ -69,5 +69,5 @@
   isolation.
 - [x] 2.11 Run hosted-template local GitLab proof for `tests`, `tests-pydantic1`, and
   `tests-pydantic2` before closeout.
-- [ ] 2.12 Close out locally to `dev`, `master`, and `integration/dev`, push only `dev` and
+- [x] 2.12 Close out locally to `dev`, `master`, and `integration/dev`, push only `dev` and
   `master`, and monitor remote CI to terminal state.
