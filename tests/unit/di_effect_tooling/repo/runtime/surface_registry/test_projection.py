@@ -45,6 +45,10 @@ def test_tracked_canonical_surface_source_paths_include_wrapperless_package_entr
         'packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/interface/framework.py'
         in registry.TRACKED_CANONICAL_SURFACE_SOURCE_PATHS
     )
+    assert (
+        'packages/di-effect-tooling/src/di_effect_tooling/docs/decisions/command.py'
+        in registry.TRACKED_CANONICAL_SURFACE_SOURCE_PATHS
+    )
 
 
 def test_tracked_package_cli_surface_modules_are_canonical_sources_only() -> None:

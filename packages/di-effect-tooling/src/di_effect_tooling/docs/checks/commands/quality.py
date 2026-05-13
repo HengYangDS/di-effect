@@ -22,7 +22,6 @@ import di_effect_tooling.docs.quality.decisions.adr_metadata as adr_metadata_run
 import di_effect_tooling.docs.quality.decisions.dec_code_links as dec_code_links_runtime
 import di_effect_tooling.docs.quality.decisions.dec_metadata as dec_metadata_runtime
 import di_effect_tooling.docs.quality.decisions.decision_automation.artifacts as decision_artifacts_runtime
-import di_effect_tooling.docs.quality.decisions.decision_automation.update as decision_update_runtime
 import di_effect_tooling.docs.quality.decisions.decision_integrity as decision_integrity_runtime
 import di_effect_tooling.docs.quality.markdown.lint_check as markdown_lint_check
 import di_effect_tooling.docs.quality.scan_runtime as scan_runtime
@@ -68,7 +67,6 @@ dec_code_links_validation = RuntimeNamespace(run=dec_code_links_runtime.run)
 dec_metadata_validation = RuntimeNamespace(run=dec_metadata_runtime.run)
 decision_integrity_validation = RuntimeNamespace(run=decision_integrity_runtime.run)
 decision_artifacts_validation = RuntimeNamespace(run=decision_artifacts_runtime.run)
-decision_update_command = RuntimeNamespace(run=decision_update_runtime.run)
 ssot_metadata_validation = _scan_surface('SSOT metadata')
 superseded_adr_refs_validation = _scan_surface('Superseded ADR references')
 version_history_validation = _scan_surface('Version history')
@@ -162,11 +160,6 @@ _UPDATE_DECISION_ARTIFACTS_OPTION = typer.Option(
     False,
     '--update-derived',
     help='Rewrite generated ADR/DEC README indexes and dependency maps from primary records.',
-)
-
-_DECISION_RECORD_ID_ARGUMENT = typer.Argument(
-    ...,
-    help='Decision record id such as ADR-041 or DEC-011.',
 )
 
 
@@ -308,48 +301,6 @@ def _decision_artifacts(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_artifacts_validation.run)
-
-
-@app.command(name='decision-update')
-def _decision_update(  # noqa: PLR0913
-    ctx: typer.Context,
-    record_id: str = _DECISION_RECORD_ID_ARGUMENT,
-    version: Optional[str] = typer.Option(None, '--version', help='Decision Version value.'),
-    change_date: Optional[str] = typer.Option(
-        None,
-        '--change-date',
-        help='Decision Change Date value.',
-    ),
-    review_date: Optional[str] = typer.Option(
-        None,
-        '--review-date',
-        help='Record Review Date value.',
-    ),
-    change_class: Optional[str] = typer.Option(
-        None,
-        '--change-class',
-        help='Decision Change Ledger class.',
-    ),
-    authority_delta: Optional[str] = typer.Option(
-        None,
-        '--authority-delta',
-        help='Latest ledger authority delta text.',
-    ),
-    evidence: Optional[str] = typer.Option(
-        None,
-        '--evidence',
-        help='Latest ledger evidence text.',
-    ),
-    refresh_derived: bool = typer.Option(
-        True,
-        '--refresh-derived/--no-refresh-derived',
-        help='Refresh generated decision artifacts after updating the record.',
-    ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
-) -> int:
-    return run_prepared_command(locals(), runner=decision_update_command.run)
 
 
 @app.command(name='superseded-adr-refs')

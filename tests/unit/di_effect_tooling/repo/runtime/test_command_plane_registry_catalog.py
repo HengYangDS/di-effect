@@ -398,6 +398,12 @@ def test_docs_family_command_plane_specs_publish_public_paths() -> None:
             ('docs', 'check', 'quality'),
             'di-effect docs check quality markdown-lint',
         ),
+        'docs.decision': (
+            ('docs', 'decision'),
+            'di-effect docs decision update ADR-041 --version 1.3 --change-date 2026-05-13 '
+            '--review-date 2026-05-13 --change-class Mechanized --authority-delta '
+            '"Automated metadata update." --evidence "unit test"',
+        ),
         'repo.check.layout.githooks': (
             ('repo', 'check', 'layout', 'githooks'),
             'di-effect repo check layout githooks',

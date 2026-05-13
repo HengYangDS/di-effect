@@ -514,8 +514,17 @@ implementation-link traceability.
 
 ### Requirement: Decision Record Automation
 
-ADR and DEC governance MUST derive navigational decision artifacts from primary records and MUST
-keep decision update mechanics under one checked command surface.
+ADR and DEC governance MUST derive navigational decision artifacts from primary records, MUST keep
+decision update mechanics under one authoring command surface, and MUST keep documentation quality
+checks read-only unless a check explicitly operates on derived artifacts.
+
+#### Scenario: decision update lives on the authoring surface
+
+- GIVEN an operator needs to record a new ADR or DEC semantic version
+- WHEN the operator invokes the canonical command-plane surface
+- THEN the public command MUST be `di-effect docs decision update`
+- AND `di-effect docs check quality` MUST NOT expose a mutating `decision-update` subcommand
+- AND the update runtime MUST live outside the documentation quality-check namespace
 
 #### Scenario: decision update preserves historical ledger rows
 

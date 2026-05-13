@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-import di_effect_tooling.docs.quality.decisions.decision_automation.update as module
+import di_effect_tooling.docs.decisions.update as module
 from tests._docs_reporting_checks_support import assert_check_success
 from tests._docs_reporting_checks_support import assert_failure_metadata
 from tests._docs_reporting_checks_support import capture_lines

@@ -1,7 +1,7 @@
-"""Decision-record update command runtime.
+"""Decision-record update runtime.
 
 Responsibility: update one ADR/DEC semantic metadata slice and refresh derived decision artifacts.
-Usage: invoked by ``di-effect docs check quality decision-update``.
+Usage: invoked by ``di-effect docs decision update``.
 Boundary: metadata, frontmatter, and latest ledger row only; decision prose edits remain manual.
 """
 
