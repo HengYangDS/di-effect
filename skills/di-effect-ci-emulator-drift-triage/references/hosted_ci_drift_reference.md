@@ -137,9 +137,11 @@ Prefer mechanism fixes for these patterns:
   new warning inside the owned smoke proof should fail the emulator before remote CI.
 - Disposable smoke venvs still need repo runtime packages installed as packages. Plain `PYTHONPATH`
   source import can miss package dependencies and turns optional-lane proof into import-path luck.
-- CI cache paths need non-hidden sentinel files. Hidden-only keep files can still be treated as an
-  empty match set by hosted cache upload, so warning-free bootstrap should write a visible sentinel
-  under each declared cache directory.
+- CI cache paths need non-hidden sentinel files at both bootstrap and finalization time. Hidden-only
+  keep files can still be treated as an empty match set by hosted cache upload, and cleanup-capable
+  jobs can remove early sentinels before GitLab archives caches. Warning-free bootstrap should write
+  a visible sentinel under each declared cache directory, and `after_script` should re-seed those
+  directories immediately before cache upload.
 - A full-suite test pass plus a coverage fail is a gate-design failure, not a product regression.
   Keep the report artifact if useful, but put fail-under enforcement in the lane that explicitly
   owns coverage policy.
@@ -151,9 +153,10 @@ Prefer mechanism fixes for these patterns:
 - OpenSpec pending-lifecycle warnings are workspace-state diagnostics. A CI/pre-push changed-scope
   manifest can legitimately contain archived OpenSpec paths from the committed diff; that must not
   be reported as a dirty post-archive workspace.
-- Artifact placeholders created at job start are not enough when policy cleanup can prune disposable
-  report paths. Hosted templates must finalize required artifact directories after gates and before
-  upload, with missing compliance artifacts treated as a hard failure where supported.
+- Artifact and cache placeholders created at job start are not enough when policy cleanup can prune
+  disposable paths. Hosted templates must finalize required artifact/cache directories after gates
+  and before GitLab artifact/cache upload, with missing compliance artifacts treated as a hard
+  failure where supported.
 - Primary and linked worktrees expose different Git metadata shapes. Local emulators must normalize
   source materialization at the command boundary, so a primary `.git/` directory with fsmonitor
   sockets cannot fail after the same job already passed from a linked task worktree.

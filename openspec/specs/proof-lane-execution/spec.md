@@ -1843,6 +1843,8 @@ publication, and MUST NOT hide command failures while suppressing known legacy-t
 - WHEN the CI bootstrap prepares repo-local cache paths
 - THEN the bootstrap MUST seed those cache directories with GitLab-matchable non-hidden sentinel
   entries before GitLab cache upload
+- AND cleanup-capable jobs MUST re-seed those cache directories after the job script and before
+  GitLab archives caches
 - AND the job MUST NOT emit repo-owned `no matching files` warnings for those cache paths
 
 #### Scenario: old Git apply options are detected before handoff fails

@@ -198,6 +198,12 @@ before_script:
   fi
 - di-effect repo check runtime dev-toolchain
 
+after_script:
+- |
+  mkdir -p "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache
+  : > "${PIP_CACHE_DIR}/gitlab-cache.keep"
+  : > "${UV_CACHE_DIR}/gitlab-cache.keep"
+
 .install_node_24: &install_node_24 |
   set -e
   NODE_MAJOR="$(cat .node-version)"
@@ -419,6 +425,9 @@ policy:
   - mkdir -p var/artifacts/likec4 var/reports/compliance
   - test -s var/artifacts/likec4/placeholder.txt || printf 'placeholder\n' > var/artifacts/likec4/placeholder.txt
   - test -s var/reports/compliance/placeholder.txt || printf 'placeholder\n' > var/reports/compliance/placeholder.txt
+  - mkdir -p "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache
+  - ': > "${PIP_CACHE_DIR}/gitlab-cache.keep"'
+  - ': > "${UV_CACHE_DIR}/gitlab-cache.keep"'
   artifacts:
     when: always
     paths:

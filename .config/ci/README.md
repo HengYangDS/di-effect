@@ -204,10 +204,10 @@ first failing gate has already been classified and fixed.
    warnings, uv hardlink fallback warnings, and unavailable external tools are drift signals unless
    they are intentionally documented. Debian package post-install messages such as the `xdg-utils`
    `update-alternatives` missing manpage warning are external package noise when the browser-backed
-   docs checks and markdownlint pass. Hosted GitLab bootstrap pre-seeds the pip and uv cache
-   directories with non-hidden sentinel files so empty cache uploads do not produce repo-owned
-   `no matching files` warnings; a first-run cache miss is classified as runner cache state rather
-   than source drift.
+   docs checks and markdownlint pass. Hosted GitLab bootstrap pre-seeds and finalizes the pip and uv
+   cache directories with non-hidden sentinel files so cleanup-capable jobs do not produce
+   repo-owned `no matching files` warnings during cache upload; a first-run cache miss is classified
+   as runner cache state rather than source drift.
 
 1. Verify hosted template projections are in sync:
 

@@ -5,8 +5,11 @@
 # ============================================================================
 
 from pathlib import Path
+from typing import Any
+from typing import Dict
 
 import pytest
+import yaml
 
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
@@ -55,6 +58,18 @@ _VOLATILE_CI_BIN = 'var/tmp/ci/bin'
 
 def _read_surface(path: Path) -> str:
     return (repo_root() / path).read_text(encoding='utf-8')
+
+
+def _read_yaml_surface(path: Path) -> Dict[str, Any]:
+    payload = yaml.safe_load(_read_surface(path))
+    assert isinstance(payload, dict)
+    return payload
+
+
+def _joined_script_lines(value: object) -> str:
+    if isinstance(value, list):
+        return '\n'.join(str(item) for item in value)
+    return str(value)
 
 
 # ============================================================================
@@ -118,10 +133,29 @@ def test_gitlab_ci_initializes_cache_dirs_before_pip_bootstrap(surface: Path) ->
     assert 'PIP_NO_PYTHON_VERSION_WARNING' not in content
     assert 'mkdir -p "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache var/tmp/ci' in content
     assert 'chown -R "$(id -u):$(id -g)" "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache' in content
+    assert ': > "${PIP_CACHE_DIR}/gitlab-cache.keep"' in content
+    assert ': > "${UV_CACHE_DIR}/gitlab-cache.keep"' in content
     assert content.index(
         'mkdir -p "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache var/tmp/ci'
     ) < content.index(pip_bootstrap)
     assert content.index('chown -R "$(id -u):$(id -g)"') < content.index(pip_bootstrap)
+
+
+@pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)
+def test_hosted_gitlab_finalizes_cache_dirs_after_cleanup_capable_jobs(surface: Path) -> None:
+    payload = _read_yaml_surface(surface)
+
+    global_after_script = _joined_script_lines(payload.get('after_script'))
+    policy_after_script = _joined_script_lines(payload['policy']['after_script'])
+
+    for script in (global_after_script, policy_after_script):
+        assert 'mkdir -p "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache' in script
+        assert ': > "${PIP_CACHE_DIR}/gitlab-cache.keep"' in script
+        assert ': > "${UV_CACHE_DIR}/gitlab-cache.keep"' in script
+
+    assert policy_after_script.index(
+        'var/reports/compliance/placeholder.txt'
+    ) < policy_after_script.index('gitlab-cache.keep')
 
 
 @pytest.mark.parametrize('surface', _GITLAB_CI_SURFACES)
