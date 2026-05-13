@@ -391,7 +391,7 @@ optimizations that preserve repo-wide proof scope.
 
 #### Scenario: full mode reuses repo-backed import-boundary discovery without narrowing scope
 
-- GIVEN [`import_contracts.py`][ref-1] runs inside `di-effect policy run --mode full`
+- GIVEN \[`import_contracts.py`\][ref-1] runs inside `di-effect policy run --mode full`
 - WHEN the checker resolves candidate files through repo-backed listing and derives both violation
   classes from one parse pass per file
 - THEN it MAY reuse those accelerators
@@ -408,7 +408,7 @@ optimizations that preserve repo-wide proof scope.
 
 #### Scenario: full mode reuses hint-gated compat import analysis without narrowing scope
 
-- GIVEN [`compat.py`][ref-3] runs inside `di-effect policy run --mode full`
+- GIVEN \[`compat.py`\][ref-3] runs inside `di-effect policy run --mode full`
 - WHEN the checker skips files that lack compat-policy text hints, derives import and attribute
   violations from one main tree walk, and resolves inline `-c` payloads only when source text can
   contain them
@@ -418,7 +418,7 @@ optimizations that preserve repo-wide proof scope.
 
 #### Scenario: full mode keeps tracked repo-root startup hooks inside compat-import scope
 
-- GIVEN [`compat.py`][ref-4] runs inside `di-effect policy run --mode full`
+- GIVEN \[`compat.py`\][ref-4] runs inside `di-effect policy run --mode full`
 - AND tracked repo-root startup hooks such as `repo_path_bootstrap.py`, `conftest.py`, or
   `sitecustomize.py` exist outside package source roots
 - WHEN the checker resolves the compat-import surface through its configured extra paths
@@ -477,12 +477,12 @@ files.
 
 #### Scenario: exact mirrored changed-tests entrypoint test suppresses generic fallback
 
-- GIVEN [`run.py`][ref-7] changes
+- GIVEN \[`run.py`\][ref-7] changes
 - AND the selector can resolve
   `tests/unit/di_effect_tooling/tests/changed/entrypoints/test_command_kernel.py` ([source][ref-8])
 - WHEN impacted tests are collected
 - THEN the selector MUST include the exact mirrored test file
-- AND it MUST NOT include the generic [`tests/unit/di_effect_tooling/repo/commands/`][ref-9]
+- AND it MUST NOT include the generic \[`tests/unit/di_effect_tooling/repo/commands/`\][ref-9]
   fallback directory for that path
 
 #### Scenario: structural script dependents extend exact selection without reintroducing coarse scope
@@ -518,7 +518,7 @@ with the agent-neutral handoff defaults.
 #### Scenario: generic collaboration-runtime config does not select handoff proof
 
 - GIVEN commit-stage universal-gate routing for
-  [`.config/tooling/control_plane/profiles/interactive.toml`][ref-14]
+  \[`.config/tooling/control_plane/profiles/interactive.toml`\][ref-14]
 - WHEN the plan is compiled
 - THEN the path MAY still resolve to `collaboration-runtime`
 - AND the plan MUST NOT include `handoff-recovery-contract`
@@ -562,10 +562,10 @@ their semantics instead of leaving those paths unproved or borrowing unrelated p
 #### Scenario: interactive collaboration profile selects execution-boundary proof
 
 - GIVEN commit-stage universal-gate routing for
-  [`.config/tooling/control_plane/profiles/interactive.toml`][ref-17]
-- OR [`.config/tooling/control_plane/profiles/unattended.toml`][ref-18]
+  \[`.config/tooling/control_plane/profiles/interactive.toml`\][ref-17]
+- OR \[`.config/tooling/control_plane/profiles/unattended.toml`\][ref-18]
 - OR [`.config/tooling/control_plane/git.toml`](../../../.config/tooling/control_plane/git.toml)
-- OR [`.config/tooling/control_plane/git.unattended.toml`][ref-19]
+- OR \[`.config/tooling/control_plane/git.unattended.toml`\][ref-19]
 - WHEN the plan is compiled
 - THEN the plan MUST include `execution-boundary`
 - AND those profile paths MUST NOT be left without commit-stage proof routing
@@ -1919,8 +1919,9 @@ and hosted-CI emulation semantics.
 
 ### Requirement: Single-Writer Remediation Diagnostics
 
-Single-writer checks MUST remain read-only and MUST provide remediation guidance that distinguishes
-safe session migration from stale-session cleanup.
+Single-writer checks MUST remain read-only, MUST use active writer leases as the blocking authority
+for checkout mutation, and MUST provide remediation guidance that distinguishes safe session
+migration from stale-session cleanup.
 
 #### Scenario: single-writer diagnostics classify sessions
 
@@ -1929,33 +1930,26 @@ safe session migration from stale-session cleanup.
 - THEN the report MUST distinguish the current process ancestry from other active sessions
 - AND processes whose cwd no longer exists MUST be classified as stale
 - AND the check MUST NOT terminate any process
+- AND process presence alone MUST NOT be treated as a writer conflict
 
 #### Scenario: remediation guidance avoids unsafe process termination
 
 - GIVEN other active sessions share the checkout root
-- WHEN the single-writer check fails
-- THEN the hint MUST direct operators to close or move the sessions into separate linked task
-  worktrees
+- WHEN the single-writer check reports diagnostics
+- THEN the hint MUST direct operators to close or move sessions into separate linked task worktrees
+  before mutation when needed
 - AND stale-session cleanup MUST be described as an explicit operator action outside the check
 
-[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/imports/contracts.py
-[ref-10]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/ops/bootstrap_agentic_team_workspace.py
-[ref-11]: ../../../tests/unit/di_effect_tooling/repo/commands/ops/test_bootstrap_agentic_team_workspace.py
-[ref-12]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/collaboration_hardening.py
-[ref-13]: ../../../tests/unit/di_effect_tooling/repo/opportunity/cli/test_collaboration_hardening.py
-[ref-14]: ../../../.config/tooling/control_plane/profiles/interactive.toml
-[ref-15]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/control_plane_lock.py
-[ref-16]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/checks/runtime/handoff_recovery.py
-[ref-17]: ../../../.config/tooling/control_plane/profiles/interactive.toml
-[ref-18]: ../../../.config/tooling/control_plane/profiles/unattended.toml
-[ref-19]: ../../../.config/tooling/control_plane/git.unattended.toml
-[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/py36.py
-[ref-20]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/config/layout
-[ref-21]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance/cli/sections.py
-[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/imports/portability.py
-[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/imports/portability.py
-[ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/mcp/render.py
-[ref-6]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/quality/ssot_metadata.py
-[ref-7]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/changed/cli/run.py
-[ref-8]: ../../../tests/unit/di_effect_tooling/tests/changed/entrypoints/test_command_kernel.py
-[ref-9]: ../../../tests/unit/di_effect_tooling/repo/commands/
+#### Scenario: active writer leases are the blocking authority
+
+- GIVEN more than one non-stale control-plane task lease is bound to the same checkout root
+- WHEN single-writer validation runs
+- THEN the check MUST fail with the conflicting task ids, agents, and checkout root
+- AND the check MUST NOT delete lease files or terminate any process
+
+#### Scenario: stale leases do not block read-only validation
+
+- GIVEN one or more expired control-plane task leases are bound to the checkout root
+- WHEN single-writer validation runs
+- THEN stale leases MUST be reported as non-blocking diagnostics
+- AND takeover or cleanup MUST remain an explicit operator command outside validation

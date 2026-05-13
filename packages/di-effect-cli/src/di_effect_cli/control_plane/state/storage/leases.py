@@ -114,11 +114,13 @@ def touch_lease_file(
     *,
     checkout_metadata: Optional[Dict[str, Any]] = None,
     paths: Optional[object] = None,
+    current_agent_id: object = None,
 ) -> None:
     """Refresh a lease file timestamp and touched field."""
     runtime_paths = resolve_runtime_paths(paths)
     require_checkout_single_writer(
-        getattr(runtime_paths, 'root', None) or getattr(runtime_paths, 'checkout_root', None)
+        getattr(runtime_paths, 'root', None) or getattr(runtime_paths, 'checkout_root', None),
+        current_agent_id=current_agent_id,
     )
     data = read_json(path) or {}
     data['touched'] = now_ts()

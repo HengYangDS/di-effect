@@ -45,6 +45,9 @@ executable task state, and GitLab is the canonical remote projection surface.
   commands must not pretend they mutated remote systems.
 - `board.md` is a generated local view and can be rebuilt at any time.
 - `leases/*.lock` are local leases; at most one active lease per task id.
+- Same-checkout process presence is diagnostic only. A blocking local writer is a non-stale
+  control-plane lease bound to the checkout root, and cleanup/takeover must never terminate another
+  app-server, IDE, terminal, or chat process.
 
 ---
 

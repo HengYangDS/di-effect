@@ -138,7 +138,7 @@ def acquire_task_lease(  # noqa: C901, PLR0911, PLR0915
     """Acquire or take over a task lease."""
     paths = get_paths() if paths is None else paths
     support_deps = lease_runtime.lease_support_dependencies()
-    session_error = checkout_single_writer_error(paths.root)
+    session_error = checkout_single_writer_error(paths.root, current_agent_id=agent_id)
     if session_error:
         return fail(session_error)
     ensure_layout(paths=paths)
@@ -146,7 +146,7 @@ def acquire_task_lease(  # noqa: C901, PLR0911, PLR0915
     takeover_error = lease_takeover_error(lease_path=lease_path, force=force)
     if takeover_error:
         return fail(takeover_error)
-    directive = sync_active_directive(paths=paths)
+    directive = sync_active_directive(paths=paths, current_agent_id=agent_id)
     snapshot = resolve_control_plane_snapshot(paths=paths)
     tasks = snapshot.tasks
     task = dict(tasks.get(task_id) or {})
@@ -225,7 +225,7 @@ def acquire_task_lease(  # noqa: C901, PLR0911, PLR0915
         )
     except RuntimeError as exc:
         return fail(str(exc))
-    binding_error = lease_binding_error(task_id, binding)
+    binding_error = lease_binding_error(task_id, binding, agent_id=agent_id)
     if binding_error:
         return fail(binding_error)
     coordination_error = lease_coordination_error(
@@ -323,7 +323,7 @@ def release_task_lease(
     """Release a task lease and emit a lease-release event."""
     paths = get_paths() if paths is None else paths
     support_deps = lease_runtime.lease_support_dependencies()
-    session_error = checkout_single_writer_error(paths.root)
+    session_error = checkout_single_writer_error(paths.root, current_agent_id=agent_id)
     if session_error:
         return fail(session_error)
     snapshot = resolve_control_plane_snapshot(paths=paths)

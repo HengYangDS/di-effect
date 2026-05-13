@@ -56,7 +56,8 @@ def write_agent_heartbeat(
     resolved_paths = resolve_runtime_paths(paths)
     if enforce_single_writer:
         require_checkout_single_writer(
-            getattr(resolved_paths, 'root', None) or getattr(resolved_paths, 'checkout_root', None)
+            getattr(resolved_paths, 'root', None) or getattr(resolved_paths, 'checkout_root', None),
+            current_agent_id=agent_id,
         )
     presence_dir = resolved_paths.base_dir / _PRESENCE_DIR_NAME
     presence_dir.mkdir(parents=True, exist_ok=True)
@@ -66,7 +67,7 @@ def write_agent_heartbeat(
         resolved_paths, 'checkout_root', None
     )
     directive = (
-        sync_active_directive(paths=resolved_paths)
+        sync_active_directive(paths=resolved_paths, current_agent_id=agent_id)
         if enforce_single_writer
         else sync_active_directive(paths=resolved_paths, enforce_single_writer=False)
     )

@@ -45,7 +45,7 @@ _OWNER_SURFACE_PREVIEW_LIMIT = 3
 # ============================================================================
 
 
-def lease_binding_error(task_id: str, binding: object) -> str:
+def lease_binding_error(task_id: str, binding: object, *, agent_id: str = '') -> str:
     """Return binding validation errors for one lease-acquire attempt."""
     current_checkout_kind = text_token(getattr(binding, 'current_checkout_kind', ''))
     current_branch = text_token(getattr(binding, 'current_branch', ''))
@@ -55,7 +55,7 @@ def lease_binding_error(task_id: str, binding: object) -> str:
     current_root = getattr(binding, 'current_root', None)
     expected_checkout_root = getattr(binding, 'expected_task_worktree_path', None)
     if current_root is not None:
-        session_conflict = checkout_single_writer_error(current_root)
+        session_conflict = checkout_single_writer_error(current_root, current_agent_id=agent_id)
         if session_conflict:
             return session_conflict
     if not getattr(binding, 'primary_matches_expected', False):

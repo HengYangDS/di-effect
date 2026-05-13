@@ -68,13 +68,19 @@ def render_board_text(*, snapshot: object = None) -> str:
     return '\n'.join(_render_board_lines(resolved_snapshot)) + '\n'
 
 
-def sync_board(*, snapshot: object = None, enforce_single_writer: bool = True) -> None:
+def sync_board(
+    *,
+    snapshot: object = None,
+    enforce_single_writer: bool = True,
+    current_agent_id: object = None,
+) -> None:
     """Persist the control-plane board view to disk for one snapshot."""
     resolved_snapshot = _resolve_board_snapshot(snapshot)
     if enforce_single_writer:
         require_checkout_single_writer(
             getattr(resolved_snapshot.paths, 'root', None)
-            or getattr(resolved_snapshot.paths, 'checkout_root', None)
+            or getattr(resolved_snapshot.paths, 'checkout_root', None),
+            current_agent_id=current_agent_id,
         )
     write_text_path(
         resolved_snapshot.paths.board_file,
@@ -89,19 +95,22 @@ def sync_control_plane_views(
     snapshot: object = None,
     emit_coordination_events: bool = True,
     enforce_single_writer: bool = True,
+    current_agent_id: object = None,
 ) -> object:
     """Synchronize explicit control-plane projections, then persist the board view."""
     resolved_snapshot = _resolve_board_snapshot(snapshot)
     if enforce_single_writer:
         require_checkout_single_writer(
             getattr(resolved_snapshot.paths, 'root', None)
-            or getattr(resolved_snapshot.paths, 'checkout_root', None)
+            or getattr(resolved_snapshot.paths, 'checkout_root', None),
+            current_agent_id=current_agent_id,
         )
     awareness = sync_coordination_runtime(
         resolved_snapshot,
         paths=resolved_snapshot.paths,
         enforce_single_writer=False,
         emit_events=emit_coordination_events,
+        current_agent_id=current_agent_id,
     )
     projected_snapshot = cast(
         ControlPlaneSnapshot,
@@ -109,7 +118,11 @@ def sync_control_plane_views(
     )
     if int_value(awareness.get('_coordination_lifecycle_events_emitted'), default=0) > 0:
         projected_snapshot = resolve_control_plane_snapshot(paths=projected_snapshot.paths)
-    sync_board(snapshot=projected_snapshot, enforce_single_writer=enforce_single_writer)
+    sync_board(
+        snapshot=projected_snapshot,
+        enforce_single_writer=enforce_single_writer,
+        current_agent_id=current_agent_id,
+    )
     return projected_snapshot
 
 

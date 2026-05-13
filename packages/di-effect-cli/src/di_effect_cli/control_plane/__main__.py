@@ -98,6 +98,8 @@ def build_app() -> object:
             config_section=config_section,
             log_json=log_json,
         )
+        if agent:
+            os.environ['AGENT_ID'] = str(agent).strip()
         ctx.obj = RuntimeNamespace(agent=agent)
 
     register_root_commands(app, typer)

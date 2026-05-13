@@ -22,10 +22,12 @@ from di_effect_compat.typing.dynamic import DynamicValue
 # ============================================================================
 
 
-def shared_paths_or_exit(*, deps: DynamicValue) -> Tuple[DynamicValue, Optional[int]]:
+def shared_paths_or_exit(
+    current_agent_id: object = None, *, deps: DynamicValue
+) -> Tuple[DynamicValue, Optional[int]]:
     """Return resolved paths and one fail exit code for shared-checkout conflicts."""
     paths = deps.get_paths()
-    session_error = deps.checkout_single_writer_error(paths.root)
+    session_error = deps.checkout_single_writer_error(paths.root, current_agent_id=current_agent_id)
     if not session_error:
         return paths, None
     return paths, deps.fail(session_error)

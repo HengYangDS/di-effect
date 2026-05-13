@@ -12,6 +12,8 @@ Boundary: writes heartbeat observation markers only when explicitly invoked.
 # Imports
 # ============================================================================
 
+from inspect import Parameter
+from inspect import signature
 from typing import Callable
 from typing import Dict
 from typing import List
@@ -91,12 +93,12 @@ from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 def run_observe(args: RuntimeNamespace) -> int:
     """Acknowledge that the active agent has read the current control plane."""
     paths = get_paths()
-    session_error = checkout_single_writer_error(paths.root)
-    if session_error:
-        return fail(session_error)
     agent_id = str(get_agent_id(args) or '').strip()
     if not agent_id:
         return fail(AGENT_ID_REQUIRED_MESSAGE)
+    session_error = checkout_single_writer_error(paths.root, current_agent_id=agent_id)
+    if session_error:
+        return fail(session_error)
     coordination_task_ids = normalize_task_ids(getattr(args, 'task', ()) or ())
     extra_context_refs = normalize_context_refs(getattr(args, 'ref', ()) or ())
     snapshot = resolve_control_plane_snapshot(paths=paths)
@@ -463,7 +465,22 @@ def finalize_agent_observation_sync(
     if context_refs or preserve_empty_context_refs:
         ack_kwargs['extra_context_refs'] = context_refs
     ack_observation_fn(agent_id, snapshot, **ack_kwargs)
-    sync_control_plane_views_fn(snapshot=resolve_snapshot_fn(paths=paths))
+    refreshed_snapshot = resolve_snapshot_fn(paths=paths)
+    if _call_accepts_keyword(sync_control_plane_views_fn, 'current_agent_id'):
+        sync_control_plane_views_fn(snapshot=refreshed_snapshot, current_agent_id=agent_id)
+        return
+    sync_control_plane_views_fn(snapshot=refreshed_snapshot)
+
+
+def _call_accepts_keyword(callable_obj: Callable[..., object], keyword: str) -> bool:
+    """Return whether one callable advertises a keyword or generic kwargs."""
+    try:
+        parameters = signature(callable_obj).parameters
+    except (TypeError, ValueError):
+        return False
+    if keyword in parameters:
+        return True
+    return any(parameter.kind == Parameter.VAR_KEYWORD for parameter in parameters.values())
 
 
 # ============================================================================
