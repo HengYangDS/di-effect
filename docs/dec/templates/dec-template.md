@@ -111,6 +111,6 @@ For semantic updates after acceptance, use
 `di-effect docs decision update --from-version ... --dry-run` first, then rerun without `--dry-run`.
 Evidence must point to a body section, spec, proof, registry, or review artifact.
 
-| Version | Date       | Change Class | Authority Delta | Evidence              |
-| ------- | ---------- | ------------ | --------------- | --------------------- |
-| 1.0     | YYYY-MM-DD | Accepted     | Initial ruling  | [Decision](#decision) |
+| Version | Date       | Change Class | Authority Delta | Evidence                                    |
+| ------- | ---------- | ------------ | --------------- | ------------------------------------------- |
+| 1.0     | YYYY-MM-DD | Accepted     | Initial ruling  | [Context](#context) + [Decision](#decision) |

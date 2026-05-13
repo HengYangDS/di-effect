@@ -370,9 +370,9 @@ Notes:
 
 | Version | Date       | Change Class | Authority Delta                                  | Evidence                                                                |
 | ------- | ---------- | ------------ | ------------------------------------------------ | ----------------------------------------------------------------------- |
-| 2.3     | 2026-02-19 | Clarified    | Document session tokens for explicit propagation | [Decision](#decision)                                                   |
+| 2.3     | 2026-02-19 | Clarified    | Document session tokens for explicit propagation | [Decision](#decision) + [Rationale](#rationale)                         |
 | 2.2     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC  | [Performance and Stability Targets](#performance-and-stability-targets) |
-| 1.0     | 2026-01-21 | Accepted     | Initial scope model                              | [Decision](#decision)                                                   |
+| 1.0     | 2026-01-21 | Accepted     | Initial scope model                              | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

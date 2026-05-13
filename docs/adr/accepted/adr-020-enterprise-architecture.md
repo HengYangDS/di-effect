@@ -406,13 +406,13 @@ Notes:
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                                | Evidence              |
-| ------- | ---------- | ------------ | -------------------------------------------------------------- | --------------------- |
-| 1.7     | 2026-02-01 | Clarified    | Refresh extension index dependencies (compat/stdlib alignment) | [Decision](#decision) |
-| 1.6     | 2026-01-29 | Amended      | Reinforce curated dependency policy and app-layer minimization | [Decision](#decision) |
-| 1.5     | 2026-01-26 | Amended      | Add compat tier and adapter contract constraints               | [Decision](#decision) |
-| 1.4     | 2026-01-26 | Amended      | Promote to Accepted; confirm extension index SSOT              | [Decision](#decision) |
-| 1.0     | 2026-01-22 | Accepted     | Initial ecosystem draft                                        | [Decision](#decision) |
+| Version | Date       | Change Class | Authority Delta                                                | Evidence                                                                |
+| ------- | ---------- | ------------ | -------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| 1.7     | 2026-02-01 | Clarified    | Refresh extension index dependencies (compat/stdlib alignment) | [Decision](#decision) + [Rationale](#rationale)                         |
+| 1.6     | 2026-01-29 | Amended      | Reinforce curated dependency policy and app-layer minimization | [Decision](#decision) + [Rationale](#rationale)                         |
+| 1.5     | 2026-01-26 | Amended      | Add compat tier and adapter contract constraints               | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
+| 1.4     | 2026-01-26 | Amended      | Promote to Accepted; confirm extension index SSOT              | [Decision](#decision) + [Rationale](#rationale)                         |
+| 1.0     | 2026-01-22 | Accepted     | Initial ecosystem draft                                        | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
 [ref-1]: ../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot
 [ref-2]: ../../guides/usage/application-patterns.md

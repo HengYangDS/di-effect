@@ -338,11 +338,11 @@ class GraphStatistics:
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                                            | Evidence                                                        |
-| ------- | ---------- | ------------ | -------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| 2.3     | 2026-01-26 | Amended      | Add DepKey metadata to exports                                             | frontmatter + [Decision Change Ledger](#decision-change-ledger) |
-| 2.2     | 2026-01-26 | Amended      | Rename to export format; add statistics SSOT and merge visualization scope | [Decision](#decision)                                           |
-| 1.0     | 2026-01-21 | Accepted     | Initial export format                                                      | [Decision](#decision)                                           |
+| Version | Date       | Change Class | Authority Delta                                                            | Evidence                                                                |
+| ------- | ---------- | ------------ | -------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| 2.3     | 2026-01-26 | Amended      | Add DepKey metadata to exports                                             | frontmatter + [Decision Change Ledger](#decision-change-ledger)         |
+| 2.2     | 2026-01-26 | Amended      | Rename to export format; add statistics SSOT and merge visualization scope | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
+| 1.0     | 2026-01-21 | Accepted     | Initial export format                                                      | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

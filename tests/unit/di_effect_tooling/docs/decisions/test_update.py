@@ -65,9 +65,9 @@ def _decision_record(kind: str) -> str:
             '',
             '## Decision Change Ledger',
             '',
-            '| Version | Date       | Change Class | Authority Delta | Evidence              |',
-            '| ------- | ---------- | ------------ | --------------- | --------------------- |',
-            '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | [Decision](#decision) |',
+            '| Version | Date       | Change Class | Authority Delta | Evidence                                    |',
+            '| ------- | ---------- | ------------ | --------------- | ------------------------------------------- |',
+            '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | [Context](#context) + [Decision](#decision) |',
             '',
         ]
     )
@@ -132,7 +132,7 @@ def test_decision_update_rewrites_metadata_frontmatter_and_latest_ledger_row(
     assert '| 1.1     | 2026-05-13 | Mechanized   |' in updated
     assert '| {} | {} |'.format(_REAL_AUTHORITY_DELTA, _REAL_EVIDENCE) in updated
     assert '| 1.0     | 2026-05-12 | Accepted     | Initial ruling' in updated
-    assert '[Decision](#decision)' in updated
+    assert '[Context](#context) + [Decision](#decision)' in updated
     assert updated.index('| 1.1     | 2026-05-13') < updated.index('| 1.0     | 2026-05-12')
 
 
@@ -347,6 +347,31 @@ def test_decision_update_rejects_generic_authority_and_evidence(
         'DEC-001: --evidence must reference concrete body, spec, proof, or review evidence'
         in report
     )
+
+
+def test_decision_update_rejects_underspecific_evidence(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    record = _write(
+        tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md',
+        _decision_record('DEC'),
+    )
+    reports = capture_reports(monkeypatch)
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+
+    exit_code = module.run(
+        _valid_update_args(
+            record_id='DEC-001',
+            evidence='[Decision](#decision)',
+        )
+    )
+
+    assert exit_code == 1
+    assert record.read_text(encoding='utf-8') == _decision_record('DEC')
+    report = assert_failure_metadata(reports, 'Decision update')
+    assert 'DEC-001: --evidence must not point only at a broad record section' in report
 
 
 def test_decision_update_refreshes_artifacts_after_successful_write(

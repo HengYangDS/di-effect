@@ -18,6 +18,7 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_tooling.docs.decisions.ledger_quality import is_generic_ledger_evidence
+from di_effect_tooling.docs.decisions.ledger_quality import is_underspecific_ledger_evidence
 
 # ============================================================================
 # Types and Constants
@@ -206,6 +207,12 @@ def _row_value_findings(rel: str, row: _LedgerRow) -> List[str]:
         findings.append(
             '{}: Decision Change Ledger evidence must identify concrete body, spec, proof, '
             'registry, or review evidence'.format(rel)
+        )
+    elif is_underspecific_ledger_evidence(row.evidence):
+        findings.append(
+            '{}: Decision Change Ledger evidence must not point only at a broad record section'.format(
+                rel
+            )
         )
     return findings
 

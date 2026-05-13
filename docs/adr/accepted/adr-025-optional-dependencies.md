@@ -371,13 +371,13 @@ Notes:
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                                    | Evidence                                                        |
-| ------- | ---------- | ------------ | ------------------------------------------------------------------ | --------------------------------------------------------------- |
-| 1.5     | 2026-02-18 | Clarified    | Align optional module paths with `optional.core` and hooks adapter | [Decision](#decision)                                           |
-| 1.4     | 2026-02-01 | Amended      | Add `require_optional()` helper for consistent import handling     | [Decision](#decision)                                           |
-| 1.3     | 2026-01-29 | Amended      | Add `optional_available()` for SSOT availability checks            | [Decision](#decision)                                           |
-| 1.2     | 2026-01-28 | Amended      | Use feature-oriented metadata module for optional deps             | frontmatter + [Decision Change Ledger](#decision-change-ledger) |
-| 1.0     | 2026-01-24 | Accepted     | Initial version, optional loader core                              | [Decision](#decision)                                           |
+| Version | Date       | Change Class | Authority Delta                                                    | Evidence                                                                |
+| ------- | ---------- | ------------ | ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| 1.5     | 2026-02-18 | Clarified    | Align optional module paths with `optional.core` and hooks adapter | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
+| 1.4     | 2026-02-01 | Amended      | Add `require_optional()` helper for consistent import handling     | [Decision](#decision) + [Rationale](#rationale)                         |
+| 1.3     | 2026-01-29 | Amended      | Add `optional_available()` for SSOT availability checks            | [Decision](#decision) + [Rationale](#rationale)                         |
+| 1.2     | 2026-01-28 | Amended      | Use feature-oriented metadata module for optional deps             | frontmatter + [Decision Change Ledger](#decision-change-ledger)         |
+| 1.0     | 2026-01-24 | Accepted     | Initial version, optional loader core                              | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
 [ref-1]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/resolution/optional.py
 [ref-10]: ../../../packages/di-effect-core/src/di_effect_core/optional/hooks.py

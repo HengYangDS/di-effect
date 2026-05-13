@@ -95,7 +95,8 @@ work.
 - For semantic DEC revisions, run `di-effect docs decision update --from-version ... --dry-run`,
   review the planned transition, then rerun without `--dry-run`.
 - Use concrete ledger evidence: body section, OpenSpec change/spec, proof, registry, or review
-  artifact; do not use placeholder text such as `Decision body`, `test`, or `unit test`.
+  artifact; do not use placeholder text such as `Decision body`, `test`, or `unit test`; do not use
+  a single broad anchor such as `[Decision](#decision)`.
 - Run `di-effect docs check quality dec-metadata` and `di-effect docs check quality dec-code-links`.
 
 ---
@@ -104,6 +105,7 @@ work.
 
 | Version | Date       | Change                                                            |
 | ------- | ---------- | ----------------------------------------------------------------- |
+| 1.7     | 2026-05-13 | Reject broad-only DEC ledger evidence anchors                     |
 | 1.6     | 2026-05-13 | Require concrete DEC ledger evidence in history gates             |
 | 1.5     | 2026-05-13 | Require ordered machine frontmatter and concrete DEC impact links |
 | 1.4     | 2026-05-13 | Require canonical shared decision frontmatter                     |

@@ -369,9 +369,9 @@ Notes:
 
 | Version | Date       | Change Class | Authority Delta                                 | Evidence                                                                |
 | ------- | ---------- | ------------ | ----------------------------------------------- | ----------------------------------------------------------------------- |
-| 3.5     | 2026-02-28 | Amended      | Doc maintenance: update Result import paths.    | [Decision](#decision)                                                   |
+| 3.5     | 2026-02-28 | Amended      | Doc maintenance: update Result import paths.    | [References](#references) + [Decision](#decision)                       |
 | 3.4     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC | [Performance and Stability Targets](#performance-and-stability-targets) |
-| 1.0     | 2026-01-21 | Accepted     | Initial three-layer concept                     | [Decision](#decision)                                                   |
+| 1.0     | 2026-01-21 | Accepted     | Initial three-layer concept                     | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
 [ref-1]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
 [ref-2]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py

@@ -423,10 +423,10 @@ class OrchestrationAdapter(Protocol):
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                               | Evidence              |
-| ------- | ---------- | ------------ | --------------------------------------------- | --------------------- |
-| 1.1     | 2026-04-19 | Clarified    | Clarify adapter boundary vs durable execution | [Decision](#decision) |
-| 1.0     | 2026-01-26 | Accepted     | Initial version                               | [Decision](#decision) |
+| Version | Date       | Change Class | Authority Delta                               | Evidence                                                                |
+| ------- | ---------- | ------------ | --------------------------------------------- | ----------------------------------------------------------------------- |
+| 1.1     | 2026-04-19 | Clarified    | Clarify adapter boundary vs durable execution | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
+| 1.0     | 2026-01-26 | Accepted     | Initial version                               | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

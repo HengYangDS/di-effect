@@ -502,8 +502,10 @@ registry classification, and implementation-link traceability.
   spec, proof output, registry artifact, or review artifact
 - AND generic tokens such as `Decision body`, `test`, `unit test`, `todo`, `-`, or
   `Automated metadata update.` MUST be rejected
-- AND existing-record validation and decision-update authoring MUST use the same generic-evidence
-  classifier
+- AND exact broad-only body anchors such as `[Decision](#decision)`, `[Context](#context)`,
+  `[Summary](#summary)`, or `[Evidence](#evidence)` MUST be rejected
+- AND existing-record validation and decision-update authoring MUST use the same generic and
+  under-specific evidence classifiers
 
 #### Scenario: supersession is graph-checked
 
@@ -585,9 +587,11 @@ checks read-only unless a check explicitly operates on derived artifacts.
 #### Scenario: decision update rejects placeholder ledger evidence
 
 - GIVEN an operator invokes the decision update command for an ADR or DEC
-- WHEN authority delta or evidence contains only a known placeholder or generic non-evidence token
+- WHEN authority delta or evidence contains only a known placeholder, generic non-evidence token, or
+  broad-only body anchor
 - THEN the command MUST fail before writing a Decision Change Ledger row
-- AND the operator MUST provide a concrete body, spec, proof, or review artifact reference instead
+- AND the operator MUST provide a concrete body, spec, proof, registry, or review artifact reference
+  instead
 
 #### Scenario: decision update emits canonical Markdown structure
 

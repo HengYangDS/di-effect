@@ -331,7 +331,7 @@ def name_key_from_path(path: Path) -> NameKey:
 | Version | Date       | Change Class | Authority Delta                                                                                | Evidence                                                        |
 | ------- | ---------- | ------------ | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
 | 1.1     | 2026-01-26 | Clarified    | Allow bare type shorthand at API boundaries; clarify normalization and key metadata properties | frontmatter + [Decision Change Ledger](#decision-change-ledger) |
-| 1.0     | 2026-01-26 | Accepted     | Initial version                                                                                | [Decision](#decision)                                           |
+| 1.0     | 2026-01-26 | Accepted     | Initial version                                                                                | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

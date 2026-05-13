@@ -321,9 +321,9 @@ async def run_with_async_injector(injector: Any, computation: Any) -> Any:
 
 | Version | Date       | Change Class | Authority Delta                                 | Evidence                                                                |
 | ------- | ---------- | ------------ | ----------------------------------------------- | ----------------------------------------------------------------------- |
-| 2.3     | 2026-02-28 | Amended      | Doc maintenance: update Result import paths.    | [Decision](#decision)                                                   |
+| 2.3     | 2026-02-28 | Amended      | Doc maintenance: update Result import paths.    | [References](#references) + [Decision](#decision)                       |
 | 2.2     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC | [Performance and Stability Targets](#performance-and-stability-targets) |
-| 1.0     | 2026-01-21 | Accepted     | Initial return strategy                         | [Decision](#decision)                                                   |
+| 1.0     | 2026-01-21 | Accepted     | Initial return strategy                         | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

@@ -122,9 +122,9 @@ increment `Decision Version` and must not add a ledger row.
 
 Primary ADR/DEC records must use this table:
 
-| Version | Date       | Change Class | Authority Delta | Evidence              |
-| ------- | ---------- | ------------ | --------------- | --------------------- |
-| 1.0     | YYYY-MM-DD | Accepted     | Initial ruling  | [Decision](#decision) |
+| Version | Date       | Change Class | Authority Delta | Evidence                                                        |
+| ------- | ---------- | ------------ | --------------- | --------------------------------------------------------------- |
+| 1.0     | YYYY-MM-DD | Accepted     | Initial ruling  | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
 The table is newest-first. `Authority Delta` states what changed in the ruling. `Evidence` points to
 the body section, linked spec, implementation proof, registry, or generated artifact that supports
@@ -154,7 +154,10 @@ path and version transition.
 
 Ledger evidence must identify concrete support: a body section, OpenSpec change/spec, proof output,
 registry artifact, or review artifact. Placeholder text such as `Decision body`, `todo`, `test`,
-`unit test`, or `Automated metadata update.` is not evidence and must not enter the ledger.
+`unit test`, or `Automated metadata update.` is not evidence and must not enter the ledger. A single
+broad body anchor such as `[Decision](#decision)`, `[Context](#context)`, `[Summary](#summary)`, or
+`[Evidence](#evidence)` is under-specific; pair broad sections with the supporting context,
+rationale, boundary, consequence, spec, proof, or registry artifact that makes the row auditable.
 
 ---
 
@@ -273,6 +276,7 @@ or DEC edits do not have to rediscover the governance boundary.
 
 | Version | Date       | Change                                                  |
 | ------- | ---------- | ------------------------------------------------------- |
+| 2.5     | 2026-05-13 | Reject broad-only ledger evidence anchors               |
 | 2.4     | 2026-05-13 | Require concrete ledger evidence in history gates       |
 | 2.3     | 2026-05-13 | Require machine-truth ordering and concrete link impact |
 | 2.2     | 2026-05-13 | Converge ADR and DEC frontmatter schema                 |

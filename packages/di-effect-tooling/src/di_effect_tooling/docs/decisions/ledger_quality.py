@@ -45,6 +45,14 @@ _GENERIC_EVIDENCE_VALUES: FrozenSet[str] = frozenset(
         'unit test',
     }
 )
+_UNDERSPECIFIC_EVIDENCE_VALUES: FrozenSet[str] = frozenset(
+    {
+        '[context](#context)',
+        '[decision](#decision)',
+        '[evidence](#evidence)',
+        '[summary](#summary)',
+    }
+)
 
 # ============================================================================
 # Public API
@@ -59,6 +67,11 @@ def is_generic_authority_delta(value: str) -> bool:
 def is_generic_ledger_evidence(value: str) -> bool:
     """Return whether a ledger evidence value is only placeholder text."""
     return _is_placeholder_value(value, _GENERIC_EVIDENCE_VALUES)
+
+
+def is_underspecific_ledger_evidence(value: str) -> bool:
+    """Return whether evidence points only at a broad decision-record section."""
+    return normalize_ledger_value(value) in _UNDERSPECIFIC_EVIDENCE_VALUES
 
 
 def normalize_ledger_value(value: str) -> str:

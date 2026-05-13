@@ -21,6 +21,7 @@ from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.docs.decisions.ledger_quality import is_generic_authority_delta
 from di_effect_tooling.docs.decisions.ledger_quality import is_generic_ledger_evidence
+from di_effect_tooling.docs.decisions.ledger_quality import is_underspecific_ledger_evidence
 from di_effect_tooling.docs.quality.decisions.decision_automation.artifacts import (
     sync_decision_artifacts,
 )
@@ -307,6 +308,10 @@ def _evidence_quality_findings(
             '{}: --evidence must reference concrete body, spec, proof, or review evidence'.format(
                 record_id
             )
+        )
+    elif evidence and is_underspecific_ledger_evidence(evidence):
+        findings.append(
+            '{}: --evidence must not point only at a broad record section'.format(record_id)
         )
     return findings
 

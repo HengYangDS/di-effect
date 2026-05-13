@@ -208,7 +208,8 @@ one blank line before the H1.
 - [ ] For semantic ADR revisions, run `di-effect docs decision update --from-version ... --dry-run`,
   review the planned transition, then rerun without `--dry-run`.
 - [ ] Use concrete ledger evidence: body section, OpenSpec change/spec, proof, registry, or review
-  artifact; do not use placeholder text such as `Decision body`, `test`, or `unit test`.
+  artifact; do not use placeholder text such as `Decision body`, `test`, or `unit test`; do not use
+  a single broad anchor such as `[Decision](#decision)`.
 - [ ] Run `di-effect docs check quality adr-code-links`.
 - [ ] Run `di-effect docs check quality adr-metadata`.
 
@@ -242,6 +243,7 @@ one blank line before the H1.
 
 | Version | Date       | Change                                                            |
 | ------- | ---------- | ----------------------------------------------------------------- |
+| 3.11    | 2026-05-13 | Reject broad-only ADR ledger evidence anchors                     |
 | 3.10    | 2026-05-13 | Require concrete ADR ledger evidence in history gates             |
 | 3.9     | 2026-05-13 | Require ordered machine frontmatter and concrete ADR impact links |
 | 3.8     | 2026-05-13 | Require canonical ADR decision frontmatter                        |

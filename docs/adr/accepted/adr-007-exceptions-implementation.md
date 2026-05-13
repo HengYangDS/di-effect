@@ -338,7 +338,7 @@ Notes:
 | Version | Date       | Change Class | Authority Delta                                 | Evidence                                                                |
 | ------- | ---------- | ------------ | ----------------------------------------------- | ----------------------------------------------------------------------- |
 | 3.1     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC | [Performance and Stability Targets](#performance-and-stability-targets) |
-| 1.0     | 2026-01-21 | Accepted     | Initial reuse decision                          | [Decision](#decision)                                                   |
+| 1.0     | 2026-01-21 | Accepted     | Initial reuse decision                          | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
 [ref-1]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/__init__.py
 [ref-2]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py

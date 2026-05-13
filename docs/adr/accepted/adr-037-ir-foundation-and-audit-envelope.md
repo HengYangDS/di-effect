@@ -224,10 +224,10 @@ switch; failures in IR emission are treated as errors.
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                  | Evidence              |
-| ------- | ---------- | ------------ | ------------------------------------------------ | --------------------- |
-| 1.1     | 2026-02-27 | Amended      | Remove dual-path IR modes; IR emission mandatory | [Decision](#decision) |
-| 1.0     | 2026-02-26 | Accepted     | Initial IR foundation and audit envelope         | [Decision](#decision) |
+| Version | Date       | Change Class | Authority Delta                                  | Evidence                                                        |
+| ------- | ---------- | ------------ | ------------------------------------------------ | --------------------------------------------------------------- |
+| 1.1     | 2026-02-27 | Amended      | Remove dual-path IR modes; IR emission mandatory | [Decision](#decision) + [Rationale](#rationale)                 |
+| 1.0     | 2026-02-26 | Accepted     | Initial IR foundation and audit envelope         | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
 [ref-1]: ../../../packages/di-effect-core/src/di_effect_core/computation/core.py
 [ref-2]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py

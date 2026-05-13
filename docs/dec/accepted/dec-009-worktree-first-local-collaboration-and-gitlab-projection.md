@@ -84,4 +84,4 @@ avoidable semantic residue.
 | 1.3     | 2026-05-13 | Mechanized   | Mechanize non-destructive single-writer isolation and target-bound task-worktree bootstrap. | packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/post_create/commands.py |
 | 1.2     | 2026-05-13 | Amended      | Make worktree single-writer authority lease-based and non-destructive.                      | openspec/specs/proof-lane-execution/spec.md#single-writer-remediation-diagnostics           |
 | 1.1     | 2026-05-12 | Amended      | Normalize DEC metadata and versioning                                                       | frontmatter + [Decision Change Ledger](#decision-change-ledger)                             |
-| 1.0     | 2026-04-07 | Accepted     | Initial collaboration decision                                                              | [Decision](#decision)                                                                       |
+| 1.0     | 2026-04-07 | Accepted     | Initial collaboration decision                                                              | [Context](#context) + [Decision](#decision)                                                 |

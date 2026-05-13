@@ -326,11 +326,11 @@ class PipelineSpec:
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                                               | Evidence              |
-| ------- | ---------- | ------------ | ----------------------------------------------------------------------------- | --------------------- |
-| 1.2     | 2026-02-11 | Amended      | Allow StepSpec fn to accept Computation/Effect wrappers                       | [Decision](#decision) |
-| 1.1     | 2026-02-03 | Amended      | Allow edge inference from inputs/outputs and step references in builder edges | [Decision](#decision) |
-| 1.0     | 2026-01-26 | Accepted     | Initial version                                                               | [Decision](#decision) |
+| Version | Date       | Change Class | Authority Delta                                                               | Evidence                                                        |
+| ------- | ---------- | ------------ | ----------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| 1.2     | 2026-02-11 | Amended      | Allow StepSpec fn to accept Computation/Effect wrappers                       | [Decision](#decision) + [Rationale](#rationale)                 |
+| 1.1     | 2026-02-03 | Amended      | Allow edge inference from inputs/outputs and step references in builder edges | [References](#references) + [Decision](#decision)               |
+| 1.0     | 2026-01-26 | Accepted     | Initial version                                                               | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
 [ref-1]: ../../../packages/di-effect-core/src/di_effect_core/computation/core.py
 [ref-10]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
