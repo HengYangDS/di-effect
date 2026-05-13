@@ -593,6 +593,13 @@ architecture:
         di-effect repo architecture graphs --changed-only --skip-likec4
       fi
     fi
+  after_script:
+  - mkdir -p var/artifacts/diagrams var/reports/architecture
+  - test -s var/artifacts/diagrams/placeholder.txt || printf 'placeholder\n' > var/artifacts/diagrams/placeholder.txt
+  - test -s var/reports/architecture/placeholder.txt || printf 'placeholder\n' > var/reports/architecture/placeholder.txt
+  - mkdir -p "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache
+  - ': > "${PIP_CACHE_DIR}/gitlab-cache.keep"'
+  - ': > "${UV_CACHE_DIR}/gitlab-cache.keep"'
   artifacts:
     when: always
     paths:

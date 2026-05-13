@@ -158,6 +158,23 @@ def test_hosted_gitlab_finalizes_cache_dirs_after_cleanup_capable_jobs(surface: 
     ) < policy_after_script.index('gitlab-cache.keep')
 
 
+@pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)
+def test_hosted_gitlab_finalizes_architecture_artifact_dirs(surface: Path) -> None:
+    payload = _read_yaml_surface(surface)
+
+    architecture_after_script = _joined_script_lines(payload['architecture']['after_script'])
+
+    assert 'mkdir -p var/artifacts/diagrams var/reports/architecture' in architecture_after_script
+    assert 'var/artifacts/diagrams/placeholder.txt' in architecture_after_script
+    assert 'var/reports/architecture/placeholder.txt' in architecture_after_script
+    assert 'mkdir -p "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache' in architecture_after_script
+    assert ': > "${PIP_CACHE_DIR}/gitlab-cache.keep"' in architecture_after_script
+    assert ': > "${UV_CACHE_DIR}/gitlab-cache.keep"' in architecture_after_script
+    assert architecture_after_script.index(
+        'var/artifacts/diagrams/placeholder.txt'
+    ) < architecture_after_script.index('gitlab-cache.keep')
+
+
 @pytest.mark.parametrize('surface', _GITLAB_CI_SURFACES)
 def test_gitlab_ci_pip_installs_use_root_warning_hardened_wrapper(surface: Path) -> None:
     content = _read_surface(surface)

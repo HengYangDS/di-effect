@@ -85,8 +85,9 @@ Prefer mechanism fixes for these patterns:
 | Hosted docs cannot find `markdownlint-cli2`                      | Use tracked `npx` fallback and run the hosted docs job locally before closeout            |
 | GitLab local rsync reports `mkstempsock` in primary checkout     | Exclude root `.git/` from gitlab-ci-local materialization; fsmonitor sockets are not CI   |
 | GitLab local logs `fatal: not a git repository` in a task tree   | Repair copied linked-worktree git metadata and fail closed on changed-path filters        |
-| GitLab local warns about a missing cache/artifact path           | Align declared cache/artifact paths with non-hidden sentinel files in job bootstrap       |
+| GitLab local warns about a missing cache/artifact path           | Align declared cache/artifact paths with non-hidden sentinel files in bootstrap/finalizer |
 | Hosted GitLab warns `no matching files` for policy artifacts     | Finalize artifact roots after cleanup-capable policy gates, then upload/fail closed       |
+| Hosted architecture warns `var/artifacts/diagrams` is missing    | Changed-only graphs may skip outputs; finalize declared artifact roots in `after_script`  |
 | Hosted policy fails on a completed active OpenSpec change        | Archive the change through official OpenSpec semantics before remote verification         |
 | Hosted policy warns that OpenSpec archive paths are pending      | Pending lifecycle means real worktree/index state, not a bound CI changed-scope manifest  |
 | GitLab local docs sees the whole repo as changed                 | Consume frontloaded governance-facts scope before synthetic baseline git fallback         |
@@ -154,9 +155,10 @@ Prefer mechanism fixes for these patterns:
   manifest can legitimately contain archived OpenSpec paths from the committed diff; that must not
   be reported as a dirty post-archive workspace.
 - Artifact and cache placeholders created at job start are not enough when policy cleanup can prune
-  disposable paths. Hosted templates must finalize required artifact/cache directories after gates
-  and before GitLab artifact/cache upload, with missing compliance artifacts treated as a hard
-  failure where supported.
+  disposable paths or a changed-only proof lane legitimately skips optional output generation.
+  Hosted templates must finalize required artifact/cache directories after gates and before GitLab
+  artifact/cache upload, with missing compliance artifacts treated as a hard failure where
+  supported.
 - Primary and linked worktrees expose different Git metadata shapes. Local emulators must normalize
   source materialization at the command boundary, so a primary `.git/` directory with fsmonitor
   sockets cannot fail after the same job already passed from a linked task worktree.

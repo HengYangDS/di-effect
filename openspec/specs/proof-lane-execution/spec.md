@@ -1847,6 +1847,17 @@ publication, and MUST NOT hide command failures while suppressing known legacy-t
   GitLab archives caches
 - AND the job MUST NOT emit repo-owned `no matching files` warnings for those cache paths
 
+#### Scenario: changed-only artifact directories remain uploadable
+
+- GIVEN a hosted GitLab proof lane declares an artifact directory
+- AND the lane can legitimately produce no files because changed-only scope skipped optional output
+  generation
+- WHEN the job reaches `after_script`
+- THEN it MUST finalize declared artifact directories with GitLab-matchable non-hidden placeholder
+  entries before GitLab uploads artifacts
+- AND the job MUST NOT emit repo-owned `no matching files` warnings for those declared artifact
+  paths
+
 #### Scenario: old Git apply options are detected before handoff fails
 
 - GIVEN a hosted or container Git binary does not support `git apply --allow-empty`

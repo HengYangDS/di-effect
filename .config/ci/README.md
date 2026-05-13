@@ -352,7 +352,9 @@ instead of pushing a task branch.
   ([source][ref-8]); they require Node/npm for Mermaid rendering.
 - Architecture jobs run `packages/di-effect-tooling/src/di_effect_tooling/repo/architecture/cli`
   `architecture_graphs.py` ([source][ref-9]) (changed-only by default, full on schedules) and emit
-  artifacts under `var/artifacts/diagrams` and `var/reports/architecture`.
+  artifacts under `var/artifacts/diagrams` and `var/reports/architecture`. Changed-only runs can
+  legitimately produce no diagrams, so hosted GitLab finalizes both declared artifact roots in
+  `after_script` with visible placeholders before artifact/cache upload.
 - Scheduled benchmark jobs (GitHub schedule/GitLab schedules) restore a cached baseline from
   `var/benchmarks/.baseline`, compare against new results, and refresh the baseline on success.
 
@@ -424,7 +426,8 @@ These templates rely on repo tooling (see [`docs/guides/reference/runbook-regist
 - Treat emulator warnings as drift signals. Missing artifact/cache paths, copied-worktree git
   failures, and skipped changed-path gates must be fixed or made explicit before closeout.
 - Missing hosted artifact-path warnings should be fixed at the job finalization or template layer,
-  not by relying on early placeholders that policy cleanup can remove before artifact upload.
+  not by relying on early placeholders that policy cleanup or changed-only skips can remove before
+  artifact upload.
 - GitLab template assumes Linux container runners; use custom runners when adding Windows/macOS
   jobs.
 - Policy jobs include the IDE sync check
