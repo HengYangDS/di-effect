@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 17/18 completed
+- Progress: 19/20 completed
 - Last Updated: 2026-05-13
 
 ---
@@ -34,6 +34,8 @@
   real stderr or exit codes.
 - [x] 1.8 Harden post-rewrite branch cleanup so Git worktree `+` status markers cannot become
   deletion candidates.
+- [x] 1.9 Harden DocOS registry materialization so wall-clock-only date changes do not create hosted
+  policy drift.
 
 ---
 
@@ -46,5 +48,6 @@
 - [x] 2.4 Run GitHub act local proof and classify warnings.
 - [x] 2.5 Validate OpenSpec changes/specs and archive layout before local closeout.
 - [x] 2.6 Add branch cleanup regression coverage for linked-worktree marker parsing.
-- [ ] 2.7 Close out locally to `dev`, `master`, and `integration/dev`, push only `dev` and `master`,
+- [x] 2.7 Add DocOS registry regression coverage for cross-day deterministic checks.
+- [ ] 2.8 Close out locally to `dev`, `master`, and `integration/dev`, push only `dev` and `master`,
   and monitor remote CI to terminal state.

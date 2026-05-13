@@ -575,6 +575,49 @@ def test_materialize_registry_formats_generated_registry_markdown(
     assert content.endswith('\n<!-- formatted -->\n')
 
 
+def test_materialize_registry_preserves_existing_date_when_only_clock_changes(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    docs_root = tmp_path / 'docs'
+    _write_doc(tmp_path, 'docs/README.md', '# Docs\n')
+    _write_docs_taxonomy(tmp_path, code='ROOT', name='Root')
+    monkeypatch.setattr(
+        registry_materialize.registry_sync_cache, 'resolve_cache_enabled', lambda: False
+    )
+    monkeypatch.setattr(registry_render, 'utc_today_iso', lambda: '2026-05-12')
+
+    summary = registry_materialize.materialize_registry(
+        tmp_path,
+        prune=True,
+        check=False,
+    )
+
+    assert summary == _summary(document_count=1)
+    summary = registry_materialize.materialize_registry(
+        tmp_path,
+        prune=True,
+        check=False,
+    )
+
+    assert summary == _summary(document_count=2)
+    monkeypatch.setattr(registry_render, 'utc_today_iso', lambda: '2026-05-13')
+
+    summary = registry_materialize.materialize_registry(
+        tmp_path,
+        prune=True,
+        check=True,
+    )
+
+    assert summary == _summary(document_count=2)
+    assert 'updated = "2026-05-12"' in (docs_root / '_meta' / 'registry.toml').read_text(
+        encoding='utf-8'
+    )
+    assert '- **Last Updated**: 2026-05-12' in (
+        docs_root / 'operations' / 'registry-guide.md'
+    ).read_text(encoding='utf-8')
+
+
 def test_materialize_registry_scoped_sync_avoids_full_rel_path_scan(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

@@ -8,6 +8,7 @@ from collections import defaultdict
 from typing import Dict
 from typing import List
 from typing import Mapping
+from typing import Optional
 from typing import Sequence
 
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_document
@@ -43,6 +44,7 @@ def render_registry_toml(
     *,
     documents: Sequence[Mapping[str, object]],
     domains: Sequence[Mapping[str, object]],
+    updated: Optional[str] = None,
 ) -> str:
     """Render the machine registry TOML payload."""
     payload = {
@@ -50,7 +52,7 @@ def render_registry_toml(
             'version': 1,
             'status': 'active',
             'owner': 'architecture-committee',
-            'updated': utc_today_iso(),
+            'updated': updated or utc_today_iso(),
             'source': 'docos',
         },
         'domains': [_registry_domain(item) for item in domains],
@@ -63,9 +65,10 @@ def render_registry_md(
     *,
     documents: Sequence[Mapping[str, object]],
     domains: Sequence[Mapping[str, object]],
+    updated: Optional[str] = None,
 ) -> str:
     """Render the human registry guide Markdown."""
-    today = utc_today_iso()
+    today = updated or utc_today_iso()
     registry_rows = [dict(item) for item in documents]
     domain_rows = [_registry_domain(item) for item in domains]
     lines = [

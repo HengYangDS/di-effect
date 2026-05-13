@@ -27,6 +27,8 @@ In scope:
 - Record warning classification and closeout proof guidance in the CI drift skill reference.
 - Harden local hook branch cleanup so Git worktree status markers are parsed before branch deletion
   candidates are evaluated.
+- Make DocOS registry materialization clock-stable so hosted policy jobs do not fail solely because
+  the wall-clock date changed after local closeout.
 
 Out of scope:
 
@@ -52,6 +54,10 @@ None.
   readiness checks must evaluate only tools applicable to the active Python 3.6 through 3.10+
   interpreter; facet:lifecycle=runtime,validation; facet:surface=cli; facet:consumer=agent,human;
   facet:authority=repo-local
+- `document-lifecycle`: subject=docos-registry-materialization; reuse=extend; change=DocOS registry
+  generated outputs must remain deterministic across wall-clock-only changes and update freshness
+  dates only when registry content changes; facet:lifecycle=validation,runtime; facet:surface=cli;
+  facet:consumer=agent,human; facet:authority=repo-local
 
 ---
 
@@ -69,6 +75,8 @@ None.
   - `packages/di-effect-tooling/src/di_effect_tooling/docs/quality/markdown/lint_runtime.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/docs/mermaid/command_signatures.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/branch_cleanup.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/docs/docos/registry/materialize.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/docs/docos/registry/render.py`
   - `tests/`
   - `skills/di-effect-ci-emulator-drift-triage/references/hosted_ci_drift_reference.md`
 

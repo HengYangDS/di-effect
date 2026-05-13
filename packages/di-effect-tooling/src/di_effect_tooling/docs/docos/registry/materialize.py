@@ -16,11 +16,20 @@ import di_effect_tooling.docs.docos.registry.render as registry_render
 import di_effect_tooling.docs.docos.registry.sync as registry_sync
 from di_effect_compat.runtime.attrs import field
 from di_effect_compat.runtime.attrs import frozen
+from di_effect_stdlib.config.loaders.formats.toml import load_optional_toml_mapping
+from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.docs.runtime.mdformat import format_strict_markdown
 from di_effect_tooling.docs.runtime.mdformat import resolve_mdformat_config_dir
 from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path
 from di_effect_tooling.runtime.shape import mapping_or_empty
+from di_effect_tooling.runtime.shape import optional_text
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_REGISTRY_MD_LAST_UPDATED_PREFIX = '- **Last Updated**:'
 
 # ============================================================================
 # Public API
@@ -89,13 +98,30 @@ def materialize_registry(
         scope_rel_paths=scope_rel_paths,
         current_rel_paths=current_rel_paths,
     )
-    registry_content = registry_render.render_registry_toml(documents=documents, domains=domains)
-    registry_md_content = registry_render.render_registry_md(documents=documents, domains=domains)
-    registry_md_content = format_strict_markdown(
-        registry_md_path,
-        registry_md_content,
-        config_dir=resolve_mdformat_config_dir(root),
+    existing_updated = _existing_registry_updated(
+        registry_path=registry_path,
+        registry_md_path=registry_md_path,
     )
+    registry_content, registry_md_content = _render_registry_outputs(
+        root,
+        documents=documents,
+        domains=domains,
+        registry_md_path=registry_md_path,
+        updated=existing_updated,
+    )
+    if not _outputs_match(
+        registry_path=registry_path,
+        registry_content=registry_content,
+        registry_md_path=registry_md_path,
+        registry_md_content=registry_md_content,
+    ):
+        registry_content, registry_md_content = _render_registry_outputs(
+            root,
+            documents=documents,
+            domains=domains,
+            registry_md_path=registry_md_path,
+            updated=None,
+        )
 
     registry_changed, registry_written = _write_or_check(
         registry_path, registry_content, check=check
@@ -233,13 +259,76 @@ def _update_cache_after_success(context: _CacheContext) -> None:
     )
 
 
+def _render_registry_outputs(
+    root: Path,
+    *,
+    documents: Sequence[dict],
+    domains: Sequence[dict],
+    registry_md_path: Path,
+    updated: Optional[str],
+) -> Tuple[str, str]:
+    registry_content = registry_render.render_registry_toml(
+        documents=documents,
+        domains=domains,
+        updated=updated,
+    )
+    registry_md_content = registry_render.render_registry_md(
+        documents=documents,
+        domains=domains,
+        updated=updated,
+    )
+    return (
+        registry_content,
+        format_strict_markdown(
+            registry_md_path,
+            registry_md_content,
+            config_dir=resolve_mdformat_config_dir(root),
+        ),
+    )
+
+
+def _outputs_match(
+    *,
+    registry_path: Path,
+    registry_content: str,
+    registry_md_path: Path,
+    registry_md_content: str,
+) -> bool:
+    return (
+        _current_text(registry_path) == registry_content
+        and _current_text(registry_md_path) == registry_md_content
+    )
+
+
+def _existing_registry_updated(
+    *,
+    registry_path: Path,
+    registry_md_path: Path,
+) -> Optional[str]:
+    payload = load_optional_toml_mapping(registry_path)
+    meta = mapping_or_empty(payload.get('meta'))
+    updated = optional_text(meta.get('updated'))
+    if updated:
+        return updated
+    if not registry_md_path.is_file():
+        return None
+    for line in read_lines(registry_md_path, encoding='utf-8'):
+        if line.startswith(_REGISTRY_MD_LAST_UPDATED_PREFIX):
+            return optional_text(line[len(_REGISTRY_MD_LAST_UPDATED_PREFIX) :])
+    return None
+
+
 def _write_or_check(path: Path, content: str, *, check: bool) -> Tuple[bool, Path]:
-    current = read_text(path, encoding='utf-8') if path.is_file() else ''
+    current = _current_text(path)
     changed = current != content
     if not check and changed:
         write_text_path(path, content, encoding='utf-8')
         return False, path
     return changed, path
+
+
+def _current_text(path: Path) -> str:
+    return read_text(path, encoding='utf-8') if path.is_file() else ''
 
 
 def _summary(
