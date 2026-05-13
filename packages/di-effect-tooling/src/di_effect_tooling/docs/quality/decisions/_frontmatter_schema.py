@@ -74,7 +74,7 @@ def decision_frontmatter_findings(
     allowed_fields: Sequence[str],
 ) -> List[str]:
     """Return frontmatter schema findings for one primary decision record."""
-    frontmatter = _frontmatter_fields(text)
+    frontmatter = decision_frontmatter_fields(text)
     frontmatter_names = _frontmatter_field_names(text)
     findings: List[str] = []
     findings.extend(
@@ -87,6 +87,15 @@ def decision_frontmatter_findings(
             allowed_fields=allowed_fields,
         )
     )
+    findings.extend(
+        _frontmatter_order_findings(
+            rel,
+            frontmatter_names,
+            required_fields=required_fields,
+            allowed_fields=allowed_fields,
+        )
+    )
+    findings.extend(_frontmatter_spacing_findings(rel, text))
     expected_id = '{}-{}'.format(prefix, path.stem.split('-', 1)[1])
     declared_id = frontmatter.get('id', '')
     if declared_id != expected_id:
@@ -110,16 +119,17 @@ def decision_frontmatter_findings(
     return findings
 
 
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _frontmatter_fields(text: str) -> Dict[str, str]:
+def decision_frontmatter_fields(text: str) -> Dict[str, str]:
+    """Return normalized top-level decision frontmatter scalar fields."""
     return {
         name.strip().lower(): _clean_frontmatter_scalar(value)
         for name, value in _frontmatter_entries(text)
     }
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _frontmatter_field_names(text: str) -> Tuple[str, ...]:
@@ -186,6 +196,49 @@ def _frontmatter_schema_findings(
                 )
             )
     return findings
+
+
+def _frontmatter_order_findings(
+    rel: str,
+    frontmatter_names: Sequence[str],
+    *,
+    required_fields: Sequence[str],
+    allowed_fields: Sequence[str],
+) -> List[str]:
+    observed = tuple(name.lower() for name in frontmatter_names)
+    expected = tuple(allowed_fields)
+    if set(required_fields) != set(allowed_fields):
+        return []
+    if set(observed) != set(expected):
+        return []
+    if observed == expected:
+        return []
+    return [
+        '{}: frontmatter fields must appear in canonical order: {}'.format(
+            rel,
+            ', '.join(expected),
+        )
+    ]
+
+
+def _frontmatter_spacing_findings(rel: str, text: str) -> List[str]:
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != '---':
+        return []
+    closing_index = None
+    for index, line in enumerate(lines[1:], start=1):
+        if line.strip() == '---':
+            closing_index = index
+            break
+    if closing_index is None:
+        return []
+    if (
+        closing_index + 2 < len(lines)
+        and lines[closing_index + 1] == ''
+        and lines[closing_index + 2].startswith('# ')
+    ):
+        return []
+    return ['{}: frontmatter block must be followed by one blank line before H1'.format(rel)]
 
 
 def _frontmatter_status_findings(

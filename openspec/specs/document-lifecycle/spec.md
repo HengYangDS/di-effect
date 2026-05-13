@@ -484,6 +484,8 @@ registry classification, and implementation-link traceability.
 - AND primary ADR and DEC frontmatter MUST expose the canonical decision-specific fields `id`,
   `kind`, `status`, `owner`, `date`, `decision_version`, `decision_changed`, `record_reviewed`,
   `summary`, `supersedes`, `superseded_by`, and `links`
+- AND primary ADR and DEC frontmatter fields MUST appear in that canonical order
+- AND primary ADR and DEC frontmatter MUST be followed by exactly one blank line before the H1
 - AND frontmatter `date`, `decision_version`, `decision_changed`, and `record_reviewed` MUST match
   body metadata
 - AND frontmatter `supersedes` and `superseded_by` MUST normalize to the same decision IDs as body
@@ -518,6 +520,10 @@ registry classification, and implementation-link traceability.
 - AND each implementation path MUST have a reverse row that references the same decision
 - AND the reverse implementation-link table MUST be generated from the forward table in canonical
   path order
+- AND the authored forward row MUST include concrete impact text for the listed implementation
+  paths
+- AND generic placeholders such as `Governs ADR-001 implementation paths.`, `Governs DEC-001
+  implementation paths.`, `todo`, or `-` MUST be rejected
 
 ### Requirement: Decision Record Automation
 
@@ -581,3 +587,11 @@ checks read-only unless a check explicitly operates on derived artifacts.
 - AND the inserted Decision Change Ledger row MUST be rendered with the surrounding table in a
   consistent canonical shape
 - AND prior ledger rows MUST remain present below the new latest row
+
+#### Scenario: generated decision artifacts derive machine metadata from frontmatter
+
+- GIVEN an ADR or DEC primary record contains canonical frontmatter and matching body metadata
+- WHEN generated README indexes and dependency maps are synchronized
+- THEN record status, semantic version, decision change date, and record review date MUST be derived
+  from frontmatter
+- AND body metadata MUST remain a validated human-readable mirror rather than the machine source

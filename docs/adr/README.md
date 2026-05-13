@@ -193,12 +193,15 @@ links:
 
 Primary ADR frontmatter uses the same machine-readable decision schema as DEC frontmatter. Body
 metadata remains the human-readable mirror, and date/version frontmatter fields must match it.
+The canonical field order is part of the machine contract, and the frontmatter block must be
+followed by one blank line before the H1.
 
 ---
 
 ## ADR Author Checklist
 
-- [ ] Update the forward ADR-to-code rows in [`adr-code-links.md`](adr-code-links.md).
+- [ ] Update the forward ADR-to-code rows in [`adr-code-links.md`](adr-code-links.md) with
+  concrete impact text for each bound path group.
 - [ ] Regenerate derived code-to-ADR rows with
   `di-effect docs check quality adr-code-links --update-derived`.
 - [ ] Keep canonical frontmatter, body metadata, and Decision Change Ledger aligned.
@@ -239,6 +242,7 @@ metadata remains the human-readable mirror, and date/version frontmatter fields 
 
 | Version | Date       | Change                                                            |
 | ------- | ---------- | ----------------------------------------------------------------- |
+| 3.9     | 2026-05-13 | Require ordered machine frontmatter and concrete ADR impact links |
 | 3.8     | 2026-05-13 | Require canonical ADR decision frontmatter                        |
 | 3.7     | 2026-05-13 | Point semantic ADR updates at guarded authoring command           |
 | 3.6     | 2026-05-12 | Link decision-record operating model and decision-version field   |

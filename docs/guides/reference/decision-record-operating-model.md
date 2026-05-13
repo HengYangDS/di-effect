@@ -166,6 +166,7 @@ Primary ADR and DEC files must have:
 - canonical H1: `# ADR-###: Title` or `# DEC-###: Title`;
 - canonical decision frontmatter with `id`, `kind`, `status`, `owner`, `date`, `decision_version`,
   `decision_changed`, `record_reviewed`, `summary`, `supersedes`, `superseded_by`, and `links`;
+- frontmatter fields in canonical order, followed by exactly one blank line before the H1;
 - metadata block with status, dates, `Decision Version`, `Decision Change Date`,
   `Record Review Date`, scope, and reference map;
 - `Decision Change Ledger` table with newest semantic decision change first;
@@ -211,7 +212,9 @@ The registry must be bidirectional:
 - DECs use [`docs/dec/dec-code-links.md`](../../dec/dec-code-links.md).
 
 The forward table is the authored source. The reverse table is derived from it in canonical path
-order so a reader can start from code or config and find the governing decision. After editing a
+order so a reader can start from code or config and find the governing decision. Forward table
+impact cells must state the concrete authority effect of the decision on the listed paths; generic
+placeholders such as `Governs ADR-001 implementation paths.` or `-` are invalid. After editing a
 forward table, regenerate the derived side before running the check:
 
 ```bash
@@ -270,6 +273,7 @@ or DEC edits do not have to rediscover the governance boundary.
 
 | Version | Date       | Change                                           |
 | ------- | ---------- | ------------------------------------------------ |
+| 2.3     | 2026-05-13 | Require machine-truth ordering and concrete link impact |
 | 2.2     | 2026-05-13 | Converge ADR and DEC frontmatter schema          |
 | 2.1     | 2026-05-13 | Require guarded decision update authoring        |
 | 2.0     | 2026-05-13 | Split decision change ledger from record review  |

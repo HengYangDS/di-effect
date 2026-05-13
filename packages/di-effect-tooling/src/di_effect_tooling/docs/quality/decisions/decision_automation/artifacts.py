@@ -12,7 +12,6 @@ Boundary: derived Markdown block rendering only; primary record semantics stay i
 import os
 import re
 from pathlib import Path
-from typing import Dict
 from typing import List
 from typing import NamedTuple
 from typing import Optional
@@ -22,6 +21,7 @@ from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
+from di_effect_tooling.docs.quality.decisions._frontmatter_schema import decision_frontmatter_fields
 from di_effect_tooling.docs.quality.decisions.adr_metadata import ADR_METADATA_SPEC
 from di_effect_tooling.docs.quality.decisions.dec_metadata import DEC_METADATA_SPEC
 from di_effect_tooling.docs.quality.decisions.decision_records import DecisionRecordMetadataSpec
@@ -32,10 +32,6 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 # Types and Constants
 # ============================================================================
 
-_FIELD_RE = re.compile(
-    r'^-\s+\*\*(?P<name>[^*]+)\*\*:[ \t]*(?P<value>.*?)[ \t]*$',
-    re.MULTILINE,
-)
 _HEADING_RE = re.compile(r'^#\s+(?P<id>[A-Z]+-\d{3}):\s+(?P<title>.+?)\s*$', re.MULTILINE)
 _INDEX_BEGIN = '<!-- decision-record-index:begin -->'
 _INDEX_END = '<!-- decision-record-index:end -->'
@@ -204,27 +200,24 @@ def _parse_record(path: Path) -> _DecisionRecord:
     if heading is None:
         message = '{}: missing decision-record heading'.format(path.as_posix())
         raise RuntimeError(message)
-    fields = _metadata_fields(text)
+    frontmatter = decision_frontmatter_fields(text)
     return _DecisionRecord(
         record_id=heading.group('id'),
         title=heading.group('title'),
-        status=fields.get('Status', ''),
-        decision_version=fields.get('Decision Version', ''),
-        decision_changed=fields.get('Decision Change Date', ''),
-        record_reviewed=fields.get('Record Review Date', ''),
+        status=_normalize_status(frontmatter.get('status', '')),
+        decision_version=frontmatter.get('decision_version', ''),
+        decision_changed=frontmatter.get('decision_changed', ''),
+        record_reviewed=frontmatter.get('record_reviewed', ''),
         path=path,
         text=text,
     )
 
 
-def _metadata_fields(text: str) -> Dict[str, str]:
-    fields: Dict[str, str] = {}
-    for match in _FIELD_RE.finditer(text):
-        name = match.group('name').strip()
-        value = match.group('value').strip()
-        if name not in fields:
-            fields[name] = value
-    return fields
+def _normalize_status(value: str) -> str:
+    token = str(value or '').strip().lower()
+    if not token:
+        return ''
+    return token[:1].upper() + token[1:]
 
 
 def _replace_or_insert_block(

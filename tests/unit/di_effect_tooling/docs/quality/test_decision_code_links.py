@@ -222,4 +222,47 @@ def test_decision_code_links_require_forward_impact_text(
 
     assert exit_code == 1
     report = assert_failure_metadata(reports, 'DEC implementation links')
-    assert 'forward row for DEC-001 must include impact text' in report
+    assert 'forward row for DEC-001 must include concrete impact text' in report
+
+
+def test_decision_code_links_reject_generic_impact_placeholder(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _write(tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md', '# DEC-001: Demo\n')
+    _write(tmp_path / 'tools' / 'demo' / 'README.md', '# Demo\n')
+    _write(
+        tmp_path / 'docs' / 'dec' / 'dec-code-links.md',
+        '\n'.join(
+            [
+                '# DEC Implementation Link Registry',
+                '',
+                '## DEC to Implementation Mapping',
+                '',
+                '| DEC     | Implementation Paths | Impact |',
+                '| ------- | -------------------- | ------ |',
+                '| DEC-001 | [`tools/demo`](../../tools/demo) | Governs DEC-001 implementation paths. |',
+                '',
+                '## Implementation to DEC Mapping',
+                '',
+                '| Implementation Path | DECs    |',
+                '| ------------------- | ------- |',
+                '| [`tools/demo`](../../tools/demo) | DEC-001 |',
+                '',
+                '## Maintenance Notes',
+                '',
+            ]
+        ),
+    )
+    reports = capture_reports(monkeypatch)
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+
+    exit_code = module.run_decision_code_links(
+        TestNamespace(),
+        spec=DEC_CODE_LINK_SPEC,
+    )
+
+    assert exit_code == 1
+    report = assert_failure_metadata(reports, 'DEC implementation links')
+    assert 'forward row for DEC-001 must include concrete impact text' in report

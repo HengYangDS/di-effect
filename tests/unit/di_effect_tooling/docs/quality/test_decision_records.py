@@ -200,6 +200,44 @@ def test_decision_metadata_requires_complete_frontmatter_schema(tmp_path: Path) 
     )
 
 
+def test_decision_metadata_requires_canonical_frontmatter_order(tmp_path: Path) -> None:
+    record = _write(
+        tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md',
+        _complete_dec().replace(
+            'id: DEC-001-demo\nkind: DEC\n',
+            'kind: DEC\nid: DEC-001-demo\n',
+        ),
+    )
+
+    findings = module._primary_record_findings(  # noqa: SLF001
+        tmp_path,
+        DEC_METADATA_SPEC,
+        record,
+    )
+
+    assert any('frontmatter fields must appear in canonical order' in item for item in findings)
+
+
+def test_decision_metadata_requires_frontmatter_h1_gap(tmp_path: Path) -> None:
+    record = _write(
+        tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md',
+        _complete_dec().replace(
+            'links: []\n---\n\n# DEC-001: Demo', 'links: []\n---\n# DEC-001: Demo'
+        ),
+    )
+
+    findings = module._primary_record_findings(  # noqa: SLF001
+        tmp_path,
+        DEC_METADATA_SPEC,
+        record,
+    )
+
+    assert (
+        'docs/dec/accepted/dec-001-demo.md: frontmatter block must be followed by one blank line before H1'
+        in findings
+    )
+
+
 def test_decision_metadata_frontmatter_must_mirror_body_date(tmp_path: Path) -> None:
     record = _write(
         tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md',

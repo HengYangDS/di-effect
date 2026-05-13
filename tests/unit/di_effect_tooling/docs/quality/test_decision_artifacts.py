@@ -27,8 +27,25 @@ def _write(path: Path, text: str) -> Path:
 
 
 def _record(record_id: str, title: str, *, status: str, reference: str = '') -> str:
+    lower_status = status.lower()
+    slug = title.lower()
     return '\n'.join(
         [
+            '---',
+            'id: {}-{}'.format(record_id, slug),
+            'kind: {}'.format(record_id.split('-', 1)[0]),
+            'status: {}'.format(lower_status),
+            'owner: architecture-committee',
+            'date: 2026-05-12',
+            'decision_version: 1.0',
+            'decision_changed: 2026-05-12',
+            'record_reviewed: 2026-05-13',
+            'summary: {}'.format(title),
+            'supersedes:',
+            'superseded_by:',
+            'links:',
+            '---',
+            '',
             '# {}: {}'.format(record_id, title),
             '',
             '- **Status**: {}'.format(status),
@@ -102,6 +119,39 @@ def test_decision_artifacts_update_rewrites_indexes_and_maps(
     assert 'Beta  | 1.0     | 2026-05-12 | 2026-05-13' in adr_readme
     assert '## Reference Map\n\n<!-- decision-dependency-map:begin -->' in dec_map
     assert '[DEC-001](accepted/dec-001-alpha.md) | DEC-002' in dec_map
+
+
+def test_decision_artifacts_use_frontmatter_as_machine_truth(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _seed_family(tmp_path, 'ADR', '---\n\n## How to Read', 'By ADR:', '[ref-1]: target.md')
+    lower = 'dec'
+    base = tmp_path / 'docs' / lower
+    _write(
+        base / 'accepted' / 'dec-001-alpha.md',
+        _record('DEC-001', 'Alpha', status='Accepted').replace(
+            '- **Decision Version**: 1.0',
+            '- **Decision Version**: 9.9',
+        ),
+    )
+    _write(
+        base / 'README.md',
+        '\n'.join(['# DEC Index', '', '## Index', '', 'stale', '', '---', '', '## Boundary']),
+    )
+    _write(
+        base / 'dec-dependency-map.md',
+        '\n'.join(['## Reference Map', '', 'stale', '', '---', '', '## Maintenance Notes']),
+    )
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+
+    exit_code = module.run(TestNamespace(update_derived=True))
+
+    assert exit_code == 0
+    dec_readme = (tmp_path / 'docs' / 'dec' / 'README.md').read_text(encoding='utf-8')
+    assert '[DEC-001](accepted/dec-001-alpha.md) | Alpha | 1.0' in dec_readme
+    assert '9.9' not in dec_readme
 
 
 def test_decision_artifacts_check_reports_stale_generated_blocks(

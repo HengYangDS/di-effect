@@ -33,6 +33,20 @@ _LINK_RE = re.compile(r'\[[^\]]+\]\(([^)]+)\)')
 _MIN_TABLE_CELLS = 2
 _IMPACT_CELL_INDEX = 2
 _MIN_TABLE_COLUMN_WIDTH = 3
+_GENERIC_IMPACT_RE = re.compile(
+    r'^Governs\s+(?P<record>[A-Z]+-\d{3})\s+implementation paths\.$',
+    re.IGNORECASE,
+)
+_PLACEHOLDER_IMPACTS = {
+    '',
+    '-',
+    'n/a',
+    'na',
+    'none',
+    'placeholder',
+    'tbd',
+    'todo',
+}
 
 # ============================================================================
 # Public API
@@ -133,9 +147,9 @@ def _parse_forward_rows(
         record_id, cell, impact = _forward_row_cells(line, spec.prefix)
         if record_id is None:
             continue
-        if not impact or impact == '-':
+        if _is_placeholder_impact(impact, record_id):
             findings.append(
-                '{}: forward row for {} must include impact text'.format(
+                '{}: forward row for {} must include concrete impact text'.format(
                     spec.registry_path,
                     record_id,
                 )
@@ -240,6 +254,16 @@ def _forward_row_cells(line: str, prefix: str) -> tuple:
         return None, '', ''
     impact = cells[_IMPACT_CELL_INDEX].strip() if len(cells) > _IMPACT_CELL_INDEX else ''
     return record_id, cells[1], impact
+
+
+def _is_placeholder_impact(impact: str, record_id: str) -> bool:
+    token = str(impact or '').strip()
+    if token.lower() in _PLACEHOLDER_IMPACTS:
+        return True
+    match = _GENERIC_IMPACT_RE.match(token)
+    if match is None:
+        return False
+    return match.group('record').upper() == record_id
 
 
 def _table_cells(line: str) -> List[str]:

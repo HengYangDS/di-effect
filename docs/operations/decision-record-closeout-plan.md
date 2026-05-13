@@ -76,7 +76,8 @@ Closeout requirement:
 
 - [x] All primary records have canonical file names and H1s.
 - [x] All primary records use `Decision Change Ledger`.
-- [x] All primary DEC files expose the canonical frontmatter header.
+- [x] All primary ADR and DEC files expose the canonical frontmatter header.
+- [x] Primary frontmatter order and H1 spacing are checked as machine-readable structure.
 - [x] Deprecated primary fields are absent from ADR/DEC primary records.
 
 ### Layer 3: Governance Mechanism
@@ -91,7 +92,8 @@ Closeout requirement:
 - [x] DEC metadata check validates record shape, frontmatter, dates, status, ledger, README, and map
   coverage.
 - [x] Decision integrity validates registry status, supersession graph, and cross-family invariants.
-- [x] ADR/DEC implementation-link checks validate authored forward rows and derived reverse rows.
+- [x] ADR/DEC implementation-link checks validate authored forward rows, concrete impact text, and
+  derived reverse rows.
 
 ### Layer 4: Generated Surfaces
 
@@ -209,16 +211,9 @@ Do not publish `task/*` or `integration/*` branches.
 
 ## Residual Backlog After Closeout
 
-These items are explicitly post-closeout improvements. They must not block archive of this repair
-unless review discovers that one is required to preserve correctness.
-
-| Backlog Item                                         | Reason It Is Post-Closeout                                        |
-| ---------------------------------------------------- | ----------------------------------------------------------------- |
-| Generate ADR/DEC README tables                       | Useful compression, but current metadata checks already cover it. |
-| Generate dependency-map rows                         | Larger derivation problem; current maps are validated.            |
-| Add impact text to code-link rows                    | Improves explanation, but path linkage is already enforced.       |
-| Promote ADR frontmatter to DEC-like canonical header | Requires separate ADR migration decision.                         |
-| Add a decision update CLI                            | Automation improvement after the schema is stable.                |
+No correctness backlog remains for the ADR/DEC closeout surface. README tables, dependency maps,
+canonical ADR/DEC frontmatter, concrete implementation-link impact text, semantic version ledgers,
+and the guarded decision update CLI are now covered by repository checks.
 
 ---
 

@@ -84,12 +84,14 @@ work.
 - Update this index whenever a DEC is added, accepted, superseded, or archived.
 - Update [DEC dependency map](dec-dependency-map.md) when a DEC references another DEC.
 - Update the forward rows in [DEC implementation links](dec-code-links.md) when an accepted DEC
-  binds tooling, configuration, command, spec, or operational implementation paths; regenerate the
-  derived reverse rows with `di-effect docs check quality dec-code-links --update-derived`.
+  binds tooling, configuration, command, spec, or operational implementation paths; each forward row
+  must include concrete impact text, and the derived reverse rows must be regenerated with
+  `di-effect docs check quality dec-code-links --update-derived`.
 - Follow the
   [Decision Record Operating Model](../guides/reference/decision-record-operating-model.md) for
   lifecycle, versioning, and supersession changes.
-- Keep DEC frontmatter on the same canonical decision schema as ADR frontmatter.
+- Keep DEC frontmatter on the same canonical decision schema, field order, and H1 spacing as ADR
+  frontmatter.
 - For semantic DEC revisions, run `di-effect docs decision update --from-version ... --dry-run`,
   review the planned transition, then rerun without `--dry-run`.
 - Use concrete ledger evidence: body section, OpenSpec change/spec, proof, registry, or review
@@ -102,6 +104,7 @@ work.
 
 | Version | Date       | Change                                               |
 | ------- | ---------- | ---------------------------------------------------- |
+| 1.5     | 2026-05-13 | Require ordered machine frontmatter and concrete DEC impact links |
 | 1.4     | 2026-05-13 | Require canonical shared decision frontmatter        |
 | 1.3     | 2026-05-13 | Point semantic DEC updates at guarded authoring flow |
 | 1.2     | 2026-05-12 | Link shared decision-record operating model          |
