@@ -26,6 +26,9 @@ from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.docs.quality.decisions._decision_ledger import (
     decision_change_ledger_findings,
 )
+from di_effect_tooling.docs.quality.decisions._frontmatter_schema import (
+    decision_frontmatter_findings,
+)
 from di_effect_tooling.docs.quality.scan_runtime import emit_findings
 from di_effect_tooling.docs.quality.scan_runtime import selected_markdown_paths
 from di_effect_tooling.repo.runtime.paths.root import repo_root
@@ -58,12 +61,9 @@ class DecisionRecordMetadataSpec(NamedTuple):
     index_path: Optional[Path]
     dependency_map_path: Optional[Path]
     required_fields: Tuple[str, ...]
-    frontmatter_id_required: bool
-    frontmatter_kind_required: bool
-    frontmatter_status_required: bool
-    frontmatter_decision_version_required: bool
-    frontmatter_decision_changed_required: bool
-    frontmatter_record_reviewed_required: bool
+    frontmatter_required_fields: Tuple[str, ...]
+    frontmatter_nonempty_fields: Tuple[str, ...]
+    frontmatter_allowed_fields: Tuple[str, ...]
     readme_covers_all_records: bool
 
 
@@ -173,8 +173,18 @@ def _primary_record_findings(
         )
 
     fields = _metadata_fields(text)
-    frontmatter = _frontmatter_fields(text)
-    findings.extend(_frontmatter_findings(rel, spec, path, frontmatter, fields))
+    findings.extend(
+        decision_frontmatter_findings(
+            rel=rel,
+            prefix=spec.prefix,
+            path=path,
+            text=text,
+            fields=fields,
+            required_fields=spec.frontmatter_required_fields,
+            nonempty_fields=spec.frontmatter_nonempty_fields,
+            allowed_fields=spec.frontmatter_allowed_fields,
+        )
+    )
     findings.extend(_required_field_findings(rel, spec.required_fields, fields))
     findings.extend(_deprecated_field_findings(rel, fields))
     findings.extend(_date_field_findings(rel, fields))
@@ -191,155 +201,6 @@ def _metadata_fields(text: str) -> Dict[str, str]:
         if name not in fields:
             fields[name] = value
     return fields
-
-
-def _frontmatter_fields(text: str) -> Dict[str, str]:
-    lines = text.splitlines()
-    if not lines or lines[0].strip() != '---':
-        return {}
-    fields: Dict[str, str] = {}
-    for line in lines[1:]:
-        if line.strip() == '---':
-            break
-        if line.startswith((' ', '\t')) or ':' not in line:
-            continue
-        name, value = line.split(':', 1)
-        fields[name.strip().lower()] = _clean_frontmatter_scalar(value)
-    return fields
-
-
-def _clean_frontmatter_scalar(value: str) -> str:
-    token = value.strip()
-    if token in {'', "''", '""'}:
-        return ''
-    if (token.startswith("'") and token.endswith("'")) or (
-        token.startswith('"') and token.endswith('"')
-    ):
-        return token[1:-1].strip()
-    return token
-
-
-def _frontmatter_findings(
-    rel: str,
-    spec: DecisionRecordMetadataSpec,
-    path: Path,
-    frontmatter: Dict[str, str],
-    fields: Dict[str, str],
-) -> List[str]:
-    findings: List[str] = []
-    if spec.frontmatter_id_required:
-        expected_id = '{}-{}'.format(spec.prefix, path.stem.split('-', 1)[1])
-        declared_id = frontmatter.get('id', '')
-        if declared_id != expected_id:
-            findings.append('{}: frontmatter id must be {}'.format(rel, expected_id))
-    if spec.frontmatter_kind_required:
-        declared_kind = frontmatter.get('kind', '')
-        if declared_kind != spec.prefix:
-            findings.append('{}: frontmatter kind must be {}'.format(rel, spec.prefix))
-    findings.extend(_frontmatter_status_findings(rel, spec, frontmatter, fields))
-    findings.extend(_frontmatter_decision_version_findings(rel, spec, frontmatter, fields))
-    findings.extend(_frontmatter_decision_changed_findings(rel, spec, frontmatter, fields))
-    findings.extend(_frontmatter_record_reviewed_findings(rel, spec, frontmatter, fields))
-    findings.extend(_frontmatter_deprecated_findings(rel, frontmatter))
-    return findings
-
-
-def _frontmatter_status_findings(
-    rel: str,
-    spec: DecisionRecordMetadataSpec,
-    frontmatter: Dict[str, str],
-    fields: Dict[str, str],
-) -> List[str]:
-    if not spec.frontmatter_status_required:
-        return []
-    declared_status = _normalize_status(frontmatter.get('status', ''))
-    metadata_status = _normalize_status(fields.get('Status', ''))
-    if not declared_status:
-        return ['{}: frontmatter status must be declared'.format(rel)]
-    if metadata_status and declared_status != metadata_status:
-        return [
-            '{}: frontmatter status {} does not match metadata Status {}'.format(
-                rel,
-                declared_status,
-                metadata_status,
-            )
-        ]
-    return []
-
-
-def _frontmatter_decision_version_findings(
-    rel: str,
-    spec: DecisionRecordMetadataSpec,
-    frontmatter: Dict[str, str],
-    fields: Dict[str, str],
-) -> List[str]:
-    if not spec.frontmatter_decision_version_required:
-        return []
-    declared_version = frontmatter.get('decision_version', '')
-    decision_version = fields.get('Decision Version', '')
-    if not declared_version:
-        return ['{}: frontmatter decision_version must be declared'.format(rel)]
-    if decision_version and declared_version != decision_version:
-        return [
-            '{}: frontmatter decision_version {} does not match metadata Decision Version {}'.format(
-                rel,
-                declared_version,
-                decision_version,
-            )
-        ]
-    return []
-
-
-def _frontmatter_decision_changed_findings(
-    rel: str,
-    spec: DecisionRecordMetadataSpec,
-    frontmatter: Dict[str, str],
-    fields: Dict[str, str],
-) -> List[str]:
-    if not spec.frontmatter_decision_changed_required:
-        return []
-    frontmatter_changed = frontmatter.get('decision_changed', '')
-    decision_changed = fields.get('Decision Change Date', '')
-    if not frontmatter_changed:
-        return ['{}: frontmatter decision_changed must be declared'.format(rel)]
-    if decision_changed and frontmatter_changed != decision_changed:
-        return [
-            '{}: frontmatter decision_changed {} does not match Decision Change Date {}'.format(
-                rel,
-                frontmatter_changed,
-                decision_changed,
-            )
-        ]
-    return []
-
-
-def _frontmatter_record_reviewed_findings(
-    rel: str,
-    spec: DecisionRecordMetadataSpec,
-    frontmatter: Dict[str, str],
-    fields: Dict[str, str],
-) -> List[str]:
-    if not spec.frontmatter_record_reviewed_required:
-        return []
-    frontmatter_reviewed = frontmatter.get('record_reviewed', '')
-    record_reviewed = fields.get('Record Review Date', '')
-    if not frontmatter_reviewed:
-        return ['{}: frontmatter record_reviewed must be declared'.format(rel)]
-    if record_reviewed and frontmatter_reviewed != record_reviewed:
-        return [
-            '{}: frontmatter record_reviewed {} does not match Record Review Date {}'.format(
-                rel,
-                frontmatter_reviewed,
-                record_reviewed,
-            )
-        ]
-    return []
-
-
-def _frontmatter_deprecated_findings(rel: str, frontmatter: Dict[str, str]) -> List[str]:
-    if 'updated' not in frontmatter:
-        return []
-    return ['{}: frontmatter updated is deprecated; use decision_changed'.format(rel)]
 
 
 def _required_field_findings(

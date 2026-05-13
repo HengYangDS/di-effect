@@ -164,16 +164,25 @@ Primary ADR and DEC files must have:
 
 - canonical file name: `adr-###-slug.md` or `dec-###-slug.md`;
 - canonical H1: `# ADR-###: Title` or `# DEC-###: Title`;
+- canonical decision frontmatter with `id`, `kind`, `status`, `owner`, `date`, `decision_version`,
+  `decision_changed`, `record_reviewed`, `summary`, `supersedes`, `superseded_by`, and `links`;
 - metadata block with status, dates, `Decision Version`, `Decision Change Date`,
   `Record Review Date`, scope, and reference map;
 - `Decision Change Ledger` table with newest semantic decision change first;
 - source-map coverage in README/index, dependency map, registry, and implementation link registry
   when the decision binds implementation paths.
 
-DEC files additionally use frontmatter as their machine-readable record header. ADR files may keep
-their existing DocOS frontmatter, but their body metadata is still authoritative for ADR checks. DEC
-frontmatter uses `decision_changed` and `record_reviewed`; `updated` is not valid for primary DEC
-records.
+Frontmatter is the machine-readable projection for both ADR and DEC primary records. Body metadata
+is the human-readable mirror. `date`, `decision_version`, `decision_changed`, and `record_reviewed`
+must match `Decision Date`, `Decision Version`, `Decision Change Date`, and `Record Review Date`.
+`owner` and `summary` must be non-empty. `supersedes`, `superseded_by`, and `links` may be empty
+when the record has no supersession edge or implementation link. When supersession fields are
+populated, path and ID forms are both accepted only if they normalize to the same ADR/DEC IDs as the
+body metadata.
+
+Primary decision frontmatter must use lowercase canonical keys only. Old generic DocOS keys such as
+`Status`, `Date`, or `updated` are invalid on primary ADR/DEC files because they split machine
+authority from the decision lifecycle clocks.
 
 ---
 
@@ -261,6 +270,7 @@ or DEC edits do not have to rediscover the governance boundary.
 
 | Version | Date       | Change                                           |
 | ------- | ---------- | ------------------------------------------------ |
+| 2.2     | 2026-05-13 | Converge ADR and DEC frontmatter schema          |
 | 2.1     | 2026-05-13 | Require guarded decision update authoring        |
 | 2.0     | 2026-05-13 | Split decision change ledger from record review  |
 | 1.0     | 2026-05-12 | Define ADR/DEC operating model and quality gates |

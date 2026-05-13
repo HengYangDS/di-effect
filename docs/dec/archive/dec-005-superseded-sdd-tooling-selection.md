@@ -8,6 +8,7 @@ decision_version: 1.1
 decision_changed: 2026-05-12
 record_reviewed: 2026-05-13
 summary: Historical SDD tooling selection retained only for audit traceability.
+supersedes:
 superseded_by: docs/dec/accepted/dec-008-openspec-only-sdd-toolchain.md
 links:
   spec: openspec/specs/official-surface-reuse/spec.md

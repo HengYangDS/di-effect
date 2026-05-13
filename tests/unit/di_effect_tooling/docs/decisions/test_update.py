@@ -101,7 +101,9 @@ def test_decision_update_rewrites_metadata_frontmatter_and_latest_ledger_row(
 ) -> None:
     record = _write(
         tmp_path / 'docs' / 'adr' / 'accepted' / 'adr-001-demo.md',
-        _decision_record('ADR'),
+        _decision_record('ADR')
+        .replace("summary: 'Demo'", "summary: 'Existing summary'")
+        .replace('links:', 'links:\n  spec: openspec/specs/demo/spec.md'),
     )
     messages = capture_lines(monkeypatch)
 
@@ -118,6 +120,8 @@ def test_decision_update_rewrites_metadata_frontmatter_and_latest_ledger_row(
     updated = record.read_text(encoding='utf-8')
     assert 'id: ADR-001-demo\n' in updated
     assert 'id: ADR-001-001-demo' not in updated
+    assert "summary: 'Existing summary'\n" in updated
+    assert 'links:\n  spec: openspec/specs/demo/spec.md\n' in updated
     assert 'decision_version: 1.1\n' in updated
     assert '- **Decision Version**: 1.1' in updated
     assert (

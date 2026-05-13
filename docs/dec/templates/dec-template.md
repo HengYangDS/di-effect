@@ -8,9 +8,9 @@ decision_version: X.Y
 decision_changed: YYYY-MM-DD
 record_reviewed: YYYY-MM-DD
 summary: '[one-line summary]'
-supersedes: ''
-superseded_by: ''
-links: []
+supersedes:
+superseded_by:
+links:
 ---
 
 # DEC-0000: [English Title]

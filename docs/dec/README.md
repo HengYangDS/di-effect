@@ -89,6 +89,7 @@ work.
 - Follow the
   [Decision Record Operating Model](../guides/reference/decision-record-operating-model.md) for
   lifecycle, versioning, and supersession changes.
+- Keep DEC frontmatter on the same canonical decision schema as ADR frontmatter.
 - For semantic DEC revisions, run `di-effect docs decision update --from-version ... --dry-run`,
   review the planned transition, then rerun without `--dry-run`.
 - Use concrete ledger evidence: body section, OpenSpec change/spec, proof, registry, or review
@@ -101,6 +102,7 @@ work.
 
 | Version | Date       | Change                                               |
 | ------- | ---------- | ---------------------------------------------------- |
+| 1.4     | 2026-05-13 | Require canonical shared decision frontmatter        |
 | 1.3     | 2026-05-13 | Point semantic DEC updates at guarded authoring flow |
 | 1.2     | 2026-05-12 | Link shared decision-record operating model          |
 | 1.1     | 2026-05-12 | Add complete DEC index, archive split, and map gates |

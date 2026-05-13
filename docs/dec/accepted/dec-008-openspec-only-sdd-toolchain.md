@@ -9,6 +9,7 @@ decision_changed: 2026-05-12
 record_reviewed: 2026-05-13
 summary: Adopt OpenSpec as the only SDD toolchain and remove external drift adapters from active runtime.
 supersedes: docs/dec/archive/dec-005-superseded-sdd-tooling-selection.md
+superseded_by:
 links:
 ---
 

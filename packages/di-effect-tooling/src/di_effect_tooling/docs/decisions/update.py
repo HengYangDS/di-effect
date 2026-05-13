@@ -335,29 +335,98 @@ def _replace_metadata_field(text: str, field: str, value: str) -> str:
     return '{}\n{}'.format(text[:insert_at], replacement) + text[insert_at:]
 
 
+def _frontmatter_scalar_fields(text: str) -> Dict[str, str]:
+    fields: Dict[str, str] = {}
+    for line in _frontmatter_lines(text):
+        if line.startswith((' ', '\t')) or ':' not in line:
+            continue
+        name, value = line.split(':', 1)
+        fields[name.strip().lower()] = _clean_frontmatter_scalar(value)
+    return fields
+
+
+def _frontmatter_lines(text: str) -> List[str]:
+    if not text.startswith('---\n'):
+        return []
+    _start, remainder = text.split('---\n', 1)
+    if '---\n' not in remainder:
+        return []
+    block, _body = remainder.split('---\n', 1)
+    return block.splitlines()
+
+
+def _frontmatter_block_lines(text: str, field: str) -> List[str]:
+    lines = _frontmatter_lines(text)
+    for index, line in enumerate(lines):
+        if not _is_top_level_frontmatter_line(line):
+            continue
+        name, _value = line.split(':', 1)
+        if name.strip().lower() != field:
+            continue
+        block = [_canonical_frontmatter_line(field, line)]
+        for child in lines[index + 1 :]:
+            if _is_top_level_frontmatter_line(child):
+                break
+            block.append(child)
+        return block
+    return []
+
+
+def _is_top_level_frontmatter_line(line: str) -> bool:
+    return bool(line.strip()) and not line.startswith((' ', '\t')) and ':' in line
+
+
+def _canonical_frontmatter_line(field: str, line: str) -> str:
+    _name, value = line.split(':', 1)
+    return '{}:{}'.format(field, value)
+
+
+def _clean_frontmatter_scalar(value: str) -> str:
+    token = value.strip()
+    if token in {'', "''", '""'}:
+        return ''
+    if (token.startswith("'") and token.endswith("'")) or (
+        token.startswith('"') and token.endswith('"')
+    ):
+        return token[1:-1].strip()
+    return token
+
+
 def _replace_frontmatter(text: str, *, location: _RecordLocation) -> str:
     heading = _HEADING_RE.search(text)
     if heading is None:
         return text
     fields = _metadata_fields(text)
+    frontmatter = _frontmatter_scalar_fields(text)
     title = heading.group('title')
     metadata_id = '{}-{}'.format(location.kind, location.path.stem.split('-', 1)[1])
+    owner = frontmatter.get('owner') or 'architecture-committee'
+    summary = frontmatter.get('summary') or title
+    supersedes = fields.get('Supersedes', frontmatter.get('supersedes', ''))
+    superseded_by = fields.get('Superseded By', frontmatter.get('superseded_by', ''))
+    links_block = _frontmatter_block_lines(text, 'links') or ['links:']
     header = [
         '---',
         'id: {}'.format(metadata_id),
         'kind: {}'.format(location.kind),
-        'status: {}'.format(fields.get('Status', '').lower()),
-        'owner: architecture-committee',
-        'date: {}'.format(fields.get('Decision Date', '')),
-        'decision_version: {}'.format(fields.get('Decision Version', '')),
-        'decision_changed: {}'.format(fields.get('Decision Change Date', '')),
-        'record_reviewed: {}'.format(fields.get('Record Review Date', '')),
-        'summary: {}'.format(_quote_yaml(title)),
-        'supersedes: {}'.format(fields.get('Supersedes', '')),
-        'superseded_by: {}'.format(fields.get('Superseded By', '')),
-        'links:',
-        '---',
+        'status: {}'.format(fields.get('Status', frontmatter.get('status', '')).lower()),
+        'owner: {}'.format(owner),
+        'date: {}'.format(fields.get('Decision Date', frontmatter.get('date', ''))),
+        'decision_version: {}'.format(
+            fields.get('Decision Version', frontmatter.get('decision_version', ''))
+        ),
+        'decision_changed: {}'.format(
+            fields.get('Decision Change Date', frontmatter.get('decision_changed', ''))
+        ),
+        'record_reviewed: {}'.format(
+            fields.get('Record Review Date', frontmatter.get('record_reviewed', ''))
+        ),
+        'summary: {}'.format(_quote_yaml(summary)),
+        'supersedes: {}'.format(supersedes),
+        'superseded_by: {}'.format(superseded_by),
     ]
+    header.extend(links_block)
+    header.append('---')
     body = text
     if text.startswith('---\n'):
         _start, remainder = text.split('---\n', 1)

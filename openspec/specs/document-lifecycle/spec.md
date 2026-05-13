@@ -469,20 +469,27 @@ itself changes.
 ### Requirement: Decision Record Governance
 
 The document lifecycle system MUST govern ADR and DEC primary records with one checked lifecycle for
-metadata, semantic decision versions, supersession, DocOS registry classification, and
-implementation-link traceability.
+metadata, semantic decision versions, canonical machine-readable frontmatter, supersession, DocOS
+registry classification, and implementation-link traceability.
 
 #### Scenario: ADR and DEC records share lifecycle checks
 
 - GIVEN a primary ADR or DEC record under `docs/adr/accepted/`, `docs/adr/archive/`,
   `docs/dec/accepted/`, or `docs/dec/archive/`
 - WHEN repository documentation quality gates validate decision records
-- THEN the record MUST expose required metadata, `Decision Version`, `Decision Change Date`,
+- THEN the record MUST expose required body metadata, `Decision Version`, `Decision Change Date`,
   `Record Review Date`, and a newest-first `Decision Change Ledger`
 - AND the latest `Decision Change Ledger` row MUST match `Decision Version` and
   `Decision Change Date`
-- AND primary DEC frontmatter MUST expose `decision_changed` and `record_reviewed` instead of
-  `updated`
+- AND primary ADR and DEC frontmatter MUST expose the canonical decision-specific fields `id`,
+  `kind`, `status`, `owner`, `date`, `decision_version`, `decision_changed`, `record_reviewed`,
+  `summary`, `supersedes`, `superseded_by`, and `links`
+- AND frontmatter `date`, `decision_version`, `decision_changed`, and `record_reviewed` MUST match
+  body metadata
+- AND frontmatter `supersedes` and `superseded_by` MUST normalize to the same decision IDs as body
+  metadata
+- AND primary ADR and DEC frontmatter MUST reject old generic DocOS primary headers such as
+  `Status`, `Date`, or `updated`
 
 #### Scenario: supersession is graph-checked
 

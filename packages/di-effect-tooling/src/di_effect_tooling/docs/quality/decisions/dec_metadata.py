@@ -11,6 +11,12 @@ Boundary: DEC rule configuration only; shared runtime lives in docs.quality.deci
 
 from pathlib import Path
 
+from di_effect_tooling.docs.quality.decisions._frontmatter_schema import (
+    CANONICAL_DECISION_FRONTMATTER_FIELDS,
+)
+from di_effect_tooling.docs.quality.decisions._frontmatter_schema import (
+    CANONICAL_DECISION_FRONTMATTER_NONEMPTY_FIELDS,
+)
 from di_effect_tooling.docs.quality.decisions.decision_records import DecisionRecordMetadataSpec
 from di_effect_tooling.docs.quality.decisions.decision_records import run_decision_record_metadata
 
@@ -36,12 +42,9 @@ DEC_METADATA_SPEC = DecisionRecordMetadataSpec(
         'Scope',
         'Reference map',
     ),
-    frontmatter_id_required=True,
-    frontmatter_kind_required=True,
-    frontmatter_status_required=True,
-    frontmatter_decision_version_required=True,
-    frontmatter_decision_changed_required=True,
-    frontmatter_record_reviewed_required=True,
+    frontmatter_required_fields=CANONICAL_DECISION_FRONTMATTER_FIELDS,
+    frontmatter_nonempty_fields=CANONICAL_DECISION_FRONTMATTER_NONEMPTY_FIELDS,
+    frontmatter_allowed_fields=CANONICAL_DECISION_FRONTMATTER_FIELDS,
     readme_covers_all_records=True,
 )
 

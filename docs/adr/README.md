@@ -10,7 +10,7 @@ Date: 2026-04-14
 - **Status**: Active
 - **Reference map**: [ADR Index](adr-index.md)
 
-Core framework design decisions under [`accepted/`](accepted/) (`accepted/ADR-NNN-*.md`). These
+Core framework design decisions under [`accepted/`](accepted/) (`accepted/adr-###-slug.md`). These
 cover immutability, layer boundaries, DI system, type system, concurrency, and other foundational
 architecture choices. Large ADRs may include a same-named section folder for appendices; the primary
 file stays the entry point.
@@ -145,6 +145,21 @@ ADRs must follow the unified structure (see
 [ADR Template: [English Title]](templates/adr-template.md)):
 
 ```markdown
+---
+id: ADR-0000-short-slug
+kind: ADR
+status: Draft
+owner: architecture-committee
+date: YYYY-MM-DD
+decision_version: X.Y
+decision_changed: YYYY-MM-DD
+record_reviewed: YYYY-MM-DD
+summary: '[one-line summary]'
+supersedes:
+superseded_by:
+links:
+---
+
 # ADR-0000: Concise Decision Title
 
 - **Decision Makers**: ...
@@ -176,6 +191,9 @@ ADRs must follow the unified structure (see
 ## Decision Change Ledger
 ```
 
+Primary ADR frontmatter uses the same machine-readable decision schema as DEC frontmatter. Body
+metadata remains the human-readable mirror, and date/version frontmatter fields must match it.
+
 ---
 
 ## ADR Author Checklist
@@ -183,11 +201,13 @@ ADRs must follow the unified structure (see
 - [ ] Update the forward ADR-to-code rows in [`adr-code-links.md`](adr-code-links.md).
 - [ ] Regenerate derived code-to-ADR rows with
   `di-effect docs check quality adr-code-links --update-derived`.
+- [ ] Keep canonical frontmatter, body metadata, and Decision Change Ledger aligned.
 - [ ] For semantic ADR revisions, run `di-effect docs decision update --from-version ... --dry-run`,
   review the planned transition, then rerun without `--dry-run`.
 - [ ] Use concrete ledger evidence: body section, OpenSpec change/spec, proof, registry, or review
   artifact; do not use placeholder text such as `test` or `unit test`.
 - [ ] Run `di-effect docs check quality adr-code-links`.
+- [ ] Run `di-effect docs check quality adr-metadata`.
 
 ---
 
@@ -219,6 +239,7 @@ ADRs must follow the unified structure (see
 
 | Version | Date       | Change                                                            |
 | ------- | ---------- | ----------------------------------------------------------------- |
+| 3.8     | 2026-05-13 | Require canonical ADR decision frontmatter                        |
 | 3.7     | 2026-05-13 | Point semantic ADR updates at guarded authoring command           |
 | 3.6     | 2026-05-12 | Link decision-record operating model and decision-version field   |
 | 3.5     | 2026-05-12 | Add ADR-036 through ADR-041 coverage and reading paths            |

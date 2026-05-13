@@ -9,7 +9,7 @@ decision_changed: 2026-05-12
 record_reviewed: 2026-05-13
 summary: Enforce provider-readiness productionization and single-master authority lock.
 supersedes:
-superseded_by:
+superseded_by: DEC-009
 links:
 ---
 

@@ -183,6 +183,98 @@ def test_decision_metadata_run_passes_complete_dec_record(
     assert_check_success(messages, 'DEC metadata', detail='1 DEC primary file(s) checked')
 
 
+def test_decision_metadata_requires_complete_frontmatter_schema(tmp_path: Path) -> None:
+    record = _write(
+        tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md',
+        _complete_dec().replace('superseded_by:\n', ''),
+    )
+
+    findings = module._primary_record_findings(  # noqa: SLF001
+        tmp_path,
+        DEC_METADATA_SPEC,
+        record,
+    )
+
+    assert 'docs/dec/accepted/dec-001-demo.md: frontmatter superseded_by must be declared' in (
+        findings
+    )
+
+
+def test_decision_metadata_frontmatter_must_mirror_body_date(tmp_path: Path) -> None:
+    record = _write(
+        tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md',
+        _complete_dec().replace('date: 2026-05-12', 'date: 2026-05-11'),
+    )
+
+    findings = module._primary_record_findings(  # noqa: SLF001
+        tmp_path,
+        DEC_METADATA_SPEC,
+        record,
+    )
+
+    assert (
+        'docs/dec/accepted/dec-001-demo.md: frontmatter date 2026-05-11 does not match '
+        'Decision Date 2026-05-12'
+    ) in findings
+
+
+def test_decision_metadata_rejects_legacy_frontmatter_casing(tmp_path: Path) -> None:
+    record = _write(
+        tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md',
+        _complete_dec().replace('status: accepted', 'Status: accepted'),
+    )
+
+    findings = module._primary_record_findings(  # noqa: SLF001
+        tmp_path,
+        DEC_METADATA_SPEC,
+        record,
+    )
+
+    assert (
+        'docs/dec/accepted/dec-001-demo.md: frontmatter field Status must be lowercase status'
+        in (findings)
+    )
+
+
+def test_decision_metadata_normalizes_frontmatter_supersession_paths(tmp_path: Path) -> None:
+    record = _write(
+        tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md',
+        _complete_dec()
+        .replace('supersedes:', 'supersedes: docs/dec/archive/dec-002-old.md')
+        .replace('- **Scope**: Demo', '- **Supersedes**: DEC-002\n- **Scope**: Demo'),
+    )
+
+    findings = module._primary_record_findings(  # noqa: SLF001
+        tmp_path,
+        DEC_METADATA_SPEC,
+        record,
+    )
+
+    assert not any(
+        'frontmatter supersedes must match metadata Supersedes' in item for item in findings
+    )
+
+
+def test_decision_metadata_rejects_frontmatter_supersession_drift(tmp_path: Path) -> None:
+    record = _write(
+        tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md',
+        _complete_dec()
+        .replace('supersedes:', 'supersedes: DEC-003')
+        .replace('- **Scope**: Demo', '- **Supersedes**: DEC-002\n- **Scope**: Demo'),
+    )
+
+    findings = module._primary_record_findings(  # noqa: SLF001
+        tmp_path,
+        DEC_METADATA_SPEC,
+        record,
+    )
+
+    assert (
+        'docs/dec/accepted/dec-001-demo.md: frontmatter supersedes must match metadata Supersedes'
+        in findings
+    )
+
+
 def test_adr_metadata_requires_canonical_frontmatter(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
