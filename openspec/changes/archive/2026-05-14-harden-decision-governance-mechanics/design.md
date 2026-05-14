@@ -36,8 +36,8 @@ remains the responsibility of optional schema libraries where those are already 
 ## Review Evidence
 
 The policy docs slice passes `--report-json` for staleness, drift, and spot-check review commands.
-The reports remain under the governed reports tree, so normal artifact policy can protect
-persistent evidence without turning it into primary decision source.
+The reports remain under the governed reports tree, so normal artifact policy can protect persistent
+evidence without turning it into primary decision source.
 
 ## MCP Target Discovery
 

@@ -8,9 +8,9 @@ Decision record family discovery is registry-backed. The production quality chec
 `docs/_meta/decision_families.toml` to find ADR and DEC records instead of inferring the families
 from ad hoc directory presence.
 
-The failing tests built temporary ADR/DEC record trees without that registry. That fixture no
-longer represented a valid repository state, so conflict discovery had no decision families to
-inspect and returned no findings.
+The failing tests built temporary ADR/DEC record trees without that registry. That fixture no longer
+represented a valid repository state, so conflict discovery had no decision families to inspect and
+returned no findings.
 
 ## Approach
 

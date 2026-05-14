@@ -8,9 +8,9 @@ GitLab local emulation writes build, cache, output, and expanded pipeline files 
 `.gitlab-ci-local/`. The repository already treats this root as host-local runtime state for changed
 scope and root-layout policy, but markdownlint's repository-wide glob did not ignore it.
 
-When a developer runs docs checks after local CI emulation, markdownlint can therefore scan generated
-Docker build copies and third-party package README files. Those files are not repository-authored
-documentation and their lint findings obscure real docs warnings.
+When a developer runs docs checks after local CI emulation, markdownlint can therefore scan
+generated Docker build copies and third-party package README files. Those files are not
+repository-authored documentation and their lint findings obscure real docs warnings.
 
 ## Approach
 

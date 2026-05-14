@@ -29,7 +29,7 @@ None.
 
 ### Modified Capabilities
 
-- `document-lifecycle`: subject=sphinx-local-generated-artifact-scope; reuse=extend;
-  change=Sphinx docs builds exclude ignored local-only generated catalog navigation artifacts while
-  preserving tracked generated documentation coverage; facet:lifecycle=validation;
-  facet:surface=docs; facet:authority=repo-local
+- `document-lifecycle`: subject=sphinx-local-generated-artifact-scope; reuse=extend; change=Sphinx
+  docs builds exclude ignored local-only generated catalog navigation artifacts while preserving
+  tracked generated documentation coverage; facet:lifecycle=validation; facet:surface=docs;
+  facet:authority=repo-local

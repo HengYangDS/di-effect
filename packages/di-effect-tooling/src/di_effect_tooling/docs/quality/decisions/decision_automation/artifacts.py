@@ -288,10 +288,8 @@ def _generated_manifest_schema_findings(root: Path, manifest_text: str) -> List[
         payload = json.loads(manifest_text)
     except _SCHEMA_VALIDATION_ERRORS as exc:
         return [
-            '{}: cannot parse generated decision-record manifest: {}'.format(
-                DECISION_RECORD_MANIFEST_PATH.as_posix(),
-                exc,
-            )
+            f'{DECISION_RECORD_MANIFEST_PATH.as_posix()}: cannot parse '
+            f'generated decision-record manifest: {exc}'
         ]
     return _schema_payload_findings(
         root,
@@ -345,9 +343,7 @@ def _schema_payload_findings(
         errors,
         required_property_messages=True,
     )
-    return [
-        '{}: schema violation: {}'.format(payload_path.as_posix(), message) for message in errors
-    ]
+    return [f'{payload_path.as_posix()}: schema violation: {message}' for message in errors]
 
 
 def _artifact_precheck_summary(

@@ -5,9 +5,9 @@
 ## Why
 
 Docs checks must report repository documentation issues, not generated local CI runtime residue.
-After GitLab local emulation creates `.gitlab-ci-local/**`, markdownlint currently scans Docker
-build copies, cache archives, and vendored package README files under that ignored runtime root.
-That turns a clean repository docs check into hundreds of unrelated markdownlint failures.
+After GitLab local emulation creates `.gitlab-ci-local/**`, markdownlint scans Docker build copies,
+cache archives, and vendored package README files under that ignored runtime root. That turns a
+clean repository docs check into hundreds of unrelated markdownlint failures.
 
 ## What Changes
 
@@ -31,7 +31,6 @@ None.
 
 ### Modified Capabilities
 
-- `proof-lane-execution`: subject=gitlab-local-markdownlint-scope; reuse=extend;
-  change=markdownlint proof lanes exclude generated GitLab local runtime artifacts while retaining
-  repository-authored Markdown coverage; facet:lifecycle=validation; facet:surface=docs,cli;
-  facet:authority=repo-local
+- `proof-lane-execution`: subject=gitlab-local-markdownlint-scope; reuse=extend; change=markdownlint
+  proof lanes exclude generated GitLab local runtime artifacts while retaining repository-authored
+  Markdown coverage; facet:lifecycle=validation; facet:surface=docs,cli; facet:authority=repo-local

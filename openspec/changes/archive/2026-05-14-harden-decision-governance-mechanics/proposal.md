@@ -9,7 +9,7 @@ mechanics still allowed drift or local residue to escape review:
 
 - Decision schema files were only checked for presence, not used to validate the registry and
   generated manifest or review-report payloads.
-- Decision review reports could run without leaving complete machine-readable evidence for later
+- Decision review reports could run without leaving complete machine-readable evidence for audit
   review.
 - Task closeout counted every active OpenSpec change present in a worktree, including primary-owned
   changes unrelated to the task branch.
