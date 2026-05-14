@@ -19,63 +19,12 @@ from di_effect_tooling.docs.quality.decisions.record_family.contract import (
     DECISION_RECORD_METADATA_SPECS,
 )
 from di_effect_tooling.docs.quality.decisions.record_family.model import DecisionRecordMetadataSpec
+from di_effect_tooling.docs.quality.decisions.record_family.registry import decision_authority_terms
+from di_effect_tooling.docs.quality.decisions.record_family.registry import (
+    decision_forbidden_fields,
+)
 from di_effect_tooling.docs.quality.scan_runtime import emit_findings
 from di_effect_tooling.repo.runtime.paths.root import repo_root
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-ADR_TERMS = (
-    'architecture',
-    'boundary',
-    'capability',
-    'contract',
-    'core',
-    'dependency',
-    'effect',
-    'extension',
-    'global',
-    'graph',
-    'invariant',
-    'kernel',
-    'module',
-    'ontology',
-    'package',
-    'portability',
-    'runtime',
-    'semantics',
-    'system',
-    'topology',
-    'type',
-)
-DEC_TERMS = (
-    'agent',
-    'archive',
-    'ci',
-    'collaboration',
-    'command',
-    'control-plane',
-    'control plane',
-    'governance',
-    'gitlab',
-    'mcp',
-    'modeling',
-    'openspec',
-    'operational',
-    'policy',
-    'process',
-    'projection',
-    'quality',
-    'registry',
-    'sdd',
-    'tool',
-    'toolchain',
-    'tooling',
-    'workflow',
-    'worktree',
-)
-DEC_FORBIDDEN_FIELDS = ('Priority', 'Constraints')
 
 # ============================================================================
 # Public API
@@ -127,25 +76,39 @@ def _record_boundary_findings(
     scope = fields.get('Scope', '')
     title = _title_text(text)
     evidence_text = '{} {}'.format(title, scope).lower()
+    own_terms = decision_authority_terms(spec.prefix, root)
+    architecture_terms = decision_authority_terms('ADR', root)
     if spec.prefix == 'ADR':
-        if scope and not _contains_any(evidence_text, ADR_TERMS):
+        if scope and not _contains_any(evidence_text, own_terms):
             findings.append(
                 '{}: ADR scope must identify architecture, runtime, package, or kernel authority'.format(
                     rel
                 )
             )
         return findings
-    for field in DEC_FORBIDDEN_FIELDS:
+    for field in decision_forbidden_fields(spec.prefix, root):
         if field in fields:
-            findings.append('{}: DEC records must not declare ADR-only field {}'.format(rel, field))
+            if spec.prefix == 'DEC':
+                findings.append(
+                    '{}: DEC records must not declare ADR-only field {}'.format(rel, field)
+                )
+            else:
+                findings.append(
+                    '{}: {} records must not declare forbidden field {}'.format(
+                        rel,
+                        spec.prefix,
+                        field,
+                    )
+                )
     if (
         scope
-        and _contains_any(evidence_text, ADR_TERMS)
-        and not _contains_any(evidence_text, DEC_TERMS)
+        and _contains_any(evidence_text, architecture_terms)
+        and not _contains_any(evidence_text, own_terms)
     ):
         findings.append(
-            '{}: DEC scope looks architecture-owned; use ADR unless tooling/process authority is explicit'.format(
-                rel
+            '{}: {} scope looks architecture-owned; use ADR unless tooling/process authority is explicit'.format(
+                rel,
+                spec.prefix,
             )
         )
     return findings

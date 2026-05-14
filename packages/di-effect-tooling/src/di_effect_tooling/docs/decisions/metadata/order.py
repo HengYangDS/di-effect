@@ -11,11 +11,14 @@ their dedicated runtimes.
 # ============================================================================
 
 import re
-from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
+
+from di_effect_tooling.docs.quality.decisions.record_family.registry import (
+    decision_metadata_field_order as registry_decision_metadata_field_order,
+)
 
 # ============================================================================
 # Types and Constants
@@ -23,34 +26,6 @@ from typing import Tuple
 
 _FIELD_RE = re.compile(r'^-\s+\*\*(?P<name>[^*]+)\*\*:[ \t]*(?P<value>.*?)[ \t]*$')
 _HEADING_RE = re.compile(r'^#\s+(?P<kind>ADR|DEC)-\d{3}:')
-_METADATA_FIELD_ORDER = {
-    'ADR': (
-        'Decision Makers',
-        'Priority',
-        'Status',
-        'Decision Date',
-        'Decision Version',
-        'Decision Change Date',
-        'Record Review Date',
-        'Supersedes',
-        'Superseded By',
-        'Scope',
-        'Constraints',
-        'Reference map',
-    ),
-    'DEC': (
-        'Decision Makers',
-        'Status',
-        'Decision Date',
-        'Decision Version',
-        'Decision Change Date',
-        'Record Review Date',
-        'Supersedes',
-        'Superseded By',
-        'Scope',
-        'Reference map',
-    ),
-}
 
 # ============================================================================
 # Public API
@@ -59,8 +34,8 @@ _METADATA_FIELD_ORDER = {
 
 def normalize_decision_metadata_block(text: str, kind: str) -> str:
     """Return text with the first ADR/DEC body metadata block in canonical order."""
-    order = _METADATA_FIELD_ORDER.get(kind)
-    if order is None:
+    order = registry_decision_metadata_field_order(kind)
+    if not order:
         return text
     lines = text.splitlines()
     heading_index = _h1_index(lines)
@@ -71,7 +46,7 @@ def normalize_decision_metadata_block(text: str, kind: str) -> str:
         return text
     start, end = block_range
     block = lines[start:end]
-    by_field: Dict[str, str] = {}
+    by_field = {}
     unknown: List[str] = []
     for line in block:
         match = _FIELD_RE.match(line)
@@ -93,7 +68,7 @@ def normalize_decision_metadata_block(text: str, kind: str) -> str:
 
 def decision_metadata_field_order(kind: str) -> Sequence[str]:
     """Return the canonical body metadata field order for one decision family."""
-    return _METADATA_FIELD_ORDER.get(kind, ())
+    return registry_decision_metadata_field_order(kind)
 
 
 # ============================================================================

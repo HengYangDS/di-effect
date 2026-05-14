@@ -21,13 +21,14 @@ def test_ensure_metadata_covers_json_allowlist() -> None:
 
 
 def test_format_table_links_concrete_paths_only() -> None:
-    """Concrete file entries should be clickable while wildcard prefixes stay literal."""
+    """Existing files should be clickable while missing files and wildcard prefixes stay literal."""
     rows = sync_format_selection_guide._format_table()  # noqa: SLF001
 
     assert (
-        '| [`.ai/mcp/mcp.json`](../../../.ai/mcp/mcp.json) | file | Tool-bound | '
-        'Local MCP client configuration. |'
+        '| [`docs/_meta/catalog.json`](../../_meta/catalog.json) | file | Generated | '
+        'DocOS registry and collection catalog export. |'
     ) in rows
+    assert ('| `.ai/mcp/mcp.json` | file | Tool-bound | Local MCP client configuration. |') in rows
     assert '| `resources/schema/*.json` | prefix | Schema | JSON schemas. |' in rows
 
 
@@ -50,7 +51,7 @@ def test_sync_doc_formats_with_strict_markdown(
     monkeypatch.setattr(
         sync_format_selection_guide,
         '_format_table',
-        lambda: [
+        lambda _root=None: [
             '| Path | Scope | Classification | Rationale |',
             '| --- | --- | --- | --- |',
         ],

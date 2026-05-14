@@ -21,13 +21,15 @@ generated inventory lives in [`docs/_meta/registry.toml`](../_meta/registry.toml
 
 ## Audit Frame
 
-| Question                                | Result                                                                              |
-| --------------------------------------- | ----------------------------------------------------------------------------------- |
-| Are ADR and DEC boundaries explicit?    | Yes; the operating model now separates architecture from process authority.         |
-| Are versions machine-checkable?         | Yes; `Decision Version`, `Decision Change Date`, and latest ledger row are aligned. |
-| Are superseded DECs active?             | No; DEC-002, DEC-005, DEC-006, and DEC-007 are archived.                            |
-| Are implementation links bidirectional? | Yes; ADR and DEC link registries now validate forward and reverse tables.           |
-| Are generated surfaces current?         | Yes; registry, catalog, and toctree are regenerated from current paths.             |
+| Question                                 | Result                                                                              |
+| ---------------------------------------- | ----------------------------------------------------------------------------------- |
+| Are ADR and DEC boundaries explicit?     | Yes; the operating model now separates architecture from process authority.         |
+| Are versions machine-checkable?          | Yes; `Decision Version`, `Decision Change Date`, and latest ledger row are aligned. |
+| Are superseded DECs active?              | No; DEC-002, DEC-005, DEC-006, and DEC-007 are archived.                            |
+| Are implementation links bidirectional?  | Yes; ADR and DEC link registries now validate forward and reverse tables.           |
+| Are generated surfaces current?          | Yes; registry, catalog, and toctree are regenerated from current paths.             |
+| Is closeout inspectable by command?      | Yes; `decision report` and `decision trace` expose readiness and graph queries.     |
+| Is the family contract machine-readable? | Yes; `decision_families.toml` owns family roots, fields, terms, and roles.          |
 
 ---
 
@@ -102,6 +104,9 @@ No active primary decision points to a missing supersession target.
 | `decision-integrity`         | Cross-family version, supersession, registry role, and status integrity           |
 | `decision-family-symmetry`   | ADR/DEC surface symmetry and governance closeout-document consistency             |
 | registry and artifact checks | DocOS registry, catalog, decision graph, index, dependency-map, and toctree drift |
+| `docs decision report`       | Closeout readiness across records, generated-artifact drift, graph, and gates     |
+| `docs decision trace`        | Filtered graph inspection by record, package, process surface, and edge type      |
+| family registry and manifest | Machine-readable family contract plus generated primary-record projection         |
 
 ---
 
@@ -116,6 +121,10 @@ closed or reclassified as non-blocking product improvements:
 | ADR frontmatter asymmetry       | ADR and DEC now share the canonical decision frontmatter schema.               |
 | Implementation-link impact text | ADR/DEC link checks reject generic or missing impact text.                     |
 | Content audit depth             | High-authority ADR/DEC records are sampled below and gates cover record shape. |
+| Manual graph inspection         | `di-effect docs decision trace` now exposes filtered graph evidence.           |
+| Manual closeout summary         | `di-effect docs decision report` now emits a closeout readiness report.        |
+| Static family constants         | `docs/_meta/decision_families.toml` now owns the tracked family contract.      |
+| No machine record projection    | `docs/_meta/decision_record_manifest.json` now projects families/records.      |
 
 Historical audit reports remain evidence, not active planning authority. Future improvements should
 enter a new OpenSpec change instead of reviving this audit as a backlog.
@@ -141,12 +150,19 @@ The sample found one mechanism defect: existing primary-record body metadata ord
 aligned with the operating model. This batch normalized the primary records and made the metadata
 checks enforce the order going forward.
 
+The post-closeout command surface now removes the remaining manual read step: reviewers can run
+`di-effect docs decision report` for decision-surface readiness and `di-effect docs decision trace`
+for the exact graph edges behind a record, package, process surface, or implementation target. Tools
+can read `docs/_meta/decision_record_manifest.json` when they need a machine projection instead of
+scraping README, graph, or index Markdown.
+
 ---
 
 ## Version History
 
 | Version | Date       | Change                                                   |
 | ------- | ---------- | -------------------------------------------------------- |
+| 2.2     | 2026-05-14 | Add family registry, manifest, closeout, and trace audit |
 | 2.1     | 2026-05-14 | Record post-closeout semantic audit and consistency pass |
 | 2.0     | 2026-05-13 | Record decision change ledger schema migration           |
 | 1.0     | 2026-05-12 | Record ADR/DEC system repair audit                       |

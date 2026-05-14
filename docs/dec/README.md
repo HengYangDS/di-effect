@@ -35,12 +35,13 @@ generated [Decision Knowledge Graph](../_generated/decision-graph.md).
 
 <!-- decision-family-summary:begin -->
 
-| Artifact                 | Path                                                 | Role                                                                        |
-| ------------------------ | ---------------------------------------------------- | --------------------------------------------------------------------------- |
-| DEC Index                | [dec-index.md](dec-index.md)                         | Generated record table; accepted=7, superseded=4, latest_change=2026-05-14. |
-| DEC Dependency Map       | [dec-dependency-map.md](dec-dependency-map.md)       | Generated decision-reference rows for every primary DEC record.             |
-| DEC Implementation Links | [dec-code-links.md](dec-code-links.md)               | Authored forward implementation links plus generated reverse lookup.        |
-| Decision Knowledge Graph | [decision-graph.md](../_generated/decision-graph.md) | Generated cross-family edge audit for ADR and DEC records.                  |
+| Artifact                 | Path                                                                    | Role                                                                        |
+| ------------------------ | ----------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| DEC Index                | [dec-index.md](dec-index.md)                                            | Generated record table; accepted=7, superseded=4, latest_change=2026-05-14. |
+| DEC Dependency Map       | [dec-dependency-map.md](dec-dependency-map.md)                          | Generated decision-reference rows for every primary DEC record.             |
+| DEC Implementation Links | [dec-code-links.md](dec-code-links.md)                                  | Authored forward implementation links plus generated reverse lookup.        |
+| Decision Knowledge Graph | [decision-graph.md](../_generated/decision-graph.md)                    | Generated cross-family edge audit for ADR and DEC records.                  |
+| Decision Record Manifest | [decision_record_manifest.json](../_meta/decision_record_manifest.json) | Generated machine-readable ADR/DEC family and record projection.            |
 
 <!-- decision-family-summary:end -->
 
@@ -80,6 +81,8 @@ Use the shared decision authoring surface for lifecycle operations:
 - `di-effect docs decision archive DEC-###`
 - `di-effect docs decision refresh`
 - `di-effect docs decision check`
+- `di-effect docs decision report`
+- `di-effect docs decision trace --record DEC-###`
 
 ---
 
@@ -112,6 +115,8 @@ Use the shared decision authoring surface for lifecycle operations:
 - Run `di-effect docs check quality decision-integrity`.
 - Run `di-effect docs check quality decision-family-symmetry`.
 - Run `di-effect docs check quality decision-boundary`.
+- Run `di-effect docs decision report` before local closeout, and sample targeted graph evidence
+  with `di-effect docs decision trace --record DEC-###`.
 
 ---
 
@@ -119,6 +124,7 @@ Use the shared decision authoring surface for lifecycle operations:
 
 | Version | Date       | Change                                                            |
 | ------- | ---------- | ----------------------------------------------------------------- |
+| 1.13    | 2026-05-14 | Add closeout report and graph trace command guidance              |
 | 1.12    | 2026-05-14 | Enforce metadata order and graph review lens governance           |
 | 1.11    | 2026-05-14 | Add transaction-backed create plus full lifecycle authoring       |
 | 1.10    | 2026-05-14 | Add family-symmetry and generated-artifact refresh commands       |

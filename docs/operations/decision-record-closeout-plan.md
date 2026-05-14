@@ -52,6 +52,9 @@ closed.
 | Supersession  | Supersession edges are bidirectional and acyclic.                                   |
 | Code links    | Forward rows are authored; reverse rows are generated and order-stable.             |
 | Registry      | DocOS classifies ADR/DEC primary records as `decision` with matching status.        |
+| Family model  | `docs/_meta/decision_families.toml` owns family roots, fields, terms, and roles.    |
+| Manifest      | `docs/_meta/decision_record_manifest.json` projects family and record state.        |
+| Reportability | Closeout readiness and graph traces are available through read-only commands.       |
 | Policy        | Changed-scope policy runs ADR/DEC gates and fails on drift.                         |
 
 ---
@@ -99,6 +102,14 @@ Closeout requirement:
   consistency.
 - [x] ADR/DEC implementation-link checks validate authored forward rows, concrete impact text, and
   derived reverse rows.
+- [x] The decision-family registry is tracked and checked as the machine source for family
+  contracts.
+- [x] The generated decision-record manifest is synchronized and tracked as a reviewable machine
+  projection.
+- [x] `di-effect docs decision report` exposes closeout readiness without mutating records or
+  generated artifacts.
+- [x] `di-effect docs decision trace` exposes filtered graph evidence without requiring manual
+  parsing of the generated graph.
 
 ### Layer 4: Generated Surfaces
 
@@ -207,6 +218,9 @@ Do not publish `task/*` or `integration/*` branches.
 | `di-effect docs check quality decision-family-symmetry`                                                                            | Family surface parity and governance-doc consistency  | Yes                   |
 | `di-effect docs check quality adr-code-links`                                                                                      | ADR implementation links                              | Yes                   |
 | `di-effect docs check quality dec-code-links`                                                                                      | DEC implementation links                              | Yes                   |
+| `di-effect docs decision report`                                                                                                   | Closeout readiness and generated-artifact drift       | Yes                   |
+| `di-effect docs decision trace --record ADR-041 --limit 20`                                                                        | Record-level graph evidence inspection                | Review sample         |
+| `di-effect docs decision refresh --check`                                                                                          | Family summaries, graph, and machine manifest drift   | Yes                   |
 | `di-effect docs sync registry --check`                                                                                             | DocOS registry drift                                  | Yes                   |
 | `di-effect docs toctree --check`                                                                                                   | Navigation drift                                      | Yes                   |
 | `di-effect repo openspec official validate --changes`                                                                              | OpenSpec change validity                              | Yes before archive    |
@@ -220,7 +234,9 @@ Do not publish `task/*` or `integration/*` branches.
 No correctness backlog remains for the ADR/DEC closeout surface. README summaries, record indexes,
 dependency maps, canonical ADR/DEC frontmatter, canonical body metadata order, concrete
 implementation-link impact text, semantic version ledgers, the generated decision graph, and guarded
-decision authoring commands are now covered by repository checks.
+decision authoring commands are now covered by repository checks and read-only closeout reports. The
+tracked family registry and generated manifest remove the remaining need for tools to scrape
+Markdown tables to discover ADR/DEC family shape.
 
 ---
 
@@ -228,5 +244,7 @@ decision authoring commands are now covered by repository checks.
 
 The ADR/DEC governance surface is locally closed when the task branch has been integrated into
 `dev`, the associated OpenSpec change is archived, the generated artifacts are synchronized, and the
-validation matrix above passes. Future enhancements must open a new change rather than treating this
-document as an active backlog.
+validation matrix above passes. `di-effect docs decision report` must read as ready after generated
+artifact refresh, and targeted `di-effect docs decision trace` samples must expose the graph
+evidence behind high-authority records. Future enhancements must open a new change rather than
+treating this document as an active backlog.

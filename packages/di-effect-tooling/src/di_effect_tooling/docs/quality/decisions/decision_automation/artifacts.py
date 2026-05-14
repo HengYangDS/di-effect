@@ -26,9 +26,18 @@ from di_effect_tooling.docs.quality.decisions._frontmatter_schema import decisio
 from di_effect_tooling.docs.quality.decisions.decision_automation.graph import DECISION_GRAPH_PATH
 from di_effect_tooling.docs.quality.decisions.decision_automation.graph import DecisionGraphRecord
 from di_effect_tooling.docs.quality.decisions.decision_automation.graph import planned_graph_update
-from di_effect_tooling.docs.quality.decisions.record_family.contract import DECISION_RECORD_FAMILIES
+from di_effect_tooling.docs.quality.decisions.decision_automation.manifest import (
+    DECISION_RECORD_MANIFEST_PATH,
+)
+from di_effect_tooling.docs.quality.decisions.decision_automation.manifest import (
+    DecisionManifestRecord,
+)
+from di_effect_tooling.docs.quality.decisions.decision_automation.manifest import (
+    planned_manifest_update,
+)
 from di_effect_tooling.docs.quality.decisions.record_family.model import DecisionRecordFamilySpec
 from di_effect_tooling.docs.quality.decisions.record_family.model import DecisionRecordMetadataSpec
+from di_effect_tooling.docs.quality.decisions.record_family.registry import decision_record_families
 from di_effect_tooling.docs.quality.scan_runtime import emit_findings
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
@@ -111,13 +120,16 @@ def sync_decision_artifacts() -> List[Path]:
 
 def plan_decision_artifact_updates(
     record_overrides: Optional[Dict[Path, str]] = None,
+    *,
+    root: Optional[Path] = None,
 ) -> Tuple[List[_DecisionArtifactUpdate], List[str]]:
     """Return derived decision artifact writes without mutating the filesystem."""
-    root = repo_root()
+    root = repo_root() if root is None else root
     updates: List[_DecisionArtifactUpdate] = []
     findings: List[str] = []
     all_records: List[_DecisionRecord] = []
-    for spec in DECISION_RECORD_FAMILIES:
+    families = decision_record_families(root)
+    for spec in families:
         records = _records(root, spec.metadata, record_overrides=record_overrides)
         all_records.extend(records)
         family_updates, family_findings = _planned_family_updates(root, spec, records)
@@ -135,7 +147,33 @@ def plan_decision_artifact_updates(
             )
         )
     findings.extend(graph_findings)
+    manifest_update = planned_manifest_update(
+        root,
+        families,
+        [_manifest_record(record) for record in all_records],
+    )
+    if manifest_update.after != manifest_update.before:
+        updates.append(
+            _DecisionArtifactUpdate(
+                path=manifest_update.path,
+                before=manifest_update.before,
+                after=manifest_update.after,
+            )
+        )
     return updates, findings
+
+
+def decision_graph_records(
+    *,
+    root: Optional[Path] = None,
+    record_overrides: Optional[Dict[Path, str]] = None,
+) -> List[DecisionGraphRecord]:
+    """Return decision records in the generated graph shape without rendering artifacts."""
+    active_root = repo_root() if root is None else root
+    records: List[_DecisionRecord] = []
+    for spec in decision_record_families(active_root):
+        records.extend(_records(active_root, spec.metadata, record_overrides=record_overrides))
+    return [_graph_record(record) for record in sorted(records, key=lambda item: item.record_id)]
 
 
 def apply_decision_artifact_updates(updates: Sequence[_DecisionArtifactUpdate]) -> None:
@@ -230,6 +268,8 @@ def _planned_update_findings(
             findings.append('{}: generated dependency map is out of date'.format(rel))
         elif update.path == root / DECISION_GRAPH_PATH:
             findings.append('{}: generated decision graph is out of date'.format(rel))
+        elif update.path == root / DECISION_RECORD_MANIFEST_PATH:
+            findings.append('{}: generated decision manifest is out of date'.format(rel))
         elif update.path.name == 'README.md':
             findings.append('{}: generated decision family summary is out of date'.format(rel))
         else:
@@ -261,6 +301,8 @@ def _artifact_kind(root: Path, path: Path) -> str:
         return 'dependency-map'
     if path == root / DECISION_GRAPH_PATH:
         return 'graph'
+    if path == root / DECISION_RECORD_MANIFEST_PATH:
+        return 'manifest'
     return 'other'
 
 
@@ -325,6 +367,11 @@ def _render_family_summary(
             _path_link(readme_path, root / DECISION_GRAPH_PATH),
             'Generated cross-family edge audit for ADR and DEC records.',
         ],
+        [
+            'Decision Record Manifest',
+            _path_link(readme_path, root / DECISION_RECORD_MANIFEST_PATH),
+            'Generated machine-readable ADR/DEC family and record projection.',
+        ],
     ]
     if spec.metadata.dependency_map_path is not None:
         rows.insert(
@@ -384,6 +431,21 @@ def _graph_record(record: _DecisionRecord) -> DecisionGraphRecord:
         record_id=record.record_id,
         status=record.status,
         decision_changed=record.decision_changed,
+        path=record.path,
+        text=record.text,
+        supersedes=record.supersedes,
+        superseded_by=record.superseded_by,
+    )
+
+
+def _manifest_record(record: _DecisionRecord) -> DecisionManifestRecord:
+    return DecisionManifestRecord(
+        record_id=record.record_id,
+        title=record.title,
+        status=record.status,
+        decision_version=record.decision_version,
+        decision_changed=record.decision_changed,
+        record_reviewed=record.record_reviewed,
         path=record.path,
         text=record.text,
         supersedes=record.supersedes,

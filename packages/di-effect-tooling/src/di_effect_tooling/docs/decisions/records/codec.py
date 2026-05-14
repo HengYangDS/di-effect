@@ -35,7 +35,7 @@ FIELD_RE = re.compile(
     re.MULTILINE,
 )
 HEADING_RE = re.compile(
-    r'^#\s+(?P<id>(?P<kind>ADR|DEC)-\d{3}):\s+(?P<title>.+?)\s*$',
+    r'^#\s+(?P<id>(?P<kind>[A-Z]+)-\d{3}):\s+(?P<title>.+?)\s*$',
     re.MULTILINE,
 )
 DATE_RE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
@@ -169,7 +169,8 @@ def _family_spec_for_prefix(prefix: str) -> Optional[DecisionRecordMetadataSpec]
 def _normalize_record_id(value: str) -> str:
     """Return a canonical ``ADR-###`` or ``DEC-###`` record id token."""
     token = str(value or '').strip().upper()
-    match = re.match(r'^(ADR|DEC)[- ]?(\d{1,4})\b', token)
+    prefixes = '|'.join(re.escape(spec.prefix) for spec in DECISION_RECORD_METADATA_SPECS)
+    match = re.match(r'^({})[- ]?(\d{{1,4}})\b'.format(prefixes), token)
     if match is None:
         return token
     return '{}-{}'.format(match.group(1), match.group(2).zfill(3))

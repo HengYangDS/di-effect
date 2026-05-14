@@ -21,6 +21,8 @@ REFRESH_COMMAND_ATTR = '_refresh'
 SUPERSEDE_COMMAND_ATTR = '_supersede'
 ARCHIVE_COMMAND_ATTR = '_archive'
 CHECK_COMMAND_ATTR = '_check'
+REPORT_COMMAND_ATTR = '_report'
+TRACE_COMMAND_ATTR = '_trace'
 CREATE_RUN_KWARGS = {
     'kind': 'ADR',
     'title': 'Decision Creation Flow',
@@ -60,6 +62,14 @@ SUPERSEDE_RUN_KWARGS = {
     'evidence': '[Decision](#decision) + [Decision Change Ledger](#decision-change-ledger)',
     'refresh_derived': False,
     'dry_run': False,
+}
+TRACE_RUN_KWARGS = {
+    'record': 'ADR-041',
+    'package': 'packages/di-effect-tooling',
+    'surface': 'Tooling automation',
+    'edge_type': 'implementation',
+    'target_contains': 'decision',
+    'limit': 25,
 }
 
 # ============================================================================
@@ -196,6 +206,50 @@ def test_check_passes_explicit_runtime_runner(monkeypatch: pytest.MonkeyPatch) -
         run_kwargs={},
         expected_fields={},
         runner_attr='decision_check_command.run',
+    )
+
+
+def test_report_prepares_cli_args_before_dispatch(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert_run_prepares_cli_args_before_dispatch(
+        monkeypatch,
+        module,
+        command_attr=REPORT_COMMAND_ATTR,
+        run_kwargs={},
+        expected_fields={},
+        dispatch_attr='decision_report_command.run',
+    )
+
+
+def test_report_passes_explicit_runtime_runner(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert_run_passes_explicit_runner(
+        monkeypatch,
+        module,
+        command_attr=REPORT_COMMAND_ATTR,
+        run_kwargs={},
+        expected_fields={},
+        runner_attr='decision_report_command.run',
+    )
+
+
+def test_trace_prepares_cli_args_before_dispatch(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert_run_prepares_cli_args_before_dispatch(
+        monkeypatch,
+        module,
+        command_attr=TRACE_COMMAND_ATTR,
+        run_kwargs=TRACE_RUN_KWARGS,
+        expected_fields=TRACE_RUN_KWARGS,
+        dispatch_attr='decision_trace_command.run',
+    )
+
+
+def test_trace_passes_explicit_runtime_runner(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert_run_passes_explicit_runner(
+        monkeypatch,
+        module,
+        command_attr=TRACE_COMMAND_ATTR,
+        run_kwargs=TRACE_RUN_KWARGS,
+        expected_fields=TRACE_RUN_KWARGS,
+        runner_attr='decision_trace_command.run',
     )
 
 

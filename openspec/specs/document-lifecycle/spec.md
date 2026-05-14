@@ -587,9 +587,10 @@ registry classification, and implementation-link traceability.
 
 ### Requirement: Decision Record Automation
 
-ADR and DEC governance MUST derive navigational decision artifacts from primary records, MUST keep
-decision update mechanics under one authoring command surface, and MUST keep documentation quality
-checks read-only unless a check explicitly operates on derived artifacts.
+ADR and DEC governance MUST derive navigational and machine-readable decision artifacts from primary
+records and the tracked decision-family registry, MUST keep decision update mechanics under one
+authoring command surface, and MUST keep documentation quality checks read-only unless a check
+explicitly operates on derived artifacts.
 
 #### Scenario: decision update lives on the authoring surface
 
@@ -601,7 +602,7 @@ checks read-only unless a check explicitly operates on derived artifacts.
 
 #### Scenario: decision authoring exposes complete lifecycle commands
 
-- GIVEN an operator needs to create, supersede, archive, refresh, or audit ADR/DEC records
+- GIVEN an operator needs to create, supersede, archive, refresh, audit, or trace ADR/DEC records
 - WHEN the operator uses the canonical decision authoring surface
 - THEN `di-effect docs decision create` MUST create primary records from the shared ADR/DEC schema
 - AND `di-effect docs decision supersede` MUST update the supersession graph and archive the old
@@ -611,6 +612,9 @@ checks read-only unless a check explicitly operates on derived artifacts.
   maps
 - AND `di-effect docs decision check` MUST run the complete ADR/DEC gate bundle without requiring
   callers to remember each individual quality command
+- AND `di-effect docs decision report` MUST emit a read-only closeout report over decision records,
+  generated-artifact drift, graph edges, governance docs, and required gate commands
+- AND `di-effect docs decision trace` MUST emit a read-only filtered graph report
 
 #### Scenario: decision update preserves historical ledger rows
 
@@ -670,6 +674,8 @@ checks read-only unless a check explicitly operates on derived artifacts.
 - THEN record status, semantic version, decision change date, and record review date MUST be derived
   from frontmatter
 - AND body metadata MUST remain a validated human-readable mirror rather than the machine source
+- AND generated machine projections MUST derive record state from primary frontmatter rather than
+  rendered README or index tables
 
 #### Scenario: decision update is a local text transaction
 
@@ -742,6 +748,26 @@ checks read-only unless a check explicitly operates on derived artifacts.
   surfaces, and supersession movement
 - AND the lenses MUST remain derived projections rather than primary authority
 
+#### Scenario: decision closeout report is read-only
+
+- GIVEN ADR and DEC primary records and generated decision artifacts exist
+- WHEN `di-effect docs decision report` runs
+- THEN the report MUST summarize primary record counts, graph edge counts, generated artifact drift,
+  artifact findings, governance documents, and the ADR/DEC closeout gate bundle
+- AND the command MUST fail when generated decision artifacts are stale or artifact planning reports
+  findings
+- AND the command MUST NOT mutate primary records or generated artifacts
+
+#### Scenario: decision graph trace is queryable
+
+- GIVEN ADR and DEC primary records and generated graph edges exist
+- WHEN `di-effect docs decision trace` runs with record, package, process-surface, edge-type, or
+  target-substring filters
+- THEN the command MUST report matching graph edges with source, target, surface, edge type, and
+  role
+- AND empty matches or invalid limits MUST fail as actionable diagnostics
+- AND the command MUST NOT mutate primary records or generated artifacts
+
 #### Scenario: decision artifact families keep separate roles
 
 - GIVEN ADR and DEC family artifacts exist
@@ -752,6 +778,10 @@ checks read-only unless a check explicitly operates on derived artifacts.
 - AND dependency maps MUST own generated dependency-map blocks
 - AND implementation-link registries MUST own authored forward links plus derived reverse links
 - AND the generated graph MUST own cross-family traceability
+- AND the generated decision-record manifest MUST own machine-readable family and primary-record
+  projection
+- AND disposable generated JSON outputs MUST remain ignored unless a generated JSON file is declared
+  as a tracked decision contract
 
 #### Scenario: task closeout reports decision surface risk
 
@@ -798,6 +828,15 @@ checks read-only unless a check explicitly operates on derived artifacts.
 ADR and DEC decision-record families MUST use one shared family contract for governed layout,
 generated artifact placement, and quality-gate coverage.
 
+#### Scenario: decision family registry is the machine contract
+
+- GIVEN ADR and DEC decision-record families are governed under `docs/`
+- WHEN tooling resolves family roots, metadata order, template paths, generated artifact paths,
+  authority terms, forbidden fields, or cross-family reference roles
+- THEN it MUST resolve them from `docs/_meta/decision_families.toml`
+- AND `di-effect docs check quality decision-family-symmetry` MUST fail when the tracked registry is
+  missing, malformed, or no longer declares the canonical ADR and DEC family set
+
 #### Scenario: ADR and DEC expose matching family surfaces
 
 - GIVEN ADR and DEC primary record families under `docs/`
@@ -807,7 +846,30 @@ generated artifact placement, and quality-gate coverage.
 - AND each family MUST use the same canonical decision frontmatter schema
 - AND each family README and template MUST expose the same authoring command surface and required
   ADR/DEC quality gates
+- AND the tracked decision-family registry MUST declare the family roots, template paths, generated
+  artifact placement, body metadata order, authority terms, forbidden fields, and cross-family
+  reference roles
 - AND family-local report directories such as `docs/adr/reports` MUST fail the gate
+
+#### Scenario: decision-family registry governs family contracts
+
+- GIVEN `docs/_meta/decision_families.toml` exists
+- WHEN decision-family symmetry validation runs
+- THEN the registry MUST declare schema version, ADR and DEC rows in canonical order, unique family
+  ids, unique prefixes, required path keys, metadata field order, authority terms, forbidden fields,
+  and cross-family reference roles
+- AND the tooling family contract MUST be projected from that registry rather than hard-coded
+  ADR/DEC constants
+- AND missing or malformed registry content MUST fail the family-symmetry gate
+
+#### Scenario: decision-record manifest is generated and tracked
+
+- GIVEN ADR and DEC primary records and the decision-family registry exist
+- WHEN generated decision artifacts are refreshed
+- THEN `docs/_meta/decision_record_manifest.json` MUST render a normalized family and record
+  projection
+- AND the manifest MUST be treated as a tracked generated contract
+- AND `di-effect docs decision refresh --check` MUST fail when the manifest is missing or stale
 
 #### Scenario: decision artifacts refresh through the decision command surface
 
@@ -815,6 +877,8 @@ generated artifact placement, and quality-gate coverage.
 - WHEN a maintainer runs `di-effect docs decision refresh`
 - THEN generated ADR/DEC indexes and dependency maps MUST synchronize from the shared family
   contract
+- AND `docs/_meta/decision_record_manifest.json` MUST synchronize as a machine-readable projection
+  of the tracked family registry and primary record metadata
 - AND `di-effect docs decision refresh --check` MUST validate the same generated artifacts without
   rewriting files
 

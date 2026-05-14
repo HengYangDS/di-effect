@@ -21,6 +21,7 @@ from typing import Sequence
 from di_effect_tooling.docs.decisions.lifecycle.transaction import TextUpdate
 from di_effect_tooling.docs.decisions.lifecycle.transaction import apply_text_updates
 from di_effect_tooling.docs.decisions.lifecycle.transaction import emit_text_plan_report
+from di_effect_tooling.docs.decisions.records.codec import DECISION_RECORDS
 from di_effect_tooling.docs.quality.decisions._decision_ledger import (
     decision_change_ledger_findings,
 )
@@ -39,7 +40,6 @@ _FIELD_RE = re.compile(
     r'^-\s+\*\*(?P<name>[^*]+)\*\*:[ \t]*(?P<value>.*?)[ \t]*$',
     re.MULTILINE,
 )
-_KIND_ROOTS = {'ADR': Path('docs/adr'), 'DEC': Path('docs/dec')}
 _InputValidation = NamedTuple(
     '_InputValidation',
     [
@@ -81,7 +81,10 @@ def run(args: object) -> int:
         return emit_findings('Decision create', validation.findings)
     record_id = _record_id(root, kind, getattr(args, 'record_id', None))
     slug = _slug(str(getattr(args, 'slug', '') or title))
-    path = root / _KIND_ROOTS[kind] / 'accepted' / '{}-{}.md'.format(record_id.lower(), slug)
+    spec = DECISION_RECORDS.family_spec_for_prefix(kind)
+    if spec is None:
+        return emit_findings('Decision create', ['--kind must be a registered decision family'])
+    path = root / spec.accepted_root / '{}-{}.md'.format(record_id.lower(), slug)
     if path.exists():
         return emit_findings(
             'Decision create', ['{} already exists'.format(_format_path(root, path))]
@@ -175,8 +178,14 @@ def _required_date(args: object, attr: str, option: str, findings: List[str]) ->
 
 def _input_validation(args: object, kind: str, title: str) -> _InputValidation:
     findings: List[str] = []
-    if kind not in _KIND_ROOTS:
-        findings.append('--kind must be ADR or DEC')
+    if DECISION_RECORDS.family_spec_for_prefix(kind) is None:
+        findings.append('--kind must be a registered decision family')
+    explicit_id = str(getattr(args, 'record_id', '') or '').strip()
+    if explicit_id:
+        normalized = DECISION_RECORDS.normalize_record_id(explicit_id)
+        explicit_kind = normalized.split('-', 1)[0] if '-' in normalized else ''
+        if explicit_kind and kind and explicit_kind != kind:
+            findings.append('--record-id family must match --kind')
     if not title:
         findings.append('--title is required')
     decision_date = _required_date(args, 'decision_date', '--decision-date', findings)
@@ -222,14 +231,11 @@ def _metadata_fields(text: str) -> Dict[str, str]:
 def _record_id(root: Path, kind: str, explicit: Optional[str]) -> str:
     value = str(explicit or '').strip().upper()
     if value:
-        return value
-    numbers: List[int] = []
-    for folder in ('accepted', 'archive'):
-        for path in (root / _KIND_ROOTS[kind] / folder).glob('{}-*.md'.format(kind.lower())):
-            match = re.match(r'{}-(\d{{3}})-'.format(kind.lower()), path.name)
-            if match:
-                numbers.append(int(match.group(1)))
-    return '{}-{:03d}'.format(kind, max(numbers or [0]) + 1)
+        return DECISION_RECORDS.normalize_record_id(value)
+    next_id = DECISION_RECORDS.next_record_id(root, kind)
+    if next_id is None:
+        return '{}-001'.format(kind)
+    return next_id
 
 
 def _render_record(draft: _RecordDraft) -> str:

@@ -32,12 +32,13 @@ generated [Decision Knowledge Graph](../_generated/decision-graph.md).
 
 <!-- decision-family-summary:begin -->
 
-| Artifact                 | Path                                                 | Role                                                                         |
-| ------------------------ | ---------------------------------------------------- | ---------------------------------------------------------------------------- |
-| ADR Index                | [adr-index.md](adr-index.md)                         | Generated record table; accepted=40, superseded=1, latest_change=2026-05-12. |
-| ADR Dependency Map       | [adr-dependency-map.md](adr-dependency-map.md)       | Generated decision-reference rows for every primary ADR record.              |
-| ADR Implementation Links | [adr-code-links.md](adr-code-links.md)               | Authored forward implementation links plus generated reverse lookup.         |
-| Decision Knowledge Graph | [decision-graph.md](../_generated/decision-graph.md) | Generated cross-family edge audit for ADR and DEC records.                   |
+| Artifact                 | Path                                                                    | Role                                                                         |
+| ------------------------ | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| ADR Index                | [adr-index.md](adr-index.md)                                            | Generated record table; accepted=40, superseded=1, latest_change=2026-05-12. |
+| ADR Dependency Map       | [adr-dependency-map.md](adr-dependency-map.md)                          | Generated decision-reference rows for every primary ADR record.              |
+| ADR Implementation Links | [adr-code-links.md](adr-code-links.md)                                  | Authored forward implementation links plus generated reverse lookup.         |
+| Decision Knowledge Graph | [decision-graph.md](../_generated/decision-graph.md)                    | Generated cross-family edge audit for ADR and DEC records.                   |
+| Decision Record Manifest | [decision_record_manifest.json](../_meta/decision_record_manifest.json) | Generated machine-readable ADR/DEC family and record projection.             |
 
 <!-- decision-family-summary:end -->
 
@@ -113,6 +114,8 @@ Use the shared decision authoring surface for lifecycle operations:
 - `di-effect docs decision archive ADR-###`
 - `di-effect docs decision refresh`
 - `di-effect docs decision check`
+- `di-effect docs decision report`
+- `di-effect docs decision trace --record ADR-###`
 
 ---
 
@@ -140,6 +143,8 @@ Use the shared decision authoring surface for lifecycle operations:
 - [ ] Run `di-effect docs check quality decision-integrity`.
 - [ ] Run `di-effect docs check quality decision-family-symmetry`.
 - [ ] Run `di-effect docs check quality decision-boundary`.
+- [ ] Run `di-effect docs decision report` before local closeout, and sample targeted graph evidence
+  with `di-effect docs decision trace --record ADR-###`.
 
 ---
 
@@ -149,6 +154,9 @@ Use the shared decision authoring surface for lifecycle operations:
 - [ADR Dependency Map](adr-dependency-map.md) - ADR dependency map
 - [ADR Code Link Registry](adr-code-links.md) - ADR/code bidirectional link registry
 - [Decision Knowledge Graph](../_generated/decision-graph.md) - generated cross-family graph
+- [Decision Record Manifest](../_meta/decision_record_manifest.json) - generated machine projection
+  of family and primary-record state
+- [Decision Family Registry](../_meta/decision_families.toml) - tracked ADR/DEC family contract
 - [Decision Record Operating Model](../guides/reference/decision-record-operating-model.md) - shared
   ADR/DEC lifecycle and versioning contract
 
@@ -170,6 +178,7 @@ Use the shared decision authoring surface for lifecycle operations:
 
 | Version | Date       | Change                                                            |
 | ------- | ---------- | ----------------------------------------------------------------- |
+| 3.17    | 2026-05-14 | Add closeout report and graph trace command guidance              |
 | 3.16    | 2026-05-14 | Enforce metadata order and graph review lens governance           |
 | 3.15    | 2026-05-14 | Add transaction-backed create plus full lifecycle authoring       |
 | 3.14    | 2026-05-14 | Add family-symmetry and generated-artifact refresh commands       |

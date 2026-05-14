@@ -17,9 +17,15 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.docs.quality.decisions.record_family.contract import DECISION_RECORD_FAMILIES
 from di_effect_tooling.docs.quality.decisions.record_family.model import DecisionRecordFamilySpec
 from di_effect_tooling.docs.quality.decisions.record_family.model import DecisionRecordMetadataSpec
+from di_effect_tooling.docs.quality.decisions.record_family.registry import (
+    EXPECTED_DECISION_FAMILY_PREFIXES,
+)
+from di_effect_tooling.docs.quality.decisions.record_family.registry import (
+    decision_family_registry_findings,
+)
+from di_effect_tooling.docs.quality.decisions.record_family.registry import decision_record_families
 from di_effect_tooling.docs.quality.scan_runtime import emit_findings
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
@@ -27,7 +33,6 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 # Types and Constants
 # ============================================================================
 
-_EXPECTED_PREFIXES = ('ADR', 'DEC')
 _COMMON_REQUIRED_FIELDS = (
     'Decision Makers',
     'Status',
@@ -75,8 +80,9 @@ def run(args: object) -> int:
     """Run decision-record family symmetry validation."""
     del args
     root = repo_root()
-    families = DECISION_RECORD_FAMILIES
+    families = decision_record_families(root)
     findings: List[str] = []
+    findings.extend(decision_family_registry_findings(root))
     findings.extend(_family_set_findings(families))
     findings.extend(_shared_contract_findings(families))
     findings.extend(_governance_document_findings(root))
@@ -98,10 +104,10 @@ def run(args: object) -> int:
 def _family_set_findings(families: Sequence[DecisionRecordFamilySpec]) -> List[str]:
     prefixes = tuple(family.metadata.prefix for family in families)
     findings: List[str] = []
-    if prefixes != _EXPECTED_PREFIXES:
+    if prefixes != EXPECTED_DECISION_FAMILY_PREFIXES:
         findings.append(
             'decision family order must be {}; got {}'.format(
-                ', '.join(_EXPECTED_PREFIXES),
+                ', '.join(EXPECTED_DECISION_FAMILY_PREFIXES),
                 ', '.join(prefixes) or '<none>',
             )
         )

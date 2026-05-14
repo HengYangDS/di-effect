@@ -1,7 +1,8 @@
 """ADR and DEC decision-record authoring commands.
 
 Responsibility: expose mutating decision-record authoring workflows.
-Usage: invoke via ``di-effect docs decision create|update|supersede|archive|refresh|check``.
+Usage: invoke via
+``di-effect docs decision create|update|supersede|archive|refresh|check|report|trace``.
 Boundary: CLI option binding only; update mechanics live in the decision runtime.
 """
 
@@ -13,6 +14,7 @@ from typing import Optional
 
 import di_effect_tooling.docs.decisions.lifecycle.authoring as decision_authoring_runtime
 import di_effect_tooling.docs.decisions.lifecycle.create as decision_create_runtime
+import di_effect_tooling.docs.decisions.lifecycle.reporting as decision_reporting_runtime
 import di_effect_tooling.docs.decisions.lifecycle.update as decision_update_runtime
 import di_effect_tooling.docs.quality.decisions.decision_automation.artifacts as decision_artifacts_runtime
 from di_effect_tooling.cli.runtime_support.command import run_prepared_command
@@ -33,6 +35,8 @@ decision_refresh_command = RuntimeNamespace(run=decision_artifacts_runtime.run)
 decision_supersede_command = RuntimeNamespace(run=decision_authoring_runtime.run_supersede)
 decision_archive_command = RuntimeNamespace(run=decision_authoring_runtime.run_archive)
 decision_check_command = RuntimeNamespace(run=decision_authoring_runtime.run_check)
+decision_report_command = RuntimeNamespace(run=decision_reporting_runtime.run_report)
+decision_trace_command = RuntimeNamespace(run=decision_reporting_runtime.run_trace)
 
 # ============================================================================
 # CLI
@@ -261,6 +265,52 @@ def _check(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_check_command.run)
+
+
+@app.command(name='report')
+def _report(
+    ctx: typer.Context,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(locals(), runner=decision_report_command.run)
+
+
+@app.command(name='trace')
+def _trace(
+    ctx: typer.Context,
+    record: Optional[str] = typer.Option(
+        None,
+        '--record',
+        help='Filter to graph edges whose source or target is a decision id such as ADR-041.',
+    ),
+    package: Optional[str] = typer.Option(
+        None,
+        '--package',
+        help='Filter to implementation targets in a package bucket such as packages/di-effect-core.',
+    ),
+    surface: Optional[str] = typer.Option(
+        None,
+        '--surface',
+        help='Filter to a process-surface lens bucket such as OpenSpec lifecycle.',
+    ),
+    edge_type: Optional[str] = typer.Option(
+        None,
+        '--edge-type',
+        help='Filter to a graph edge type such as implementation, spec, evidence, or registry.',
+    ),
+    target_contains: Optional[str] = typer.Option(
+        None,
+        '--target-contains',
+        help='Filter to graph edges whose target contains this substring.',
+    ),
+    limit: int = typer.Option(100, '--limit', help='Maximum matching edges to display.'),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(locals(), runner=decision_trace_command.run)
 
 
 # ============================================================================

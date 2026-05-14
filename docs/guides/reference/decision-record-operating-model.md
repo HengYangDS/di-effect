@@ -77,23 +77,37 @@ Use a DEC when a change modifies or establishes:
 ADR and DEC use the same family layout. The family README is a landing and operating guide; it is
 not the generated primary-record list.
 
-| Surface             | ADR                                 | DEC                                 | Role                                            |
-| ------------------- | ----------------------------------- | ----------------------------------- | ----------------------------------------------- |
-| Landing guide       | `docs/adr/README.md`                | `docs/dec/README.md`                | Boundary, author workflow, and artifact links   |
-| Record index        | `docs/adr/adr-index.md`             | `docs/dec/dec-index.md`             | Generated record list plus reading-order SSOT   |
-| Dependency map      | `docs/adr/adr-dependency-map.md`    | `docs/dec/dec-dependency-map.md`    | Decision-to-decision reference map              |
-| Implementation link | `docs/adr/adr-code-links.md`        | `docs/dec/dec-code-links.md`        | Authored forward links plus derived reverse map |
-| Knowledge graph     | `docs/_generated/decision-graph.md` | `docs/_generated/decision-graph.md` | Generated cross-family trace graph              |
-| Template            | `docs/adr/templates/`               | `docs/dec/templates/`               | Starting shape for new primary records          |
+| Surface             | ADR                                        | DEC                                        | Role                                            |
+| ------------------- | ------------------------------------------ | ------------------------------------------ | ----------------------------------------------- |
+| Landing guide       | `docs/adr/README.md`                       | `docs/dec/README.md`                       | Boundary, author workflow, and artifact links   |
+| Record index        | `docs/adr/adr-index.md`                    | `docs/dec/dec-index.md`                    | Generated record list plus reading-order SSOT   |
+| Dependency map      | `docs/adr/adr-dependency-map.md`           | `docs/dec/dec-dependency-map.md`           | Decision-to-decision reference map              |
+| Implementation link | `docs/adr/adr-code-links.md`               | `docs/dec/dec-code-links.md`               | Authored forward links plus derived reverse map |
+| Knowledge graph     | `docs/_generated/decision-graph.md`        | `docs/_generated/decision-graph.md`        | Generated cross-family trace graph              |
+| Family registry     | `docs/_meta/decision_families.toml`        | `docs/_meta/decision_families.toml`        | Machine-readable family contract                |
+| Record manifest     | `docs/_meta/decision_record_manifest.json` | `docs/_meta/decision_record_manifest.json` | Generated machine projection                    |
+| Template            | `docs/adr/templates/`                      | `docs/dec/templates/`                      | Starting shape for new primary records          |
 
 Generated family summaries are synchronized into the README files, but generated primary-record
 tables stay in the record-index files. The generated knowledge graph is a derived cross-family
 projection, not a new authority surface; it includes authority, package, process-surface, and
 supersession review lenses so reviewers do not have to infer those views from the raw edge table. A
 record family is out of sync when its README, record index, dependency map, implementation link
-registry, knowledge graph, DocOS registry, and generated artifacts disagree about the active record
-set or authority boundary. The governed family contract is checked by
-`di-effect docs check quality decision-family-symmetry`.
+registry, knowledge graph, decision-family registry, machine manifest, DocOS registry, and generated
+artifacts disagree about the active record set or authority boundary. The governed family contract
+is checked by `di-effect docs check quality decision-family-symmetry`.
+
+Operational reports are command surfaces, not new document truth. `di-effect docs decision report`
+summarizes closeout readiness from primary records, generated-artifact drift, graph edges, and the
+required ADR/DEC gate bundle. `di-effect docs decision trace` queries the derived graph by decision
+record, package bucket, process surface, edge type, or target substring so reviewers can inspect the
+same lenses without hand-parsing `docs/_generated/decision-graph.md`.
+
+`docs/_meta/decision_families.toml` is the machine source for family roots, template paths, metadata
+order, authority terms, forbidden fields, and cross-family reference roles. The generated
+`docs/_meta/decision_record_manifest.json` projects that registry plus primary record metadata for
+tools; it is tracked as a reviewable generated contract even though disposable generated JSON
+remains ignored by default.
 
 ---
 
@@ -224,11 +238,19 @@ di-effect docs decision archive ADR-041
 di-effect docs decision refresh
 di-effect docs decision refresh --check
 di-effect docs decision check
+di-effect docs decision report
+di-effect docs decision trace --record ADR-041
+di-effect docs decision trace --package packages/di-effect-tooling --edge-type implementation
 ```
 
 Refresh never changes primary record authority. It only materializes derived record indexes,
 dependency maps, and the cross-family decision graph from the current ADR/DEC primary records. Its
 terminal output reports whether drift exists and which generated artifact kinds are planned.
+
+`report` is the closeout-oriented read model: it fails when generated ADR/DEC artifacts are stale or
+artifact planning reports findings, and it lists the required quality gates that must still pass for
+local closure. `trace` is the graph inspection read model: it fails on invalid filters or empty
+matches, and it never edits records or generated artifacts.
 
 ### Creation Command
 
@@ -420,6 +442,7 @@ not publish `task/*` or `integration/*` branches remotely.
 
 | Version | Date       | Change                                                    |
 | ------- | ---------- | --------------------------------------------------------- |
+| 2.13    | 2026-05-14 | Add family registry, manifest, closeout report, and trace |
 | 2.12    | 2026-05-14 | Enforce primary metadata order and graph review lenses    |
 | 2.11    | 2026-05-14 | Canonicalize body metadata order and three-digit samples  |
 | 2.10    | 2026-05-14 | Add graph audit, closeout report, and lifecycle authoring |

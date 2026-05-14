@@ -103,8 +103,62 @@ def _template_text(prefix: str) -> str:
 
 
 def _seed_decision_tree(root: Path) -> None:
+    _write(root / 'docs' / '_meta' / 'decision_families.toml', _registry_text())
     _seed_family(root, 'ADR')
     _seed_family(root, 'DEC')
+
+
+def _registry_text() -> str:
+    return (
+        """
+schema_version = 1
+
+[[families]]
+id = "adr"
+prefix = "ADR"
+root = "docs/adr"
+accepted_root = "docs/adr/accepted"
+archive_root = "docs/adr/archive"
+readme_path = "docs/adr/README.md"
+index_path = "docs/adr/adr-index.md"
+dependency_map_path = "docs/adr/adr-dependency-map.md"
+code_links_path = "docs/adr/adr-code-links.md"
+template_root = "docs/adr/templates"
+template_path = "docs/adr/templates/adr-template.md"
+index_replace_after = "## Index\\n"
+index_insert_before = "---\\n\\n## Reading Order"
+dependency_map_replace_after = "By ADR:\\n"
+dependency_map_insert_before = "[ref-1]:"
+required_fields = ["Decision Makers", "Priority", "Status", "Decision Date", "Decision Version", "Decision Change Date", "Record Review Date", "Scope", "Constraints", "Reference map"]
+metadata_field_order = ["Decision Makers", "Priority", "Status", "Decision Date", "Decision Version", "Decision Change Date", "Record Review Date", "Supersedes", "Superseded By", "Scope", "Constraints", "Reference map"]
+authority_terms = ["architecture", "runtime", "package", "kernel"]
+forbidden_fields = []
+cross_family_reference_roles = ["constrains", "depends-on", "governs", "implements", "references", "supersedes"]
+
+[[families]]
+id = "dec"
+prefix = "DEC"
+root = "docs/dec"
+accepted_root = "docs/dec/accepted"
+archive_root = "docs/dec/archive"
+readme_path = "docs/dec/README.md"
+index_path = "docs/dec/dec-index.md"
+dependency_map_path = "docs/dec/dec-dependency-map.md"
+code_links_path = "docs/dec/dec-code-links.md"
+template_root = "docs/dec/templates"
+template_path = "docs/dec/templates/dec-template.md"
+index_replace_after = "## Index\\n"
+index_insert_before = "---\\n\\n## Reading Order"
+dependency_map_replace_after = "## Reference Map\\n"
+dependency_map_insert_before = "---\\n\\n## Maintenance Notes"
+required_fields = ["Decision Makers", "Status", "Decision Date", "Decision Version", "Decision Change Date", "Record Review Date", "Scope", "Reference map"]
+metadata_field_order = ["Decision Makers", "Status", "Decision Date", "Decision Version", "Decision Change Date", "Record Review Date", "Supersedes", "Superseded By", "Scope", "Reference map"]
+authority_terms = ["tooling", "process", "governance", "workflow"]
+forbidden_fields = ["Priority", "Constraints"]
+cross_family_reference_roles = ["constrains", "depends-on", "governs", "implements", "references", "supersedes"]
+""".strip()
+        + '\n'
+    )
 
 
 # ============================================================================
@@ -146,6 +200,23 @@ def test_decision_family_symmetry_rejects_family_reports_directory(
     assert exit_code == 1
     report = assert_failure_metadata(reports, 'Decision family symmetry')
     assert 'ADR: family-local reports directory is forbidden: docs/adr/reports' in report
+
+
+def test_decision_family_symmetry_rejects_missing_family_registry(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _seed_family(tmp_path, 'ADR')
+    _seed_family(tmp_path, 'DEC')
+    reports = capture_reports(monkeypatch)
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+
+    exit_code = module.run(TestNamespace())
+
+    assert exit_code == 1
+    report = assert_failure_metadata(reports, 'Decision family symmetry')
+    assert 'docs/_meta/decision_families.toml: missing decision-family registry' in report
 
 
 def test_decision_family_symmetry_rejects_noncanonical_template_identifier(

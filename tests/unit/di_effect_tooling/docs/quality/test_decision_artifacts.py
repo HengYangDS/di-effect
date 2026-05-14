@@ -143,16 +143,20 @@ def test_decision_artifacts_update_rewrites_indexes_and_maps(
         messages,
         'Decision artifacts',
         detail=(
-            '7 derived artifact(s) updated; precheck: dependency-map=2, '
-            'family-summary=2, graph=1, index=2'
+            '8 derived artifact(s) updated; precheck: dependency-map=2, '
+            'family-summary=2, graph=1, index=2, manifest=1'
         ),
     )
     adr_readme = (tmp_path / 'docs' / 'adr' / 'README.md').read_text(encoding='utf-8')
     adr_index = (tmp_path / 'docs' / 'adr' / 'adr-index.md').read_text(encoding='utf-8')
     dec_map = (tmp_path / 'docs' / 'dec' / 'dec-dependency-map.md').read_text(encoding='utf-8')
     graph = (tmp_path / 'docs' / '_generated' / 'decision-graph.md').read_text(encoding='utf-8')
+    manifest = (tmp_path / 'docs' / '_meta' / 'decision_record_manifest.json').read_text(
+        encoding='utf-8'
+    )
     assert '<!-- decision-family-summary:begin -->' in adr_readme
     assert '[adr-index.md](adr-index.md)' in adr_readme
+    assert '[decision_record_manifest.json](../_meta/decision_record_manifest.json)' in adr_readme
     assert 'accepted=1, superseded=1, latest_change=2026-05-12' in adr_readme
     assert '## Index\n\n<!-- decision-record-index:begin -->' in adr_index
     assert '[ADR-001](accepted/adr-001-alpha.md)' in adr_index
@@ -171,6 +175,9 @@ def test_decision_artifacts_update_rewrites_indexes_and_maps(
     assert 'decision-reference' in graph
     assert 'registry' in graph
     assert '[ADR-001](../adr/accepted/adr-001-alpha.md)' in graph
+    assert '"manifest_path": "docs/_meta/decision_record_manifest.json"' in manifest
+    assert '"id": "ADR-001"' in manifest
+    assert '"family": "adr"' in manifest
 
 
 def test_decision_artifacts_use_frontmatter_as_machine_truth(
@@ -226,3 +233,7 @@ def test_decision_artifacts_check_reports_stale_generated_blocks(
     assert 'docs/adr/adr-index.md: generated decision index is out of date' in report
     assert 'docs/dec/dec-dependency-map.md: generated dependency map is out of date' in report
     assert 'docs/_generated/decision-graph.md: generated decision graph is out of date' in report
+    assert (
+        'docs/_meta/decision_record_manifest.json: generated decision manifest is out of date'
+        in report
+    )

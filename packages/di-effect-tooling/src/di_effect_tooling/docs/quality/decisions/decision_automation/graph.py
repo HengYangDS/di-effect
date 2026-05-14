@@ -22,6 +22,9 @@ from typing import Tuple
 
 from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.docs.quality.decisions.record_family.contract import (
+    DECISION_RECORD_METADATA_SPECS,
+)
 from di_effect_tooling.docs.runtime.mdformat import format_strict_markdown
 from di_effect_tooling.docs.runtime.mdformat import resolve_mdformat_config_path
 
@@ -131,6 +134,40 @@ def planned_graph_update(
     return DecisionGraphUpdate(path=path, before=before, after=after), []
 
 
+def decision_graph_edges(
+    root: Path,
+    records: Sequence[DecisionGraphRecord],
+) -> List[DecisionGraphEdge]:
+    """Return graph edges derived from primary records and link registries."""
+    implementation_links = _implementation_links_by_record(root)
+    registered_decision_paths = _registered_decision_paths(root)
+    edges: List[DecisionGraphEdge] = []
+    for record in sorted(records, key=lambda item: item.record_id):
+        evidence_paths = _evidence_paths(record.text)
+        edges.extend(
+            _record_edges(
+                root,
+                record,
+                decision_references=_decision_references(record),
+                implementation_links=implementation_links.get(record.record_id, []),
+                spec_refs=[path for path in evidence_paths if path.startswith('openspec/')],
+                evidence_paths=evidence_paths,
+                registered_decision_paths=registered_decision_paths,
+            )
+        )
+    return sorted(edges, key=lambda item: (item.edge_type, item.source, item.target, item.role))
+
+
+def package_target_for_graph_target(target: str) -> Optional[str]:
+    """Return the package lens bucket for a graph target."""
+    return _package_target(target)
+
+
+def process_surface_for_graph_target(target: str) -> str:
+    """Return the process-surface lens bucket for a graph target."""
+    return _process_surface(target)
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -142,7 +179,7 @@ def _render_decision_graph(
     records: Sequence[DecisionGraphRecord],
 ) -> str:
     implementation_links = _implementation_links_by_record(root)
-    registered_decision_paths = _registered_decision_paths(root)
+    edges = decision_graph_edges(root, records)
     changed_date = max((record.decision_changed for record in records), default='2026-05-14')
     lines = [
         '---',
@@ -167,23 +204,11 @@ def _render_decision_graph(
         '',
     ]
     rows = []
-    edges: List[DecisionGraphEdge] = []
     for record in sorted(records, key=lambda item: item.record_id):
         refs = _decision_references(record)
         evidence_paths = _evidence_paths(record.text)
         spec_refs = [path for path in evidence_paths if path.startswith('openspec/')]
         record_implementation_links = implementation_links.get(record.record_id, [])
-        edges.extend(
-            _record_edges(
-                root,
-                record,
-                decision_references=refs,
-                implementation_links=record_implementation_links,
-                spec_refs=spec_refs,
-                evidence_paths=evidence_paths,
-                registered_decision_paths=registered_decision_paths,
-            )
-        )
         rows.append(
             [
                 _record_link(graph_path, record),
@@ -325,7 +350,7 @@ def _record_edges(
 
 def _render_authority_lens(records: Sequence[DecisionGraphRecord]) -> List[str]:
     rows = []
-    for family in ('ADR', 'DEC'):
+    for family in _record_families(records):
         family_records = [
             record for record in records if _record_family(record.record_id) == family
         ]
@@ -460,13 +485,21 @@ def _decision_references(record: DecisionGraphRecord) -> List[str]:
 def _all_record_ids(text: str) -> List[str]:
     seen = set()
     records: List[str] = []
-    for match in re.finditer(r'\b(ADR|DEC)-(\d{3})\b', text, re.IGNORECASE):
+    prefixes = '|'.join(re.escape(spec.prefix) for spec in DECISION_RECORD_METADATA_SPECS)
+    for match in re.finditer(r'\b({})-(\d{{3}})\b'.format(prefixes), text, re.IGNORECASE):
         record_id = '{}-{}'.format(match.group(1).upper(), match.group(2))
         if record_id in seen:
             continue
         seen.add(record_id)
         records.append(record_id)
     return sorted(records)
+
+
+def _record_families(records: Sequence[DecisionGraphRecord]) -> Tuple[str, ...]:
+    configured = tuple(spec.prefix for spec in DECISION_RECORD_METADATA_SPECS)
+    present = sorted({_record_family(record.record_id) for record in records})
+    extras = tuple(family for family in present if family not in configured)
+    return configured + extras
 
 
 def _evidence_paths(text: str) -> List[str]:
