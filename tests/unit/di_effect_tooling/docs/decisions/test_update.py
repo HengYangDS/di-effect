@@ -121,7 +121,10 @@ def test_decision_update_rewrites_metadata_frontmatter_and_latest_ledger_row(
     assert_check_success(
         messages,
         'Decision update',
-        detail='ADR-001 updated at docs/adr/accepted/adr-001-demo.md',
+        detail=(
+            'ADR-001 updated at docs/adr/accepted/adr-001-demo.md; '
+            'precheck: 0 derived artifact(s) planned'
+        ),
     )
     updated = record.read_text(encoding='utf-8')
     assert 'id: ADR-001-demo\n' in updated
@@ -321,7 +324,10 @@ def test_decision_update_dry_run_does_not_write_or_refresh_artifacts(
     assert_check_success(
         messages,
         'Decision update',
-        detail='ADR-001 dry-run: docs/adr/accepted/adr-001-demo.md 1.0 -> 1.1',
+        detail=(
+            'ADR-001 dry-run: docs/adr/accepted/adr-001-demo.md 1.0 -> 1.1; '
+            'precheck: primary record only'
+        ),
     )
 
 
@@ -518,5 +524,8 @@ def test_decision_update_refreshes_artifacts_after_successful_write(
     assert_check_success(
         messages,
         'Decision update',
-        detail='DEC-001 updated at docs/dec/accepted/dec-001-demo.md',
+        detail=(
+            'DEC-001 updated at docs/dec/accepted/dec-001-demo.md; '
+            'precheck: 0 derived artifact(s) planned'
+        ),
     )

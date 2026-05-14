@@ -18,10 +18,10 @@ links:
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P0
 - **Status**: Accepted
-- **Record Review Date**: 2026-05-13
 - **Decision Date**: 2026-01-26
 - **Decision Version**: 2.0
 - **Decision Change Date**: 2026-01-26
+- **Record Review Date**: 2026-05-13
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core / capability
   absorption
 - **Constraints**: See [Constraints](#constraints)

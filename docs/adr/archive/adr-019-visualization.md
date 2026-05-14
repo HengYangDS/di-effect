@@ -18,10 +18,10 @@ links:
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P2
 - **Status**: Superseded
-- **Record Review Date**: 2026-05-13
 - **Decision Date**: 2026-01-21
 - **Decision Version**: 3.0
 - **Decision Change Date**: 2026-01-26
+- **Record Review Date**: 2026-05-13
 - **Superseded By**: ADR-018
 - **Scope**: di-effect-core / Module / graph tooling
 - **Constraints**: See [Constraints](#constraints)

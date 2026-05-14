@@ -18,10 +18,10 @@ links:
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P0
 - **Status**: Accepted
-- **Record Review Date**: 2026-05-13
 - **Decision Date**: 2026-01-26
 - **Decision Version**: 1.7
 - **Decision Change Date**: 2026-04-01
+- **Record Review Date**: 2026-05-13
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Global / Python 3.6
   portability boundary
 - **Constraints**: See [Constraints](#constraints)

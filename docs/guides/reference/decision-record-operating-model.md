@@ -88,10 +88,12 @@ not the generated primary-record list.
 
 Generated family summaries are synchronized into the README files, but generated primary-record
 tables stay in the record-index files. The generated knowledge graph is a derived cross-family
-projection, not a new authority surface. A record family is out of sync when its README, record
-index, dependency map, implementation link registry, knowledge graph, DocOS registry, and generated
-artifacts disagree about the active record set or authority boundary. The governed family contract
-is checked by `di-effect docs check quality decision-family-symmetry`.
+projection, not a new authority surface; it includes authority, package, process-surface, and
+supersession review lenses so reviewers do not have to infer those views from the raw edge table. A
+record family is out of sync when its README, record index, dependency map, implementation link
+registry, knowledge graph, DocOS registry, and generated artifacts disagree about the active record
+set or authority boundary. The governed family contract is checked by
+`di-effect docs check quality decision-family-symmetry`.
 
 ---
 
@@ -195,8 +197,8 @@ path and version transition.
 
 The semantic update command constructs the next record in memory, validates the generated ledger and
 derived artifact plan, and writes the primary record plus derived decision artifacts as one local
-text transaction. Dry-run emits the unified diff for the planned primary-record write and does not
-plan or write derived artifacts.
+text transaction. Dry-run emits the unified diff for the planned primary-record write, reports the
+precheck summary, and does not plan or write derived artifacts.
 
 Use `di-effect docs decision supersede` when one accepted record replaces another. The command marks
 the old record as `Superseded`, moves it to `archive/`, writes the reverse `Supersedes` edge onto
@@ -225,7 +227,8 @@ di-effect docs decision check
 ```
 
 Refresh never changes primary record authority. It only materializes derived record indexes,
-dependency maps, and the cross-family decision graph from the current ADR/DEC primary records.
+dependency maps, and the cross-family decision graph from the current ADR/DEC primary records. Its
+terminal output reports whether drift exists and which generated artifact kinds are planned.
 
 ### Creation Command
 
@@ -239,7 +242,8 @@ di-effect docs decision create DEC \
 ```
 
 Creation allocates or accepts a record ID, writes canonical frontmatter, creates an initial `1.0`
-ledger row, and refreshes generated decision artifacts unless `--no-refresh-derived` is passed.
+ledger row, reports the planned primary and derived writes during dry-run, and refreshes generated
+decision artifacts unless `--no-refresh-derived` is passed.
 
 ### Diff Guard
 
@@ -295,12 +299,13 @@ populated, path and ID forms are both accepted only if they normalize to the sam
 body metadata.
 
 Body metadata uses one canonical order. Shared fields are `Decision Makers`, `Status`,
-`Decision Date`, `Decision Version`, `Decision Change Date`, `Record Review Date`, `Scope`, and
-`Reference map`; ADR inserts `Priority` after `Decision Makers` and `Constraints` before
-`Reference map`. The decision create command emits this order, the update command normalizes it
-during semantic updates, and the family-symmetry check verifies that ADR/DEC templates teach the
-same order. Sample identifiers in READMEs and templates must use the real three-digit record shape
-such as `ADR-000` or `DEC-000`.
+`Decision Date`, `Decision Version`, `Decision Change Date`, `Record Review Date`, optional
+`Supersedes`, optional `Superseded By`, `Scope`, and `Reference map`; ADR inserts `Priority` after
+`Decision Makers` and `Constraints` before `Reference map`. The decision create command emits this
+order, the update command normalizes it during semantic updates, metadata checks enforce it on all
+primary records, and the family-symmetry check verifies that ADR/DEC templates teach the same
+required-field order. Sample identifiers in READMEs and templates must use the real three-digit
+record shape such as `ADR-000` or `DEC-000`.
 
 Primary decision frontmatter must use lowercase canonical keys only. Old generic DocOS keys such as
 `Status`, `Date`, or `updated` are invalid on primary ADR/DEC files because they split machine
@@ -376,8 +381,8 @@ the unscoped commands above.
 
 Decision-record governance changes close through the
 [Decision Record Governance Closeout Plan](../../operations/decision-record-closeout-plan.md). That
-plan defines the review order, archive readiness criteria, and post-closeout backlog so routine ADR
-or DEC edits do not have to rediscover the governance boundary.
+plan records the local closeout state, archive criteria, validation matrix, and residual policy so
+routine ADR or DEC edits do not have to rediscover the governance boundary.
 
 Local task closeout also reports the ADR/DEC decision surface it just integrated: primary records,
 generated artifacts, implementation-link registries, governance docs, metadata artifacts, latest
@@ -415,7 +420,8 @@ not publish `task/*` or `integration/*` branches remotely.
 
 | Version | Date       | Change                                                    |
 | ------- | ---------- | --------------------------------------------------------- |
-| 2.11    | 2026-05-14 | Canonicalize body metadata order and three-digit samples |
+| 2.12    | 2026-05-14 | Enforce primary metadata order and graph review lenses    |
+| 2.11    | 2026-05-14 | Canonicalize body metadata order and three-digit samples  |
 | 2.10    | 2026-05-14 | Add graph audit, closeout report, and lifecycle authoring |
 | 2.9     | 2026-05-14 | Add create CLI, diff guard, transaction, and graph model  |
 | 2.8     | 2026-05-14 | Add family-symmetry gate and decision refresh command     |

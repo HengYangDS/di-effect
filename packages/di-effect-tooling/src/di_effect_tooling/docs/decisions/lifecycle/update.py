@@ -145,7 +145,7 @@ def run(args: object) -> int:
         return emit_findings(
             'Decision update',
             [],
-            success_detail='{} dry-run: {} {} -> {}'.format(
+            success_detail='{} dry-run: {} {} -> {}; precheck: primary record only'.format(
                 record_id,
                 DECISION_RECORDS.format_path(root, location.path),
                 from_version,
@@ -176,9 +176,10 @@ def run(args: object) -> int:
     return emit_findings(
         'Decision update',
         [],
-        success_detail='{} updated at {}'.format(
+        success_detail='{} updated at {}; precheck: {} derived artifact(s) planned'.format(
             record_id,
             DECISION_RECORDS.format_path(root, location.path),
+            len(artifact_updates),
         ),
     )
 

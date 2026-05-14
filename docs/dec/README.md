@@ -28,6 +28,11 @@ supersession, and quality-gate rules are defined by the [Decision Record Operati
 
 ## Canonical Index
 
+This README is the DEC landing guide only. The generated primary-record table lives in
+[`dec-index.md`](dec-index.md), dependency facts live in
+[`dec-dependency-map.md`](dec-dependency-map.md), and cross-family traceability lives in the
+generated [Decision Knowledge Graph](../_generated/decision-graph.md).
+
 <!-- decision-family-summary:begin -->
 
 | Artifact                 | Path                                                 | Role                                                                        |
@@ -114,6 +119,7 @@ Use the shared decision authoring surface for lifecycle operations:
 
 | Version | Date       | Change                                                            |
 | ------- | ---------- | ----------------------------------------------------------------- |
+| 1.12    | 2026-05-14 | Enforce metadata order and graph review lens governance           |
 | 1.11    | 2026-05-14 | Add transaction-backed create plus full lifecycle authoring       |
 | 1.10    | 2026-05-14 | Add family-symmetry and generated-artifact refresh commands       |
 | 1.9     | 2026-05-14 | Require resolvable DEC ledger evidence and authority deltas       |

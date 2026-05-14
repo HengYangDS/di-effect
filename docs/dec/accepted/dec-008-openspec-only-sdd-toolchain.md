@@ -15,12 +15,12 @@ links:
 
 # DEC-008: OpenSpec-Only SDD Toolchain
 
-- **Record Review Date**: 2026-05-13
 - **Decision Makers**: Architecture Committee | Repository Steward
 - **Status**: Accepted
 - **Decision Date**: 2026-03-21
 - **Decision Version**: 1.1
 - **Decision Change Date**: 2026-05-12
+- **Record Review Date**: 2026-05-13
 - **Supersedes**: DEC-005
 - **Scope**: SDD toolchain | OpenSpec runtime | MCP/IDE bridge boundary
 - **Reference map**: [DEC Index](../dec-index.md)

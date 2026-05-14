@@ -20,12 +20,12 @@ links:
 
 # DEC-011: Single Command Plane and Directive-Driven Convergence
 
-- **Record Review Date**: 2026-05-13
 - **Decision Makers**: Architecture Committee | Repository Steward
 - **Status**: Accepted
 - **Decision Date**: 2026-04-21
 - **Decision Version**: 1.2
 - **Decision Change Date**: 2026-05-13
+- **Record Review Date**: 2026-05-13
 - **Scope**: Command plane | Collaboration runtime | Whole-repo convergence
 - **Reference map**: [DEC Index](../dec-index.md)
 

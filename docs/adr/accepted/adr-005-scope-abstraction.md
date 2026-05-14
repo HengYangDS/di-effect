@@ -18,10 +18,10 @@ links:
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P0
 - **Status**: Accepted
-- **Record Review Date**: 2026-05-13
 - **Decision Date**: 2026-01-21
 - **Decision Version**: 2.3
 - **Decision Change Date**: 2026-02-19
+- **Record Review Date**: 2026-05-13
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)

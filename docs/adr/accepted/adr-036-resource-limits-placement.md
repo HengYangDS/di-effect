@@ -18,10 +18,10 @@ links:
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P1
 - **Status**: Accepted
-- **Record Review Date**: 2026-05-13
 - **Decision Date**: 2026-02-19
 - **Decision Version**: 1.4
 - **Decision Change Date**: 2026-02-20
+- **Record Review Date**: 2026-05-13
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Architecture / package
   boundaries
 - **Constraints**: See [Constraints](#constraints)

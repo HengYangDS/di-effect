@@ -30,8 +30,8 @@ Reference maps:
 - [OpenSpec Change Workflow](../../../openspec/changes/README.md)
 - [Decision Record Operating Model][ref-1]
 
-Prefer `di-effect docs decision create DEC --title "..." --decision-date YYYY-MM-DD` for new
-records so the initial frontmatter, ledger, and generated artifacts start from one transaction.
+Prefer `di-effect docs decision create DEC --title "..." --decision-date YYYY-MM-DD` for new records
+so the initial frontmatter, ledger, and generated artifacts start from one transaction.
 
 ---
 

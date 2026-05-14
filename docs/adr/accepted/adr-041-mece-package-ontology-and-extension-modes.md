@@ -21,9 +21,9 @@ links:
 - **Decision Date**: 2026-04-11
 - **Decision Version**: 1.2
 - **Decision Change Date**: 2026-05-12
+- **Record Review Date**: 2026-05-13
 - **Scope**: [di-effect](../../../README.md) / Global / Package Ontology
 - **Constraints**: See [Constraints](#constraints)
-- **Record Review Date**: 2026-05-13
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: [ADR-040](adr-040-package-topology-and-canonical-host-convergence.md)

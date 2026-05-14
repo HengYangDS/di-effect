@@ -139,7 +139,14 @@ def test_decision_artifacts_update_rewrites_indexes_and_maps(
     exit_code = module.run(TestNamespace(update_derived=True))
 
     assert exit_code == 0
-    assert_check_success(messages, 'Decision artifacts', detail='7 derived artifact(s) updated')
+    assert_check_success(
+        messages,
+        'Decision artifacts',
+        detail=(
+            '7 derived artifact(s) updated; precheck: dependency-map=2, '
+            'family-summary=2, graph=1, index=2'
+        ),
+    )
     adr_readme = (tmp_path / 'docs' / 'adr' / 'README.md').read_text(encoding='utf-8')
     adr_index = (tmp_path / 'docs' / 'adr' / 'adr-index.md').read_text(encoding='utf-8')
     dec_map = (tmp_path / 'docs' / 'dec' / 'dec-dependency-map.md').read_text(encoding='utf-8')
@@ -155,6 +162,11 @@ def test_decision_artifacts_update_rewrites_indexes_and_maps(
     assert '## Reference Map\n\n<!-- decision-dependency-map:begin -->' in dec_map
     assert '[DEC-001](accepted/dec-001-alpha.md) | DEC-002' in dec_map
     assert '# Decision Knowledge Graph' in graph
+    assert '## Review Lenses' in graph
+    assert '### Authority Lens' in graph
+    assert '### Package Lens' in graph
+    assert '### Process Surface Lens' in graph
+    assert '### Supersession Lens' in graph
     assert '## Edge Audit' in graph
     assert 'decision-reference' in graph
     assert 'registry' in graph

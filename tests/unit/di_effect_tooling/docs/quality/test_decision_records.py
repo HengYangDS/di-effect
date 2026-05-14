@@ -48,12 +48,12 @@ def _complete_dec() -> str:
             '',
             '# DEC-001: Demo',
             '',
-            '- **Record Review Date**: 2026-05-13',
             '- **Decision Makers**: Architecture Committee | Repository Steward',
             '- **Status**: Accepted',
             '- **Decision Date**: 2026-05-12',
             '- **Decision Version**: 1.0',
             '- **Decision Change Date**: 2026-05-12',
+            '- **Record Review Date**: 2026-05-13',
             '- **Scope**: Demo',
             '- **Reference map**: [DEC Index](../dec-index.md)',
             '',
@@ -393,6 +393,33 @@ def test_decision_metadata_requires_canonical_frontmatter_order(tmp_path: Path) 
     )
 
     assert any('frontmatter fields must appear in canonical order' in item for item in findings)
+
+
+def test_decision_metadata_requires_canonical_body_metadata_order(tmp_path: Path) -> None:
+    record = _write(
+        tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md',
+        _complete_dec()
+        .replace(
+            '- **Decision Makers**: Architecture Committee | Repository Steward\n',
+            '- **Record Review Date**: 2026-05-13\n'
+            '- **Decision Makers**: Architecture Committee | Repository Steward\n',
+        )
+        .replace(
+            '- **Record Review Date**: 2026-05-13\n- **Scope**: Demo\n', '- **Scope**: Demo\n'
+        ),
+    )
+
+    findings = module._primary_record_findings(  # noqa: SLF001
+        tmp_path,
+        DEC_METADATA_SPEC,
+        record,
+    )
+
+    assert (
+        'docs/dec/accepted/dec-001-demo.md: body metadata fields must appear in canonical order: '
+        'Decision Makers, Status, Decision Date, Decision Version, Decision Change Date, '
+        'Record Review Date, Supersedes, Superseded By, Scope, Reference map'
+    ) in findings
 
 
 def test_decision_metadata_requires_frontmatter_h1_gap(tmp_path: Path) -> None:

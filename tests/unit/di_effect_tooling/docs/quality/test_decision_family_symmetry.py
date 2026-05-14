@@ -196,6 +196,33 @@ def test_decision_family_symmetry_rejects_template_metadata_order_drift(
     ) in report
 
 
+def test_decision_family_symmetry_rejects_governance_doc_closeout_drift(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _seed_decision_tree(tmp_path)
+    _write(
+        tmp_path / 'docs' / 'operations' / 'decision-record-system-audit.md',
+        '# Decision Record System Audit\n\n## Residual Watch Items\n\n- stale\n',
+    )
+    _write(
+        tmp_path / 'docs' / 'operations' / 'decision-record-closeout-plan.md',
+        '# Decision Record Governance Closeout Plan\n\nNo correctness backlog remains.\n',
+    )
+    reports = capture_reports(monkeypatch)
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+
+    exit_code = module.run(TestNamespace())
+
+    assert exit_code == 1
+    report = assert_failure_metadata(reports, 'Decision family symmetry')
+    assert (
+        'docs/operations/decision-record-system-audit.md: residual watch-item section '
+        'contradicts the closeout plan no-correctness-backlog state'
+    ) in report
+
+
 def test_decision_family_symmetry_rejects_contract_drift() -> None:
     bad_metadata = DEC_DECISION_FAMILY.metadata._replace(frontmatter_allowed_fields=('id',))
     bad_dec_family = DEC_DECISION_FAMILY._replace(metadata=bad_metadata)

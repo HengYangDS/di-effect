@@ -15,13 +15,13 @@ links:
 
 # ADR-001: Core Data Structure Immutability
 
-- **Record Review Date**: 2026-05-13
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P0
 - **Status**: Accepted
 - **Decision Date**: 2026-01-23
 - **Decision Version**: 2.12
 - **Decision Change Date**: 2026-03-01
+- **Record Review Date**: 2026-05-13
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)

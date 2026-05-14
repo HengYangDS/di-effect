@@ -25,6 +25,11 @@ order. ADR/DEC lifecycle, versioning, supersession, and gate semantics are defin
 
 ## Canonical Index
 
+This README is the ADR landing guide only. The generated primary-record table lives in
+[`adr-index.md`](adr-index.md), dependency facts live in
+[`adr-dependency-map.md`](adr-dependency-map.md), and cross-family traceability lives in the
+generated [Decision Knowledge Graph](../_generated/decision-graph.md).
+
 <!-- decision-family-summary:begin -->
 
 | Artifact                 | Path                                                 | Role                                                                         |
@@ -165,6 +170,7 @@ Use the shared decision authoring surface for lifecycle operations:
 
 | Version | Date       | Change                                                            |
 | ------- | ---------- | ----------------------------------------------------------------- |
+| 3.16    | 2026-05-14 | Enforce metadata order and graph review lens governance           |
 | 3.15    | 2026-05-14 | Add transaction-backed create plus full lifecycle authoring       |
 | 3.14    | 2026-05-14 | Add family-symmetry and generated-artifact refresh commands       |
 | 3.13    | 2026-05-14 | Require resolvable ADR ledger evidence and authority deltas       |

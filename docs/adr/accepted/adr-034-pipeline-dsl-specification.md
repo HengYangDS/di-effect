@@ -18,10 +18,10 @@ links:
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P1
 - **Status**: Accepted
-- **Record Review Date**: 2026-05-13
 - **Decision Date**: 2026-01-26
 - **Decision Version**: 1.2
 - **Decision Change Date**: 2026-02-11
+- **Record Review Date**: 2026-05-13
 - **Scope**: [di-effect-data](../../../packages/di-effect-data/README.md) / Module / pipeline DSL
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)

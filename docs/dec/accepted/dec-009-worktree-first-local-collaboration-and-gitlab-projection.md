@@ -7,7 +7,7 @@ date: 2026-04-07
 decision_version: 1.4
 decision_changed: 2026-05-14
 record_reviewed: 2026-05-14
-summary: 'Worktree-First Local Collaboration and GitLab Projection'
+summary: Worktree-First Local Collaboration and GitLab Projection
 supersedes: DEC-006, DEC-007
 superseded_by:
 links:
@@ -15,12 +15,12 @@ links:
 
 # DEC-009: Worktree-First Local Collaboration and GitLab Projection
 
-- **Record Review Date**: 2026-05-14
 - **Decision Makers**: Architecture Committee | Repository Steward
 - **Status**: Accepted
 - **Decision Date**: 2026-04-07
 - **Decision Version**: 1.4
 - **Decision Change Date**: 2026-05-14
+- **Record Review Date**: 2026-05-14
 - **Supersedes**: DEC-006, DEC-007
 - **Scope**: Collaboration workflow | Worktree parallelism | GitLab projection
 - **Reference map**: [DEC Index](../dec-index.md)

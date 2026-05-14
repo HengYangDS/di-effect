@@ -22,6 +22,8 @@ from typing import Tuple
 
 from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.docs.runtime.mdformat import format_strict_markdown
+from di_effect_tooling.docs.runtime.mdformat import resolve_mdformat_config_path
 
 # ============================================================================
 # Types and Constants
@@ -52,6 +54,35 @@ _EDGE_TYPE_ROLES = {
     'evidence': 'Ledger evidence path supporting the decision record',
     'registry': 'DocOS registry projection for the decision record',
 }
+_PROCESS_SURFACE_ORDER = (
+    'Command plane',
+    'Tooling automation',
+    'DocOS and decision docs',
+    'OpenSpec lifecycle',
+    'Agent and policy rules',
+    'Repository configuration',
+    'Proof and tests',
+    'Tool bridges',
+    'Runtime state',
+    'Runtime packages',
+    'Other',
+)
+_PACKAGE_TARGET_PARTS = 2
+_PROCESS_SURFACE_PREFIXES = (
+    ('Command plane', ('packages/di-effect-cli/',)),
+    ('Tooling automation', ('packages/di-effect-tooling/',)),
+    (
+        'DocOS and decision docs',
+        ('docs/_meta/', 'docs/adr/', 'docs/dec/', 'docs/_generated/', 'docs/'),
+    ),
+    ('OpenSpec lifecycle', ('openspec/',)),
+    ('Agent and policy rules', ('rules/',)),
+    ('Repository configuration', ('.config/',)),
+    ('Proof and tests', ('tests/',)),
+    ('Tool bridges', ('tools/', 'scripts/')),
+    ('Runtime state', ('var/',)),
+    ('Runtime packages', ('packages/',)),
+)
 DecisionGraphUpdate = NamedTuple(
     'DecisionGraphUpdate',
     [
@@ -185,6 +216,28 @@ def _render_decision_graph(
             '',
             '---',
             '',
+            '## Review Lenses',
+            '',
+            'Generated review lenses group the same graph edges by the questions reviewers ask most',
+            'often: which authority family owns the record, which packages are bound, which process',
+            'surfaces are constrained, and which supersession edges move authority.',
+            '',
+            '### Authority Lens',
+            '',
+        ]
+    )
+    lines.extend(_render_authority_lens(records))
+    lines.extend(['', '### Package Lens', ''])
+    lines.extend(_render_package_lens(edges))
+    lines.extend(['', '### Process Surface Lens', ''])
+    lines.extend(_render_process_surface_lens(edges))
+    lines.extend(['', '### Supersession Lens', ''])
+    lines.extend(_render_supersession_lens(edges))
+    lines.extend(
+        [
+            '',
+            '---',
+            '',
             '## Edge Audit',
             '',
             'Generated edge audit by explicit relationship type. This section is diagnostic; primary',
@@ -211,7 +264,14 @@ def _render_decision_graph(
             '',
         ]
     )
-    return '\n'.join(lines)
+    rendered = '\n'.join(lines)
+    config_path = resolve_mdformat_config_path(root)
+    return format_strict_markdown(
+        graph_path,
+        rendered,
+        config_dir=config_path.parent if config_path is not None else None,
+        config_path=config_path,
+    )
 
 
 def _record_edges(
@@ -263,6 +323,75 @@ def _record_edges(
     return edges
 
 
+def _render_authority_lens(records: Sequence[DecisionGraphRecord]) -> List[str]:
+    rows = []
+    for family in ('ADR', 'DEC'):
+        family_records = [
+            record for record in records if _record_family(record.record_id) == family
+        ]
+        accepted = len([record for record in family_records if record.status == 'Accepted'])
+        superseded = len([record for record in family_records if record.status == 'Superseded'])
+        latest = max((record.decision_changed for record in family_records), default='-')
+        rows.append(
+            [
+                family,
+                str(accepted),
+                str(superseded),
+                latest,
+                _list_or_dash([record.record_id for record in family_records]),
+            ]
+        )
+    return _markdown_table(
+        ['Family', 'Accepted', 'Superseded', 'Latest Change', 'Records'],
+        rows,
+    )
+
+
+def _render_package_lens(edges: Sequence[DecisionGraphEdge]) -> List[str]:
+    packages: Dict[str, List[DecisionGraphEdge]] = {}
+    for edge in edges:
+        package = _package_target(edge.target)
+        if package is None:
+            continue
+        packages.setdefault(package, []).append(edge)
+    rows = [
+        [
+            package,
+            str(len(_unique_targets(package_edges))),
+            _list_or_dash(_unique_sources(package_edges)),
+        ]
+        for package, package_edges in sorted(packages.items())
+    ]
+    return _markdown_table(['Package', 'Target Count', 'Governing Records'], rows)
+
+
+def _render_process_surface_lens(edges: Sequence[DecisionGraphEdge]) -> List[str]:
+    surfaces: Dict[str, List[DecisionGraphEdge]] = {}
+    for edge in edges:
+        surface = _process_surface(edge.target)
+        surfaces.setdefault(surface, []).append(edge)
+    rows = [
+        [
+            surface,
+            str(len(_unique_targets(surface_edges))),
+            _list_or_dash(_unique_sources(surface_edges)),
+        ]
+        for surface in _PROCESS_SURFACE_ORDER
+        for surface_edges in [surfaces.get(surface, [])]
+        if surface_edges
+    ]
+    return _markdown_table(['Surface', 'Target Count', 'Governing Records'], rows)
+
+
+def _render_supersession_lens(edges: Sequence[DecisionGraphEdge]) -> List[str]:
+    supersession_edges = [edge for edge in edges if edge.edge_type == 'supersession']
+    rows = [
+        [edge.source, edge.target, edge.role]
+        for edge in sorted(supersession_edges, key=lambda item: (item.source, item.target))
+    ]
+    return _markdown_table(['Source', 'Target', 'Authority Movement'], rows)
+
+
 def _render_edge_summary(edges: Sequence[DecisionGraphEdge]) -> List[str]:
     counts = dict.fromkeys(_EDGE_TYPE_ORDER, 0)
     for edge in edges:
@@ -282,6 +411,45 @@ def _render_edge_inventory(edges: Sequence[DecisionGraphEdge]) -> List[str]:
         for edge in sorted(edges, key=lambda item: (item.edge_type, item.source, item.target))
     ]
     return _markdown_table(['Edge Type', 'Source', 'Target', 'Role'], rows)
+
+
+def _record_family(record_id: str) -> str:
+    return record_id.split('-', 1)[0]
+
+
+def _package_target(target: str) -> Optional[str]:
+    normalized = _normalized_repo_target(target)
+    if not normalized.startswith('packages/'):
+        return None
+    parts = normalized.split('/')
+    if len(parts) < _PACKAGE_TARGET_PARTS:
+        return None
+    return 'packages/{}'.format(parts[1])
+
+
+def _process_surface(target: str) -> str:
+    normalized = _normalized_repo_target(target)
+    for surface, prefixes in _PROCESS_SURFACE_PREFIXES:
+        if normalized.startswith(prefixes):
+            return surface
+    return 'Other'
+
+
+def _normalized_repo_target(target: str) -> str:
+    normalized = str(target or '').strip()
+    while normalized.startswith('../'):
+        normalized = normalized[3:]
+    if normalized.startswith('./'):
+        normalized = normalized[2:]
+    return normalized
+
+
+def _unique_sources(edges: Sequence[DecisionGraphEdge]) -> List[str]:
+    return sorted({edge.source for edge in edges})
+
+
+def _unique_targets(edges: Sequence[DecisionGraphEdge]) -> List[str]:
+    return sorted({edge.target for edge in edges})
 
 
 def _decision_references(record: DecisionGraphRecord) -> List[str]:

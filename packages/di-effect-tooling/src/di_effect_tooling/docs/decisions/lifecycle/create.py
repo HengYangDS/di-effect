@@ -16,9 +16,11 @@ from typing import Dict
 from typing import List
 from typing import NamedTuple
 from typing import Optional
+from typing import Sequence
 
 from di_effect_tooling.docs.decisions.lifecycle.transaction import TextUpdate
 from di_effect_tooling.docs.decisions.lifecycle.transaction import apply_text_updates
+from di_effect_tooling.docs.decisions.lifecycle.transaction import emit_text_plan_report
 from di_effect_tooling.docs.quality.decisions._decision_ledger import (
     decision_change_ledger_findings,
 )
@@ -124,16 +126,36 @@ def run(args: object) -> int:
     ]
     updates = [update for update in updates if update.before != update.after]
     if bool(getattr(args, 'dry_run', False)):
+        emit_text_plan_report(
+            'Decision create dry-run',
+            root=root,
+            updates=updates,
+            rows=[
+                ('Record', record_id),
+                ('Kind', kind),
+                ('Path', _format_path(root, path)),
+                ('Derived Refresh', _refresh_label(args, artifact_updates)),
+            ],
+            report_type='decision_create_dry_run',
+        )
         return emit_findings(
             'Decision create',
             [],
-            success_detail='{} dry-run: {}'.format(record_id, _format_path(root, path)),
+            success_detail='{} dry-run: {}; precheck: {} file(s) planned'.format(
+                record_id,
+                _format_path(root, path),
+                len(updates),
+            ),
         )
     apply_text_updates(updates)
     return emit_findings(
         'Decision create',
         [],
-        success_detail='{} created at {}'.format(record_id, _format_path(root, path)),
+        success_detail='{} created at {}; precheck: {} derived artifact(s) planned'.format(
+            record_id,
+            _format_path(root, path),
+            len(artifact_updates),
+        ),
     )
 
 
@@ -346,6 +368,12 @@ def _default_scope(kind: str) -> str:
     if kind == 'ADR':
         return 'Architecture boundary'
     return 'Tooling and process authority'
+
+
+def _refresh_label(args: object, artifact_updates: Sequence[object]) -> str:
+    if not bool(getattr(args, 'refresh_derived', True)):
+        return 'disabled'
+    return '{} artifact update(s) planned'.format(len(artifact_updates))
 
 
 def _slug(value: str) -> str:

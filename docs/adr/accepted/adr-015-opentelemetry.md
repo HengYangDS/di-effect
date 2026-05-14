@@ -18,10 +18,10 @@ links:
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P2
 - **Status**: Accepted
-- **Record Review Date**: 2026-05-13
 - **Decision Date**: 2026-01-21
 - **Decision Version**: 2.3
 - **Decision Change Date**: 2026-01-26
+- **Record Review Date**: 2026-05-13
 - **Scope**: [di-effect-observability](../../../packages/di-effect-observability/README.md) / Module
   / observability extensions
 - **Constraints**: See [Constraints](#constraints)

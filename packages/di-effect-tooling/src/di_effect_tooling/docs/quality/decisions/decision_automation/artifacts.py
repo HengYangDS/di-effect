@@ -85,12 +85,17 @@ def run(args: object) -> int:
         findings.extend(_planned_update_findings(root, artifact_updates))
     if update and not findings:
         apply_decision_artifact_updates(artifact_updates)
-        detail = '{} derived artifact(s) updated'.format(len(artifact_updates))
+        detail = '{} derived artifact(s) updated; {}'.format(
+            len(artifact_updates),
+            _artifact_precheck_summary(root, artifact_updates),
+        )
         return emit_findings('Decision artifacts', [], success_detail=detail)
     return emit_findings(
         'Decision artifacts',
         findings,
-        success_detail='ADR/DEC indexes and dependency maps are synchronized',
+        success_detail='{}; ADR/DEC indexes and dependency maps are synchronized'.format(
+            _artifact_precheck_summary(root, artifact_updates)
+        ),
         hint='Run `di-effect docs check quality decision-artifacts --update-derived`.',
     )
 
@@ -230,6 +235,33 @@ def _planned_update_findings(
         else:
             findings.append('{}: generated decision artifact is out of date'.format(rel))
     return findings
+
+
+def _artifact_precheck_summary(
+    root: Path,
+    updates: Sequence[_DecisionArtifactUpdate],
+) -> str:
+    if not updates:
+        return 'precheck: no artifact drift'
+    counts: Dict[str, int] = {}
+    for update in updates:
+        kind = _artifact_kind(root, update.path)
+        counts[kind] = counts.get(kind, 0) + 1
+    return 'precheck: {}'.format(
+        ', '.join('{}={}'.format(key, counts[key]) for key in sorted(counts))
+    )
+
+
+def _artifact_kind(root: Path, path: Path) -> str:
+    if path.name == 'README.md':
+        return 'family-summary'
+    if path.name.endswith('-index.md'):
+        return 'index'
+    if path.name.endswith('-dependency-map.md'):
+        return 'dependency-map'
+    if path == root / DECISION_GRAPH_PATH:
+        return 'graph'
+    return 'other'
 
 
 def _artifact_boundary_findings(

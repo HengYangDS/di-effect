@@ -13,8 +13,11 @@ import difflib
 import os
 import tempfile
 from pathlib import Path
+from typing import Any
 from typing import List
 from typing import NamedTuple
+from typing import Sequence
+from typing import Tuple
 
 from di_effect_tooling.cli.reporting.checks.report import emit_structured_check_report
 from di_effect_tooling.cli.reporting.presentation import section_payload
@@ -48,6 +51,28 @@ def emit_dry_run_report(
     version: str,
 ) -> None:
     """Emit a structured dry-run report for planned text updates."""
+    emit_text_plan_report(
+        title,
+        root=root,
+        updates=updates,
+        rows=[
+            ('Record', record_id),
+            ('From Version', from_version),
+            ('To Version', version),
+        ],
+        report_type='decision_update_dry_run',
+    )
+
+
+def emit_text_plan_report(
+    title: str,
+    *,
+    root: Path,
+    updates: Sequence[TextUpdate],
+    rows: Sequence[Tuple[str, Any]] = (),
+    report_type: str,
+) -> None:
+    """Emit a structured report for a planned local text transaction."""
     diff_lines: List[str] = []
     for update in updates:
         diff_lines.extend(_unified_diff(root, update))
@@ -57,16 +82,14 @@ def emit_dry_run_report(
             section_payload(
                 'Summary',
                 rows=[
-                    ('Record', record_id),
-                    ('From Version', from_version),
-                    ('To Version', version),
+                    *rows,
                     ('Files', len(updates)),
                 ],
             ),
             section_payload('Unified Diff', body=diff_lines or ['No file changes planned.']),
         ],
         level='info',
-        report_type='decision_update_dry_run',
+        report_type=report_type,
     )
 
 

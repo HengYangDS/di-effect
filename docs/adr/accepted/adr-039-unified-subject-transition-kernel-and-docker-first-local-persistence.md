@@ -21,9 +21,9 @@ links:
 - **Decision Date**: 2026-04-07
 - **Decision Version**: 1.1
 - **Decision Change Date**: 2026-04-19
+- **Record Review Date**: 2026-05-13
 - **Scope**: [di-effect](../../../README.md) / Global / Repository Kernel
 - **Constraints**: See [Constraints](#constraints)
-- **Record Review Date**: 2026-05-13
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR compresses repo-wide governance, collaboration, and local runtime

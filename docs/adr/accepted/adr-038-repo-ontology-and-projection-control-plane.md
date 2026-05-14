@@ -21,9 +21,9 @@ links:
 - **Decision Date**: 2026-03-26
 - **Decision Version**: 1.0
 - **Decision Change Date**: 2026-03-26
+- **Record Review Date**: 2026-05-13
 - **Scope**: [di-effect](../../../README.md) / Global / Repository Architecture
 - **Constraints**: See [Constraints](#constraints)
-- **Record Review Date**: 2026-05-13
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines repo-wide ontology and control-plane semantics; the

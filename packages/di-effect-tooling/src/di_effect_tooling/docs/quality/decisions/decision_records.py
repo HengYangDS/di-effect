@@ -22,6 +22,8 @@ from typing import Tuple
 
 from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.docs.decisions.metadata.order import decision_metadata_field_order
+from di_effect_tooling.docs.decisions.metadata.order import normalize_decision_metadata_block
 from di_effect_tooling.docs.quality.decisions._decision_ledger import (
     decision_change_ledger_findings,
 )
@@ -172,6 +174,7 @@ def _primary_record_findings(
         )
     )
     findings.extend(_required_field_findings(rel, spec.required_fields, fields))
+    findings.extend(_metadata_order_findings(rel, spec, text))
     findings.extend(_deprecated_field_findings(rel, fields))
     findings.extend(_date_field_findings(rel, fields))
     findings.extend(_status_findings(rel, path, spec, fields))
@@ -195,6 +198,24 @@ def _metadata_fields(text: str) -> Dict[str, str]:
         if name not in fields:
             fields[name] = value
     return fields
+
+
+def _metadata_order_findings(
+    rel: str,
+    spec: DecisionRecordMetadataSpec,
+    text: str,
+) -> List[str]:
+    expected = decision_metadata_field_order(spec.prefix)
+    if not expected:
+        return []
+    if normalize_decision_metadata_block(text, spec.prefix) == text:
+        return []
+    return [
+        '{}: body metadata fields must appear in canonical order: {}'.format(
+            rel,
+            ', '.join(expected),
+        )
+    ]
 
 
 def _required_field_findings(

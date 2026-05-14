@@ -14,6 +14,7 @@ import re
 from typing import Dict
 from typing import List
 from typing import Optional
+from typing import Sequence
 from typing import Tuple
 
 # ============================================================================
@@ -31,6 +32,8 @@ _METADATA_FIELD_ORDER = {
         'Decision Version',
         'Decision Change Date',
         'Record Review Date',
+        'Supersedes',
+        'Superseded By',
         'Scope',
         'Constraints',
         'Reference map',
@@ -42,6 +45,8 @@ _METADATA_FIELD_ORDER = {
         'Decision Version',
         'Decision Change Date',
         'Record Review Date',
+        'Supersedes',
+        'Superseded By',
         'Scope',
         'Reference map',
     ),
@@ -84,6 +89,11 @@ def normalize_decision_metadata_block(text: str, kind: str) -> str:
         return text
     lines[start:end] = rendered
     return '\n'.join(lines).rstrip() + '\n'
+
+
+def decision_metadata_field_order(kind: str) -> Sequence[str]:
+    """Return the canonical body metadata field order for one decision family."""
+    return _METADATA_FIELD_ORDER.get(kind, ())
 
 
 # ============================================================================

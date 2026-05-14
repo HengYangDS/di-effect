@@ -17,12 +17,12 @@ links:
 
 # DEC-006: Enterprise Agentic Control Plane
 
-- **Record Review Date**: 2026-05-13
 - **Decision Makers**: Architecture Committee | Repository Steward
 - **Status**: Superseded
 - **Decision Date**: 2026-03-08
 - **Decision Version**: 1.1
 - **Decision Change Date**: 2026-05-12
+- **Record Review Date**: 2026-05-13
 - **Superseded By**: DEC-009
 - **Scope**: Historical control-plane model | Provider boundary | Archive
 - **Reference map**: [DEC Index](../dec-index.md)

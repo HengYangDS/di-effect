@@ -15,13 +15,13 @@ links:
 
 # ADR-029: MapBackend Strategy and Diagnostics
 
-- **Record Review Date**: 2026-05-13
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P0
 - **Status**: Accepted
 - **Decision Date**: 2026-01-26
 - **Decision Version**: 1.6
 - **Decision Change Date**: 2026-03-01
+- **Record Review Date**: 2026-05-13
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core / map_backend
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)

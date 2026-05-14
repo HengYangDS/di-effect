@@ -6,14 +6,15 @@ Date: 2026-05-13
 # Decision Record Governance Closeout Plan
 
 - **Status**: Active
-- **Last Updated**: 2026-05-13
-- **Scope**: ADR/DEC governance closeout, validation, local archive route, and post-closeout backlog
+- **Last Updated**: 2026-05-14
+- **Scope**: ADR/DEC governance closeout state, validation, local archive route, and residual policy
 - **Owner**: Architecture Committee
 - **Reference map**: [Decision Record System Audit](decision-record-system-audit.md)
 
-This plan defines the closeout design for the ADR/DEC repair program. It is intentionally stricter
-than a migration checklist: it describes the end state that must hold before the OpenSpec change can
-be archived and the task branch can be exported for review.
+This document now records the completed local closeout design and the state that future ADR/DEC
+changes must preserve. It is intentionally stricter than a migration checklist: it defines the
+properties that must stay machine-checkable after the OpenSpec change has been archived and the task
+branch has been closed locally.
 
 ---
 
@@ -39,18 +40,19 @@ closed.
 
 ## Non-Negotiable End State
 
-| Dimension    | Required End State                                                                  |
-| ------------ | ----------------------------------------------------------------------------------- |
-| Authority    | ADR owns architecture; DEC owns tooling/process; OpenSpec owns live behavior specs. |
-| Lifecycle    | Accepted records live in `accepted/`; superseded records live in `archive/`.        |
-| Versioning   | `Decision Version` and `Decision Change Date` match the latest ledger row.          |
-| Changelog    | Primary records use `Decision Change Ledger`, not `Version History`.                |
-| Review clock | `Record Review Date` records maintenance without changing decision authority.       |
-| Frontmatter  | DEC uses `decision_changed` and `record_reviewed`; `updated` is invalid.            |
-| Supersession | Supersession edges are bidirectional and acyclic.                                   |
-| Code links   | Forward rows are authored; reverse rows are generated and order-stable.             |
-| Registry     | DocOS classifies ADR/DEC primary records as `decision` with matching status.        |
-| Policy       | Changed-scope policy runs ADR/DEC gates and fails on drift.                         |
+| Dimension     | Required End State                                                                  |
+| ------------- | ----------------------------------------------------------------------------------- |
+| Authority     | ADR owns architecture; DEC owns tooling/process; OpenSpec owns live behavior specs. |
+| Lifecycle     | Accepted records live in `accepted/`; superseded records live in `archive/`.        |
+| Versioning    | `Decision Version` and `Decision Change Date` match the latest ledger row.          |
+| Changelog     | Primary records use `Decision Change Ledger`, not `Version History`.                |
+| Review clock  | `Record Review Date` records maintenance without changing decision authority.       |
+| Frontmatter   | ADR and DEC use canonical decision frontmatter; legacy `updated` is invalid.        |
+| Body metadata | ADR and DEC body metadata follows the canonical family order.                       |
+| Supersession  | Supersession edges are bidirectional and acyclic.                                   |
+| Code links    | Forward rows are authored; reverse rows are generated and order-stable.             |
+| Registry      | DocOS classifies ADR/DEC primary records as `decision` with matching status.        |
+| Policy        | Changed-scope policy runs ADR/DEC gates and fails on drift.                         |
 
 ---
 
@@ -78,6 +80,7 @@ Closeout requirement:
 - [x] All primary records use `Decision Change Ledger`.
 - [x] All primary ADR and DEC files expose the canonical frontmatter header.
 - [x] Primary frontmatter order and H1 spacing are checked as machine-readable structure.
+- [x] Primary body metadata order is normalized and checked as machine-readable structure.
 - [x] Deprecated primary fields are absent from ADR/DEC primary records.
 
 ### Layer 3: Governance Mechanism
@@ -92,6 +95,8 @@ Closeout requirement:
 - [x] DEC metadata check validates record shape, frontmatter, dates, status, ledger, family index,
   and map coverage.
 - [x] Decision integrity validates registry status, supersession graph, and cross-family invariants.
+- [x] Decision family symmetry validates ADR/DEC surface parity and governance closeout-document
+  consistency.
 - [x] ADR/DEC implementation-link checks validate authored forward rows, concrete impact text, and
   derived reverse rows.
 
@@ -120,14 +125,16 @@ Closeout requirement:
 
 ---
 
-## Complete Landing Route
+## Completed Landing Route
+
+The route below is historical evidence for the completed local closeout. It is not an active
+instruction queue.
 
 ### Phase A: Stabilize Current Branch
 
-1. Keep the current task branch based on `dev`.
-1. Keep the existing pre-rebase stash until review is complete.
-1. Do not stage or commit partial subsets of the decision-record migration.
-1. Run one final policy pass after any documentation or generated artifact change.
+1. The task branch stayed based on `dev`.
+1. Decision-record migration edits landed as coherent local commits.
+1. Final policy passes were run after documentation, generated artifact, and OpenSpec changes.
 
 Exit condition: working tree contains one coherent ADR/DEC governance diff and policy passes.
 
@@ -158,34 +165,32 @@ Exit condition: local commit(s) preserve the same passing policy result.
 
 ### Phase D: OpenSpec Archive
 
-After review and commit:
+The repair program archived its OpenSpec changes through the official lifecycle command, then
+regenerated affected artifacts and reran policy.
 
 ```bash
 di-effect repo openspec official validate --changes
 di-effect repo openspec check change-completeness
 di-effect repo openspec check artifact-paths
-di-effect repo openspec official archive repair-decision-record-governance
+di-effect repo openspec official archive <decision-record-change>
 ```
 
-Then regenerate any changed docs artifacts required by the archive operation and run policy again.
-
-Exit condition: the active change folder is archived through official OpenSpec semantics and policy
-still passes.
+Exit condition: archived change folders, live specs, generated docs, and policy gates agree.
 
 ### Phase E: Branch Export or Local Close
 
-Selected route for this batch: local closure.
+Selected route for this repair program: local closure.
 
 For remote review only:
 
 ```bash
-di-effect repo task-branch export-submit task/fix-adr-versioning --push
+di-effect repo task-branch export-submit task/<task-id> --push
 ```
 
 For local closure after integration:
 
 ```bash
-di-effect repo task-branch closeout task/fix-adr-versioning
+di-effect repo task-branch closeout task/<task-id>
 ```
 
 Do not publish `task/*` or `integration/*` branches.
@@ -194,31 +199,34 @@ Do not publish `task/*` or `integration/*` branches.
 
 ## Validation Matrix
 
-| Gate                                                                                                                               | Purpose                                   | Required for Closeout |
-| ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | --------------------- |
-| `di-effect docs check quality adr-metadata`                                                                                        | ADR record shape and ledger               | Yes                   |
-| `di-effect docs check quality dec-metadata`                                                                                        | DEC record shape, frontmatter, and ledger | Yes                   |
-| `di-effect docs check quality decision-integrity`                                                                                  | Cross-family registry and supersession    | Yes                   |
-| `di-effect docs check quality adr-code-links`                                                                                      | ADR implementation links                  | Yes                   |
-| `di-effect docs check quality dec-code-links`                                                                                      | DEC implementation links                  | Yes                   |
-| `di-effect docs sync registry --check`                                                                                             | DocOS registry drift                      | Yes                   |
-| `di-effect docs toctree --check`                                                                                                   | Navigation drift                          | Yes                   |
-| `di-effect repo openspec official validate --changes`                                                                              | OpenSpec change validity                  | Yes before archive    |
-| `di-effect repo openspec check change-completeness`                                                                                | OpenSpec completeness                     | Yes before archive    |
-| `di-effect policy run --working-tree-scope --mode fast --docs-changed-only --mypy-changed-only --cli-changed-only --mermaid-cache` | Full changed-scope gate                   | Yes                   |
+| Gate                                                                                                                               | Purpose                                               | Required for Closeout |
+| ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | --------------------- |
+| `di-effect docs check quality adr-metadata`                                                                                        | ADR record shape, body metadata order, and ledger     | Yes                   |
+| `di-effect docs check quality dec-metadata`                                                                                        | DEC record shape, frontmatter, body order, and ledger | Yes                   |
+| `di-effect docs check quality decision-integrity`                                                                                  | Cross-family registry and supersession                | Yes                   |
+| `di-effect docs check quality decision-family-symmetry`                                                                            | Family surface parity and governance-doc consistency  | Yes                   |
+| `di-effect docs check quality adr-code-links`                                                                                      | ADR implementation links                              | Yes                   |
+| `di-effect docs check quality dec-code-links`                                                                                      | DEC implementation links                              | Yes                   |
+| `di-effect docs sync registry --check`                                                                                             | DocOS registry drift                                  | Yes                   |
+| `di-effect docs toctree --check`                                                                                                   | Navigation drift                                      | Yes                   |
+| `di-effect repo openspec official validate --changes`                                                                              | OpenSpec change validity                              | Yes before archive    |
+| `di-effect repo openspec check change-completeness`                                                                                | OpenSpec completeness                                 | Yes before archive    |
+| `di-effect policy run --working-tree-scope --mode fast --docs-changed-only --mypy-changed-only --cli-changed-only --mermaid-cache` | Full changed-scope gate                               | Yes                   |
 
 ---
 
 ## Residual Backlog After Closeout
 
-No correctness backlog remains for the ADR/DEC closeout surface. README tables, dependency maps,
-canonical ADR/DEC frontmatter, concrete implementation-link impact text, semantic version ledgers,
-and the guarded decision update CLI are now covered by repository checks.
+No correctness backlog remains for the ADR/DEC closeout surface. README summaries, record indexes,
+dependency maps, canonical ADR/DEC frontmatter, canonical body metadata order, concrete
+implementation-link impact text, semantic version ledgers, the generated decision graph, and guarded
+decision authoring commands are now covered by repository checks.
 
 ---
 
 ## Closeout Decision
 
-This branch is ready for closeout review when the final policy pass succeeds after this document and
-the OpenSpec task list are synchronized. The only intentionally open action should be the official
-OpenSpec archive step, because archive should occur after review accepts the change.
+The ADR/DEC governance surface is locally closed when the task branch has been integrated into
+`dev`, the associated OpenSpec change is archived, the generated artifacts are synchronized, and the
+validation matrix above passes. Future enhancements must open a new change rather than treating this
+document as an active backlog.

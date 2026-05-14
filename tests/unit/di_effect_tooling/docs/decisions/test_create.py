@@ -79,7 +79,10 @@ def test_decision_create_writes_canonical_dec_record(
     assert_check_success(
         messages,
         'Decision create',
-        detail='DEC-012 created at docs/dec/accepted/dec-012-decision-creation-flow.md',
+        detail=(
+            'DEC-012 created at docs/dec/accepted/dec-012-decision-creation-flow.md; '
+            'precheck: 0 derived artifact(s) planned'
+        ),
     )
 
 
@@ -98,7 +101,10 @@ def test_decision_create_dry_run_does_not_write(
     assert_check_success(
         messages,
         'Decision create',
-        detail='DEC-012 dry-run: docs/dec/accepted/dec-012-decision-creation-flow.md',
+        detail=(
+            'DEC-012 dry-run: docs/dec/accepted/dec-012-decision-creation-flow.md; '
+            'precheck: 1 file(s) planned'
+        ),
     )
 
 

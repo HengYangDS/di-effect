@@ -63,6 +63,8 @@ _README_REQUIRED_TOKENS = (
     'di-effect docs check quality decision-integrity',
     'di-effect docs check quality decision-boundary',
 )
+_SYSTEM_AUDIT_PATH = Path('docs/operations/decision-record-system-audit.md')
+_CLOSEOUT_PLAN_PATH = Path('docs/operations/decision-record-closeout-plan.md')
 
 # ============================================================================
 # Public API
@@ -77,6 +79,7 @@ def run(args: object) -> int:
     findings: List[str] = []
     findings.extend(_family_set_findings(families))
     findings.extend(_shared_contract_findings(families))
+    findings.extend(_governance_document_findings(root))
     for family in families:
         findings.extend(_family_surface_findings(root, family))
     return emit_findings(
@@ -105,6 +108,40 @@ def _family_set_findings(families: Sequence[DecisionRecordFamilySpec]) -> List[s
     if len(set(prefixes)) != len(prefixes):
         findings.append('decision family prefixes must be unique')
     return findings
+
+
+def _governance_document_findings(root: Path) -> List[str]:
+    findings: List[str] = []
+    audit_text = _read_optional_text(root / _SYSTEM_AUDIT_PATH)
+    closeout_text = _read_optional_text(root / _CLOSEOUT_PLAN_PATH)
+    if not audit_text or not closeout_text:
+        return findings
+    if (
+        'No correctness backlog remains' in closeout_text
+        and '## Residual Watch Items' in audit_text
+    ):
+        findings.append(
+            '{}: residual watch-item section contradicts the closeout plan no-correctness-backlog state'.format(
+                _SYSTEM_AUDIT_PATH.as_posix()
+            )
+        )
+    if (
+        'This branch is ready for closeout review' in closeout_text
+        or 'only intentionally open action should be the official OpenSpec archive step'
+        in closeout_text
+    ):
+        findings.append(
+            '{}: closeout document must describe the completed local closeout state, not pre-closeout instructions'.format(
+                _CLOSEOUT_PLAN_PATH.as_posix()
+            )
+        )
+    return findings
+
+
+def _read_optional_text(path: Path) -> str:
+    if not path.is_file():
+        return ''
+    return read_text(path, encoding='utf-8')
 
 
 def _shared_contract_findings(families: Sequence[DecisionRecordFamilySpec]) -> List[str]:
@@ -239,7 +276,7 @@ def _template_surface_findings(root: Path, family: DecisionRecordFamilySpec) -> 
     findings: List[str] = []
     for path in sorted((root / metadata.template_root).glob('*.md')):
         rel = _format_path(root, path)
-        text = path.read_text(encoding='utf-8')
+        text = read_text(path, encoding='utf-8')
         findings.extend(_sample_identifier_findings(metadata.prefix, rel, text))
         findings.extend(_template_metadata_order_findings(metadata, rel, text))
     return findings
