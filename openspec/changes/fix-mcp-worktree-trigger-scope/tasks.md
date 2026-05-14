@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 13/17 completed
+- Progress: 14/17 completed
 - Last Updated: 2026-05-14
 
 ---
@@ -41,7 +41,7 @@
 
 - [ ] 14. Integrate the docs line-break repair and verify remote CI.
 - [ ] 15. Archive this OpenSpec change after live specs sync and remote CI is green.
-- [ ] 16. Unlock and close out the residual
+- [x] 16. Unlock and close out the residual
   `task/fix-mcp-post-create-and-decision-fixtures-handoff-20260514-123744` worktree, then rerun
   `di-effect repo task-branch audit-closeout`.
 - [ ] 17. Retire this closeout-solidification task worktree after the final remote CI pass.
