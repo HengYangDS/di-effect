@@ -1,10 +1,10 @@
 ---
-id: DEC-0000-short-slug
+id: DEC-000-short-slug
 kind: DEC
 status: Draft
 owner: '[team or individual]'
 date: YYYY-MM-DD
-decision_version: X.Y
+decision_version: 1.0
 decision_changed: YYYY-MM-DD
 record_reviewed: YYYY-MM-DD
 summary: '[one-line summary]'
@@ -13,13 +13,13 @@ superseded_by:
 links:
 ---
 
-# DEC-0000: [English Title]
+# DEC-000: [English Title]
 
 - **Record Review Date**: YYYY-MM-DD
 - **Decision Makers**: [Team] | [Role]
 - **Status**: Draft | Accepted | Superseded
 - **Decision Date**: YYYY-MM-DD
-- **Decision Version**: X.Y
+- **Decision Version**: 1.0
 - **Decision Change Date**: YYYY-MM-DD
 - **Scope**: [SDD workflow | Modeling tools | Quality tooling | Control plane | ...]
 - **Reference map**: [DEC Index](../dec-index.md)
@@ -29,6 +29,9 @@ Reference maps:
 - [ADR Index](../../adr/README.md)
 - [OpenSpec Change Workflow](../../../openspec/changes/README.md)
 - [Decision Record Operating Model][ref-1]
+
+Prefer `di-effect docs decision create DEC --title "..." --decision-date YYYY-MM-DD` for new
+records so the initial frontmatter, ledger, and generated artifacts start from one transaction.
 
 ---
 
@@ -96,6 +99,9 @@ Key implementation details or migration steps.
 - [ ] For semantic updates after acceptance, run
   `di-effect docs decision update --from-version ... --dry-run`, review the planned transition, then
   rerun without `--dry-run`.
+- [ ] Run `di-effect docs check quality decision-version-guard`.
+- [ ] Regenerate generated decision artifacts with
+  `di-effect docs check quality decision-artifacts --update-derived`.
 - [ ] Run `di-effect docs check quality dec-metadata`.
 - [ ] Run `di-effect docs check quality dec-code-links`.
 - [ ] Run `di-effect docs check quality decision-integrity`.

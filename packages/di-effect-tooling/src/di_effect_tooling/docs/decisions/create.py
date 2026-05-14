@@ -1,0 +1,360 @@
+"""Decision-record creation runtime.
+
+Responsibility: create one ADR/DEC primary record with canonical metadata and ledger shape.
+Usage: invoked by ``di-effect docs decision create``.
+Boundary: initial primary-record scaffold and derived artifact refresh only; decision prose quality
+remains a review responsibility.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import re
+from pathlib import Path
+from typing import Dict
+from typing import List
+from typing import NamedTuple
+from typing import Optional
+
+from di_effect_tooling.docs.decisions.transaction import TextUpdate
+from di_effect_tooling.docs.decisions.transaction import apply_text_updates
+from di_effect_tooling.docs.quality.decisions._decision_ledger import (
+    decision_change_ledger_findings,
+)
+from di_effect_tooling.docs.quality.decisions.decision_automation.artifacts import (
+    plan_decision_artifact_updates,
+)
+from di_effect_tooling.docs.quality.scan_runtime import emit_findings
+from di_effect_tooling.repo.runtime.paths.root import repo_root
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_DATE_RE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
+_FIELD_RE = re.compile(
+    r'^-\s+\*\*(?P<name>[^*]+)\*\*:[ \t]*(?P<value>.*?)[ \t]*$',
+    re.MULTILINE,
+)
+_KIND_ROOTS = {'ADR': Path('docs/adr'), 'DEC': Path('docs/dec')}
+_InputValidation = NamedTuple(
+    '_InputValidation',
+    [
+        ('findings', List[str]),
+        ('decision_date', str),
+        ('review_date', str),
+    ],
+)
+_RecordDraft = NamedTuple(
+    '_RecordDraft',
+    [
+        ('kind', str),
+        ('record_id', str),
+        ('slug', str),
+        ('title', str),
+        ('owner', str),
+        ('decision_date', str),
+        ('review_date', str),
+        ('summary', str),
+        ('scope', str),
+        ('decision_makers', str),
+        ('priority', str),
+        ('authority_delta', str),
+    ],
+)
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def run(args: object) -> int:
+    """Create one ADR or DEC primary record and refresh derived decision artifacts."""
+    root = repo_root()
+    kind = str(getattr(args, 'kind', '') or '').strip().upper()
+    title = str(getattr(args, 'title', '') or '').strip()
+    validation = _input_validation(args, kind, title)
+    if validation.findings:
+        return emit_findings('Decision create', validation.findings)
+    record_id = _record_id(root, kind, getattr(args, 'record_id', None))
+    slug = _slug(str(getattr(args, 'slug', '') or title))
+    path = root / _KIND_ROOTS[kind] / 'accepted' / '{}-{}.md'.format(record_id.lower(), slug)
+    if path.exists():
+        return emit_findings(
+            'Decision create', ['{} already exists'.format(_format_path(root, path))]
+        )
+    text = _render_record(
+        _RecordDraft(
+            kind=kind,
+            record_id=record_id,
+            slug=slug,
+            title=title,
+            owner=str(getattr(args, 'owner', '') or 'architecture-committee').strip(),
+            decision_date=validation.decision_date,
+            review_date=validation.review_date,
+            summary=str(getattr(args, 'summary', '') or title).strip(),
+            scope=str(getattr(args, 'scope', '') or _default_scope(kind)).strip(),
+            decision_makers=str(
+                getattr(args, 'decision_makers', '')
+                or 'Architecture Committee | Repository Steward'
+            ).strip(),
+            priority=str(getattr(args, 'priority', '') or 'P1').strip(),
+            authority_delta=str(
+                getattr(args, 'authority_delta', '') or 'Initial accepted {} ruling.'.format(kind)
+            ).strip(),
+        )
+    )
+    ledger_findings = _generated_ledger_findings(root, path, record_id, text)
+    if ledger_findings:
+        return emit_findings('Decision create', ledger_findings)
+    artifact_updates = []
+    if bool(getattr(args, 'refresh_derived', True)):
+        artifact_updates, artifact_findings = plan_decision_artifact_updates(
+            record_overrides={path.resolve(): text}
+        )
+        if artifact_findings:
+            return emit_findings('Decision create', artifact_findings)
+    updates = [
+        TextUpdate(path=path, before='', after=text),
+        *[
+            TextUpdate(path=update.path, before=update.before, after=update.after)
+            for update in artifact_updates
+        ],
+    ]
+    updates = [update for update in updates if update.before != update.after]
+    if bool(getattr(args, 'dry_run', False)):
+        return emit_findings(
+            'Decision create',
+            [],
+            success_detail='{} dry-run: {}'.format(record_id, _format_path(root, path)),
+        )
+    apply_text_updates(updates)
+    return emit_findings(
+        'Decision create',
+        [],
+        success_detail='{} created at {}'.format(record_id, _format_path(root, path)),
+    )
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _required_date(args: object, attr: str, option: str, findings: List[str]) -> str:
+    value = _date_arg(args, attr)
+    if not value:
+        findings.append('{} is required'.format(option))
+    elif not _DATE_RE.match(value):
+        findings.append('{} must use YYYY-MM-DD'.format(option))
+    return value
+
+
+def _input_validation(args: object, kind: str, title: str) -> _InputValidation:
+    findings: List[str] = []
+    if kind not in _KIND_ROOTS:
+        findings.append('--kind must be ADR or DEC')
+    if not title:
+        findings.append('--title is required')
+    decision_date = _required_date(args, 'decision_date', '--decision-date', findings)
+    review_date = _date_arg(args, 'review_date') or decision_date
+    if review_date and not _DATE_RE.match(review_date):
+        findings.append('--review-date must use YYYY-MM-DD')
+    if decision_date and review_date and review_date < decision_date:
+        findings.append('--review-date must not be earlier than --decision-date')
+    return _InputValidation(
+        findings=findings,
+        decision_date=decision_date,
+        review_date=review_date,
+    )
+
+
+def _date_arg(args: object, attr: str) -> str:
+    return str(getattr(args, attr, '') or '').strip()
+
+
+def _generated_ledger_findings(root: Path, path: Path, record_id: str, text: str) -> List[str]:
+    ledger_findings = decision_change_ledger_findings(
+        _format_path(root, path),
+        text,
+        _metadata_fields(text),
+        root=root,
+        record_path=path,
+    )
+    if not ledger_findings:
+        return []
+    return [
+        '{}: generated initial ledger would violate decision-ledger quality'.format(record_id),
+        *ledger_findings,
+    ]
+
+
+def _metadata_fields(text: str) -> Dict[str, str]:
+    fields: Dict[str, str] = {}
+    for match in _FIELD_RE.finditer(text):
+        fields.setdefault(match.group('name').strip(), match.group('value').strip())
+    return fields
+
+
+def _record_id(root: Path, kind: str, explicit: Optional[str]) -> str:
+    value = str(explicit or '').strip().upper()
+    if value:
+        return value
+    numbers: List[int] = []
+    for folder in ('accepted', 'archive'):
+        for path in (root / _KIND_ROOTS[kind] / folder).glob('{}-*.md'.format(kind.lower())):
+            match = re.match(r'{}-(\d{{3}})-'.format(kind.lower()), path.name)
+            if match:
+                numbers.append(int(match.group(1)))
+    return '{}-{:03d}'.format(kind, max(numbers or [0]) + 1)
+
+
+def _render_record(draft: _RecordDraft) -> str:
+    lines = [
+        '---',
+        'id: {}-{}'.format(draft.record_id, draft.slug),
+        'kind: {}'.format(draft.kind),
+        'status: accepted',
+        'owner: {}'.format(draft.owner),
+        'date: {}'.format(draft.decision_date),
+        'decision_version: 1.0',
+        'decision_changed: {}'.format(draft.decision_date),
+        'record_reviewed: {}'.format(draft.review_date),
+        "summary: '{}'".format(draft.summary.replace("'", "''")),
+        'supersedes:',
+        'superseded_by:',
+        'links:',
+        '---',
+        '',
+        '# {}: {}'.format(draft.record_id, draft.title),
+        '',
+        '- **Record Review Date**: {}'.format(draft.review_date),
+        '- **Decision Makers**: {}'.format(draft.decision_makers),
+    ]
+    if draft.kind == 'ADR':
+        lines.append('- **Priority**: {}'.format(draft.priority))
+    lines.extend(
+        [
+            '- **Status**: Accepted',
+            '- **Decision Date**: {}'.format(draft.decision_date),
+            '- **Decision Version**: 1.0',
+            '- **Decision Change Date**: {}'.format(draft.decision_date),
+            '- **Scope**: {}'.format(draft.scope),
+        ]
+    )
+    if draft.kind == 'ADR':
+        lines.append('- **Constraints**: See [Constraints](#constraints)')
+    lines.extend(
+        [
+            '- **Reference map**: [{} Index](../{}-index.md)'.format(
+                draft.kind, draft.kind.lower()
+            ),
+            '',
+            '---',
+            '',
+        ]
+    )
+    lines.extend(_body_sections(draft))
+    lines.extend(
+        [
+            '## Decision Change Ledger',
+            '',
+            '| Version | Date       | Change Class | Authority Delta | Evidence                                                        |',
+            '| ------- | ---------- | ------------ | --------------- | --------------------------------------------------------------- |',
+            '| 1.0     | {} | Accepted     | {} | {} |'.format(
+                draft.decision_date,
+                draft.authority_delta,
+                _initial_evidence(draft.kind),
+            ),
+            '',
+        ]
+    )
+    return '\n'.join(lines)
+
+
+def _body_sections(draft: _RecordDraft) -> List[str]:
+    if draft.kind == 'ADR':
+        sections = [
+            ('Background', draft.summary),
+            (
+                'Problem Statement',
+                '{} needs an explicit architecture ruling inside {}.'.format(
+                    draft.title,
+                    draft.scope,
+                ),
+            ),
+            (
+                'Constraints',
+                'Changes to this ruling must use the governed ADR/DEC semantic ledger path.',
+            ),
+            ('Decision', draft.authority_delta),
+            (
+                'Rationale',
+                'Recording the ruling as an ADR keeps cross-cutting architecture authority reviewable.',
+            ),
+            (
+                'Impact Assessment',
+                'Concrete implementation, specification, registry, and proof links must be added '
+                'when the ruling binds those surfaces.',
+            ),
+            (
+                'Alternatives',
+                'Rejected alternatives belong in this section when they materially affect the ruling.',
+            ),
+            (
+                'References',
+                'Primary evidence for the initial ruling is the problem statement and decision body.',
+            ),
+        ]
+    else:
+        sections = [
+            ('Context', draft.summary),
+            ('Decision', draft.authority_delta),
+            (
+                'Consequences',
+                '{} now governs {} and later changes must use semantic decision updates.'.format(
+                    draft.title,
+                    draft.scope,
+                ),
+            ),
+            (
+                'References',
+                'Primary evidence for the initial ruling is the decision and consequences body.',
+            ),
+        ]
+    lines: List[str] = []
+    for heading, body in sections:
+        lines.extend(
+            [
+                '## {}'.format(heading),
+                '',
+                body,
+                '',
+            ]
+        )
+    return lines
+
+
+def _initial_evidence(kind: str) -> str:
+    if kind == 'ADR':
+        return '[Problem Statement](#problem-statement) + [Decision](#decision)'
+    return '[Consequences](#consequences) + [Decision](#decision)'
+
+
+def _default_scope(kind: str) -> str:
+    if kind == 'ADR':
+        return 'Architecture boundary'
+    return 'Tooling and process authority'
+
+
+def _slug(value: str) -> str:
+    slug = re.sub(r'[^a-z0-9]+', '-', value.lower()).strip('-')
+    return slug or 'decision'
+
+
+def _format_path(root: Path, path: Path) -> str:
+    try:
+        return path.relative_to(root).as_posix()
+    except ValueError:
+        return path.as_posix()

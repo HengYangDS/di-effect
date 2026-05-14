@@ -18,10 +18,11 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.docs.decisions.ledger_quality import is_generic_authority_delta
+from di_effect_tooling.docs.decisions.ledger_quality import authority_delta_findings
 from di_effect_tooling.docs.decisions.ledger_quality import is_generic_ledger_evidence
 from di_effect_tooling.docs.decisions.ledger_quality import is_underspecific_ledger_evidence
 from di_effect_tooling.docs.decisions.ledger_references import ledger_evidence_reference_findings
+from di_effect_tooling.docs.decisions.ledger_references import ledger_evidence_references
 
 # ============================================================================
 # Types and Constants
@@ -39,6 +40,7 @@ _LEDGER_HEADING = '## Decision Change Ledger'
 _DEPRECATED_LEDGER_HEADING = '## Version History'
 _LEDGER_HEADER = ('version', 'date', 'change class', 'authority delta', 'evidence')
 _CHANGE_CLASSES = {'Accepted', 'Amended', 'Clarified', 'Mechanized', 'Superseded'}
+_BROAD_BODY_ANCHORS = {'context', 'decision', 'summary', 'evidence'}
 
 # ============================================================================
 # Public API
@@ -231,14 +233,13 @@ def _row_value_findings(
                 row.change_class,
             )
         )
-    if not row.authority_delta:
-        findings.append('{}: Decision Change Ledger authority delta must be non-empty'.format(rel))
-    elif is_generic_authority_delta(row.authority_delta):
-        findings.append(
-            '{}: Decision Change Ledger authority delta must describe the concrete authority change'.format(
-                rel
-            )
+    findings.extend(
+        authority_delta_findings(
+            '{}: Decision Change Ledger'.format(rel),
+            row.change_class,
+            row.authority_delta,
         )
+    )
     if not row.evidence:
         findings.append('{}: Decision Change Ledger evidence must be non-empty'.format(rel))
     elif is_generic_ledger_evidence(row.evidence):
@@ -262,7 +263,63 @@ def _row_value_findings(
                 label='{}: Decision Change Ledger evidence'.format(rel),
             )
         )
+        findings.extend(
+            _evidence_kind_findings(
+                rel,
+                row,
+                ledger_evidence_references(
+                    root=root,
+                    record_path=record_path,
+                    record_text=text,
+                    evidence=row.evidence,
+                    label='{}: Decision Change Ledger evidence'.format(rel),
+                ),
+            )
+        )
     return findings
+
+
+def _evidence_kind_findings(
+    rel: str,
+    row: _LedgerRow,
+    references: Sequence[object],
+) -> List[str]:
+    kinds = {str(getattr(reference, 'kind', '') or '') for reference in references}
+    if not kinds:
+        return []
+    if row.change_class == 'Accepted' and 'body-anchor' not in kinds:
+        return [
+            '{}: Accepted ledger evidence must include a decision-record body anchor'.format(rel)
+        ]
+    if row.change_class in {'Amended', 'Clarified'} and not kinds.intersection(
+        {'body-anchor', 'repo-path-anchor', 'repo-path', 'openspec-spec-scenario'}
+    ):
+        return [
+            '{}: {} ledger evidence must include a body, repo, or spec reference'.format(
+                rel,
+                row.change_class,
+            )
+        ]
+    if row.change_class == 'Mechanized' and not kinds.difference({'body-anchor'}):
+        anchors = {
+            str(getattr(reference, 'anchor', '') or '').strip().lower() for reference in references
+        }
+        if anchors.difference(_BROAD_BODY_ANCHORS):
+            return []
+        return [
+            '{}: Mechanized ledger evidence must include code, spec, proof, registry, generated-artifact, or specific body evidence'.format(
+                rel
+            )
+        ]
+    if row.change_class == 'Superseded' and not kinds.intersection(
+        {'body-anchor', 'repo-path-anchor', 'registry-artifact'}
+    ):
+        return [
+            '{}: Superseded ledger evidence must include supersession body or registry evidence'.format(
+                rel
+            )
+        ]
+    return []
 
 
 def _ledger_order_findings(rel: str, rows: Sequence[_LedgerRow]) -> List[str]:

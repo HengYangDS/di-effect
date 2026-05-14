@@ -125,9 +125,10 @@ def test_decision_artifacts_update_rewrites_indexes_and_maps(
     exit_code = module.run(TestNamespace(update_derived=True))
 
     assert exit_code == 0
-    assert_check_success(messages, 'Decision artifacts', detail='4 derived artifact(s) updated')
+    assert_check_success(messages, 'Decision artifacts', detail='5 derived artifact(s) updated')
     adr_index = (tmp_path / 'docs' / 'adr' / 'adr-index.md').read_text(encoding='utf-8')
     dec_map = (tmp_path / 'docs' / 'dec' / 'dec-dependency-map.md').read_text(encoding='utf-8')
+    graph = (tmp_path / 'docs' / '_generated' / 'decision-graph.md').read_text(encoding='utf-8')
     assert '## Index\n\n<!-- decision-record-index:begin -->' in adr_index
     assert '[ADR-001](accepted/adr-001-alpha.md)' in adr_index
     assert 'Alpha | 1.0     | 2026-05-12 | 2026-05-13' in adr_index
@@ -135,6 +136,8 @@ def test_decision_artifacts_update_rewrites_indexes_and_maps(
     assert 'Beta  | 1.0     | 2026-05-12 | 2026-05-13' in adr_index
     assert '## Reference Map\n\n<!-- decision-dependency-map:begin -->' in dec_map
     assert '[DEC-001](accepted/dec-001-alpha.md) | DEC-002' in dec_map
+    assert '# Decision Knowledge Graph' in graph
+    assert '[ADR-001](../adr/accepted/adr-001-alpha.md)' in graph
 
 
 def test_decision_artifacts_use_frontmatter_as_machine_truth(
@@ -189,3 +192,4 @@ def test_decision_artifacts_check_reports_stale_generated_blocks(
     report = assert_failure_metadata(reports, 'Decision artifacts')
     assert 'docs/adr/adr-index.md: generated decision index is out of date' in report
     assert 'docs/dec/dec-dependency-map.md: generated dependency map is out of date' in report
+    assert 'docs/_generated/decision-graph.md: generated decision graph is out of date' in report

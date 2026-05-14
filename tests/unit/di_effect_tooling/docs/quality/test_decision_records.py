@@ -263,6 +263,46 @@ def test_decision_change_ledger_rejects_generic_authority_delta() -> None:
     ]
 
 
+def test_decision_change_ledger_requires_mechanized_evidence_kind(tmp_path: Path) -> None:
+    record = _write(
+        tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md',
+        '\n'.join(
+            [
+                '## Context',
+                '',
+                'Context text.',
+                '',
+                '## Decision',
+                '',
+                'Decision text.',
+                '',
+                '## Decision Change Ledger',
+                '',
+                '| Version | Date       | Change Class | Authority Delta | Evidence                                 |',
+                '| ------- | ---------- | ------------ | --------------- | ---------------------------------------- |',
+                '| 1.1     | 2026-05-13 | Mechanized   | Mechanize guard | [Context](#context) + [Decision](#decision) |',
+                '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | [Context](#context) + [Decision](#decision) |',
+            ]
+        ),
+    )
+
+    findings = module.decision_change_ledger_findings(
+        'docs/dec/accepted/dec-001-demo.md',
+        record.read_text(encoding='utf-8'),
+        {
+            'Decision Change Date': '2026-05-13',
+            'Decision Version': '1.1',
+            'Status': 'Accepted',
+        },
+        root=tmp_path,
+        record_path=record,
+    )
+
+    assert findings == [
+        'docs/dec/accepted/dec-001-demo.md: Mechanized ledger evidence must include code, spec, proof, registry, generated-artifact, or specific body evidence',
+    ]
+
+
 def test_dependency_map_accepts_slugged_first_cell(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+import di_effect_tooling.docs.decisions.transaction as transaction_module
 import di_effect_tooling.docs.decisions.update as module
 from tests._docs_reporting_checks_support import assert_check_success
 from tests._docs_reporting_checks_support import assert_failure_metadata
@@ -307,21 +308,57 @@ def test_decision_update_dry_run_does_not_write_or_refresh_artifacts(
         _decision_record('ADR'),
     )
     messages = capture_lines(monkeypatch)
-    sync_calls = []
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(module, 'sync_decision_artifacts', lambda: sync_calls.append('sync'))
 
     exit_code = module.run(_valid_update_args(dry_run=True, refresh_derived=True))
 
     assert exit_code == 0
     assert record.read_text(encoding='utf-8') == _decision_record('ADR')
-    assert sync_calls == []
     assert_check_success(
         messages,
         'Decision update',
         detail='ADR-001 dry-run: docs/adr/accepted/adr-001-demo.md 1.0 -> 1.1',
     )
+
+
+def test_decision_update_rollback_removes_new_files(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    original_text = _decision_record('DEC')
+    record = _write(
+        tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md',
+        original_text,
+    )
+    new_artifact = tmp_path / 'docs/_generated/new-decision-view.md'
+    existing_artifact = _write(tmp_path / 'docs/_generated/existing.md', 'old\n')
+    original_replace = transaction_module.os.replace
+    replace_calls = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+
+    def _plan_artifacts(**_kwargs: object) -> tuple:
+        return [
+            module.TextUpdate(path=new_artifact, before='', after='new\n'),
+            module.TextUpdate(path=existing_artifact, before='old\n', after='updated\n'),
+        ], []
+
+    def _replace(src: str, dst: str) -> None:
+        replace_calls.append(Path(dst))
+        if len(replace_calls) == 3:
+            raise RuntimeError('simulated write failure')
+        original_replace(src, dst)
+
+    monkeypatch.setattr(module, 'plan_decision_artifact_updates', _plan_artifacts)
+    monkeypatch.setattr(transaction_module.os, 'replace', _replace)
+
+    with pytest.raises(RuntimeError, match='simulated write failure'):
+        module.run(_valid_update_args(record_id='DEC-001', refresh_derived=True))
+
+    assert record.read_text(encoding='utf-8') == original_text
+    assert not new_artifact.exists()
+    assert existing_artifact.read_text(encoding='utf-8') == 'old\n'
 
 
 def test_decision_update_rejects_generic_authority_and_evidence(
@@ -461,15 +498,20 @@ def test_decision_update_refreshes_artifacts_after_successful_write(
         _decision_record('DEC'),
     )
     messages = capture_lines(monkeypatch)
-    sync_calls = []
+    plan_calls = []
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(module, 'sync_decision_artifacts', lambda: sync_calls.append('sync'))
+
+    def _plan_artifacts(**_kwargs: object) -> tuple:
+        plan_calls.append('plan')
+        return [], []
+
+    monkeypatch.setattr(module, 'plan_decision_artifact_updates', _plan_artifacts)
 
     exit_code = module.run(_valid_update_args(record_id='DEC-001', refresh_derived=True))
 
     assert exit_code == 0
-    assert sync_calls == ['sync']
+    assert plan_calls == ['plan']
     assert_check_success(
         messages,
         'Decision update',

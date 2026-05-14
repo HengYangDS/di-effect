@@ -77,18 +77,22 @@ Use a DEC when a change modifies or establishes:
 ADR and DEC use the same family layout. The family README is a landing and operating guide; it is
 not the generated primary-record list.
 
-| Surface             | ADR                              | DEC                              | Role                                            |
-| ------------------- | -------------------------------- | -------------------------------- | ----------------------------------------------- |
-| Landing guide       | `docs/adr/README.md`             | `docs/dec/README.md`             | Boundary, author workflow, and artifact links   |
-| Record index        | `docs/adr/adr-index.md`          | `docs/dec/dec-index.md`          | Generated record list plus reading-order SSOT   |
-| Dependency map      | `docs/adr/adr-dependency-map.md` | `docs/dec/dec-dependency-map.md` | Decision-to-decision reference map              |
-| Implementation link | `docs/adr/adr-code-links.md`     | `docs/dec/dec-code-links.md`     | Authored forward links plus derived reverse map |
-| Template            | `docs/adr/templates/`            | `docs/dec/templates/`            | Starting shape for new primary records          |
+| Surface             | ADR                                  | DEC                                  | Role                                            |
+| ------------------- | ------------------------------------ | ------------------------------------ | ----------------------------------------------- |
+| Landing guide       | `docs/adr/README.md`                 | `docs/dec/README.md`                 | Boundary, author workflow, and artifact links   |
+| Record index        | `docs/adr/adr-index.md`              | `docs/dec/dec-index.md`              | Generated record list plus reading-order SSOT   |
+| Dependency map      | `docs/adr/adr-dependency-map.md`     | `docs/dec/dec-dependency-map.md`     | Decision-to-decision reference map              |
+| Implementation link | `docs/adr/adr-code-links.md`         | `docs/dec/dec-code-links.md`         | Authored forward links plus derived reverse map |
+| Knowledge graph     | `docs/_generated/decision-graph.md`  | `docs/_generated/decision-graph.md`  | Generated cross-family trace graph              |
+| Template            | `docs/adr/templates/`                | `docs/dec/templates/`                | Starting shape for new primary records          |
 
-Generated decision-record indexes are synchronized into the record-index files only. A record family
-is out of sync when its README, record index, dependency map, implementation link registry, DocOS
-registry, and generated artifacts disagree about the active record set or authority boundary. The
-governed family contract is checked by `di-effect docs check quality decision-family-symmetry`.
+Generated decision-record indexes are synchronized into the record-index files only. The generated
+knowledge graph is a derived cross-family projection, not a new authority surface. A record family
+is
+out of sync when its README, record index, dependency map, implementation link registry, knowledge
+graph, DocOS registry, and generated artifacts disagree about the active record set or authority
+boundary. The governed family contract is checked by
+`di-effect docs check quality decision-family-symmetry`.
 
 ---
 
@@ -172,12 +176,45 @@ caller reviewed. Run `--dry-run` first to validate the planned transition withou
 or refreshing generated artifacts, then rerun without `--dry-run` after reviewing the exact record
 path and version transition.
 
+The semantic update command constructs the next record in memory, validates the generated ledger and
+derived artifact plan, and writes the primary record plus derived decision artifacts as one local
+text
+transaction. Dry-run emits the unified diff for the planned primary-record write and does not plan
+or
+write derived artifacts.
+
 Use the refresh command when only derived ADR/DEC indexes and dependency maps need regeneration:
 
 ```bash
 di-effect docs decision refresh
 di-effect docs decision refresh --check
 ```
+
+Refresh never changes primary record authority. It only materializes derived record indexes,
+dependency maps, and the cross-family decision graph from the current ADR/DEC primary records.
+
+### Creation Command
+
+Use the authoring command for initial primary-record scaffolding:
+
+```bash
+di-effect docs decision create DEC \
+  --title "Worktree Lease Remediation" \
+  --decision-date 2026-05-14 \
+  --dry-run
+```
+
+Creation allocates or accepts a record ID, writes canonical frontmatter, creates an initial `1.0`
+ledger row, and refreshes generated decision artifacts unless `--no-refresh-derived` is passed.
+
+### Diff Guard
+
+`di-effect docs check quality decision-version-guard` compares changed ADR/DEC primary records with
+the selected Git base ref. It allows review-date-only refreshes, new `1.0` records, and one
+canonical
+semantic transaction shape: body/frontmatter version clocks advance together, exactly one newest
+ledger row is prepended, and all older ledger rows remain byte-for-byte intact. Arbitrary ledger
+rewrites, version regressions, and split frontmatter/body clocks fail before closeout.
 
 Ledger evidence must identify concrete support: a body section, OpenSpec change/spec, proof output,
 registry artifact, or review artifact. Placeholder text such as `Decision body`, `todo`, `test`,
@@ -189,6 +226,12 @@ Every parsed evidence anchor or repository path must resolve, and external URLs 
 ledger evidence. Generic Authority Delta text such as `update`, `metadata update`, `doc update`,
 `version bump`, or `record maintenance` is invalid because it describes activity rather than
 authority.
+
+Evidence references are classified before enforcement as `body-anchor`, `repo-path`,
+`repo-path-anchor`, `openspec-change`, `openspec-spec-scenario`, `test-proof`, or
+`registry-artifact`. `Accepted` rows need body evidence, `Amended` and `Clarified` rows need body,
+repo, or spec evidence, `Mechanized` rows need code/spec/proof/registry/generated evidence or a
+specific non-broad body anchor, and `Superseded` rows need supersession body or registry evidence.
 
 ---
 
@@ -270,6 +313,7 @@ di-effect docs check quality dec-code-links
 di-effect docs check quality decision-integrity
 di-effect docs check quality decision-artifacts
 di-effect docs check quality decision-family-symmetry
+di-effect docs check quality decision-version-guard
 di-effect docs sync registry --check
 di-effect docs artifacts control --check
 di-effect docs toctree --check
@@ -311,6 +355,7 @@ or DEC edits do not have to rediscover the governance boundary.
 
 | Version | Date       | Change                                                   |
 | ------- | ---------- | -------------------------------------------------------- |
+| 2.9     | 2026-05-14 | Add create CLI, diff guard, transaction, and graph model |
 | 2.8     | 2026-05-14 | Add family-symmetry gate and decision refresh command    |
 | 2.7     | 2026-05-14 | Require resolvable ledger evidence and delta specificity |
 | 2.6     | 2026-05-13 | Define symmetric ADR/DEC family surfaces                 |

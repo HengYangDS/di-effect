@@ -1,6 +1,6 @@
 # Quality Tooling Inventory
 
-- Policy steps: 193
+- Policy steps: 194
 - Policy tools: 146
 - Pre-commit hooks: 65
 - Pre-commit tools: 61
@@ -46,9 +46,9 @@
 
 | Mode      | Listed Steps | Will Run Steps |
 | --------- | -----------: | -------------: |
-| local     |          171 |            158 |
-| full      |          171 |            163 |
-| scheduled |          172 |            171 |
+| local     |          172 |            159 |
+| full      |          172 |            164 |
+| scheduled |          173 |            172 |
 
 ## Policy Steps
 
@@ -116,6 +116,7 @@
 | Check decision artifacts                     | `docs.check.quality`                                     | `full,local,scheduled` | `docs_ssot_adr,docs_ssot_dec`          | `di-effect docs check quality decision-artifacts`                                                                                                                                                                                        |
 | Check decision family symmetry               | `docs.check.quality`                                     | `full,local,scheduled` | `docs_ssot_adr,docs_ssot_dec`          | `di-effect docs check quality decision-family-symmetry`                                                                                                                                                                                  |
 | Check decision integrity                     | `docs.check.quality`                                     | `full,local,scheduled` | `docs_ssot_adr,docs_ssot_dec`          | `di-effect docs check quality decision-integrity`                                                                                                                                                                                        |
+| Check decision version guard                 | `docs.check.quality`                                     | `full,local,scheduled` | `docs_ssot_adr,docs_ssot_dec`          | `di-effect docs check quality decision-version-guard`                                                                                                                                                                                    |
 | Check dependency consistency                 | `repo.check.dependencies.consistency`                    | `full,local,scheduled` | `packages,pyproject`                   | `di-effect repo check dependencies consistency`                                                                                                                                                                                          |
 | Check dependency floors                      | `repo.check.dependencies.floor`                          | `full,local,scheduled` | `requirements`                         | `di-effect repo check dependencies floor`                                                                                                                                                                                                |
 | Check deptry dependency hygiene              | `repo.check.quality.deptry`                              | `full,scheduled`       | `config,packages,pyproject`            | `di-effect repo check quality deptry`                                                                                                                                                                                                    |

@@ -1,10 +1,10 @@
 ---
-id: ADR-0000-short-slug
+id: ADR-000-short-slug
 kind: ADR
 status: Draft
 owner: architecture-committee
 date: YYYY-MM-DD
-decision_version: X.Y
+decision_version: 1.0
 decision_changed: YYYY-MM-DD
 record_reviewed: YYYY-MM-DD
 summary: '[one-line summary]'
@@ -13,7 +13,7 @@ superseded_by:
 links:
 ---
 
-# ADR-0000: [English Title]
+# ADR-000: [English Title]
 
 - **Record Review Date**: YYYY-MM-DD
 - **Decision Makers**: Architecture Committee | Tech Lead
@@ -21,7 +21,7 @@ links:
 - **Status**: Draft
 - **Status Options**: Draft | Accepted | Superseded
 - **Decision Date**: YYYY-MM-DD
-- **Decision Version**: X.Y
+- **Decision Version**: 1.0
 - **Decision Change Date**: YYYY-MM-DD
 - **Scope**: [System] / [Core | Module | Global] / [Subsystem]
 - **Constraints**: See [Constraints](#constraints)
@@ -39,6 +39,9 @@ links:
 > in/out-of-scope; remove optional sections instead of labeling them; keep SSOT references\]
 >
 > **Operating Model**: Follow [Decision Record Operating Model][ref-2].
+>
+> **Authoring Command**: Prefer
+> `di-effect docs decision create ADR --title "..." --decision-date YYYY-MM-DD` for new records.
 
 ---
 
@@ -427,6 +430,9 @@ For semantic updates after acceptance, use
 `di-effect docs decision update --from-version ... --dry-run` first, then rerun without `--dry-run`.
 Evidence must point to a resolvable body section, spec, proof, registry, or review artifact.
 Authority Delta must state the concrete authority change.
+
+Before closeout, run `di-effect docs check quality decision-version-guard` and regenerate derived
+decision artifacts with `di-effect docs check quality decision-artifacts --update-derived`.
 
 | Version | Date       | Change Class | Authority Delta                      | Evidence                                                        |
 | ------- | ---------- | ------------ | ------------------------------------ | --------------------------------------------------------------- |

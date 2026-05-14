@@ -1,0 +1,146 @@
+"""Decision-record local text transaction helpers.
+
+Responsibility: apply planned text updates atomically enough for local decision-record authoring.
+Usage: imported by decision create/update runtimes.
+Boundary: file replacement, rollback, and dry-run diff reporting only.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import difflib
+import os
+import tempfile
+from pathlib import Path
+from typing import List
+from typing import NamedTuple
+
+from di_effect_tooling.cli.reporting.checks.report import emit_structured_check_report
+from di_effect_tooling.cli.reporting.presentation import section_payload
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+TextUpdate = NamedTuple('TextUpdate', [('path', Path), ('before', str), ('after', str)])
+_AppliedTextUpdate = NamedTuple(
+    '_AppliedTextUpdate',
+    [
+        ('path', Path),
+        ('before', str),
+        ('existed', bool),
+    ],
+)
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def emit_dry_run_report(
+    title: str,
+    *,
+    record_id: str,
+    root: Path,
+    updates: List[TextUpdate],
+    from_version: str,
+    version: str,
+) -> None:
+    """Emit a structured dry-run report for planned text updates."""
+    diff_lines: List[str] = []
+    for update in updates:
+        diff_lines.extend(_unified_diff(root, update))
+    emit_structured_check_report(
+        title,
+        [
+            section_payload(
+                'Summary',
+                rows=[
+                    ('Record', record_id),
+                    ('From Version', from_version),
+                    ('To Version', version),
+                    ('Files', len(updates)),
+                ],
+            ),
+            section_payload('Unified Diff', body=diff_lines or ['No file changes planned.']),
+        ],
+        level='info',
+        report_type='decision_update_dry_run',
+    )
+
+
+def apply_text_updates(updates: List[TextUpdate]) -> None:
+    """Apply planned text updates with rollback for files already replaced in this process."""
+    temp_paths: List[Path] = []
+    applied: List[_AppliedTextUpdate] = []
+    try:
+        prepared = [
+            (_prepare_temp_file(update), update, update.path.exists()) for update in updates
+        ]
+        temp_paths.extend(temp_path for temp_path, _update, _existed in prepared)
+        for temp_path, update, existed in prepared:
+            os.replace(str(temp_path), str(update.path))
+            applied.append(
+                _AppliedTextUpdate(path=update.path, before=update.before, existed=existed)
+            )
+            temp_paths.remove(temp_path)
+    except Exception:
+        _rollback_text_updates(applied)
+        raise
+    finally:
+        for temp_path in temp_paths:
+            if temp_path.exists():
+                temp_path.unlink()
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _unified_diff(root: Path, update: TextUpdate) -> List[str]:
+    rel = _format_path(root, update.path)
+    return list(
+        difflib.unified_diff(
+            update.before.splitlines(),
+            update.after.splitlines(),
+            fromfile='a/{}'.format(rel),
+            tofile='b/{}'.format(rel),
+            lineterm='',
+        )
+    )
+
+
+def _prepare_temp_file(update: TextUpdate) -> Path:
+    update.path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(
+        'w',
+        encoding='utf-8',
+        newline='\n',
+        dir=str(update.path.parent),
+        delete=False,
+    ) as handle:
+        handle.write(update.after)
+        return Path(handle.name)
+
+
+def _rollback_text_updates(updates: List[_AppliedTextUpdate]) -> None:
+    for update in reversed(updates):
+        if update.existed:
+            rollback = TextUpdate(path=update.path, before='', after=update.before)
+            temp_path = _prepare_temp_file(rollback)
+            try:
+                os.replace(str(temp_path), str(update.path))
+            finally:
+                if temp_path.exists():
+                    temp_path.unlink()
+        elif update.path.exists():
+            update.path.unlink()
+
+
+def _format_path(root: Path, path: Path) -> str:
+    try:
+        return path.relative_to(root).as_posix()
+    except ValueError:
+        return path.as_posix()

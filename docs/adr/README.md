@@ -28,6 +28,8 @@ order. ADR/DEC lifecycle, versioning, supersession, and gate semantics are defin
 - [ADR Index](adr-index.md) - canonical ADR reading order and generated record list
 - [ADR Dependency Map](adr-dependency-map.md) - ADR-to-ADR reference map
 - [ADR Code Link Registry](adr-code-links.md) - ADR/code bidirectional link registry
+- [Decision Knowledge Graph](../_generated/decision-graph.md) - generated ADR/DEC graph across
+  supersession, references, code, specs, and evidence
 
 ---
 
@@ -100,10 +102,15 @@ one blank line before the H1.
 - [ ] Refresh generated ADR/DEC indexes and dependency maps with `di-effect docs decision refresh`.
 - [ ] For semantic ADR revisions, run `di-effect docs decision update --from-version ... --dry-run`,
   review the planned transition, then rerun without `--dry-run`.
+- [ ] For new ADRs, prefer `di-effect docs decision create ADR --title ... --decision-date ...`
+  so record ID, frontmatter, initial ledger, and derived artifacts start from the same transaction.
 - [ ] Use concrete ledger evidence: body section, OpenSpec change/spec, proof, registry, or review
   artifact; do not use placeholder text such as `Decision body`, `test`, or `unit test`; do not use
   a single broad anchor such as `[Decision](#decision)`; every evidence anchor or path must resolve
   inside the repository.
+- [ ] Run `di-effect docs check quality decision-version-guard` before closeout when ADR files
+  changed, and run `di-effect docs check quality decision-artifacts --update-derived` after
+  accepted/archive record changes.
 - [ ] Run `di-effect docs check quality adr-code-links`.
 - [ ] Run `di-effect docs check quality adr-metadata`.
 - [ ] Run `di-effect docs check quality decision-family-symmetry`.
@@ -115,6 +122,7 @@ one blank line before the H1.
 - [ADR Index](adr-index.md) - ADR reading order SSOT
 - [ADR Dependency Map](adr-dependency-map.md) - ADR dependency map
 - [ADR Code Link Registry](adr-code-links.md) - ADR/code bidirectional link registry
+- [Decision Knowledge Graph](../_generated/decision-graph.md) - generated cross-family graph
 - [Decision Record Operating Model](../guides/reference/decision-record-operating-model.md) - shared
   ADR/DEC lifecycle and versioning contract
 
@@ -136,6 +144,7 @@ one blank line before the H1.
 
 | Version | Date       | Change                                                            |
 | ------- | ---------- | ----------------------------------------------------------------- |
+| 3.15    | 2026-05-14 | Add create/version-guard/graph transaction guidance               |
 | 3.14    | 2026-05-14 | Add family-symmetry and generated-artifact refresh commands       |
 | 3.13    | 2026-05-14 | Require resolvable ADR ledger evidence and authority deltas       |
 | 3.12    | 2026-05-13 | Move canonical ADR record index out of README                     |

@@ -116,6 +116,7 @@ def test_build_docs_and_reporting_steps_use_module_entrypoints() -> None:
         'Check decision family symmetry': build_docs_quality_check_command(
             'decision-family-symmetry'
         ),
+        'Check decision version guard': build_docs_quality_check_command('decision-version-guard'),
         'Check superseded ADR references': build_docs_quality_check_command(
             'superseded-adr-refs', target
         ),

@@ -18,16 +18,15 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
-from di_effect_stdlib.io.text import write_text
-from di_effect_tooling.docs.decisions.ledger_quality import is_generic_authority_delta
-from di_effect_tooling.docs.decisions.ledger_quality import is_generic_ledger_evidence
-from di_effect_tooling.docs.decisions.ledger_quality import is_underspecific_ledger_evidence
-from di_effect_tooling.docs.decisions.ledger_references import ledger_evidence_reference_findings
+from di_effect_tooling.docs.decisions.transaction import TextUpdate
+from di_effect_tooling.docs.decisions.transaction import apply_text_updates
+from di_effect_tooling.docs.decisions.transaction import emit_dry_run_report
+from di_effect_tooling.docs.decisions.update_evidence import update_evidence_quality_findings
 from di_effect_tooling.docs.quality.decisions._decision_ledger import (
     decision_change_ledger_findings,
 )
 from di_effect_tooling.docs.quality.decisions.decision_automation.artifacts import (
-    sync_decision_artifacts,
+    plan_decision_artifact_updates,
 )
 from di_effect_tooling.docs.quality.scan_runtime import emit_findings
 from di_effect_tooling.repo.runtime.paths.root import repo_root
@@ -96,8 +95,9 @@ def run(args: object) -> int:
         )
     )
     findings.extend(
-        _evidence_quality_findings(
+        update_evidence_quality_findings(
             record_id,
+            change_class,
             authority_delta,
             evidence,
             root=root,
@@ -136,7 +136,19 @@ def run(args: object) -> int:
                 *generated_findings,
             ],
         )
+    text_updates = [
+        TextUpdate(path=location.path, before=text, after=next_text),
+    ]
+    text_updates = [update for update in text_updates if update.after != update.before]
     if bool(getattr(args, 'dry_run', False)):
+        emit_dry_run_report(
+            'Decision update dry-run',
+            record_id=record_id,
+            root=root,
+            updates=text_updates,
+            from_version=from_version,
+            version=version,
+        )
         return emit_findings(
             'Decision update',
             [],
@@ -147,10 +159,27 @@ def run(args: object) -> int:
                 version,
             ),
         )
-    if next_text != text:
-        write_text(location.path, next_text, encoding='utf-8', newline='\n')
+    artifact_updates = []
     if bool(getattr(args, 'refresh_derived', True)):
-        sync_decision_artifacts()
+        artifact_updates, artifact_findings = plan_decision_artifact_updates(
+            record_overrides={location.path.resolve(): next_text}
+        )
+        if artifact_findings:
+            return emit_findings(
+                'Decision update',
+                [
+                    '{}: generated artifact refresh would violate decision-artifact boundaries'.format(
+                        record_id
+                    ),
+                    *artifact_findings,
+                ],
+            )
+    text_updates.extend(
+        TextUpdate(path=update.path, before=update.before, after=update.after)
+        for update in artifact_updates
+        if update.after != update.before
+    )
+    apply_text_updates(text_updates)
     return emit_findings(
         'Decision update',
         [],
@@ -319,43 +348,6 @@ def _change_date_progress_findings(
             current_date,
         )
     ]
-
-
-def _evidence_quality_findings(
-    record_id: str,
-    authority_delta: str,
-    evidence: str,
-    *,
-    root: Path,
-    record_path: Path,
-    record_text: str,
-) -> List[str]:
-    findings: List[str] = []
-    if authority_delta and is_generic_authority_delta(authority_delta):
-        findings.append(
-            '{}: --authority-delta must describe the concrete authority change'.format(record_id)
-        )
-    if evidence and is_generic_ledger_evidence(evidence):
-        findings.append(
-            '{}: --evidence must reference concrete body, spec, proof, or review evidence'.format(
-                record_id
-            )
-        )
-    elif evidence and is_underspecific_ledger_evidence(evidence):
-        findings.append(
-            '{}: --evidence must not point only at a broad record section'.format(record_id)
-        )
-    elif evidence:
-        findings.extend(
-            ledger_evidence_reference_findings(
-                root=root,
-                record_path=record_path,
-                record_text=record_text,
-                evidence=evidence,
-                label='{}: --evidence'.format(record_id),
-            )
-        )
-    return findings
 
 
 def _replace_metadata_field(text: str, field: str, value: str) -> str:

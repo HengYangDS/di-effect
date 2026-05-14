@@ -12,6 +12,7 @@ Boundary: derived Markdown block rendering only; primary record semantics stay i
 import os
 import re
 from pathlib import Path
+from typing import Dict
 from typing import List
 from typing import NamedTuple
 from typing import Optional
@@ -22,6 +23,9 @@ from typing import Tuple
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.docs.quality.decisions._frontmatter_schema import decision_frontmatter_fields
+from di_effect_tooling.docs.quality.decisions.decision_automation.graph import DECISION_GRAPH_PATH
+from di_effect_tooling.docs.quality.decisions.decision_automation.graph import DecisionGraphRecord
+from di_effect_tooling.docs.quality.decisions.decision_automation.graph import planned_graph_update
 from di_effect_tooling.docs.quality.decisions.record_family.contract import DECISION_RECORD_FAMILIES
 from di_effect_tooling.docs.quality.decisions.record_family.model import DecisionRecordFamilySpec
 from di_effect_tooling.docs.quality.decisions.record_family.model import DecisionRecordMetadataSpec
@@ -52,6 +56,16 @@ _DecisionRecord = NamedTuple(
         ('record_reviewed', str),
         ('path', Path),
         ('text', str),
+        ('supersedes', str),
+        ('superseded_by', str),
+    ],
+)
+_DecisionArtifactUpdate = NamedTuple(
+    '_DecisionArtifactUpdate',
+    [
+        ('path', Path),
+        ('before', str),
+        ('after', str),
     ],
 )
 
@@ -64,15 +78,12 @@ def run(args: object) -> int:
     """Run decision-record derived artifact validation or synchronization."""
     root = repo_root()
     update = bool(getattr(args, 'update_derived', False))
-    findings: List[str] = []
-    changed_paths: List[str] = []
-    for spec in DECISION_RECORD_FAMILIES:
-        records = _records(root, spec.metadata)
-        family_changes, family_findings = _sync_family(root, spec, records, update=update)
-        changed_paths.extend(family_changes)
-        findings.extend(family_findings)
+    artifact_updates, findings = plan_decision_artifact_updates()
+    if not update:
+        findings.extend(_planned_update_findings(root, artifact_updates))
     if update and not findings:
-        detail = '{} derived artifact(s) updated'.format(len(changed_paths))
+        apply_decision_artifact_updates(artifact_updates)
+        detail = '{} derived artifact(s) updated'.format(len(artifact_updates))
         return emit_findings('Decision artifacts', [], success_detail=detail)
     return emit_findings(
         'Decision artifacts',
@@ -84,15 +95,48 @@ def run(args: object) -> int:
 
 def sync_decision_artifacts() -> List[Path]:
     """Synchronize all derived ADR/DEC artifacts and return changed paths."""
+    artifact_updates, findings = plan_decision_artifact_updates()
+    if findings:
+        raise RuntimeError('\n'.join(findings))
+    apply_decision_artifact_updates(artifact_updates)
+    return [update.path for update in artifact_updates]
+
+
+def plan_decision_artifact_updates(
+    record_overrides: Optional[Dict[Path, str]] = None,
+) -> Tuple[List[_DecisionArtifactUpdate], List[str]]:
+    """Return derived decision artifact writes without mutating the filesystem."""
     root = repo_root()
-    changed: List[Path] = []
+    updates: List[_DecisionArtifactUpdate] = []
+    findings: List[str] = []
+    all_records: List[_DecisionRecord] = []
     for spec in DECISION_RECORD_FAMILIES:
-        records = _records(root, spec.metadata)
-        changed_paths, findings = _sync_family(root, spec, records, update=True)
-        if findings:
-            raise RuntimeError('\n'.join(findings))
-        changed.extend(root / path for path in changed_paths)
-    return changed
+        records = _records(root, spec.metadata, record_overrides=record_overrides)
+        all_records.extend(records)
+        family_updates, family_findings = _planned_family_updates(root, spec, records)
+        updates.extend(family_updates)
+        findings.extend(family_findings)
+    graph_update, graph_findings = planned_graph_update(
+        root, [_graph_record(record) for record in all_records]
+    )
+    if graph_update is not None:
+        updates.append(
+            _DecisionArtifactUpdate(
+                path=graph_update.path,
+                before=graph_update.before,
+                after=graph_update.after,
+            )
+        )
+    findings.extend(graph_findings)
+    return updates, findings
+
+
+def apply_decision_artifact_updates(updates: Sequence[_DecisionArtifactUpdate]) -> None:
+    """Apply precomputed derived artifact writes."""
+    for update in updates:
+        if update.after != update.before:
+            update.path.parent.mkdir(parents=True, exist_ok=True)
+            write_text(update.path, update.after, encoding='utf-8', newline='\n')
 
 
 # ============================================================================
@@ -100,14 +144,12 @@ def sync_decision_artifacts() -> List[Path]:
 # ============================================================================
 
 
-def _sync_family(
+def _planned_family_updates(
     root: Path,
     spec: DecisionRecordFamilySpec,
     records: Sequence[_DecisionRecord],
-    *,
-    update: bool,
-) -> Tuple[List[str], List[str]]:
-    changed: List[str] = []
+) -> Tuple[List[_DecisionArtifactUpdate], List[str]]:
+    updates: List[_DecisionArtifactUpdate] = []
     findings: List[str] = []
     index_path = (
         root / spec.metadata.index_path
@@ -118,6 +160,7 @@ def _sync_family(
         root / spec.metadata.dependency_map_path if spec.metadata.dependency_map_path else None
     )
     index_text = read_text(index_path, encoding='utf-8')
+    findings.extend(_artifact_boundary_findings(root, spec, index_path, index_text))
     next_index = _replace_or_insert_block(
         index_text,
         begin=_INDEX_BEGIN,
@@ -129,16 +172,13 @@ def _sync_family(
         findings=findings,
     )
     if next_index is not None and next_index != index_text:
-        if update:
-            write_text(index_path, next_index, encoding='utf-8', newline='\n')
-            changed.append(_format_path(root, index_path))
-        else:
-            findings.append(
-                '{}: generated decision index is out of date'.format(_format_path(root, index_path))
-            )
+        updates.append(
+            _DecisionArtifactUpdate(path=index_path, before=index_text, after=next_index)
+        )
     if map_path is None:
-        return changed, findings
+        return updates, findings
     map_text = read_text(map_path, encoding='utf-8')
+    findings.extend(_artifact_boundary_findings(root, spec, map_path, map_text))
     next_map = _replace_or_insert_block(
         map_text,
         begin=_MAP_BEGIN,
@@ -150,18 +190,69 @@ def _sync_family(
         findings=findings,
     )
     if next_map is not None and next_map != map_text:
-        if update:
-            write_text(map_path, next_map, encoding='utf-8', newline='\n')
-            changed.append(_format_path(root, map_path))
+        updates.append(_DecisionArtifactUpdate(path=map_path, before=map_text, after=next_map))
+    return updates, findings
+
+
+def _planned_update_findings(
+    root: Path,
+    updates: Sequence[_DecisionArtifactUpdate],
+) -> List[str]:
+    findings: List[str] = []
+    for update in updates:
+        rel = _format_path(root, update.path)
+        if update.path.name.endswith('-index.md'):
+            findings.append('{}: generated decision index is out of date'.format(rel))
+        elif update.path.name.endswith('-dependency-map.md'):
+            findings.append('{}: generated dependency map is out of date'.format(rel))
+        elif update.path == root / DECISION_GRAPH_PATH:
+            findings.append('{}: generated decision graph is out of date'.format(rel))
         else:
-            findings.append(
-                '{}: generated dependency map is out of date'.format(_format_path(root, map_path))
+            findings.append('{}: generated decision artifact is out of date'.format(rel))
+    return findings
+
+
+def _artifact_boundary_findings(
+    root: Path,
+    spec: DecisionRecordFamilySpec,
+    path: Path,
+    text: str,
+) -> List[str]:
+    rel = _format_path(root, path)
+    readme_text = read_text(root / spec.metadata.readme_path, encoding='utf-8')
+    findings: List[str] = []
+    if _INDEX_BEGIN in readme_text or _MAP_BEGIN in readme_text:
+        findings.append(
+            '{}: README must remain a landing guide, not a generated decision artifact'.format(
+                _format_path(root, root / spec.metadata.readme_path)
             )
-    return changed, findings
+        )
+    if spec.metadata.index_path and path == root / spec.metadata.index_path:
+        if (_INDEX_BEGIN in text) != (_INDEX_END in text):
+            findings.append('{}: decision index generated markers are incomplete'.format(rel))
+        if _MAP_BEGIN in text:
+            findings.append(
+                '{}: decision index must not contain dependency-map markers'.format(rel)
+            )
+    if spec.metadata.dependency_map_path and path == root / spec.metadata.dependency_map_path:
+        if (_MAP_BEGIN in text) != (_MAP_END in text):
+            findings.append('{}: dependency-map generated markers are incomplete'.format(rel))
+        if _INDEX_BEGIN in text:
+            findings.append('{}: dependency map must not contain index markers'.format(rel))
+    return findings
 
 
-def _records(root: Path, spec: DecisionRecordMetadataSpec) -> List[_DecisionRecord]:
-    records = [_parse_record(path) for path in _primary_files(root, spec)]
+def _records(
+    root: Path,
+    spec: DecisionRecordMetadataSpec,
+    *,
+    record_overrides: Optional[Dict[Path, str]] = None,
+) -> List[_DecisionRecord]:
+    overrides = record_overrides or {}
+    records = [
+        _parse_record(path, text=overrides.get(path.resolve()) or overrides.get(path))
+        for path in _primary_files(root, spec)
+    ]
     return sorted(records, key=lambda item: item.record_id)
 
 
@@ -171,13 +262,13 @@ def _primary_files(root: Path, spec: DecisionRecordMetadataSpec) -> List[Path]:
     return sorted(path for path in files if path.is_file())
 
 
-def _parse_record(path: Path) -> _DecisionRecord:
-    text = read_text(path, encoding='utf-8')
-    heading = _HEADING_RE.search(text)
+def _parse_record(path: Path, *, text: Optional[str] = None) -> _DecisionRecord:
+    record_text = text if text is not None else read_text(path, encoding='utf-8')
+    heading = _HEADING_RE.search(record_text)
     if heading is None:
         message = '{}: missing decision-record heading'.format(path.as_posix())
         raise RuntimeError(message)
-    frontmatter = decision_frontmatter_fields(text)
+    frontmatter = decision_frontmatter_fields(record_text)
     return _DecisionRecord(
         record_id=heading.group('id'),
         title=heading.group('title'),
@@ -186,7 +277,21 @@ def _parse_record(path: Path) -> _DecisionRecord:
         decision_changed=frontmatter.get('decision_changed', ''),
         record_reviewed=frontmatter.get('record_reviewed', ''),
         path=path,
-        text=text,
+        text=record_text,
+        supersedes=frontmatter.get('supersedes', ''),
+        superseded_by=frontmatter.get('superseded_by', ''),
+    )
+
+
+def _graph_record(record: _DecisionRecord) -> DecisionGraphRecord:
+    return DecisionGraphRecord(
+        record_id=record.record_id,
+        status=record.status,
+        decision_changed=record.decision_changed,
+        path=record.path,
+        text=record.text,
+        supersedes=record.supersedes,
+        superseded_by=record.superseded_by,
     )
 
 
@@ -303,6 +408,10 @@ def _render_dependency_map(
             ]
         )
     return '\n'.join(_markdown_table([prefix, 'References ({} IDs)'.format(prefix)], rows))
+
+
+def _list_or_dash(items: Sequence[str]) -> str:
+    return ', '.join(items) if items else _NO_REFERENCES
 
 
 def _markdown_table(headers: Sequence[str], rows: Sequence[Sequence[str]]) -> List[str]:

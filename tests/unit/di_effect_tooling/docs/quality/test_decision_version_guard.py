@@ -1,0 +1,119 @@
+"""Tests for diff-aware decision-record semantic version guard."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import di_effect_tooling.docs.quality.decisions.decision_version_guard.runtime as module
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _record(version: str, changed: str, reviewed: str, ledger_rows: str) -> str:
+    return '\n'.join(
+        [
+            '---',
+            'id: ADR-001-demo',
+            'kind: ADR',
+            'status: accepted',
+            'owner: architecture-committee',
+            'date: 2026-05-12',
+            'decision_version: {}'.format(version),
+            'decision_changed: {}'.format(changed),
+            'record_reviewed: {}'.format(reviewed),
+            'summary: Demo',
+            'supersedes:',
+            'superseded_by:',
+            'links:',
+            '---',
+            '',
+            '# ADR-001: Demo',
+            '',
+            '- **Record Review Date**: {}'.format(reviewed),
+            '- **Decision Makers**: Architecture Committee | Repository Steward',
+            '- **Priority**: P0',
+            '- **Status**: Accepted',
+            '- **Decision Date**: 2026-05-12',
+            '- **Decision Version**: {}'.format(version),
+            '- **Decision Change Date**: {}'.format(changed),
+            '- **Scope**: Demo',
+            '- **Constraints**: See [Constraints](#constraints)',
+            '- **Reference map**: [ADR Index](../adr-index.md)',
+            '',
+            '## Problem Statement',
+            '',
+            'Problem.',
+            '',
+            '## Decision',
+            '',
+            'Decision.',
+            '',
+            '## Decision Change Ledger',
+            '',
+            '| Version | Date       | Change Class | Authority Delta | Evidence |',
+            '| ------- | ---------- | ------------ | --------------- | -------- |',
+            ledger_rows,
+            '',
+        ]
+    )
+
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_decision_version_guard_accepts_command_shaped_update() -> None:
+    old = _record(
+        '1.0',
+        '2026-05-12',
+        '2026-05-13',
+        '| 1.0 | 2026-05-12 | Accepted | Initial demo ruling | [Problem Statement](#problem-statement) + [Decision](#decision) |',
+    )
+    new = _record(
+        '1.1',
+        '2026-05-14',
+        '2026-05-14',
+        '\n'.join(
+            [
+                '| 1.1 | 2026-05-14 | Clarified | Clarify demo boundary | [Decision](#decision) + [Problem Statement](#problem-statement) |',
+                '| 1.0 | 2026-05-12 | Accepted | Initial demo ruling | [Problem Statement](#problem-statement) + [Decision](#decision) |',
+            ]
+        ),
+    )
+
+    assert module.diff_findings_for_text('docs/adr/accepted/adr-001-demo.md', old, new) == []
+
+
+def test_decision_version_guard_rejects_history_rewrite() -> None:
+    old = _record(
+        '1.0',
+        '2026-05-12',
+        '2026-05-13',
+        '| 1.0 | 2026-05-12 | Accepted | Initial demo ruling | [Problem Statement](#problem-statement) + [Decision](#decision) |',
+    )
+    new = old.replace('Initial demo ruling', 'Edited old ruling')
+
+    findings = module.diff_findings_for_text('docs/adr/accepted/adr-001-demo.md', old, new)
+
+    assert findings == [
+        'docs/adr/accepted/adr-001-demo.md: Decision Version diff must advance from 1.0 to a greater version',
+        'docs/adr/accepted/adr-001-demo.md: Decision Change Ledger edits must prepend exactly one new row and preserve history',
+    ]
+
+
+def test_decision_version_guard_allows_review_only_refresh() -> None:
+    old = _record(
+        '1.0',
+        '2026-05-12',
+        '2026-05-13',
+        '| 1.0 | 2026-05-12 | Accepted | Initial demo ruling | [Problem Statement](#problem-statement) + [Decision](#decision) |',
+    )
+    new = old.replace('record_reviewed: 2026-05-13', 'record_reviewed: 2026-05-14').replace(
+        '- **Record Review Date**: 2026-05-13',
+        '- **Record Review Date**: 2026-05-14',
+    )
+
+    assert module.diff_findings_for_text('docs/adr/accepted/adr-001-demo.md', old, new) == []

@@ -29,6 +29,23 @@ UPDATE_RUN_KWARGS = {
     'refresh_derived': False,
     'dry_run': False,
 }
+CREATE_COMMAND_ATTR = '_create'
+CREATE_RUN_KWARGS = {
+    'kind': 'ADR',
+    'title': 'Decision Creation Flow',
+    'slug': 'decision-creation-flow',
+    'record_id': 'ADR-042',
+    'decision_date': '2026-05-14',
+    'review_date': '2026-05-14',
+    'owner': 'architecture-committee',
+    'summary': 'Decision creation flow.',
+    'scope': 'Architecture boundary',
+    'decision_makers': 'Architecture Committee | Repository Steward',
+    'priority': 'P1',
+    'authority_delta': 'Initial accepted decision-creation ruling.',
+    'refresh_derived': False,
+    'dry_run': False,
+}
 
 # ============================================================================
 # Tests
@@ -81,3 +98,25 @@ def test_refresh_passes_explicit_runtime_runner(monkeypatch: pytest.MonkeyPatch)
 
 def test_main_delegates_to_run_app(monkeypatch: pytest.MonkeyPatch) -> None:
     assert_main_delegates_to_run_app(monkeypatch, module)
+
+
+def test_create_prepares_cli_args_before_dispatch(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert_run_prepares_cli_args_before_dispatch(
+        monkeypatch,
+        module,
+        command_attr=CREATE_COMMAND_ATTR,
+        run_kwargs=CREATE_RUN_KWARGS,
+        expected_fields=CREATE_RUN_KWARGS,
+        dispatch_attr='decision_create_command.run',
+    )
+
+
+def test_create_passes_explicit_runtime_runner(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert_run_passes_explicit_runner(
+        monkeypatch,
+        module,
+        command_attr=CREATE_COMMAND_ATTR,
+        run_kwargs=CREATE_RUN_KWARGS,
+        expected_fields=CREATE_RUN_KWARGS,
+        runner_attr='decision_create_command.run',
+    )

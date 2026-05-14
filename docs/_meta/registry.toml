@@ -102,6 +102,22 @@ portal = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-ROOT-333"
+path = "_generated/decision-graph.md"
+title = "Decision Knowledge Graph"
+type = "spec"
+domain = "ROOT"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-11-10"
+source_of_truth = true
+knowledge_class = "normative"
+authority = "derived"
+render = "sphinx"
+portal = false
+notes = ""
+
+[[documents]]
 doc_id = "DOC-ROOT-331"
 path = "_generated/governance_mapping.md"
 title = "Governance Mapping"
@@ -920,7 +936,7 @@ notes = "Archive path; historical surface only."
 [[documents]]
 doc_id = "DOC-ADR-048"
 path = "adr/templates/adr-template.md"
-title = "ADR-0000: [English Title]"
+title = "ADR-000: [English Title]"
 type = "template"
 domain = "ADR"
 status = "draft"
@@ -1736,7 +1752,7 @@ notes = ""
 [[documents]]
 doc_id = "DOC-DEC-016"
 path = "dec/templates/dec-template.md"
-title = "DEC-0000: [English Title]"
+title = "DEC-000: [English Title]"
 type = "template"
 domain = "DEC"
 status = "draft"

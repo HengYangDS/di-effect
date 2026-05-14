@@ -34,11 +34,30 @@ _INLINE_LINK_RE = re.compile(r'\[([^\]]+)\]\([^)]+\)')
 _CODE_SPAN_RE = re.compile(r'`([^`]*)`')
 _SCHEME_RE = re.compile(r'^[A-Za-z][A-Za-z0-9+.-]*:')
 _MARKDOWN_SUFFIXES = {'.md', '.markdown'}
+_REGISTRY_ARTIFACT_PREFIXES = ('docs/_meta/', 'docs/_generated/')
+_REGISTRY_ARTIFACT_PATHS = {
+    'docs/adr/adr-index.md',
+    'docs/adr/adr-dependency-map.md',
+    'docs/adr/adr-code-links.md',
+    'docs/dec/dec-index.md',
+    'docs/dec/dec-dependency-map.md',
+    'docs/dec/dec-code-links.md',
+}
 _EvidenceReference = NamedTuple(
     '_EvidenceReference',
     [
         ('raw', str),
         ('target', str),
+    ],
+)
+LedgerEvidenceReference = NamedTuple(
+    'LedgerEvidenceReference',
+    [
+        ('raw', str),
+        ('target', str),
+        ('kind', str),
+        ('path', Optional[Path]),
+        ('anchor', str),
     ],
 )
 
@@ -56,32 +75,71 @@ def ledger_evidence_reference_findings(
     label: str,
 ) -> List[str]:
     """Return findings for unresolved ledger evidence references."""
-    references = _evidence_references(evidence)
-    if not references:
+    references, findings = _resolved_evidence_references(
+        root=root,
+        record_path=record_path,
+        record_text=record_text,
+        evidence=evidence,
+        label=label,
+    )
+    if not references and not findings:
         return [
             '{} must include a repository-local body anchor or path reference'.format(label),
         ]
-    findings: List[str] = []
-    root_path = root.resolve()
-    record_file = record_path.resolve()
-    anchor_cache: Dict[Path, List[str]] = {}
-    for reference in references:
-        findings.extend(
-            _reference_findings(
-                root=root_path,
-                record_path=record_file,
-                record_text=record_text,
-                reference=reference,
-                label=label,
-                anchor_cache=anchor_cache,
-            )
-        )
     return findings
+
+
+def ledger_evidence_references(
+    *,
+    root: Path,
+    record_path: Path,
+    record_text: str,
+    evidence: str,
+    label: str,
+) -> List[LedgerEvidenceReference]:
+    """Return resolved, typed evidence references for a ledger evidence cell."""
+    references, _findings = _resolved_evidence_references(
+        root=root,
+        record_path=record_path,
+        record_text=record_text,
+        evidence=evidence,
+        label=label,
+    )
+    return references
 
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _resolved_evidence_references(
+    *,
+    root: Path,
+    record_path: Path,
+    record_text: str,
+    evidence: str,
+    label: str,
+) -> Tuple[List[LedgerEvidenceReference], List[str]]:
+    references = _evidence_references(evidence)
+    resolved_references: List[LedgerEvidenceReference] = []
+    findings: List[str] = []
+    root_path = root.resolve()
+    record_file = record_path.resolve()
+    anchor_cache: Dict[Path, List[str]] = {}
+    for reference in references:
+        resolved, reference_findings = _resolve_evidence_reference(
+            root=root_path,
+            record_path=record_file,
+            record_text=record_text,
+            reference=reference,
+            label=label,
+            anchor_cache=anchor_cache,
+        )
+        findings.extend(reference_findings)
+        if resolved is not None:
+            resolved_references.append(resolved)
+    return resolved_references, findings
 
 
 def _evidence_references(evidence: str) -> List[_EvidenceReference]:
@@ -109,7 +167,7 @@ def _dedupe_references(references: List[_EvidenceReference]) -> List[_EvidenceRe
     return deduped
 
 
-def _reference_findings(
+def _resolve_evidence_reference(
     *,
     root: Path,
     record_path: Path,
@@ -117,17 +175,19 @@ def _reference_findings(
     reference: _EvidenceReference,
     label: str,
     anchor_cache: Dict[Path, List[str]],
-) -> List[str]:
+) -> Tuple[Optional[LedgerEvidenceReference], List[str]]:
     if _is_external_reference(reference.target):
-        return ['{} reference {} must be repository-local'.format(label, reference.raw)]
+        return None, ['{} reference {} must be repository-local'.format(label, reference.raw)]
     resolved = _resolve_reference(root, record_path, reference.target)
     if resolved is None:
-        return ['{} reference {} must stay inside the repository'.format(label, reference.raw)]
+        return None, [
+            '{} reference {} must stay inside the repository'.format(label, reference.raw)
+        ]
     target_path, anchor = resolved
-    if not target_path.exists():
-        return ['{} reference {} does not exist'.format(label, reference.raw)]
+    if not target_path.exists() and target_path != record_path:
+        return None, ['{} reference {} does not exist'.format(label, reference.raw)]
     if anchor:
-        return _anchor_findings(
+        findings = _anchor_findings(
             target_path=target_path,
             record_path=record_path,
             record_text=record_text,
@@ -136,7 +196,24 @@ def _reference_findings(
             label=label,
             anchor_cache=anchor_cache,
         )
-    return []
+        if findings:
+            return None, findings
+    return (
+        LedgerEvidenceReference(
+            raw=reference.raw,
+            target=reference.target,
+            kind=_reference_kind(
+                root=root,
+                record_path=record_path,
+                target_path=target_path,
+                target=reference.target,
+                anchor=anchor,
+            ),
+            path=target_path,
+            anchor=anchor,
+        ),
+        [],
+    )
 
 
 def _anchor_findings(
@@ -188,6 +265,31 @@ def _resolve_reference(
     return candidate, anchor
 
 
+def _reference_kind(
+    *,
+    root: Path,
+    record_path: Path,
+    target_path: Path,
+    target: str,
+    anchor: str,
+) -> str:
+    rel = _format_path(root, target_path)
+    normalized_anchor = _normalize_anchor(anchor) if anchor else ''
+    if target_path == record_path and anchor and _split_anchor(target)[0] == '':
+        return 'body-anchor'
+    if rel.startswith('openspec/changes/'):
+        return 'openspec-change'
+    if rel.startswith('openspec/specs/') and normalized_anchor.startswith('scenario-'):
+        return 'openspec-spec-scenario'
+    if rel.startswith('tests/') or '::' in target:
+        return 'test-proof'
+    if _is_registry_artifact(rel):
+        return 'registry-artifact'
+    if anchor:
+        return 'repo-path-anchor'
+    return 'repo-path'
+
+
 def _split_anchor(target: str) -> Tuple[str, str]:
     if '#' not in target:
         return target, ''
@@ -232,3 +334,14 @@ def _slug(value: str) -> str:
     text = text.lower()
     text = re.sub(r'[^\w\s-]', '', text)
     return re.sub(r'\s+', '-', text.strip())
+
+
+def _is_registry_artifact(rel: str) -> bool:
+    return rel.startswith(_REGISTRY_ARTIFACT_PREFIXES) or rel in _REGISTRY_ARTIFACT_PATHS
+
+
+def _format_path(root: Path, path: Path) -> str:
+    try:
+        return path.relative_to(root).as_posix()
+    except ValueError:
+        return path.as_posix()

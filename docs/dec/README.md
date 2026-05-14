@@ -32,6 +32,8 @@ supersession, and quality-gate rules are defined by the [Decision Record Operati
 - [DEC Dependency Map](dec-dependency-map.md) - DEC-to-DEC reference map
 - [DEC Implementation Link Registry](dec-code-links.md) - DEC/implementation bidirectional link
   registry
+- [Decision Knowledge Graph](../_generated/decision-graph.md) - generated ADR/DEC graph across
+  supersession, references, implementation links, specs, and evidence
 
 ---
 
@@ -74,10 +76,15 @@ work.
   frontmatter.
 - For semantic DEC revisions, run `di-effect docs decision update --from-version ... --dry-run`,
   review the planned transition, then rerun without `--dry-run`.
+- For new DECs, prefer `di-effect docs decision create DEC --title ... --decision-date ...` so
+  record ID, frontmatter, initial ledger, and derived artifacts start from the same transaction.
 - Use concrete ledger evidence: body section, OpenSpec change/spec, proof, registry, or review
   artifact; do not use placeholder text such as `Decision body`, `test`, or `unit test`; do not use
   a single broad anchor such as `[Decision](#decision)`; every evidence anchor or path must resolve
   inside the repository.
+- Run `di-effect docs check quality decision-version-guard` before closeout when DEC files changed,
+  and run `di-effect docs check quality decision-artifacts --update-derived` after accepted/archive
+  record changes.
 - Run `di-effect docs check quality dec-metadata` and `di-effect docs check quality dec-code-links`.
 - Run `di-effect docs check quality decision-family-symmetry`.
 
@@ -87,6 +94,7 @@ work.
 
 | Version | Date       | Change                                                            |
 | ------- | ---------- | ----------------------------------------------------------------- |
+| 1.11    | 2026-05-14 | Add create/version-guard/graph transaction guidance               |
 | 1.10    | 2026-05-14 | Add family-symmetry and generated-artifact refresh commands       |
 | 1.9     | 2026-05-14 | Require resolvable DEC ledger evidence and authority deltas       |
 | 1.8     | 2026-05-13 | Move canonical DEC record index out of README                     |
