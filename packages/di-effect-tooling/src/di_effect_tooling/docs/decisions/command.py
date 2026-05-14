@@ -2,7 +2,8 @@
 
 Responsibility: expose mutating decision-record authoring workflows.
 Usage: invoke via
-``di-effect docs decision create|update|supersede|archive|refresh|check|report|trace``.
+``di-effect docs decision create|update|supersede|archive|refresh|check|report|trace|staleness|
+drift|spot-check|evidence-bundle``.
 Boundary: CLI option binding only; update mechanics live in the decision runtime.
 """
 
@@ -15,6 +16,7 @@ from typing import Optional
 import di_effect_tooling.docs.decisions.lifecycle.authoring as decision_authoring_runtime
 import di_effect_tooling.docs.decisions.lifecycle.create as decision_create_runtime
 import di_effect_tooling.docs.decisions.lifecycle.reporting as decision_reporting_runtime
+import di_effect_tooling.docs.decisions.lifecycle.review_reports as decision_review_runtime
 import di_effect_tooling.docs.decisions.lifecycle.update as decision_update_runtime
 import di_effect_tooling.docs.quality.decisions.decision_automation.artifacts as decision_artifacts_runtime
 from di_effect_tooling.cli.runtime_support.command import run_prepared_command
@@ -37,6 +39,10 @@ decision_archive_command = RuntimeNamespace(run=decision_authoring_runtime.run_a
 decision_check_command = RuntimeNamespace(run=decision_authoring_runtime.run_check)
 decision_report_command = RuntimeNamespace(run=decision_reporting_runtime.run_report)
 decision_trace_command = RuntimeNamespace(run=decision_reporting_runtime.run_trace)
+decision_staleness_command = RuntimeNamespace(run=decision_review_runtime.run_staleness)
+decision_drift_command = RuntimeNamespace(run=decision_review_runtime.run_drift)
+decision_spot_check_command = RuntimeNamespace(run=decision_review_runtime.run_spot_check)
+decision_evidence_bundle_command = RuntimeNamespace(run=decision_review_runtime.run_evidence_bundle)
 
 # ============================================================================
 # CLI
@@ -277,8 +283,93 @@ def _report(
     return run_prepared_command(locals(), runner=decision_report_command.run)
 
 
+@app.command(name='staleness')
+def _staleness(
+    ctx: typer.Context,
+    today: Optional[str] = typer.Option(
+        None,
+        '--today',
+        help='Override report date in YYYY-MM-DD form.',
+    ),
+    review_window_days: int = typer.Option(
+        90,
+        '--review-window-days',
+        help='Maximum age for Record Review Date before a record is reported as stale.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(locals(), runner=decision_staleness_command.run)
+
+
+@app.command(name='drift')
+def _drift(
+    ctx: typer.Context,
+    base_ref: Optional[str] = typer.Option(
+        'origin/dev',
+        '--base-ref',
+        help='Git base ref for changed implementation/spec drift analysis.',
+    ),
+    head_ref: Optional[str] = typer.Option(
+        'HEAD',
+        '--head-ref',
+        help='Git head ref for changed implementation/spec drift analysis.',
+    ),
+    fail_on_findings: bool = typer.Option(
+        False,
+        '--fail-on-findings',
+        help='Exit non-zero when changed paths touch governed decision targets.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(locals(), runner=decision_drift_command.run)
+
+
+@app.command(name='spot-check')
+def _spot_check(
+    ctx: typer.Context,
+    records: Optional[str] = typer.Option(
+        None,
+        '--records',
+        help='Comma-separated decision ids to inspect; defaults to the high-authority sample.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(locals(), runner=decision_spot_check_command.run)
+
+
+@app.command(name='evidence-bundle')
+def _evidence_bundle(
+    ctx: typer.Context,
+    output: str = typer.Option(
+        'var/evidence/decision-record-closeout/decision-record-closeout-evidence.md',
+        '--output',
+        help='Repository-local evidence bundle output path.',
+    ),
+    base_ref: Optional[str] = typer.Option(
+        'origin/dev',
+        '--base-ref',
+        help='Git base ref named in the policy evidence section.',
+    ),
+    head_ref: Optional[str] = typer.Option(
+        'HEAD',
+        '--head-ref',
+        help='Git head ref named in the policy evidence section.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(locals(), runner=decision_evidence_bundle_command.run)
+
+
 @app.command(name='trace')
-def _trace(
+def _trace(  # noqa: PLR0913
     ctx: typer.Context,
     record: Optional[str] = typer.Option(
         None,
@@ -295,10 +386,25 @@ def _trace(
         '--surface',
         help='Filter to a process-surface lens bucket such as OpenSpec lifecycle.',
     ),
+    command: Optional[str] = typer.Option(
+        None,
+        '--command',
+        help='Filter to decision graph command references containing this command text.',
+    ),
+    openspec_capability: Optional[str] = typer.Option(
+        None,
+        '--openspec-capability',
+        help='Filter to OpenSpec capability refs such as document-lifecycle.',
+    ),
     edge_type: Optional[str] = typer.Option(
         None,
         '--edge-type',
         help='Filter to a graph edge type such as implementation, spec, evidence, or registry.',
+    ),
+    group_by: Optional[str] = typer.Option(
+        None,
+        '--group-by',
+        help='Summarize matches by package, command, openspec-capability, surface, or record.',
     ),
     target_contains: Optional[str] = typer.Option(
         None,

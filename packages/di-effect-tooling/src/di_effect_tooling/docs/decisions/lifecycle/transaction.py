@@ -42,6 +42,7 @@ def emit_dry_run_report(
     updates: List[TextUpdate],
     from_version: str,
     version: str,
+    preflight_bullets: Sequence[str] = (),
 ) -> None:
     """Emit a structured dry-run report for planned text updates."""
     emit_text_plan_report(
@@ -53,6 +54,7 @@ def emit_dry_run_report(
             ('From Version', from_version),
             ('To Version', version),
         ],
+        preflight_bullets=preflight_bullets,
         report_type='decision_update_dry_run',
     )
 
@@ -63,24 +65,30 @@ def emit_text_plan_report(
     root: Path,
     updates: Sequence[TextUpdate],
     rows: Sequence[Tuple[str, Any]] = (),
+    preflight_bullets: Sequence[str] = (),
     report_type: str,
 ) -> None:
     """Emit a structured report for a planned local text transaction."""
     diff_lines: List[str] = []
     for update in updates:
         diff_lines.extend(_unified_diff(root, update))
+    sections = [
+        section_payload(
+            'Summary',
+            rows=[
+                *rows,
+                ('Files', len(updates)),
+            ],
+        ),
+    ]
+    if preflight_bullets:
+        sections.append(section_payload('Preflight', bullets=list(preflight_bullets)))
+    sections.append(
+        section_payload('Unified Diff', body=diff_lines or ['No file changes planned.'])
+    )
     emit_structured_check_report(
         title,
-        [
-            section_payload(
-                'Summary',
-                rows=[
-                    *rows,
-                    ('Files', len(updates)),
-                ],
-            ),
-            section_payload('Unified Diff', body=diff_lines or ['No file changes planned.']),
-        ],
+        sections,
         level='info',
         report_type=report_type,
     )

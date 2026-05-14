@@ -96,3 +96,22 @@ def test_decision_boundary_rejects_adr_only_dec_metadata(
         in report
     )
     assert 'DEC scope looks architecture-owned' in report
+
+
+def test_decision_boundary_rejects_authority_overlap_without_owning_terms(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _write(
+        tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md',
+        _dec('Kernel runtime package topology'),
+    )
+    reports = capture_reports(monkeypatch)
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+
+    exit_code = module.run(TestNamespace())
+
+    assert exit_code == 1
+    report = assert_failure_metadata(reports, 'Decision boundary')
+    assert 'DEC text looks architecture-owned' in report

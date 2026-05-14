@@ -27,6 +27,12 @@ from di_effect_tooling.docs.quality.scan_runtime import emit_findings
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+_OVERLAP_TERM_THRESHOLD = 2
+
+# ============================================================================
 # Public API
 # ============================================================================
 
@@ -75,13 +81,19 @@ def _record_boundary_findings(
     findings: List[str] = []
     scope = fields.get('Scope', '')
     title = _title_text(text)
-    evidence_text = f'{title} {scope}'.lower()
+    decision_text = _decision_section_text(text)
+    evidence_text = f'{title} {scope} {decision_text}'.lower()
     own_terms = decision_authority_terms(spec.prefix, root)
     architecture_terms = decision_authority_terms('ADR', root)
+    process_terms = decision_authority_terms('DEC', root)
     if spec.prefix == 'ADR':
         if scope and not _contains_any(evidence_text, own_terms):
             findings.append(
                 f'{rel}: ADR scope must identify architecture, runtime, package, or kernel authority'
+            )
+        if _authority_overlap(evidence_text, other_terms=process_terms, own_terms=own_terms):
+            findings.append(
+                f'{rel}: ADR text looks process/tooling-owned; use DEC unless architecture authority is explicit'
             )
         return findings
     for field in decision_forbidden_fields(spec.prefix, root):
@@ -100,6 +112,10 @@ def _record_boundary_findings(
         findings.append(
             f'{rel}: {spec.prefix} scope looks architecture-owned; use ADR unless tooling/process authority is explicit'
         )
+    if _authority_overlap(evidence_text, other_terms=architecture_terms, own_terms=own_terms):
+        findings.append(
+            f'{rel}: DEC text looks architecture-owned; use ADR unless tooling/process authority is explicit'
+        )
     return findings
 
 
@@ -107,8 +123,29 @@ def _contains_any(value: str, terms: Sequence[str]) -> bool:
     return any(term in value for term in terms)
 
 
+def _authority_overlap(
+    value: str,
+    *,
+    other_terms: Sequence[str],
+    own_terms: Sequence[str],
+) -> bool:
+    other_hits = {term for term in other_terms if term in value}
+    own_hits = {term for term in own_terms if term in value}
+    return len(other_hits) >= _OVERLAP_TERM_THRESHOLD and not own_hits
+
+
 def _title_text(text: str) -> str:
     for line in text.splitlines():
         if line.startswith('# '):
             return line[2:].strip()
     return ''
+
+
+def _decision_section_text(text: str) -> str:
+    marker = '## Decision'
+    if marker not in text:
+        return ''
+    section = text.split(marker, 1)[1]
+    if '\n## ' in section:
+        section = section.split('\n## ', 1)[0]
+    return section.strip()

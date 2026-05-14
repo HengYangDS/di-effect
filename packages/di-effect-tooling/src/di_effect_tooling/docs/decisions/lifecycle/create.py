@@ -112,6 +112,7 @@ def run(args: object) -> int:
                 ('Path', _format_path(root, path)),
                 ('Derived Refresh', _refresh_label(args, artifact_updates)),
             ],
+            preflight_bullets=_preflight_bullets(root, artifact_updates),
             report_type='decision_create_dry_run',
         )
         return emit_findings(
@@ -354,6 +355,24 @@ def _refresh_label(args: object, artifact_updates: Sequence[object]) -> str:
     if not bool(getattr(args, 'refresh_derived', True)):
         return 'disabled'
     return f'{len(artifact_updates)} artifact update(s) planned'
+
+
+def _preflight_bullets(root: Path, artifact_updates: Sequence[object]) -> List[str]:
+    bullets = [
+        'review generated artifact plan before rerunning without --dry-run',
+        'add implementation-link impact text when this decision binds code, commands, specs, or configs',
+        'keep ledger evidence concrete and repository-local before accepting the record',
+    ]
+    if artifact_updates:
+        bullets.extend(
+            'planned derived artifact: {}'.format(
+                _format_path(root, getattr(update, 'path', Path('unknown')))
+            )
+            for update in artifact_updates
+        )
+    else:
+        bullets.append('no derived artifact changes are planned')
+    return bullets
 
 
 def _slug(value: str) -> str:

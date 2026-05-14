@@ -22,6 +22,15 @@ from typing import Tuple
 
 from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.docs.quality.decisions.decision_automation.targets import (
+    PROCESS_SURFACE_ORDER,
+)
+from di_effect_tooling.docs.quality.decisions.decision_automation.targets import (
+    package_target_for_graph_target,
+)
+from di_effect_tooling.docs.quality.decisions.decision_automation.targets import (
+    process_surface_for_graph_target,
+)
 from di_effect_tooling.docs.quality.decisions.record_family.contract import (
     DECISION_RECORD_METADATA_SPECS,
 )
@@ -38,6 +47,7 @@ _EVIDENCE_PATH_RE = re.compile(
     r'(?P<target>(?:\.\.?/)?(?:\.config|docs|openspec|packages|rules|scripts|skills|tests|tools|var)/'
     r'[^\s|,)`]+)'
 )
+_COMMAND_REF_RE = re.compile(r'`(?P<command>di-effect(?:\s+[A-Za-z0-9_.:/@=-]+)+)`')
 _NO_REFERENCES = '-'
 _MIN_TABLE_COLUMN_WIDTH = 3
 _IMPLEMENTATION_LINK_COLUMNS = 2
@@ -45,6 +55,7 @@ _EDGE_TYPE_ORDER = (
     'supersession',
     'decision-reference',
     'implementation',
+    'command',
     'spec',
     'evidence',
     'registry',
@@ -53,39 +64,11 @@ _EDGE_TYPE_ROLES = {
     'supersession': 'Decision authority transfer between primary records',
     'decision-reference': 'Primary-record reference to another decision',
     'implementation': 'Decision-to-code or decision-to-tooling binding',
+    'command': 'Decision-to-command surface binding',
     'spec': 'Decision evidence or consequence bound to OpenSpec',
     'evidence': 'Ledger evidence path supporting the decision record',
     'registry': 'DocOS registry projection for the decision record',
 }
-_PROCESS_SURFACE_ORDER = (
-    'Command plane',
-    'Tooling automation',
-    'DocOS and decision docs',
-    'OpenSpec lifecycle',
-    'Agent and policy rules',
-    'Repository configuration',
-    'Proof and tests',
-    'Tool bridges',
-    'Runtime state',
-    'Runtime packages',
-    'Other',
-)
-_PACKAGE_TARGET_PARTS = 2
-_PROCESS_SURFACE_PREFIXES = (
-    ('Command plane', ('packages/di-effect-cli/',)),
-    ('Tooling automation', ('packages/di-effect-tooling/',)),
-    (
-        'DocOS and decision docs',
-        ('docs/_meta/', 'docs/adr/', 'docs/dec/', 'docs/_generated/', 'docs/'),
-    ),
-    ('OpenSpec lifecycle', ('openspec/',)),
-    ('Agent and policy rules', ('rules/',)),
-    ('Repository configuration', ('.config/',)),
-    ('Proof and tests', ('tests/',)),
-    ('Tool bridges', ('tools/', 'scripts/')),
-    ('Runtime state', ('var/',)),
-    ('Runtime packages', ('packages/',)),
-)
 
 # ============================================================================
 # Public API
@@ -111,6 +94,12 @@ class DecisionGraphEdge(NamedTuple):
     source: str
     target: str
     role: str
+
+
+class _DecisionGraphUpdate(NamedTuple):
+    path: Path
+    before: str
+    after: str
 
 
 def planned_graph_update(
@@ -141,6 +130,7 @@ def decision_graph_edges(
                 root,
                 record,
                 decision_references=_decision_references(record),
+                command_refs=_command_refs(record.text),
                 implementation_links=implementation_links.get(record.record_id, []),
                 spec_refs=[path for path in evidence_paths if path.startswith('openspec/')],
                 evidence_paths=evidence_paths,
@@ -148,22 +138,6 @@ def decision_graph_edges(
             )
         )
     return sorted(edges, key=lambda item: (item.edge_type, item.source, item.target, item.role))
-
-
-def package_target_for_graph_target(target: str) -> Optional[str]:
-    """Return the package lens bucket for a graph target."""
-    return _package_target(target)
-
-
-def process_surface_for_graph_target(target: str) -> str:
-    """Return the process-surface lens bucket for a graph target."""
-    return _process_surface(target)
-
-
-class _DecisionGraphUpdate(NamedTuple):
-    path: Path
-    before: str
-    after: str
 
 
 # ============================================================================
@@ -204,6 +178,7 @@ def _render_decision_graph(
     rows = []
     for record in sorted(records, key=lambda item: item.record_id):
         refs = _decision_references(record)
+        commands = _command_refs(record.text)
         evidence_paths = _evidence_paths(record.text)
         spec_refs = [path for path in evidence_paths if path.startswith('openspec/')]
         record_implementation_links = implementation_links.get(record.record_id, [])
@@ -214,6 +189,7 @@ def _render_decision_graph(
                 _list_or_dash(_all_record_ids(record.supersedes)),
                 _list_or_dash(_all_record_ids(record.superseded_by)),
                 _list_or_dash(refs),
+                _list_or_dash(commands),
                 _list_or_dash(record_implementation_links),
                 _list_or_dash(spec_refs),
                 _list_or_dash(evidence_paths),
@@ -227,6 +203,7 @@ def _render_decision_graph(
                 'Supersedes',
                 'Superseded By',
                 'Decision Refs',
+                'Command Refs',
                 'Implementation Links',
                 'Spec Refs',
                 'Evidence Paths',
@@ -302,6 +279,7 @@ def _record_edges(
     record: DecisionGraphRecord,
     *,
     decision_references: Sequence[str],
+    command_refs: Sequence[str],
     implementation_links: Sequence[str],
     spec_refs: Sequence[str],
     evidence_paths: Sequence[str],
@@ -328,6 +306,10 @@ def _record_edges(
     for target in implementation_links:
         edges.append(
             DecisionGraphEdge('implementation', record.record_id, target, 'binds implementation')
+        )
+    for target in command_refs:
+        edges.append(
+            DecisionGraphEdge('command', record.record_id, target, 'binds command surface')
         )
     for target in spec_refs:
         edges.append(DecisionGraphEdge('spec', record.record_id, target, 'links OpenSpec truth'))
@@ -373,7 +355,7 @@ def _render_authority_lens(records: Sequence[DecisionGraphRecord]) -> List[str]:
 def _render_package_lens(edges: Sequence[DecisionGraphEdge]) -> List[str]:
     packages: Dict[str, List[DecisionGraphEdge]] = {}
     for edge in edges:
-        package = _package_target(edge.target)
+        package = package_target_for_graph_target(edge.target)
         if package is None:
             continue
         packages.setdefault(package, []).append(edge)
@@ -391,7 +373,7 @@ def _render_package_lens(edges: Sequence[DecisionGraphEdge]) -> List[str]:
 def _render_process_surface_lens(edges: Sequence[DecisionGraphEdge]) -> List[str]:
     surfaces: Dict[str, List[DecisionGraphEdge]] = {}
     for edge in edges:
-        surface = _process_surface(edge.target)
+        surface = process_surface_for_graph_target(edge.target)
         surfaces.setdefault(surface, []).append(edge)
     rows = [
         [
@@ -399,7 +381,7 @@ def _render_process_surface_lens(edges: Sequence[DecisionGraphEdge]) -> List[str
             str(len(_unique_targets(surface_edges))),
             _list_or_dash(_unique_sources(surface_edges)),
         ]
-        for surface in _PROCESS_SURFACE_ORDER
+        for surface in PROCESS_SURFACE_ORDER
         for surface_edges in [surfaces.get(surface, [])]
         if surface_edges
     ]
@@ -438,33 +420,6 @@ def _render_edge_inventory(edges: Sequence[DecisionGraphEdge]) -> List[str]:
 
 def _record_family(record_id: str) -> str:
     return record_id.split('-', 1)[0]
-
-
-def _package_target(target: str) -> Optional[str]:
-    normalized = _normalized_repo_target(target)
-    if not normalized.startswith('packages/'):
-        return None
-    parts = normalized.split('/')
-    if len(parts) < _PACKAGE_TARGET_PARTS:
-        return None
-    return f'packages/{parts[1]}'
-
-
-def _process_surface(target: str) -> str:
-    normalized = _normalized_repo_target(target)
-    for surface, prefixes in _PROCESS_SURFACE_PREFIXES:
-        if normalized.startswith(prefixes):
-            return surface
-    return 'Other'
-
-
-def _normalized_repo_target(target: str) -> str:
-    normalized = str(target or '').strip()
-    while normalized.startswith('../'):
-        normalized = normalized[3:]
-    if normalized.startswith('./'):
-        normalized = normalized[2:]
-    return normalized
 
 
 def _unique_sources(edges: Sequence[DecisionGraphEdge]) -> List[str]:
@@ -514,6 +469,20 @@ def _evidence_paths(text: str) -> List[str]:
         seen.add(clean)
         paths.append(clean)
     return sorted(paths)
+
+
+def _command_refs(text: str) -> List[str]:
+    commands: List[str] = []
+    seen = set()
+    for match in _COMMAND_REF_RE.finditer(text):
+        command = ' '.join(match.group('command').split())
+        if '...' in command:
+            continue
+        if command in seen:
+            continue
+        seen.add(command)
+        commands.append(command)
+    return sorted(commands)
 
 
 def _bare_evidence_paths(text: str) -> List[str]:

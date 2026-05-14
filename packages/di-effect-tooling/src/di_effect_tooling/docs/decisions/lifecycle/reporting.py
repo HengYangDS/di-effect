@@ -1,4 +1,4 @@
-"""Decision-record operational reports.
+"""Decision-record closeout and trace reports.
 
 Responsibility: expose read-only closeout and graph-trace reports for ADR/DEC governance.
 Usage: invoked by ``di-effect docs decision report|trace``.
@@ -11,6 +11,7 @@ Boundary: reporting only; primary records and generated artifacts remain owned b
 
 from collections import Counter
 from pathlib import Path
+from typing import Dict
 from typing import List
 from typing import NamedTuple
 from typing import Sequence
@@ -20,8 +21,15 @@ import di_effect_tooling.docs.quality.decisions.decision_automation.artifacts as
 import di_effect_tooling.docs.quality.decisions.decision_automation.graph as decision_graph_runtime
 from di_effect_tooling.cli.reporting.checks.report import emit_structured_check_report
 from di_effect_tooling.cli.reporting.presentation import section_payload
+from di_effect_tooling.docs.decisions.lifecycle._review_support import DECISION_CLOSEOUT_GATES
 from di_effect_tooling.docs.quality.decisions.decision_automation.manifest import (
     DECISION_RECORD_MANIFEST_PATH,
+)
+from di_effect_tooling.docs.quality.decisions.decision_automation.targets import (
+    package_target_for_graph_target,
+)
+from di_effect_tooling.docs.quality.decisions.decision_automation.targets import (
+    process_surface_for_graph_target,
 )
 from di_effect_tooling.docs.quality.decisions.record_family.registry import (
     DECISION_FAMILY_REGISTRY_PATH,
@@ -43,26 +51,18 @@ _GOVERNANCE_DOCS = (
     Path('docs/_generated/decision-graph.md'),
     DECISION_RECORD_MANIFEST_PATH,
 )
-_GATE_BUNDLE = (
-    'di-effect docs decision refresh --check',
-    'di-effect docs check quality adr-metadata',
-    'di-effect docs check quality dec-metadata',
-    'di-effect docs check quality decision-integrity',
-    'di-effect docs check quality decision-artifacts',
-    'di-effect docs check quality decision-family-symmetry',
-    'di-effect docs check quality decision-boundary',
-    'di-effect docs check quality decision-version-guard',
-    'di-effect docs check quality adr-code-links',
-    'di-effect docs check quality dec-code-links',
-)
 _EDGE_TYPE_ORDER = (
     'supersession',
     'decision-reference',
     'implementation',
+    'command',
     'spec',
     'evidence',
     'registry',
 )
+_COMMAND_EDGE_TYPE = 'command'
+_OPENSPEC_SPEC_CAPABILITY_PARTS = 3
+_OPENSPEC_CHANGE_CAPABILITY_PARTS = 4
 
 # ============================================================================
 # Public API
@@ -114,8 +114,11 @@ class _TraceFilters(NamedTuple):
     record: str
     package: str
     surface: str
+    command: str
+    openspec_capability: str
     edge_type: str
     target_contains: str
+    group_by: str
     limit: int
 
 
@@ -144,7 +147,7 @@ def _closeout_sections(
         section_payload('Edge Types', rows=_edge_type_rows(edges)),
         section_payload('Generated Artifacts', bullets=_artifact_bullets(root, artifact_updates)),
         section_payload('Governance Documents', bullets=_governance_document_bullets(root)),
-        section_payload('Closeout Gates', bullets=list(_GATE_BUNDLE)),
+        section_payload('Closeout Gates', bullets=list(DECISION_CLOSEOUT_GATES)),
     ]
     if artifact_findings:
         sections.insert(4, section_payload('Artifact Findings', bullets=list(artifact_findings)))
@@ -169,6 +172,7 @@ def _trace_sections(
     ]
     if filter_findings:
         sections.append(section_payload('Filter Findings', bullets=list(filter_findings)))
+    sections.extend(_trace_lens_sections(filters, matches))
     sections.append(section_payload('Edges', body=_edge_lines(matches, limit=filters.limit)))
     return sections
 
@@ -230,13 +234,27 @@ def _governance_document_bullets(root: Path) -> List[str]:
 def _trace_filters(args: object) -> Tuple[_TraceFilters, List[str]]:
     findings: List[str] = []
     limit = _positive_int(getattr(args, 'limit', 100), findings=findings)
+    group_by = str(getattr(args, 'group_by', '') or '').strip()
+    if group_by and group_by not in {
+        'package',
+        'command',
+        'openspec-capability',
+        'surface',
+        'record',
+    }:
+        findings.append(
+            '--group-by must be package, command, openspec-capability, surface, or record'
+        )
     return (
         _TraceFilters(
             record=_normalized_record_filter(getattr(args, 'record', None)),
             package=str(getattr(args, 'package', '') or '').strip(),
             surface=str(getattr(args, 'surface', '') or '').strip(),
+            command=str(getattr(args, 'command', '') or '').strip(),
+            openspec_capability=str(getattr(args, 'openspec_capability', '') or '').strip(),
             edge_type=str(getattr(args, 'edge_type', '') or '').strip(),
             target_contains=str(getattr(args, 'target_contains', '') or '').strip(),
+            group_by=group_by,
             limit=limit,
         ),
         findings,
@@ -274,19 +292,37 @@ def _edge_matches(
         return False
     if filters.surface and not _surface_matches(edge.target, filters.surface):
         return False
+    if filters.command and not _command_matches(edge, filters.command):
+        return False
+    if filters.openspec_capability and not _openspec_capability_matches(
+        edge.target,
+        filters.openspec_capability,
+    ):
+        return False
     return not (filters.target_contains and filters.target_contains not in edge.target)
 
 
 def _package_matches(target: str, package_filter: str) -> bool:
-    package = decision_graph_runtime.package_target_for_graph_target(target)
+    package = package_target_for_graph_target(target)
     return package_filter in {package, target} or target.startswith(
         package_filter.rstrip('/') + '/'
     )
 
 
 def _surface_matches(target: str, surface_filter: str) -> bool:
-    surface = decision_graph_runtime.process_surface_for_graph_target(target)
+    surface = process_surface_for_graph_target(target)
     return surface.lower() == surface_filter.lower()
+
+
+def _command_matches(edge: decision_graph_runtime.DecisionGraphEdge, command_filter: str) -> bool:
+    if edge.edge_type != _COMMAND_EDGE_TYPE:
+        return False
+    return command_filter in edge.target
+
+
+def _openspec_capability_matches(target: str, capability_filter: str) -> bool:
+    capability = _openspec_capability(target)
+    return capability == capability_filter or capability_filter in target
 
 
 def _filter_rows(filters: _TraceFilters) -> List[Tuple[str, object]]:
@@ -295,8 +331,11 @@ def _filter_rows(filters: _TraceFilters) -> List[Tuple[str, object]]:
         ('Record', filters.record),
         ('Package', filters.package),
         ('Surface', filters.surface),
+        ('Command', filters.command),
+        ('OpenSpec Capability', filters.openspec_capability),
         ('Edge Type', filters.edge_type),
         ('Target Contains', filters.target_contains),
+        ('Group By', filters.group_by),
     ):
         if value:
             rows.append((label, value))
@@ -315,12 +354,116 @@ def _edge_lines(
         return ['no matching decision graph edges']
     lines = ['edge_type | source | target | surface | role']
     for edge in edges[:limit]:
-        lines.append(
-            f'{edge.edge_type} | {edge.source} | {edge.target} | {decision_graph_runtime.process_surface_for_graph_target(edge.target)} | {edge.role}'
-        )
+        surface = process_surface_for_graph_target(edge.target)
+        lines.append(f'{edge.edge_type} | {edge.source} | {edge.target} | {surface} | {edge.role}')
     if len(edges) > limit:
         lines.append(f'display limited to {limit} of {len(edges)} matching edges')
     return lines
+
+
+def _trace_lens_sections(
+    filters: _TraceFilters,
+    matches: Sequence[decision_graph_runtime.DecisionGraphEdge],
+) -> List[dict]:
+    if not matches:
+        return []
+    sections = [
+        section_payload('Package Lens', body=_lens_lines(matches, 'package')),
+        section_payload('Command Lens', body=_lens_lines(matches, 'command')),
+        section_payload(
+            'OpenSpec Capability Lens', body=_lens_lines(matches, 'openspec-capability')
+        ),
+        section_payload('Process Surface Lens', body=_lens_lines(matches, 'surface')),
+    ]
+    if filters.group_by:
+        sections.insert(
+            0,
+            section_payload(
+                'Requested Grouping',
+                body=_lens_lines(matches, filters.group_by),
+            ),
+        )
+    return sections
+
+
+def _lens_lines(
+    edges: Sequence[decision_graph_runtime.DecisionGraphEdge],
+    group_by: str,
+) -> List[str]:
+    grouped: Dict[str, List[decision_graph_runtime.DecisionGraphEdge]] = {}
+    for edge in edges:
+        key = _lens_key(edge, group_by)
+        if not key:
+            continue
+        grouped.setdefault(key, []).append(edge)
+    if not grouped:
+        return ['no {} bindings in matching edges'.format(group_by)]
+    lines = ['group | target_count | records']
+    for key in sorted(grouped):
+        group_edges = grouped[key]
+        lines.append(
+            '{} | {} | {}'.format(
+                key,
+                len({edge.target for edge in group_edges}),
+                ', '.join(sorted({edge.source for edge in group_edges})),
+            )
+        )
+    return lines
+
+
+def _lens_key(edge: decision_graph_runtime.DecisionGraphEdge, group_by: str) -> str:
+    if group_by == 'package':
+        return package_target_for_graph_target(edge.target) or ''
+    if group_by == 'command':
+        return edge.target if edge.edge_type == _COMMAND_EDGE_TYPE else ''
+    if group_by == 'openspec-capability':
+        return _openspec_capability(edge.target)
+    if group_by == 'surface':
+        return process_surface_for_graph_target(edge.target)
+    if group_by == 'record':
+        return edge.source
+    return ''
+
+
+def _normalized_target_path(target: str) -> str:
+    normalized = str(target or '').strip().strip('<>').split('#', 1)[0]
+    while normalized.startswith('../'):
+        normalized = normalized[3:]
+    if normalized.startswith('./'):
+        normalized = normalized[2:]
+    if normalized.startswith(
+        (
+            '.config/',
+            'docs/',
+            'openspec/',
+            'packages/',
+            'rules/',
+            'scripts/',
+            'skills/',
+            'tests/',
+            'tools/',
+        )
+    ):
+        return normalized.rstrip('/')
+    return ''
+
+
+def _openspec_capability(target: str) -> str:
+    normalized = _normalized_target_path(target)
+    parts = normalized.split('/')
+    if (
+        len(parts) >= _OPENSPEC_SPEC_CAPABILITY_PARTS
+        and parts[0] == 'openspec'
+        and parts[1] == 'specs'
+    ):
+        return parts[2]
+    if (
+        len(parts) >= _OPENSPEC_CHANGE_CAPABILITY_PARTS
+        and parts[0] == 'openspec'
+        and parts[1] == 'changes'
+    ):
+        return parts[-2] if parts[-1] == 'spec.md' else parts[2]
+    return ''
 
 
 def _format_path(root: Path, path: Path) -> str:

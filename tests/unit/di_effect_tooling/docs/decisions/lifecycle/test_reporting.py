@@ -10,6 +10,7 @@ from typing import NamedTuple
 import pytest
 
 import di_effect_tooling.docs.decisions.lifecycle.reporting as module
+import di_effect_tooling.docs.decisions.lifecycle.review_reports as review_module
 from di_effect_tooling.docs.quality.decisions.decision_automation.graph import DecisionGraphEdge
 from di_effect_tooling.docs.quality.decisions.decision_automation.graph import DecisionGraphRecord
 from tests._docs_reporting_checks_support import capture_reports
@@ -35,6 +36,20 @@ def _record(root: Path, record_id: str, status: str) -> DecisionGraphRecord:
         text=f'# {record_id}: Alpha\n',
         supersedes='',
         superseded_by='',
+    )
+
+
+def _record_view(root: Path, record_id: str, *, reviewed: str = '2026-05-14') -> object:
+    return review_module._DecisionRecordView(  # noqa: SLF001
+        record_id=record_id,
+        title='{}: Demo'.format(record_id),
+        status='Accepted',
+        decision_version='1.0',
+        decision_changed='2026-05-14',
+        record_reviewed=reviewed,
+        scope='Tooling process' if record_id.startswith('DEC') else 'Architecture boundary',
+        path=root / 'docs' / record_id.lower(),
+        text='## Decision\n\nConcrete ruling.\n\n## Decision Change Ledger\n',
     )
 
 
@@ -156,6 +171,246 @@ def test_trace_filters_edges_by_record_package_and_edge_type(
     assert 'Matched Edges   : 1' in report
     assert 'ADR-001' in report
     assert 'Tooling automation' in report
+
+
+def test_trace_filters_command_edges_and_emits_grouping(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    reports = capture_reports(monkeypatch)
+    edges = [
+        DecisionGraphEdge(
+            'command',
+            'DEC-001',
+            'di-effect docs decision trace',
+            'binds command surface',
+        ),
+        DecisionGraphEdge('implementation', 'ADR-001', 'packages/di-effect-core/src', 'binds'),
+    ]
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module.decision_artifacts_runtime, 'decision_graph_records', lambda root: []
+    )
+    monkeypatch.setattr(
+        module.decision_graph_runtime, 'decision_graph_edges', lambda root, records: edges
+    )
+
+    exit_code = module.run_trace(
+        TestNamespace(
+            command='docs decision',
+            group_by='command',
+            limit=10,
+        )
+    )
+
+    assert exit_code == 0
+    report, _kwargs = reports[0]
+    assert 'Requested Grouping' in report
+    assert 'di-effect docs decision trace' in report
+    assert 'Command plane' in report
+    assert 'Matched Edges   : 1' in report
+
+
+def test_staleness_reports_old_reviews_and_missing_targets(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    reports = capture_reports(monkeypatch)
+    edges = [
+        DecisionGraphEdge('evidence', 'ADR-001', 'docs/missing-proof.md', 'supports ledger'),
+        DecisionGraphEdge(
+            'spec',
+            'DEC-001',
+            'openspec/changes/archive/2026-05-14-demo/specs/demo/spec.md',
+            'links OpenSpec truth',
+        ),
+    ]
+
+    monkeypatch.setattr(review_module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        review_module,
+        'decision_record_views',
+        lambda root: [_record_view(root, 'ADR-001', reviewed='2026-01-01')],
+    )
+    monkeypatch.setattr(
+        review_module.decision_artifacts_runtime, 'decision_graph_records', lambda root: []
+    )
+    monkeypatch.setattr(
+        review_module.decision_graph_runtime,
+        'decision_graph_edges',
+        lambda root, records: edges,
+    )
+
+    exit_code = review_module.run_staleness(
+        TestNamespace(today='2026-05-14', review_window_days=30)
+    )
+
+    assert exit_code == 0
+    report, _kwargs = reports[0]
+    assert 'Stale Records          : 1' in report
+    assert 'Archived OpenSpec Refs : 1' in report
+    assert 'Missing Path Refs      : 2' in report
+    assert 'ADR-001 : 133 days since review' in report
+
+
+def test_drift_reports_changed_governed_targets(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    reports = capture_reports(monkeypatch)
+    edges = [
+        DecisionGraphEdge(
+            'implementation',
+            'ADR-001',
+            'packages/di-effect-core/src',
+            'binds implementation',
+        )
+    ]
+
+    monkeypatch.setattr(review_module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        review_module,
+        'resolve_changed_scope_paths',
+        lambda root, base, head, include_untracked: ('packages/di-effect-core/src/demo.py',),
+    )
+    monkeypatch.setattr(
+        review_module.decision_artifacts_runtime, 'decision_graph_records', lambda root: []
+    )
+    monkeypatch.setattr(
+        review_module.decision_graph_runtime,
+        'decision_graph_edges',
+        lambda root, records: edges,
+    )
+
+    exit_code = review_module.run_drift(
+        TestNamespace(base_ref='origin/dev', head_ref='HEAD', fail_on_findings=False)
+    )
+
+    assert exit_code == 0
+    report, _kwargs = reports[0]
+    assert 'Governed Changed Paths : 1' in report
+    assert 'Impacted Records       : 1' in report
+    assert 'ADR-001 implementation -> packages/di-effect-core/src' in report
+
+
+def test_drift_reports_command_surface_changes(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    reports = capture_reports(monkeypatch)
+    edges = [
+        DecisionGraphEdge(
+            'command',
+            'DEC-001',
+            'di-effect docs decision trace',
+            'binds command surface',
+        )
+    ]
+
+    monkeypatch.setattr(review_module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        review_module,
+        'resolve_changed_scope_paths',
+        lambda root, base, head, include_untracked: (
+            'packages/di-effect-tooling/src/di_effect_tooling/docs/decisions/command.py',
+        ),
+    )
+    monkeypatch.setattr(
+        review_module.decision_artifacts_runtime, 'decision_graph_records', lambda root: []
+    )
+    monkeypatch.setattr(
+        review_module.decision_graph_runtime,
+        'decision_graph_edges',
+        lambda root, records: edges,
+    )
+
+    exit_code = review_module.run_drift(
+        TestNamespace(base_ref='origin/dev', head_ref='HEAD', fail_on_findings=False)
+    )
+
+    assert exit_code == 0
+    report, _kwargs = reports[0]
+    assert 'Governed Changed Paths : 1' in report
+    assert 'DEC-001 command -> di-effect docs decision trace' in report
+
+
+def test_spot_check_reports_five_columns(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    reports = capture_reports(monkeypatch)
+    edge = DecisionGraphEdge(
+        'evidence',
+        'ADR-038',
+        'docs/_meta/registry.toml',
+        'supports ledger',
+    )
+
+    monkeypatch.setattr(review_module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        review_module,
+        'decision_record_views',
+        lambda root: [_record_view(root, 'ADR-038')],
+    )
+    monkeypatch.setattr(
+        review_module.decision_artifacts_runtime, 'decision_graph_records', lambda root: []
+    )
+    monkeypatch.setattr(
+        review_module.decision_graph_runtime,
+        'decision_graph_edges',
+        lambda root, records: [edge],
+    )
+    monkeypatch.setattr(
+        review_module.decision_boundary_runtime,
+        'decision_boundary_findings',
+        lambda root: [],
+    )
+
+    exit_code = review_module.run_spot_check(TestNamespace(records='ADR-038'))
+
+    assert exit_code == 0
+    report, _kwargs = reports[0]
+    assert 'position=ok; meaning=ok; role=ok; mechanism=ok; evidence=ok' in report
+
+
+def test_evidence_bundle_writes_local_bundle(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    reports = capture_reports(monkeypatch)
+    output = tmp_path / 'var/evidence/decision.md'
+
+    monkeypatch.setattr(review_module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        review_module,
+        'decision_record_views',
+        lambda root: [_record_view(root, 'DEC-011')],
+    )
+    monkeypatch.setattr(
+        review_module.decision_artifacts_runtime, 'decision_graph_records', lambda root: []
+    )
+    monkeypatch.setattr(
+        review_module.decision_graph_runtime,
+        'decision_graph_edges',
+        lambda root, records: [],
+    )
+    monkeypatch.setattr(
+        review_module.decision_artifacts_runtime,
+        'plan_decision_artifact_updates',
+        lambda root: ([], []),
+    )
+
+    exit_code = review_module.run_evidence_bundle(
+        TestNamespace(output=str(output), base_ref='origin/dev', head_ref='HEAD')
+    )
+
+    assert exit_code == 0
+    text = output.read_text(encoding='utf-8')
+    assert 'Decision Record Closeout Evidence' in text
+    assert 'di-effect docs decision trace --group-by command --limit 20' in text
+    report, _kwargs = reports[0]
+    assert 'Status                   : written' in report
 
 
 def test_trace_fails_when_no_edges_match(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

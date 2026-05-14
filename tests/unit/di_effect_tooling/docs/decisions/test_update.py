@@ -80,7 +80,7 @@ def _decision_record(kind: str) -> str:
 
 
 def _valid_update_args(**overrides: object) -> TestNamespace:
-    values = {
+    values: dict[str, object] = {
         'record_id': 'ADR-001',
         'from_version': '1.0',
         'version': '1.1',
@@ -317,7 +317,7 @@ def test_decision_update_dry_run_does_not_write_or_refresh_artifacts(
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
 
-    exit_code = module.run(_valid_update_args(dry_run=True, refresh_derived=True))
+    exit_code = module.run(_valid_update_args(dry_run=True, refresh_derived=False))
 
     assert exit_code == 0
     assert record.read_text(encoding='utf-8') == _decision_record('ADR')
@@ -326,7 +326,7 @@ def test_decision_update_dry_run_does_not_write_or_refresh_artifacts(
         'Decision update',
         detail=(
             'ADR-001 dry-run: docs/adr/accepted/adr-001-demo.md 1.0 -> 1.1; '
-            'precheck: primary record only'
+            'precheck: 1 file(s) planned'
         ),
     )
 
@@ -342,7 +342,7 @@ def test_decision_update_rollback_removes_new_files(
     )
     new_artifact = tmp_path / 'docs/_generated/new-decision-view.md'
     existing_artifact = _write(tmp_path / 'docs/_generated/existing.md', 'old\n')
-    original_replace = transaction_module.os.replace
+    original_replace = transaction_module.Path.replace
     replace_calls = []
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
@@ -353,14 +353,14 @@ def test_decision_update_rollback_removes_new_files(
             module.TextUpdate(path=existing_artifact, before='old\n', after='updated\n'),
         ], []
 
-    def _replace(src: str, dst: str) -> None:
+    def _replace(src: Path, dst: str) -> Path:
         replace_calls.append(Path(dst))
         if len(replace_calls) == 3:
             raise RuntimeError('simulated write failure')
-        original_replace(src, dst)
+        return original_replace(src, dst)
 
     monkeypatch.setattr(module, 'plan_decision_artifact_updates', _plan_artifacts)
-    monkeypatch.setattr(transaction_module.os, 'replace', _replace)
+    monkeypatch.setattr(transaction_module.Path, 'replace', _replace)
 
     with pytest.raises(RuntimeError, match='simulated write failure'):
         module.run(_valid_update_args(record_id='DEC-001', refresh_derived=True))

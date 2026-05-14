@@ -116,6 +116,10 @@ Use the shared decision authoring surface for lifecycle operations:
 - `di-effect docs decision check`
 - `di-effect docs decision report`
 - `di-effect docs decision trace --record ADR-###`
+- `di-effect docs decision staleness --review-window-days 90`
+- `di-effect docs decision drift --base-ref origin/dev --head-ref HEAD`
+- `di-effect docs decision spot-check`
+- `di-effect docs decision evidence-bundle`
 
 ---
 
@@ -143,8 +147,9 @@ Use the shared decision authoring surface for lifecycle operations:
 - [ ] Run `di-effect docs check quality decision-integrity`.
 - [ ] Run `di-effect docs check quality decision-family-symmetry`.
 - [ ] Run `di-effect docs check quality decision-boundary`.
-- [ ] Run `di-effect docs decision report` before local closeout, and sample targeted graph evidence
-  with `di-effect docs decision trace --record ADR-###`.
+- [ ] Run `di-effect docs decision report`, `di-effect docs decision staleness`, and
+  `di-effect docs decision drift` before local closeout, and sample targeted graph evidence with
+  `di-effect docs decision trace --record ADR-###`.
 
 ---
 

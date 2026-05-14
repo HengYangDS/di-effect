@@ -9,8 +9,10 @@ Boundary: metadata, frontmatter, and latest ledger row only; decision prose edit
 # Imports
 # ============================================================================
 
+from pathlib import Path
 from typing import Dict
 from typing import List
+from typing import Sequence
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.docs.decisions.lifecycle.transaction import TextUpdate
@@ -133,20 +135,6 @@ def run(args: object) -> int:
         TextUpdate(path=location.path, before=text, after=next_text),
     ]
     text_updates = [update for update in text_updates if update.after != update.before]
-    if bool(getattr(args, 'dry_run', False)):
-        emit_dry_run_report(
-            'Decision update dry-run',
-            record_id=record_id,
-            root=root,
-            updates=text_updates,
-            from_version=from_version,
-            version=version,
-        )
-        return emit_findings(
-            'Decision update',
-            [],
-            success_detail=f'{record_id} dry-run: {DECISION_RECORDS.format_path(root, location.path)} {from_version} -> {version}; precheck: primary record only',
-        )
     artifact_updates = []
     if bool(getattr(args, 'refresh_derived', True)):
         artifact_updates, artifact_findings = plan_decision_artifact_updates(
@@ -160,12 +148,33 @@ def run(args: object) -> int:
                     *artifact_findings,
                 ],
             )
-    text_updates.extend(
-        TextUpdate(path=update.path, before=update.before, after=update.after)
-        for update in artifact_updates
-        if update.after != update.before
-    )
-    apply_text_updates(text_updates)
+    planned_updates = [
+        *text_updates,
+        *[
+            TextUpdate(path=update.path, before=update.before, after=update.after)
+            for update in artifact_updates
+            if update.after != update.before
+        ],
+    ]
+    if bool(getattr(args, 'dry_run', False)):
+        emit_dry_run_report(
+            'Decision update dry-run',
+            record_id=record_id,
+            root=root,
+            updates=planned_updates,
+            from_version=from_version,
+            version=version,
+            preflight_bullets=_preflight_bullets(root, artifact_updates),
+        )
+        return emit_findings(
+            'Decision update',
+            [],
+            success_detail=(
+                f'{record_id} dry-run: {DECISION_RECORDS.format_path(root, location.path)} '
+                f'{from_version} -> {version}; precheck: {len(planned_updates)} file(s) planned'
+            ),
+        )
+    apply_text_updates(planned_updates)
     return emit_findings(
         'Decision update',
         [],
@@ -294,3 +303,21 @@ def _change_date_progress_findings(
     return [
         f'{record_id}: --change-date {change_date} must not be earlier than current Decision Change Date {current_date}'
     ]
+
+
+def _preflight_bullets(root: Path, artifact_updates: Sequence[object]) -> List[str]:
+    bullets = [
+        'review generated artifact plan before rerunning without --dry-run',
+        'confirm implementation-link impact text covers every changed bound path',
+        'confirm ledger evidence resolves to concrete body, spec, proof, registry, or generated artifact support',
+    ]
+    if artifact_updates:
+        bullets.extend(
+            'planned derived artifact: {}'.format(
+                DECISION_RECORDS.format_path(root, getattr(update, 'path', root))
+            )
+            for update in artifact_updates
+        )
+    else:
+        bullets.append('no derived artifact changes are planned')
+    return bullets

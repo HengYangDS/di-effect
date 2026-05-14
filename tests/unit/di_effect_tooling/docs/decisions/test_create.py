@@ -28,7 +28,7 @@ def _write(path: Path, text: str) -> Path:
 
 
 def _args(**overrides: object) -> TestNamespace:
-    values = {
+    values: dict[str, object] = {
         'kind': 'DEC',
         'title': 'Decision Creation Flow',
         'slug': None,
@@ -115,7 +115,7 @@ def test_decision_create_rollback_removes_new_files(
     record = tmp_path / 'docs/dec/accepted/dec-012-decision-creation-flow.md'
     new_artifact = tmp_path / 'docs/_generated/new-decision-view.md'
     existing_artifact = _write(tmp_path / 'docs/_generated/existing.md', 'old\n')
-    original_replace = transaction_module.os.replace
+    original_replace = transaction_module.Path.replace
     replace_calls = []
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
@@ -126,14 +126,14 @@ def test_decision_create_rollback_removes_new_files(
             module.TextUpdate(path=existing_artifact, before='old\n', after='updated\n'),
         ], []
 
-    def _replace(src: str, dst: str) -> None:
+    def _replace(src: Path, dst: str) -> Path:
         replace_calls.append(Path(dst))
         if len(replace_calls) == 3:
             raise RuntimeError('simulated write failure')
-        original_replace(src, dst)
+        return original_replace(src, dst)
 
     monkeypatch.setattr(module, 'plan_decision_artifact_updates', _plan_artifacts)
-    monkeypatch.setattr(transaction_module.os, 'replace', _replace)
+    monkeypatch.setattr(transaction_module.Path, 'replace', _replace)
 
     with pytest.raises(RuntimeError, match='simulated write failure'):
         module.run(_args(refresh_derived=True))

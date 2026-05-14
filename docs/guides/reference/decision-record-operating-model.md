@@ -100,8 +100,12 @@ is checked by `di-effect docs check quality decision-family-symmetry`.
 Operational reports are command surfaces, not new document truth. `di-effect docs decision report`
 summarizes closeout readiness from primary records, generated-artifact drift, graph edges, and the
 required ADR/DEC gate bundle. `di-effect docs decision trace` queries the derived graph by decision
-record, package bucket, process surface, edge type, or target substring so reviewers can inspect the
-same lenses without hand-parsing `docs/_generated/decision-graph.md`.
+record, package bucket, command, OpenSpec capability, process surface, edge type, or target
+substring so reviewers can inspect the same lenses without hand-parsing
+`docs/_generated/decision-graph.md`. `di-effect docs decision staleness`,
+`di-effect docs decision drift`, `di-effect docs decision spot-check`, and
+`di-effect docs decision evidence-bundle` are post-closeout review surfaces for semantic aging,
+changed-target review, high-authority sample review, and local evidence capture.
 
 `docs/_meta/decision_families.toml` is the machine source for family roots, template paths, metadata
 order, authority terms, forbidden fields, and cross-family reference roles. The generated
@@ -241,6 +245,11 @@ di-effect docs decision check
 di-effect docs decision report
 di-effect docs decision trace --record ADR-041
 di-effect docs decision trace --package packages/di-effect-tooling --edge-type implementation
+di-effect docs decision trace --group-by command --limit 20
+di-effect docs decision staleness --review-window-days 90
+di-effect docs decision drift --base-ref origin/dev --head-ref HEAD
+di-effect docs decision spot-check
+di-effect docs decision evidence-bundle
 ```
 
 Refresh never changes primary record authority. It only materializes derived record indexes,
@@ -250,7 +259,13 @@ terminal output reports whether drift exists and which generated artifact kinds 
 `report` is the closeout-oriented read model: it fails when generated ADR/DEC artifacts are stale or
 artifact planning reports findings, and it lists the required quality gates that must still pass for
 local closure. `trace` is the graph inspection read model: it fails on invalid filters or empty
-matches, and it never edits records or generated artifacts.
+matches, can group matches by package, command, OpenSpec capability, process surface, or record, and
+never edits records or generated artifacts. `staleness` highlights records whose review date exceeds
+the review window, archived OpenSpec references, and missing linked paths. `drift` maps changed
+implementation/spec/command targets back to governing decisions and can fail with
+`--fail-on-findings` for blocking review workflows. `spot-check` emits the position, meaning, role,
+mechanism, and evidence columns for high-authority records. `evidence-bundle` writes local closeout
+evidence under `var/evidence/` by default; the bundle is evidence, not authority.
 
 ### Creation Command
 
@@ -389,6 +404,10 @@ di-effect docs check quality decision-boundary
 di-effect docs check quality version-history docs/architecture docs/guides docs/adr docs/dec docs/planning
 di-effect docs decision refresh --check
 di-effect docs decision check
+di-effect docs decision staleness --review-window-days 90
+di-effect docs decision drift --base-ref origin/dev --head-ref HEAD
+di-effect docs decision spot-check
+di-effect docs decision evidence-bundle
 di-effect docs sync registry --check
 di-effect docs artifacts control --check
 di-effect docs toctree --check
@@ -440,20 +459,21 @@ not publish `task/*` or `integration/*` branches remotely.
 
 ## Version History
 
-| Version | Date       | Change                                                    |
-| ------- | ---------- | --------------------------------------------------------- |
-| 2.13    | 2026-05-14 | Add family registry, manifest, closeout report, and trace |
-| 2.12    | 2026-05-14 | Enforce primary metadata order and graph review lenses    |
-| 2.11    | 2026-05-14 | Canonicalize body metadata order and three-digit samples  |
-| 2.10    | 2026-05-14 | Add graph audit, closeout report, and lifecycle authoring |
-| 2.9     | 2026-05-14 | Add create CLI, diff guard, transaction, and graph model  |
-| 2.8     | 2026-05-14 | Add family-symmetry gate and decision refresh command     |
-| 2.7     | 2026-05-14 | Require resolvable ledger evidence and delta specificity  |
-| 2.6     | 2026-05-13 | Define symmetric ADR/DEC family surfaces                  |
-| 2.5     | 2026-05-13 | Reject broad-only ledger evidence anchors                 |
-| 2.4     | 2026-05-13 | Require concrete ledger evidence in history gates         |
-| 2.3     | 2026-05-13 | Require machine-truth ordering and concrete link impact   |
-| 2.2     | 2026-05-13 | Converge ADR and DEC frontmatter schema                   |
-| 2.1     | 2026-05-13 | Require guarded decision update authoring                 |
-| 2.0     | 2026-05-13 | Split decision change ledger from record review           |
-| 1.0     | 2026-05-12 | Define ADR/DEC operating model and quality gates          |
+| Version | Date       | Change                                                               |
+| ------- | ---------- | -------------------------------------------------------------------- |
+| 2.14    | 2026-05-14 | Add post-closeout drift, staleness, spot-check, and evidence reports |
+| 2.13    | 2026-05-14 | Add family registry, manifest, closeout report, and trace            |
+| 2.12    | 2026-05-14 | Enforce primary metadata order and graph review lenses               |
+| 2.11    | 2026-05-14 | Canonicalize body metadata order and three-digit samples             |
+| 2.10    | 2026-05-14 | Add graph audit, closeout report, and lifecycle authoring            |
+| 2.9     | 2026-05-14 | Add create CLI, diff guard, transaction, and graph model             |
+| 2.8     | 2026-05-14 | Add family-symmetry gate and decision refresh command                |
+| 2.7     | 2026-05-14 | Require resolvable ledger evidence and delta specificity             |
+| 2.6     | 2026-05-13 | Define symmetric ADR/DEC family surfaces                             |
+| 2.5     | 2026-05-13 | Reject broad-only ledger evidence anchors                            |
+| 2.4     | 2026-05-13 | Require concrete ledger evidence in history gates                    |
+| 2.3     | 2026-05-13 | Require machine-truth ordering and concrete link impact              |
+| 2.2     | 2026-05-13 | Converge ADR and DEC frontmatter schema                              |
+| 2.1     | 2026-05-13 | Require guarded decision update authoring                            |
+| 2.0     | 2026-05-13 | Split decision change ledger from record review                      |
+| 1.0     | 2026-05-12 | Define ADR/DEC operating model and quality gates                     |
