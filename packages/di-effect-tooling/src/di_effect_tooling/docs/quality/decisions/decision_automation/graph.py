@@ -34,7 +34,7 @@ from di_effect_tooling.docs.quality.decisions.decision_automation.targets import
 from di_effect_tooling.docs.quality.decisions.record_family.contract import (
     decision_record_metadata_specs,
 )
-from di_effect_tooling.docs.runtime.mdformat import format_strict_markdown
+from di_effect_tooling.docs.runtime.mdformat import format_strict_markdown_with_runtime_fallback
 from di_effect_tooling.docs.runtime.mdformat import resolve_mdformat_config_path
 
 # ============================================================================
@@ -286,7 +286,7 @@ def _render_decision_graph(
     )
     rendered = '\n'.join(lines)
     config_path = resolve_mdformat_config_path(root)
-    return format_strict_markdown(
+    return format_strict_markdown_with_runtime_fallback(
         graph_path,
         rendered,
         config_dir=config_path.parent if config_path is not None else None,

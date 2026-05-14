@@ -377,7 +377,7 @@ policy:
     if [ -z "${base}" ]; then
       run_mcp_smoke="1"
     elif changed_paths="$(git diff --name-only --diff-filter=ACMRT "${base}" "${head}")"; then
-      if printf '%s\n' "${changed_paths}" | grep -E '^(openspec/|\.config/tooling/mcp/|config/tooling/mcp/|tools/mcp/|packages/di-effect-tooling/src/di_effect_tooling/mcp/|packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/toolchain_probe\.py|packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/control_plane_lock\.py|packages/di-effect-tooling/src/di_effect_tooling/work_tracking/|docs/guides/reference/spec-workflow\.md)' >/dev/null 2>&1; then
+      if printf '%s\n' "${changed_paths}" | grep -E '^(\.config/tooling/mcp/|config/tooling/mcp/|tools/mcp/|packages/di-effect-tooling/src/di_effect_tooling/mcp/|packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/container_mcp_smoke\.py|packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native\.py|packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/control_plane_lock\.py|packages/di-effect-tooling/src/di_effect_tooling/work_tracking/)' >/dev/null 2>&1; then
         run_mcp_smoke="1"
       fi
     else

@@ -18,7 +18,7 @@ from di_effect_compat.runtime.attrs import frozen
 
 @frozen
 class ImportFromIssueRule:
-    """One ``from ... import ...`` issue rule."""
+    """One import-from issue rule."""
 
     module: str
     symbol: str

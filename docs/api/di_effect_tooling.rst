@@ -12,11 +12,9 @@ Subpackages
 -----------
 
 .. autosummary::
-   :toctree: _autosummary
-   :recursive:
 
-   di_effect_tooling.cli
-   di_effect_tooling.docs
-   di_effect_tooling.git
-   di_effect_tooling.mcp
-   di_effect_tooling.repo
+   cli
+   docs
+   git
+   mcp
+   repo

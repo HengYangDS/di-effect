@@ -35,7 +35,7 @@ from di_effect_tooling.docs.quality.decisions.decision_automation.projections.co
 )
 from di_effect_tooling.docs.quality.decisions.record_family.model import DecisionRecordFamilySpec
 from di_effect_tooling.docs.quality.decisions.record_family.model import DecisionRecordMetadataSpec
-from di_effect_tooling.docs.runtime.mdformat import format_strict_markdown
+from di_effect_tooling.docs.runtime.mdformat import format_strict_markdown_with_runtime_fallback
 from di_effect_tooling.docs.runtime.mdformat import resolve_mdformat_config_path
 
 # ============================================================================
@@ -251,7 +251,7 @@ def _replace_or_insert_block(
 
 def _format_markdown(root: Path, path: Path, text: str) -> str:
     config_path = resolve_mdformat_config_path(root)
-    return format_strict_markdown(
+    return format_strict_markdown_with_runtime_fallback(
         path,
         text,
         config_dir=config_path.parent if config_path is not None else None,

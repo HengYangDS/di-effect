@@ -27,8 +27,6 @@ The canonical executable chain unfolded from those anchors is:
 
 ---
 
----
-
 ## Kernel Compression
 
 ### Tao

@@ -123,6 +123,8 @@ Quick Start Paths
    :caption: All Docs
 
    _generated/all_docs
+   _generated/decision-changelog
+   _generated/decision-coverage-matrix
    _generated/decision-graph
    _generated/governance_mapping
    _generated/quality_tooling_inventory

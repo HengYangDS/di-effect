@@ -175,6 +175,32 @@ def format_strict_markdown(
     return normalized
 
 
+def format_strict_markdown_with_runtime_fallback(
+    path: Path,
+    content: str,
+    *,
+    config_dir: Optional[Path],
+    config_path: Optional[Path] = None,
+) -> str:
+    """Format strict Markdown when mdformat is installed; otherwise preserve text."""
+    try:
+        return format_strict_markdown(
+            path,
+            content,
+            config_dir=config_dir,
+            config_path=config_path,
+        )
+    except RuntimeError as exc:
+        if not mdformat_runtime_unavailable(exc):
+            raise
+        return content if content.endswith('\n') else content + '\n'
+
+
+def mdformat_runtime_unavailable(exc: RuntimeError) -> bool:
+    """Return whether one formatting failure is a missing-mdformat runtime."""
+    return str(exc).startswith('mdformat runtime is unavailable in the current interpreter ')
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================

@@ -246,6 +246,30 @@ def test_select_contract_prefers_root_specific_readme_contracts() -> None:
     )
 
 
+def test_decision_records_use_decision_metadata_contracts() -> None:
+    payload = load_toml_mapping(Path('docs/_meta/contracts.toml'))
+    contracts = [item for item in payload.get('contracts', []) if isinstance(item, dict)]
+
+    adr_record = module._select_contract('docs/adr/accepted/adr-001-demo.md', contracts)
+    dec_record = module._select_contract('docs/dec/accepted/dec-001-demo.md', contracts)
+    adr_support = module._select_contract('docs/adr/adr-index.md', contracts)
+    adr_appendix = module._select_contract(
+        'docs/adr/accepted/adr-001-demo/appendix.md',
+        contracts,
+    )
+
+    assert adr_record is not None
+    assert dec_record is not None
+    assert adr_support is not None
+    assert adr_appendix is not None
+    assert adr_record['name'] == 'adr-decision-record-strict'
+    assert dec_record['name'] == 'dec-decision-record-strict'
+    assert 'Last Updated' not in adr_record['required_fields']
+    assert 'Record Review Date' in adr_record['required_fields']
+    assert adr_support['required_fields'] == ['Status', 'Last Updated']
+    assert adr_appendix['required_fields'] == ['Status', 'Last Updated']
+
+
 def test_root_specific_entrypoint_docs_match_declared_contracts() -> None:
     payload = load_toml_mapping(Path('docs/_meta/contracts.toml'))
     contracts = [item for item in payload.get('contracts', []) if isinstance(item, dict)]

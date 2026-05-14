@@ -25,6 +25,8 @@ from di_effect_tooling.docs.decisions.ledger.semantics import initial_ledger_fin
 from di_effect_tooling.docs.decisions.ledger.semantics import semantic_version_findings
 from di_effect_tooling.docs.quality.scan_runtime import emit_findings
 from di_effect_tooling.process.commands.execution.run import run_command
+from di_effect_tooling.process.commands.results.access import command_ok
+from di_effect_tooling.process.commands.results.access import command_stdout
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 # ============================================================================
@@ -76,6 +78,11 @@ def diff_findings_for_text(rel: str, old_text: str, new_text: str) -> List[str]:
     return _diff_findings(rel, old_text, new_text)
 
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
 class _LedgerRow(NamedTuple):
     version: str
     date: str
@@ -89,11 +96,6 @@ class _Snapshot(NamedTuple):
     fields: Dict[str, str]
     frontmatter: Dict[str, str]
     rows: List[_LedgerRow]
-
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
 
 
 def _changed_record_paths(root: Path, base_ref: str) -> List[Path]:
@@ -139,9 +141,9 @@ def _git_show(root: Path, base_ref: str, rel: str) -> str:
         )
     except OSError:
         return ''
-    if result.returncode != 0:
+    if not command_ok(result):
         return ''
-    return result.stdout
+    return command_stdout(result)
 
 
 def _git_lines(root: Path, command: Sequence[str]) -> List[str]:
@@ -156,9 +158,9 @@ def _git_lines(root: Path, command: Sequence[str]) -> List[str]:
         )
     except OSError:
         return []
-    if result.returncode != 0:
+    if not command_ok(result):
         return []
-    return [line.strip() for line in result.stdout.splitlines() if line.strip()]
+    return [line.strip() for line in command_stdout(result).splitlines() if line.strip()]
 
 
 def _diff_findings(rel: str, old_text: str, new_text: str) -> List[str]:

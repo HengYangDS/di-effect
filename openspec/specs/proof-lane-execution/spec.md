@@ -391,7 +391,7 @@ optimizations that preserve repo-wide proof scope.
 
 #### Scenario: full mode reuses repo-backed import-boundary discovery without narrowing scope
 
-- GIVEN \[`import_contracts.py`\][ref-1] runs inside `di-effect policy run --mode full`
+- GIVEN \[`contracts.py`\][ref-1] runs inside `di-effect policy run --mode full`
 - WHEN the checker resolves candidate files through repo-backed listing and derives both violation
   classes from one parse pass per file
 - THEN it MAY reuse those accelerators
@@ -399,16 +399,17 @@ optimizations that preserve repo-wide proof scope.
 
 #### Scenario: full mode reuses single-pass py36 compatibility analysis without narrowing scope
 
-- GIVEN `packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/compat/py36.py`
+- GIVEN
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/py36.py`
   ([source][ref-2]) runs inside `di-effect policy run --mode full`
 - WHEN the checker parses each file with Python 3.6 syntax rules once and derives compatibility
   findings from consolidated tree analysis
 - THEN it MAY reuse those accelerators
 - AND it MUST still evaluate every file in the configured py36 compatibility boundary
 
-#### Scenario: full mode reuses hint-gated compat import analysis without narrowing scope
+#### Scenario: full mode reuses hint-gated portability-import analysis without narrowing scope
 
-- GIVEN \[`compat.py`\][ref-3] runs inside `di-effect policy run --mode full`
+- GIVEN \[`portability.py`\][ref-3] runs inside `di-effect policy run --mode full`
 - WHEN the checker skips files that lack compat-policy text hints, derives import and attribute
   violations from one main tree walk, and resolves inline `-c` payloads only when source text can
   contain them
@@ -418,7 +419,7 @@ optimizations that preserve repo-wide proof scope.
 
 #### Scenario: full mode keeps tracked repo-root startup hooks inside compat-import scope
 
-- GIVEN \[`compat.py`\][ref-4] runs inside `di-effect policy run --mode full`
+- GIVEN \[`portability.py`\][ref-4] runs inside `di-effect policy run --mode full`
 - AND tracked repo-root startup hooks such as `repo_path_bootstrap.py`, `conftest.py`, or
   `sitecustomize.py` exist outside package source roots
 - WHEN the checker resolves the compat-import surface through its configured extra paths
@@ -428,7 +429,7 @@ optimizations that preserve repo-wide proof scope.
 
 #### Scenario: full mode reuses cached MCP render-contract composition without narrowing scope
 
-- GIVEN `packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/mcp/render.py`
+- GIVEN `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/operations/render_contract.py`
   ([source][ref-5]) runs inside `di-effect policy run --mode full`
 - WHEN the checker reuses one per-invocation render context with cached base-template,
   component-resource, profile-overlay, and merged-profile payloads plus preloaded target rules
@@ -447,7 +448,7 @@ inherited manifest scope when the active policy run requires repo-wide validatio
 #### Scenario: SSOT metadata check reuses the resolved changed scope
 
 - GIVEN a changed-only proof lane materializes a concrete changed-file scope
-- AND `packages/di-effect-tooling/src/di_effect_tooling/docs/quality/ssot_metadata.py`
+- AND `packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py`
   ([source][ref-6]) runs without explicit markdown paths and without `--all`
 - WHEN the checker resolves its targets
 - THEN it MUST scan only changed governed SSOT markdown files
@@ -482,17 +483,16 @@ files.
   `tests/unit/di_effect_tooling/tests/changed/entrypoints/test_command_kernel.py` ([source][ref-8])
 - WHEN impacted tests are collected
 - THEN the selector MUST include the exact mirrored test file
-- AND it MUST NOT include the generic \[`tests/unit/di_effect_tooling/repo/commands/`\][ref-9]
-  fallback directory for that path
+- AND it MUST NOT include the generic \[`tests/unit/di_effect_tooling/`\][ref-9] fallback directory
+  for that path
 
-#### Scenario: structural script dependents extend exact selection without reintroducing coarse scope
+#### Scenario: structural runtime dependents extend exact selection without reintroducing coarse scope
 
-- GIVEN `packages/di-effect-tooling/src/di_effect_tooling/repo/commands/ops`
-  `bootstrap_agentic_team_workspace.py` ([source][ref-10]) changes
-- AND the selector can resolve
-  `tests/unit/packages/di-effect-tooling/src/di_effect_tooling/repo/commands/ops`
-  `test_bootstrap_agentic_team_workspace.py` ([source][ref-11])
-- AND host resolution and port-wait tests import that script surface directly
+- GIVEN `packages/di-effect-tooling/src/di_effect_tooling/repo/integration/runtime/suite.py`
+  ([source][ref-10]) changes
+- AND the selector can resolve `tests/unit/di_effect_tooling/repo/integration/runtime/test_suite.py`
+  ([source][ref-11])
+- AND companion integration-runtime tests import that runtime surface directly
 - WHEN impacted tests are collected
 - THEN the selector MUST include both the exact mirrored test and the structural companion tests
 - AND it MUST still suppress unrelated fallback directories for that path
@@ -501,8 +501,8 @@ files.
 
 - GIVEN `packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity`
   `collaboration_hardening.py` ([source][ref-12]) changes
-- AND `tests/unit/di_effect_tooling/repo/opportunity/cli/test_collaboration_hardening.py`
-  ([source][ref-13]) imports that package surface through the governed script consumer
+- AND `tests/unit/di_effect_tooling/repo/opportunity/test_command.py` ([source][ref-13]) imports
+  that package surface through the governed script consumer
 - WHEN impacted tests are collected
 - THEN the selector MUST include that structural dependent proof
 - AND it MUST NOT fall back to the whole
@@ -774,7 +774,7 @@ existing candidate scope, allowed-file exemptions, and emitted finding set.
 
 #### Scenario: config-layout literal checks reuse one Python-source inventory
 
-- GIVEN `packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/config/layout`
+- GIVEN `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py`
   ([source][ref-20]) runs in a proof lane
 - WHEN it validates runtime-env path literals and governed artifact path literals
 - THEN it MUST scan each candidate Python file at most once per invocation for those literal
@@ -797,8 +797,7 @@ existing candidate scope, allowed-file exemptions, and emitted finding set.
 - WHEN it plans migrations, task synchronization, reference rewrites, redirect cleanup, bucket
   cleanup, and archive-directory renames
 - THEN it MUST reuse one read-only archive snapshot rather than rescanning archive markdown
-  separately per subplanner
-- AND it MUST preserve the same cleanup verdict and planned actions
+  separately per subplanner while preserving the same cleanup verdict and planned actions
 
 ### Requirement: Section-Governance CLI Config Surfaces Stay Distinct
 
@@ -1953,3 +1952,25 @@ migration from stale-session cleanup.
 - WHEN single-writer validation runs
 - THEN stale leases MUST be reported as non-blocking diagnostics
 - AND takeover or cleanup MUST remain an explicit operator command outside validation
+
+[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/imports/contracts.py
+[ref-10]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/integration/runtime/suite.py
+[ref-11]: ../../../tests/unit/di_effect_tooling/repo/integration/runtime/test_suite.py
+[ref-12]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/collaboration_hardening.py
+[ref-13]: ../../../tests/unit/di_effect_tooling/repo/opportunity/test_command.py
+[ref-14]: ../../../.config/tooling/control_plane/profiles/interactive.toml
+[ref-15]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/control_plane_lock.py
+[ref-16]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/checks/runtime/handoff_recovery.py
+[ref-17]: ../../../.config/tooling/control_plane/profiles/interactive.toml
+[ref-18]: ../../../.config/tooling/control_plane/profiles/unattended.toml
+[ref-19]: ../../../.config/tooling/control_plane/git.unattended.toml
+[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/py36.py
+[ref-20]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
+[ref-21]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance/cli/sections.py
+[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/imports/portability.py
+[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/imports/portability.py
+[ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/operations/render_contract.py
+[ref-6]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py
+[ref-7]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/changed/cli/run.py
+[ref-8]: ../../../tests/unit/di_effect_tooling/tests/changed/entrypoints/test_command_kernel.py
+[ref-9]: ../../../tests/unit/di_effect_tooling/
