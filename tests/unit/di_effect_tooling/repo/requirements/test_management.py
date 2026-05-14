@@ -117,3 +117,39 @@ def test_run_commands_returns_first_non_zero_exit_code(monkeypatch: pytest.Monke
         ['python', '-m', 'pip', 'install', '-r', 'a.txt'],
         ['python', '-m', 'pip', 'install', '-r', 'b.txt'],
     ]
+
+
+def test_run_commands_filters_false_marker_requirements(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    requirements_path = tmp_path / 'requirements-dev.lock'
+    requirements_path.write_text(
+        '\n'.join(
+            [
+                'keep-package==1.0',
+                "skip-package==1.0 ; platform_machine == 'not-a-real-machine'",
+            ]
+        ),
+        encoding='utf-8',
+    )
+    calls = []
+    installed_payloads = []
+
+    def _fake_run_command(command: object, **_kwargs: object) -> object:  # noqa: ANN001
+        argv = list(command)
+        calls.append(argv)
+        installed_payloads.append(Path(str(argv[-1])).read_text(encoding='utf-8'))
+        return command_result()
+
+    monkeypatch.setattr(module, 'run_command', _fake_run_command)
+
+    exit_code = module._run_commands(  # noqa: SLF001
+        (('python', '-m', 'pip', 'install', '-r', str(requirements_path)),),
+        dry_run=False,
+    )
+
+    assert exit_code == 0
+    assert calls[0][-1] != str(requirements_path)
+    assert installed_payloads == ['keep-package==1.0\n']
+    assert not Path(str(calls[0][-1])).exists()

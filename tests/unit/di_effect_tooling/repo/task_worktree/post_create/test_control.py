@@ -55,6 +55,7 @@ def test_run_post_create_actions_executes_optional_ide_bootstrap(
     result = module.run_post_create_actions(
         tmp_path,
         ide_apply=True,
+        mcp_ensure_venv=True,
         open_pycharm=True,
         pycharm_launcher='custom-pycharm',
         python_executable='/usr/bin/python3',
@@ -66,7 +67,7 @@ def test_run_post_create_actions_executes_optional_ide_bootstrap(
     assert result.pycharm_launched is True
     assert result.launcher == 'pycharm64.exe'
     assert calls['init'] == [(tmp_path, {'python_executable': '/usr/bin/python3', 'env': None})]
-    assert calls['sync_mcp'] == [(tmp_path, {'env': None})]
+    assert calls['sync_mcp'] == [(tmp_path, {'ensure_venv': True, 'env': None})]
     assert calls['apply'] == [(tmp_path, {'env': None})]
     assert calls['launcher'] == ['custom-pycharm']
     assert calls['launch'] == [('pycharm64.exe', tmp_path)]

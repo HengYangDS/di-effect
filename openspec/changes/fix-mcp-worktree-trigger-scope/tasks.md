@@ -1,0 +1,36 @@
+# Tasks: Fix MCP worktree trigger scope
+
+---
+
+## Status
+
+- State: in-progress
+- Progress: 8/10 completed
+- Last Updated: 2026-05-14
+
+---
+
+## Implementation
+
+- [x] 1. Make task-worktree MCP venv preparation explicit behind `--mcp-ensure-venv`.
+- [x] 2. Gate post-checkout MCP repair to existing repo-local config targets.
+- [x] 3. Scrub inherited local Python and missing CA path environment variables for post-create
+  child commands.
+- [x] 4. Split task-worktree post-create command execution into concrete responsibility modules.
+- [x] 5. Allow evidence-only decision ledger reference repair without a semantic version bump.
+- [x] 6. Filter platform-inapplicable requirement marker rows before repo-owned pip installs.
+- [x] 7. Seed registry fixtures in the remaining decision authoring and quality tests.
+
+---
+
+## Validation
+
+- [x] 8. Run focused unit coverage for MCP trigger scope, decision fixtures, decision version guard,
+  and requirements marker filtering.
+- [ ] 9. Run docs warning checks, policy, and local test gates.
+
+---
+
+## Closeout
+
+- [ ] 10. Integrate the task branch and verify remote CI.

@@ -196,6 +196,27 @@ def test_repo_local_config_paths_resolves_targets_without_rendering(
     )
 
 
+def test_repo_local_mcp_config_paths_resolve_without_rendering(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(
+        sync_local_mcp_config.client_host,
+        'repo_local_client_specs',
+        lambda root: (
+            {
+                'config_path': root / '.ai' / 'mcp' / 'mcp.json',
+                'key': 'ai',
+                'target_name': 'repo-local-ai',
+            },
+        ),
+    )
+
+    paths = sync_local_mcp_config.repo_local_config_paths(root=tmp_path)
+
+    assert paths == ((tmp_path / '.ai' / 'mcp' / 'mcp.json').resolve(),)
+
+
 @pytest.mark.parametrize(('module', 'run_kwargs', 'expected_fields', 'runner_attr'), SYNC_RUN_CASES)
 def test_run_prepares_cli_args_before_dispatch(
     monkeypatch: pytest.MonkeyPatch,

@@ -30,7 +30,7 @@ from di_effect_tooling.process.commands.results.access import command_ok
 from di_effect_tooling.process.commands.results.access import command_stdout
 from di_effect_tooling.repo.control_plane.checkout import same_worktree_root
 from di_effect_tooling.repo.paths.state.tools import resolve_tools_state_subdir
-from di_effect_tooling.repo.task_worktree.post_create.commands import (
+from di_effect_tooling.repo.task_worktree.post_create.control_plane import (
     control_plane_init_command_text,
 )
 from di_effect_tooling.repo.task_worktree.primary.status import list_git_worktrees

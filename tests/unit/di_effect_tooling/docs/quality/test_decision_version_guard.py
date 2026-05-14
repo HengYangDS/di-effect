@@ -138,6 +138,23 @@ def test_decision_version_guard_allows_impact_column_migration() -> None:
     assert module.diff_findings_for_text('docs/adr/accepted/adr-001-demo.md', old, new) == []
 
 
+def test_decision_version_guard_allows_evidence_reference_migration() -> None:
+    old = _record(
+        '1.0',
+        '2026-05-12',
+        '2026-05-13',
+        '| 1.0 | 2026-05-12 | Mechanized | Mechanize demo runtime | Binds ruling to code. | packages/demo/old.py |',
+    )
+    new = _record(
+        '1.0',
+        '2026-05-12',
+        '2026-05-13',
+        '| 1.0 | 2026-05-12 | Mechanized | Mechanize demo runtime | Binds ruling to code. | packages/demo/new.py |',
+    )
+
+    assert module.diff_findings_for_text('docs/adr/accepted/adr-001-demo.md', old, new) == []
+
+
 def test_decision_version_guard_rejects_invalid_semantic_bump() -> None:
     old = _record(
         '1.0',

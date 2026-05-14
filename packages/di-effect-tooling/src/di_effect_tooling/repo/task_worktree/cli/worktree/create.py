@@ -30,10 +30,10 @@ from di_effect_tooling.repo.paths.state.tools import resolve_tools_state_subdir
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.repo.task_worktree.bootstrap.control import ensure_task_worktree
 from di_effect_tooling.repo.task_worktree.branches.identity import normalize_task_branch_name
-from di_effect_tooling.repo.task_worktree.post_create.commands import (
+from di_effect_tooling.repo.task_worktree.post_create.control import run_post_create_actions
+from di_effect_tooling.repo.task_worktree.post_create.control_plane import (
     control_plane_init_command_text,
 )
-from di_effect_tooling.repo.task_worktree.post_create.control import run_post_create_actions
 
 # ============================================================================
 # CLI
@@ -48,6 +48,12 @@ _IDE_APPLY_OPTION = typer.Option(
     False,
     '--ide-apply',
     help='Apply the tracked PyCharm .idea template inside the created worktree.',
+)
+
+_MCP_ENSURE_VENV_OPTION = typer.Option(
+    False,
+    '--mcp-ensure-venv',
+    help='Create and verify the repo-local MCP venv during post-create bootstrap.',
 )
 
 _OPEN_PYCHARM_OPTION = typer.Option(
@@ -74,6 +80,7 @@ def run(
     path: Optional[str] = TARGET_WORKTREE_PATH_OPTION,
     base_ref: Optional[str] = BASE_REF_OPTION,
     ide_apply: bool = _IDE_APPLY_OPTION,
+    mcp_ensure_venv: bool = _MCP_ENSURE_VENV_OPTION,
     open_pycharm: bool = _OPEN_PYCHARM_OPTION,
     pycharm_launcher: Optional[str] = _PYCHARM_LAUNCHER_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
@@ -114,6 +121,7 @@ def _run(args: object, *, current_root: Path) -> int:
         post_create_result = run_post_create_actions(
             result.worktree_path,
             ide_apply=bool(getattr(args, 'ide_apply', False)),
+            mcp_ensure_venv=bool(getattr(args, 'mcp_ensure_venv', False)),
             open_pycharm=bool(getattr(args, 'open_pycharm', False)),
             pycharm_launcher=getattr(args, 'pycharm_launcher', None),
         )

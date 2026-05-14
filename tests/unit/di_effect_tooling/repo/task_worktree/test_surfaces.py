@@ -77,14 +77,19 @@ _IMPLEMENTATION_MODULES: Tuple[Path, ...] = (
         'packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/integration/upstream.py'
     ),
     Path(
-        'packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/post_create/commands.py'
-    ),
-    Path(
         'packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/post_create/control.py'
     ),
     Path(
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/post_create/control_plane.py'
+    ),
+    Path(
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/post_create/environment.py'
+    ),
+    Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/post_create/ide.py'),
+    Path(
         'packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/post_create/launcher.py'
     ),
+    Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/post_create/mcp.py'),
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/primary/repair.py'),
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/primary/status.py'),
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/retirement.py'),

@@ -172,6 +172,8 @@ def _diff_findings(rel: str, old_text: str, new_text: str) -> List[str]:
         return []
     if _ledger_impact_migration_only(old, new):
         return []
+    if _ledger_evidence_migration_only(old, new):
+        return []
     if _review_only_change(old, new):
         return []
     return _transaction_shape_findings(rel, old, new)
@@ -331,6 +333,25 @@ def _ledger_impact_migration_only(old: _Snapshot, new: _Snapshot) -> bool:
         and frontmatter_same
         and impact_added_without_core_change(old.rows, new.rows)
     )
+
+
+def _ledger_evidence_migration_only(old: _Snapshot, new: _Snapshot) -> bool:
+    semantic_same = all(
+        old.fields.get(field, '') == new.fields.get(field, '') for field in _SEMANTIC_FIELDS
+    )
+    review_same = old.fields.get(_REVIEW_FIELD, '') == new.fields.get(_REVIEW_FIELD, '')
+    frontmatter_same = old.frontmatter == new.frontmatter
+    if not (semantic_same and review_same and frontmatter_same):
+        return False
+    if len(old.rows) != len(new.rows):
+        return False
+    changed = False
+    for old_row, new_row in zip(old.rows, new.rows):
+        if old_row[:-1] != new_row[:-1]:
+            return False
+        if old_row.evidence != new_row.evidence:
+            changed = True
+    return changed
 
 
 def _ledger_row_from_cells(cells: Sequence[str]) -> _LedgerRow:

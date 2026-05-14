@@ -16,13 +16,13 @@ from typing import Mapping
 from typing import Optional
 
 from di_effect_compat.runtime.attrs import frozen
-from di_effect_tooling.repo.task_worktree.post_create.commands import apply_ide_template
-from di_effect_tooling.repo.task_worktree.post_create.commands import (
+from di_effect_tooling.repo.task_worktree.post_create.control_plane import (
     initialize_control_plane_runtime,
 )
-from di_effect_tooling.repo.task_worktree.post_create.commands import sync_project_local_mcp_configs
+from di_effect_tooling.repo.task_worktree.post_create.ide import apply_ide_template
 from di_effect_tooling.repo.task_worktree.post_create.launcher import launch_pycharm
 from di_effect_tooling.repo.task_worktree.post_create.launcher import resolve_pycharm_launcher
+from di_effect_tooling.repo.task_worktree.post_create.mcp import sync_project_local_mcp_configs
 
 # ============================================================================
 # Public API
@@ -44,6 +44,7 @@ def run_post_create_actions(
     worktree_root: Path,
     *,
     ide_apply: bool = False,
+    mcp_ensure_venv: bool = False,
     open_pycharm: bool = False,
     pycharm_launcher: Optional[str] = None,
     python_executable: str = sys.executable,
@@ -57,6 +58,7 @@ def run_post_create_actions(
     )
     sync_project_local_mcp_configs(
         worktree_root,
+        ensure_venv=mcp_ensure_venv,
         env=env,
     )
     ide_template_applied = False

@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.docs.quality.decisions.record_family.boundary as module
+from tests._decision_registry_support import seed_decision_family_registry
 from tests._docs_reporting_checks_support import assert_check_success
 from tests._docs_reporting_checks_support import assert_failure_metadata
 from tests._docs_reporting_checks_support import capture_lines
@@ -57,6 +58,7 @@ def test_decision_boundary_accepts_process_owned_dec(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    seed_decision_family_registry(tmp_path)
     _write(
         tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md',
         _dec('Architecture modeling | Tooling configuration'),
@@ -79,6 +81,7 @@ def test_decision_boundary_rejects_adr_only_dec_metadata(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    seed_decision_family_registry(tmp_path)
     _write(
         tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md',
         _dec('Package ontology', extra_field='- **Priority**: P0'),
@@ -102,6 +105,7 @@ def test_decision_boundary_rejects_authority_overlap_without_owning_terms(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    seed_decision_family_registry(tmp_path)
     _write(
         tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md',
         _dec('Kernel runtime package topology'),

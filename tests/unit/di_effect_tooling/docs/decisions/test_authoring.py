@@ -11,6 +11,7 @@ import pytest
 
 import di_effect_tooling.docs.decisions.lifecycle.authoring as module
 import di_effect_tooling.docs.decisions.records.rendering as record_rendering
+from tests._decision_registry_support import seed_decision_family_registry
 from tests._docs_reporting_checks_support import assert_check_success
 from tests._docs_reporting_checks_support import assert_failure_metadata
 from tests._docs_reporting_checks_support import capture_lines
@@ -71,6 +72,7 @@ def test_supersede_moves_old_record_and_updates_reverse_edge(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    seed_decision_family_registry(tmp_path)
     old_record = _write(
         tmp_path / 'docs' / 'adr' / 'accepted' / 'adr-001-old-boundary.md',
         _record('ADR-001', 'Old Boundary'),
@@ -96,13 +98,18 @@ def test_supersede_moves_old_record_and_updates_reverse_edge(
     assert '| 1.1     | 2026-05-14 | Superseded' in old_text
     assert '- **Supersedes**: ADR-001' in new_text
     assert 'supersedes: ADR-001\n' in new_text
-    assert_check_success(messages, 'Decision supersede', detail='ADR-001 superseded by ADR-002')
+    assert_check_success(
+        messages,
+        'Decision supersede',
+        detail='ADR-001 superseded by ADR-002; precheck: 0 derived artifact(s) planned.',
+    )
 
 
 def test_archive_rejects_accepted_record(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    seed_decision_family_registry(tmp_path)
     _write(
         tmp_path / 'docs' / 'adr' / 'accepted' / 'adr-001-old-boundary.md',
         _record('ADR-001', 'Old Boundary'),
