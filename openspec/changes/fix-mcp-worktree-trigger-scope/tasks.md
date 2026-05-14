@@ -28,8 +28,7 @@
 ## Validation
 
 - [x] 10. Run focused unit coverage for MCP trigger scope, decision fixtures, decision version
-  guard,
-  and requirements marker filtering.
+  guard, and requirements marker filtering.
 - [x] 11. Run docs warning checks, policy, and local test gates.
 
 ---
