@@ -199,6 +199,8 @@ Git-tracked repository files, not from host-local runtime materialization.
 - THEN only Git-tracked file allowlist entries MAY render as Markdown links
 - AND non-tracked file allowlist entries MUST render as code literals so link checks remain
   deterministic across task and primary worktrees
+- AND the renderer MUST keep tracked-file inspection behind the repo-docs allowed execution boundary
+  instead of importing lower-level Git helper modules
 
 ### Requirement: Governed Repo-Path Links Track Canonical Moved Modules
 

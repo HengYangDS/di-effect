@@ -5,6 +5,7 @@
 # ============================================================================
 
 import os
+import subprocess
 import sys
 from functools import lru_cache
 from pathlib import Path
@@ -21,7 +22,9 @@ from di_effect_tooling.cli.runtime_support.config import prepare_cli_args  # noq
 from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
 from di_effect_tooling.docs.runtime.mdformat import format_strict_markdown
 from di_effect_tooling.docs.runtime.mdformat import resolve_mdformat_config_dir
-from di_effect_tooling.git.commands.files import git_ls_files
+from di_effect_tooling.process.commands.execution.run import run_command
+from di_effect_tooling.process.commands.results.access import command_ok
+from di_effect_tooling.process.commands.results.access import command_stdout
 from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path
 from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
     CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH,
@@ -279,14 +282,22 @@ def _format_table(root: Optional[Path] = None) -> List[str]:
 
 
 def _tracked_allowed_files(root: Path, allowed_files: Tuple[str, ...]) -> Set[str]:
-    tracked_paths = git_ls_files(root, allowed_files, suffixes=('.json',)) or []
-    tracked: Set[str] = set()
-    for path in tracked_paths:
-        try:
-            tracked.add(path.relative_to(root).as_posix())
-        except ValueError:
-            continue
-    return tracked
+    if not allowed_files:
+        return set()
+    result = run_command(
+        ['git', 'ls-files', '--', *allowed_files],
+        cwd=root,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        encoding='utf-8',
+    )
+    if not command_ok(result):
+        return set()
+    return {
+        line.strip()
+        for line in command_stdout(result).splitlines()
+        if line.strip() and line.strip().endswith('.json')
+    }
 
 
 def _file_path_cell(tracked_files: Set[str], repo_relative_path: str) -> str:
