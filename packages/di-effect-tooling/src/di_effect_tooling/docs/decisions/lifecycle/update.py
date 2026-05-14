@@ -15,6 +15,12 @@ from typing import List
 from typing import Sequence
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.docs.decisions.ledger.semantics import CHANGE_CLASSES
+from di_effect_tooling.docs.decisions.ledger.semantics import default_impact
+from di_effect_tooling.docs.decisions.ledger.semantics import impact_quality_findings
+from di_effect_tooling.docs.decisions.ledger.semantics import next_semantic_version
+from di_effect_tooling.docs.decisions.ledger.semantics import normalize_bump
+from di_effect_tooling.docs.decisions.ledger.semantics import semantic_version_findings
 from di_effect_tooling.docs.decisions.lifecycle.transaction import TextUpdate
 from di_effect_tooling.docs.decisions.lifecycle.transaction import apply_text_updates
 from di_effect_tooling.docs.decisions.lifecycle.transaction import emit_dry_run_report
@@ -34,12 +40,6 @@ from di_effect_tooling.docs.quality.scan_runtime import emit_findings
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 # ============================================================================
-# Types and Constants
-# ============================================================================
-
-_CHANGE_CLASSES = frozenset({'Accepted', 'Amended', 'Clarified', 'Mechanized', 'Superseded'})
-
-# ============================================================================
 # Public API
 # ============================================================================
 
@@ -55,7 +55,6 @@ def run(args: object) -> int:
     text = read_text(location.path, encoding='utf-8')
     fields = DECISION_RECORDS.metadata_fields(text)
     from_version = _required_arg(args, 'from_version', '--from-version', record_id, findings)
-    version = _required_arg(args, 'version', '--version', record_id, findings)
     change_date = _required_arg(args, 'change_date', '--change-date', record_id, findings)
     review_date = _required_arg(args, 'review_date', '--review-date', record_id, findings)
     change_class = _required_arg(args, 'change_class', '--change-class', record_id, findings)
@@ -67,6 +66,19 @@ def run(args: object) -> int:
         findings,
     )
     evidence = _required_arg(args, 'evidence', '--evidence', record_id, findings)
+    bump = normalize_bump(getattr(args, 'bump', None))
+    version = _decision_update_version(
+        record_id,
+        fields,
+        raw_version=getattr(args, 'version', None),
+        bump=bump,
+        change_class=change_class,
+        findings=findings,
+    )
+    impact = str(getattr(args, 'impact', '') or '').strip() or default_impact(
+        change_class,
+        authority_delta,
+    )
     ledger_rows = DECISION_RECORDS.ledger_rows(text)
     findings.extend(
         _update_invariant_findings(
@@ -78,6 +90,7 @@ def run(args: object) -> int:
             change_date=change_date,
             review_date=review_date,
             change_class=change_class,
+            bump=bump,
         )
     )
     findings.extend(
@@ -91,6 +104,7 @@ def run(args: object) -> int:
             record_text=text,
         )
     )
+    findings.extend(impact_quality_findings(f'{record_id}: --impact', impact))
     if DECISION_RECORDS.ledger_insert_index(text) is None:
         findings.append(f'{record_id}: Decision Change Ledger table header is required')
     if findings:
@@ -114,6 +128,7 @@ def run(args: object) -> int:
         change_date=change_date,
         change_class=change_class,
         authority_delta=authority_delta,
+        impact=impact,
         evidence=evidence,
     )
     generated_findings = decision_change_ledger_findings(
@@ -164,7 +179,7 @@ def run(args: object) -> int:
             updates=planned_updates,
             from_version=from_version,
             version=version,
-            preflight_bullets=_preflight_bullets(root, artifact_updates),
+            preflight_bullets=_preflight_bullets(root, artifact_updates, bump=bump),
         )
         return emit_findings(
             'Decision update',
@@ -200,6 +215,35 @@ def _required_arg(
     return value
 
 
+def _decision_update_version(
+    record_id: str,
+    fields: Dict[str, str],
+    *,
+    raw_version: object,
+    bump: str,
+    change_class: str,
+    findings: List[str],
+) -> str:
+    value = str(raw_version or '').strip()
+    if value:
+        return value
+    current_version = fields.get('Decision Version', '')
+    if not current_version or not DECISION_RECORDS.VERSION_RE.match(current_version):
+        findings.append(
+            f'{record_id}: --version is required when current Decision Version is missing or malformed'
+        )
+        return value
+    if change_class == 'Accepted':
+        findings.append(
+            f'{record_id}: --version is required because Accepted cannot update an existing record'
+        )
+        return value
+    if bump not in {'minor', 'major'}:
+        findings.append(f'{record_id}: --bump must be minor or major')
+        return value
+    return next_semantic_version(current_version, bump=bump)
+
+
 def _update_invariant_findings(
     record_id: str,
     fields: Dict[str, str],
@@ -210,6 +254,7 @@ def _update_invariant_findings(
     change_date: str,
     review_date: str,
     change_class: str,
+    bump: str,
 ) -> List[str]:
     findings: List[str] = []
     if version and not DECISION_RECORDS.VERSION_RE.match(version):
@@ -228,10 +273,19 @@ def _update_invariant_findings(
         findings.append(
             f'{record_id}: --review-date {review_date} must not be earlier than --change-date {change_date}'
         )
-    if change_class and change_class not in _CHANGE_CLASSES:
+    if change_class and change_class not in CHANGE_CLASSES:
         findings.append(f'{record_id}: --change-class {change_class} is not allowed')
     findings.extend(_source_version_findings(record_id, fields, from_version))
-    findings.extend(_version_progress_findings(record_id, fields, ledger_rows, version))
+    findings.extend(
+        _version_progress_findings(
+            record_id,
+            fields,
+            ledger_rows,
+            version,
+            change_class=change_class,
+            bump=bump,
+        )
+    )
     findings.extend(_change_date_progress_findings(record_id, fields, change_date))
     return findings
 
@@ -268,6 +322,9 @@ def _version_progress_findings(
     fields: Dict[str, str],
     ledger_rows: List[LedgerRow],
     version: str,
+    *,
+    change_class: str,
+    bump: str,
 ) -> List[str]:
     if not DECISION_RECORDS.VERSION_RE.match(version or ''):
         return []
@@ -284,6 +341,15 @@ def _version_progress_findings(
         findings.append(
             f'{record_id}: --version {version} already exists in Decision Change Ledger'
         )
+    findings.extend(
+        semantic_version_findings(
+            record_id,
+            current_version=current_version,
+            next_version=version,
+            change_class=change_class,
+            bump=bump,
+        )
+    )
     return findings
 
 
@@ -305,8 +371,9 @@ def _change_date_progress_findings(
     ]
 
 
-def _preflight_bullets(root: Path, artifact_updates: Sequence[object]) -> List[str]:
+def _preflight_bullets(root: Path, artifact_updates: Sequence[object], *, bump: str) -> List[str]:
     bullets = [
+        f'confirm semantic version bump policy is {bump}',
         'review generated artifact plan before rerunning without --dry-run',
         'confirm implementation-link impact text covers every changed bound path',
         'confirm ledger evidence resolves to concrete body, spec, proof, registry, or generated artifact support',

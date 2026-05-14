@@ -134,6 +134,26 @@ def decision_graph_edges(
     return sorted(edges, key=lambda item: (item.edge_type, item.source, item.target, item.role))
 
 
+def decision_graph_edge_impact(edge: DecisionGraphEdge) -> str:
+    """Return a reviewer-facing impact summary for one graph edge."""
+    surface = process_surface_for_graph_target(edge.target)
+    if edge.edge_type == 'implementation':
+        return f'Changing this {surface} target requires review against {edge.source}.'
+    if edge.edge_type == 'command':
+        return f'Command behavior changes must preserve {edge.source} process authority.'
+    if edge.edge_type == 'spec':
+        return f'OpenSpec behavior changes must stay consistent with {edge.source}.'
+    if edge.edge_type == 'evidence':
+        return f'Evidence movement can stale the ledger support for {edge.source}.'
+    if edge.edge_type == 'registry':
+        return f'Registry projection must mirror {edge.source} metadata and status.'
+    if edge.edge_type == 'supersession':
+        return f'Authority movement must preserve the supersession edge for {edge.source}.'
+    if edge.edge_type == 'decision-reference':
+        return f'Related decision updates should review the dependency from {edge.source}.'
+    return f'Graph edge changes require review against {edge.source}.'
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -412,10 +432,10 @@ def _render_edge_summary(edges: Sequence[DecisionGraphEdge]) -> List[str]:
 
 def _render_edge_inventory(edges: Sequence[DecisionGraphEdge]) -> List[str]:
     rows = [
-        [edge.edge_type, edge.source, edge.target, edge.role]
+        [edge.edge_type, edge.source, edge.target, edge.role, decision_graph_edge_impact(edge)]
         for edge in sorted(edges, key=lambda item: (item.edge_type, item.source, item.target))
     ]
-    return _markdown_table(['Edge Type', 'Source', 'Target', 'Role'], rows)
+    return _markdown_table(['Edge Type', 'Source', 'Target', 'Role', 'Impact'], rows)
 
 
 def _record_family(record_id: str) -> str:

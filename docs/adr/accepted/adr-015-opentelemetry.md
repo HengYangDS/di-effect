@@ -284,11 +284,11 @@ Notes:
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                       | Evidence                                                                |
-| ------- | ---------- | ------------ | ----------------------------------------------------- | ----------------------------------------------------------------------- |
-| 2.3     | 2026-01-26 | Amended      | Move OTel API/SDK to extensions; keep core hooks only | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
-| 2.2     | 2026-01-26 | Clarified    | Clarify exporter boundary                             | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
-| 1.0     | 2026-01-21 | Amended      | Plugin-based integration proposed                     | [Decision](#decision) + [Rationale](#rationale)                         |
+| Version | Date       | Change Class | Authority Delta                                       | Impact                                                        | Evidence                                                                |
+| ------- | ---------- | ------------ | ----------------------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| 2.3     | 2026-01-26 | Amended      | Move OTel API/SDK to extensions; keep core hooks only | Changes active ruling while preserving the decision identity. | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
+| 2.2     | 2026-01-26 | Clarified    | Clarify exporter boundary                             | Narrows interpretation without expanding decision authority.  | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
+| 1.0     | 2026-01-21 | Amended      | Plugin-based integration proposed                     | Changes active ruling while preserving the decision identity. | [Decision](#decision) + [Rationale](#rationale)                         |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

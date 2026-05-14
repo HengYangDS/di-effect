@@ -350,13 +350,13 @@ def emit_event(pm, event) -> None:
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                                         | Evidence                                                                |
-| ------- | ---------- | ------------ | ----------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| 1.4     | 2026-02-18 | Clarified    | Align hook module paths to `hooks.core` and optional hooks adapter      | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
-| 1.3     | 2026-02-10 | Amended      | Add schema_version + context identifiers + error_code in event payloads | [Decision](#decision) + [Rationale](#rationale)                         |
-| 1.2     | 2026-01-31 | Amended      | Switch to event envelope (`on_event`) and encoder hook (`encode`)       | [Decision](#decision) + [Rationale](#rationale)                         |
-| 1.1     | 2026-01-29 | Amended      | Reinforce data-only hooks and dependency policy                         | [Decision](#decision) + [Rationale](#rationale)                         |
-| 1.0     | 2026-01-26 | Accepted     | Initial version                                                         | [Problem Statement](#problem-statement) + [Decision](#decision)         |
+| Version | Date       | Change Class | Authority Delta                                                         | Impact                                                             | Evidence                                                                |
+| ------- | ---------- | ------------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| 1.4     | 2026-02-18 | Clarified    | Align hook module paths to `hooks.core` and optional hooks adapter      | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
+| 1.3     | 2026-02-10 | Amended      | Add schema_version + context identifiers + error_code in event payloads | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                         |
+| 1.2     | 2026-01-31 | Amended      | Switch to event envelope (`on_event`) and encoder hook (`encode`)       | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                         |
+| 1.1     | 2026-01-29 | Amended      | Reinforce data-only hooks and dependency policy                         | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                         |
+| 1.0     | 2026-01-26 | Accepted     | Initial version                                                         | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
 [ref-1]: ../../../packages/di-effect-core/src/di_effect_core/hooks/core.py
 [ref-2]: ../../../packages/di-effect-core/src/di_effect_core/hooks/core.py

@@ -18,6 +18,8 @@ from typing import NamedTuple
 from typing import Optional
 from typing import Sequence
 
+from di_effect_tooling.docs.decisions.ledger.semantics import default_impact
+from di_effect_tooling.docs.decisions.ledger.semantics import impact_quality_findings
 from di_effect_tooling.docs.decisions.lifecycle.transaction import TextUpdate
 from di_effect_tooling.docs.decisions.lifecycle.transaction import apply_text_updates
 from di_effect_tooling.docs.decisions.lifecycle.transaction import emit_text_plan_report
@@ -81,6 +83,7 @@ def run(args: object) -> int:
             authority_delta=str(
                 getattr(args, 'authority_delta', '') or f'Initial accepted {kind} ruling.'
             ).strip(),
+            impact=str(getattr(args, 'impact', '') or '').strip(),
         )
     )
     ledger_findings = _generated_ledger_findings(root, path, record_id, text)
@@ -147,6 +150,7 @@ class _RecordDraft(NamedTuple):
     decision_makers: str
     priority: str
     authority_delta: str
+    impact: str
 
 
 # ============================================================================
@@ -181,6 +185,9 @@ def _input_validation(args: object, kind: str, title: str) -> _InputValidation:
         findings.append('--review-date must use YYYY-MM-DD')
     if decision_date and review_date and review_date < decision_date:
         findings.append('--review-date must not be earlier than --decision-date')
+    impact = str(getattr(args, 'impact', '') or '').strip()
+    if impact:
+        findings.extend(impact_quality_findings('--impact', impact))
     return _InputValidation(
         findings=findings,
         decision_date=decision_date,
@@ -226,6 +233,7 @@ def _record_id(root: Path, kind: str, explicit: Optional[str]) -> str:
 
 
 def _render_record(draft: _RecordDraft) -> str:
+    impact = draft.impact or default_impact('Accepted', draft.authority_delta)
     lines = [
         '---',
         f'id: {draft.record_id}-{draft.slug}',
@@ -273,9 +281,14 @@ def _render_record(draft: _RecordDraft) -> str:
         [
             '## Decision Change Ledger',
             '',
-            '| Version | Date       | Change Class | Authority Delta | Evidence                                                        |',
-            '| ------- | ---------- | ------------ | --------------- | --------------------------------------------------------------- |',
-            f'| 1.0     | {draft.decision_date} | Accepted     | {draft.authority_delta} | {_initial_evidence(draft.kind)} |',
+            '| Version | Date       | Change Class | Authority Delta | Impact | Evidence                                                        |',
+            '| ------- | ---------- | ------------ | --------------- | ------ | --------------------------------------------------------------- |',
+            '| 1.0     | {} | Accepted     | {} | {} | {} |'.format(
+                draft.decision_date,
+                _escape_table_cell(draft.authority_delta),
+                _escape_table_cell(impact),
+                _initial_evidence(draft.kind),
+            ),
             '',
         ]
     )
@@ -343,6 +356,10 @@ def _initial_evidence(kind: str) -> str:
     if kind == 'ADR':
         return '[Problem Statement](#problem-statement) + [Decision](#decision)'
     return '[Consequences](#consequences) + [Decision](#decision)'
+
+
+def _escape_table_cell(value: str) -> str:
+    return str(value or '').replace('|', '\\|')
 
 
 def _default_scope(kind: str) -> str:

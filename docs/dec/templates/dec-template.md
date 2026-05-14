@@ -121,8 +121,8 @@ For semantic updates after acceptance, use
 Evidence must point to a resolvable body section, spec, proof, registry, or review artifact.
 Authority Delta must state the concrete authority change.
 
-| Version | Date       | Change Class | Authority Delta | Evidence                                    |
-| ------- | ---------- | ------------ | --------------- | ------------------------------------------- |
-| 1.0     | YYYY-MM-DD | Accepted     | Initial ruling  | [Context](#context) + [Decision](#decision) |
+| Version | Date       | Change Class | Authority Delta | Impact                                                                | Evidence                                    |
+| ------- | ---------- | ------------ | --------------- | --------------------------------------------------------------------- | ------------------------------------------- |
+| 1.0     | YYYY-MM-DD | Accepted     | Initial ruling  | Establishes initial tooling/process authority for the declared scope. | [Context](#context) + [Decision](#decision) |
 
 [ref-1]: ../../guides/reference/decision-record-operating-model.md

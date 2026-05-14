@@ -21,15 +21,15 @@ generated inventory lives in [`docs/_meta/registry.toml`](../_meta/registry.toml
 
 ## Audit Frame
 
-| Question                                 | Result                                                                              |
-| ---------------------------------------- | ----------------------------------------------------------------------------------- |
-| Are ADR and DEC boundaries explicit?     | Yes; the operating model now separates architecture from process authority.         |
-| Are versions machine-checkable?          | Yes; `Decision Version`, `Decision Change Date`, and latest ledger row are aligned. |
-| Are superseded DECs active?              | No; DEC-002, DEC-005, DEC-006, and DEC-007 are archived.                            |
-| Are implementation links bidirectional?  | Yes; ADR and DEC link registries now validate forward and reverse tables.           |
-| Are generated surfaces current?          | Yes; registry, catalog, and toctree are regenerated from current paths.             |
-| Is closeout inspectable by command?      | Yes; `decision report` and `decision trace` expose readiness and graph queries.     |
-| Is the family contract machine-readable? | Yes; `decision_families.toml` owns family roots, fields, terms, and roles.          |
+| Question                                 | Result                                                                          |
+| ---------------------------------------- | ------------------------------------------------------------------------------- |
+| Are ADR and DEC boundaries explicit?     | Yes; the operating model now separates architecture from process authority.     |
+| Are versions machine-checkable?          | Yes; semantic bumps, dates, impact, and latest ledger row are aligned.          |
+| Are superseded DECs active?              | No; DEC-002, DEC-005, DEC-006, and DEC-007 are archived.                        |
+| Are implementation links bidirectional?  | Yes; ADR and DEC link registries now validate forward and reverse tables.       |
+| Are generated surfaces current?          | Yes; registry, catalog, and toctree are regenerated from current paths.         |
+| Is closeout inspectable by command?      | Yes; `decision report` and `decision trace` expose readiness and graph queries. |
+| Is the family contract machine-readable? | Yes; `decision_families.toml` owns family roots, fields, terms, and roles.      |
 
 ---
 
@@ -48,7 +48,7 @@ generated inventory lives in [`docs/_meta/registry.toml`](../_meta/registry.toml
 | ------------------------------- | ----------------------------------------------------------------------------------- |
 | DEC active/archive drift        | Moved superseded DEC-002, DEC-006, and DEC-007 to `docs/dec/archive/`.              |
 | Missing DEC navigation          | Added complete DEC README index, dependency map, and implementation link registry.  |
-| Implicit version semantics      | Replaced ambiguous history rows with `Decision Change Ledger` validation.           |
+| Implicit version semantics      | Replaced ambiguous history rows with semantic bump and ledger-impact validation.    |
 | Redundant version fields        | Removed primary-record `Latest Version`, body `Updated`, and body `Last Updated`.   |
 | Frontmatter date ambiguity      | Replaced DEC `updated` with `decision_changed` and `record_reviewed`.               |
 | DEC frontmatter under-specified | Added `kind` and `decision_version` to DEC frontmatter.                             |
@@ -103,7 +103,7 @@ No active primary decision points to a missing supersession target.
 | `dec-code-links`             | DEC/implementation forward coverage and derived reverse link consistency          |
 | `decision-integrity`         | Cross-family version, supersession, registry role, and status integrity           |
 | `decision-family-symmetry`   | ADR/DEC surface symmetry and governance closeout-document consistency             |
-| registry and artifact checks | DocOS registry, catalog, decision graph, index, dependency-map, and toctree drift |
+| registry and artifact checks | DocOS registry, catalog, decision graph, changelog, index, map, and toctree drift |
 | `docs decision report`       | Closeout readiness across records, generated-artifact drift, graph, and gates     |
 | `docs decision trace`        | Filtered graph inspection by record, package, process surface, and edge type      |
 | family registry and manifest | Machine-readable family contract plus generated primary-record projection         |
@@ -119,6 +119,7 @@ closed or reclassified as non-blocking product improvements:
 | ------------------------------- | ------------------------------------------------------------------------------ |
 | README table drift              | README summaries are generated; record tables live in generated index files.   |
 | ADR frontmatter asymmetry       | ADR and DEC now share the canonical decision frontmatter schema.               |
+| Ledger changelog ambiguity      | Ledger rows carry impact, and the generated changelog projects all events.     |
 | Implementation-link impact text | ADR/DEC link checks reject generic or missing impact text.                     |
 | Content audit depth             | High-authority ADR/DEC records are sampled below and gates cover record shape. |
 | Manual graph inspection         | `di-effect docs decision trace` now exposes filtered graph evidence.           |
@@ -154,7 +155,7 @@ The post-closeout command surface now removes the remaining manual read step: re
 `di-effect docs decision report` for decision-surface readiness and `di-effect docs decision trace`
 for the exact graph edges behind a record, package, process surface, or implementation target. Tools
 can read `docs/_meta/decision_record_manifest.json` when they need a machine projection instead of
-scraping README, graph, or index Markdown.
+scraping README, graph, changelog, or index Markdown.
 
 ---
 

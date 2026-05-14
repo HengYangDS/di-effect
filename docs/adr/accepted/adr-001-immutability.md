@@ -390,17 +390,17 @@ supporting material only.
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                                                      | Evidence                                                        |
-| ------- | ---------- | ------------ | ------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
-| 2.12    | 2026-03-01 | Amended      | Move appendix content back to ADR-001 appendix file                                  | [Appendix](#appendix)                                           |
-| 2.11    | 2026-03-01 | Amended      | Inline ADR-001 appendix content into the main ADR                                    | [Appendix](#appendix)                                           |
-| 2.10    | 2026-02-20 | Amended      | Add explicit MapBackend selection to computation examples                            | [Decision](#decision) + [Rationale](#rationale)                 |
-| 2.9     | 2026-01-31 | Clarified    | Align canonicalization test wording with version-based stability                     | [Decision](#decision) + [Rationale](#rationale)                 |
-| 2.8     | 2026-01-31 | Clarified    | Clarify deterministic plan normalization acceptance criteria                         | [Decision](#decision) + [Rationale](#rationale)                 |
-| 2.7     | 2026-01-31 | Clarified    | Align immutability examples with attrs/tuples and graph map_backend/pset             | [Decision](#decision) + [Rationale](#rationale)                 |
-| 2.6     | 2026-01-28 | Clarified    | Clarify cached_property relies on **dict** on older Python                           | [Decision](#decision) + [Rationale](#rationale)                 |
-| 2.5     | 2026-01-26 | Amended      | Split MapBackend strategy/diagnostics into [ADR-029](adr-029-mapbackend-strategy.md) | [Decision](#decision) + [Rationale](#rationale)                 |
-| 1.0     | 2026-01-21 | Accepted     | Initial version, pyrsistent-only approach                                            | [Problem Statement](#problem-statement) + [Decision](#decision) |
+| Version | Date       | Change Class | Authority Delta                                                                      | Impact                                                             | Evidence                                                        |
+| ------- | ---------- | ------------ | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------ | --------------------------------------------------------------- |
+| 2.12    | 2026-03-01 | Amended      | Move appendix content back to ADR-001 appendix file                                  | Changes active ruling while preserving the decision identity.      | [Appendix](#appendix)                                           |
+| 2.11    | 2026-03-01 | Amended      | Inline ADR-001 appendix content into the main ADR                                    | Changes active ruling while preserving the decision identity.      | [Appendix](#appendix)                                           |
+| 2.10    | 2026-02-20 | Amended      | Add explicit MapBackend selection to computation examples                            | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                 |
+| 2.9     | 2026-01-31 | Clarified    | Align canonicalization test wording with version-based stability                     | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Rationale](#rationale)                 |
+| 2.8     | 2026-01-31 | Clarified    | Clarify deterministic plan normalization acceptance criteria                         | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Rationale](#rationale)                 |
+| 2.7     | 2026-01-31 | Clarified    | Align immutability examples with attrs/tuples and graph map_backend/pset             | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Rationale](#rationale)                 |
+| 2.6     | 2026-01-28 | Clarified    | Clarify cached_property relies on **dict** on older Python                           | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Rationale](#rationale)                 |
+| 2.5     | 2026-01-26 | Amended      | Split MapBackend strategy/diagnostics into [ADR-029](adr-029-mapbackend-strategy.md) | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                 |
+| 1.0     | 2026-01-21 | Accepted     | Initial version, pyrsistent-only approach                                            | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

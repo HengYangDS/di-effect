@@ -31,6 +31,8 @@ class DecisionRecordMetadataSpec(NamedTuple):
     dependency_map_path: Optional[Path]
     code_links_path: Path
     template_root: Path
+    authority_surface: str
+    authority_boundary: str
     required_fields: Tuple[str, ...]
     frontmatter_required_fields: Tuple[str, ...]
     frontmatter_nonempty_fields: Tuple[str, ...]

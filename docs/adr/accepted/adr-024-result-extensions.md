@@ -477,12 +477,12 @@ Extensions must not add new constructors or capture exceptions implicitly.
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                   | Evidence                                                        |
-| ------- | ---------- | ------------ | ------------------------------------------------- | --------------------------------------------------------------- |
-| 1.5     | 2026-02-28 | Amended      | Doc maintenance: update Result import paths.      | [References](#references) + [Decision](#decision)               |
-| 1.4     | 2026-01-26 | Amended      | Promote to Accepted                               | [Decision](#decision) + [Rationale](#rationale)                 |
-| 1.3     | 2026-01-26 | Amended      | Tighten swap type constraints and prototype notes | [Decision](#decision) + [Rationale](#rationale)                 |
-| 1.0     | 2026-01-24 | Accepted     | Initial result extensions scope                   | [Problem Statement](#problem-statement) + [Decision](#decision) |
+| Version | Date       | Change Class | Authority Delta                                   | Impact                                                             | Evidence                                                        |
+| ------- | ---------- | ------------ | ------------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------- |
+| 1.5     | 2026-02-28 | Amended      | Doc maintenance: update Result import paths.      | Changes active ruling while preserving the decision identity.      | [References](#references) + [Decision](#decision)               |
+| 1.4     | 2026-01-26 | Amended      | Promote to Accepted                               | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                 |
+| 1.3     | 2026-01-26 | Amended      | Tighten swap type constraints and prototype notes | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                 |
+| 1.0     | 2026-01-24 | Accepted     | Initial result extensions scope                   | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

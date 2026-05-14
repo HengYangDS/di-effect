@@ -21,6 +21,7 @@ import di_effect_tooling.docs.quality.decisions.decision_automation.artifacts as
 import di_effect_tooling.docs.quality.decisions.decision_automation.graph as decision_graph_runtime
 from di_effect_tooling.cli.reporting.checks.report import emit_structured_check_report
 from di_effect_tooling.cli.reporting.presentation import section_payload
+from di_effect_tooling.docs.decisions.ledger.semantics import class_counts
 from di_effect_tooling.docs.decisions.lifecycle._review_support import DECISION_CLOSEOUT_GATES
 from di_effect_tooling.docs.quality.decisions.decision_automation.manifest import (
     DECISION_RECORD_MANIFEST_PATH,
@@ -48,6 +49,7 @@ _GOVERNANCE_DOCS = (
     Path('docs/operations/decision-record-system-audit.md'),
     Path('docs/operations/decision-record-closeout-plan.md'),
     DECISION_FAMILY_REGISTRY_PATH,
+    Path('docs/_generated/decision-changelog.md'),
     Path('docs/_generated/decision-graph.md'),
     DECISION_RECORD_MANIFEST_PATH,
 )
@@ -75,13 +77,14 @@ def run_report(args: object) -> int:
     root = repo_root()
     records = decision_artifacts_runtime.decision_graph_records(root=root)
     edges = decision_graph_runtime.decision_graph_edges(root, records)
+    events = decision_artifacts_runtime.decision_ledger_events(root=root)
     artifact_updates, artifact_findings = decision_artifacts_runtime.plan_decision_artifact_updates(
         root=root
     )
     failed = bool(artifact_updates or artifact_findings)
     emit_structured_check_report(
         _CLOSEOUT_TITLE,
-        _closeout_sections(root, records, edges, artifact_updates, artifact_findings),
+        _closeout_sections(root, records, edges, events, artifact_updates, artifact_findings),
         level='error' if failed else 'info',
         report_type='decision_closeout_report',
     )
@@ -126,6 +129,7 @@ def _closeout_sections(
     root: Path,
     records: Sequence[decision_graph_runtime.DecisionGraphRecord],
     edges: Sequence[decision_graph_runtime.DecisionGraphEdge],
+    events: Sequence[decision_artifacts_runtime.DecisionLedgerEvent],
     artifact_updates: Sequence[object],
     artifact_findings: Sequence[str],
 ) -> List[dict]:
@@ -139,12 +143,15 @@ def _closeout_sections(
                 ),
                 ('Primary Records', len(records)),
                 ('Graph Edges', len(edges)),
+                ('Ledger Events', len(events)),
                 ('Generated Artifact Drift', len(artifact_updates)),
                 ('Artifact Findings', len(artifact_findings)),
             ],
         ),
         section_payload('Families', rows=_family_rows(root, records)),
         section_payload('Edge Types', rows=_edge_type_rows(edges)),
+        section_payload('Ledger Classes', rows=_ledger_class_rows(events)),
+        section_payload('Latest Ledger Events', bullets=_latest_ledger_event_bullets(root, events)),
         section_payload('Generated Artifacts', bullets=_artifact_bullets(root, artifact_updates)),
         section_payload('Governance Documents', bullets=_governance_document_bullets(root)),
         section_payload('Closeout Gates', bullets=list(DECISION_CLOSEOUT_GATES)),
@@ -210,6 +217,31 @@ def _edge_type_rows(
 ) -> List[Tuple[str, object]]:
     counts = Counter(edge.edge_type for edge in edges)
     return [(edge_type, counts.get(edge_type, 0)) for edge_type in _EDGE_TYPE_ORDER]
+
+
+def _ledger_class_rows(
+    events: Sequence[decision_artifacts_runtime.DecisionLedgerEvent],
+) -> List[Tuple[str, object]]:
+    counts = class_counts(events)
+    return [(change_class, counts.get(change_class, 0)) for change_class in sorted(counts)]
+
+
+def _latest_ledger_event_bullets(
+    root: Path,
+    events: Sequence[decision_artifacts_runtime.DecisionLedgerEvent],
+) -> List[str]:
+    if not events:
+        return ['no decision ledger events']
+    return [
+        '{} {} {} {} at {}'.format(
+            event.date,
+            event.record_id,
+            event.version,
+            event.change_class,
+            _format_path(root, event.path),
+        )
+        for event in events[:10]
+    ]
 
 
 def _artifact_bullets(root: Path, artifact_updates: Sequence[object]) -> List[str]:
@@ -352,10 +384,13 @@ def _edge_lines(
 ) -> List[str]:
     if not edges:
         return ['no matching decision graph edges']
-    lines = ['edge_type | source | target | surface | role']
+    lines = ['edge_type | source | target | surface | role | impact']
     for edge in edges[:limit]:
         surface = process_surface_for_graph_target(edge.target)
-        lines.append(f'{edge.edge_type} | {edge.source} | {edge.target} | {surface} | {edge.role}')
+        impact = decision_graph_runtime.decision_graph_edge_impact(edge)
+        lines.append(
+            f'{edge.edge_type} | {edge.source} | {edge.target} | {surface} | {edge.role} | {impact}'
+        )
     if len(edges) > limit:
         lines.append(f'display limited to {limit} of {len(edges)} matching edges')
     return lines

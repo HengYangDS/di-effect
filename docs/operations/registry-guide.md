@@ -96,6 +96,7 @@ Rules:
 | Doc ID       | Path                                                                                    | Role  | Status | Notes                                                                        |
 | ------------ | --------------------------------------------------------------------------------------- | ----- | ------ | ---------------------------------------------------------------------------- |
 | DOC-ROOT-329 | [`README.md`](../README.md)                                                             | Index | Active |                                                                              |
+| DOC-ROOT-334 | [`_generated/decision-changelog.md`](../_generated/decision-changelog.md)               | Spec  | Active |                                                                              |
 | DOC-ROOT-333 | [`_generated/decision-graph.md`](../_generated/decision-graph.md)                       | Spec  | Active |                                                                              |
 | DOC-ROOT-331 | [`_generated/governance_mapping.md`](../_generated/governance_mapping.md)               | Spec  | Active | Generated projection; canonical truth remains in source registries and SSOT. |
 | DOC-ROOT-328 | [`_generated/quality_tooling_inventory.md`](../_generated/quality_tooling_inventory.md) | Spec  | Active | Generated projection; canonical truth remains in source registries and SSOT. |

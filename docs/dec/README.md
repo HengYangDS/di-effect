@@ -35,13 +35,14 @@ generated [Decision Knowledge Graph](../_generated/decision-graph.md).
 
 <!-- decision-family-summary:begin -->
 
-| Artifact                 | Path                                                                    | Role                                                                        |
-| ------------------------ | ----------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| DEC Index                | [dec-index.md](dec-index.md)                                            | Generated record table; accepted=7, superseded=4, latest_change=2026-05-14. |
-| DEC Dependency Map       | [dec-dependency-map.md](dec-dependency-map.md)                          | Generated decision-reference rows for every primary DEC record.             |
-| DEC Implementation Links | [dec-code-links.md](dec-code-links.md)                                  | Authored forward implementation links plus generated reverse lookup.        |
-| Decision Knowledge Graph | [decision-graph.md](../_generated/decision-graph.md)                    | Generated cross-family edge audit for ADR and DEC records.                  |
-| Decision Record Manifest | [decision_record_manifest.json](../_meta/decision_record_manifest.json) | Generated machine-readable ADR/DEC family and record projection.            |
+| Artifact                 | Path                                                                    | Role                                                                               |
+| ------------------------ | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| DEC Index                | [dec-index.md](dec-index.md)                                            | Tooling and process authority; accepted=7, superseded=4, latest_change=2026-05-14. |
+| DEC Dependency Map       | [dec-dependency-map.md](dec-dependency-map.md)                          | Generated decision-reference rows for every primary DEC record.                    |
+| DEC Implementation Links | [dec-code-links.md](dec-code-links.md)                                  | Authored forward implementation links plus generated reverse lookup.               |
+| Decision Knowledge Graph | [decision-graph.md](../_generated/decision-graph.md)                    | Generated cross-family edge audit for ADR and DEC records.                         |
+| Decision Changelog       | [decision-changelog.md](../_generated/decision-changelog.md)            | Generated cross-family ledger event stream with impact text.                       |
+| Decision Record Manifest | [decision_record_manifest.json](../_meta/decision_record_manifest.json) | Generated machine-readable ADR/DEC family and record projection.                   |
 
 <!-- decision-family-summary:end -->
 

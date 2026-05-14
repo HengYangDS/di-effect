@@ -146,6 +146,6 @@ Indicative planning baseline for the active convergence program:
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta | Evidence                                    |
-| ------- | ---------- | ------------ | --------------- | ------------------------------------------- |
-| 1.0     | 2026-04-18 | Accepted     | Initial version | [Context](#context) + [Decision](#decision) |
+| Version | Date       | Change Class | Authority Delta | Impact                                                                | Evidence                                    |
+| ------- | ---------- | ------------ | --------------- | --------------------------------------------------------------------- | ------------------------------------------- |
+| 1.0     | 2026-04-18 | Accepted     | Initial version | Establishes initial tooling/process authority for the declared scope. | [Context](#context) + [Decision](#decision) |

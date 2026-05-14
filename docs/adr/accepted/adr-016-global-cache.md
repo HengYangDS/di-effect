@@ -279,10 +279,10 @@ Notes:
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                 | Evidence                                                                |
-| ------- | ---------- | ------------ | ----------------------------------------------- | ----------------------------------------------------------------------- |
-| 2.2     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC | [Performance and Stability Targets](#performance-and-stability-targets) |
-| 1.0     | 2026-01-21 | Amended      | Global cache proposal                           | [Decision](#decision) + [Rationale](#rationale)                         |
+| Version | Date       | Change Class | Authority Delta                                 | Impact                                                        | Evidence                                                                |
+| ------- | ---------- | ------------ | ----------------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| 2.2     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC | Changes active ruling while preserving the decision identity. | [Performance and Stability Targets](#performance-and-stability-targets) |
+| 1.0     | 2026-01-21 | Amended      | Global cache proposal                           | Changes active ruling while preserving the decision identity. | [Decision](#decision) + [Rationale](#rationale)                         |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

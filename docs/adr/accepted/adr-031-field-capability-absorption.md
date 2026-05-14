@@ -289,10 +289,10 @@ Notes:
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                       | Evidence                                                                     |
-| ------- | ---------- | ------------ | ------------------------------------- | ---------------------------------------------------------------------------- |
-| 2.0     | 2026-01-26 | Amended      | Absorb capabilities and remove facade | [Decision](#decision) + [Rationale](#rationale)                              |
-| 1.0     | 2026-01-26 | Superseded   | Field facade integration (superseded) | frontmatter supersession + [Decision Change Ledger](#decision-change-ledger) |
+| Version | Date       | Change Class | Authority Delta                       | Impact                                                          | Evidence                                                                     |
+| ------- | ---------- | ------------ | ------------------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| 2.0     | 2026-01-26 | Amended      | Absorb capabilities and remove facade | Changes active ruling while preserving the decision identity.   | [Decision](#decision) + [Rationale](#rationale)                              |
+| 1.0     | 2026-01-26 | Superseded   | Field facade integration (superseded) | Transfers current authority to the superseding decision record. | frontmatter supersession + [Decision Change Ledger](#decision-change-ledger) |
 
 [ref-1]: ../../../packages/di-effect-core/src/di_effect_core/graph/core.py
 [ref-2]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py

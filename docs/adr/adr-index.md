@@ -43,54 +43,54 @@ change filenames.
 
 ### Accepted
 
-| ADR                                                                                                 | Title                                                                | Version | Changed    | Reviewed   |
-| --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ------- | ---------- | ---------- |
-| [ADR-001](accepted/adr-001-immutability.md)                                                         | Core Data Structure Immutability                                     | 2.12    | 2026-03-01 | 2026-05-13 |
-| [ADR-002](accepted/adr-002-effect-five-layer.md)                                                    | Five-Layer Effect Architecture                                       | 3.5     | 2026-02-28 | 2026-05-13 |
-| [ADR-003](accepted/adr-003-effect-standardization.md)                                               | Core Effect Type Standardization                                     | 2.3     | 2026-02-28 | 2026-05-13 |
-| [ADR-004](accepted/adr-004-di-run-return.md)                                                        | Injector.run Return Semantics                                        | 2.3     | 2026-02-28 | 2026-05-13 |
-| [ADR-005](accepted/adr-005-scope-abstraction.md)                                                    | Scope Lifecycle Abstraction                                          | 2.3     | 2026-02-19 | 2026-05-13 |
-| [ADR-006](accepted/adr-006-constructor-injection.md)                                                | Constructor Injection Strategy                                       | 2.3     | 2026-01-29 | 2026-05-13 |
-| [ADR-007](accepted/adr-007-exceptions-implementation.md)                                            | Framework Exceptions Taxonomy                                        | 3.1     | 2026-01-26 | 2026-05-13 |
-| [ADR-008](accepted/adr-008-backports-integration.md)                                                | Backports Integration                                                | 3.11    | 2026-04-01 | 2026-05-13 |
-| [ADR-009](accepted/adr-009-type-variable-management.md)                                             | Type Variable Management                                             | 3.6     | 2026-02-28 | 2026-05-13 |
-| [ADR-010](accepted/adr-010-async-processing.md)                                                     | Async Injector Architecture                                          | 2.3     | 2026-02-28 | 2026-05-13 |
-| [ADR-011](accepted/adr-011-observability-strategy.md)                                               | Observability Strategy                                               | 2.2     | 2026-01-26 | 2026-05-13 |
-| [ADR-012](accepted/adr-012-thread-safety.md)                                                        | Thread Safety Strategy                                               | 2.2     | 2026-01-26 | 2026-05-13 |
-| [ADR-013](accepted/adr-013-progressive-compilation.md)                                              | Progressive Execution Plan Compilation                               | 2.4     | 2026-01-31 | 2026-05-13 |
-| [ADR-014](accepted/adr-014-parallel-resolution.md)                                                  | Synchronous Parallel Dependency Resolution                           | 2.2     | 2026-01-26 | 2026-05-13 |
-| [ADR-015](accepted/adr-015-opentelemetry.md)                                                        | Optional OpenTelemetry Integration                                   | 2.3     | 2026-01-26 | 2026-05-13 |
-| [ADR-016](accepted/adr-016-global-cache.md)                                                         | Cross-Injector Global Cache Strategy                                 | 2.2     | 2026-01-26 | 2026-05-13 |
-| [ADR-017](accepted/adr-017-hkt-simulation.md)                                                       | Higher-Kinded Types Simulation                                       | 1.3     | 2026-01-26 | 2026-05-13 |
-| [ADR-018](accepted/adr-018-graph-persistence.md)                                                    | Dependency Graph Export Format                                       | 2.3     | 2026-01-26 | 2026-05-13 |
-| [ADR-020](accepted/adr-020-enterprise-architecture.md)                                              | Enterprise Architecture and Ecosystem Layout                         | 1.7     | 2026-02-01 | 2026-05-13 |
-| [ADR-021](accepted/adr-021-config-dsl-syntax-sugar.md)                                              | Configuration Adapter and Syntax Sugar Specification                 | 2.2     | 2026-01-26 | 2026-05-13 |
-| [ADR-022](accepted/adr-022-operator-overloading.md)                                                 | Operator Overloading and Algebraic Laws Specification                | 7.1     | 2026-01-26 | 2026-05-13 |
-| [ADR-023](accepted/adr-023-result-type-definition.md)                                               | Result Type Definition                                               | 4.9     | 2026-02-28 | 2026-05-13 |
-| [ADR-024](accepted/adr-024-result-extensions.md)                                                    | Optional Result Combinator Extensions                                | 1.5     | 2026-02-28 | 2026-05-13 |
-| [ADR-025](accepted/adr-025-optional-dependencies.md)                                                | Optional Dependency Resolution Policy                                | 1.5     | 2026-02-18 | 2026-05-13 |
-| [ADR-026](accepted/adr-026-serialization-strategy.md)                                               | Serde Serialization Strategy                                         | 1.5     | 2026-02-19 | 2026-05-13 |
-| [ADR-027](accepted/adr-027-hook-contracts.md)                                                       | Hook Contracts and Event Taxonomy                                    | 1.4     | 2026-02-18 | 2026-05-13 |
-| [ADR-028](accepted/adr-028-error-channel-policy.md)                                                 | Exception vs Result Error Channel Policy                             | 1.1     | 2026-02-28 | 2026-05-13 |
-| [ADR-029](accepted/adr-029-mapbackend-strategy.md)                                                  | MapBackend Strategy and Diagnostics                                  | 1.6     | 2026-03-01 | 2026-05-13 |
-| [ADR-030](accepted/adr-030-dependency-key-policy.md)                                                | Dependency Key Identity Policy                                       | 1.1     | 2026-01-26 | 2026-05-13 |
-| [ADR-031](accepted/adr-031-field-capability-absorption.md)                                          | No-Facade Field Capability Absorption                                | 2.0     | 2026-01-26 | 2026-05-13 |
-| [ADR-032](accepted/adr-032-python-portability-boundary.md)                                          | Python Portability Package Boundary                                  | 1.7     | 2026-04-01 | 2026-05-13 |
-| [ADR-033](accepted/adr-033-dependency-cycle-policy.md)                                              | Dependency Cycle Policy                                              | 1.0     | 2026-01-26 | 2026-05-13 |
-| [ADR-034](accepted/adr-034-pipeline-dsl-specification.md)                                           | Pipeline DSL Extension Contract                                      | 1.2     | 2026-02-11 | 2026-05-13 |
-| [ADR-035](accepted/adr-035-orchestration-adapter-contract.md)                                       | Orchestration Adapter Contract                                       | 1.1     | 2026-04-19 | 2026-05-13 |
-| [ADR-036](accepted/adr-036-resource-limits-placement.md)                                            | Resource Limits and Safety Boundaries Placement                      | 1.4     | 2026-02-20 | 2026-05-13 |
-| [ADR-037](accepted/adr-037-ir-foundation-and-audit-envelope.md)                                     | Unified IR Foundation and Audit Envelope                             | 1.1     | 2026-02-27 | 2026-05-13 |
-| [ADR-038](accepted/adr-038-repo-ontology-and-projection-control-plane.md)                           | Repo Ontology and Projection Control Plane                           | 1.0     | 2026-03-26 | 2026-05-13 |
-| [ADR-039](accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md) | Unified Subject-Transition Kernel and Docker-First Local Persistence | 1.1     | 2026-04-19 | 2026-05-13 |
-| [ADR-040](accepted/adr-040-package-topology-and-canonical-host-convergence.md)                      | Package Topology and Canonical Host Convergence                      | 1.4     | 2026-05-12 | 2026-05-13 |
-| [ADR-041](accepted/adr-041-mece-package-ontology-and-extension-modes.md)                            | MECE Package Ontology and Extension Modes                            | 1.2     | 2026-05-12 | 2026-05-13 |
+| ADR                                                                                                 | Title                                                                | Authority              | Version | Changed    | Reviewed   |
+| --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ---------------------- | ------- | ---------- | ---------- |
+| [ADR-001](accepted/adr-001-immutability.md)                                                         | Core Data Structure Immutability                                     | Architecture authority | 2.12    | 2026-03-01 | 2026-05-13 |
+| [ADR-002](accepted/adr-002-effect-five-layer.md)                                                    | Five-Layer Effect Architecture                                       | Architecture authority | 3.5     | 2026-02-28 | 2026-05-13 |
+| [ADR-003](accepted/adr-003-effect-standardization.md)                                               | Core Effect Type Standardization                                     | Architecture authority | 2.3     | 2026-02-28 | 2026-05-13 |
+| [ADR-004](accepted/adr-004-di-run-return.md)                                                        | Injector.run Return Semantics                                        | Architecture authority | 2.3     | 2026-02-28 | 2026-05-13 |
+| [ADR-005](accepted/adr-005-scope-abstraction.md)                                                    | Scope Lifecycle Abstraction                                          | Architecture authority | 2.3     | 2026-02-19 | 2026-05-13 |
+| [ADR-006](accepted/adr-006-constructor-injection.md)                                                | Constructor Injection Strategy                                       | Architecture authority | 2.3     | 2026-01-29 | 2026-05-13 |
+| [ADR-007](accepted/adr-007-exceptions-implementation.md)                                            | Framework Exceptions Taxonomy                                        | Architecture authority | 3.1     | 2026-01-26 | 2026-05-13 |
+| [ADR-008](accepted/adr-008-backports-integration.md)                                                | Backports Integration                                                | Architecture authority | 3.11    | 2026-04-01 | 2026-05-13 |
+| [ADR-009](accepted/adr-009-type-variable-management.md)                                             | Type Variable Management                                             | Architecture authority | 3.6     | 2026-02-28 | 2026-05-13 |
+| [ADR-010](accepted/adr-010-async-processing.md)                                                     | Async Injector Architecture                                          | Architecture authority | 2.3     | 2026-02-28 | 2026-05-13 |
+| [ADR-011](accepted/adr-011-observability-strategy.md)                                               | Observability Strategy                                               | Architecture authority | 2.2     | 2026-01-26 | 2026-05-13 |
+| [ADR-012](accepted/adr-012-thread-safety.md)                                                        | Thread Safety Strategy                                               | Architecture authority | 2.2     | 2026-01-26 | 2026-05-13 |
+| [ADR-013](accepted/adr-013-progressive-compilation.md)                                              | Progressive Execution Plan Compilation                               | Architecture authority | 2.4     | 2026-01-31 | 2026-05-13 |
+| [ADR-014](accepted/adr-014-parallel-resolution.md)                                                  | Synchronous Parallel Dependency Resolution                           | Architecture authority | 2.2     | 2026-01-26 | 2026-05-13 |
+| [ADR-015](accepted/adr-015-opentelemetry.md)                                                        | Optional OpenTelemetry Integration                                   | Architecture authority | 2.3     | 2026-01-26 | 2026-05-13 |
+| [ADR-016](accepted/adr-016-global-cache.md)                                                         | Cross-Injector Global Cache Strategy                                 | Architecture authority | 2.2     | 2026-01-26 | 2026-05-13 |
+| [ADR-017](accepted/adr-017-hkt-simulation.md)                                                       | Higher-Kinded Types Simulation                                       | Architecture authority | 1.3     | 2026-01-26 | 2026-05-13 |
+| [ADR-018](accepted/adr-018-graph-persistence.md)                                                    | Dependency Graph Export Format                                       | Architecture authority | 2.3     | 2026-01-26 | 2026-05-13 |
+| [ADR-020](accepted/adr-020-enterprise-architecture.md)                                              | Enterprise Architecture and Ecosystem Layout                         | Architecture authority | 1.7     | 2026-02-01 | 2026-05-13 |
+| [ADR-021](accepted/adr-021-config-dsl-syntax-sugar.md)                                              | Configuration Adapter and Syntax Sugar Specification                 | Architecture authority | 2.2     | 2026-01-26 | 2026-05-13 |
+| [ADR-022](accepted/adr-022-operator-overloading.md)                                                 | Operator Overloading and Algebraic Laws Specification                | Architecture authority | 7.1     | 2026-01-26 | 2026-05-13 |
+| [ADR-023](accepted/adr-023-result-type-definition.md)                                               | Result Type Definition                                               | Architecture authority | 4.9     | 2026-02-28 | 2026-05-13 |
+| [ADR-024](accepted/adr-024-result-extensions.md)                                                    | Optional Result Combinator Extensions                                | Architecture authority | 1.5     | 2026-02-28 | 2026-05-13 |
+| [ADR-025](accepted/adr-025-optional-dependencies.md)                                                | Optional Dependency Resolution Policy                                | Architecture authority | 1.5     | 2026-02-18 | 2026-05-13 |
+| [ADR-026](accepted/adr-026-serialization-strategy.md)                                               | Serde Serialization Strategy                                         | Architecture authority | 1.5     | 2026-02-19 | 2026-05-13 |
+| [ADR-027](accepted/adr-027-hook-contracts.md)                                                       | Hook Contracts and Event Taxonomy                                    | Architecture authority | 1.4     | 2026-02-18 | 2026-05-13 |
+| [ADR-028](accepted/adr-028-error-channel-policy.md)                                                 | Exception vs Result Error Channel Policy                             | Architecture authority | 1.1     | 2026-02-28 | 2026-05-13 |
+| [ADR-029](accepted/adr-029-mapbackend-strategy.md)                                                  | MapBackend Strategy and Diagnostics                                  | Architecture authority | 1.6     | 2026-03-01 | 2026-05-13 |
+| [ADR-030](accepted/adr-030-dependency-key-policy.md)                                                | Dependency Key Identity Policy                                       | Architecture authority | 1.1     | 2026-01-26 | 2026-05-13 |
+| [ADR-031](accepted/adr-031-field-capability-absorption.md)                                          | No-Facade Field Capability Absorption                                | Architecture authority | 2.0     | 2026-01-26 | 2026-05-13 |
+| [ADR-032](accepted/adr-032-python-portability-boundary.md)                                          | Python Portability Package Boundary                                  | Architecture authority | 1.7     | 2026-04-01 | 2026-05-13 |
+| [ADR-033](accepted/adr-033-dependency-cycle-policy.md)                                              | Dependency Cycle Policy                                              | Architecture authority | 1.0     | 2026-01-26 | 2026-05-13 |
+| [ADR-034](accepted/adr-034-pipeline-dsl-specification.md)                                           | Pipeline DSL Extension Contract                                      | Architecture authority | 1.2     | 2026-02-11 | 2026-05-13 |
+| [ADR-035](accepted/adr-035-orchestration-adapter-contract.md)                                       | Orchestration Adapter Contract                                       | Architecture authority | 1.1     | 2026-04-19 | 2026-05-13 |
+| [ADR-036](accepted/adr-036-resource-limits-placement.md)                                            | Resource Limits and Safety Boundaries Placement                      | Architecture authority | 1.4     | 2026-02-20 | 2026-05-13 |
+| [ADR-037](accepted/adr-037-ir-foundation-and-audit-envelope.md)                                     | Unified IR Foundation and Audit Envelope                             | Architecture authority | 1.1     | 2026-02-27 | 2026-05-13 |
+| [ADR-038](accepted/adr-038-repo-ontology-and-projection-control-plane.md)                           | Repo Ontology and Projection Control Plane                           | Architecture authority | 1.0     | 2026-03-26 | 2026-05-13 |
+| [ADR-039](accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md) | Unified Subject-Transition Kernel and Docker-First Local Persistence | Architecture authority | 1.1     | 2026-04-19 | 2026-05-13 |
+| [ADR-040](accepted/adr-040-package-topology-and-canonical-host-convergence.md)                      | Package Topology and Canonical Host Convergence                      | Architecture authority | 1.4     | 2026-05-12 | 2026-05-13 |
+| [ADR-041](accepted/adr-041-mece-package-ontology-and-extension-modes.md)                            | MECE Package Ontology and Extension Modes                            | Architecture authority | 1.2     | 2026-05-12 | 2026-05-13 |
 
 ### Superseded
 
-| ADR                                         | Title                          | Version | Changed    | Reviewed   |
-| ------------------------------------------- | ------------------------------ | ------- | ---------- | ---------- |
-| [ADR-019](archive/adr-019-visualization.md) | Dependency Graph Visualization | 3.0     | 2026-01-26 | 2026-05-13 |
+| ADR                                         | Title                          | Authority              | Version | Changed    | Reviewed   |
+| ------------------------------------------- | ------------------------------ | ---------------------- | ------- | ---------- | ---------- |
+| [ADR-019](archive/adr-019-visualization.md) | Dependency Graph Visualization | Architecture authority | 3.0     | 2026-01-26 | 2026-05-13 |
 
 <!-- decision-record-index:end -->
 

@@ -23,23 +23,20 @@ from di_effect_tooling.docs.decisions.ledger.quality import is_generic_ledger_ev
 from di_effect_tooling.docs.decisions.ledger.quality import is_underspecific_ledger_evidence
 from di_effect_tooling.docs.decisions.ledger.references import ledger_evidence_reference_findings
 from di_effect_tooling.docs.decisions.ledger.references import ledger_evidence_references
+from di_effect_tooling.docs.decisions.ledger.semantics import CHANGE_CLASSES
+from di_effect_tooling.docs.decisions.ledger.semantics import LEDGER_COLUMNS
+from di_effect_tooling.docs.decisions.ledger.semantics import impact_quality_findings
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
 _VERSION_RE = re.compile(r'^\d+\.\d+$')
-_LEDGER_ROW_RE = re.compile(
-    r'^\|\s*(?P<version>\d+\.\d+)\s*\|\s*'
-    r'(?P<date>\d{4}-\d{2}-\d{2})\s*\|\s*'
-    r'(?P<change_class>[^|]+?)\s*\|\s*'
-    r'(?P<authority_delta>[^|]+?)\s*\|\s*'
-    r'(?P<evidence>[^|]+?)\s*\|'
-)
+_DATE_RE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 _LEDGER_HEADING = '## Decision Change Ledger'
 _DEPRECATED_LEDGER_HEADING = '## Version History'
-_LEDGER_HEADER = ('version', 'date', 'change class', 'authority delta', 'evidence')
-_CHANGE_CLASSES = {'Accepted', 'Amended', 'Clarified', 'Mechanized', 'Superseded'}
+_LEDGER_HEADER = tuple(column.lower() for column in LEDGER_COLUMNS)
+_LEDGER_COLUMN_COUNT = len(LEDGER_COLUMNS)
 _BROAD_BODY_ANCHORS = {'context', 'decision', 'summary', 'evidence'}
 
 # ============================================================================
@@ -87,6 +84,7 @@ class _LedgerRow(NamedTuple):
     date: str
     change_class: str
     authority_delta: str
+    impact: str
     evidence: str
 
 
@@ -189,17 +187,19 @@ def _parse_ledger_row(
     root: Optional[Path],
     record_path: Optional[Path],
 ) -> Optional[_LedgerRow]:
-    match = _LEDGER_ROW_RE.match(line)
-    if match is None:
-        if cells and cells[0].strip() and cells[0].strip()[0].isdigit():
-            findings.append(f'{rel}: malformed Decision Change Ledger row')
+    del line
+    if not cells or not _VERSION_RE.match(cells[0]):
+        return None
+    if len(cells) < _LEDGER_COLUMN_COUNT:
+        findings.append(f'{rel}: malformed Decision Change Ledger row')
         return None
     row = _LedgerRow(
-        version=match.group('version'),
-        date=match.group('date'),
-        change_class=match.group('change_class').strip(),
-        authority_delta=match.group('authority_delta').strip(),
-        evidence=match.group('evidence').strip(),
+        version=cells[0],
+        date=cells[1],
+        change_class=cells[2],
+        authority_delta=cells[3],
+        impact=cells[4],
+        evidence=cells[5],
     )
     findings.extend(_row_value_findings(rel, text, row, root=root, record_path=record_path))
     return row
@@ -214,13 +214,21 @@ def _row_value_findings(
     record_path: Optional[Path],
 ) -> List[str]:
     findings: List[str] = []
-    if row.change_class not in _CHANGE_CLASSES:
+    if not _DATE_RE.match(row.date):
+        findings.append(f'{rel}: Decision Change Ledger date must use YYYY-MM-DD')
+    if row.change_class not in CHANGE_CLASSES:
         findings.append(f'{rel}: Decision Change Ledger class {row.change_class} is not allowed')
     findings.extend(
         authority_delta_findings(
             f'{rel}: Decision Change Ledger',
             row.change_class,
             row.authority_delta,
+        )
+    )
+    findings.extend(
+        impact_quality_findings(
+            f'{rel}: Decision Change Ledger',
+            row.impact,
         )
     )
     if not row.evidence:

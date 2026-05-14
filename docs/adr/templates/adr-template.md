@@ -447,11 +447,11 @@ Authority Delta must state the concrete authority change.
 Before closeout, run `di-effect docs check quality decision-version-guard` and regenerate derived
 decision artifacts with `di-effect docs check quality decision-artifacts --update-derived`.
 
-| Version | Date       | Change Class | Authority Delta                      | Evidence                                                        |
-| ------- | ---------- | ------------ | ------------------------------------ | --------------------------------------------------------------- |
-| 2.1     | YYYY-MM-DD | Clarified    | Consolidation and consistency rollup | [Decision](#decision) + [Rationale](#rationale)                 |
-| 2.0     | YYYY-MM-DD | Amended      | Major upgrade or restructure         | repo/path/to/proof.md#heading-anchor                            |
-| 1.0     | YYYY-MM-DD | Accepted     | Initial ruling                       | [Problem Statement](#problem-statement) + [Decision](#decision) |
+| Version | Date       | Change Class | Authority Delta                      | Impact                                                             | Evidence                                                        |
+| ------- | ---------- | ------------ | ------------------------------------ | ------------------------------------------------------------------ | --------------------------------------------------------------- |
+| 2.1     | YYYY-MM-DD | Clarified    | Consolidation and consistency rollup | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Rationale](#rationale)                 |
+| 2.0     | YYYY-MM-DD | Amended      | Major upgrade or restructure         | Changes active ruling while preserving the decision identity.      | repo/path/to/proof.md#heading-anchor                            |
+| 1.0     | YYYY-MM-DD | Accepted     | Initial ruling                       | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
 [ref-1]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
 [ref-2]: ../../guides/reference/decision-record-operating-model.md

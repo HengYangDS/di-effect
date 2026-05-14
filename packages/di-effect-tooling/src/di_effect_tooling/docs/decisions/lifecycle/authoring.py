@@ -27,6 +27,12 @@ from di_effect_tooling.docs.decisions.ledger.quality import is_generic_authority
 from di_effect_tooling.docs.decisions.ledger.quality import is_generic_ledger_evidence
 from di_effect_tooling.docs.decisions.ledger.quality import is_underspecific_ledger_evidence
 from di_effect_tooling.docs.decisions.ledger.references import ledger_evidence_reference_findings
+from di_effect_tooling.docs.decisions.ledger.semantics import CHANGE_CLASSES
+from di_effect_tooling.docs.decisions.ledger.semantics import default_impact
+from di_effect_tooling.docs.decisions.ledger.semantics import impact_quality_findings
+from di_effect_tooling.docs.decisions.ledger.semantics import next_semantic_version
+from di_effect_tooling.docs.decisions.ledger.semantics import normalize_bump
+from di_effect_tooling.docs.decisions.ledger.semantics import semantic_version_findings
 from di_effect_tooling.docs.decisions.records.codec import DECISION_RECORDS
 from di_effect_tooling.docs.quality.decisions._decision_ledger import (
     decision_change_ledger_findings,
@@ -37,12 +43,6 @@ from di_effect_tooling.docs.quality.decisions.decision_automation.artifacts impo
 from di_effect_tooling.docs.quality.scan_runtime import emit_findings
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from di_effect_tooling.repo.runtime.paths.root import repo_root
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-CHANGE_CLASSES = frozenset({'Accepted', 'Amended', 'Clarified', 'Mechanized', 'Superseded'})
 
 # ============================================================================
 # Public API
@@ -62,16 +62,29 @@ def run_supersede(args: object) -> int:
     if new_location is None:
         findings.append(f'supersede: unknown replacement decision record: {new_id}')
     from_version = _required_arg(args, 'from_version', '--from-version', old_id, findings)
-    version = _required_arg(args, 'version', '--version', old_id, findings)
     change_date = _required_arg(args, 'change_date', '--change-date', old_id, findings)
     review_date = _required_arg(args, 'review_date', '--review-date', old_id, findings)
     authority_delta = _required_arg(args, 'authority_delta', '--authority-delta', old_id, findings)
     evidence = _required_arg(args, 'evidence', '--evidence', old_id, findings)
+    bump = normalize_bump(getattr(args, 'bump', None))
+    version = ''
+    impact = ''
     if old_location is not None and new_location is not None:
         findings.extend(_supersede_shape_findings(old_id, old_location, new_id, new_location))
     if old_location is not None:
         old_text = DECISION_RECORDS.read_record_text(old_location)
         old_fields = DECISION_RECORDS.metadata_fields(old_text)
+        version = _decision_update_version(
+            old_id,
+            old_fields,
+            raw_version=getattr(args, 'version', None),
+            bump=bump,
+            findings=findings,
+        )
+        impact = str(getattr(args, 'impact', '') or '').strip() or default_impact(
+            'Superseded',
+            authority_delta,
+        )
         findings.extend(
             _semantic_update_findings(
                 old_id,
@@ -82,6 +95,7 @@ def run_supersede(args: object) -> int:
                 change_date=change_date,
                 review_date=review_date,
                 change_class='Superseded',
+                bump=bump,
             )
         )
         findings.extend(
@@ -94,6 +108,7 @@ def run_supersede(args: object) -> int:
                 record_text=old_text,
             )
         )
+        findings.extend(impact_quality_findings(f'{old_id}: --impact', impact))
     if findings:
         return emit_findings('Decision supersede', findings)
     old_location = _validated_record_location(old_location, 'old supersede decision')
@@ -108,6 +123,7 @@ def run_supersede(args: object) -> int:
         change_date=change_date,
         review_date=review_date,
         authority_delta=authority_delta,
+        impact=impact,
         evidence=evidence,
     )
     next_new = _render_superseding_new_record(new_text, new_location=new_location, old_id=old_id)
@@ -231,6 +247,29 @@ def _required_arg(
     return value
 
 
+def _decision_update_version(
+    record_id: str,
+    fields: dict,
+    *,
+    raw_version: object,
+    bump: str,
+    findings: List[str],
+) -> str:
+    value = str(raw_version or '').strip()
+    if value:
+        return value
+    current_version = str(fields.get('Decision Version', '') or '')
+    if not current_version or not DECISION_RECORDS.VERSION_RE.match(current_version):
+        findings.append(
+            f'{record_id}: --version is required when current Decision Version is missing or malformed'
+        )
+        return value
+    if bump not in {'minor', 'major'}:
+        findings.append(f'{record_id}: --bump must be minor or major')
+        return value
+    return next_semantic_version(current_version, bump=bump)
+
+
 def _validated_record_location(
     location: Optional[decision_record_model.DecisionRecordLocation],
     label: str,
@@ -275,6 +314,7 @@ def _semantic_update_findings(  # noqa: C901
     change_date: str,
     review_date: str,
     change_class: str,
+    bump: str,
 ) -> List[str]:
     findings: List[str] = []
     if version and not DECISION_RECORDS.VERSION_RE.match(version):
@@ -315,6 +355,15 @@ def _semantic_update_findings(  # noqa: C901
         findings.append(
             f'{record_id}: --version {version} already exists in Decision Change Ledger'
         )
+    findings.extend(
+        semantic_version_findings(
+            record_id,
+            current_version=current_version,
+            next_version=version,
+            change_class=change_class,
+            bump=bump,
+        )
+    )
     current_date = str(fields.get('Decision Change Date', '') or '')
     if (
         change_date
@@ -371,6 +420,7 @@ def _render_superseded_old_record(
     change_date: str,
     review_date: str,
     authority_delta: str,
+    impact: str,
     evidence: str,
 ) -> str:
     next_text = DECISION_RECORDS.replace_metadata_field(text, 'Status', 'Superseded')
@@ -389,6 +439,7 @@ def _render_superseded_old_record(
         change_date=change_date,
         change_class='Superseded',
         authority_delta=authority_delta,
+        impact=impact,
         evidence=evidence,
     )
 

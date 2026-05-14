@@ -779,11 +779,11 @@ and manifests. That is the root cause of repeated duplication and broken SSOT.
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                                                                | Evidence                                                            |
-| ------- | ---------- | ------------ | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| 1.2     | 2026-05-12 | Clarified    | Align shared surface ownership with the physical `di-effect-surface` package                   | [Decision](#decision) + [Structural Skeleton](#structural-skeleton) |
-| 1.1     | 2026-04-11 | Amended      | Reframe the package ontology as system/capability (`system` + `capability`) plus shared shells | [Decision](#decision) + [Structural Skeleton](#structural-skeleton) |
-| 1.0     | 2026-04-11 | Accepted     | Initial first-principles package ontology and extension mode redesign                          | [Problem Statement](#problem-statement) + [Decision](#decision)     |
+| Version | Date       | Change Class | Authority Delta                                                                                | Impact                                                             | Evidence                                                            |
+| ------- | ---------- | ------------ | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| 1.2     | 2026-05-12 | Clarified    | Align shared surface ownership with the physical `di-effect-surface` package                   | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Structural Skeleton](#structural-skeleton) |
+| 1.1     | 2026-04-11 | Amended      | Reframe the package ontology as system/capability (`system` + `capability`) plus shared shells | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Structural Skeleton](#structural-skeleton) |
+| 1.0     | 2026-04-11 | Accepted     | Initial first-principles package ontology and extension mode redesign                          | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)     |
 
 [ref-1]: adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
 [ref-2]: adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md

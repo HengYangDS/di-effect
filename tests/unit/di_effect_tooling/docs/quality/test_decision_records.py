@@ -67,9 +67,9 @@ def _complete_dec() -> str:
             '',
             '## Decision Change Ledger',
             '',
-            '| Version | Date       | Change Class | Authority Delta | Evidence                                       |',
-            '| ------- | ---------- | ------------ | --------------- | ---------------------------------------------- |',
-            '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | [Context](#context) + [Decision](#decision)    |',
+            '| Version | Date       | Change Class | Authority Delta | Impact                                                         | Evidence                                    |',
+            '| ------- | ---------- | ------------ | --------------- | -------------------------------------------------------------- | ------------------------------------------- |',
+            '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | Establishes initial decision authority for the declared scope. | [Context](#context) + [Decision](#decision) |',
             '',
         ]
     )
@@ -101,9 +101,9 @@ def _adr_without_frontmatter() -> str:
             '',
             '## Decision Change Ledger',
             '',
-            '| Version | Date       | Change Class | Authority Delta | Evidence                                                        |',
-            '| ------- | ---------- | ------------ | --------------- | --------------------------------------------------------------- |',
-            '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | [Problem Statement](#problem-statement) + [Decision](#decision) |',
+            '| Version | Date       | Change Class | Authority Delta | Impact                                                         | Evidence                                                        |',
+            '| ------- | ---------- | ------------ | --------------- | -------------------------------------------------------------- | --------------------------------------------------------------- |',
+            '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | Establishes initial decision authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |',
             '',
         ]
     )
@@ -121,10 +121,10 @@ def test_decision_change_ledger_requires_latest_row_first() -> None:
             [
                 '## Decision Change Ledger',
                 '',
-                '| Version | Date       | Change Class | Authority Delta | Evidence                                    |',
-                '| ------- | ---------- | ------------ | --------------- | ------------------------------------------- |',
-                '| 1.0     | 2026-05-01 | Accepted     | Initial ruling  | [Context](#context) + [Decision](#decision) |',
-                '| 1.1     | 2026-05-12 | Amended      | Update ruling   | [Context](#context) + [Decision](#decision) |',
+                '| Version | Date       | Change Class | Authority Delta | Impact                                                         | Evidence                                    |',
+                '| ------- | ---------- | ------------ | --------------- | -------------------------------------------------------------- | ------------------------------------------- |',
+                '| 1.0     | 2026-05-01 | Accepted     | Initial ruling  | Establishes initial decision authority for the declared scope. | [Context](#context) + [Decision](#decision) |',
+                '| 1.1     | 2026-05-12 | Amended      | Update ruling   | Changes active ruling while preserving the decision identity.  | [Context](#context) + [Decision](#decision) |',
             ]
         ),
         {
@@ -153,9 +153,9 @@ def test_decision_change_ledger_rejects_generic_evidence() -> None:
             [
                 '## Decision Change Ledger',
                 '',
-                '| Version | Date       | Change Class | Authority Delta | Evidence      |',
-                '| ------- | ---------- | ------------ | --------------- | ------------- |',
-                '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | Decision body |',
+                '| Version | Date       | Change Class | Authority Delta | Impact                                                         | Evidence      |',
+                '| ------- | ---------- | ------------ | --------------- | -------------------------------------------------------------- | ------------- |',
+                '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | Establishes initial decision authority for the declared scope. | Decision body |',
             ]
         ),
         {
@@ -178,9 +178,9 @@ def test_decision_change_ledger_rejects_underspecific_evidence() -> None:
             [
                 '## Decision Change Ledger',
                 '',
-                '| Version | Date       | Change Class | Authority Delta | Evidence              |',
-                '| ------- | ---------- | ------------ | --------------- | --------------------- |',
-                '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | [Decision](#decision) |',
+                '| Version | Date       | Change Class | Authority Delta | Impact                                                         | Evidence              |',
+                '| ------- | ---------- | ------------ | --------------- | -------------------------------------------------------------- | --------------------- |',
+                '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | Establishes initial decision authority for the declared scope. | [Decision](#decision) |',
             ]
         ),
         {
@@ -211,9 +211,9 @@ def test_decision_change_ledger_rejects_unresolved_evidence_reference(tmp_path: 
                 '',
                 '## Decision Change Ledger',
                 '',
-                '| Version | Date       | Change Class | Authority Delta | Evidence                                    |',
-                '| ------- | ---------- | ------------ | --------------- | ------------------------------------------- |',
-                '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | [Missing](#missing) + docs/missing-proof.md |',
+                '| Version | Date       | Change Class | Authority Delta | Impact                                                         | Evidence                                    |',
+                '| ------- | ---------- | ------------ | --------------- | -------------------------------------------------------------- | ------------------------------------------- |',
+                '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | Establishes initial decision authority for the declared scope. | [Missing](#missing) + docs/missing-proof.md |',
             ]
         ),
     )
@@ -245,9 +245,9 @@ def test_decision_change_ledger_rejects_generic_authority_delta() -> None:
             [
                 '## Decision Change Ledger',
                 '',
-                '| Version | Date       | Change Class | Authority Delta | Evidence                                    |',
-                '| ------- | ---------- | ------------ | --------------- | ------------------------------------------- |',
-                '| 1.0     | 2026-05-12 | Accepted     | record update   | [Context](#context) + [Decision](#decision) |',
+                '| Version | Date       | Change Class | Authority Delta | Impact                                                         | Evidence                                    |',
+                '| ------- | ---------- | ------------ | --------------- | -------------------------------------------------------------- | ------------------------------------------- |',
+                '| 1.0     | 2026-05-12 | Accepted     | record update   | Establishes initial decision authority for the declared scope. | [Context](#context) + [Decision](#decision) |',
             ]
         ),
         {
@@ -278,10 +278,10 @@ def test_decision_change_ledger_requires_mechanized_evidence_kind(tmp_path: Path
                 '',
                 '## Decision Change Ledger',
                 '',
-                '| Version | Date       | Change Class | Authority Delta | Evidence                                 |',
-                '| ------- | ---------- | ------------ | --------------- | ---------------------------------------- |',
-                '| 1.1     | 2026-05-13 | Mechanized   | Mechanize guard | [Context](#context) + [Decision](#decision) |',
-                '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | [Context](#context) + [Decision](#decision) |',
+                '| Version | Date       | Change Class | Authority Delta | Impact                                                         | Evidence                                    |',
+                '| ------- | ---------- | ------------ | --------------- | -------------------------------------------------------------- | ------------------------------------------- |',
+                '| 1.1     | 2026-05-13 | Mechanized   | Mechanize guard | Binds the ruling to enforcement, generated surfaces, or proof. | [Context](#context) + [Decision](#decision) |',
+                '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | Establishes initial decision authority for the declared scope. | [Context](#context) + [Decision](#decision) |',
             ]
         ),
     )

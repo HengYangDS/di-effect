@@ -297,15 +297,15 @@ semantics contract, diagnostics payload, and performance notes.
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                                         | Evidence                                                                |
-| ------- | ---------- | ------------ | ----------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| 1.6     | 2026-03-01 | Amended      | Move appendix content to appendix; add contract summary                 | [Appendix](#appendix)                                                   |
-| 1.5     | 2026-03-01 | Amended      | Add explicit backend selection and reset helpers                        | [Decision](#decision) + [Rationale](#rationale)                         |
-| 1.4     | 2026-02-13 | Amended      | Require pyrsistent typing surface; missing deps fail fast               | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
-| 1.3     | 2026-01-28 | Amended      | Rename python portability module to map_backend; remove backends naming | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
-| 1.2     | 2026-01-26 | Amended      | Remove core re-export requirement                                       | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
-| 1.1     | 2026-01-26 | Amended      | Add Python-portability boundary ownership and re-export                 | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
-| 1.0     | 2026-01-26 | Accepted     | Initial version                                                         | [Problem Statement](#problem-statement) + [Decision](#decision)         |
+| Version | Date       | Change Class | Authority Delta                                                         | Impact                                                             | Evidence                                                                |
+| ------- | ---------- | ------------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| 1.6     | 2026-03-01 | Amended      | Move appendix content to appendix; add contract summary                 | Changes active ruling while preserving the decision identity.      | [Appendix](#appendix)                                                   |
+| 1.5     | 2026-03-01 | Amended      | Add explicit backend selection and reset helpers                        | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                         |
+| 1.4     | 2026-02-13 | Amended      | Require pyrsistent typing surface; missing deps fail fast               | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
+| 1.3     | 2026-01-28 | Amended      | Rename python portability module to map_backend; remove backends naming | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
+| 1.2     | 2026-01-26 | Amended      | Remove core re-export requirement                                       | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
+| 1.1     | 2026-01-26 | Amended      | Add Python-portability boundary ownership and re-export                 | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
+| 1.0     | 2026-01-26 | Accepted     | Initial version                                                         | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/map_backend.py
 [ref-2]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py

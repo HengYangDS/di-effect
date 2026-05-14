@@ -22,6 +22,10 @@ from tests._namespace import TestNamespace
 # ============================================================================
 
 _REAL_AUTHORITY_DELTA = 'Mechanized decision update authoring safety.'
+_REAL_IMPACT = (
+    'Binds the ruling to enforcement, generated surfaces, or proof. '
+    'mechanized decision update authoring safety.'
+)
 _REAL_EVIDENCE = '[Decision](#decision) + [Decision Change Ledger](#decision-change-ledger)'
 
 
@@ -72,9 +76,9 @@ def _decision_record(kind: str) -> str:
             '',
             '## Decision Change Ledger',
             '',
-            '| Version | Date       | Change Class | Authority Delta | Evidence                                    |',
-            '| ------- | ---------- | ------------ | --------------- | ------------------------------------------- |',
-            '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | [Context](#context) + [Decision](#decision) |',
+            '| Version | Date       | Change Class | Authority Delta | Impact                                                         | Evidence                                    |',
+            '| ------- | ---------- | ------------ | --------------- | -------------------------------------------------------------- | ------------------------------------------- |',
+            '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | Establishes initial decision authority for the declared scope. | [Context](#context) + [Decision](#decision) |',
             '',
         ]
     )
@@ -143,7 +147,7 @@ def test_decision_update_rewrites_metadata_frontmatter_and_latest_ledger_row(
     assert updated.index('- **Decision Change Date**:') < updated.index('- **Record Review Date**:')
     assert updated.index('- **Record Review Date**:') < updated.index('- **Scope**:')
     assert '| 1.1     | 2026-05-13 | Mechanized   |' in updated
-    assert f'| {_REAL_AUTHORITY_DELTA} | {_REAL_EVIDENCE} |' in updated
+    assert f'| {_REAL_AUTHORITY_DELTA} | {_REAL_IMPACT} | {_REAL_EVIDENCE} |' in updated
     assert '| 1.0     | 2026-05-12 | Accepted     | Initial ruling' in updated
     assert '[Context](#context) + [Decision](#decision)' in updated
     assert updated.index('| 1.1     | 2026-05-13') < updated.index('| 1.0     | 2026-05-12')
@@ -221,7 +225,8 @@ def test_decision_update_rejects_duplicate_ledger_version(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     record_text = _decision_record('ADR') + (
-        '| 1.1     | 2026-05-13 | Clarified    | Earlier draft   | Prior proof    |\n'
+        '| 1.1     | 2026-05-13 | Clarified    | Earlier draft   | '
+        'Narrows interpretation without expanding decision authority. | Prior proof    |\n'
     )
     record = _write(
         tmp_path / 'docs' / 'adr' / 'accepted' / 'adr-001-demo.md',

@@ -415,11 +415,11 @@ Appendix content is retained in this ADR; no external appendix file is required.
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                 | Evidence                                                                |
-| ------- | ---------- | ------------ | ----------------------------------------------- | ----------------------------------------------------------------------- |
-| 4.9     | 2026-02-28 | Amended      | Doc maintenance: update Result import paths.    | [References](#references) + [Decision](#decision)                       |
-| 4.8     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC | [Performance and Stability Targets](#performance-and-stability-targets) |
-| 1.0     | 2026-01-21 | Accepted     | Initial Result concept                          | [Problem Statement](#problem-statement) + [Decision](#decision)         |
+| Version | Date       | Change Class | Authority Delta                                 | Impact                                                             | Evidence                                                                |
+| ------- | ---------- | ------------ | ----------------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| 4.9     | 2026-02-28 | Amended      | Doc maintenance: update Result import paths.    | Changes active ruling while preserving the decision identity.      | [References](#references) + [Decision](#decision)                       |
+| 4.8     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC | Changes active ruling while preserving the decision identity.      | [Performance and Stability Targets](#performance-and-stability-targets) |
+| 1.0     | 2026-01-21 | Accepted     | Initial Result concept                          | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
 [ref-1]: ../../../packages/di-effect-core/src/di_effect_core/serde/core.py
 [ref-10]: ../../../packages/di-effect-core/src/di_effect_core/result/logging.py

@@ -74,6 +74,7 @@ _DECISION_GENERATED_ARTIFACT_PATHS = {
     'docs/adr/adr-dependency-map.md',
     'docs/dec/dec-index.md',
     'docs/dec/dec-dependency-map.md',
+    'docs/_generated/decision-changelog.md',
     'docs/_generated/decision-graph.md',
 }
 _DECISION_IMPLEMENTATION_LINK_PATHS = {

@@ -54,8 +54,8 @@ def _record(version: str, changed: str, reviewed: str, ledger_rows: str) -> str:
             '',
             '## Decision Change Ledger',
             '',
-            '| Version | Date       | Change Class | Authority Delta | Evidence |',
-            '| ------- | ---------- | ------------ | --------------- | -------- |',
+            '| Version | Date | Change Class | Authority Delta | Impact | Evidence |',
+            '| ------- | ---- | ------------ | --------------- | ------ | -------- |',
             ledger_rows,
             '',
         ]
@@ -119,6 +119,49 @@ def test_decision_version_guard_allows_review_only_refresh() -> None:
     )
 
     assert module.diff_findings_for_text('docs/adr/accepted/adr-001-demo.md', old, new) == []
+
+
+def test_decision_version_guard_allows_impact_column_migration() -> None:
+    old = _record(
+        '1.0',
+        '2026-05-12',
+        '2026-05-13',
+        '| 1.0 | 2026-05-12 | Accepted | Initial demo ruling | [Problem Statement](#problem-statement) + [Decision](#decision) |',
+    )
+    new = _record(
+        '1.0',
+        '2026-05-12',
+        '2026-05-13',
+        '| 1.0 | 2026-05-12 | Accepted | Initial demo ruling | Establishes initial decision authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |',
+    )
+
+    assert module.diff_findings_for_text('docs/adr/accepted/adr-001-demo.md', old, new) == []
+
+
+def test_decision_version_guard_rejects_invalid_semantic_bump() -> None:
+    old = _record(
+        '1.0',
+        '2026-05-12',
+        '2026-05-13',
+        '| 1.0 | 2026-05-12 | Accepted | Initial demo ruling | [Problem Statement](#problem-statement) + [Decision](#decision) |',
+    )
+    new = _record(
+        '2.0',
+        '2026-05-14',
+        '2026-05-14',
+        '\n'.join(
+            [
+                '| 2.0 | 2026-05-14 | Clarified | Clarify demo boundary | Narrows interpretation without expanding decision authority. | [Decision](#decision) + [Problem Statement](#problem-statement) |',
+                '| 1.0 | 2026-05-12 | Accepted | Initial demo ruling | [Problem Statement](#problem-statement) + [Decision](#decision) |',
+            ]
+        ),
+    )
+
+    findings = module.diff_findings_for_text('docs/adr/accepted/adr-001-demo.md', old, new)
+
+    assert findings == [
+        'docs/adr/accepted/adr-001-demo.md: Clarified changes must use --bump minor; major is reserved for Amended or Superseded authority breaks',
+    ]
 
 
 def test_decision_version_guard_auto_base_prefers_worktree_diff(

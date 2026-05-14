@@ -84,28 +84,33 @@ not the generated primary-record list.
 | Dependency map      | `docs/adr/adr-dependency-map.md`           | `docs/dec/dec-dependency-map.md`           | Decision-to-decision reference map              |
 | Implementation link | `docs/adr/adr-code-links.md`               | `docs/dec/dec-code-links.md`               | Authored forward links plus derived reverse map |
 | Knowledge graph     | `docs/_generated/decision-graph.md`        | `docs/_generated/decision-graph.md`        | Generated cross-family trace graph              |
+| Changelog           | `docs/_generated/decision-changelog.md`    | `docs/_generated/decision-changelog.md`    | Generated ledger-event stream                   |
 | Family registry     | `docs/_meta/decision_families.toml`        | `docs/_meta/decision_families.toml`        | Machine-readable family contract                |
 | Record manifest     | `docs/_meta/decision_record_manifest.json` | `docs/_meta/decision_record_manifest.json` | Generated machine projection                    |
 | Template            | `docs/adr/templates/`                      | `docs/dec/templates/`                      | Starting shape for new primary records          |
 
 Generated family summaries are synchronized into the README files, but generated primary-record
 tables stay in the record-index files. The generated knowledge graph is a derived cross-family
-projection, not a new authority surface; it includes authority, package, process-surface, and
-supersession review lenses so reviewers do not have to infer those views from the raw edge table. A
-record family is out of sync when its README, record index, dependency map, implementation link
-registry, knowledge graph, decision-family registry, machine manifest, DocOS registry, and generated
-artifacts disagree about the active record set or authority boundary. The governed family contract
-is checked by `di-effect docs check quality decision-family-symmetry`.
+projection, not a new authority surface; it includes authority, package, process-surface,
+supersession, and edge-impact review lenses so reviewers do not have to infer those views from the
+raw edge table. The generated decision changelog is likewise derived: it gathers primary-record
+ledger rows into one cross-family event stream, but the primary ADR/DEC ledger row remains the
+authority. A record family is out of sync when its README, record index, dependency map,
+implementation link registry, knowledge graph, changelog, decision-family registry, machine
+manifest, DocOS registry, and generated artifacts disagree about the active record set or authority
+boundary. The governed family contract is checked by
+`di-effect docs check quality decision-family-symmetry`.
 
 Operational reports are command surfaces, not new document truth. `di-effect docs decision report`
-summarizes closeout readiness from primary records, generated-artifact drift, graph edges, and the
-required ADR/DEC gate bundle. `di-effect docs decision trace` queries the derived graph by decision
-record, package bucket, command, OpenSpec capability, process surface, edge type, or target
-substring so reviewers can inspect the same lenses without hand-parsing
-`docs/_generated/decision-graph.md`. `di-effect docs decision staleness`,
-`di-effect docs decision drift`, `di-effect docs decision spot-check`, and
-`di-effect docs decision evidence-bundle` are post-closeout review surfaces for semantic aging,
-changed-target review, high-authority sample review, and local evidence capture.
+summarizes closeout readiness from primary records, ledger-event counts, generated-artifact drift,
+graph edges, and the required ADR/DEC gate bundle. `di-effect docs decision trace` queries the
+derived graph by decision record, package bucket, command, OpenSpec capability, process surface,
+edge type, or target substring and includes edge-impact text so reviewers can inspect the same
+lenses without hand-parsing `docs/_generated/decision-graph.md`.
+`di-effect docs decision staleness`, `di-effect docs decision drift`,
+`di-effect docs decision spot-check`, and `di-effect docs decision evidence-bundle` are
+post-closeout review surfaces for semantic aging, changed-target review, high-authority sample
+review, and local evidence capture.
 
 `docs/_meta/decision_families.toml` is the machine source for family roots, template paths, metadata
 order, authority terms, forbidden fields, and cross-family reference roles. The generated
@@ -148,6 +153,11 @@ look precise while staying ambiguous.
 `Decision Change Ledger` is the only changelog for semantic decision authority. Its latest row must
 match `Decision Version` and `Decision Change Date`.
 
+Semantic updates normally use the next minor version. `Clarified` and `Mechanized` changes are
+minor-only because they refine or enforce an existing ruling. `Amended` and `Superseded` may use a
+major bump when they break or transfer authority; otherwise they also use the next minor version.
+`Accepted` is reserved for the initial `1.0` row.
+
 ### Change Classes
 
 | Class        | Meaning                                                                |
@@ -165,13 +175,15 @@ increment `Decision Version` and must not add a ledger row.
 
 Primary ADR/DEC records must use this table:
 
-| Version | Date       | Change Class | Authority Delta | Evidence                                                      |
-| ------- | ---------- | ------------ | --------------- | ------------------------------------------------------------- |
-| 1.0     | YYYY-MM-DD | Accepted     | Initial ruling  | [Authority Model](#authority-model) + [Lifecycle](#lifecycle) |
+| Version | Date       | Change Class | Authority Delta | Impact                                       | Evidence                                                      |
+| ------- | ---------- | ------------ | --------------- | -------------------------------------------- | ------------------------------------------------------------- |
+| 1.0     | YYYY-MM-DD | Accepted     | Initial ruling  | Establishes initial authority for the scope. | [Authority Model](#authority-model) + [Lifecycle](#lifecycle) |
 
 The table is newest-first. `Authority Delta` states the concrete ruling, boundary, enforcement, or
-generated-artifact change. `Evidence` points to the body section, linked spec, implementation proof,
-registry, or generated artifact that supports the change.
+generated-artifact change. `Impact` states what downstream review, implementation, registry, or
+authority surface is affected. `Evidence` points to the body section, linked spec, implementation
+proof, registry, or generated artifact that supports the change. The generated
+`docs/_generated/decision-changelog.md` is rendered from these rows and must not be edited by hand.
 
 ### Authoring Command Surface
 
@@ -199,19 +211,22 @@ Use `di-effect docs decision update` for semantic decision revisions:
 ```bash
 di-effect docs decision update ADR-041 \
   --from-version 1.2 \
-  --version 1.3 \
+  --bump minor \
   --change-date 2026-05-13 \
   --review-date 2026-05-13 \
   --change-class Mechanized \
   --authority-delta "Mechanized decision update authoring safety." \
+  --impact "Binds the ruling to update-command validation and generated artifact preflight." \
   --evidence "openspec/changes/archive/2026-05-13-harden-decision-update-authoring-safety/" \
   --dry-run
 ```
 
 `--from-version` is the optimistic authority guard: it must match the current `Decision Version` the
-caller reviewed. Run `--dry-run` first to validate the planned transition without writing the record
-or refreshing generated artifacts, then rerun without `--dry-run` after reviewing the exact record
-path and version transition.
+caller reviewed. `--version` may be supplied explicitly, but the command checks it against the
+canonical `--bump` policy; omitting `--version` lets the command compute the next version. Run
+`--dry-run` first to validate the planned transition without writing the record or refreshing
+generated artifacts, then rerun without `--dry-run` after reviewing the exact record path, version
+transition, impact text, and evidence.
 
 The semantic update command constructs the next record in memory, validates the generated ledger and
 derived artifact plan, and writes the primary record plus derived decision artifacts as one local
@@ -229,6 +244,7 @@ di-effect docs decision supersede ADR-041 ADR-042 \
   --change-date 2026-05-14 \
   --review-date 2026-05-14 \
   --authority-delta "Supersede package ontology authority with ADR-042." \
+  --impact "Transfers current package-ontology authority to ADR-042." \
   --evidence "[Decision](#decision) + [Decision Change Ledger](#decision-change-ledger)" \
   --dry-run
 ```

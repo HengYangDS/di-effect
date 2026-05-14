@@ -231,13 +231,13 @@ surfaces.
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                                                    | Evidence                                                                      |
-| ------- | ---------- | ------------ | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| 1.4     | 2026-05-12 | Amended      | Replace obsolete package-axis wording with track/role/disposition topology terms   | [Decision](#decision) + [Operational Consequences](#operational-consequences) |
-| 1.3     | 2026-05-12 | Clarified    | Restore full ADR text and align active hosts with package metadata policy v3       | frontmatter + [Decision Change Ledger](#decision-change-ledger)               |
-| 1.2     | 2026-04-11 | Amended      | Add `di-effect-contracts` as an active shared contracts host                       | [Decision](#decision) + [Operational Consequences](#operational-consequences) |
-| 1.1     | 2026-04-11 | Amended      | Replace flat position labels with `track + role`; mark perf as dissolution residue | [Decision](#decision) + [Rationale](#rationale)                               |
-| 1.0     | 2026-04-11 | Accepted     | Initial package topology and canonical host convergence decision                   | [Problem Statement](#problem-statement) + [Decision](#decision)               |
+| Version | Date       | Change Class | Authority Delta                                                                    | Impact                                                             | Evidence                                                                      |
+| ------- | ---------- | ------------ | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| 1.4     | 2026-05-12 | Amended      | Replace obsolete package-axis wording with track/role/disposition topology terms   | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Operational Consequences](#operational-consequences) |
+| 1.3     | 2026-05-12 | Clarified    | Restore full ADR text and align active hosts with package metadata policy v3       | Narrows interpretation without expanding decision authority.       | frontmatter + [Decision Change Ledger](#decision-change-ledger)               |
+| 1.2     | 2026-04-11 | Amended      | Add `di-effect-contracts` as an active shared contracts host                       | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Operational Consequences](#operational-consequences) |
+| 1.1     | 2026-04-11 | Amended      | Replace flat position labels with `track + role`; mark perf as dissolution residue | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                               |
+| 1.0     | 2026-04-11 | Accepted     | Initial package topology and canonical host convergence decision                   | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)               |
 
 [ref-1]: ../../../.config/tooling/repo/package_metadata.toml
 [ref-2]: adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md

@@ -294,10 +294,10 @@ Notes:
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                        | Evidence                                                                |
-| ------- | ---------- | ------------ | -------------------------------------- | ----------------------------------------------------------------------- |
-| 2.2     | 2026-01-26 | Clarified    | Clarify sink-agnostic logging boundary | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
-| 1.0     | 2026-01-22 | Accepted     | Initial hook strategy                  | [Problem Statement](#problem-statement) + [Decision](#decision)         |
+| Version | Date       | Change Class | Authority Delta                        | Impact                                                             | Evidence                                                                |
+| ------- | ---------- | ------------ | -------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| 2.2     | 2026-01-26 | Clarified    | Clarify sink-agnostic logging boundary | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
+| 1.0     | 2026-01-22 | Accepted     | Initial hook strategy                  | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

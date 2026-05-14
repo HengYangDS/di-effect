@@ -293,11 +293,11 @@ Notes:
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                              | Evidence                                                        |
-| ------- | ---------- | ------------ | -------------------------------------------- | --------------------------------------------------------------- |
-| 2.3     | 2026-02-28 | Amended      | Doc maintenance: update Result import paths. | [References](#references) + [Decision](#decision)               |
-| 2.2     | 2026-01-26 | Amended      | Rename deps node ids to providers in diagram | [Decision](#decision) + [Rationale](#rationale)                 |
-| 1.0     | 2026-01-21 | Accepted     | Initial async direction                      | [Problem Statement](#problem-statement) + [Decision](#decision) |
+| Version | Date       | Change Class | Authority Delta                              | Impact                                                             | Evidence                                                        |
+| ------- | ---------- | ------------ | -------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------- |
+| 2.3     | 2026-02-28 | Amended      | Doc maintenance: update Result import paths. | Changes active ruling while preserving the decision identity.      | [References](#references) + [Decision](#decision)               |
+| 2.2     | 2026-01-26 | Amended      | Rename deps node ids to providers in diagram | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                 |
+| 1.0     | 2026-01-21 | Accepted     | Initial async direction                      | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

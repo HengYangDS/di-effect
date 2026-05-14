@@ -291,9 +291,9 @@ def test_summarize_decision_closeout_classifies_decision_surfaces(
                 '',
                 '## Decision Change Ledger',
                 '',
-                '| Version | Date       | Change Class | Authority Delta | Evidence |',
-                '| ------- | ---------- | ------------ | --------------- | -------- |',
-                '| 1.4 | 2026-05-14 | Mechanized | Mechanize stale-lease takeover evidence | tests |',
+                '| Version | Date       | Change Class | Authority Delta                         | Impact                                                         | Evidence |',
+                '| ------- | ---------- | ------------ | --------------------------------------- | -------------------------------------------------------------- | -------- |',
+                '| 1.4     | 2026-05-14 | Mechanized   | Mechanize stale-lease takeover evidence | Binds the ruling to enforcement, generated surfaces, or proof. | tests    |',
             ]
         ),
     )

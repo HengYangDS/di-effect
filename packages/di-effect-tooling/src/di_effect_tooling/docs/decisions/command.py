@@ -76,6 +76,11 @@ def _update(  # noqa: PLR0913
         help='Current Decision Version expected by the caller.',
     ),
     version: Optional[str] = typer.Option(None, '--version', help='Decision Version value.'),
+    bump: str = typer.Option(
+        'minor',
+        '--bump',
+        help='Canonical semantic bump when --version is omitted or checked: minor or major.',
+    ),
     change_date: Optional[str] = typer.Option(
         None,
         '--change-date',
@@ -95,6 +100,11 @@ def _update(  # noqa: PLR0913
         None,
         '--authority-delta',
         help='Latest ledger authority delta text.',
+    ),
+    impact: Optional[str] = typer.Option(
+        None,
+        '--impact',
+        help='Latest ledger impact text; omitted means the command derives class-specific impact.',
     ),
     evidence: Optional[str] = typer.Option(
         None,
@@ -157,6 +167,11 @@ def _create(  # noqa: PLR0913
         '--authority-delta',
         help='Initial ledger authority delta.',
     ),
+    impact: Optional[str] = typer.Option(
+        None,
+        '--impact',
+        help='Initial ledger impact text; omitted means the command derives class-specific impact.',
+    ),
     refresh_derived: bool = typer.Option(
         True,
         '--refresh-derived/--no-refresh-derived',
@@ -190,6 +205,11 @@ def _supersede(  # noqa: PLR0913
     version: Optional[str] = typer.Option(
         None, '--version', help='Superseded record next version.'
     ),
+    bump: str = typer.Option(
+        'minor',
+        '--bump',
+        help='Canonical semantic bump when --version is omitted or checked: minor or major.',
+    ),
     change_date: Optional[str] = typer.Option(
         None,
         '--change-date',
@@ -204,6 +224,11 @@ def _supersede(  # noqa: PLR0913
         None,
         '--authority-delta',
         help='Latest ledger authority delta text.',
+    ),
+    impact: Optional[str] = typer.Option(
+        None,
+        '--impact',
+        help='Latest ledger impact text; omitted means the command derives supersession impact.',
     ),
     evidence: Optional[str] = typer.Option(
         None,

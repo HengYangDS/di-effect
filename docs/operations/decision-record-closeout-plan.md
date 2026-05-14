@@ -44,8 +44,9 @@ closed.
 | ------------- | ----------------------------------------------------------------------------------- |
 | Authority     | ADR owns architecture; DEC owns tooling/process; OpenSpec owns live behavior specs. |
 | Lifecycle     | Accepted records live in `accepted/`; superseded records live in `archive/`.        |
-| Versioning    | `Decision Version` and `Decision Change Date` match the latest ledger row.          |
-| Changelog     | Primary records use `Decision Change Ledger`, not `Version History`.                |
+| Versioning    | Semantic bump policy, `Decision Version`, and `Decision Change Date` agree.         |
+| Changelog     | Primary records use six-column `Decision Change Ledger`, not `Version History`.     |
+| Impact        | Ledger, dependency-map, implementation-link, graph, and trace impact text exists.   |
 | Review clock  | `Record Review Date` records maintenance without changing decision authority.       |
 | Frontmatter   | ADR and DEC use canonical decision frontmatter; legacy `updated` is invalid.        |
 | Body metadata | ADR and DEC body metadata follows the canonical family order.                       |
@@ -54,6 +55,7 @@ closed.
 | Registry      | DocOS classifies ADR/DEC primary records as `decision` with matching status.        |
 | Family model  | `docs/_meta/decision_families.toml` owns family roots, fields, terms, and roles.    |
 | Manifest      | `docs/_meta/decision_record_manifest.json` projects family and record state.        |
+| Changelog     | `docs/_generated/decision-changelog.md` projects cross-family ledger events.        |
 | Reportability | Closeout readiness and graph traces are available through read-only commands.       |
 | Policy        | Changed-scope policy runs ADR/DEC gates and fails on drift.                         |
 
@@ -80,7 +82,7 @@ primary ADR/DEC files.
 Closeout requirement:
 
 - [x] All primary records have canonical file names and H1s.
-- [x] All primary records use `Decision Change Ledger`.
+- [x] All primary records use the six-column `Decision Change Ledger`.
 - [x] All primary ADR and DEC files expose the canonical frontmatter header.
 - [x] Primary frontmatter order and H1 spacing are checked as machine-readable structure.
 - [x] Primary body metadata order is normalized and checked as machine-readable structure.
@@ -100,6 +102,8 @@ Closeout requirement:
 - [x] Decision integrity validates registry status, supersession graph, and cross-family invariants.
 - [x] Decision family symmetry validates ADR/DEC surface parity and governance closeout-document
   consistency.
+- [x] ADR/DEC ledger checks validate impact text, evidence, authority delta, and semantic bump
+  shape.
 - [x] ADR/DEC implementation-link checks validate authored forward rows, concrete impact text, and
   derived reverse rows.
 - [x] The decision-family registry is tracked and checked as the machine source for family
@@ -210,33 +214,33 @@ Do not publish `task/*` or `integration/*` branches.
 
 ## Validation Matrix
 
-| Gate                                                                                                                               | Purpose                                               | Required for Closeout |
-| ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | --------------------- |
-| `di-effect docs check quality adr-metadata`                                                                                        | ADR record shape, body metadata order, and ledger     | Yes                   |
-| `di-effect docs check quality dec-metadata`                                                                                        | DEC record shape, frontmatter, body order, and ledger | Yes                   |
-| `di-effect docs check quality decision-integrity`                                                                                  | Cross-family registry and supersession                | Yes                   |
-| `di-effect docs check quality decision-family-symmetry`                                                                            | Family surface parity and governance-doc consistency  | Yes                   |
-| `di-effect docs check quality adr-code-links`                                                                                      | ADR implementation links                              | Yes                   |
-| `di-effect docs check quality dec-code-links`                                                                                      | DEC implementation links                              | Yes                   |
-| `di-effect docs decision report`                                                                                                   | Closeout readiness and generated-artifact drift       | Yes                   |
-| `di-effect docs decision trace --record ADR-041 --limit 20`                                                                        | Record-level graph evidence inspection                | Review sample         |
-| `di-effect docs decision refresh --check`                                                                                          | Family summaries, graph, and machine manifest drift   | Yes                   |
-| `di-effect docs sync registry --check`                                                                                             | DocOS registry drift                                  | Yes                   |
-| `di-effect docs toctree --check`                                                                                                   | Navigation drift                                      | Yes                   |
-| `di-effect repo openspec official validate --changes`                                                                              | OpenSpec change validity                              | Yes before archive    |
-| `di-effect repo openspec check change-completeness`                                                                                | OpenSpec completeness                                 | Yes before archive    |
-| `di-effect policy run --working-tree-scope --mode fast --docs-changed-only --mypy-changed-only --cli-changed-only --mermaid-cache` | Full changed-scope gate                               | Yes                   |
+| Gate                                                                                                                               | Purpose                                                | Required for Closeout |
+| ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | --------------------- |
+| `di-effect docs check quality adr-metadata`                                                                                        | ADR record shape, body metadata order, and ledger      | Yes                   |
+| `di-effect docs check quality dec-metadata`                                                                                        | DEC record shape, frontmatter, body order, and ledger  | Yes                   |
+| `di-effect docs check quality decision-integrity`                                                                                  | Cross-family registry and supersession                 | Yes                   |
+| `di-effect docs check quality decision-family-symmetry`                                                                            | Family surface parity and governance-doc consistency   | Yes                   |
+| `di-effect docs check quality adr-code-links`                                                                                      | ADR implementation links                               | Yes                   |
+| `di-effect docs check quality dec-code-links`                                                                                      | DEC implementation links                               | Yes                   |
+| `di-effect docs decision report`                                                                                                   | Closeout readiness and generated-artifact drift        | Yes                   |
+| `di-effect docs decision trace --record ADR-041 --limit 20`                                                                        | Record-level graph evidence inspection                 | Review sample         |
+| `di-effect docs decision refresh --check`                                                                                          | Family summaries, graph, changelog, and manifest drift | Yes                   |
+| `di-effect docs sync registry --check`                                                                                             | DocOS registry drift                                   | Yes                   |
+| `di-effect docs toctree --check`                                                                                                   | Navigation drift                                       | Yes                   |
+| `di-effect repo openspec official validate --changes`                                                                              | OpenSpec change validity                               | Yes before archive    |
+| `di-effect repo openspec check change-completeness`                                                                                | OpenSpec completeness                                  | Yes before archive    |
+| `di-effect policy run --working-tree-scope --mode fast --docs-changed-only --mypy-changed-only --cli-changed-only --mermaid-cache` | Full changed-scope gate                                | Yes                   |
 
 ---
 
 ## Residual Backlog After Closeout
 
 No correctness backlog remains for the ADR/DEC closeout surface. README summaries, record indexes,
-dependency maps, canonical ADR/DEC frontmatter, canonical body metadata order, concrete
-implementation-link impact text, semantic version ledgers, the generated decision graph, and guarded
-decision authoring commands are now covered by repository checks and read-only closeout reports. The
-tracked family registry and generated manifest remove the remaining need for tools to scrape
-Markdown tables to discover ADR/DEC family shape.
+dependency maps, canonical ADR/DEC frontmatter, canonical body metadata order, concrete ledger and
+implementation-link impact text, semantic version ledgers, the generated decision graph, the
+generated decision changelog, and guarded decision authoring commands are now covered by repository
+checks and read-only closeout reports. The tracked family registry and generated manifest remove the
+remaining need for tools to scrape Markdown tables to discover ADR/DEC family shape.
 
 ---
 

@@ -233,9 +233,9 @@ planes: `Truth`, `Rule`, `Realization`, `Proof`, and `State`.
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                                  | Evidence                                                        |
-| ------- | ---------- | ------------ | ---------------------------------------------------------------- | --------------------------------------------------------------- |
-| 1.0     | 2026-03-26 | Accepted     | Initial repo-wide ontology and projection control-plane decision | [Problem Statement](#problem-statement) + [Decision](#decision) |
+| Version | Date       | Change Class | Authority Delta                                                  | Impact                                                             | Evidence                                                        |
+| ------- | ---------- | ------------ | ---------------------------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------- |
+| 1.0     | 2026-03-26 | Accepted     | Initial repo-wide ontology and projection control-plane decision | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
 [ref-1]: ../../guides/reference/documentation-operating-model.md
 [ref-2]: ../../guides/reference/documentation-system-adoption.md

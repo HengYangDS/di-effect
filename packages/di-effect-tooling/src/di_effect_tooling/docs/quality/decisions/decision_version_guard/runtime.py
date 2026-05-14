@@ -20,6 +20,9 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.docs.decisions.ledger.semantics import impact_added_without_core_change
+from di_effect_tooling.docs.decisions.ledger.semantics import initial_ledger_findings
+from di_effect_tooling.docs.decisions.ledger.semantics import semantic_version_findings
 from di_effect_tooling.docs.quality.scan_runtime import emit_findings
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.repo.runtime.paths.root import repo_root
@@ -41,7 +44,8 @@ _PRIMARY_RECORD_RE = re.compile(
 _SEMANTIC_FIELDS = ('Decision Version', 'Decision Change Date')
 _REVIEW_FIELD = 'Record Review Date'
 _FRONTMATTER_FIELDS = ('decision_version', 'decision_changed', 'record_reviewed')
-_LEDGER_COLUMN_COUNT = 5
+_LEDGER_COLUMN_COUNT = 6
+_LEGACY_LEDGER_COLUMN_COUNT = 5
 _AUTO_BASE_REF = 'AUTO'
 
 # ============================================================================
@@ -77,6 +81,7 @@ class _LedgerRow(NamedTuple):
     date: str
     change_class: str
     authority_delta: str
+    impact: str
     evidence: str
 
 
@@ -163,6 +168,8 @@ def _diff_findings(rel: str, old_text: str, new_text: str) -> List[str]:
         return _new_record_findings(rel, new)
     if not _semantic_changed(old, new):
         return []
+    if _ledger_impact_migration_only(old, new):
+        return []
     if _review_only_change(old, new):
         return []
     return _transaction_shape_findings(rel, old, new)
@@ -206,6 +213,13 @@ def _new_record_findings(rel: str, new: _Snapshot) -> List[str]:
         findings.append(f'{rel}: new decision records must include an initial ledger row')
         return findings
     latest = new.rows[0]
+    findings.extend(
+        initial_ledger_findings(
+            rel,
+            version=latest.version,
+            change_class=latest.change_class,
+        )
+    )
     if latest.version != new.fields.get('Decision Version', ''):
         findings.append(f'{rel}: initial ledger row must match Decision Version')
     if latest.date != new.fields.get('Decision Change Date', ''):
@@ -218,6 +232,7 @@ def _transaction_shape_findings(rel: str, old: _Snapshot, new: _Snapshot) -> Lis
     findings: List[str] = []
     old_version = old.fields.get('Decision Version', '')
     new_version = new.fields.get('Decision Version', '')
+    ledger_transition_valid = False
     if not (_VERSION_RE.match(old_version) and _VERSION_RE.match(new_version)):
         findings.append(f'{rel}: Decision Version diff must use major.minor values')
     elif _parse_version(new_version) <= _parse_version(old_version):
@@ -232,6 +247,18 @@ def _transaction_shape_findings(rel: str, old: _Snapshot, new: _Snapshot) -> Lis
         findings.append(f'{rel}: new ledger row must match new Decision Version')
     elif new.rows[0].date != new.fields.get('Decision Change Date', ''):
         findings.append(f'{rel}: new ledger row must match new Decision Change Date')
+    else:
+        ledger_transition_valid = True
+    if ledger_transition_valid:
+        findings.extend(
+            semantic_version_findings(
+                rel,
+                current_version=old_version,
+                next_version=new_version,
+                change_class=new.rows[0].change_class,
+                bump=_detected_bump(old_version, new_version),
+            )
+        )
     if old.rows and old.rows[0].version != old_version:
         findings.append(f'{rel}: old latest ledger row did not match old Decision Version')
     findings.extend(_frontmatter_mirror_findings(rel, new))
@@ -284,18 +311,55 @@ def _ledger_rows(text: str) -> List[_LedgerRow]:
         if not _LEDGER_ROW_RE.match(line):
             continue
         cells = [cell.strip() for cell in line.strip().strip('|').split('|')]
-        if len(cells) < _LEDGER_COLUMN_COUNT or cells[0].lower() == 'version':
+        if len(cells) < _LEGACY_LEDGER_COLUMN_COUNT or cells[0].lower() == 'version':
             continue
-        rows.append(
-            _LedgerRow(
-                version=cells[0],
-                date=cells[1],
-                change_class=cells[2],
-                authority_delta=cells[3],
-                evidence=cells[4],
-            )
-        )
+        rows.append(_ledger_row_from_cells(cells))
     return rows
+
+
+def _ledger_impact_migration_only(old: _Snapshot, new: _Snapshot) -> bool:
+    semantic_same = all(
+        old.fields.get(field, '') == new.fields.get(field, '') for field in _SEMANTIC_FIELDS
+    )
+    review_same = old.fields.get(_REVIEW_FIELD, '') == new.fields.get(_REVIEW_FIELD, '')
+    frontmatter_same = old.frontmatter == new.frontmatter
+    return (
+        semantic_same
+        and review_same
+        and frontmatter_same
+        and impact_added_without_core_change(old.rows, new.rows)
+    )
+
+
+def _ledger_row_from_cells(cells: Sequence[str]) -> _LedgerRow:
+    if len(cells) >= _LEDGER_COLUMN_COUNT:
+        return _LedgerRow(
+            version=cells[0],
+            date=cells[1],
+            change_class=cells[2],
+            authority_delta=cells[3],
+            impact=cells[4],
+            evidence=cells[5],
+        )
+    padded = [*cells, *[''] * (_LEDGER_COLUMN_COUNT - len(cells))]
+    return _LedgerRow(
+        version=padded[0],
+        date=padded[1],
+        change_class=padded[2],
+        authority_delta=padded[3],
+        impact='',
+        evidence=padded[4],
+    )
+
+
+def _detected_bump(old_version: str, new_version: str) -> str:
+    if not (_VERSION_RE.match(old_version or '') and _VERSION_RE.match(new_version or '')):
+        return 'minor'
+    old_major, _old_minor = _parse_version(old_version)
+    new_major, new_minor = _parse_version(new_version)
+    if new_major == old_major + 1 and new_minor == 0:
+        return 'major'
+    return 'minor'
 
 
 def _parse_version(value: str) -> Tuple[int, int]:

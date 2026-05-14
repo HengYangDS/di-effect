@@ -335,10 +335,10 @@ Notes:
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                 | Evidence                                                                |
-| ------- | ---------- | ------------ | ----------------------------------------------- | ----------------------------------------------------------------------- |
-| 3.1     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC | [Performance and Stability Targets](#performance-and-stability-targets) |
-| 1.0     | 2026-01-21 | Accepted     | Initial reuse decision                          | [Problem Statement](#problem-statement) + [Decision](#decision)         |
+| Version | Date       | Change Class | Authority Delta                                 | Impact                                                             | Evidence                                                                |
+| ------- | ---------- | ------------ | ----------------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| 3.1     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC | Changes active ruling while preserving the decision identity.      | [Performance and Stability Targets](#performance-and-stability-targets) |
+| 1.0     | 2026-01-21 | Accepted     | Initial reuse decision                          | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
 [ref-1]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/__init__.py
 [ref-2]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py

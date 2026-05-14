@@ -82,9 +82,9 @@ links:
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                 | Evidence                                                                     |
-| ------- | ---------- | ------------ | ----------------------------------------------- | ---------------------------------------------------------------------------- |
-| 1.1     | 2026-05-12 | Superseded   | Mark Structurizr baseline superseded by DEC-003 | frontmatter supersession + [Decision Change Ledger](#decision-change-ledger) |
-| 1.0     | 2026-03-22 | Accepted     | Initial Structurizr architecture tooling record | [Context](#context) + [Decision](#decision)                                  |
+| Version | Date       | Change Class | Authority Delta                                 | Impact                                                                | Evidence                                                                     |
+| ------- | ---------- | ------------ | ----------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| 1.1     | 2026-05-12 | Superseded   | Mark Structurizr baseline superseded by DEC-003 | Transfers current authority to the superseding decision record.       | frontmatter supersession + [Decision Change Ledger](#decision-change-ledger) |
+| 1.0     | 2026-03-22 | Accepted     | Initial Structurizr architecture tooling record | Establishes initial tooling/process authority for the declared scope. | [Context](#context) + [Decision](#decision)                                  |
 
 [ref-1]: ../../../openspec/specs/architecture-modeling/spec.md

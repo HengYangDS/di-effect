@@ -495,8 +495,8 @@ itself changes.
 ### Requirement: Decision Record Governance
 
 The document lifecycle system MUST govern ADR and DEC primary records with one checked lifecycle for
-metadata, semantic decision versions, canonical machine-readable frontmatter, supersession, DocOS
-registry classification, and implementation-link traceability.
+metadata, semantic decision versions, ledger impact text, canonical machine-readable frontmatter,
+supersession, DocOS registry classification, and implementation-link traceability.
 
 #### Scenario: ADR and DEC records share lifecycle checks
 
@@ -507,6 +507,8 @@ registry classification, and implementation-link traceability.
   `Record Review Date`, and a newest-first `Decision Change Ledger`
 - AND the latest `Decision Change Ledger` row MUST match `Decision Version` and
   `Decision Change Date`
+- AND every `Decision Change Ledger` row MUST expose `Version`, `Date`, `Change Class`,
+  `Authority Delta`, `Impact`, and `Evidence` cells
 - AND primary ADR and DEC frontmatter MUST expose the canonical decision-specific fields `id`,
   `kind`, `status`, `owner`, `date`, `decision_version`, `decision_changed`, `record_reviewed`,
   `summary`, `supersedes`, `superseded_by`, and `links`
@@ -544,6 +546,16 @@ registry classification, and implementation-link traceability.
   generated-artifact change
 - AND placeholder or maintenance-only values such as `update`, `metadata update`, `doc update`,
   `version bump`, or `record maintenance` MUST be rejected
+
+#### Scenario: Decision ledger impact is explicit
+
+- GIVEN a primary ADR or DEC record under `docs/adr/accepted/`, `docs/adr/archive/`,
+  `docs/dec/accepted/`, or `docs/dec/archive/`
+- WHEN repository documentation quality gates validate the `Decision Change Ledger`
+- THEN every Impact cell MUST state the downstream authority, review, implementation, registry, or
+  generated-surface effect of that ledger event
+- AND empty, placeholder, or under-specific values such as `impact`, `todo`, `none`, or `no impact`
+  MUST be rejected
 
 #### Scenario: supersession is graph-checked
 
@@ -625,8 +637,8 @@ explicitly operates on derived artifacts.
 - AND `di-effect docs decision supersede` MUST update the supersession graph and archive the old
   record in one operation
 - AND `di-effect docs decision archive` MUST move only already-superseded records
-- AND `di-effect docs decision refresh` MUST synchronize generated ADR/DEC indexes and dependency
-  maps
+- AND `di-effect docs decision refresh` MUST synchronize generated ADR/DEC indexes, dependency maps,
+  knowledge graph, changelog, and machine manifest
 - AND `di-effect docs decision check` MUST run the complete ADR/DEC gate bundle without requiring
   callers to remember each individual quality command
 - AND `di-effect docs decision report` MUST emit a read-only closeout report over decision records,
@@ -644,10 +656,13 @@ explicitly operates on derived artifacts.
 #### Scenario: decision update rejects ambiguous or regressive ledger events
 
 - GIVEN an operator invokes the decision update command
-- WHEN the requested version is missing, malformed, not greater than the current version, or already
-  present in the Decision Change Ledger
+- WHEN the requested version is malformed, not greater than the current version, already present in
+  the Decision Change Ledger, or inconsistent with the canonical `--bump` policy
 - THEN the command MUST fail without editing the record
-- AND the command MUST also fail when change class, authority delta, or evidence is absent
+- AND the command MUST compute the next version when `--version` is omitted and the current version
+  plus `--bump` policy are valid
+- AND the command MUST also fail when change class, authority delta, evidence, or materialized
+  impact text is absent or invalid
 
 #### Scenario: decision update requires a matching source version
 
@@ -723,6 +738,8 @@ explicitly operates on derived artifacts.
 - AND semantic version changes MUST advance body and frontmatter clocks together
 - AND semantic version changes MUST prepend exactly one newest ledger row while preserving older
   ledger rows
+- AND a schema-only migration that adds missing ledger Impact cells without changing version, date,
+  change class, authority delta, or evidence MAY pass without a semantic version bump
 - AND the default base resolution MUST inspect worktree diffs first, then the latest commit, before
   falling back to `HEAD`
 - AND arbitrary ledger rewrites, version regressions, and split body/frontmatter clocks MUST fail
@@ -732,7 +749,7 @@ explicitly operates on derived artifacts.
 - GIVEN an operator needs to create an ADR or DEC primary record
 - WHEN the operator invokes `di-effect docs decision create`
 - THEN the command MUST create canonical decision frontmatter, body metadata, and an initial `1.0`
-  ledger row
+  ledger row with impact text
 - AND the command MUST allocate the next record id unless an explicit id is provided
 - AND generated decision artifacts MUST refresh unless explicitly disabled
 - AND `--dry-run` MUST validate and report the target path without writing
@@ -753,8 +770,18 @@ explicitly operates on derived artifacts.
 - THEN it MUST generate `docs/_generated/decision-graph.md`
 - AND the graph MUST link records to supersession, decision references, implementation links,
   specification references, and evidence paths
-- AND the graph MUST render an edge summary and edge inventory grouped by relationship type
+- AND the graph MUST render an edge summary and edge inventory grouped by relationship type with
+  reviewer-facing impact text
 - AND the graph MUST remain a derived projection rather than a primary authority source
+
+#### Scenario: generated decision changelog stays derived
+
+- GIVEN ADR and DEC primary records contain `Decision Change Ledger` rows
+- WHEN `di-effect docs check quality decision-artifacts --update-derived` runs
+- THEN it MUST generate `docs/_generated/decision-changelog.md`
+- AND the changelog MUST project record, family, version, class, authority delta, impact, and
+  evidence from primary ledger rows
+- AND the changelog MUST remain a derived projection rather than a primary authority source
 
 #### Scenario: decision graph exposes review lenses
 
@@ -770,7 +797,7 @@ explicitly operates on derived artifacts.
 - GIVEN ADR and DEC primary records and generated decision artifacts exist
 - WHEN `di-effect docs decision report` runs
 - THEN the report MUST summarize primary record counts, graph edge counts, generated artifact drift,
-  artifact findings, governance documents, and the ADR/DEC closeout gate bundle
+  ledger event counts, artifact findings, governance documents, and the ADR/DEC closeout gate bundle
 - AND the command MUST fail when generated decision artifacts are stale or artifact planning reports
   findings
 - AND the command MUST NOT mutate primary records or generated artifacts
@@ -781,7 +808,7 @@ explicitly operates on derived artifacts.
 - WHEN `di-effect docs decision trace` runs with record, package, process-surface, edge-type, or
   target-substring filters
 - THEN the command MUST report matching graph edges with source, target, surface, edge type, and
-  role
+  role plus impact text
 - AND empty matches or invalid limits MUST fail as actionable diagnostics
 - AND the command MUST NOT mutate primary records or generated artifacts
 
@@ -795,6 +822,7 @@ explicitly operates on derived artifacts.
 - AND dependency maps MUST own generated dependency-map blocks
 - AND implementation-link registries MUST own authored forward links plus derived reverse links
 - AND the generated graph MUST own cross-family traceability
+- AND the generated changelog MUST own cross-family ledger event projection
 - AND the generated decision-record manifest MUST own machine-readable family and primary-record
   projection
 - AND disposable generated JSON outputs MUST remain ignored unless a generated JSON file is declared
@@ -864,8 +892,8 @@ generated artifact placement, and quality-gate coverage.
 - AND each family README and template MUST expose the same authoring command surface and required
   ADR/DEC quality gates
 - AND the tracked decision-family registry MUST declare the family roots, template paths, generated
-  artifact placement, body metadata order, authority terms, forbidden fields, and cross-family
-  reference roles
+  artifact placement, body metadata order, authority surface, authority boundary, authority terms,
+  forbidden fields, and cross-family reference roles
 - AND family-local report directories such as `docs/adr/reports` MUST fail the gate
 
 #### Scenario: decision-family registry governs family contracts
@@ -873,8 +901,8 @@ generated artifact placement, and quality-gate coverage.
 - GIVEN `docs/_meta/decision_families.toml` exists
 - WHEN decision-family symmetry validation runs
 - THEN the registry MUST declare schema version, ADR and DEC rows in canonical order, unique family
-  ids, unique prefixes, required path keys, metadata field order, authority terms, forbidden fields,
-  and cross-family reference roles
+  ids, unique prefixes, required path keys, metadata field order, authority surface, authority
+  boundary, authority terms, forbidden fields, and cross-family reference roles
 - AND the tooling family contract MUST be projected from that registry rather than hard-coded
   ADR/DEC constants
 - AND missing or malformed registry content MUST fail the family-symmetry gate
@@ -894,6 +922,9 @@ generated artifact placement, and quality-gate coverage.
 - WHEN a maintainer runs `di-effect docs decision refresh`
 - THEN generated ADR/DEC indexes and dependency maps MUST synchronize from the shared family
   contract
+- AND dependency maps MUST include derived impact text for each decision-reference row
+- AND `docs/_generated/decision-changelog.md` MUST synchronize as the cross-family ledger event
+  projection
 - AND `docs/_meta/decision_record_manifest.json` MUST synchronize as a machine-readable projection
   of the tracked family registry and primary record metadata
 - AND `di-effect docs decision refresh --check` MUST validate the same generated artifacts without

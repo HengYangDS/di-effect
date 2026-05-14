@@ -129,7 +129,7 @@ as a single SSOT in ADR-018. This ADR remains only as a historical pointer.
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                              | Evidence                                                        |
-| ------- | ---------- | ------------ | -------------------------------------------- | --------------------------------------------------------------- |
-| 3.0     | 2026-01-26 | Superseded   | Restore ADR template sections and invariants | [Decision](#decision) + [Rationale](#rationale)                 |
-| 1.0     | 2026-01-21 | Accepted     | Initial visualization interface              | [Problem Statement](#problem-statement) + [Decision](#decision) |
+| Version | Date       | Change Class | Authority Delta                              | Impact                                                             | Evidence                                                        |
+| ------- | ---------- | ------------ | -------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------- |
+| 3.0     | 2026-01-26 | Superseded   | Restore ADR template sections and invariants | Transfers current authority to the superseding decision record.    | [Decision](#decision) + [Rationale](#rationale)                 |
+| 1.0     | 2026-01-21 | Accepted     | Initial visualization interface              | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |

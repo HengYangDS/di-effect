@@ -62,10 +62,10 @@ follow the current [spec workflow](../../guides/reference/spec-workflow.md).
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                       | Evidence                                                        |
-| ------- | ---------- | ------------ | ------------------------------------- | --------------------------------------------------------------- |
-| 1.1     | 2026-05-12 | Superseded   | Normalize DEC metadata and versioning | frontmatter + [Decision Change Ledger](#decision-change-ledger) |
-| 1.0     | 2026-03-22 | Accepted     | Initial archive record                | [Context](#context) + [Decision](#decision)                     |
+| Version | Date       | Change Class | Authority Delta                       | Impact                                                                | Evidence                                                        |
+| ------- | ---------- | ------------ | ------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------- |
+| 1.1     | 2026-05-12 | Superseded   | Normalize DEC metadata and versioning | Transfers current authority to the superseding decision record.       | frontmatter + [Decision Change Ledger](#decision-change-ledger) |
+| 1.0     | 2026-03-22 | Accepted     | Initial archive record                | Establishes initial tooling/process authority for the declared scope. | [Context](#context) + [Decision](#decision)                     |
 
 [ref-1]: ../accepted/dec-008-openspec-only-sdd-toolchain.md
 [ref-2]: ../accepted/dec-008-openspec-only-sdd-toolchain.md

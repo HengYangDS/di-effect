@@ -44,9 +44,9 @@ def _record(prefix: str, status: str, *, supersedes: str = '', superseded_by: st
             '',
             '## Decision Change Ledger',
             '',
-            '| Version | Date       | Change Class | Authority Delta | Evidence                                                        |',
-            '| ------- | ---------- | ------------ | --------------- | --------------------------------------------------------------- |',
-            '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | [Problem Statement](#problem-statement) + [Decision](#decision) |',
+            '| Version | Date       | Change Class | Authority Delta | Impact                                                         | Evidence                                                        |',
+            '| ------- | ---------- | ------------ | --------------- | -------------------------------------------------------------- | --------------------------------------------------------------- |',
+            '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | Establishes initial decision authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |',
             '',
         ]
     )

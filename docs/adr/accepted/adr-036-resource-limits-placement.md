@@ -527,13 +527,13 @@ class MetricsPlugin:
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                               | Evidence                                                        |
-| ------- | ---------- | ------------ | ------------------------------------------------------------- | --------------------------------------------------------------- |
-| 1.4     | 2026-02-20 | Amended      | Shorten diagram labels; refresh metadata                      | frontmatter + [Decision Change Ledger](#decision-change-ledger) |
-| 1.3     | 2026-02-19 | Mechanized   | Clarify opt-out behavior and config-based enforcement example | [Decision](#decision) + [Rationale](#rationale)                 |
-| 1.2     | 2026-02-19 | Amended      | Note breaking change for global resource limit helpers        | [Decision](#decision) + [Rationale](#rationale)                 |
-| 1.1     | 2026-02-19 | Clarified    | Document configurable limits and align exception names        | [Decision](#decision) + [Rationale](#rationale)                 |
-| 1.0     | 2026-02-19 | Accepted     | Initial version defining resource limits placement            | [Problem Statement](#problem-statement) + [Decision](#decision) |
+| Version | Date       | Change Class | Authority Delta                                               | Impact                                                             | Evidence                                                        |
+| ------- | ---------- | ------------ | ------------------------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------- |
+| 1.4     | 2026-02-20 | Amended      | Shorten diagram labels; refresh metadata                      | Changes active ruling while preserving the decision identity.      | frontmatter + [Decision Change Ledger](#decision-change-ledger) |
+| 1.3     | 2026-02-19 | Mechanized   | Clarify opt-out behavior and config-based enforcement example | Binds the ruling to enforcement, generated surfaces, or proof.     | [Decision](#decision) + [Rationale](#rationale)                 |
+| 1.2     | 2026-02-19 | Amended      | Note breaking change for global resource limit helpers        | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                 |
+| 1.1     | 2026-02-19 | Clarified    | Document configurable limits and align exception names        | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Rationale](#rationale)                 |
+| 1.0     | 2026-02-19 | Accepted     | Initial version defining resource limits placement            | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
 [ref-1]: ../../../packages/di-effect-core/src/di_effect_core/injector/resolve_ops/resolve.py
 [ref-10]: ../../../packages/di-effect-adapters/src/di_effect_adapters/cache/redis.py

@@ -143,28 +143,37 @@ def test_decision_artifacts_update_rewrites_indexes_and_maps(
         messages,
         'Decision artifacts',
         detail=(
-            '8 derived artifact(s) updated; precheck: dependency-map=2, '
+            '9 derived artifact(s) updated; precheck: changelog=1, dependency-map=2, '
             'family-summary=2, graph=1, index=2, manifest=1'
         ),
     )
     adr_readme = (tmp_path / 'docs' / 'adr' / 'README.md').read_text(encoding='utf-8')
     adr_index = (tmp_path / 'docs' / 'adr' / 'adr-index.md').read_text(encoding='utf-8')
     dec_map = (tmp_path / 'docs' / 'dec' / 'dec-dependency-map.md').read_text(encoding='utf-8')
+    changelog = (tmp_path / 'docs' / '_generated' / 'decision-changelog.md').read_text(
+        encoding='utf-8'
+    )
     graph = (tmp_path / 'docs' / '_generated' / 'decision-graph.md').read_text(encoding='utf-8')
     manifest = (tmp_path / 'docs' / '_meta' / 'decision_record_manifest.json').read_text(
         encoding='utf-8'
     )
     assert '<!-- decision-family-summary:begin -->' in adr_readme
     assert '[adr-index.md](adr-index.md)' in adr_readme
+    assert '[decision-changelog.md](../_generated/decision-changelog.md)' in adr_readme
     assert '[decision_record_manifest.json](../_meta/decision_record_manifest.json)' in adr_readme
-    assert 'accepted=1, superseded=1, latest_change=2026-05-12' in adr_readme
+    assert (
+        'Architecture authority; accepted=1, superseded=1, latest_change=2026-05-12' in adr_readme
+    )
     assert '## Index\n\n<!-- decision-record-index:begin -->' in adr_index
     assert '[ADR-001](accepted/adr-001-alpha.md)' in adr_index
-    assert 'Alpha | 1.0     | 2026-05-12 | 2026-05-13' in adr_index
+    assert 'Alpha | Architecture authority | 1.0     | 2026-05-12 | 2026-05-13' in adr_index
     assert '[ADR-002](archive/adr-002-beta.md)' in adr_index
-    assert 'Beta  | 1.0     | 2026-05-12 | 2026-05-13' in adr_index
+    assert 'Beta  | Architecture authority | 1.0     | 2026-05-12 | 2026-05-13' in adr_index
     assert '## Reference Map\n\n<!-- decision-dependency-map:begin -->' in dec_map
     assert '[DEC-001](accepted/dec-001-alpha.md) | DEC-002' in dec_map
+    assert 'Tooling and process authority coordinates' in dec_map
+    assert '# Decision Changelog' in changelog
+    assert 'ADR/DEC semantic ledger events with impact text' in changelog
     assert '# Decision Knowledge Graph' in graph
     assert '## Review Lenses' in graph
     assert '### Authority Lens' in graph
@@ -213,7 +222,10 @@ def test_decision_artifacts_use_frontmatter_as_machine_truth(
 
     assert exit_code == 0
     dec_index = (tmp_path / 'docs' / 'dec' / 'dec-index.md').read_text(encoding='utf-8')
-    assert '[DEC-001](accepted/dec-001-alpha.md) | Alpha | 1.0' in dec_index
+    assert (
+        '[DEC-001](accepted/dec-001-alpha.md) | Alpha | Tooling and process authority | 1.0'
+        in dec_index
+    )
     assert '9.9' not in dec_index
 
 
@@ -232,6 +244,10 @@ def test_decision_artifacts_check_reports_stale_generated_blocks(
     report = assert_failure_metadata(reports, 'Decision artifacts')
     assert 'docs/adr/adr-index.md: generated decision index is out of date' in report
     assert 'docs/dec/dec-dependency-map.md: generated dependency map is out of date' in report
+    assert (
+        'docs/_generated/decision-changelog.md: generated decision changelog is out of date'
+        in report
+    )
     assert 'docs/_generated/decision-graph.md: generated decision graph is out of date' in report
     assert (
         'docs/_meta/decision_record_manifest.json: generated decision manifest is out of date'

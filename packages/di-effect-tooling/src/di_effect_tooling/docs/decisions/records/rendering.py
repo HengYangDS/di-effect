@@ -146,9 +146,9 @@ def _record_body_lines(kind: str) -> List[str]:
             '',
             '## Decision Change Ledger',
             '',
-            '| Version | Date       | Change Class | Authority Delta | Evidence                                    |',
-            '| ------- | ---------- | ------------ | --------------- | ------------------------------------------- |',
-            '| 1.0     | YYYY-MM-DD | Accepted     | Initial ruling  | [Context](#context) + [Decision](#decision) |',
+            '| Version | Date       | Change Class | Authority Delta | Impact                                                  | Evidence                                    |',
+            '| ------- | ---------- | ------------ | --------------- | ------------------------------------------------------- | ------------------------------------------- |',
+            '| 1.0     | YYYY-MM-DD | Accepted     | Initial ruling  | Establishes initial architecture authority for scope.   | [Context](#context) + [Decision](#decision) |',
         ]
     return [
         '## Context',
@@ -195,9 +195,9 @@ def _record_body_lines(kind: str) -> List[str]:
         '',
         '## Decision Change Ledger',
         '',
-        '| Version | Date       | Change Class | Authority Delta | Evidence                                    |',
-        '| ------- | ---------- | ------------ | --------------- | ------------------------------------------- |',
-        '| 1.0     | YYYY-MM-DD | Accepted     | Initial ruling  | [Context](#context) + [Decision](#decision) |',
+        '| Version | Date       | Change Class | Authority Delta | Impact                                              | Evidence                                    |',
+        '| ------- | ---------- | ------------ | --------------- | --------------------------------------------------- | ------------------------------------------- |',
+        '| 1.0     | YYYY-MM-DD | Accepted     | Initial ruling  | Establishes initial tooling/process authority.      | [Context](#context) + [Decision](#decision) |',
     ]
 
 

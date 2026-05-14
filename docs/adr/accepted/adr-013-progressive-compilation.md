@@ -318,12 +318,12 @@ Notes:
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                              | Evidence                                                                |
-| ------- | ---------- | ------------ | ------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| 2.4     | 2026-01-31 | Clarified    | Clarify plan cache key is process-local and not persisted    | [Decision](#decision) + [Rationale](#rationale)                         |
-| 2.3     | 2026-01-31 | Amended      | Pre-split ExecutionPlan dependencies for hot-path resolution | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
-| 2.2     | 2026-01-27 | Amended      | Allow precomputed dependency keys/registrations in plans     | [Decision](#decision) + [Rationale](#rationale)                         |
-| 1.0     | 2026-01-21 | Accepted     | Initial versioned plan strategy                              | [Problem Statement](#problem-statement) + [Decision](#decision)         |
+| Version | Date       | Change Class | Authority Delta                                              | Impact                                                             | Evidence                                                                |
+| ------- | ---------- | ------------ | ------------------------------------------------------------ | ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| 2.4     | 2026-01-31 | Clarified    | Clarify plan cache key is process-local and not persisted    | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Rationale](#rationale)                         |
+| 2.3     | 2026-01-31 | Amended      | Pre-split ExecutionPlan dependencies for hot-path resolution | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
+| 2.2     | 2026-01-27 | Amended      | Allow precomputed dependency keys/registrations in plans     | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                         |
+| 1.0     | 2026-01-21 | Accepted     | Initial versioned plan strategy                              | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

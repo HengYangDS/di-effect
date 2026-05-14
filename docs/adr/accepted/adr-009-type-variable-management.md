@@ -383,11 +383,11 @@ not the registry definition.
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                                         | Evidence                                                        |
-| ------- | ---------- | ------------ | ------------------------------------------------------- | --------------------------------------------------------------- |
-| 3.6     | 2026-02-28 | Amended      | Doc maintenance: update Result import paths.            | [References](#references) + [Decision](#decision)               |
-| 3.5     | 2026-01-26 | Clarified    | Clarify R as dependency/context (remove Reader wording) | [Decision](#decision) + [Rationale](#rationale)                 |
-| 1.0     | 2026-01-21 | Accepted     | Initial policy draft                                    | [Problem Statement](#problem-statement) + [Decision](#decision) |
+| Version | Date       | Change Class | Authority Delta                                         | Impact                                                             | Evidence                                                        |
+| ------- | ---------- | ------------ | ------------------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------- |
+| 3.6     | 2026-02-28 | Amended      | Doc maintenance: update Result import paths.            | Changes active ruling while preserving the decision identity.      | [References](#references) + [Decision](#decision)               |
+| 3.5     | 2026-01-26 | Clarified    | Clarify R as dependency/context (remove Reader wording) | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Rationale](#rationale)                 |
+| 1.0     | 2026-01-21 | Accepted     | Initial policy draft                                    | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
 [ref-1]: ../../../packages/di-effect-core/src/di_effect_core/types.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#type-system

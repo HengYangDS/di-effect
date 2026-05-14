@@ -43,24 +43,24 @@ change filenames.
 
 ### Accepted
 
-| DEC                                                                                        | Title                                                       | Version | Changed    | Reviewed   |
-| ------------------------------------------------------------------------------------------ | ----------------------------------------------------------- | ------- | ---------- | ---------- |
-| [DEC-001](accepted/dec-001-open-spec-governance.md)                                        | OpenSpec Governance                                         | 1.1     | 2026-05-12 | 2026-05-13 |
-| [DEC-003](accepted/dec-003-architecture-tooling-likec4.md)                                 | Architecture Tooling Baseline (LikeC4)                      | 1.1     | 2026-05-12 | 2026-05-13 |
-| [DEC-004](accepted/dec-004-architecture-checks-python.md)                                  | Python Architecture Checks                                  | 1.1     | 2026-05-12 | 2026-05-13 |
-| [DEC-008](accepted/dec-008-openspec-only-sdd-toolchain.md)                                 | OpenSpec-Only SDD Toolchain                                 | 1.1     | 2026-05-12 | 2026-05-13 |
-| [DEC-009](accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md)    | Worktree-First Local Collaboration and GitLab Projection    | 1.4     | 2026-05-14 | 2026-05-14 |
-| [DEC-010](accepted/dec-010-whole-repo-structural-compression-and-reuse-first-execution.md) | Whole-Repo Structural Compression and Reuse-First Execution | 1.0     | 2026-04-18 | 2026-05-13 |
-| [DEC-011](accepted/dec-011-single-command-plane-and-directive-driven-convergence.md)       | Single Command Plane and Directive-Driven Convergence       | 1.2     | 2026-05-13 | 2026-05-13 |
+| DEC                                                                                        | Title                                                       | Authority                     | Version | Changed    | Reviewed   |
+| ------------------------------------------------------------------------------------------ | ----------------------------------------------------------- | ----------------------------- | ------- | ---------- | ---------- |
+| [DEC-001](accepted/dec-001-open-spec-governance.md)                                        | OpenSpec Governance                                         | Tooling and process authority | 1.1     | 2026-05-12 | 2026-05-13 |
+| [DEC-003](accepted/dec-003-architecture-tooling-likec4.md)                                 | Architecture Tooling Baseline (LikeC4)                      | Tooling and process authority | 1.1     | 2026-05-12 | 2026-05-13 |
+| [DEC-004](accepted/dec-004-architecture-checks-python.md)                                  | Python Architecture Checks                                  | Tooling and process authority | 1.1     | 2026-05-12 | 2026-05-13 |
+| [DEC-008](accepted/dec-008-openspec-only-sdd-toolchain.md)                                 | OpenSpec-Only SDD Toolchain                                 | Tooling and process authority | 1.1     | 2026-05-12 | 2026-05-13 |
+| [DEC-009](accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md)    | Worktree-First Local Collaboration and GitLab Projection    | Tooling and process authority | 1.4     | 2026-05-14 | 2026-05-14 |
+| [DEC-010](accepted/dec-010-whole-repo-structural-compression-and-reuse-first-execution.md) | Whole-Repo Structural Compression and Reuse-First Execution | Tooling and process authority | 1.0     | 2026-04-18 | 2026-05-13 |
+| [DEC-011](accepted/dec-011-single-command-plane-and-directive-driven-convergence.md)       | Single Command Plane and Directive-Driven Convergence       | Tooling and process authority | 1.2     | 2026-05-13 | 2026-05-13 |
 
 ### Superseded
 
-| DEC                                                                           | Title                                           | Version | Changed    | Reviewed   |
-| ----------------------------------------------------------------------------- | ----------------------------------------------- | ------- | ---------- | ---------- |
-| [DEC-002](archive/dec-002-architecture-tooling-structurizr.md)                | Architecture Tooling Baseline (Structurizr)     | 1.1     | 2026-05-12 | 2026-05-13 |
-| [DEC-005](archive/dec-005-superseded-sdd-tooling-selection.md)                | Historical SDD Tooling Selection                | 1.1     | 2026-05-12 | 2026-05-13 |
-| [DEC-006](archive/dec-006-enterprise-agentic-control-plane.md)                | Enterprise Agentic Control Plane                | 1.1     | 2026-05-12 | 2026-05-13 |
-| [DEC-007](archive/dec-007-provider-boundary-and-single-master-enforcement.md) | Provider Boundary and Single-Master Enforcement | 1.1     | 2026-05-12 | 2026-05-13 |
+| DEC                                                                           | Title                                           | Authority                     | Version | Changed    | Reviewed   |
+| ----------------------------------------------------------------------------- | ----------------------------------------------- | ----------------------------- | ------- | ---------- | ---------- |
+| [DEC-002](archive/dec-002-architecture-tooling-structurizr.md)                | Architecture Tooling Baseline (Structurizr)     | Tooling and process authority | 1.1     | 2026-05-12 | 2026-05-13 |
+| [DEC-005](archive/dec-005-superseded-sdd-tooling-selection.md)                | Historical SDD Tooling Selection                | Tooling and process authority | 1.1     | 2026-05-12 | 2026-05-13 |
+| [DEC-006](archive/dec-006-enterprise-agentic-control-plane.md)                | Enterprise Agentic Control Plane                | Tooling and process authority | 1.1     | 2026-05-12 | 2026-05-13 |
+| [DEC-007](archive/dec-007-provider-boundary-and-single-master-enforcement.md) | Provider Boundary and Single-Master Enforcement | Tooling and process authority | 1.1     | 2026-05-12 | 2026-05-13 |
 
 <!-- decision-record-index:end -->
 

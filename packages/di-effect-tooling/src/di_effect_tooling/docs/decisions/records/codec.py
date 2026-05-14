@@ -43,6 +43,8 @@ VERSION_RE = re.compile(r'^\d+\.\d+$')
 LEDGER_HEADING = '## Decision Change Ledger'
 LEDGER_TABLE_HEADER_ROWS = 2
 MIN_LEDGER_CELLS = 2
+LEGACY_LEDGER_CELLS = 5
+CANONICAL_LEDGER_CELLS = 6
 SLUG_TOKEN_RE = re.compile(r'[a-z0-9]+')
 
 # ============================================================================
@@ -60,14 +62,23 @@ class DecisionRecordLocation(NamedTuple):
 
 
 class LedgerRow(NamedTuple):
-    """Parsed version/date cells from a decision change ledger row."""
+    """Parsed cells from a decision change ledger row."""
 
     version: str
     date: str
+    change_class: str
+    authority_delta: str
+    impact: str
+    evidence: str
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 class _DecisionRecordCodec:
-    """Public decision-record codec for ADR/DEC lifecycle workflows."""
+    """Implementation backing the public ``DECISION_RECORDS`` facade."""
 
     DATE_RE = DATE_RE
     VERSION_RE = VERSION_RE
@@ -128,6 +139,7 @@ class _DecisionRecordCodec:
         change_date: str,
         change_class: str,
         authority_delta: str,
+        impact: str,
         evidence: str,
     ) -> str:
         return _prepend_ledger_row(
@@ -136,6 +148,7 @@ class _DecisionRecordCodec:
             change_date=change_date,
             change_class=change_class,
             authority_delta=authority_delta,
+            impact=impact,
             evidence=evidence,
         )
 
@@ -150,11 +163,6 @@ class _DecisionRecordCodec:
 
     def format_path(self, root: Path, path: Path) -> str:
         return _format_path(root, path)
-
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
 
 
 def _family_spec_for_prefix(prefix: str) -> Optional[DecisionRecordMetadataSpec]:
@@ -402,6 +410,7 @@ def _prepend_ledger_row(
     change_date: str,
     change_class: str,
     authority_delta: str,
+    impact: str,
     evidence: str,
 ) -> str:
     """Prepend one canonical Decision Change Ledger row."""
@@ -410,6 +419,7 @@ def _prepend_ledger_row(
         _escape_table_cell(change_date),
         _escape_table_cell(change_class),
         _escape_table_cell(authority_delta),
+        _escape_table_cell(impact),
         _escape_table_cell(evidence),
     ]
     lines = text.splitlines()
@@ -432,7 +442,7 @@ def _prepend_ledger_row(
 
 
 def _ledger_rows(text: str) -> List[LedgerRow]:
-    """Return parsed Decision Change Ledger version/date rows."""
+    """Return parsed Decision Change Ledger rows."""
     table_range = _ledger_table_range(text)
     if table_range is None:
         return []
@@ -443,8 +453,30 @@ def _ledger_rows(text: str) -> List[LedgerRow]:
             continue
         cells = _table_cells(line)
         if len(cells) >= MIN_LEDGER_CELLS and VERSION_RE.match(cells[0]):
-            rows.append(LedgerRow(version=cells[0], date=cells[1]))
+            rows.append(_ledger_row_from_cells(cells))
     return rows
+
+
+def _ledger_row_from_cells(cells: Sequence[str]) -> LedgerRow:
+    """Return a typed ledger row from either legacy or canonical ledger cells."""
+    if len(cells) >= CANONICAL_LEDGER_CELLS:
+        return LedgerRow(
+            version=cells[0],
+            date=cells[1],
+            change_class=cells[2],
+            authority_delta=cells[3],
+            impact=cells[4],
+            evidence=cells[5],
+        )
+    padded = _pad_cells(list(cells), LEGACY_LEDGER_CELLS)
+    return LedgerRow(
+        version=padded[0],
+        date=padded[1],
+        change_class=padded[2],
+        authority_delta=padded[3],
+        impact='',
+        evidence=padded[4],
+    )
 
 
 def _ledger_insert_index(text: str) -> Optional[int]:
