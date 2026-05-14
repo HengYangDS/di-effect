@@ -32,6 +32,7 @@ from di_effect_tooling.repo.task_closeout.command_contract import task_branch_cl
 from di_effect_tooling.repo.task_execution.store.registry import current_execution_for_task
 from di_effect_tooling.repo.task_execution.store.registry import load_executions
 from di_effect_tooling.repo.task_worktree.primary.status import PrimaryWorktreeStatus
+from di_effect_tooling.repo.task_worktree.primary.status import WorktreeInfo
 from di_effect_tooling.repo.task_worktree.primary.status import evaluate_primary_worktree_branch
 from di_effect_tooling.repo.task_worktree.primary.status import list_git_worktrees
 
@@ -71,6 +72,8 @@ class TaskCloseoutAuditEntry:
     replay_status: str = ''
     replay_conflict_paths: Tuple[str, ...] = ()
     replay_failure_detail: Optional[str] = None
+    worktree_locked: bool = False
+    worktree_lock_reason: str = ''
 
 
 @frozen
@@ -97,7 +100,7 @@ def audit_task_closeout(
     executions = load_executions(root=primary_root)
     worktrees = list_git_worktrees(primary_root)
     active_task_worktrees = {
-        worktree.branch: worktree.path.resolve()
+        worktree.branch: worktree
         for worktree in worktrees
         if str(worktree.branch or '').strip().startswith('task/') and not worktree.is_prunable
     }
@@ -113,7 +116,9 @@ def audit_task_closeout(
             primary_root,
             branch_name=branch_name,
             primary_branch=status.expected_branch,
-            worktree_path=active_task_worktrees.get(branch_name),
+            worktree_path=_worktree_path(active_task_worktrees.get(branch_name)),
+            worktree_locked=_worktree_locked(active_task_worktrees.get(branch_name)),
+            worktree_lock_reason=_worktree_lock_reason(active_task_worktrees.get(branch_name)),
             worktree_prunable=branch_name in prunable_task_worktrees,
             current_root=status.current_root,
             executions=executions,
@@ -129,6 +134,8 @@ def build_audit_entry(
     branch_name: str,
     primary_branch: str,
     worktree_path: Optional[Path],
+    worktree_locked: bool = False,
+    worktree_lock_reason: str = '',
     worktree_prunable: bool = False,
     current_root: Optional[Path] = None,
     executions: Optional[Dict[str, Dict[str, Any]]] = None,
@@ -168,6 +175,7 @@ def build_audit_entry(
             branch_exists=branch_exists,
             has_active_worktree=has_active_worktree,
             worktree_dirty=worktree_dirty,
+            worktree_locked=worktree_locked,
             landed_in_primary=landed_in_primary,
             worktree_prunable=worktree_prunable,
             execution=TaskExecutionAuditProjection(
@@ -189,6 +197,7 @@ def build_audit_entry(
         branch_exists=branch_exists,
         has_active_worktree=has_active_worktree,
         worktree_dirty=worktree_dirty,
+        worktree_locked=worktree_locked,
         landed_in_primary=landed_in_primary,
         execution_disposition=execution_disposition,
         execution_task_branch=execution_task_branch,
@@ -218,6 +227,8 @@ def build_audit_entry(
         has_active_worktree=has_active_worktree,
         worktree_path=worktree_path.resolve() if worktree_path is not None else None,
         worktree_dirty=worktree_dirty,
+        worktree_locked=bool(worktree_locked),
+        worktree_lock_reason=str(worktree_lock_reason or '').strip(),
         landed_in_primary=landed_in_primary,
         classification=classification,
         branch_to_primary_unique_count=branch_to_primary_unique_count,
@@ -256,6 +267,22 @@ def _manual_closeout_review_reason_codes(
     ):
         reason_codes.extend(('high_primary_drift', 'manual_rebase_review_required'))
     return tuple(dict.fromkeys(reason_codes))
+
+
+def _worktree_path(worktree: Optional[WorktreeInfo]) -> Optional[Path]:
+    if worktree is None:
+        return None
+    return worktree.path.resolve()
+
+
+def _worktree_locked(worktree: Optional[WorktreeInfo]) -> bool:
+    return bool(worktree is not None and worktree.is_locked)
+
+
+def _worktree_lock_reason(worktree: Optional[WorktreeInfo]) -> str:
+    if worktree is None:
+        return ''
+    return str(worktree.lock_reason or '').strip()
 
 
 def _resolve_worktree_state(worktree_path: Optional[Path]) -> Tuple[bool, Optional[bool]]:

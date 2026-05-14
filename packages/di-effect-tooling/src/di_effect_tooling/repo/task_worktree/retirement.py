@@ -77,6 +77,15 @@ def retire_task_worktree(
             'Run this command from the primary checkout or another linked worktree.'
         )
         raise RuntimeError(message)
+    if task_worktree_info is not None and task_worktree_info.is_locked:
+        detail = str(task_worktree_info.lock_reason or '').strip()
+        message = (
+            f'Task worktree is locked for {normalized_branch}: {task_worktree.as_posix()}. '
+            'Unlock it before retirement.'
+        )
+        if detail:
+            message = f'{message} reason={detail}'
+        raise RuntimeError(message)
     dirty = git_is_dirty(task_worktree)
     if dirty is None:
         message = f'Unable to determine whether task worktree is dirty: {task_worktree.as_posix()}'

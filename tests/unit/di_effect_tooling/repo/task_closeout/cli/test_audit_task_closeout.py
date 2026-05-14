@@ -30,7 +30,7 @@ def _entry(
     worktree_path: Optional[Path] = None,
     worktree_dirty: object = None,
     landed_in_primary: bool,
-    recommended_command: str,
+    recommended_command: Optional[str],
 ) -> TaskCloseoutAuditEntry:
     return TaskCloseoutAuditEntry(
         branch_name=branch_name,
@@ -108,15 +108,18 @@ def test_run_writes_json_report_and_emits_summary(
         'ready_to_archive_ref': 0,
         'active_local_state': 0,
         'preserved_local_state': 0,
+        'retained_worktree': 0,
         'review': 1,
         'other': 0,
     }
     assert payload['closeability'] == 'blocked'
     assert payload['entries'][0]['branch_name'] == 'task/demo'
     assert payload['entries'][0]['worktree_path'] == str(task_root.resolve())
+    assert payload['entries'][0]['worktree_locked'] is False
+    assert payload['entries'][0]['worktree_lock_reason'] == ''
     assert payload['entries'][1]['classification'] == 'review'
     assert messages == [
-        f'Task closeout audit: closeability=blocked ready_to_close=1 ready_to_retire=0 ready_to_archive_ref=0 active_local_state=0 preserved_local_state=0 review=1 other=0 report={report_path}'
+        f'Task closeout audit: closeability=blocked ready_to_close=1 ready_to_retire=0 ready_to_archive_ref=0 active_local_state=0 preserved_local_state=0 retained_worktree=0 review=1 other=0 report={report_path}'
     ]
 
 
@@ -151,6 +154,45 @@ def test_run_returns_non_zero_in_strict_mode_when_review_entries_remain(
     )
 
     assert code == 1
+
+
+def test_run_treats_retained_worktrees_as_clear_in_strict_mode(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    primary = tmp_path / 'repo'
+    primary.mkdir(parents=True, exist_ok=True)
+    task_root = tmp_path / 'repo-task-demo'
+    monkeypatch.setattr(
+        module,
+        'audit_task_closeout',
+        lambda *args, **kwargs: _result(
+            primary,
+            _entry(
+                'task/demo',
+                classification='retained_worktree',
+                worktree_path=task_root,
+                worktree_dirty=False,
+                landed_in_primary=True,
+                recommended_command=None,
+            ),
+        ),
+    )
+    silence_emit_lines(monkeypatch, module)
+
+    code = module._run(  # noqa: SLF001
+        TestNamespace(
+            output_json_path='task-closeout.json',
+            expected_primary_branch=None,
+            strict=True,
+        ),
+        current_root=primary,
+    )
+
+    payload = load_json_mapping_file(primary / 'task-closeout.json')
+
+    assert code == 0
+    assert payload['summary']['retained_worktree'] == 1
+    assert payload['closeability'] == 'clear'
 
 
 def test_run_strict_mode_ignores_active_local_state_entries(

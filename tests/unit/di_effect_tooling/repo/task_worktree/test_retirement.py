@@ -56,6 +56,26 @@ def test_retire_task_worktree_rejects_dirty_task_worktree(tmp_path: Path) -> Non
         module.retire_task_worktree(repo, branch_name='demo')
 
 
+def test_retire_task_worktree_rejects_locked_task_worktree(tmp_path: Path) -> None:
+    repo = init_repo(tmp_path)
+    create_task_branch(repo)
+    task_worktree = add_task_worktree(repo, tmp_path)
+    run_git(repo, 'merge', '--ff-only', 'task/demo')
+    run_git(
+        repo,
+        'worktree',
+        'lock',
+        '--reason',
+        'retained for external validation',
+        str(task_worktree),
+    )
+
+    with pytest.raises(RuntimeError, match='Task worktree is locked'):
+        module.retire_task_worktree(repo, branch_name='demo')
+
+    assert task_worktree.exists()
+
+
 def test_retire_task_worktree_rejects_unmerged_branch(tmp_path: Path) -> None:
     repo = init_repo(tmp_path)
     create_task_branch(repo)

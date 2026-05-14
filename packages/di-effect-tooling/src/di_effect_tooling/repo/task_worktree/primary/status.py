@@ -42,6 +42,8 @@ class WorktreeInfo:
     is_primary: bool
     is_prunable: bool = False
     prunable_reason: str = ''
+    is_locked: bool = False
+    lock_reason: str = ''
 
 
 @frozen
@@ -152,6 +154,8 @@ def _build_worktree_info(payload: dict) -> WorktreeInfo:
     git_marker = path / '.git'
     raw_prunable = payload.get('prunable', '')
     prunable_reason = str(raw_prunable or '').strip() if raw_prunable is not True else ''
+    raw_locked = payload.get('locked', '')
+    lock_reason = str(raw_locked or '').strip() if raw_locked is not True else ''
     path_missing = not path.exists()
     if path_missing and not prunable_reason:
         prunable_reason = 'worktree path missing'
@@ -164,6 +168,8 @@ def _build_worktree_info(payload: dict) -> WorktreeInfo:
         is_primary=git_marker.is_dir(),
         is_prunable=bool(raw_prunable) or path_missing,
         prunable_reason=prunable_reason,
+        is_locked=bool(raw_locked),
+        lock_reason=lock_reason,
     )
 
 
@@ -197,4 +203,6 @@ def _live_worktree_info(root: Path) -> WorktreeInfo:
         is_primary=(root / '.git').is_dir(),
         is_prunable=False,
         prunable_reason='',
+        is_locked=False,
+        lock_reason='',
     )

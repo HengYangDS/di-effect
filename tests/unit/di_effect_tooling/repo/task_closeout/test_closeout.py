@@ -76,6 +76,28 @@ def test_closeout_task_branch_preserves_landed_dirty_worktree(tmp_path: Path) ->
     assert preserved_ref.returncode == 0
 
 
+def test_closeout_task_branch_rejects_locked_landed_worktree(tmp_path: Path) -> None:
+    repo = init_repo(tmp_path)
+    create_task_branch(repo)
+    task_worktree = add_task_worktree(repo, tmp_path)
+    run_git(repo, 'merge', '--ff-only', 'task/demo')
+    run_git(
+        repo,
+        'worktree',
+        'lock',
+        '--reason',
+        'retained for external validation',
+        str(task_worktree),
+    )
+
+    with pytest.raises(RuntimeError, match='explicitly retained'):
+        closeout_module.closeout_task_branch(repo, branch_name='demo', delete=True)
+
+    assert task_worktree.exists()
+    retained_ref = run_git(repo, 'rev-parse', '--verify', 'refs/heads/task/demo', check=False)
+    assert retained_ref.returncode == 0
+
+
 def test_closeout_task_branch_prunes_stale_worktree_metadata_before_archiving(
     tmp_path: Path,
 ) -> None:

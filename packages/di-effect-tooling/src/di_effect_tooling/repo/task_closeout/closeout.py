@@ -218,6 +218,8 @@ def closeout_task_branch(
         branch_name=normalized_branch,
         primary_branch=status.expected_branch,
         worktree_path=active_worktree,
+        worktree_locked=bool(active_worktree_info and active_worktree_info.is_locked),
+        worktree_lock_reason=str(active_worktree_info.lock_reason if active_worktree_info else ''),
         current_root=status.current_root,
     )
 
@@ -326,6 +328,8 @@ def _assert_closeout_ready(
     branch_name: str,
     primary_branch: str,
     worktree_path: Optional[Path],
+    worktree_locked: bool = False,
+    worktree_lock_reason: str = '',
     current_root: Optional[Path] = None,
 ) -> TaskCloseoutAuditEntry:
     if not git_ref_exists(root, f'refs/heads/{branch_name}'):
@@ -345,6 +349,8 @@ def _assert_closeout_ready(
         branch_name=branch_name,
         primary_branch=primary_branch,
         worktree_path=worktree_path,
+        worktree_locked=worktree_locked,
+        worktree_lock_reason=worktree_lock_reason,
         current_root=current_root,
         executions=executions,
     )
@@ -361,6 +367,8 @@ def _assert_closeout_ready(
             branch_name=branch_name,
             primary_branch=primary_branch,
             worktree_path=worktree_path,
+            worktree_locked=worktree_locked,
+            worktree_lock_reason=worktree_lock_reason,
             current_root=current_root,
             executions=executions,
         )
@@ -385,6 +393,7 @@ def _assert_closeout_ready(
             or task_branch_promote_preserved_worktree_command(branch_name),
         )
         raise RuntimeError(message)
+    _raise_if_retained_worktree(audit_entry, branch_name=branch_name)
     if dirty:
         message = (
             f'Task worktree is dirty for {branch_name}: {worktree_path.as_posix() if worktree_path is not None else branch_name}. '
@@ -394,6 +403,23 @@ def _assert_closeout_ready(
             return audit_entry
         raise RuntimeError(message)
     return audit_entry
+
+
+def _raise_if_retained_worktree(
+    audit_entry: TaskCloseoutAuditEntry,
+    *,
+    branch_name: str,
+) -> None:
+    if audit_entry.classification != 'retained_worktree':
+        return
+    detail = str(audit_entry.worktree_lock_reason or '').strip()
+    message = (
+        f'Task worktree is explicitly retained for {branch_name}; '
+        'unlock it before closeout retirement.'
+    )
+    if detail:
+        message = f'{message} reason={detail}'
+    raise RuntimeError(message)
 
 
 def _record_closeout_execution_transition(

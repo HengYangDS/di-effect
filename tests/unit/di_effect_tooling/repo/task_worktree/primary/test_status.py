@@ -72,6 +72,32 @@ def test_list_git_worktrees_marks_prunable_rows(tmp_path: Path) -> None:
     assert result[1].prunable_reason == 'gitdir file points to non-existent location'
 
 
+def test_list_git_worktrees_marks_locked_rows(tmp_path: Path) -> None:
+    primary = make_primary_checkout(tmp_path / 'di-effect')
+    task = make_linked_checkout(tmp_path / 'di-effect-task-demo')
+    payload = '\n'.join(
+        [
+            f'worktree {primary.as_posix()}',
+            'HEAD abc123',
+            'branch refs/heads/dev',
+            '',
+            f'worktree {task.as_posix()}',
+            'HEAD def456',
+            'branch refs/heads/task/demo',
+            'locked retained for external validation',
+            '',
+        ]
+    )
+
+    with patch.object(module, 'run_command', return_value=completed(stdout=payload)):
+        result = module.list_git_worktrees(primary)
+
+    assert result[1].path == task.resolve()
+    assert result[1].branch == 'task/demo'
+    assert result[1].is_locked is True
+    assert result[1].lock_reason == 'retained for external validation'
+
+
 def test_list_git_worktrees_marks_missing_paths_prunable(tmp_path: Path) -> None:
     primary = make_primary_checkout(tmp_path / 'di-effect')
     task = tmp_path / 'di-effect-task-demo'
