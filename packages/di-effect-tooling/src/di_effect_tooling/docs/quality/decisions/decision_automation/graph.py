@@ -96,12 +96,6 @@ class DecisionGraphEdge(NamedTuple):
     role: str
 
 
-class _DecisionGraphUpdate(NamedTuple):
-    path: Path
-    before: str
-    after: str
-
-
 def planned_graph_update(
     root: Path,
     records: Sequence[DecisionGraphRecord],
@@ -143,6 +137,12 @@ def decision_graph_edges(
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+class _DecisionGraphUpdate(NamedTuple):
+    path: Path
+    before: str
+    after: str
 
 
 def _render_decision_graph(

@@ -32,4 +32,4 @@
 - [x] 10. Run focused decision commands and the ADR/DEC closeout gate bundle.
 - [x] 11. Run task policy before local closeout.
 - [x] 12. Rebase onto latest `dev`, resolve decision-governance conflicts, and rerun focused
-  rollback, type, formatting, and Python 3.6 compatibility checks.
+  rollback, type, formatting, module-layout, and Python 3.6 compatibility checks.
