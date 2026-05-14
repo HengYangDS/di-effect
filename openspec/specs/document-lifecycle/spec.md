@@ -185,6 +185,21 @@ allowlists from the same tracked naming policy.
 - THEN the generated filename MUST follow semantic kebab-case naming as `health-report.md`
 - AND the retired underscore path MUST not remain the default output target
 
+### Requirement: Format Selection Inventory Is Host-Stable
+
+The generated format-selection JSON allowlist inventory MUST be derived from the tracked policy and
+Git-tracked repository files, not from host-local runtime materialization.
+
+#### Scenario: JSON allowlist links ignore local runtime files
+
+- GIVEN the format-selection policy contains explicit JSON allowlist entries for local, generated,
+  or runtime materialization paths
+- AND those paths may exist in a developer checkout without being Git tracked
+- WHEN `di-effect docs sync format-selection-guide` renders the JSON allowlist table
+- THEN only Git-tracked file allowlist entries MAY render as Markdown links
+- AND non-tracked file allowlist entries MUST render as code literals so link checks remain
+  deterministic across task and primary worktrees
+
 ### Requirement: Governed Repo-Path Links Track Canonical Moved Modules
 
 Governed Markdown documents that link to tracked repository modules or package files MUST update

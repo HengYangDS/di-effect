@@ -32,6 +32,26 @@ def test_format_table_links_concrete_paths_only() -> None:
     assert '| `resources/schema/*.json` | prefix | Schema | JSON schemas. |' in rows
 
 
+def test_file_path_cell_links_tracked_files_only() -> None:
+    """Local runtime materialization should not make the generated table host-specific."""
+    tracked = {'docs/_meta/catalog.json'}
+
+    assert (
+        sync_format_selection_guide._file_path_cell(  # noqa: SLF001
+            tracked,
+            'docs/_meta/catalog.json',
+        )
+        == '[`docs/_meta/catalog.json`](../../_meta/catalog.json)'
+    )
+    assert (
+        sync_format_selection_guide._file_path_cell(  # noqa: SLF001
+            tracked,
+            '.ai/mcp/mcp.json',
+        )
+        == '`.ai/mcp/mcp.json`'
+    )
+
+
 def test_sync_doc_formats_with_strict_markdown(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Dict
 from typing import List
 from typing import Optional
+from typing import Set
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text_lines
@@ -20,6 +21,7 @@ from di_effect_tooling.cli.runtime_support.config import prepare_cli_args  # noq
 from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
 from di_effect_tooling.docs.runtime.mdformat import format_strict_markdown
 from di_effect_tooling.docs.runtime.mdformat import resolve_mdformat_config_dir
+from di_effect_tooling.git.commands.files import git_ls_files
 from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path
 from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
     CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH,
@@ -253,6 +255,7 @@ def _ensure_metadata() -> None:
 def _format_table(root: Optional[Path] = None) -> List[str]:
     allowed_files, allowed_prefixes = _json_allowlist_state()
     active_root = repo_root() if root is None else root
+    tracked_files = _tracked_allowed_files(active_root, allowed_files)
     lines = [
         '| Path | Scope | Classification | Rationale |',
         '| --- | --- | --- | --- |',
@@ -262,7 +265,7 @@ def _format_table(root: Optional[Path] = None) -> List[str]:
         classification, rationale = FILE_METADATA[path]
         lines.append(
             '| {} | file | {} | {} |'.format(
-                _file_path_cell(active_root, path),
+                _file_path_cell(tracked_files, path),
                 classification,
                 rationale,
             )
@@ -275,8 +278,19 @@ def _format_table(root: Optional[Path] = None) -> List[str]:
     return lines
 
 
-def _file_path_cell(root: Path, repo_relative_path: str) -> str:
-    if (root / repo_relative_path).is_file():
+def _tracked_allowed_files(root: Path, allowed_files: Tuple[str, ...]) -> Set[str]:
+    tracked_paths = git_ls_files(root, allowed_files, suffixes=('.json',)) or []
+    tracked: Set[str] = set()
+    for path in tracked_paths:
+        try:
+            tracked.add(path.relative_to(root).as_posix())
+        except ValueError:
+            continue
+    return tracked
+
+
+def _file_path_cell(tracked_files: Set[str], repo_relative_path: str) -> str:
+    if repo_relative_path in tracked_files:
         return '[`{}`]({})'.format(repo_relative_path, _relative_doc_link(repo_relative_path))
     return '`{}`'.format(repo_relative_path)
 
