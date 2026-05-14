@@ -259,6 +259,14 @@ when the record has no supersession edge or implementation link. When supersessi
 populated, path and ID forms are both accepted only if they normalize to the same ADR/DEC IDs as the
 body metadata.
 
+Body metadata uses one canonical order. Shared fields are `Decision Makers`, `Status`,
+`Decision Date`, `Decision Version`, `Decision Change Date`, `Record Review Date`, `Scope`, and
+`Reference map`; ADR inserts `Priority` after `Decision Makers` and `Constraints` before
+`Reference map`. The decision create command emits this order, the update command normalizes it
+during semantic updates, and the family-symmetry check verifies that ADR/DEC templates teach the
+same order. Sample identifiers in READMEs and templates must use the real three-digit record shape
+such as `ADR-000` or `DEC-000`.
+
 Primary decision frontmatter must use lowercase canonical keys only. Old generic DocOS keys such as
 `Status`, `Date`, or `updated` are invalid on primary ADR/DEC files because they split machine
 authority from the decision lifecycle clocks.
@@ -361,6 +369,7 @@ not publish `task/*` or `integration/*` branches remotely.
 
 | Version | Date       | Change                                                   |
 | ------- | ---------- | -------------------------------------------------------- |
+| 2.11    | 2026-05-14 | Canonicalize body metadata order and three-digit samples |
 | 2.10    | 2026-05-14 | Add AUTO diff base, README summary, graph audit, closeout report |
 | 2.9     | 2026-05-14 | Add create CLI, diff guard, transaction, and graph model |
 | 2.8     | 2026-05-14 | Add family-symmetry gate and decision refresh command    |

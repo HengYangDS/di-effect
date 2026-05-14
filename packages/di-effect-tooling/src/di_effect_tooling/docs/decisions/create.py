@@ -229,7 +229,6 @@ def _render_record(draft: _RecordDraft) -> str:
         '',
         '# {}: {}'.format(draft.record_id, draft.title),
         '',
-        '- **Record Review Date**: {}'.format(draft.review_date),
         '- **Decision Makers**: {}'.format(draft.decision_makers),
     ]
     if draft.kind == 'ADR':
@@ -240,6 +239,7 @@ def _render_record(draft: _RecordDraft) -> str:
             '- **Decision Date**: {}'.format(draft.decision_date),
             '- **Decision Version**: 1.0',
             '- **Decision Change Date**: {}'.format(draft.decision_date),
+            '- **Record Review Date**: {}'.format(draft.review_date),
             '- **Scope**: {}'.format(draft.scope),
         ]
     )

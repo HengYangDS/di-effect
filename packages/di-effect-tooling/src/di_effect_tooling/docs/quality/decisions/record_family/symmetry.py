@@ -9,9 +9,12 @@ Boundary: family layout and contract shape only; record metadata/content checks 
 # Imports
 # ============================================================================
 
+import re
 from pathlib import Path
 from typing import List
+from typing import Optional
 from typing import Sequence
+from typing import Tuple
 
 from di_effect_tooling.docs.quality.decisions.record_family.contract import DECISION_RECORD_FAMILIES
 from di_effect_tooling.docs.quality.decisions.record_family.model import DecisionRecordFamilySpec
@@ -38,6 +41,7 @@ _FAMILY_REQUIRED_FIELD_EXTRAS = {
     'ADR': ('Priority', 'Constraints'),
     'DEC': (),
 }
+_FIELD_LINE_RE = re.compile(r'^-\s+\*\*(?P<name>[^*]+)\*\*:[ \t]*(?P<value>.*?)[ \t]*$')
 
 # ============================================================================
 # Public API
@@ -184,11 +188,18 @@ def _family_surface_findings(root: Path, family: DecisionRecordFamilySpec) -> Li
             expected_root / '{}-code-links.md'.format(lower),
             'file',
         ),
+        (
+            'template_path',
+            metadata.template_root / '{}-template.md'.format(lower),
+            expected_root / 'templates' / '{}-template.md'.format(lower),
+            'file',
+        ),
     )
     for label, actual, expected, kind in expected_paths:
         findings.extend(
             _path_contract_findings(root, metadata.prefix, label, actual, expected, kind)
         )
+    findings.extend(_template_surface_findings(root, family))
     reports_path = root / metadata.root / 'reports'
     if reports_path.exists():
         findings.append(
@@ -198,6 +209,93 @@ def _family_surface_findings(root: Path, family: DecisionRecordFamilySpec) -> Li
             )
         )
     return findings
+
+
+def _template_surface_findings(root: Path, family: DecisionRecordFamilySpec) -> List[str]:
+    metadata = family.metadata
+    findings: List[str] = []
+    for path in sorted((root / metadata.template_root).glob('*.md')):
+        rel = _format_path(root, path)
+        text = path.read_text(encoding='utf-8')
+        findings.extend(_sample_identifier_findings(metadata.prefix, rel, text))
+        findings.extend(_template_metadata_order_findings(metadata, rel, text))
+    return findings
+
+
+def _sample_identifier_findings(prefix: str, rel: str, text: str) -> List[str]:
+    pattern = re.compile(r'\b{}-\d{{4,}}\b'.format(prefix), re.IGNORECASE)
+    if pattern.search(text) is None:
+        return []
+    return [
+        '{}: {} sample identifiers must use three digits such as {}-000'.format(
+            prefix,
+            rel,
+            prefix,
+        )
+    ]
+
+
+def _template_metadata_order_findings(
+    metadata: DecisionRecordMetadataSpec,
+    rel: str,
+    text: str,
+) -> List[str]:
+    fields = _metadata_block_fields(metadata.prefix, text)
+    if not fields:
+        return ['{}: {} template must include a body metadata block'.format(metadata.prefix, rel)]
+    expected = tuple(metadata.required_fields)
+    if fields == expected:
+        return []
+    return [
+        '{}: {} body metadata fields must appear in canonical order: {}'.format(
+            metadata.prefix,
+            rel,
+            ', '.join(expected),
+        )
+    ]
+
+
+def _metadata_block_fields(prefix: str, text: str) -> Tuple[str, ...]:
+    lines = text.splitlines()
+    heading_index = _template_heading_index(prefix, lines)
+    if heading_index is None:
+        return ()
+    block_range = _metadata_block_range(lines, heading_index + 1)
+    if block_range is None:
+        return ()
+    start, end = block_range
+    fields: List[str] = []
+    for line in lines[start:end]:
+        match = _FIELD_LINE_RE.match(line)
+        if match is None:
+            return ()
+        fields.append(match.group('name').strip())
+    return tuple(fields)
+
+
+def _template_heading_index(prefix: str, lines: Sequence[str]) -> Optional[int]:
+    for index, line in enumerate(lines):
+        if line.startswith('# {}-'.format(prefix)):
+            return index
+    return None
+
+
+def _metadata_block_range(lines: Sequence[str], start_at: int) -> Optional[Tuple[int, int]]:
+    start: Optional[int] = None
+    for index in range(start_at, len(lines)):
+        line = lines[index]
+        if start is None:
+            if not line.strip():
+                continue
+            if _FIELD_LINE_RE.match(line):
+                start = index
+                continue
+            return None
+        if not _FIELD_LINE_RE.match(line):
+            return start, index
+    if start is None:
+        return None
+    return start, len(lines)
 
 
 def _path_contract_findings(

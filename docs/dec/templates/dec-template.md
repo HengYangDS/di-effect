@@ -15,12 +15,12 @@ links:
 
 # DEC-000: [English Title]
 
-- **Record Review Date**: YYYY-MM-DD
 - **Decision Makers**: [Team] | [Role]
 - **Status**: Draft | Accepted | Superseded
 - **Decision Date**: YYYY-MM-DD
 - **Decision Version**: 1.0
 - **Decision Change Date**: YYYY-MM-DD
+- **Record Review Date**: YYYY-MM-DD
 - **Scope**: [SDD workflow | Modeling tools | Quality tooling | Control plane | ...]
 - **Reference map**: [DEC Index](../dec-index.md)
 

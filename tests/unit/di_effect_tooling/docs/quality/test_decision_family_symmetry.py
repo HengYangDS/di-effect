@@ -37,6 +37,46 @@ def _seed_family(root: Path, prefix: str) -> None:
     _write(base / '{}-index.md'.format(lower))
     _write(base / '{}-dependency-map.md'.format(lower))
     _write(base / '{}-code-links.md'.format(lower))
+    _write(base / 'templates' / '{}-template.md'.format(lower), _template_text(prefix))
+
+
+def _template_text(prefix: str) -> str:
+    if prefix == 'ADR':
+        fields = [
+            '- **Decision Makers**: Architecture Committee | Tech Lead',
+            '- **Priority**: P0 | P1 | P2',
+            '- **Status**: Draft',
+            '- **Decision Date**: YYYY-MM-DD',
+            '- **Decision Version**: 1.0',
+            '- **Decision Change Date**: YYYY-MM-DD',
+            '- **Record Review Date**: YYYY-MM-DD',
+            '- **Scope**: [System] / [Core | Module | Global] / [Subsystem]',
+            '- **Constraints**: See [Constraints](#constraints)',
+            '- **Reference map**: [ADR Index](../adr-index.md)',
+        ]
+    else:
+        fields = [
+            '- **Decision Makers**: [Team] | [Role]',
+            '- **Status**: Draft | Accepted | Superseded',
+            '- **Decision Date**: YYYY-MM-DD',
+            '- **Decision Version**: 1.0',
+            '- **Decision Change Date**: YYYY-MM-DD',
+            '- **Record Review Date**: YYYY-MM-DD',
+            '- **Scope**: [Tooling]',
+            '- **Reference map**: [DEC Index](../dec-index.md)',
+        ]
+    return '\n'.join(
+        [
+            '---',
+            'id: {}-000-short-slug'.format(prefix),
+            '---',
+            '',
+            '# {}-000: Template'.format(prefix),
+            '',
+            *fields,
+            '',
+        ]
+    )
 
 
 def _seed_decision_tree(root: Path) -> None:
@@ -83,6 +123,54 @@ def test_decision_family_symmetry_rejects_family_reports_directory(
     assert exit_code == 1
     report = assert_failure_metadata(reports, 'Decision family symmetry')
     assert 'ADR: family-local reports directory is forbidden: docs/adr/reports' in report
+
+
+def test_decision_family_symmetry_rejects_noncanonical_template_identifier(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _seed_decision_tree(tmp_path)
+    template = tmp_path / 'docs' / 'adr' / 'templates' / 'adr-template.md'
+    template.write_text(_template_text('ADR').replace('ADR-000', 'ADR-0000'), encoding='utf-8')
+    reports = capture_reports(monkeypatch)
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+
+    exit_code = module.run(TestNamespace())
+
+    assert exit_code == 1
+    report = assert_failure_metadata(reports, 'Decision family symmetry')
+    assert (
+        'ADR: docs/adr/templates/adr-template.md sample identifiers must use three digits '
+        'such as ADR-000'
+    ) in report
+
+
+def test_decision_family_symmetry_rejects_template_metadata_order_drift(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _seed_decision_tree(tmp_path)
+    template = tmp_path / 'docs' / 'dec' / 'templates' / 'dec-template.md'
+    text = _template_text('DEC').replace('- **Record Review Date**: YYYY-MM-DD\n', '')
+    text = text.replace(
+        '- **Decision Makers**: [Team] | [Role]\n',
+        '- **Record Review Date**: YYYY-MM-DD\n- **Decision Makers**: [Team] | [Role]\n',
+    )
+    template.write_text(text, encoding='utf-8')
+    reports = capture_reports(monkeypatch)
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+
+    exit_code = module.run(TestNamespace())
+
+    assert exit_code == 1
+    report = assert_failure_metadata(reports, 'Decision family symmetry')
+    assert (
+        'DEC: docs/dec/templates/dec-template.md body metadata fields must appear in '
+        'canonical order: Decision Makers, Status, Decision Date, Decision Version, '
+        'Decision Change Date, Record Review Date, Scope, Reference map'
+    ) in report
 
 
 def test_decision_family_symmetry_rejects_contract_drift() -> None:

@@ -69,6 +69,9 @@ def test_decision_create_writes_canonical_dec_record(
     text = record.read_text(encoding='utf-8')
     assert 'id: DEC-012-decision-creation-flow\n' in text
     assert '# DEC-012: Decision Creation Flow' in text
+    assert text.index('- **Decision Makers**:') < text.index('- **Status**:')
+    assert text.index('- **Decision Change Date**:') < text.index('- **Record Review Date**:')
+    assert text.index('- **Record Review Date**:') < text.index('- **Scope**:')
     assert '- **Decision Version**: 1.0' in text
     assert '| 1.0     | 2026-05-14 | Accepted' in text
     assert '[Consequences](#consequences) + [Decision](#decision)' in text

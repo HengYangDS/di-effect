@@ -135,6 +135,9 @@ def test_decision_update_rewrites_metadata_frontmatter_and_latest_ledger_row(
     assert '\n---\n\n# ADR-001: Demo\n' in updated
     assert 'decision_version: 1.1\n' in updated
     assert '- **Decision Version**: 1.1' in updated
+    assert updated.index('- **Decision Makers**:') < updated.index('- **Priority**:')
+    assert updated.index('- **Decision Change Date**:') < updated.index('- **Record Review Date**:')
+    assert updated.index('- **Record Review Date**:') < updated.index('- **Scope**:')
     assert '| 1.1     | 2026-05-13 | Mechanized   |' in updated
     assert '| {} | {} |'.format(_REAL_AUTHORITY_DELTA, _REAL_EVIDENCE) in updated
     assert '| 1.0     | 2026-05-12 | Accepted     | Initial ruling' in updated

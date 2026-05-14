@@ -45,7 +45,7 @@ ADRs must follow the unified structure (see
 
 ```markdown
 ---
-id: ADR-0000-short-slug
+id: ADR-000-short-slug
 kind: ADR
 status: Draft
 owner: architecture-committee
@@ -59,7 +59,7 @@ superseded_by:
 links:
 ---
 
-# ADR-0000: Concise Decision Title
+# ADR-000: Concise Decision Title
 
 - **Decision Makers**: ...
 - **Priority**: ...

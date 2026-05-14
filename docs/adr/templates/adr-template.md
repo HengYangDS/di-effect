@@ -15,14 +15,13 @@ links:
 
 # ADR-000: [English Title]
 
-- **Record Review Date**: YYYY-MM-DD
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P0 | P1 | P2
 - **Status**: Draft
-- **Status Options**: Draft | Accepted | Superseded
 - **Decision Date**: YYYY-MM-DD
 - **Decision Version**: 1.0
 - **Decision Change Date**: YYYY-MM-DD
+- **Record Review Date**: YYYY-MM-DD
 - **Scope**: [System] / [Core | Module | Global] / [Subsystem]
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
@@ -368,7 +367,7 @@ Remove this section if scoring is not needed.
 
 ## References
 
-- **ADR-0000**: [Relation/Dependency note]
+- **ADR-000**: [Relation/Dependency note]
 - **Official documentation**: [Canonical reference link]
 
 ---

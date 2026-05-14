@@ -18,6 +18,7 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.docs.decisions.metadata.order import normalize_decision_metadata_block
 from di_effect_tooling.docs.decisions.transaction import TextUpdate
 from di_effect_tooling.docs.decisions.transaction import apply_text_updates
 from di_effect_tooling.docs.decisions.transaction import emit_dry_run_report
@@ -112,6 +113,7 @@ def run(args: object) -> int:
     next_text = _replace_metadata_field(text, 'Decision Version', version)
     next_text = _replace_metadata_field(next_text, 'Decision Change Date', change_date)
     next_text = _replace_metadata_field(next_text, 'Record Review Date', review_date)
+    next_text = normalize_decision_metadata_block(next_text, location.kind)
     next_text = _replace_frontmatter(next_text, location=location)
     next_text = _prepend_ledger_row(
         next_text,
