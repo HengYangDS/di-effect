@@ -10,6 +10,7 @@ Boundary: ledger parsing only; record discovery and navigation checks live in si
 # ============================================================================
 
 import re
+from pathlib import Path
 from typing import Dict
 from typing import List
 from typing import NamedTuple
@@ -17,8 +18,10 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_tooling.docs.decisions.ledger_quality import is_generic_authority_delta
 from di_effect_tooling.docs.decisions.ledger_quality import is_generic_ledger_evidence
 from di_effect_tooling.docs.decisions.ledger_quality import is_underspecific_ledger_evidence
+from di_effect_tooling.docs.decisions.ledger_references import ledger_evidence_reference_findings
 
 # ============================================================================
 # Types and Constants
@@ -46,6 +49,9 @@ def decision_change_ledger_findings(
     rel: str,
     text: str,
     fields: Dict[str, str],
+    *,
+    root: Optional[Path] = None,
+    record_path: Optional[Path] = None,
 ) -> List[str]:
     """Return semantic change-ledger findings for one decision record."""
     findings: List[str] = []
@@ -57,7 +63,7 @@ def decision_change_ledger_findings(
     if _DEPRECATED_LEDGER_HEADING in text:
         findings.append('{}: Version History is deprecated; use Decision Change Ledger'.format(rel))
 
-    rows = _ledger_rows(rel, text, findings)
+    rows = _ledger_rows(rel, text, findings, root=root, record_path=record_path)
     if not rows:
         findings.append(
             '{}: Decision Change Ledger must contain at least one version row'.format(rel)
@@ -117,7 +123,14 @@ def _latest_row_findings(
     return findings
 
 
-def _ledger_rows(rel: str, text: str, findings: List[str]) -> List[_LedgerRow]:
+def _ledger_rows(
+    rel: str,
+    text: str,
+    findings: List[str],
+    *,
+    root: Optional[Path],
+    record_path: Optional[Path],
+) -> List[_LedgerRow]:
     if _LEDGER_HEADING not in text:
         return []
     rows: List[_LedgerRow] = []
@@ -130,7 +143,15 @@ def _ledger_rows(rel: str, text: str, findings: List[str]) -> List[_LedgerRow]:
             continue
         if _is_separator(cells):
             continue
-        row = _parse_ledger_row(rel, line, cells, findings)
+        row = _parse_ledger_row(
+            rel,
+            text,
+            line,
+            cells,
+            findings,
+            root=root,
+            record_path=record_path,
+        )
         if row is not None:
             rows.append(row)
     if not header_checked:
@@ -170,9 +191,13 @@ def _header_findings(rel: str, cells: Sequence[str]) -> List[str]:
 
 def _parse_ledger_row(
     rel: str,
+    text: str,
     line: str,
     cells: Sequence[str],
     findings: List[str],
+    *,
+    root: Optional[Path],
+    record_path: Optional[Path],
 ) -> Optional[_LedgerRow]:
     match = _LEDGER_ROW_RE.match(line)
     if match is None:
@@ -186,11 +211,18 @@ def _parse_ledger_row(
         authority_delta=match.group('authority_delta').strip(),
         evidence=match.group('evidence').strip(),
     )
-    findings.extend(_row_value_findings(rel, row))
+    findings.extend(_row_value_findings(rel, text, row, root=root, record_path=record_path))
     return row
 
 
-def _row_value_findings(rel: str, row: _LedgerRow) -> List[str]:
+def _row_value_findings(
+    rel: str,
+    text: str,
+    row: _LedgerRow,
+    *,
+    root: Optional[Path],
+    record_path: Optional[Path],
+) -> List[str]:
     findings: List[str] = []
     if row.change_class not in _CHANGE_CLASSES:
         findings.append(
@@ -201,6 +233,12 @@ def _row_value_findings(rel: str, row: _LedgerRow) -> List[str]:
         )
     if not row.authority_delta:
         findings.append('{}: Decision Change Ledger authority delta must be non-empty'.format(rel))
+    elif is_generic_authority_delta(row.authority_delta):
+        findings.append(
+            '{}: Decision Change Ledger authority delta must describe the concrete authority change'.format(
+                rel
+            )
+        )
     if not row.evidence:
         findings.append('{}: Decision Change Ledger evidence must be non-empty'.format(rel))
     elif is_generic_ledger_evidence(row.evidence):
@@ -212,6 +250,16 @@ def _row_value_findings(rel: str, row: _LedgerRow) -> List[str]:
         findings.append(
             '{}: Decision Change Ledger evidence must not point only at a broad record section'.format(
                 rel
+            )
+        )
+    elif root is not None and record_path is not None:
+        findings.extend(
+            ledger_evidence_reference_findings(
+                root=root,
+                record_path=record_path,
+                record_text=text,
+                evidence=row.evidence,
+                label='{}: Decision Change Ledger evidence'.format(rel),
             )
         )
     return findings

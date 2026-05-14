@@ -504,8 +504,20 @@ registry classification, and implementation-link traceability.
   `Automated metadata update.` MUST be rejected
 - AND exact broad-only body anchors such as `[Decision](#decision)`, `[Context](#context)`,
   `[Summary](#summary)`, or `[Evidence](#evidence)` MUST be rejected
-- AND existing-record validation and decision-update authoring MUST use the same generic and
-  under-specific evidence classifiers
+- AND parsed body anchors, repository paths, and repository path anchors in evidence MUST resolve
+- AND external URLs MUST NOT satisfy ledger evidence
+- AND existing-record validation and decision-update authoring MUST use the same generic,
+  under-specific, and reference-resolution classifiers
+
+#### Scenario: Decision ledger authority delta is specific
+
+- GIVEN a primary ADR or DEC record under `docs/adr/accepted/`, `docs/adr/archive/`,
+  `docs/dec/accepted/`, or `docs/dec/archive/`
+- WHEN repository documentation quality gates validate the `Decision Change Ledger`
+- THEN every Authority Delta cell MUST state the concrete ruling, boundary, enforcement, or
+  generated-artifact change
+- AND placeholder or maintenance-only values such as `update`, `metadata update`, `doc update`,
+  `version bump`, or `record maintenance` MUST be rejected
 
 #### Scenario: supersession is graph-checked
 
@@ -584,11 +596,11 @@ checks read-only unless a check explicitly operates on derived artifacts.
 - AND the primary record MUST remain unchanged
 - AND no generated decision artifact refresh MUST run
 
-#### Scenario: decision update rejects placeholder ledger evidence
+#### Scenario: decision update rejects invalid ledger authority and evidence
 
 - GIVEN an operator invokes the decision update command for an ADR or DEC
-- WHEN authority delta or evidence contains only a known placeholder, generic non-evidence token, or
-  broad-only body anchor
+- WHEN authority delta or evidence contains only a known placeholder, generic non-evidence token,
+  broad-only body anchor, unresolved repository reference, or external URL
 - THEN the command MUST fail before writing a Decision Change Ledger row
 - AND the operator MUST provide a concrete body, spec, proof, registry, or review artifact reference
   instead

@@ -57,6 +57,14 @@ def _complete_dec() -> str:
             '- **Scope**: Demo',
             '- **Reference map**: [DEC Index](../dec-index.md)',
             '',
+            '## Context',
+            '',
+            'Why this decision exists.',
+            '',
+            '## Decision',
+            '',
+            'What this decision requires.',
+            '',
             '## Decision Change Ledger',
             '',
             '| Version | Date       | Change Class | Authority Delta | Evidence                                       |',
@@ -82,6 +90,14 @@ def _adr_without_frontmatter() -> str:
             '- **Scope**: Demo',
             '- **Constraints**: See [Constraints](#constraints)',
             '- **Reference map**: [ADR Index](../adr-index.md)',
+            '',
+            '## Problem Statement',
+            '',
+            'Why this decision exists.',
+            '',
+            '## Decision',
+            '',
+            'What this decision requires.',
             '',
             '## Decision Change Ledger',
             '',
@@ -177,6 +193,73 @@ def test_decision_change_ledger_rejects_underspecific_evidence() -> None:
     assert findings == [
         'docs/dec/accepted/dec-001-demo.md: Decision Change Ledger evidence must not point only '
         'at a broad record section',
+    ]
+
+
+def test_decision_change_ledger_rejects_unresolved_evidence_reference(tmp_path: Path) -> None:
+    record = _write(
+        tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md',
+        '\n'.join(
+            [
+                '## Context',
+                '',
+                'Context text.',
+                '',
+                '## Decision',
+                '',
+                'Decision text.',
+                '',
+                '## Decision Change Ledger',
+                '',
+                '| Version | Date       | Change Class | Authority Delta | Evidence                                    |',
+                '| ------- | ---------- | ------------ | --------------- | ------------------------------------------- |',
+                '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | [Missing](#missing) + docs/missing-proof.md |',
+            ]
+        ),
+    )
+
+    findings = module.decision_change_ledger_findings(
+        'docs/dec/accepted/dec-001-demo.md',
+        record.read_text(encoding='utf-8'),
+        {
+            'Decision Change Date': '2026-05-12',
+            'Decision Version': '1.0',
+            'Status': 'Accepted',
+        },
+        root=tmp_path,
+        record_path=record,
+    )
+
+    assert findings == [
+        'docs/dec/accepted/dec-001-demo.md: Decision Change Ledger evidence reference '
+        '[Missing](#missing) anchor #missing does not exist',
+        'docs/dec/accepted/dec-001-demo.md: Decision Change Ledger evidence reference '
+        'docs/missing-proof.md does not exist',
+    ]
+
+
+def test_decision_change_ledger_rejects_generic_authority_delta() -> None:
+    findings = module.decision_change_ledger_findings(
+        'docs/dec/accepted/dec-001-demo.md',
+        '\n'.join(
+            [
+                '## Decision Change Ledger',
+                '',
+                '| Version | Date       | Change Class | Authority Delta | Evidence                                    |',
+                '| ------- | ---------- | ------------ | --------------- | ------------------------------------------- |',
+                '| 1.0     | 2026-05-12 | Accepted     | record update   | [Context](#context) + [Decision](#decision) |',
+            ]
+        ),
+        {
+            'Decision Change Date': '2026-05-12',
+            'Decision Version': '1.0',
+            'Status': 'Accepted',
+        },
+    )
+
+    assert findings == [
+        'docs/dec/accepted/dec-001-demo.md: Decision Change Ledger authority delta must describe '
+        'the concrete authority change',
     ]
 
 

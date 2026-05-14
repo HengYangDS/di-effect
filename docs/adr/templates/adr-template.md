@@ -425,12 +425,13 @@ chronological order. Record minor versions only (`X.Y`); editorial-only changes 
 
 For semantic updates after acceptance, use
 `di-effect docs decision update --from-version ... --dry-run` first, then rerun without `--dry-run`.
-Evidence must point to a body section, spec, proof, registry, or review artifact.
+Evidence must point to a resolvable body section, spec, proof, registry, or review artifact.
+Authority Delta must state the concrete authority change.
 
 | Version | Date       | Change Class | Authority Delta                      | Evidence                                                        |
 | ------- | ---------- | ------------ | ------------------------------------ | --------------------------------------------------------------- |
 | 2.1     | YYYY-MM-DD | Clarified    | Consolidation and consistency rollup | [Decision](#decision) + [Rationale](#rationale)                 |
-| 2.0     | YYYY-MM-DD | Amended      | Major upgrade or restructure         | Linked spec or proof                                            |
+| 2.0     | YYYY-MM-DD | Amended      | Major upgrade or restructure         | repo/path/to/proof.md#heading-anchor                            |
 | 1.0     | YYYY-MM-DD | Accepted     | Initial ruling                       | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
 [ref-1]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

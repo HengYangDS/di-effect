@@ -32,8 +32,18 @@ _PLACEHOLDER_VALUES: FrozenSet[str] = frozenset(
 _GENERIC_AUTHORITY_VALUES: FrozenSet[str] = frozenset(
     {
         'automated metadata update',
+        'change ledger update',
+        'doc update',
+        'docs update',
+        'documentation update',
+        'maintenance update',
         'metadata update',
+        'record maintenance',
+        'record update',
         'update',
+        'updated metadata',
+        'updated record',
+        'version bump',
     }
 )
 _GENERIC_EVIDENCE_VALUES: FrozenSet[str] = frozenset(
@@ -60,7 +70,7 @@ _UNDERSPECIFIC_EVIDENCE_VALUES: FrozenSet[str] = frozenset(
 
 
 def is_generic_authority_delta(value: str) -> bool:
-    """Return whether a ledger authority delta is only placeholder text."""
+    """Return whether a ledger authority delta is only placeholder or maintenance text."""
     return _is_placeholder_value(value, _GENERIC_AUTHORITY_VALUES)
 
 

@@ -22,6 +22,10 @@ from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.docs.decisions.ledger_quality import is_generic_authority_delta
 from di_effect_tooling.docs.decisions.ledger_quality import is_generic_ledger_evidence
 from di_effect_tooling.docs.decisions.ledger_quality import is_underspecific_ledger_evidence
+from di_effect_tooling.docs.decisions.ledger_references import ledger_evidence_reference_findings
+from di_effect_tooling.docs.quality.decisions._decision_ledger import (
+    decision_change_ledger_findings,
+)
 from di_effect_tooling.docs.quality.decisions.decision_automation.artifacts import (
     sync_decision_artifacts,
 )
@@ -91,7 +95,16 @@ def run(args: object) -> int:
             change_class=change_class,
         )
     )
-    findings.extend(_evidence_quality_findings(record_id, authority_delta, evidence))
+    findings.extend(
+        _evidence_quality_findings(
+            record_id,
+            authority_delta,
+            evidence,
+            root=root,
+            record_path=location.path,
+            record_text=text,
+        )
+    )
     if _ledger_insert_index(text) is None:
         findings.append('{}: Decision Change Ledger table header is required'.format(record_id))
     if findings:
@@ -108,6 +121,21 @@ def run(args: object) -> int:
         authority_delta=authority_delta,
         evidence=evidence,
     )
+    generated_findings = decision_change_ledger_findings(
+        _format_path(root, location.path),
+        next_text,
+        _metadata_fields(next_text),
+        root=root,
+        record_path=location.path,
+    )
+    if generated_findings:
+        return emit_findings(
+            'Decision update',
+            [
+                '{}: generated update would violate decision-ledger quality'.format(record_id),
+                *generated_findings,
+            ],
+        )
     if bool(getattr(args, 'dry_run', False)):
         return emit_findings(
             'Decision update',
@@ -297,6 +325,10 @@ def _evidence_quality_findings(
     record_id: str,
     authority_delta: str,
     evidence: str,
+    *,
+    root: Path,
+    record_path: Path,
+    record_text: str,
 ) -> List[str]:
     findings: List[str] = []
     if authority_delta and is_generic_authority_delta(authority_delta):
@@ -312,6 +344,16 @@ def _evidence_quality_findings(
     elif evidence and is_underspecific_ledger_evidence(evidence):
         findings.append(
             '{}: --evidence must not point only at a broad record section'.format(record_id)
+        )
+    elif evidence:
+        findings.extend(
+            ledger_evidence_reference_findings(
+                root=root,
+                record_path=record_path,
+                record_text=record_text,
+                evidence=evidence,
+                label='{}: --evidence'.format(record_id),
+            )
         )
     return findings
 

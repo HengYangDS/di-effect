@@ -101,7 +101,8 @@ one blank line before the H1.
   review the planned transition, then rerun without `--dry-run`.
 - [ ] Use concrete ledger evidence: body section, OpenSpec change/spec, proof, registry, or review
   artifact; do not use placeholder text such as `Decision body`, `test`, or `unit test`; do not use
-  a single broad anchor such as `[Decision](#decision)`.
+  a single broad anchor such as `[Decision](#decision)`; every evidence anchor or path must resolve
+  inside the repository.
 - [ ] Run `di-effect docs check quality adr-code-links`.
 - [ ] Run `di-effect docs check quality adr-metadata`.
 
@@ -133,6 +134,7 @@ one blank line before the H1.
 
 | Version | Date       | Change                                                            |
 | ------- | ---------- | ----------------------------------------------------------------- |
+| 3.13    | 2026-05-14 | Require resolvable ADR ledger evidence and authority deltas       |
 | 3.12    | 2026-05-13 | Move canonical ADR record index out of README                     |
 | 3.11    | 2026-05-13 | Reject broad-only ADR ledger evidence anchors                     |
 | 3.10    | 2026-05-13 | Require concrete ADR ledger evidence in history gates             |

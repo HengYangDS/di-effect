@@ -20,10 +20,7 @@ from tests._namespace import TestNamespace
 # ============================================================================
 
 _REAL_AUTHORITY_DELTA = 'Mechanized decision update authoring safety.'
-_REAL_EVIDENCE = (
-    'tests/unit/di_effect_tooling/docs/decisions/test_update.py::'
-    'test_decision_update_rewrites_metadata_frontmatter_and_latest_ledger_row'
-)
+_REAL_EVIDENCE = '[Decision](#decision) + [Decision Change Ledger](#decision-change-ledger)'
 
 
 def _write(path: Path, text: str) -> Path:
@@ -62,6 +59,14 @@ def _decision_record(kind: str) -> str:
             '- **Scope**: Demo',
             '- **Constraints**: See [Constraints](#constraints)',
             '- **Reference map**: [{} Index](../README.md)'.format(kind),
+            '',
+            '## Context',
+            '',
+            'Why this decision exists.',
+            '',
+            '## Decision',
+            '',
+            'What this decision requires.',
             '',
             '## Decision Change Ledger',
             '',
@@ -372,6 +377,79 @@ def test_decision_update_rejects_underspecific_evidence(
     assert record.read_text(encoding='utf-8') == _decision_record('DEC')
     report = assert_failure_metadata(reports, 'Decision update')
     assert 'DEC-001: --evidence must not point only at a broad record section' in report
+
+
+def test_decision_update_rejects_unresolved_evidence_reference(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    record = _write(
+        tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md',
+        _decision_record('DEC'),
+    )
+    reports = capture_reports(monkeypatch)
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+
+    exit_code = module.run(
+        _valid_update_args(
+            record_id='DEC-001',
+            evidence='[Decision](#decision) + docs/missing-proof.md',
+        )
+    )
+
+    assert exit_code == 1
+    assert record.read_text(encoding='utf-8') == _decision_record('DEC')
+    report = assert_failure_metadata(reports, 'Decision update')
+    assert 'DEC-001: --evidence reference docs/missing-proof.md does not exist' in report
+
+
+def test_decision_update_rejects_external_evidence_reference(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    record = _write(
+        tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md',
+        _decision_record('DEC'),
+    )
+    reports = capture_reports(monkeypatch)
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+
+    exit_code = module.run(
+        _valid_update_args(
+            record_id='DEC-001',
+            evidence='[External proof](https://example.com/proof)',
+        )
+    )
+
+    assert exit_code == 1
+    assert record.read_text(encoding='utf-8') == _decision_record('DEC')
+    report = assert_failure_metadata(reports, 'Decision update')
+    assert (
+        'DEC-001: --evidence reference [External proof](https://example.com/proof) '
+        'must be repository-local'
+    ) in report
+
+
+def test_decision_update_rejects_generic_authority_delta(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    record = _write(
+        tmp_path / 'docs' / 'adr' / 'accepted' / 'adr-001-demo.md',
+        _decision_record('ADR'),
+    )
+    reports = capture_reports(monkeypatch)
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+
+    exit_code = module.run(_valid_update_args(authority_delta='version bump'))
+
+    assert exit_code == 1
+    assert record.read_text(encoding='utf-8') == _decision_record('ADR')
+    report = assert_failure_metadata(reports, 'Decision update')
+    assert 'ADR-001: --authority-delta must describe the concrete authority change' in report
 
 
 def test_decision_update_refreshes_artifacts_after_successful_write(

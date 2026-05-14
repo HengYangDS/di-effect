@@ -192,7 +192,15 @@ def _primary_record_findings(
     findings.extend(_deprecated_field_findings(rel, fields))
     findings.extend(_date_field_findings(rel, fields))
     findings.extend(_status_findings(rel, path, spec, fields))
-    findings.extend(decision_change_ledger_findings(rel, text, fields))
+    findings.extend(
+        decision_change_ledger_findings(
+            rel,
+            text,
+            fields,
+            root=root,
+            record_path=path,
+        )
+    )
     return findings
 
 

@@ -75,7 +75,8 @@ work.
   review the planned transition, then rerun without `--dry-run`.
 - Use concrete ledger evidence: body section, OpenSpec change/spec, proof, registry, or review
   artifact; do not use placeholder text such as `Decision body`, `test`, or `unit test`; do not use
-  a single broad anchor such as `[Decision](#decision)`.
+  a single broad anchor such as `[Decision](#decision)`; every evidence anchor or path must resolve
+  inside the repository.
 - Run `di-effect docs check quality dec-metadata` and `di-effect docs check quality dec-code-links`.
 
 ---
@@ -84,6 +85,7 @@ work.
 
 | Version | Date       | Change                                                            |
 | ------- | ---------- | ----------------------------------------------------------------- |
+| 1.9     | 2026-05-14 | Require resolvable DEC ledger evidence and authority deltas       |
 | 1.8     | 2026-05-13 | Move canonical DEC record index out of README                     |
 | 1.7     | 2026-05-13 | Reject broad-only DEC ledger evidence anchors                     |
 | 1.6     | 2026-05-13 | Require concrete DEC ledger evidence in history gates             |

@@ -109,7 +109,8 @@ chronological order. Editorial-only changes update `Record Review Date` without 
 
 For semantic updates after acceptance, use
 `di-effect docs decision update --from-version ... --dry-run` first, then rerun without `--dry-run`.
-Evidence must point to a body section, spec, proof, registry, or review artifact.
+Evidence must point to a resolvable body section, spec, proof, registry, or review artifact.
+Authority Delta must state the concrete authority change.
 
 | Version | Date       | Change Class | Authority Delta | Evidence                                    |
 | ------- | ---------- | ------------ | --------------- | ------------------------------------------- |
