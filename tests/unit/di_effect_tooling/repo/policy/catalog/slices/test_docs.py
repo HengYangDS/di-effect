@@ -118,6 +118,14 @@ def test_build_docs_and_reporting_steps_use_module_entrypoints() -> None:
         ),
         'Check decision version guard': build_docs_quality_check_command('decision-version-guard'),
         'Check decision boundary': build_docs_quality_check_command('decision-boundary'),
+        'Report decision staleness': build_docs_tool_command(
+            'decision',
+            'staleness',
+            '--review-window-days',
+            '90',
+            '--report-json',
+            'var/reports/governance/decision-staleness-report.json',
+        ),
         'Report decision drift radar': build_docs_tool_command(
             'decision',
             'drift',
@@ -127,6 +135,12 @@ def test_build_docs_and_reporting_steps_use_module_entrypoints() -> None:
             'HEAD',
             '--report-json',
             'var/reports/governance/decision-drift-radar.json',
+        ),
+        'Report decision spot check': build_docs_tool_command(
+            'decision',
+            'spot-check',
+            '--report-json',
+            'var/reports/governance/decision-spot-check-report.json',
         ),
         'Check superseded ADR references': build_docs_quality_check_command(
             'superseded-adr-refs', target

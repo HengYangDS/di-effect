@@ -129,7 +129,18 @@ def _family_payloads(
                 'index_path': _optional_path_text(metadata.index_path),
                 'dependency_map_path': _optional_path_text(metadata.dependency_map_path),
                 'code_links_path': metadata.code_links_path.as_posix(),
+                'template_root': str(row.get('template_root') or metadata.template_root.as_posix()),
                 'template_path': str(row.get('template_path') or ''),
+                'authority_surface': str(
+                    row.get('authority_surface') or metadata.authority_surface
+                ),
+                'authority_boundary': str(
+                    row.get('authority_boundary') or metadata.authority_boundary
+                ),
+                'index_replace_after': str(row.get('index_replace_after') or ''),
+                'index_insert_before': str(row.get('index_insert_before') or ''),
+                'dependency_map_replace_after': str(row.get('dependency_map_replace_after') or ''),
+                'dependency_map_insert_before': str(row.get('dependency_map_insert_before') or ''),
                 'records': {
                     'accepted': len(
                         [record for record in family_records if record.status == 'Accepted']

@@ -19,17 +19,33 @@ Decision artifact planning validates source and generated machine payloads again
 files. The family registry is loaded from TOML and checked against
 `resources/schema/docos/decision-family-registry.schema.json`. The manifest is rendered from current
 registry and record state, then checked against
-`resources/schema/docos/decision-record-manifest.schema.json` before artifact sync can pass.
+`resources/schema/docos/decision-record-manifest.schema.json` before artifact sync can pass. Review
+reports for staleness, drift, and spot-check JSON output validate against their tracked report
+schemas before writing so policy cannot persist malformed evidence.
+
+The generated manifest now carries the registry-owned family mechanics that make ADR and DEC
+equivalent consumers: template root/path, authority surface/boundary, index replacement anchors,
+dependency-map replacement anchors, required fields, forbidden fields, and cross-family reference
+roles. These fields remain derived from `docs/_meta/decision_families.toml`; the manifest is a
+reviewable projection, not a second authority source.
 
 The shared fallback validator is intentionally minimal but now covers the schema constructs used by
 these contracts: `const`, `minItems`, and `additionalProperties: false`. Full JSON Schema support
 remains the responsibility of optional schema libraries where those are already used.
 
-## Drift Evidence
+## Review Evidence
 
-The policy docs slice passes `--report-json var/reports/governance/decision-drift-radar.json` when
-running the decision drift radar. The report remains under the governed reports tree, so normal
-artifact policy can protect persistent evidence without turning it into a primary decision source.
+The policy docs slice passes `--report-json` for staleness, drift, and spot-check review commands.
+The reports remain under the governed reports tree, so normal artifact policy can protect
+persistent evidence without turning it into primary decision source.
+
+## MCP Target Discovery
+
+Repo-local MCP post-create and closeout paths need to know which local client config targets belong
+to a checkout even when full MCP payload rendering is unavailable or unnecessary. The projection
+module exposes `repo_local_config_paths(...)` as a narrow API that resolves target specs and
+deduplicates paths without invoking `render_local_payload`. Synchronization and inspection continue
+to own rendering and payload comparison.
 
 ## Closeout Scope
 

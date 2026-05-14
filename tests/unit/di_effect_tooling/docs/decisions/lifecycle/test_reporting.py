@@ -11,10 +11,12 @@ import pytest
 
 import di_effect_tooling.docs.decisions.lifecycle.reporting as module
 import di_effect_tooling.docs.decisions.lifecycle.review_reports as review_module
+from di_effect_tooling.docs.decisions.lifecycle._json_reports import write_optional_json_report
 from di_effect_tooling.docs.quality.decisions.decision_automation.graph import DecisionGraphEdge
 from di_effect_tooling.docs.quality.decisions.decision_automation.graph import DecisionGraphRecord
 from tests._docs_reporting_checks_support import capture_reports
 from tests._json import load_json_mapping_file
+from tests._json import write_json_mapping_file
 from tests._namespace import TestNamespace
 
 # ============================================================================
@@ -51,6 +53,31 @@ def _record_view(root: Path, record_id: str, *, reviewed: str = '2026-05-14') ->
         scope='Tooling process' if record_id.startswith('DEC') else 'Architecture boundary',
         path=root / 'docs' / record_id.lower(),
         text='## Decision\n\nConcrete ruling.\n\n## Decision Change Ledger\n',
+    )
+
+
+def _seed_decision_report_schema(
+    root: Path,
+    report_type: str,
+    *,
+    schema_version: int = 1,
+) -> None:
+    schema_name = report_type.replace('_', '-')
+    if schema_name.endswith('-report'):
+        schema_name = schema_name[: -len('-report')]
+    write_json_mapping_file(
+        root / 'resources' / 'schema' / 'docos' / f'{schema_name}-report.schema.json',
+        {
+            'additionalProperties': True,
+            'properties': {
+                'schema_version': {'const': schema_version},
+                'report_type': {'const': report_type},
+                'status': {'type': 'string'},
+            },
+            'required': ['schema_version', 'report_type', 'status'],
+            'type': 'object',
+        },
+        ensure_parent=True,
     )
 
 
@@ -128,6 +155,24 @@ def test_report_writes_schema_versioned_json(
     assert payload['report_type'] == 'decision_closeout_report'
     assert payload['status'] == 'ready'
     assert payload['primary_records'] == 2
+
+
+def test_decision_review_report_json_rejects_schema_violations(tmp_path: Path) -> None:
+    _seed_decision_report_schema(tmp_path, 'decision_spot_check_report', schema_version=2)
+    output = 'var/artifacts/docs/spot-check.json'
+
+    with pytest.raises(RuntimeError, match='decision_spot_check_report: schema violation'):
+        write_optional_json_report(
+            tmp_path,
+            output,
+            {
+                'schema_version': 1,
+                'report_type': 'decision_spot_check_report',
+                'status': 'ready',
+            },
+        )
+
+    assert not (tmp_path / output).exists()
 
 
 def test_report_fails_when_generated_artifacts_drift(
@@ -248,6 +293,8 @@ def test_staleness_reports_old_reviews_and_missing_targets(
     tmp_path: Path,
 ) -> None:
     reports = capture_reports(monkeypatch)
+    _seed_decision_report_schema(tmp_path, 'decision_staleness_report')
+    output = 'var/artifacts/docs/decision-staleness.json'
     edges = [
         DecisionGraphEdge('evidence', 'ADR-001', 'docs/missing-proof.md', 'supports ledger'),
         DecisionGraphEdge(
@@ -274,10 +321,18 @@ def test_staleness_reports_old_reviews_and_missing_targets(
     )
 
     exit_code = review_module.run_staleness(
-        TestNamespace(today='2026-05-14', review_window_days=30)
+        TestNamespace(today='2026-05-14', review_window_days=30, report_json=output)
     )
 
     assert exit_code == 0
+    payload = load_json_mapping_file(tmp_path / output)
+    assert payload['schema_version'] == 1
+    assert payload['report_type'] == 'decision_staleness_report'
+    assert payload['review_window_days'] == 30
+    assert payload['stale_records'] == [
+        {'record_id': 'ADR-001', 'reason': '133 days since review (2026-01-01)'}
+    ]
+    assert len(payload['missing_path_references']) == 2
     report, _kwargs = reports[0]
     assert 'Stale Records          : 1' in report
     assert 'Archived OpenSpec Refs : 1' in report
@@ -290,6 +345,8 @@ def test_drift_reports_changed_governed_targets(
     tmp_path: Path,
 ) -> None:
     reports = capture_reports(monkeypatch)
+    _seed_decision_report_schema(tmp_path, 'decision_drift_report')
+    output = 'var/artifacts/docs/decision-drift.json'
     edges = [
         DecisionGraphEdge(
             'implementation',
@@ -315,10 +372,21 @@ def test_drift_reports_changed_governed_targets(
     )
 
     exit_code = review_module.run_drift(
-        TestNamespace(base_ref='origin/dev', head_ref='HEAD', fail_on_findings=False)
+        TestNamespace(
+            base_ref='origin/dev',
+            head_ref='HEAD',
+            fail_on_findings=False,
+            report_json=output,
+        )
     )
 
     assert exit_code == 0
+    payload = load_json_mapping_file(tmp_path / output)
+    assert payload['schema_version'] == 1
+    assert payload['report_type'] == 'decision_drift_report'
+    assert payload['governed_changed_paths'] == ['packages/di-effect-core/src/demo.py']
+    assert payload['impacted_records'] == ['ADR-001']
+    assert payload['review_candidates'][0]['edge_type'] == 'implementation'
     report, _kwargs = reports[0]
     assert 'Governed Changed Paths : 1' in report
     assert 'Impacted Records       : 1' in report
@@ -371,6 +439,8 @@ def test_spot_check_reports_five_columns(
     tmp_path: Path,
 ) -> None:
     reports = capture_reports(monkeypatch)
+    _seed_decision_report_schema(tmp_path, 'decision_spot_check_report')
+    output = 'var/artifacts/docs/decision-spot-check.json'
     edge = DecisionGraphEdge(
         'evidence',
         'ADR-038',
@@ -398,9 +468,14 @@ def test_spot_check_reports_five_columns(
         lambda root: [],
     )
 
-    exit_code = review_module.run_spot_check(TestNamespace(records='ADR-038'))
+    exit_code = review_module.run_spot_check(TestNamespace(records='ADR-038', report_json=output))
 
     assert exit_code == 0
+    payload = load_json_mapping_file(tmp_path / output)
+    assert payload['schema_version'] == 1
+    assert payload['report_type'] == 'decision_spot_check_report'
+    assert payload['requested_records'] == ['ADR-038']
+    assert payload['checked_records'][0]['record_id'] == 'ADR-038'
     report, _kwargs = reports[0]
     assert 'position=ok; meaning=ok; role=ok; mechanism=ok; evidence=ok' in report
 

@@ -117,8 +117,9 @@ review, and local evidence capture. `di-effect docs check quality decision-confl
 blocking structural conflict detector for status, latest ledger class, path placement, duplicate
 primary IDs, and supersession contradictions. Read-model commands support `--report-json` when a
 machine consumer needs schema-versioned evidence without scraping terminal output. The policy docs
-slice persists the drift radar evidence at `var/reports/governance/decision-drift-radar.json` during
-docs-focused runs.
+slice persists staleness, drift, and spot-check evidence under `var/reports/governance/` during
+docs-focused runs, and the review report payloads are validated against tracked report schemas
+before they are written.
 
 `docs/_meta/decision_families.toml` is the machine source for family roots, template paths, metadata
 order, authority terms, forbidden fields, and cross-family reference roles. The generated
@@ -129,7 +130,9 @@ reconstructing ADR/DEC contracts from private fallback constants. The schema fil
 `resources/schema/docos/decision-family-registry.schema.json` and
 `resources/schema/docos/decision-record-manifest.schema.json` declare the machine contract shape for
 those tracked decision governance artifacts; `di-effect docs check quality decision-artifacts`
-validates both the family registry and the generated manifest against those contracts.
+validates both the family registry and the generated manifest against those contracts. The optional
+review report schemas under the same schema root validate staleness, drift, and spot-check JSON
+evidence before policy can persist it.
 
 ---
 

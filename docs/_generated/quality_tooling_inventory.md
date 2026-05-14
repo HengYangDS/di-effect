@@ -1,6 +1,6 @@
 # Quality Tooling Inventory
 
-- Policy steps: 197
+- Policy steps: 199
 - Policy tools: 147
 - Pre-commit hooks: 65
 - Pre-commit tools: 61
@@ -46,9 +46,9 @@
 
 | Mode      | Listed Steps | Will Run Steps |
 | --------- | -----------: | -------------: |
-| local     |          175 |            162 |
-| full      |          175 |            167 |
-| scheduled |          176 |            175 |
+| local     |          177 |            164 |
+| full      |          177 |            169 |
+| scheduled |          178 |            177 |
 
 ## Policy Steps
 
@@ -248,7 +248,9 @@
 | Generate OpenSpec routing signals            | `repo.openspec.routing-signals`                          | `full,local,scheduled` | \`\`                                   | `di-effect repo openspec routing-signals`                                                                                                                                                                                                |
 | Generate compliance report                   | `repo.governance.report.compliance`                      | `full,scheduled`       | `text`                                 | `di-effect repo governance report compliance`                                                                                                                                                                                            |
 | Generate format migration audit              | `repo.governance.report.format-migration`                | `full,scheduled`       | `text`                                 | `di-effect repo governance report format-migration`                                                                                                                                                                                      |
-| Report decision drift radar                  | `docs.decision`                                          | `full,local,scheduled` | `docs_ssot_adr,docs_ssot_dec`          | `di-effect docs decision drift --base-ref origin/dev --head-ref HEAD`                                                                                                                                                                    |
+| Report decision drift radar                  | `docs.decision`                                          | `full,local,scheduled` | `docs_ssot_adr,docs_ssot_dec`          | `di-effect docs decision drift --base-ref origin/dev --head-ref HEAD --report-json var/reports/governance/decision-drift-radar.json`                                                                                                     |
+| Report decision spot check                   | `docs.decision`                                          | `full,local,scheduled` | `docs_ssot_adr,docs_ssot_dec`          | `di-effect docs decision spot-check --report-json var/reports/governance/decision-spot-check-report.json`                                                                                                                                |
+| Report decision staleness                    | `docs.decision`                                          | `full,local,scheduled` | `docs_ssot_adr,docs_ssot_dec`          | `di-effect docs decision staleness --review-window-days 90 --report-json var/reports/governance/decision-staleness-report.json`                                                                                                          |
 | Run full doc checks                          | `docs.check.run`                                         | `scheduled`            | `docs`                                 | `di-effect docs check run`                                                                                                                                                                                                               |
 | Validate policy registry                     | `repo.check.governance.policy-registry`                  | `full,local,scheduled` | `policy`                               | `di-effect repo check governance policy-registry`                                                                                                                                                                                        |
 

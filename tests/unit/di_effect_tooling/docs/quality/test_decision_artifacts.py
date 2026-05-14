@@ -5,6 +5,9 @@
 # ============================================================================
 
 from pathlib import Path
+from typing import Dict
+from typing import List
+from typing import cast
 
 import pytest
 
@@ -17,6 +20,7 @@ from tests._docs_reporting_checks_support import assert_check_success
 from tests._docs_reporting_checks_support import assert_failure_metadata
 from tests._docs_reporting_checks_support import capture_lines
 from tests._docs_reporting_checks_support import capture_reports
+from tests._json import load_json_mapping_file
 from tests._namespace import TestNamespace
 from tests._toml import write_toml_text_file
 
@@ -167,9 +171,9 @@ def test_decision_artifacts_update_rewrites_indexes_and_maps(
     coverage = (tmp_path / 'docs' / '_generated' / 'decision-coverage-matrix.md').read_text(
         encoding='utf-8'
     )
-    manifest = (tmp_path / 'docs' / '_meta' / 'decision_record_manifest.json').read_text(
-        encoding='utf-8'
-    )
+    manifest_path = tmp_path / 'docs' / '_meta' / 'decision_record_manifest.json'
+    manifest = manifest_path.read_text(encoding='utf-8')
+    manifest_payload = load_json_mapping_file(manifest_path)
     assert '<!-- decision-family-summary:begin -->' in adr_readme
     assert '[adr-index.md](adr-index.md)' in adr_readme
     assert '[decision-changelog.md](../_generated/decision-changelog.md)' in adr_readme
@@ -203,6 +207,23 @@ def test_decision_artifacts_update_rewrites_indexes_and_maps(
     assert '"manifest_path": "docs/_meta/decision_record_manifest.json"' in manifest
     assert '"id": "ADR-001"' in manifest
     assert '"family": "adr"' in manifest
+    families_payload = cast(List[Dict[str, object]], manifest_payload['families'])
+    families = {str(row['prefix']): row for row in families_payload}
+    assert families['ADR']['template_root'] == 'docs/adr/templates'
+    assert families['ADR']['authority_surface'] == 'Architecture authority'
+    assert families['ADR']['index_replace_after'] == '## Index\n'
+    assert families['ADR']['dependency_map_insert_before'] == '[ref-1]:'
+    assert families['DEC']['template_root'] == 'docs/dec/templates'
+    assert families['DEC']['authority_surface'] == 'Tooling and process authority'
+    assert families['DEC']['forbidden_fields'] == ['Priority', 'Constraints']
+    assert families['DEC']['cross_family_reference_roles'] == [
+        'constrains',
+        'depends-on',
+        'governs',
+        'implements',
+        'references',
+        'supersedes',
+    ]
 
 
 def test_decision_artifacts_use_frontmatter_as_machine_truth(

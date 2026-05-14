@@ -204,6 +204,8 @@ def _row_shape_findings(rows: Sequence[Mapping[str, object]]) -> List[str]:
         for key in _REQUIRED_ROW_KEYS:
             if not _row_text(row, key):
                 findings.append(f'{label} missing required key {key}')
+        if 'forbidden_fields' not in row:
+            findings.append(f'{label} missing required key forbidden_fields')
         for key in _SEQUENCE_ROW_KEYS:
             if not string_sequence(row.get(key)):
                 findings.append(f'{label} must declare non-empty {key}')

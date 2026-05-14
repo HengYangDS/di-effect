@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "base_ref": {
+      "type": "string"
+    },
+    "changed_paths": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "findings": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "governed_changed_paths": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "head_ref": {
+      "type": "string"
+    },
+    "impacted_records": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "report_type": {
+      "const": "decision_drift_report"
+    },
+    "review_candidates": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "edge_type": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "recommendation": {
+            "type": "string"
+          },
+          "record_id": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "record_id",
+          "edge_type",
+          "target",
+          "recommendation"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "status": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "report_type",
+    "status",
+    "base_ref",
+    "head_ref",
+    "changed_paths",
+    "governed_changed_paths",
+    "impacted_records",
+    "review_candidates",
+    "findings"
+  ],
+  "type": "object"
+}

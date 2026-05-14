@@ -42,6 +42,8 @@ _SSOT_METADATA_ROOT_FALLBACK_TARGETS = (
     'docs/planning',
 )
 _DECISION_DRIFT_RADAR_REPORT_JSON = 'var/reports/governance/decision-drift-radar.json'
+_DECISION_STALENESS_REPORT_JSON = 'var/reports/governance/decision-staleness-report.json'
+_DECISION_SPOT_CHECK_REPORT_JSON = 'var/reports/governance/decision-spot-check-report.json'
 
 # ============================================================================
 # Public API
@@ -181,6 +183,18 @@ def build_docs_and_reporting_steps(
             requires=['docs_ssot_adr', 'docs_ssot_dec'],
         ),
         build_policy_step(
+            'Report decision staleness',
+            build_docs_tool_command(
+                'decision',
+                'staleness',
+                '--review-window-days',
+                '90',
+                '--report-json',
+                _DECISION_STALENESS_REPORT_JSON,
+            ),
+            requires=['docs_ssot_adr', 'docs_ssot_dec'],
+        ),
+        build_policy_step(
             'Report decision drift radar',
             build_docs_tool_command(
                 'decision',
@@ -191,6 +205,16 @@ def build_docs_and_reporting_steps(
                 'HEAD',
                 '--report-json',
                 _DECISION_DRIFT_RADAR_REPORT_JSON,
+            ),
+            requires=['docs_ssot_adr', 'docs_ssot_dec'],
+        ),
+        build_policy_step(
+            'Report decision spot check',
+            build_docs_tool_command(
+                'decision',
+                'spot-check',
+                '--report-json',
+                _DECISION_SPOT_CHECK_REPORT_JSON,
             ),
             requires=['docs_ssot_adr', 'docs_ssot_dec'],
         ),

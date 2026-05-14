@@ -3,6 +3,8 @@
     {
       "accepted_root": "docs/adr/accepted",
       "archive_root": "docs/adr/archive",
+      "authority_boundary": "Architecture invariants, runtime semantics, package ontology, and contracts.",
+      "authority_surface": "Architecture authority",
       "authority_terms": [
         "architecture",
         "boundary",
@@ -35,10 +37,14 @@
         "references",
         "supersedes"
       ],
+      "dependency_map_insert_before": "[ref-1]:",
       "dependency_map_path": "docs/adr/adr-dependency-map.md",
+      "dependency_map_replace_after": "By ADR:\n",
       "forbidden_fields": [],
       "id": "adr",
+      "index_insert_before": "---\n\n## Reading Order",
       "index_path": "docs/adr/adr-index.md",
+      "index_replace_after": "## Index\n",
       "metadata_field_order": [
         "Decision Makers",
         "Priority",
@@ -73,11 +79,14 @@
         "Reference map"
       ],
       "root": "docs/adr",
-      "template_path": "docs/adr/templates/adr-template.md"
+      "template_path": "docs/adr/templates/adr-template.md",
+      "template_root": "docs/adr/templates"
     },
     {
       "accepted_root": "docs/dec/accepted",
       "archive_root": "docs/dec/archive",
+      "authority_boundary": "Tooling, process, projection, collaboration, and command-plane choices.",
+      "authority_surface": "Tooling and process authority",
       "authority_terms": [
         "agent",
         "archive",
@@ -114,13 +123,17 @@
         "references",
         "supersedes"
       ],
+      "dependency_map_insert_before": "---\n\n## Maintenance Notes",
       "dependency_map_path": "docs/dec/dec-dependency-map.md",
+      "dependency_map_replace_after": "## Reference Map\n",
       "forbidden_fields": [
         "Priority",
         "Constraints"
       ],
       "id": "dec",
+      "index_insert_before": "---\n\n## Reading Order",
       "index_path": "docs/dec/dec-index.md",
+      "index_replace_after": "## Index\n",
       "metadata_field_order": [
         "Decision Makers",
         "Status",
@@ -151,7 +164,8 @@
         "Reference map"
       ],
       "root": "docs/dec",
-      "template_path": "docs/dec/templates/dec-template.md"
+      "template_path": "docs/dec/templates/dec-template.md",
+      "template_root": "docs/dec/templates"
     }
   ],
   "manifest_path": "docs/_meta/decision_record_manifest.json",
