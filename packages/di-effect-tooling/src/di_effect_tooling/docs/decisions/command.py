@@ -1,7 +1,7 @@
 """ADR and DEC decision-record authoring commands.
 
 Responsibility: expose mutating decision-record authoring workflows.
-Usage: invoke via ``di-effect docs decision update``.
+Usage: invoke via ``di-effect docs decision update`` or ``di-effect docs decision refresh``.
 Boundary: CLI option binding only; update mechanics live in the decision runtime.
 """
 
@@ -12,6 +12,7 @@ Boundary: CLI option binding only; update mechanics live in the decision runtime
 from typing import Optional
 
 import di_effect_tooling.docs.decisions.update as decision_update_runtime
+import di_effect_tooling.docs.quality.decisions.decision_automation.artifacts as decision_artifacts_runtime
 from di_effect_tooling.cli.runtime_support.command import run_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
@@ -25,6 +26,7 @@ from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 # ============================================================================
 
 decision_update_command = RuntimeNamespace(run=decision_update_runtime.run)
+decision_refresh_command = RuntimeNamespace(run=decision_artifacts_runtime.run)
 
 # ============================================================================
 # CLI
@@ -93,6 +95,21 @@ def _update(  # noqa: PLR0913
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_update_command.run)
+
+
+@app.command(name='refresh')
+def _refresh(
+    ctx: typer.Context,
+    update_derived: bool = typer.Option(
+        True,
+        '--refresh-derived/--check',
+        help='Refresh generated ADR/DEC indexes and dependency maps, or only check them.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(locals(), runner=decision_refresh_command.run)
 
 
 # ============================================================================

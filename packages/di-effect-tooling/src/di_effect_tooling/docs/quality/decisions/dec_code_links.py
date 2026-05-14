@@ -9,19 +9,18 @@ Boundary: DEC registry configuration only; shared runtime lives in docs.quality.
 # Imports
 # ============================================================================
 
-from pathlib import Path
-
 from di_effect_tooling.docs.quality.decisions.decision_code_links import DecisionCodeLinkSpec
 from di_effect_tooling.docs.quality.decisions.decision_code_links import run_decision_code_links
+from di_effect_tooling.docs.quality.decisions.record_family.contract import DEC_METADATA_SPEC
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
 DEC_CODE_LINK_SPEC = DecisionCodeLinkSpec(
-    prefix='DEC',
-    registry_path=Path('docs/dec/dec-code-links.md'),
-    accepted_root=Path('docs/dec/accepted'),
+    prefix=DEC_METADATA_SPEC.prefix,
+    registry_path=DEC_METADATA_SPEC.code_links_path,
+    accepted_root=DEC_METADATA_SPEC.accepted_root,
     forward_heading='## DEC to Implementation Mapping',
     reverse_heading='## Implementation to DEC Mapping',
     reverse_path_label='Implementation Path',

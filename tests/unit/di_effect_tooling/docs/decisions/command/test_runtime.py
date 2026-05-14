@@ -15,8 +15,9 @@ from tests._tooling_command_kernel_support import assert_run_prepares_cli_args_b
 # Test Data
 # ============================================================================
 
-COMMAND_ATTR = '_update'
-RUN_KWARGS = {
+UPDATE_COMMAND_ATTR = '_update'
+REFRESH_COMMAND_ATTR = '_refresh'
+UPDATE_RUN_KWARGS = {
     'record_id': 'ADR-041',
     'from_version': '1.2',
     'version': '1.3',
@@ -38,9 +39,9 @@ def test_run_prepares_cli_args_before_dispatch(monkeypatch: pytest.MonkeyPatch) 
     assert_run_prepares_cli_args_before_dispatch(
         monkeypatch,
         module,
-        command_attr=COMMAND_ATTR,
-        run_kwargs=RUN_KWARGS,
-        expected_fields=RUN_KWARGS,
+        command_attr=UPDATE_COMMAND_ATTR,
+        run_kwargs=UPDATE_RUN_KWARGS,
+        expected_fields=UPDATE_RUN_KWARGS,
         dispatch_attr='decision_update_command.run',
     )
 
@@ -49,10 +50,32 @@ def test_run_passes_explicit_runtime_runner(monkeypatch: pytest.MonkeyPatch) -> 
     assert_run_passes_explicit_runner(
         monkeypatch,
         module,
-        command_attr=COMMAND_ATTR,
-        run_kwargs=RUN_KWARGS,
-        expected_fields=RUN_KWARGS,
+        command_attr=UPDATE_COMMAND_ATTR,
+        run_kwargs=UPDATE_RUN_KWARGS,
+        expected_fields=UPDATE_RUN_KWARGS,
         runner_attr='decision_update_command.run',
+    )
+
+
+def test_refresh_prepares_cli_args_before_dispatch(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert_run_prepares_cli_args_before_dispatch(
+        monkeypatch,
+        module,
+        command_attr=REFRESH_COMMAND_ATTR,
+        run_kwargs={'update_derived': False},
+        expected_fields={'update_derived': False},
+        dispatch_attr='decision_refresh_command.run',
+    )
+
+
+def test_refresh_passes_explicit_runtime_runner(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert_run_passes_explicit_runner(
+        monkeypatch,
+        module,
+        command_attr=REFRESH_COMMAND_ATTR,
+        run_kwargs={'update_derived': True},
+        expected_fields={'update_derived': True},
+        runner_attr='decision_refresh_command.run',
     )
 
 

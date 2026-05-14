@@ -15,7 +15,6 @@ from pathlib import Path
 from typing import Dict
 from typing import Iterable
 from typing import List
-from typing import NamedTuple
 from typing import Optional
 from typing import Pattern
 from typing import Sequence
@@ -29,6 +28,7 @@ from di_effect_tooling.docs.quality.decisions._decision_ledger import (
 from di_effect_tooling.docs.quality.decisions._frontmatter_schema import (
     decision_frontmatter_findings,
 )
+from di_effect_tooling.docs.quality.decisions.record_family.model import DecisionRecordMetadataSpec
 from di_effect_tooling.docs.quality.scan_runtime import emit_findings
 from di_effect_tooling.docs.quality.scan_runtime import selected_markdown_paths
 from di_effect_tooling.repo.runtime.paths.root import repo_root
@@ -48,23 +48,6 @@ _MIN_TABLE_CELLS = 2
 # ============================================================================
 # Public API
 # ============================================================================
-
-
-class DecisionRecordMetadataSpec(NamedTuple):
-    """Concrete decision-record metadata rules for one record family."""
-
-    prefix: str
-    root: Path
-    accepted_root: Path
-    archive_root: Path
-    readme_path: Path
-    index_path: Optional[Path]
-    dependency_map_path: Optional[Path]
-    required_fields: Tuple[str, ...]
-    frontmatter_required_fields: Tuple[str, ...]
-    frontmatter_nonempty_fields: Tuple[str, ...]
-    frontmatter_allowed_fields: Tuple[str, ...]
-    readme_covers_all_records: bool
 
 
 def run_decision_record_metadata(

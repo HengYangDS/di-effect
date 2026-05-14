@@ -22,9 +22,9 @@ from typing import Tuple
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.docs.quality.decisions._frontmatter_schema import decision_frontmatter_fields
-from di_effect_tooling.docs.quality.decisions.adr_metadata import ADR_METADATA_SPEC
-from di_effect_tooling.docs.quality.decisions.dec_metadata import DEC_METADATA_SPEC
-from di_effect_tooling.docs.quality.decisions.decision_records import DecisionRecordMetadataSpec
+from di_effect_tooling.docs.quality.decisions.record_family.contract import DECISION_RECORD_FAMILIES
+from di_effect_tooling.docs.quality.decisions.record_family.model import DecisionRecordFamilySpec
+from di_effect_tooling.docs.quality.decisions.record_family.model import DecisionRecordMetadataSpec
 from di_effect_tooling.docs.quality.scan_runtime import emit_findings
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
@@ -54,31 +54,6 @@ _DecisionRecord = NamedTuple(
         ('text', str),
     ],
 )
-_DecisionArtifactSpec = NamedTuple(
-    '_DecisionArtifactSpec',
-    [
-        ('metadata', DecisionRecordMetadataSpec),
-        ('index_replace_after', str),
-        ('index_insert_before', str),
-        ('dependency_map_replace_after', str),
-        ('dependency_map_insert_before', str),
-    ],
-)
-_ADR_ARTIFACT_SPEC = _DecisionArtifactSpec(
-    metadata=ADR_METADATA_SPEC,
-    index_replace_after='## Index\n',
-    index_insert_before='---\n\n## Reading Order',
-    dependency_map_replace_after='By ADR:\n',
-    dependency_map_insert_before='[ref-1]:',
-)
-_DEC_ARTIFACT_SPEC = _DecisionArtifactSpec(
-    metadata=DEC_METADATA_SPEC,
-    index_replace_after='## Index\n',
-    index_insert_before='---\n\n## Reading Order',
-    dependency_map_replace_after='## Reference Map\n',
-    dependency_map_insert_before='---\n\n## Maintenance Notes',
-)
-_ARTIFACT_SPECS = (_ADR_ARTIFACT_SPEC, _DEC_ARTIFACT_SPEC)
 
 # ============================================================================
 # Public API
@@ -91,7 +66,7 @@ def run(args: object) -> int:
     update = bool(getattr(args, 'update_derived', False))
     findings: List[str] = []
     changed_paths: List[str] = []
-    for spec in _ARTIFACT_SPECS:
+    for spec in DECISION_RECORD_FAMILIES:
         records = _records(root, spec.metadata)
         family_changes, family_findings = _sync_family(root, spec, records, update=update)
         changed_paths.extend(family_changes)
@@ -111,7 +86,7 @@ def sync_decision_artifacts() -> List[Path]:
     """Synchronize all derived ADR/DEC artifacts and return changed paths."""
     root = repo_root()
     changed: List[Path] = []
-    for spec in _ARTIFACT_SPECS:
+    for spec in DECISION_RECORD_FAMILIES:
         records = _records(root, spec.metadata)
         changed_paths, findings = _sync_family(root, spec, records, update=True)
         if findings:
@@ -127,7 +102,7 @@ def sync_decision_artifacts() -> List[Path]:
 
 def _sync_family(
     root: Path,
-    spec: _DecisionArtifactSpec,
+    spec: DecisionRecordFamilySpec,
     records: Sequence[_DecisionRecord],
     *,
     update: bool,

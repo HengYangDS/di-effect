@@ -19,16 +19,16 @@ freshness field with `Last Updated`, `Date`, or `Updated`.
 #### Scenario: governed SSOT docs require reference map metadata
 
 - GIVEN a governed SSOT document under [`docs/`](../../../docs/README.md)
-- WHEN `packages/di-effect-tooling/src/di_effect_tooling/docs/quality/ssot_metadata.py`
-  ([source][ref-1]) validates the file
+- WHEN `packages/di-effect-tooling/src/di_effect_tooling/docs/quality/ssot_metadata.py` validates
+  the file
 - THEN the document MUST expose `Status` and `Reference map` metadata after the H1
 - AND non-ADR docs MUST expose `Last Updated`
 
 #### Scenario: governed SSOT metadata uses one parser-stable block
 
 - GIVEN a governed SSOT document under [`docs/`](../../../docs/README.md)
-- WHEN `packages/di-effect-tooling/src/di_effect_tooling/docs/quality/ssot_metadata.py`
-  ([source][ref-2]) validates the file
+- WHEN `packages/di-effect-tooling/src/di_effect_tooling/docs/quality/ssot_metadata.py` validates
+  the file
 - THEN the first non-blank lines after the H1 MUST form one contiguous metadata block
 - AND each metadata entry MUST use a top-level single-line `- **Key**:` bullet
 - AND the metadata block MUST end before body paragraphs, tables, code fences, or ordinary body
@@ -622,3 +622,26 @@ checks read-only unless a check explicitly operates on derived artifacts.
 - THEN record status, semantic version, decision change date, and record review date MUST be derived
   from frontmatter
 - AND body metadata MUST remain a validated human-readable mirror rather than the machine source
+
+### Requirement: Decision Record Family Governance
+
+ADR and DEC decision-record families MUST use one shared family contract for governed layout,
+generated artifact placement, and quality-gate coverage.
+
+#### Scenario: ADR and DEC expose matching family surfaces
+
+- GIVEN ADR and DEC primary record families under `docs/`
+- WHEN `di-effect docs check quality decision-family-symmetry` validates the repository
+- THEN each family MUST declare a landing README, accepted directory, archive directory, template
+  directory, generated index, dependency map, and implementation link registry
+- AND each family MUST use the same canonical decision frontmatter schema
+- AND family-local report directories such as `docs/adr/reports` MUST fail the gate
+
+#### Scenario: decision artifacts refresh through the decision command surface
+
+- GIVEN ADR or DEC primary records have changed
+- WHEN a maintainer runs `di-effect docs decision refresh`
+- THEN generated ADR/DEC indexes and dependency maps MUST synchronize from the shared family
+  contract
+- AND `di-effect docs decision refresh --check` MUST validate the same generated artifacts without
+  rewriting files

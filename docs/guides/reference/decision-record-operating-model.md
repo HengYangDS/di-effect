@@ -6,7 +6,7 @@ Date: 2026-05-12
 # Decision Record Operating Model
 
 - **Status**: Active
-- **Last Updated**: 2026-05-13
+- **Last Updated**: 2026-05-14
 - **Scope**: ADR and DEC lifecycle, versioning, authority, and quality gates
 - **Owner**: Architecture Committee
 - **Reference map**: [Reference Guides Index](README.md)
@@ -87,7 +87,8 @@ not the generated primary-record list.
 
 Generated decision-record indexes are synchronized into the record-index files only. A record family
 is out of sync when its README, record index, dependency map, implementation link registry, DocOS
-registry, and generated artifacts disagree about the active record set or authority boundary.
+registry, and generated artifacts disagree about the active record set or authority boundary. The
+governed family contract is checked by `di-effect docs check quality decision-family-symmetry`.
 
 ---
 
@@ -141,9 +142,9 @@ increment `Decision Version` and must not add a ledger row.
 
 Primary ADR/DEC records must use this table:
 
-| Version | Date       | Change Class | Authority Delta | Evidence                                                        |
-| ------- | ---------- | ------------ | --------------- | --------------------------------------------------------------- |
-| 1.0     | YYYY-MM-DD | Accepted     | Initial ruling  | [Problem Statement](#problem-statement) + [Decision](#decision) |
+| Version | Date       | Change Class | Authority Delta | Evidence                                                      |
+| ------- | ---------- | ------------ | --------------- | ------------------------------------------------------------- |
+| 1.0     | YYYY-MM-DD | Accepted     | Initial ruling  | [Authority Model](#authority-model) + [Lifecycle](#lifecycle) |
 
 The table is newest-first. `Authority Delta` states the concrete ruling, boundary, enforcement, or
 generated-artifact change. `Evidence` points to the body section, linked spec, implementation proof,
@@ -170,6 +171,13 @@ di-effect docs decision update ADR-041 \
 caller reviewed. Run `--dry-run` first to validate the planned transition without writing the record
 or refreshing generated artifacts, then rerun without `--dry-run` after reviewing the exact record
 path and version transition.
+
+Use the refresh command when only derived ADR/DEC indexes and dependency maps need regeneration:
+
+```bash
+di-effect docs decision refresh
+di-effect docs decision refresh --check
+```
 
 Ledger evidence must identify concrete support: a body section, OpenSpec change/spec, proof output,
 registry artifact, or review artifact. Placeholder text such as `Decision body`, `todo`, `test`,
@@ -260,6 +268,8 @@ di-effect docs check quality adr-code-links
 di-effect docs check quality dec-metadata
 di-effect docs check quality dec-code-links
 di-effect docs check quality decision-integrity
+di-effect docs check quality decision-artifacts
+di-effect docs check quality decision-family-symmetry
 di-effect docs sync registry --check
 di-effect docs artifacts control --check
 di-effect docs toctree --check
@@ -283,6 +293,8 @@ or DEC edits do not have to rediscover the governance boundary.
 
 - Add or move a primary record only with its family README, family index, dependency map,
   implementation links, and registry sync.
+- Refresh generated decision indexes and dependency maps with `di-effect docs decision refresh`
+  after adding, moving, accepting, superseding, or archiving a primary record.
 - Prefer updating an existing decision over adding a new one when the subject and authority boundary
   are unchanged.
 - Use `di-effect docs decision update --from-version ... --dry-run` before every semantic decision
@@ -299,6 +311,7 @@ or DEC edits do not have to rediscover the governance boundary.
 
 | Version | Date       | Change                                                   |
 | ------- | ---------- | -------------------------------------------------------- |
+| 2.8     | 2026-05-14 | Add family-symmetry gate and decision refresh command    |
 | 2.7     | 2026-05-14 | Require resolvable ledger evidence and delta specificity |
 | 2.6     | 2026-05-13 | Define symmetric ADR/DEC family surfaces                 |
 | 2.5     | 2026-05-13 | Reject broad-only ledger evidence anchors                |

@@ -1,6 +1,6 @@
 # Quality Tooling Inventory
 
-- Policy steps: 188
+- Policy steps: 193
 - Policy tools: 146
 - Pre-commit hooks: 65
 - Pre-commit tools: 61
@@ -24,8 +24,8 @@
 - curated-action stacks: 2
 - readme-only tool stacks: 0
 - default-proof tool stacks: 3
-- direct-referenced surfaces: 300
-- transitively covered surfaces: 300
+- direct-referenced surfaces: 301
+- transitively covered surfaces: 301
 - uncovered check surfaces:
 - uncovered run surfaces:
 - principles tracked: 11
@@ -46,9 +46,9 @@
 
 | Mode      | Listed Steps | Will Run Steps |
 | --------- | -----------: | -------------: |
-| local     |          166 |            153 |
-| full      |          166 |            158 |
-| scheduled |          167 |            166 |
+| local     |          171 |            158 |
+| full      |          171 |            163 |
+| scheduled |          172 |            171 |
 
 ## Policy Steps
 
@@ -69,6 +69,8 @@
 | Check CLI inventory                          | `docs.inventory.check`                                   | `full,local,scheduled` | `cli_inventory,docs_ssot`              | `di-effect docs inventory check`                                                                                                                                                                                                         |
 | Check CLI plugins                            | `doctor.plugins`                                         | `full,local,scheduled` | `cli_apps`                             | `di-effect doctor plugins --check`                                                                                                                                                                                                       |
 | Check CLI smoke                              | `repo.check.cli.smoke`                                   | `full,local,scheduled` | `cli_smoke`                            | `di-effect repo check cli smoke --cache`                                                                                                                                                                                                 |
+| Check DEC implementation links               | `docs.check.quality`                                     | `full,local,scheduled` | `docs_ssot_dec,packages`               | `di-effect docs check quality dec-code-links`                                                                                                                                                                                            |
+| Check DEC metadata                           | `docs.check.quality`                                     | `full,local,scheduled` | `docs_ssot_dec`                        | `di-effect docs check quality dec-metadata`                                                                                                                                                                                              |
 | Check DocOS artifacts                        | `docs.artifacts.control`                                 | `full,local,scheduled` | `config,docs,packages`                 | `di-effect docs artifacts control --check`                                                                                                                                                                                               |
 | Check GitLab branch governance contract      | `repo.branch.gitlab-governance`                          | `full,local,scheduled` | \`\`                                   | `di-effect repo branch gitlab-governance`                                                                                                                                                                                                |
 | Check IDE settings                           | `workspace.ide.sync`                                     | `full,local,scheduled` | \`\`                                   | `di-effect workspace ide sync --check --ide-dir .config/ide/pycharm`                                                                                                                                                                     |
@@ -111,6 +113,9 @@
 | Check convergence volume                     | `repo.check.governance.convergence-volume`               | `full,local,scheduled` | `python`                               | `di-effect repo check governance convergence-volume --max-net-lines 222237 --max-changed-files 9801 --max-owner-net-lines 219572`                                                                                                        |
 | Check cross-platform portability             | `repo.check.portability.cross-platform`                  | `full,scheduled`       | `text`                                 | `di-effect repo check portability cross-platform --report-path var/reports/compliance/cross-platform-portability.json`                                                                                                                   |
 | Check cross-platform portability             | `repo.check.portability.cross-platform`                  | `local`                | `text`                                 | `di-effect repo check portability cross-platform --report-path var/reports/compliance/cross-platform-portability.json --changed-only`                                                                                                    |
+| Check decision artifacts                     | `docs.check.quality`                                     | `full,local,scheduled` | `docs_ssot_adr,docs_ssot_dec`          | `di-effect docs check quality decision-artifacts`                                                                                                                                                                                        |
+| Check decision family symmetry               | `docs.check.quality`                                     | `full,local,scheduled` | `docs_ssot_adr,docs_ssot_dec`          | `di-effect docs check quality decision-family-symmetry`                                                                                                                                                                                  |
+| Check decision integrity                     | `docs.check.quality`                                     | `full,local,scheduled` | `docs_ssot_adr,docs_ssot_dec`          | `di-effect docs check quality decision-integrity`                                                                                                                                                                                        |
 | Check dependency consistency                 | `repo.check.dependencies.consistency`                    | `full,local,scheduled` | `packages,pyproject`                   | `di-effect repo check dependencies consistency`                                                                                                                                                                                          |
 | Check dependency floors                      | `repo.check.dependencies.floor`                          | `full,local,scheduled` | `requirements`                         | `di-effect repo check dependencies floor`                                                                                                                                                                                                |
 | Check deptry dependency hygiene              | `repo.check.quality.deptry`                              | `full,scheduled`       | `config,packages,pyproject`            | `di-effect repo check quality deptry`                                                                                                                                                                                                    |
