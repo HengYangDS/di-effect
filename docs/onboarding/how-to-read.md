@@ -4,46 +4,65 @@
 - **Last Updated**: 2026-05-14
 - **Reference map**: [Docs Index](../README.md)
 
-This repository is easiest to read kernel-first. Start from the source of judgment, resolve the
-subject you are touching, then read only the owner surfaces and proof lanes needed for that subject.
+Read this repository kernel-first. Start from Tao, resolve the subject you are touching, then expand
+only to the owner surfaces and proof lanes required by that subject. The goal is not maximum
+reading. The goal is correct closure with the least duplicated context.
 
-## Reading Protocol
+## Subject Closure
 
-1. Anchor on [Tao](../../system/tao.md) when a question is about judgment, boundary, compression, or
-   whether a mechanism should exist.
-1. Use [Docs Index](../README.md) to find the canonical SSOT surface for the subject.
-1. Use [Rules](../../rules/README.md) only for operating behavior: loading order, mutation
-   discipline, validation, stop conditions, and escalation.
+Before opening more documents, answer five questions:
+
+1. What governed subject is being changed or judged?
+1. Which surface owns the subject truth?
+1. Which transition path is allowed to mutate it?
+1. Which proof lane records that the transition worked?
+1. Which stop condition blocks closeout or publication?
+
+If any answer is missing, keep reading at the nearest owner surface. Do not create a new
+explanation, wrapper, or checklist to compensate for an unresolved owner.
+
+---
+
+## Authority Path
+
+1. Read [Tao](../../system/tao.md) for judgment, boundary, compression, and evidence interpretation.
+1. Use [Docs Index](../README.md) to find the canonical SSOT, ADR, DEC, guide, or runbook owner.
 1. Use [OpenSpec changes](../../openspec/changes/README.md) when a transition changes live behavior,
    acceptance semantics, or governed capability contracts.
-1. Use Chronicle, evidence directories, and gate output as the record of what actually happened.
+1. Use machine policy under `docs/_meta/` or `.config/tooling/repo/` when a schema, registry,
+   manifest, or command contract owns the fact.
+1. Use [Rules](../../rules/README.md) for operating behavior: loading order, mutation discipline,
+   validation, stop conditions, and escalation.
+1. Treat Chronicle, evidence directories, and gate output as the record of what happened.
 
 Do not read every document before acting. Resolve the smallest subject closure that can answer the
-question and expand only when authority, evidence, or proof points outside that closure.
+question, then expand when authority, evidence, or proof points outside that closure.
 
-## Onboarding Navigation
+---
 
-| Need                                              | Start                                            |
-| ------------------------------------------------- | ------------------------------------------------ |
-| First checkout and first task worktree            | [Getting Started](getting-started.md)            |
-| Current documentation zones and metadata surfaces | [SSOT Documentation Structure](doc-structure.md) |
-| Rule authority and agent worktree discipline      | [Rules Overview](rules-overview.md)              |
-| Engineering style and metadata conventions        | [Guidelines Overview](guidelines-overview.md)    |
-| Branch roles, checks, docs edits, and submit flow | [Contributing](contributing.md)                  |
+## Onboarding Entry Points
 
-## By Time Available
+- First checkout and task worktree: [Getting Started](getting-started.md).
+- Current docs zones and metadata surfaces: [SSOT Documentation Structure](doc-structure.md).
+- Rule-system entry and agent worktree discipline: [Rules Overview](rules-overview.md).
+- Engineering guideline and metadata conventions: [Guidelines Overview](guidelines-overview.md).
+- Branch roles, checks, docs edits, and review flow: [Contributing](contributing.md).
+
+---
+
+## Time Boxes
 
 ### 10 Minutes
 
 1. [Tao](../../system/tao.md)
 1. [Docs Index](../README.md)
-1. [Getting Started](getting-started.md#first-session-path)
+1. [Getting Started](getting-started.md#session-contract)
 
 ### 30 Minutes
 
 1. [Tao](../../system/tao.md)
-1. [Repository Layout](../guides/reference/repo-layout.md)
-1. [Agent Guide](../../rules/agents/agents.md), if you are operating as an agent
+1. [Repo Layout and Artifact Policy](../guides/reference/repo-layout.md)
+1. [Agent Guide](../../rules/agents/agents.md), if operating as an agent
 1. [Runbook Registry](../guides/reference/runbook-registry.md)
 
 ### 2 Hours
@@ -54,7 +73,9 @@ question and expand only when authority, evidence, or proof points outside that 
 1. [Framework Overview](../architecture/framework-overview.md)
 1. [OpenSpec Specs](../../openspec/specs/README.md)
 
-## By Role
+---
+
+## Role Closures
 
 ### Contributor
 
@@ -67,7 +88,7 @@ remote review branch is needed.
 Read [Agent Guide](../../rules/agents/agents.md),
 [Coordination](../../rules/agents/coordination.md), [Autonomy](../../rules/agents/autonomy.md), and
 the active directive from [Active Agent Directives](../../rules/agents/directives.md). Before
-tracked edits, resolve skill activation and control-plane sync-state for the affected path.
+tracked edits, resolve path-specific skill activation and keep control-plane sync-state current.
 
 ### Architecture Reviewer
 
@@ -78,7 +99,7 @@ Architecture changes must update the normative owner before lower-level guides o
 ### Data Platform Builder
 
 Start at [Data Platform Guides](../guides/data-platform/README.md), then read the relevant
-connector, PIT/CDC, runtime, or operations guide. Use ADRs only when the guide points at a durable
+connector, PIT/CDC, runtime, or operations guide. Use ADRs when a guide points at a durable
 architectural decision.
 
 ### Operator
@@ -95,21 +116,34 @@ Read [Documentation Operating Model](../guides/reference/documentation-operating
 [Document Metadata](../../rules/guidelines/metadata.md), and this onboarding folder. Treat
 `docs/_meta/` and generated catalogs as governed projections, not free-form prose.
 
-## By Goal
+---
 
-| Goal                             | Minimum closure                                                                                                                                                   |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Understand repository governance | [Tao](../../system/tao.md), [Rules](../../rules/README.md), [Agent Guide](../../rules/agents/agents.md)                                                           |
-| Implement a feature              | [Getting Started](getting-started.md), relevant OpenSpec spec, package README, focused tests                                                                      |
-| Edit documentation               | [Contributing](contributing.md#documentation-changes), [Document Metadata](../../rules/guidelines/metadata.md), [Registry Guide](../operations/registry-guide.md) |
-| Review a branch                  | [Contributing](contributing.md#branch-roles), [Runbook Registry](../guides/reference/runbook-registry.md), relevant evidence paths                                |
-| Debug CI or local gates          | [CI Contract](../operations/ci-contract.md), [CI Checklist](../operations/ci-checklist.md), [Runbook Registry](../guides/reference/runbook-registry.md)           |
+## Goal Closures
 
-## Reading Discipline
+- Repository governance: [Tao](../../system/tao.md), [Rules](../../rules/README.md), and
+  [Agent Guide](../../rules/agents/agents.md).
+- Feature implementation: [Getting Started](getting-started.md), the relevant OpenSpec spec, package
+  README, and focused tests.
+- Documentation edit: [Contributing](contributing.md#documentation-changes),
+  [Document Metadata](../../rules/guidelines/metadata.md), and
+  [Registry Guide](../operations/registry-guide.md).
+- Branch review: [Contributing](contributing.md#branch-roles),
+  [Runbook Registry](../guides/reference/runbook-registry.md), and task evidence.
+- CI or gate debugging: [CI Contract](../operations/ci-contract.md),
+  [CI Checklist](../operations/ci-checklist.md), and
+  [Runbook Registry](../guides/reference/runbook-registry.md).
 
-- Prefer canonical owner surfaces over generated views.
-- Prefer machine-readable authority over repeated prose.
-- Prefer exact `di-effect ...` runbook commands over legacy script names.
-- Stop and resolve authority when two pages claim to own the same fact.
-- Keep evidence with the transition: command output, `var/evidence/<tag>/`, generated artifacts, or
-  control-plane handoff records.
+---
+
+## Reading Stops
+
+- Stop when two pages appear to own the same fact; obey the higher authority and fix the lower
+  projection only when it is in scope.
+- Stop when command guidance is prose-only; use the
+  [Runbook Registry](../guides/reference/runbook-registry.md) or command help for exact invocation.
+- Stop when a generated view differs from owner truth; regenerate or check the projection rather
+  than editing it by hand.
+- Stop when evidence contradicts intent; treat the mismatch as a governed defect, not as a
+  documentation preference.
+- Keep transition evidence with the task: command output, `var/evidence/<tag>/`, generated
+  artifacts, or control-plane handoff records.

@@ -4,48 +4,62 @@
 - **Last Updated**: 2026-05-14
 - **Reference map**: [Docs Index](../README.md)
 
-Use this page for the first working session in a fresh checkout. The path is intentionally narrow:
-install the canonical host environment, prove that the command plane works, then do tracked work
-from a linked `task/*` worktree.
+Use this page to turn a fresh checkout into one proven local task path. It is not a tour of the
+repository. The target state is concrete: primary checkout on `dev`, canonical host environment,
+local guardrails installed, tracked edits in a linked `task/*` worktree, focused proof recorded, and
+the task ready for closeout or review export.
 
-## First Session Path
+## Session Contract
 
-| Step | Goal                                                            | Command surface                                                        |
-| ---- | --------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| 1    | Clone the repository and stay on `dev` in the primary checkout. | `git`                                                                  |
-| 2    | Converge the tracked host environment.                          | `di-effect env ...`                                                    |
-| 3    | Enable local guardrails.                                        | `di-effect repo workspace ...`                                         |
-| 4    | Create a linked task worktree before editing tracked files.     | `di-effect repo task-worktree ...`                                     |
-| 5    | Prove, commit, and either close locally or export `submit/*`.   | `di-effect policy`, `di-effect test`, `di-effect repo task-branch ...` |
+The first session is complete only when these facts are true:
 
-The public command plane is `di-effect ...`. Do not add or document alternate root scripts, direct
-package module invocations, or compatibility wrapper commands for normal repository work.
+- the primary checkout remains on `dev`;
+- the `di-effect ...` command plane resolves from the tracked Pixi host environment;
+- local git hooks and branch-role guardrails are installed;
+- tracked edits happen only in a linked `task/*` worktree;
+- proof is scoped to the changed subject before broad gates run; and
+- local finish uses closeout, while remote review uses a generated `submit/*` branch.
+
+The public command plane is `di-effect ...`. Do not document alternate root scripts, direct package
+module invocations, or compatibility wrapper commands for normal repository work.
+
+---
 
 ## Prerequisites
 
 - Git for clone, branch, commit, and push operations.
-- `pixi` on `PATH`; it is the tracked host environment authority.
+- `pixi` on `PATH`; Pixi is the tracked host environment authority.
 - A bootstrap-safe system Python so the checkout-local launcher can start.
-- Node.js matching [`.node-version`](../../.node-version) when running schema, Mermaid, or docs
-  checks.
+- Node.js matching [`.node-version`](../../.node-version) when schema, Mermaid, or docs checks run.
 
-Install `pixi` if it is missing:
+Install `pixi` only if it is missing:
 
 ```bash
 curl -fsSL https://pixi.sh/install.sh | bash
 ```
 
-## Clone
+---
+
+## Primary Checkout
 
 ```bash
 git clone <your-gitlab-url>/di-effect.git
 cd di-effect
 ```
 
-Keep this primary checkout on `dev`. It is the coordination and integration root, not the place for
-tracked implementation edits.
+The primary checkout is the coordination and integration root. Keep it on `dev`. If it already
+contains tracked dirty work, preserve that work before creating more changes:
 
-## Converge The Host Environment
+```bash
+di-effect repo task-worktree handoff-primary
+```
+
+Add `--drop-source --repair-primary` only after the handoff succeeds and you want the primary
+checkout cleaned.
+
+---
+
+## Host Environment
 
 ```bash
 di-effect env apply
@@ -54,88 +68,110 @@ di-effect env python --ensure
 ```
 
 `di-effect env apply` materializes the tracked Pixi environment from [pixi.toml](../../pixi.toml)
-and [pixi.lock](../../pixi.lock), refreshes the locked development requirements proof, and exposes
-the public `di-effect` command in the environment. Use `di-effect env python --ensure` when a shell
-or IDE needs the exact interpreter path.
+and [pixi.lock](../../pixi.lock). `di-effect env doctor` checks that the active shell is using that
+environment. `di-effect env python --ensure` prints the interpreter path for IDEs and shells that
+need an explicit binding.
 
 Repo root is not a `uv` project surface. Do not run `uv run`, `uv sync`, `uv lock`, `uv add`,
-`uv remove`, or `uv venv` at repo root; those commands create non-canonical `.venv/` and `uv.lock`
-residue. Root-level `uvx`, `uv tool`, and `uv pip ...` tool flows are acceptable when a runbook
-calls for them.
+`uv remove`, or `uv venv` at repo root. Root-level `uvx`, `uv tool`, and `uv pip ...` tool flows are
+acceptable only when a runbook calls for them.
 
-## Enable Local Guardrails
+---
+
+## Local Guardrails
 
 ```bash
 di-effect repo workspace setup-git
 ```
 
 This installs tracked hooks from [`.githooks/`](../../.githooks/), local prune defaults, and git
-maintenance. The hooks protect branch roles and run the repository proof lanes through the canonical
-command plane.
+maintenance. The hooks protect branch roles and route repository proof through the canonical command
+plane.
 
-## Create A Task Worktree
+---
 
-Create or reuse a linked task worktree before editing tracked files:
+## Task Worktree
+
+Create or reuse a linked task worktree before editing tracked files. Run this from the primary
+checkout:
 
 ```bash
 di-effect repo task-worktree create <task-id>
 cd <path-printed-by-create>
 ```
 
-The branch will be `task/<task-id>`. It is local execution state and must not be pushed. If the
-primary checkout already contains dirty tracked changes, preserve them into a task worktree first:
+The branch is `task/<task-id>`. It is local execution state and must not be pushed.
+
+For IDE work, the same command can apply the tracked PyCharm template and open the task worktree:
 
 ```bash
-di-effect repo task-worktree handoff-primary
+di-effect repo task-worktree create <task-id> --ide-apply --open-pycharm
 ```
 
-Use `--drop-source --repair-primary` only when you explicitly want the primary checkout cleaned
-after the handoff succeeds.
+---
 
-## Daily Edit Loop
+## Proof Loop
 
-Inside the task worktree:
+Run proof from inside the task worktree. Start narrow, then widen only when the subject crosses a
+contract boundary:
 
 ```bash
 di-effect control-plane sync-state
 # edit tracked files in the task scope
 di-effect policy run --mode fast --working-tree-scope
+```
+
+For doc-only changes, use the focused documentation checks in
+[Contributing](contributing.md#documentation-changes) before broad policy. For package behavior, add
+focused tests and then use the fast test lane when the affected code path warrants it:
+
+```bash
 di-effect test run --fast
+```
+
+Commit only after the focused proof is understood:
+
+```bash
 git add -A
 git commit -m "docs(scope): task-id | short summary"
 ```
 
-For doc-only slices, use the focused documentation gates listed in
-[Contributing](contributing.md#documentation-changes) before or instead of broader policy runs when
-the affected surface is small.
+---
 
-## Finish The Slice
+## Finish
 
-Local-only finish:
+Run finish commands from the primary checkout on `dev`.
+
+For local-only closure, replay and close the task branch:
 
 ```bash
 di-effect repo task-branch closeout task/<task-id> [--delete]
 ```
 
-Remote review finish:
+For remote review, export the proven task branch to the only developer-publishable branch role:
 
 ```bash
 di-effect repo task-branch export-submit task/<task-id> --push
 ```
 
 Open the merge request as `submit/<task-id> -> dev`. Developers publish only `submit/*`; `task/*`
-and `integration/*` stay local-only. Release promotion remains `dev -> master` and is handled by the
+and `integration/*` stay local-only. Release promotion remains `dev -> master` and follows the
 maintainer path.
 
-## When Something Drifts
+---
 
-| Symptom                                                 | Repair path                                                                                   |
-| ------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Tooling command is missing from the active interpreter. | `di-effect repo check runtime dev-toolchain --repair`                                         |
-| Environment proof is stale.                             | `di-effect env apply`, then `di-effect env doctor`                                            |
-| Task state or peer coordination looks stale.            | `di-effect control-plane sync-state`, then follow its `followups`                             |
-| Hosted CI templates or local CI behavior is unclear.    | [CI Contract](../operations/ci-contract.md) and [CI Checklist](../operations/ci-checklist.md) |
-| You need exact command forms.                           | [Runbook Registry](../guides/reference/runbook-registry.md)                                   |
+## Recovery Stops
+
+- Missing tool in the active interpreter: repair with
+  `di-effect repo check runtime dev-toolchain --repair`.
+- Stale environment proof: rerun `di-effect env apply`, then `di-effect env doctor`.
+- Stale task or peer coordination state: rerun `di-effect control-plane sync-state` and follow its
+  `followups`.
+- CI behavior unclear: read [CI Contract](../operations/ci-contract.md) and
+  [CI Checklist](../operations/ci-checklist.md).
+- Exact command form unclear: use [Runbook Registry](../guides/reference/runbook-registry.md).
+
+---
 
 ## Next Reading
 

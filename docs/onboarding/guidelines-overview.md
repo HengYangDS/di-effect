@@ -4,16 +4,17 @@
 - **Last Updated**: 2026-05-14
 - **Reference map**: [Guidelines](../../rules/guidelines.md)
 
-This page is a concise map to the engineering guidelines. The canonical entrypoint is
-[rules/guidelines.md](../../rules/guidelines.md), with supporting material under
-[rules/guidelines/](../../rules/guidelines/README.md).
+This page is a docs-side map to engineering guidelines. The canonical entrypoint is
+[rules/guidelines.md](../../rules/guidelines.md), with focused surfaces under
+[rules/guidelines/](../../rules/guidelines/README.md). Use this page to choose the right guideline
+surface, not as a replacement for that surface.
 
-## How To Use Guidelines
+## Guideline Boundary
 
-Guidelines are the engineering decision interface. Use them after resolving authority and before
-choosing implementation shape, doc placement, naming, metadata, or validation scope.
+Guidelines are the engineering decision interface after authority has been resolved. They help
+choose placement, implementation shape, naming, metadata, validation scope, and closeout evidence.
 
-They answer questions such as:
+Use guidelines to answer:
 
 - where a fact belongs;
 - how much abstraction a change justifies;
@@ -24,25 +25,46 @@ They answer questions such as:
 They do not replace Tao, ADRs, DECs, OpenSpec specs, or machine policy. When guidelines and a higher
 authority conflict, obey the higher authority and fix the lower projection when it is in scope.
 
+---
+
 ## Core Surfaces
 
-| Surface                                                                        | Use for                                                 |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------- |
-| [Guidelines](../../rules/guidelines.md)                                        | Progressive index and engineering decision rules        |
-| [Quick Reference](../../rules/guidelines/quick_reference.md)                   | Fast reminders while editing                            |
-| [Implementation Reference](../../rules/guidelines/implementation_reference.md) | Code structure, dependency, and validation details      |
-| [Context And Rationale](../../rules/guidelines/context_rationale.md)           | Why the guidelines exist and how to interpret tradeoffs |
-| [Document Metadata](../../rules/guidelines/metadata.md)                        | Required SSOT metadata block shape                      |
+- [Guidelines](../../rules/guidelines.md): progressive index and engineering decision rules.
+- [Scope and Boundary](../../rules/guidelines/scope_boundary.md): placement decision before editing.
+- [Quick Reference](../../rules/guidelines/quick_reference.md): fast reminders while editing.
+- [Implementation Reference](../../rules/guidelines/implementation_reference.md): code structure,
+  dependency, and validation details.
+- [Context and Rationale](../../rules/guidelines/context_rationale.md): interpretation of tradeoffs.
+- [Document Metadata](../../rules/guidelines/metadata.md): required SSOT metadata block shape.
+- [Quality Assurance](../../rules/guidelines/quality_assurance.md): closeout gate selection and
+  residual-risk checks.
 
-## Onboarding Defaults
+---
 
-- Match the existing owner surface before inventing a new one.
-- Prefer structured APIs, registries, and schemas over ad hoc parsing.
-- Keep docs native Markdown; do not add MyST/Sphinx directives to `.md` files.
+## Working Defaults
+
+- Resolve placement with [Scope and Boundary](../../rules/guidelines/scope_boundary.md) before
+  editing.
+- Use [Quick Reference](../../rules/guidelines/quick_reference.md) for non-negotiables while moving.
+- Prefer structured APIs, registries, schemas, and command help over ad hoc parsing or copied prose.
+- Keep SSOT Markdown native: no MyST or Sphinx directives in `.md` source files.
 - Keep the H1 metadata block parser-stable and immediately after the H1.
-- Use concise comments and prose that clarify ownership, action, or stop conditions.
-- Validate changed scope before broad proof lanes, then widen only when the change crosses
-  contracts.
+- Keep prose short enough to expose owner, action, evidence, or stop condition.
+- Validate changed scope before broad proof lanes; widen only when the change crosses contracts.
+
+---
+
+## Format Defaults
+
+- Use ATX headings.
+- Do not jump heading levels.
+- Let the repository normalizer place thematic breaks.
+- Avoid tables when a list carries the same information with shorter lines.
+- Keep table cells short when a table is the clearest structure.
+- Use fenced code blocks for commands and include a language marker.
+- Avoid repeating the same SSOT fact across onboarding, rules, and guides.
+
+---
 
 ## Related Pages
 

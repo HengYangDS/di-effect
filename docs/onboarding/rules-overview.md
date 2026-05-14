@@ -4,17 +4,25 @@
 - **Last Updated**: 2026-05-14
 - **Reference map**: [Rules Index](../../rules/README.md)
 
-This page is a documentation mirror for Sphinx navigation. The canonical rule entrypoint is
-[rules/README.md](../../rules/README.md); if this page and the rule source disagree, fix this page
-or the lower projection and obey the canonical rule source.
+This page is a docs-side map to the rule system. The canonical rule entrypoint is
+[rules/README.md](../../rules/README.md). If this mirror and the rule source disagree, obey the rule
+source and repair the lower projection when it is in scope.
 
-## Rule System
+## Rule Boundary
 
-Rules compile higher-authority facts into operating behavior. They do not own architecture,
-capability semantics, or command registries. A durable rule is valid only when it changes loading,
-mutation, validation, closeout, or escalation.
+Rules compile higher-authority facts into operating behavior. Use them when the question is about:
 
-Authority order:
+- loading order;
+- mutation discipline;
+- validation and proof gates;
+- closeout and publication discipline; or
+- escalation when authority conflicts.
+
+Do not use rules as a second policy store. Architecture facts, capability semantics, command
+registries, and machine-enforced paths belong to their SSOT, ADR/DEC, OpenSpec, schema, TOML, JSON,
+or runbook owner.
+
+When authorities conflict, read in this order:
 
 1. [Tao](../../system/tao.md)
 1. [Docs Index](../README.md), ADRs, DECs, and OpenSpec specs
@@ -22,32 +30,38 @@ Authority order:
 1. [Rules](../../rules/README.md)
 1. Local conventions
 
+---
+
 ## Entry Points
 
-| Need                             | Canonical surface                                                  |
-| -------------------------------- | ------------------------------------------------------------------ |
-| Rule kernel and surface coverage | [rules/README.md](../../rules/README.md)                           |
-| Agent execution protocol         | [rules/agents/agents.md](../../rules/agents/agents.md)             |
-| Active repo-wide directives      | [rules/agents/directives.md](../../rules/agents/directives.md)     |
-| Autonomy defaults                | [rules/agents/autonomy.md](../../rules/agents/autonomy.md)         |
-| Control-plane coordination       | [rules/agents/coordination.md](../../rules/agents/coordination.md) |
-| Engineering decision interface   | [rules/guidelines.md](../../rules/guidelines.md)                   |
-| Lint and prose schemas           | [rules/lint/README.md](../../rules/lint/README.md)                 |
+- [rules/README.md](../../rules/README.md): rule kernel, authority order, surface coverage, and
+  mutation discipline.
+- [rules/agents/agents.md](../../rules/agents/agents.md): agent execution protocol.
+- [rules/agents/directives.md](../../rules/agents/directives.md): active repo-wide directives.
+- [rules/agents/autonomy.md](../../rules/agents/autonomy.md): autonomy defaults and reporting.
+- [rules/agents/coordination.md](../../rules/agents/coordination.md): control-plane coordination.
+- [rules/guidelines.md](../../rules/guidelines.md): engineering decision interface.
+- [rules/lint/README.md](../../rules/lint/README.md): lint schemas and prose policy.
 
-## Working Rules That Matter During Onboarding
+---
 
-- Resolve the governed subject before creating or editing a new surface.
-- If a task requires tracked repo changes, create or reuse a linked `task/*` worktree first.
-- Keep the primary checkout on `dev` as coordination and integration root.
-- Use `di-effect ...` for public repository workflows.
-- Do not publish `task/*` or `integration/*`; export remote review through `submit/*`.
-- Treat `var/` as runtime evidence and generated state, not source truth.
-- Prefer existing owner surfaces over new wrappers, aliases, or compatibility shells.
-- Run the narrowest sufficient proof lane and keep evidence with the transition.
+## Onboarding Stops
 
-## Agent-Specific Reading
+Stop and resolve authority before continuing when:
 
-Agents should read:
+- the governed subject owner is unclear;
+- a tracked repo change is happening outside a linked `task/*` worktree;
+- command guidance introduces a noncanonical wrapper or direct module invocation;
+- a `task/*` or `integration/*` branch is about to be published;
+- generated state under `var/` or `docs/_generated/` is being treated as owner truth;
+- a wrapper, alias, deprecated shell, or compatibility surface is proposed; or
+- proof does not match the changed subject.
+
+---
+
+## Agent Path
+
+Agents should resolve the current execution protocol through:
 
 1. [Agent Guide](../../rules/agents/agents.md)
 1. [Active Agent Directives](../../rules/agents/directives.md)
@@ -55,8 +69,10 @@ Agents should read:
 1. [Coordination](../../rules/agents/coordination.md)
 1. Path-specific skill activation output from `di-effect control-plane check skill-activation`
 
-The active directive currently governs docs paths, so new or rewritten command guidance must
-converge on the `di-effect` root command plane and avoid noncanonical wrappers.
+For docs paths, current skill activation resolves to SSOT doc governance. New or rewritten command
+guidance must converge on the `di-effect` root command plane and avoid noncanonical wrappers.
+
+---
 
 ## See Also
 
