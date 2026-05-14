@@ -1,0 +1,14 @@
+# Dossier Index
+
+- **Last Updated**: 2026-05-14
+- **Status**: Exploratory index
+- **Purpose**: list the active compact research dossiers under `docs/studies`.
+
+| Dossier                                                         | Research class                       | State     | Current use                                               |
+| --------------------------------------------------------------- | ------------------------------------ | --------- | --------------------------------------------------------- |
+| [DolphinDB Evaluation](dolphindb-evaluation.md)                 | vendor and backend evaluation        | Candidate | plan a bounded POC and identify promotion surfaces        |
+| [Platform Governance Patterns](platform-governance-patterns.md) | platform operating pattern inventory | Candidate | mine reusable patterns without treating them as standards |
+
+Create new dossiers from the [research dossier template](../templates/research-dossier.md). Keep the
+root [research ledger](../README.md#research-ledger) updated when adding, promoting, or retiring a
+dossier.

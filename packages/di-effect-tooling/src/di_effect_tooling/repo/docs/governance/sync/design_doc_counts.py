@@ -68,16 +68,10 @@ def _update_table_line_count(line: str, new_count: object, column_index: int = 1
 
 
 def _align_markdown_table(lines: List[str], header_prefix: str) -> None:
-    start = None
-    for idx, line in enumerate(lines):
-        if line.strip().startswith(header_prefix):
-            start = idx
-            break
-    if start is None:
+    bounds = _table_bounds(lines, header_prefix)
+    if bounds is None:
         return
-    end = start + 1
-    while end < len(lines) and lines[end].strip().startswith('|'):
-        end += 1
+    start, end = bounds
     table_lines = [line for line in lines[start:end] if line.strip()]
     if len(table_lines) < MIN_TABLE_ROWS:
         return
@@ -95,6 +89,20 @@ def _align_markdown_table(lines: List[str], header_prefix: str) -> None:
             '| ' + ' | '.join(row[idx].ljust(widths[idx]) for idx in range(len(widths))) + ' |'
         )
     lines[start:end] = aligned
+
+
+def _table_bounds(lines: List[str], header_prefix: str) -> Optional[Tuple[int, int]]:
+    start = None
+    for idx, line in enumerate(lines):
+        if line.strip().startswith(header_prefix):
+            start = idx
+            break
+    if start is None:
+        return None
+    end = start + 1
+    while end < len(lines) and lines[end].strip().startswith('|'):
+        end += 1
+    return start, end
 
 
 def _detect_section(line: str, section: Optional[str]) -> Optional[str]:
@@ -290,13 +298,17 @@ def _update_framework_overview(
         (('| [Planning Directory](../planning/README.md)',), 'planning/README.md'),
     ]
 
-    for idx, line in enumerate(lines):
-        for tokens, key in patterns:
-            if _matches_all(line, tokens):
-                lines[idx] = _update_table_line_count(line, row_counts[key], column_index=1)
-                break
+    bounds = _table_bounds(lines, '| Document')
+    if bounds is not None:
+        start, end = bounds
+        for idx in range(start, end):
+            line = lines[idx]
+            for tokens, key in patterns:
+                if _matches_all(line, tokens):
+                    lines[idx] = _update_table_line_count(line, row_counts[key], column_index=1)
+                    break
 
-    _align_markdown_table(lines, '| Document')
+        _align_markdown_table(lines, '| Document')
 
     updated = '\n'.join(lines)
     if content.endswith('\n'):

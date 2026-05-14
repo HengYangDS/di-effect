@@ -98,8 +98,11 @@ Quick Start Paths
    :caption: Studies (Exploratory)
 
    studies/README
-   studies/platform/index
-   studies/vendors/index
+   studies/research-lifecycle
+   studies/dossiers/README
+   studies/dossiers/dolphindb-evaluation
+   studies/dossiers/platform-governance-patterns
+   studies/archive/README
 
 .. toctree::
    :maxdepth: 2
@@ -120,6 +123,7 @@ Quick Start Paths
    :caption: All Docs
 
    _generated/all_docs
-   _generated/catalog_nav
+   _generated/decision-graph
    _generated/governance_mapping
    _generated/quality_tooling_inventory
+   _generated/repo_ontology_summary

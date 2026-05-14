@@ -172,7 +172,9 @@ patterns stay in perf.
 | **Metrics/Tracing**     | Yes: basic hooks ([ADR-027](adr-027-hook-contracts.md)); audit metadata on [`Result`](../../../packages/di-effect-core/src/di_effect_core/result/base.py) | No                                                                                                                                                                       | Yes: Prometheus metrics; OpenTelemetry spans; structured logging                                 |
 | **Exceptions**          | Yes: DependencyError; ResolutionError; InvalidScopeError; ContractError; resource-limit exception family; CircuitBreakerOpenError                         | No canonical extension-only exception hierarchy                                                                                                                          | No                                                                                               |
 
-### Core Resource Limits (Existing in [constants.py](../../../packages/di-effect-core/src/di_effect_core/constants.py))
+### Core Resource Limits (Existing in constants.py)
+
+See [constants.py](../../../packages/di-effect-core/src/di_effect_core/constants.py).
 
 ```python
 # packages/di-effect-core/src/di_effect_core/constants.py
@@ -205,7 +207,9 @@ MAX_SINGLETON_CACHE_SIZE: Final[int] = 10_000  # Enforced in ScopeManager
 - Setting any limit in `DIConfig.limits` to `None` disables enforcement for that limit.
 - Defaults remain the constants above when limits are not overridden.
 
-### Core Resource Exceptions (Existing in [`exceptions/runtime/`](../../../packages/di-effect-core/src/di_effect_core/exceptions/runtime/))
+### Core Resource Exceptions (Existing in exceptions/runtime/)
+
+See the `exceptions/runtime/` package.
 
 ```python
 # packages/di-effect-core/src/di_effect_core/exceptions/runtime/_resource_limit.py

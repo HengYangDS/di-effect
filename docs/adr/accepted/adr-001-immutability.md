@@ -193,7 +193,9 @@ targets while supporting version management, concurrency safety, and deep immuta
 
 ## Rationale
 
-### MapBackend fast path - see [ADR-029](adr-029-mapbackend-strategy.md)
+### MapBackend fast path - see ADR-029
+
+See [ADR-029](adr-029-mapbackend-strategy.md).
 
 MapBackend backend selection, immutables rationale, and diagnostics are defined in
 [ADR-029](adr-029-mapbackend-strategy.md).
@@ -206,7 +208,9 @@ MapBackend backend selection, immutables rationale, and diagnostics are defined 
 - **Cross-platform**: Pure Python implementation, portable and stable.
 - **Trade-off**: Slower on hot paths than immutables; use for deep immutability.
 
-#### [`di_effect_compat.runtime.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py)
+#### di_effect_compat.runtime.attrs.frozen
+
+See [`di_effect_compat.runtime.attrs.frozen`][ref-8].
 
 - **Simple value objects**: Shallow immutability is enough for \<5 fields without nested
   collections.
@@ -405,3 +409,4 @@ supporting material only.
 [ref-5]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-6]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-7]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-8]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
