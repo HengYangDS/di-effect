@@ -64,6 +64,20 @@ work.
 
 ---
 
+## DEC Authoring Commands
+
+Use the shared decision authoring surface for lifecycle operations:
+
+- `di-effect docs decision new DEC --title ... --decision-date ... --review-date ...
+  --decision-makers ... --scope ...`
+- `di-effect docs decision update DEC-### --from-version ... --version ...`
+- `di-effect docs decision supersede DEC-### DEC-### --from-version ... --version ...`
+- `di-effect docs decision archive DEC-###`
+- `di-effect docs decision refresh`
+- `di-effect docs decision check`
+
+---
+
 ## Maintenance
 
 - Refresh [DEC Index](dec-index.md) and [DEC dependency map](dec-dependency-map.md) with
@@ -90,7 +104,9 @@ work.
   and run `di-effect docs check quality decision-artifacts --update-derived` after accepted/archive
   record changes.
 - Run `di-effect docs check quality dec-metadata` and `di-effect docs check quality dec-code-links`.
+- Run `di-effect docs check quality decision-integrity`.
 - Run `di-effect docs check quality decision-family-symmetry`.
+- Run `di-effect docs check quality decision-boundary`.
 
 ---
 
@@ -98,7 +114,7 @@ work.
 
 | Version | Date       | Change                                                            |
 | ------- | ---------- | ----------------------------------------------------------------- |
-| 1.11    | 2026-05-14 | Add create/version-guard/graph transaction guidance               |
+| 1.11    | 2026-05-14 | Add transaction-backed create plus full lifecycle authoring       |
 | 1.10    | 2026-05-14 | Add family-symmetry and generated-artifact refresh commands       |
 | 1.9     | 2026-05-14 | Require resolvable DEC ledger evidence and authority deltas       |
 | 1.8     | 2026-05-13 | Move canonical DEC record index out of README                     |

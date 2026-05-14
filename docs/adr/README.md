@@ -97,6 +97,20 @@ one blank line before the H1.
 
 ---
 
+## ADR Authoring Commands
+
+Use the shared decision authoring surface for lifecycle operations:
+
+- `di-effect docs decision new ADR --title ... --decision-date ... --review-date ...
+  --decision-makers ... --scope ...`
+- `di-effect docs decision update ADR-### --from-version ... --version ...`
+- `di-effect docs decision supersede ADR-### ADR-### --from-version ... --version ...`
+- `di-effect docs decision archive ADR-###`
+- `di-effect docs decision refresh`
+- `di-effect docs decision check`
+
+---
+
 ## ADR Author Checklist
 
 - [ ] Update the forward ADR-to-code rows in [`adr-code-links.md`](adr-code-links.md) with concrete
@@ -118,7 +132,9 @@ one blank line before the H1.
   accepted/archive record changes.
 - [ ] Run `di-effect docs check quality adr-code-links`.
 - [ ] Run `di-effect docs check quality adr-metadata`.
+- [ ] Run `di-effect docs check quality decision-integrity`.
 - [ ] Run `di-effect docs check quality decision-family-symmetry`.
+- [ ] Run `di-effect docs check quality decision-boundary`.
 
 ---
 
@@ -149,7 +165,7 @@ one blank line before the H1.
 
 | Version | Date       | Change                                                            |
 | ------- | ---------- | ----------------------------------------------------------------- |
-| 3.15    | 2026-05-14 | Add create/version-guard/graph transaction guidance               |
+| 3.15    | 2026-05-14 | Add transaction-backed create plus full lifecycle authoring       |
 | 3.14    | 2026-05-14 | Add family-symmetry and generated-artifact refresh commands       |
 | 3.13    | 2026-05-14 | Require resolvable ADR ledger evidence and authority deltas       |
 | 3.12    | 2026-05-13 | Move canonical ADR record index out of README                     |

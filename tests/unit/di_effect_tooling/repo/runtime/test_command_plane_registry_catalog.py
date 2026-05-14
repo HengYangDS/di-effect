@@ -400,10 +400,7 @@ def test_docs_family_command_plane_specs_publish_public_paths() -> None:
         ),
         'docs.decision': (
             ('docs', 'decision'),
-            'di-effect docs decision update ADR-041 --from-version 1.2 --version 1.3 '
-            '--change-date 2026-05-13 --review-date 2026-05-13 --change-class Mechanized '
-            '--authority-delta "Mechanized decision update authoring safety." --evidence '
-            '"openspec/changes/archive/2026-05-13-harden-decision-update-authoring-safety/"',
+            'di-effect docs decision check',
         ),
         'repo.check.layout.githooks': (
             ('repo', 'check', 'layout', 'githooks'),

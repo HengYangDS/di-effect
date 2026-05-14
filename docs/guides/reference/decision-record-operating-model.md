@@ -153,10 +153,28 @@ The table is newest-first. `Authority Delta` states the concrete ruling, boundar
 generated-artifact change. `Evidence` points to the body section, linked spec, implementation proof,
 registry, or generated artifact that supports the change.
 
-### Semantic Update Command
+### Authoring Command Surface
 
-Use the authoring command for semantic decision revisions instead of editing version metadata and
-ledger rows by hand:
+Use the decision authoring commands instead of editing lifecycle metadata, supersession edges, or
+derived artifacts by hand:
+
+```bash
+di-effect docs decision new ADR \
+  --title "Title" \
+  --decision-date YYYY-MM-DD \
+  --review-date YYYY-MM-DD \
+  --decision-makers "Architecture Committee | Repository Steward" \
+  --scope "Global / Package Ontology"
+
+di-effect docs decision new DEC \
+  --title "Title" \
+  --decision-date YYYY-MM-DD \
+  --review-date YYYY-MM-DD \
+  --decision-makers "Architecture Committee | Repository Steward" \
+  --scope "Repository / Tooling Governance"
+```
+
+Use `di-effect docs decision update` for semantic decision revisions:
 
 ```bash
 di-effect docs decision update ADR-041 \
@@ -177,16 +195,33 @@ path and version transition.
 
 The semantic update command constructs the next record in memory, validates the generated ledger and
 derived artifact plan, and writes the primary record plus derived decision artifacts as one local
-text
-transaction. Dry-run emits the unified diff for the planned primary-record write and does not plan
-or
-write derived artifacts.
+text transaction. Dry-run emits the unified diff for the planned primary-record write and does not
+plan or write derived artifacts.
 
-Use the refresh command when only derived ADR/DEC indexes and dependency maps need regeneration:
+Use `di-effect docs decision supersede` when one accepted record replaces another. The command marks
+the old record as `Superseded`, moves it to `archive/`, writes the reverse `Supersedes` edge onto
+the replacement record, and refreshes generated artifacts unless disabled.
 
 ```bash
+di-effect docs decision supersede ADR-041 ADR-042 \
+  --from-version 1.2 \
+  --version 1.3 \
+  --change-date 2026-05-14 \
+  --review-date 2026-05-14 \
+  --authority-delta "Supersede package ontology authority with ADR-042." \
+  --evidence "[Decision](#decision) + [Decision Change Ledger](#decision-change-ledger)" \
+  --dry-run
+```
+
+Use `di-effect docs decision archive` only for a record that already declares `Status: Superseded`
+and `Superseded By`. Use the refresh command when only derived ADR/DEC indexes and dependency maps
+need regeneration, and use `di-effect docs decision check` for the full ADR/DEC gate bundle:
+
+```bash
+di-effect docs decision archive ADR-041
 di-effect docs decision refresh
 di-effect docs decision refresh --check
+di-effect docs decision check
 ```
 
 Refresh never changes primary record authority. It only materializes derived record indexes,
@@ -323,6 +358,10 @@ di-effect docs check quality decision-integrity
 di-effect docs check quality decision-artifacts
 di-effect docs check quality decision-family-symmetry
 di-effect docs check quality decision-version-guard
+di-effect docs check quality decision-boundary
+di-effect docs check quality version-history docs/architecture docs/guides docs/adr docs/dec docs/planning
+di-effect docs decision refresh --check
+di-effect docs decision check
 di-effect docs sync registry --check
 di-effect docs artifacts control --check
 di-effect docs toctree --check
@@ -351,12 +390,19 @@ not publish `task/*` or `integration/*` branches remotely.
 
 - Add or move a primary record only with its family README, family index, dependency map,
   implementation links, and registry sync.
+- Create primary records with `di-effect docs decision new ADR ...` or
+  `di-effect docs decision new DEC ...` so the initial frontmatter, metadata mirror, and ledger row
+  start from the same schema.
 - Refresh generated decision indexes and dependency maps with `di-effect docs decision refresh`
   after adding, moving, accepting, superseding, or archiving a primary record.
 - Prefer updating an existing decision over adding a new one when the subject and authority boundary
   are unchanged.
 - Use `di-effect docs decision update --from-version ... --dry-run` before every semantic decision
   version change, then rerun without `--dry-run` after reviewing the planned transition.
+- Use `di-effect docs decision supersede ... --dry-run` before replacing a decision, then rerun
+  without `--dry-run` so the old archive move and the replacement edge land together.
+- Use `di-effect docs decision archive` only for already-superseded records; it is a move command,
+  not a substitute for a supersession decision.
 - Create a new record when the ruling changes ownership, reverses prior authority, or establishes a
   new durable boundary.
 - Do not preserve retired authority with forwarding records, alias shells, or compatibility
@@ -370,7 +416,7 @@ not publish `task/*` or `integration/*` branches remotely.
 | Version | Date       | Change                                                   |
 | ------- | ---------- | -------------------------------------------------------- |
 | 2.11    | 2026-05-14 | Canonicalize body metadata order and three-digit samples |
-| 2.10    | 2026-05-14 | Add AUTO diff base, README summary, graph audit, closeout report |
+| 2.10    | 2026-05-14 | Add graph audit, closeout report, and lifecycle authoring |
 | 2.9     | 2026-05-14 | Add create CLI, diff guard, transaction, and graph model |
 | 2.8     | 2026-05-14 | Add family-symmetry gate and decision refresh command    |
 | 2.7     | 2026-05-14 | Require resolvable ledger evidence and delta specificity |

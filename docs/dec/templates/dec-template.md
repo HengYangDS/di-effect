@@ -96,6 +96,7 @@ Key implementation details or migration steps.
   implementation paths.
 - [ ] Regenerate derived reverse rows with
   `di-effect docs check quality dec-code-links --update-derived`.
+- [ ] Refresh generated ADR/DEC indexes and dependency maps with `di-effect docs decision refresh`.
 - [ ] For semantic updates after acceptance, run
   `di-effect docs decision update --from-version ... --dry-run`, review the planned transition, then
   rerun without `--dry-run`.
@@ -105,6 +106,8 @@ Key implementation details or migration steps.
 - [ ] Run `di-effect docs check quality dec-metadata`.
 - [ ] Run `di-effect docs check quality dec-code-links`.
 - [ ] Run `di-effect docs check quality decision-integrity`.
+- [ ] Run `di-effect docs check quality decision-family-symmetry`.
+- [ ] Run `di-effect docs check quality decision-boundary`.
 
 ---
 

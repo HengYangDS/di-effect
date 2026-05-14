@@ -24,11 +24,13 @@ import di_effect_tooling.docs.quality.decisions.dec_metadata as dec_metadata_run
 import di_effect_tooling.docs.quality.decisions.decision_automation.artifacts as decision_artifacts_runtime
 import di_effect_tooling.docs.quality.decisions.decision_integrity as decision_integrity_runtime
 import di_effect_tooling.docs.quality.decisions.decision_version_guard.runtime as decision_version_guard_runtime
+import di_effect_tooling.docs.quality.decisions.record_family.boundary as decision_boundary_runtime
 import di_effect_tooling.docs.quality.decisions.record_family.symmetry as decision_family_symmetry_runtime
 import di_effect_tooling.docs.quality.markdown.lint_check as markdown_lint_check
 import di_effect_tooling.docs.quality.scan_runtime as scan_runtime
 import di_effect_tooling.docs.quality.signals.freshness as docs_freshness
 import di_effect_tooling.docs.quality.signals.metrics as doc_metrics_runtime
+import di_effect_tooling.docs.quality.version_history as version_history_runtime
 from di_effect_tooling.cli.runtime_support.cache import CACHE_PATH_OPTION
 from di_effect_tooling.cli.runtime_support.cache import cache_option
 from di_effect_tooling.cli.runtime_support.command import run_prepared_command
@@ -70,10 +72,11 @@ dec_metadata_validation = RuntimeNamespace(run=dec_metadata_runtime.run)
 decision_integrity_validation = RuntimeNamespace(run=decision_integrity_runtime.run)
 decision_artifacts_validation = RuntimeNamespace(run=decision_artifacts_runtime.run)
 decision_family_symmetry_validation = RuntimeNamespace(run=decision_family_symmetry_runtime.run)
+decision_boundary_validation = RuntimeNamespace(run=decision_boundary_runtime.run)
 decision_version_guard_validation = RuntimeNamespace(run=decision_version_guard_runtime.run)
 ssot_metadata_validation = _scan_surface('SSOT metadata')
 superseded_adr_refs_validation = _scan_surface('Superseded ADR references')
-version_history_validation = _scan_surface('Version history')
+version_history_validation = RuntimeNamespace(run=version_history_runtime.run)
 markdown_conventions_validation = _scan_surface('Markdown conventions')
 markdown_format_idempotence_runtime = _scan_surface('Markdown format idempotence')
 mermaid_rendering = RuntimeNamespace(
@@ -330,6 +333,16 @@ def _decision_version_guard(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_version_guard_validation.run)
+
+
+@app.command(name='decision-boundary')
+def _decision_boundary(
+    ctx: typer.Context,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(locals(), runner=decision_boundary_validation.run)
 
 
 @app.command(name='superseded-adr-refs')

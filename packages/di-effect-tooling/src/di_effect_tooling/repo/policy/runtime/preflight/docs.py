@@ -188,6 +188,7 @@ _COMMAND_SUBCOMMANDS = frozenset(
         'mermaid-render',
         'ssot-metadata',
         'version-history',
+        'decision-boundary',
     }
 )
 markdown_line_breaks_preflight_cache_hit = _bind_markdown_check_preflight_cache_hit(

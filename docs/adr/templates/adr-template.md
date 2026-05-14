@@ -419,6 +419,20 @@ Remove this section if scoring is not needed.
 
 ---
 
+## Author Checklist
+
+- [ ] Refresh generated ADR/DEC indexes and dependency maps with `di-effect docs decision refresh`.
+- [ ] For semantic updates after acceptance, run
+  `di-effect docs decision update --from-version ... --dry-run`, review the planned transition, then
+  rerun without `--dry-run`.
+- [ ] Run `di-effect docs check quality adr-metadata`.
+- [ ] Run `di-effect docs check quality adr-code-links`.
+- [ ] Run `di-effect docs check quality decision-integrity`.
+- [ ] Run `di-effect docs check quality decision-family-symmetry`.
+- [ ] Run `di-effect docs check quality decision-boundary`.
+
+---
+
 ## Decision Change Ledger
 
 This ledger records semantic changes to the ruling, not editorial maintenance. Use reverse

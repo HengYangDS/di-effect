@@ -16,6 +16,7 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.docs.quality.decisions.record_family.contract import DECISION_RECORD_FAMILIES
 from di_effect_tooling.docs.quality.decisions.record_family.model import DecisionRecordFamilySpec
 from di_effect_tooling.docs.quality.decisions.record_family.model import DecisionRecordMetadataSpec
@@ -42,6 +43,26 @@ _FAMILY_REQUIRED_FIELD_EXTRAS = {
     'DEC': (),
 }
 _FIELD_LINE_RE = re.compile(r'^-\s+\*\*(?P<name>[^*]+)\*\*:[ \t]*(?P<value>.*?)[ \t]*$')
+_TEMPLATE_REQUIRED_TOKENS = (
+    'Decision Record Operating Model',
+    'Decision Change Ledger',
+    'di-effect docs decision update',
+    'di-effect docs decision refresh',
+    'di-effect docs check quality decision-family-symmetry',
+    'di-effect docs check quality decision-integrity',
+    'di-effect docs check quality decision-boundary',
+)
+_README_REQUIRED_TOKENS = (
+    'di-effect docs decision create',
+    'di-effect docs decision update',
+    'di-effect docs decision supersede',
+    'di-effect docs decision archive',
+    'di-effect docs decision refresh',
+    'di-effect docs decision check',
+    'di-effect docs check quality decision-family-symmetry',
+    'di-effect docs check quality decision-integrity',
+    'di-effect docs check quality decision-boundary',
+)
 
 # ============================================================================
 # Public API
@@ -208,6 +229,8 @@ def _family_surface_findings(root: Path, family: DecisionRecordFamilySpec) -> Li
                 _format_path(root, reports_path),
             )
         )
+    findings.extend(_family_template_content_findings(root, metadata))
+    findings.extend(_family_readme_content_findings(root, metadata))
     return findings
 
 
@@ -329,6 +352,62 @@ def _path_text(value: object) -> str:
     if isinstance(value, Path):
         return value.as_posix()
     return str(value)
+
+
+def _family_template_content_findings(
+    root: Path,
+    metadata: DecisionRecordMetadataSpec,
+) -> List[str]:
+    lower = metadata.prefix.lower()
+    template_path = root / metadata.template_root / '{}-template.md'.format(lower)
+    if not template_path.is_file():
+        return []
+    return _required_token_findings(
+        metadata.prefix,
+        template_path,
+        _TEMPLATE_REQUIRED_TOKENS,
+        root=root,
+        label='template',
+    )
+
+
+def _family_readme_content_findings(
+    root: Path,
+    metadata: DecisionRecordMetadataSpec,
+) -> List[str]:
+    readme_path = root / metadata.readme_path
+    if not readme_path.is_file():
+        return []
+    return _required_token_findings(
+        metadata.prefix,
+        readme_path,
+        _README_REQUIRED_TOKENS,
+        root=root,
+        label='README',
+    )
+
+
+def _required_token_findings(
+    prefix: str,
+    path: Path,
+    tokens: Sequence[str],
+    *,
+    root: Path,
+    label: str,
+) -> List[str]:
+    text = read_text(path, encoding='utf-8')
+    findings: List[str] = []
+    for token in tokens:
+        if token not in text:
+            findings.append(
+                '{}: {} {} must mention `{}`'.format(
+                    prefix,
+                    _format_path(root, path),
+                    label,
+                    token,
+                )
+            )
+    return findings
 
 
 def _format_path(root: Path, path: Path) -> str:

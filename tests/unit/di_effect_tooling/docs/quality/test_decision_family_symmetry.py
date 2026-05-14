@@ -33,7 +33,22 @@ def _seed_family(root: Path, prefix: str) -> None:
     base = root / 'docs' / lower
     for dirname in ('accepted', 'archive', 'templates'):
         (base / dirname).mkdir(parents=True, exist_ok=True)
-    _write(base / 'README.md')
+    _write(
+        base / 'README.md',
+        '\n'.join(
+            [
+                'di-effect docs decision create',
+                'di-effect docs decision update',
+                'di-effect docs decision supersede',
+                'di-effect docs decision archive',
+                'di-effect docs decision refresh',
+                'di-effect docs decision check',
+                'di-effect docs check quality decision-family-symmetry',
+                'di-effect docs check quality decision-integrity',
+                'di-effect docs check quality decision-boundary',
+            ]
+        ),
+    )
     _write(base / '{}-index.md'.format(lower))
     _write(base / '{}-dependency-map.md'.format(lower))
     _write(base / '{}-code-links.md'.format(lower))
@@ -74,6 +89,14 @@ def _template_text(prefix: str) -> str:
             '# {}-000: Template'.format(prefix),
             '',
             *fields,
+            '',
+            'Decision Record Operating Model',
+            'Decision Change Ledger',
+            'di-effect docs decision update',
+            'di-effect docs decision refresh',
+            'di-effect docs check quality decision-family-symmetry',
+            'di-effect docs check quality decision-integrity',
+            'di-effect docs check quality decision-boundary',
             '',
         ]
     )
@@ -182,3 +205,26 @@ def test_decision_family_symmetry_rejects_contract_drift() -> None:
     )
 
     assert 'DEC: frontmatter allowed fields must match ADR' in findings
+
+
+def test_decision_family_symmetry_rejects_template_command_drift(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _seed_decision_tree(tmp_path)
+    (tmp_path / 'docs' / 'dec' / 'templates' / 'dec-template.md').write_text(
+        'Decision Change Ledger\n',
+        encoding='utf-8',
+    )
+    reports = capture_reports(monkeypatch)
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+
+    exit_code = module.run(TestNamespace())
+
+    assert exit_code == 1
+    report = assert_failure_metadata(reports, 'Decision family symmetry')
+    assert (
+        'DEC: docs/dec/templates/dec-template.md template must mention '
+        '`di-effect docs check quality decision-boundary`'
+    ) in report
