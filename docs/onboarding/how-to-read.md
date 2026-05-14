@@ -1,170 +1,115 @@
----
-Status: stable
-Date: 2026-04-14
----
-
 # How to Read SSOT Documentation
 
 - **Status**: Active
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-05-14
 - **Reference map**: [Docs Index](../README.md)
 
-Navigate and read SSOT documentation efficiently based on your role, time, and goals.
+This repository is easiest to read kernel-first. Start from the source of judgment, resolve the
+subject you are touching, then read only the owner surfaces and proof lanes needed for that subject.
+
+## Reading Protocol
+
+1. Anchor on [Tao](../../system/tao.md) when a question is about judgment, boundary, compression, or
+   whether a mechanism should exist.
+1. Use [Docs Index](../README.md) to find the canonical SSOT surface for the subject.
+1. Use [Rules](../../rules/README.md) only for operating behavior: loading order, mutation
+   discipline, validation, stop conditions, and escalation.
+1. Use [OpenSpec changes](../../openspec/changes/README.md) when a transition changes live behavior,
+   acceptance semantics, or governed capability contracts.
+1. Use Chronicle, evidence directories, and gate output as the record of what actually happened.
+
+Do not read every document before acting. Resolve the smallest subject closure that can answer the
+question and expand only when authority, evidence, or proof points outside that closure.
 
 ## Onboarding Navigation
 
-- [Getting Started](getting-started.md) - first-session setup and baseline commands
-- [Doc Structure](doc-structure.md) - understand the current SSOT layout
-- [Rules Overview](rules-overview.md) - rule entry points and canonical sources
-- [Guidelines Overview](guidelines-overview.md) - development guidelines mirror and canonical links
-- [Contributing](contributing.md) - contribution expectations for docs and code
+| Need                                              | Start                                            |
+| ------------------------------------------------- | ------------------------------------------------ |
+| First checkout and first task worktree            | [Getting Started](getting-started.md)            |
+| Current documentation zones and metadata surfaces | [SSOT Documentation Structure](doc-structure.md) |
+| Rule authority and agent worktree discipline      | [Rules Overview](rules-overview.md)              |
+| Engineering style and metadata conventions        | [Guidelines Overview](guidelines-overview.md)    |
+| Branch roles, checks, docs edits, and submit flow | [Contributing](contributing.md)                  |
 
----
+## By Time Available
 
-## 🎯 By Time Available
+### 10 Minutes
 
-### 5 Minutes
-
-1. [Quick Reference](../guides/reference/quick-reference.md) (5 min)
+1. [Tao](../../system/tao.md)
+1. [Docs Index](../README.md)
+1. [Getting Started](getting-started.md#first-session-path)
 
 ### 30 Minutes
 
-1. [Quick Reference](../guides/reference/quick-reference.md) (5 min)
-1. [Quick Start Guide][ref-1] (20 min)
-1. [Code Examples](../guides/usage/code-examples.md) - browse (5 min)
+1. [Tao](../../system/tao.md)
+1. [Repository Layout](../guides/reference/repo-layout.md)
+1. [Agent Guide](../../rules/agents/agents.md), if you are operating as an agent
+1. [Runbook Registry](../guides/reference/runbook-registry.md)
 
-### 2 Hours (Foundation)
+### 2 Hours
 
-1. [Project Status](../architecture/framework-overview.md) (15 min)
-1. [Quick Start Guide][ref-2] (30 min)
-1. [Layers & DSL](../architecture/architecture-layers.md) (40 min)
-1. [Core Types](../architecture/type-system.md) (35 min)
+1. [Docs Index](../README.md#kernel-first-entry)
+1. [ADR Index](../adr/adr-index.md)
+1. [DEC Index](../dec/dec-index.md)
+1. [Framework Overview](../architecture/framework-overview.md)
+1. [OpenSpec Specs](../../openspec/specs/README.md)
 
----
+## By Role
 
-## 👤 By Role
+### Contributor
 
-### New Developer
+Read [Getting Started](getting-started.md), then [Contributing](contributing.md). Keep the primary
+checkout on `dev`, implement from a linked `task/*` worktree, and publish only `submit/*` when a
+remote review branch is needed.
 
-**Week 1 Learning Path**:
+### Agent
 
-- **Day 1**: [Quick Reference](../guides/reference/quick-reference.md) -> [Quick Start Guide][ref-3]
-  -> [Developer Cheatsheet](../guides/reference/developer-cheatsheet.md)
-- **Day 2-3**: [Layers & DSL](../architecture/architecture-layers.md) ->
-  [Core Types](../architecture/type-system.md) -> [Code Examples](../guides/usage/code-examples.md)
-- **Day 4-5**: [Implementation Guide](../architecture/implementation-roadmap.md) (selective) ->
-  [Testing Strategy][ref-4]
+Read [Agent Guide](../../rules/agents/agents.md),
+[Coordination](../../rules/agents/coordination.md), [Autonomy](../../rules/agents/autonomy.md), and
+the active directive from [Active Agent Directives](../../rules/agents/directives.md). Before
+tracked edits, resolve skill activation and control-plane sync-state for the affected path.
 
-**Essential Docs**:
+### Architecture Reviewer
 
-1. [Quick Reference](../guides/reference/quick-reference.md) (5 min)
-1. [Quick Start Guide][ref-5] (30 min)
-1. [Code Examples](../guides/usage/code-examples.md) (browse)
-1. [Developer Cheatsheet](../guides/reference/developer-cheatsheet.md) (reference)
+Read [Tao](../../system/tao.md), [Architecture README](../architecture/README.md),
+[ADR Index](../adr/adr-index.md), [DEC Index](../dec/dec-index.md), and relevant OpenSpec specs.
+Architecture changes must update the normative owner before lower-level guides or projections.
 
-### Technical Architect
+### Data Platform Builder
 
-**Foundation (2h)**:
+Start at [Data Platform Guides](../guides/data-platform/README.md), then read the relevant
+connector, PIT/CDC, runtime, or operations guide. Use ADRs only when the guide points at a durable
+architectural decision.
 
-1. [Project Status](../architecture/framework-overview.md) (15 min)
-1. [Layers & DSL](../architecture/architecture-layers.md) (40 min)
-1. [Concurrency & Graph][ref-6] (20 min)
-1. [Core Types](../architecture/type-system.md) (40 min)
+### Operator
 
-**Key ADRs (3h)**:
+Start with [Runbook Registry](../guides/reference/runbook-registry.md),
+[CI Contract](../operations/ci-contract.md), [CI Checklist](../operations/ci-checklist.md), and
+runtime guides under [Operations](../operations/). Prefer exact runbook commands over ad hoc shell
+recipes.
 
-- [ADR-001: Immutability](../adr/accepted/adr-001-immutability.md),
-  [ADR-002: Five-Layer Architecture](../adr/accepted/adr-002-effect-five-layer.md),
-  [ADR-023: Result Type Definition](../adr/accepted/adr-023-result-type-definition.md)
-- [ADR-005: Scope Abstraction](../adr/accepted/adr-005-scope-abstraction.md),
-  [ADR-013: Progressive Compilation][ref-7],
-  [ADR-029: MapBackend Strategy](../adr/accepted/adr-029-mapbackend-strategy.md)
+### Documentation Maintainer
 
-### Data Engineer
+Read [Documentation Operating Model](../guides/reference/documentation-operating-model.md),
+[Registry Guide](../operations/registry-guide.md),
+[Document Metadata](../../rules/guidelines/metadata.md), and this onboarding folder. Treat
+`docs/_meta/` and generated catalogs as governed projections, not free-form prose.
 
-**Pipeline Focus (3h)**:
+## By Goal
 
-1. [Data Platform Overview](../guides/data-platform/README.md#data-platform---overview) (30 min)
-1. [Connectors Overview](../guides/data-platform/connectors.md) (40 min)
-1. [PIT Foundations](../guides/data-platform/pit-cdc/foundations.md) (50 min)
-1. [Spec Plan Runner](../guides/data-platform/spec-plan-runner.md) (60 min)
+| Goal                             | Minimum closure                                                                                                                                                   |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Understand repository governance | [Tao](../../system/tao.md), [Rules](../../rules/README.md), [Agent Guide](../../rules/agents/agents.md)                                                           |
+| Implement a feature              | [Getting Started](getting-started.md), relevant OpenSpec spec, package README, focused tests                                                                      |
+| Edit documentation               | [Contributing](contributing.md#documentation-changes), [Document Metadata](../../rules/guidelines/metadata.md), [Registry Guide](../operations/registry-guide.md) |
+| Review a branch                  | [Contributing](contributing.md#branch-roles), [Runbook Registry](../guides/reference/runbook-registry.md), relevant evidence paths                                |
+| Debug CI or local gates          | [CI Contract](../operations/ci-contract.md), [CI Checklist](../operations/ci-checklist.md), [Runbook Registry](../guides/reference/runbook-registry.md)           |
 
-### SRE / DevOps
+## Reading Discipline
 
-**Operations Focus (2h)**:
-
-1. [Runbook Registry](../guides/reference/runbook-registry.md) (10 min)
-1. [Operations Guide](../guides/data-platform/operations.md) (60 min)
-1. [Performance Tuning](../guides/perf/README.md) (30 min)
-1. [Troubleshooting](../guides/perf/troubleshooting.md) (20 min)
-
----
-
-## 🎓 By Goal
-
-### "Understand Architecture"
-
-1. [Project Status](../architecture/framework-overview.md) (15 min)
-1. [Layers & DSL](../architecture/architecture-layers.md) (40 min)
-1. [ADR-002: Five-Layer Architecture](../adr/accepted/adr-002-effect-five-layer.md) (20 min)
-1. [Concurrency & Graph][ref-8] (20 min)
-
-### "Implement Feature"
-
-1. [Implementation Guide](../architecture/implementation-roadmap.md) (90 min, selective)
-1. [Core Types](../architecture/type-system.md) (40 min, reference)
-1. [DI System][ref-9] (50 min, reference)
-1. [Testing Strategy][ref-10] (35 min)
-
-### "Optimize Performance"
-
-1. [Performance Benchmarks](../guides/perf/benchmarks.md) (20 min)
-1. [Optimization Strategy][ref-11] (30 min)
-1. [Performance Tuning Guide](../guides/perf/resource-limits-tuning.md) (40 min)
-1. [Troubleshooting](../guides/perf/troubleshooting.md) (20 min)
-
-### "Build Data Pipeline"
-
-1. [Data Platform Overview](../guides/data-platform/README.md#data-platform---overview) (30 min)
-1. [Connectors Overview](../guides/data-platform/connectors.md) (40 min)
-1. [PIT Foundations](../guides/data-platform/pit-cdc/foundations.md) (50 min)
-1. [ADR-034: Pipeline DSL Specification][ref-12] (30 min)
-
----
-
-## 📖 Reading Tips
-
-### Efficient Reading
-
-1. **Start with summaries** at the top of documents
-1. **Use jump links** in tables of contents for navigation
-1. **Read selectively** - focus on sections relevant to your current task
-1. **Keep reference docs open**: Glossary, Cheatsheet, Quick Reference
-1. **Follow cross-references** only when the relevant scope requires it (avoid rabbit holes)
-
-### When Stuck
-
-1. Check [FAQ][ref-13]
-1. Search [Glossary](../guides/reference/glossary.md)
-1. Review [Code Examples](../guides/usage/code-examples.md)
-1. Check [Troubleshooting Guide](../guides/perf/troubleshooting.md)
-
-### Finding Information
-
-- **Concepts**: Use Glossary → Core docs → ADRs
-- **Implementation**: Use Implementation Guide → Code Examples
-- **Debugging**: Use Troubleshooting → Runbooks → Operations guides
-
-[ref-1]: ../architecture/framework-overview-quick-start-and-examples.md#quick-start-guide
-[ref-10]: ../architecture/implementation-reference/testing-and-acceptance-standards.md
-[ref-11]: ../architecture/implementation-roadmap/unified-optimization-strategy.md
-[ref-12]: ../adr/accepted/adr-034-pipeline-dsl-specification.md
-[ref-13]: ../architecture/framework-overview-quick-start-and-examples.md#examples-and-faq
-[ref-2]: ../architecture/framework-overview-quick-start-and-examples.md#quick-start-guide
-[ref-3]: ../architecture/framework-overview-quick-start-and-examples.md#quick-start-guide
-[ref-4]: ../architecture/implementation-reference/testing-and-acceptance-standards.md
-[ref-5]: ../architecture/framework-overview-quick-start-and-examples.md#quick-start-guide
-[ref-6]: ../architecture/architecture-layers/module-dependencies-and-extensions.md
-[ref-7]: ../adr/accepted/adr-013-progressive-compilation.md
-[ref-8]: ../architecture/architecture-layers/module-dependencies-and-extensions.md
-[ref-9]: ../architecture/implementation-reference/dependency-injection-system-implementation.md
+- Prefer canonical owner surfaces over generated views.
+- Prefer machine-readable authority over repeated prose.
+- Prefer exact `di-effect ...` runbook commands over legacy script names.
+- Stop and resolve authority when two pages claim to own the same fact.
+- Keep evidence with the transition: command output, `var/evidence/<tag>/`, generated artifacts, or
+  control-plane handoff records.

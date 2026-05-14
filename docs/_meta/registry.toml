@@ -2,7 +2,7 @@
 version = 1
 status = "active"
 owner = "architecture-committee"
-updated = "2026-05-13"
+updated = "2026-05-14"
 source = "docos"
 
 [[domains]]
@@ -2712,7 +2712,7 @@ notes = ""
 [[documents]]
 doc_id = "DOC-ONBOARD-004"
 path = "onboarding/guidelines-overview.md"
-title = "Guidelines"
+title = "Guidelines Overview"
 type = "spec"
 domain = "ONBOARD"
 status = "active"
@@ -2744,7 +2744,7 @@ notes = ""
 [[documents]]
 doc_id = "DOC-ONBOARD-006"
 path = "onboarding/rules-overview.md"
-title = "Rules (Docs Mirror)"
+title = "Rules Overview"
 type = "spec"
 domain = "ONBOARD"
 status = "active"

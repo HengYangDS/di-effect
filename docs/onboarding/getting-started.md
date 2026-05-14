@@ -1,174 +1,146 @@
----
-Status: stable
-Date: 2026-04-14
----
-
 # Getting Started
 
-- **Last Updated**: 2026-04-23
+- **Status**: Active
+- **Last Updated**: 2026-05-14
 - **Reference map**: [Docs Index](../README.md)
 
-One-page setup for a new contributor cloning the repository on a clean machine.
+Use this page for the first working session in a fresh checkout. The path is intentionally narrow:
+install the canonical host environment, prove that the command plane works, then do tracked work
+from a linked `task/*` worktree.
+
+## First Session Path
+
+| Step | Goal                                                            | Command surface                                                        |
+| ---- | --------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| 1    | Clone the repository and stay on `dev` in the primary checkout. | `git`                                                                  |
+| 2    | Converge the tracked host environment.                          | `di-effect env ...`                                                    |
+| 3    | Enable local guardrails.                                        | `di-effect repo workspace ...`                                         |
+| 4    | Create a linked task worktree before editing tracked files.     | `di-effect repo task-worktree ...`                                     |
+| 5    | Prove, commit, and either close locally or export `submit/*`.   | `di-effect policy`, `di-effect test`, `di-effect repo task-branch ...` |
+
+The public command plane is `di-effect ...`. Do not add or document alternate root scripts, direct
+package module invocations, or compatibility wrapper commands for normal repository work.
 
 ## Prerequisites
 
-- Git (for clone/pull/push)
-- `pixi` on `PATH` (canonical host env authority)
-- A system Python interpreter for bootstrap-safe repo commands
-- Node.js major version from [`.node-version`](../../.node-version) when running doc/schema checks
+- Git for clone, branch, commit, and push operations.
+- `pixi` on `PATH`; it is the tracked host environment authority.
+- A bootstrap-safe system Python so the checkout-local launcher can start.
+- Node.js matching [`.node-version`](../../.node-version) when running schema, Mermaid, or docs
+  checks.
 
-If `pixi` is missing, install it first:
+Install `pixi` if it is missing:
 
 ```bash
 curl -fsSL https://pixi.sh/install.sh | bash
 ```
 
----
-
-## Clone and Enter Repo
+## Clone
 
 ```bash
 git clone <your-gitlab-url>/di-effect.git
 cd di-effect
 ```
 
----
+Keep this primary checkout on `dev`. It is the coordination and integration root, not the place for
+tracked implementation edits.
 
-## Create Canonical Host Env
+## Converge The Host Environment
 
 ```bash
 di-effect env apply
 di-effect env doctor
-```
-
-The canonical host env contract lives in [host_env.toml](../../.config/tooling/repo/host_env.toml)
-and [pixi.toml](../../pixi.toml) plus the tracked lock [pixi.lock](../../pixi.lock). `pixi`
-materializes the host env under `.pixi/envs/di-effect` for the active worktree. `apply` replays the
-locked pixi environment, performs the lock-first `dev` sync, and records the local requirements
-proof used by `doctor`. It also writes the environment-local `bin/di-effect` command shim, so
-`pixi shell -e di-effect` and IDE env PATHs resolve the public command plane. .pixi/ is a root-local
-ignored tool materialization, not a `var/` artifact bucket. The repository no longer treats `.venv`,
-`venv`, or `var/venvs/dev` as canonical development surfaces. Do not run `uv run`, `uv sync`,
-`uv lock`, `uv add`, `uv remove`, or `uv venv` from repo root. Those commands treat the root
-`pyproject.toml` as a uv project and materialize `.venv/` plus `uv.lock`. If `uv` is needed at root,
-keep it to `uvx`, `uv tool`, or `uv pip ...`.
-
----
-
-## Resolve Active Interpreter
-
-```bash
 di-effect env python --ensure
 ```
 
-If you want plain `python` in your shell to point at the canonical env, activate the tracked pixi
-environment with `pixi shell -e di-effect`. This command ensures the canonical interpreter exists,
-syncs the locked `dev` requirements when the local proof is stale, and prints the interpreter path.
-Use `di-effect env apply` when you want the full host-env status report in addition to convergence.
-After `apply`, the same activated env also exposes the public `di-effect` command through its
-environment-local shim.
+`di-effect env apply` materializes the tracked Pixi environment from [pixi.toml](../../pixi.toml)
+and [pixi.lock](../../pixi.lock), refreshes the locked development requirements proof, and exposes
+the public `di-effect` command in the environment. Use `di-effect env python --ensure` when a shell
+or IDE needs the exact interpreter path.
 
-After the canonical env is available, use the public `di-effect ...` command plane for repository
-workflows.
+Repo root is not a `uv` project surface. Do not run `uv run`, `uv sync`, `uv lock`, `uv add`,
+`uv remove`, or `uv venv` at repo root; those commands create non-canonical `.venv/` and `uv.lock`
+residue. Root-level `uvx`, `uv tool`, and `uv pip ...` tool flows are acceptable when a runbook
+calls for them.
 
----
-
-## Optional Profiles
-
-Keep the tracked host env on the baseline `dev` group. Install optional pydantic profiles only in
-purpose-built non-shared envs, and use at most one pydantic2 profile per env.
-
-If the active host interpreter drifts after setup and `mdformat` / `pre_commit` disappear, repair it
-in place:
-
-```bash
-di-effect repo check runtime dev-toolchain --repair
-```
-
----
-
-## First Verification
-
-```bash
-di-effect policy run --mode fast --working-tree-scope
-di-effect test run --fast
-```
-
----
-
-## Enable Local Guardrails (Recommended)
+## Enable Local Guardrails
 
 ```bash
 di-effect repo workspace setup-git
 ```
 
-This wires the tracked `.githooks` suite, local prune defaults, and git maintenance registration. It
-also enables repo `pre-push` guardrails (collaboration hardening + fast local CI). Branch-policy
-break-glass keeps the push proof lane explicit; use the full skip only when the whole push lane must
-be bypassed:
+This installs tracked hooks from [`.githooks/`](../../.githooks/), local prune defaults, and git
+maintenance. The hooks protect branch roles and run the repository proof lanes through the canonical
+command plane.
+
+## Create A Task Worktree
+
+Create or reuse a linked task worktree before editing tracked files:
 
 ```bash
-DI_EFFECT_HOOKS='push=strict/branch' git push
-DI_EFFECT_HOOKS='push=skip' git push
+di-effect repo task-worktree create <task-id>
+cd <path-printed-by-create>
 ```
 
-Run all hooks before opening MR:
+The branch will be `task/<task-id>`. It is local execution state and must not be pushed. If the
+primary checkout already contains dirty tracked changes, preserve them into a task worktree first:
 
 ```bash
-di-effect repo pre-commit run --all-files --hook-stage manual --color
+di-effect repo task-worktree handoff-primary
 ```
 
----
+Use `--drop-source --repair-primary` only when you explicitly want the primary checkout cleaned
+after the handoff succeeds.
 
-## Daily Collaboration Loop
+## Daily Edit Loop
+
+Inside the task worktree:
 
 ```bash
-di-effect repo task-worktree create task/<topic>
-cd <created-task-worktree>
-# code changes
+di-effect control-plane sync-state
+# edit tracked files in the task scope
 di-effect policy run --mode fast --working-tree-scope
 di-effect test run --fast
 git add -A
-git commit -m "feat(scope): short summary"
-di-effect repo task-branch export-submit task/<topic> --push
+git commit -m "docs(scope): task-id | short summary"
 ```
 
-Open MR `submit/<topic> -> dev`.
+For doc-only slices, use the focused documentation gates listed in
+[Contributing](contributing.md#documentation-changes) before or instead of broader policy runs when
+the affected surface is small.
 
----
+## Finish The Slice
 
-## Proactive Auto-Hardening (Recommended)
-
-Run these commands periodically (or before merge) to refresh collaboration evidence and inspect
-opportunity drift:
+Local-only finish:
 
 ```bash
-di-effect repo governance report handoff-recovery
-di-effect repo opportunity refactor-scan
+di-effect repo task-branch closeout task/<task-id> [--delete]
 ```
 
-For unattended daily maintenance cycles with evidence logging:
+Remote review finish:
 
 ```bash
-di-effect repo autonomy single-agent --profile daily --stage full --invocation-trigger scheduled --invocation-reason auto_daily --enable-opportunity-discovery --verify-mode fast
+di-effect repo task-branch export-submit task/<task-id> --push
 ```
 
----
+Open the merge request as `submit/<task-id> -> dev`. Developers publish only `submit/*`; `task/*`
+and `integration/*` stay local-only. Release promotion remains `dev -> master` and is handled by the
+maintainer path.
 
-## Cross-Environment Reproducibility Notes
+## When Something Drifts
 
-- Prefer lockfiles (`*.lock`) over floating `*.txt` in team workflows.
-- Keep the canonical development baseline in the tracked host env rather than repo-local
-  virtualenvs.
-- Keep Node major aligned with [`.node-version`](../../.node-version) for Mermaid/Spectral checks.
-- Keep local overrides in untracked file `.config/env/integration/.env.integration.local`, seeded
-  from [`.env.integration.example`](../../.config/env/integration/.env.integration.example).
-- Keep local overrides in untracked file `.config/env/tools/.env.tools.local`, seeded from
-  [`.env.tools.example`](../../.config/env/tools/.env.tools.example).
+| Symptom                                                 | Repair path                                                                                   |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Tooling command is missing from the active interpreter. | `di-effect repo check runtime dev-toolchain --repair`                                         |
+| Environment proof is stale.                             | `di-effect env apply`, then `di-effect env doctor`                                            |
+| Task state or peer coordination looks stale.            | `di-effect control-plane sync-state`, then follow its `followups`                             |
+| Hosted CI templates or local CI behavior is unclear.    | [CI Contract](../operations/ci-contract.md) and [CI Checklist](../operations/ci-checklist.md) |
+| You need exact command forms.                           | [Runbook Registry](../guides/reference/runbook-registry.md)                                   |
 
-For full command catalog and advanced workflows, see:
+## Next Reading
 
-- [Runbook Registry](../guides/reference/runbook-registry.md)
-- [Environment Setup Runbook][ref-1]
-
-[ref-1]: ../guides/reference/runbook-registry.md#runbook-environment-setup
+1. [How to Read SSOT Documentation](how-to-read.md)
+1. [SSOT Documentation Structure](doc-structure.md)
+1. [Rules Overview](rules-overview.md)
+1. [Guidelines Overview](guidelines-overview.md)
+1. [Contributing](contributing.md)
