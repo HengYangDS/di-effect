@@ -106,3 +106,13 @@ surface directly instead of introducing second shared passthrough wrappers.
 - WHEN maintainers evaluate helper ownership for that capability
 - THEN the tracked authority policy MUST classify it as `stdlib_same_name` or `local_shim`
 - AND the capability MUST still resolve to exactly one canonical owner contract
+
+#### Scenario: compat package README mirrors the portability authority
+
+- GIVEN `.config/tooling/repo/python_portability_authority.toml` declares canonical modules under
+  the `di_effect_compat` namespace
+- WHEN maintainers update the human-readable canonical module list in
+  `packages/di-effect-compat/README.md`
+- THEN the README list MUST mirror the tracked portability authority policy
+- AND the README MUST NOT introduce compatibility modules, aliases, or package-root exports that are
+  absent from the tracked policy

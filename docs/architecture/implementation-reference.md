@@ -14,9 +14,11 @@ listing, or phase implementation plan.
 
 ## Authority Trace
 
-This implementation map is derived from package source trees and package READMEs, especially
-[`di-effect-core`](../../packages/di-effect-core/README.md) and
-[`di-effect-compat`](../../packages/di-effect-compat/README.md). It points to owners; it does not
+This implementation map is derived from package source trees, package READMEs, and the tracked
+Python portability authority policy, especially
+[`di-effect-core`](../../packages/di-effect-core/README.md),
+[`di-effect-compat`](../../packages/di-effect-compat/README.md), and
+[`.config/tooling/repo/python_portability_authority.toml`][ref-1]. It points to owners; it does not
 define public API by itself.
 
 ## Core Runtime Modules
@@ -42,25 +44,31 @@ define public API by itself.
 
 ## Compatibility Boundary
 
-[`di-effect-compat`](../../packages/di-effect-compat/README.md) owns Python-version and library
-compatibility. The architecture-approved modules are the package README's canonical modules,
-including `di_effect_compat.runtime.attrs`, `di_effect_compat.runtime.cache`,
-`di_effect_compat.runtime.dispatch`, `di_effect_compat.runtime.map_backend`,
-`di_effect_compat.packaging.*`, `di_effect_compat.stdlib.*`, and `di_effect_compat.typing.dynamic`.
+[`di-effect-compat`](../../packages/di-effect-compat/README.md) owns Python-version, optional-SDK,
+dynamic-typing, stdlib, packaging, and persistent-map compatibility. The approved modules are
+governed by [`.config/tooling/repo/python_portability_authority.toml`][ref-1] and mirrored in the
+package README.
 
 Do not add compatibility helpers in core, tooling, or architecture docs to preserve old caller
 names.
 
-## Extension Packages
+## Support And Extension Packages
 
 | Package       | Primary source of truth                                                                                                                                                                                  |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Contracts     | [`packages/di-effect-contracts/README.md`](../../packages/di-effect-contracts/README.md) and [`src/di_effect_contracts`](../../packages/di-effect-contracts/src/di_effect_contracts)                     |
 | Observability | [`packages/di-effect-observability/README.md`](../../packages/di-effect-observability/README.md) and [`src/di_effect_observability`](../../packages/di-effect-observability/src/di_effect_observability) |
 | Adapters      | [`packages/di-effect-adapters/README.md`](../../packages/di-effect-adapters/README.md) and [`src/di_effect_adapters`](../../packages/di-effect-adapters/src/di_effect_adapters)                          |
 | Data          | [`packages/di-effect-data/README.md`](../../packages/di-effect-data/README.md) and [`src/di_effect_data`](../../packages/di-effect-data/src/di_effect_data)                                              |
 | Orchestration | [`packages/di-effect-orchestration/README.md`](../../packages/di-effect-orchestration/README.md) and [`src/di_effect_orchestration`](../../packages/di-effect-orchestration/src/di_effect_orchestration) |
 | Governance    | [`packages/di-effect-governance/README.md`](../../packages/di-effect-governance/README.md) and [`src/di_effect_governance`](../../packages/di-effect-governance/src/di_effect_governance)                |
+| Security      | [`packages/di-effect-security/README.md`](../../packages/di-effect-security/README.md) and [`src/di_effect_security`](../../packages/di-effect-security/src/di_effect_security)                          |
+| Stdlib        | [`packages/di-effect-stdlib/README.md`](../../packages/di-effect-stdlib/README.md) and [`src/di_effect_stdlib`](../../packages/di-effect-stdlib/src/di_effect_stdlib)                                    |
 | Surface       | [`packages/di-effect-surface/README.md`](../../packages/di-effect-surface/README.md) and [`src/di_effect_surface`](../../packages/di-effect-surface/src/di_effect_surface)                               |
+| AI            | [`packages/di-effect-ai/README.md`](../../packages/di-effect-ai/README.md) and [`src/di_effect_ai`](../../packages/di-effect-ai/src/di_effect_ai)                                                        |
+| Test          | [`packages/di-effect-test/README.md`](../../packages/di-effect-test/README.md) and [`src/di_effect_test`](../../packages/di-effect-test/src/di_effect_test)                                              |
+| CLI           | [`packages/di-effect-cli/README.md`](../../packages/di-effect-cli/README.md) and [`src/di_effect_cli`](../../packages/di-effect-cli/src/di_effect_cli)                                                   |
+| Tooling       | [`packages/di-effect-tooling/README.md`](../../packages/di-effect-tooling/README.md) and [`src/di_effect_tooling`](../../packages/di-effect-tooling/src/di_effect_tooling)                               |
 
 ## Import Examples
 
@@ -78,3 +86,5 @@ from di_effect_compat.runtime.map_backend import map_backend
 
 Avoid package-root imports and alias imports. If a caller needs a new public surface, add the
 canonical module or package README evidence first; do not paper over it in architecture prose.
+
+[ref-1]: ../../.config/tooling/repo/python_portability_authority.toml

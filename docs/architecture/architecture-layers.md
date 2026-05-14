@@ -32,14 +32,14 @@ source, and package READMEs. Source code and accepted decisions remain authorita
 
 ## Data Flow
 
-| Step                 | Input                                          | Owner                                               | Output                                                      |
-| -------------------- | ---------------------------------------------- | --------------------------------------------------- | ----------------------------------------------------------- |
-| Declare dependencies | Types, names, markers, and callable signatures | `keys`, `markers`, `computation`                    | Normalized dependency metadata                              |
-| Register factories   | `DepKey`, factory, scope, aliases              | `registry`, `injector/services/*/registration.py`   | Versioned registry entries and graph edges                  |
-| Build execution plan | `Computation`, registry version, graph version | `compiler/core.py`, `injector/plan_ops/compile.py`  | `ExecutionPlan` with snapshots and compatibility data       |
-| Resolve dependencies | Plan dependencies and overrides                | `injector/resolve_ops`, `scope`, `runtime/lazy.py`  | Runtime context for the computation                         |
-| Execute computation  | Context and `Effect`                           | `injector/plan_ops/execute.py`, `runtime/effect.py` | `Result[E, T]`                                              |
-| Emit diagnostics     | Events, errors, metrics, plan-cache state      | `hooks`, `events`, `diagnostics`, `observability`   | Structured events, diagnostics snapshots, and plugin output |
+| Step                 | Input                                          | Owner                                               | Output                                                                                       |
+| -------------------- | ---------------------------------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Declare dependencies | Types, names, markers, and callable signatures | `keys`, `markers`, `computation`                    | Normalized dependency metadata                                                               |
+| Register factories   | `DepKey`, factory, scope, aliases              | `registry`, `injector/services/*/registration.py`   | Versioned registry entries, registration metadata, and inferred or explicit dependency edges |
+| Build execution plan | `Computation`, registry version, graph version | `compiler/core.py`, `injector/plan_ops/compile.py`  | `ExecutionPlan` with snapshots and compatibility data                                        |
+| Resolve dependencies | Plan dependencies and overrides                | `injector/resolve_ops`, `scope`, `runtime/lazy.py`  | Runtime context for the computation                                                          |
+| Execute computation  | Context and `Effect`                           | `injector/plan_ops/execute.py`, `runtime/effect.py` | `Result[E, T]`                                                                               |
+| Emit diagnostics     | Events, errors, metrics, plan-cache state      | `hooks`, `events`, `diagnostics`, `observability`   | Structured events, diagnostics snapshots, and plugin output                                  |
 
 ## Dependency Direction
 

@@ -54,7 +54,8 @@ manuals are not part of the architecture contract.
   trees, phase folders, generated evidence appendices, or copied API manuals.
 - Use explicit package submodule imports in examples. Package roots export no public API.
 - The only approved Python portability boundary is
-  [`packages/di-effect-compat`](../../packages/di-effect-compat/README.md). Do not document removed
+  [`packages/di-effect-compat`](../../packages/di-effect-compat/README.md), governed by
+  [`.config/tooling/repo/python_portability_authority.toml`][ref-1]. Do not document removed
   persistent-map aliases or package-root forwarding imports.
 - Do not place delivery phase plans in architecture. Current change intent belongs in OpenSpec;
   execution plans belong under planning or operations surfaces.
@@ -81,3 +82,5 @@ Before closeout, run the focused architecture and governance checks:
 ```
 
 Back: [SSOT Design Documentation](../README.md)
+
+[ref-1]: ../../.config/tooling/repo/python_portability_authority.toml
