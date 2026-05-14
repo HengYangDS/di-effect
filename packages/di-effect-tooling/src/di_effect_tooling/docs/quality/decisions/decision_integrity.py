@@ -19,9 +19,10 @@ from typing import Set
 
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.docs.quality.decisions.adr_metadata import ADR_METADATA_SPEC
-from di_effect_tooling.docs.quality.decisions.dec_metadata import DEC_METADATA_SPEC
-from di_effect_tooling.docs.quality.decisions.decision_records import DecisionRecordMetadataSpec
+from di_effect_tooling.docs.quality.decisions.record_family.contract import (
+    DECISION_RECORD_METADATA_SPECS,
+)
+from di_effect_tooling.docs.quality.decisions.record_family.model import DecisionRecordMetadataSpec
 from di_effect_tooling.docs.quality.scan_runtime import emit_findings
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.runtime.shape import mapping_sequence
@@ -34,7 +35,6 @@ _FIELD_RE = re.compile(
     r'^-\s+\*\*(?P<name>[^*]+)\*\*:[ \t]*(?P<value>.*?)[ \t]*$',
     re.MULTILINE,
 )
-_PRIMARY_SPECS = (ADR_METADATA_SPEC, DEC_METADATA_SPEC)
 _REGISTRY_PATH = Path('docs/_meta/registry.toml')
 
 # ============================================================================
@@ -46,7 +46,7 @@ def run(args: object) -> int:
     """Run cross-family decision-record integrity validation."""
     del args
     root = repo_root()
-    records = _collect_records(root, _PRIMARY_SPECS)
+    records = _collect_records(root, DECISION_RECORD_METADATA_SPECS)
     registry_rows = _registry_rows(root)
     findings: List[str] = []
     findings.extend(_record_shape_findings(records))

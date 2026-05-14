@@ -160,6 +160,11 @@ def build_docs_and_reporting_steps(
             requires=['docs_ssot_adr', 'docs_ssot_dec'],
         ),
         build_policy_step(
+            'Check decision family symmetry',
+            build_docs_quality_check_command('decision-family-symmetry'),
+            requires=['docs_ssot_adr', 'docs_ssot_dec'],
+        ),
+        build_policy_step(
             'Check superseded ADR references',
             _with_targets_file(
                 build_docs_quality_check_command('superseded-adr-refs', *ssot_scan_targets),

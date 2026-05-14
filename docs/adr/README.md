@@ -5,7 +5,7 @@ Date: 2026-04-14
 
 # Architecture Decision Records (ADR)
 
-- **Last Updated**: 2026-05-13
+- **Last Updated**: 2026-05-14
 - **Scope**: ADR index and reading guide
 - **Status**: Active
 - **Reference map**: [ADR Index](adr-index.md)
@@ -97,6 +97,7 @@ one blank line before the H1.
 - [ ] Regenerate derived code-to-ADR rows with
   `di-effect docs check quality adr-code-links --update-derived`.
 - [ ] Keep canonical frontmatter, body metadata, and Decision Change Ledger aligned.
+- [ ] Refresh generated ADR/DEC indexes and dependency maps with `di-effect docs decision refresh`.
 - [ ] For semantic ADR revisions, run `di-effect docs decision update --from-version ... --dry-run`,
   review the planned transition, then rerun without `--dry-run`.
 - [ ] Use concrete ledger evidence: body section, OpenSpec change/spec, proof, registry, or review
@@ -104,6 +105,7 @@ one blank line before the H1.
   a single broad anchor such as `[Decision](#decision)`.
 - [ ] Run `di-effect docs check quality adr-code-links`.
 - [ ] Run `di-effect docs check quality adr-metadata`.
+- [ ] Run `di-effect docs check quality decision-family-symmetry`.
 
 ---
 
@@ -133,6 +135,7 @@ one blank line before the H1.
 
 | Version | Date       | Change                                                            |
 | ------- | ---------- | ----------------------------------------------------------------- |
+| 3.13    | 2026-05-14 | Add family-symmetry and generated-artifact refresh commands       |
 | 3.12    | 2026-05-13 | Move canonical ADR record index out of README                     |
 | 3.11    | 2026-05-13 | Reject broad-only ADR ledger evidence anchors                     |
 | 3.10    | 2026-05-13 | Require concrete ADR ledger evidence in history gates             |

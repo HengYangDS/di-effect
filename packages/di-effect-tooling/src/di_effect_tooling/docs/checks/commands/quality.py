@@ -23,6 +23,7 @@ import di_effect_tooling.docs.quality.decisions.dec_code_links as dec_code_links
 import di_effect_tooling.docs.quality.decisions.dec_metadata as dec_metadata_runtime
 import di_effect_tooling.docs.quality.decisions.decision_automation.artifacts as decision_artifacts_runtime
 import di_effect_tooling.docs.quality.decisions.decision_integrity as decision_integrity_runtime
+import di_effect_tooling.docs.quality.decisions.record_family.symmetry as decision_family_symmetry_runtime
 import di_effect_tooling.docs.quality.markdown.lint_check as markdown_lint_check
 import di_effect_tooling.docs.quality.scan_runtime as scan_runtime
 import di_effect_tooling.docs.quality.signals.freshness as docs_freshness
@@ -67,6 +68,7 @@ dec_code_links_validation = RuntimeNamespace(run=dec_code_links_runtime.run)
 dec_metadata_validation = RuntimeNamespace(run=dec_metadata_runtime.run)
 decision_integrity_validation = RuntimeNamespace(run=decision_integrity_runtime.run)
 decision_artifacts_validation = RuntimeNamespace(run=decision_artifacts_runtime.run)
+decision_family_symmetry_validation = RuntimeNamespace(run=decision_family_symmetry_runtime.run)
 ssot_metadata_validation = _scan_surface('SSOT metadata')
 superseded_adr_refs_validation = _scan_surface('Superseded ADR references')
 version_history_validation = _scan_surface('Version history')
@@ -301,6 +303,16 @@ def _decision_artifacts(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_artifacts_validation.run)
+
+
+@app.command(name='decision-family-symmetry')
+def _decision_family_symmetry(
+    ctx: typer.Context,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(locals(), runner=decision_family_symmetry_validation.run)
 
 
 @app.command(name='superseded-adr-refs')

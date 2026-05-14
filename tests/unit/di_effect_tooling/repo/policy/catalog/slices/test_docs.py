@@ -112,6 +112,10 @@ def test_build_docs_and_reporting_steps_use_module_entrypoints() -> None:
         'Check DEC metadata': build_docs_quality_check_command('dec-metadata', dec_target),
         'Check DEC implementation links': build_docs_quality_check_command('dec-code-links'),
         'Check decision integrity': build_docs_quality_check_command('decision-integrity'),
+        'Check decision artifacts': build_docs_quality_check_command('decision-artifacts'),
+        'Check decision family symmetry': build_docs_quality_check_command(
+            'decision-family-symmetry'
+        ),
         'Check superseded ADR references': build_docs_quality_check_command(
             'superseded-adr-refs', target
         ),

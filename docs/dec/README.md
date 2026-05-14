@@ -5,7 +5,7 @@ Date: 2026-04-14
 
 # Tooling and Process Decisions (DEC)
 
-- **Last Updated**: 2026-05-13
+- **Last Updated**: 2026-05-14
 - **Status**: Active
 - **Reference map**: [DEC Index](dec-index.md)
 
@@ -20,9 +20,9 @@ intent live in [`openspec/specs/README.md`](../../openspec/specs/README.md) and
 
 Superseded records are kept under [`archive/`](archive/) and are not part of the default reading
 order. New DECs must start from the [DEC template](templates/dec-template.md), update
-[DEC index](dec-index.md), update [DEC dependency map](dec-dependency-map.md), and update
-[DEC implementation links](dec-code-links.md). Shared ADR/DEC lifecycle, versioning, supersession,
-and quality-gate rules are defined by the [Decision Record Operating Model][ref-1].
+[DEC implementation links](dec-code-links.md), and refresh the generated [DEC index](dec-index.md)
+plus [DEC dependency map](dec-dependency-map.md). Shared ADR/DEC lifecycle, versioning,
+supersession, and quality-gate rules are defined by the [Decision Record Operating Model][ref-1].
 
 ---
 
@@ -60,8 +60,9 @@ work.
 
 ## Maintenance
 
-- Update [DEC Index](dec-index.md) whenever a DEC is added, accepted, superseded, or archived.
-- Update [DEC dependency map](dec-dependency-map.md) when a DEC references another DEC.
+- Refresh [DEC Index](dec-index.md) and [DEC dependency map](dec-dependency-map.md) with
+  `di-effect docs decision refresh` whenever a DEC is added, accepted, superseded, archived, or
+  changes DEC references.
 - Update the forward rows in [DEC implementation links](dec-code-links.md) when an accepted DEC
   binds tooling, configuration, command, spec, or operational implementation paths; each forward row
   must include concrete impact text, and the derived reverse rows must be regenerated with
@@ -77,6 +78,7 @@ work.
   artifact; do not use placeholder text such as `Decision body`, `test`, or `unit test`; do not use
   a single broad anchor such as `[Decision](#decision)`.
 - Run `di-effect docs check quality dec-metadata` and `di-effect docs check quality dec-code-links`.
+- Run `di-effect docs check quality decision-family-symmetry`.
 
 ---
 
@@ -84,6 +86,7 @@ work.
 
 | Version | Date       | Change                                                            |
 | ------- | ---------- | ----------------------------------------------------------------- |
+| 1.9     | 2026-05-14 | Add family-symmetry and generated-artifact refresh commands       |
 | 1.8     | 2026-05-13 | Move canonical DEC record index out of README                     |
 | 1.7     | 2026-05-13 | Reject broad-only DEC ledger evidence anchors                     |
 | 1.6     | 2026-05-13 | Require concrete DEC ledger evidence in history gates             |

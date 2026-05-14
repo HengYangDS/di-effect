@@ -9,19 +9,18 @@ Boundary: ADR registry configuration only; shared runtime lives in docs.quality.
 # Imports
 # ============================================================================
 
-from pathlib import Path
-
 from di_effect_tooling.docs.quality.decisions.decision_code_links import DecisionCodeLinkSpec
 from di_effect_tooling.docs.quality.decisions.decision_code_links import run_decision_code_links
+from di_effect_tooling.docs.quality.decisions.record_family.contract import ADR_METADATA_SPEC
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
 ADR_CODE_LINK_SPEC = DecisionCodeLinkSpec(
-    prefix='ADR',
-    registry_path=Path('docs/adr/adr-code-links.md'),
-    accepted_root=Path('docs/adr/accepted'),
+    prefix=ADR_METADATA_SPEC.prefix,
+    registry_path=ADR_METADATA_SPEC.code_links_path,
+    accepted_root=ADR_METADATA_SPEC.accepted_root,
     forward_heading='## ADR to Code Mapping',
     reverse_heading='## Code to ADR Mapping',
     reverse_path_label='Code Path',
