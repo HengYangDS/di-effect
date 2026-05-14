@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from typing import Dict
 
 import pytest
 
@@ -80,7 +81,7 @@ def _decision_record(kind: str) -> str:
 
 
 def _valid_update_args(**overrides: object) -> TestNamespace:
-    values: dict[str, object] = {
+    values: Dict[str, object] = {
         'record_id': 'ADR-001',
         'from_version': '1.0',
         'version': '1.1',

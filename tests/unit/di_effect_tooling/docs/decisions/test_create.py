@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from typing import Dict
 
 import pytest
 
@@ -28,7 +29,7 @@ def _write(path: Path, text: str) -> Path:
 
 
 def _args(**overrides: object) -> TestNamespace:
-    values: dict[str, object] = {
+    values: Dict[str, object] = {
         'kind': 'DEC',
         'title': 'Decision Creation Flow',
         'slug': None,
