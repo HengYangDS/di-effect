@@ -9,12 +9,21 @@ Boundary: may mutate git/worktree state and execution authority only through tra
 # Imports
 # ============================================================================
 
+import re
+import subprocess
 from pathlib import Path
+from typing import List
+from typing import NamedTuple
 from typing import Optional
+from typing import Tuple
 
 from di_effect_compat.runtime.attrs import frozen
+from di_effect_tooling.git.commands.refs import git_head_sha
 from di_effect_tooling.git.commands.refs import git_is_dirty
 from di_effect_tooling.git.commands.refs import git_ref_exists
+from di_effect_tooling.process.commands.execution.run import run_command
+from di_effect_tooling.process.commands.results.access import command_ok
+from di_effect_tooling.process.commands.results.access import command_stdout
 from di_effect_tooling.repo.task_branch.archive import TaskBranchRefArchiveBatchResult
 from di_effect_tooling.repo.task_branch.archive import archive_task_branch_refs
 from di_effect_tooling.repo.task_branch.integration.workflow import TaskBranchIntegrationResult
@@ -47,8 +56,65 @@ from di_effect_tooling.repo.task_worktree.support.paths import find_active_branc
 from di_effect_tooling.repo.task_worktree.support.paths import same_path
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+_PRIMARY_DECISION_RECORD_RE = re.compile(
+    r'^docs/(adr|dec)/(accepted|archive)/(adr|dec)-\d{3}-[a-z0-9-]+\.md$'
+)
+_LEDGER_ROW_RE = re.compile(
+    r'^\|\s*(?P<version>\d+\.\d+)\s*\|\s*'
+    r'(?P<date>\d{4}-\d{2}-\d{2})\s*\|\s*'
+    r'(?P<change_class>[^|]+?)\s*\|\s*'
+    r'(?P<authority_delta>[^|]+?)\s*\|'
+)
+_H1_RECORD_RE = re.compile(r'^#\s+(?P<record_id>(ADR|DEC)-\d{3}):', re.MULTILINE)
+_DECISION_GENERATED_ARTIFACT_PATHS = {
+    'docs/adr/adr-index.md',
+    'docs/adr/adr-dependency-map.md',
+    'docs/dec/dec-index.md',
+    'docs/dec/dec-dependency-map.md',
+    'docs/_generated/decision-graph.md',
+}
+_DECISION_IMPLEMENTATION_LINK_PATHS = {
+    'docs/adr/adr-code-links.md',
+    'docs/dec/dec-code-links.md',
+}
+_DECISION_GOVERNANCE_DOC_PATHS = {
+    'docs/adr/README.md',
+    'docs/dec/README.md',
+    'docs/adr/templates/adr-template.md',
+    'docs/dec/templates/dec-template.md',
+    'docs/guides/reference/decision-record-operating-model.md',
+    'docs/operations/decision-record-system-audit.md',
+    'docs/operations/decision-record-closeout-plan.md',
+}
+_DECISION_METADATA_PATHS = {
+    'docs/_meta/registry.toml',
+    'docs/_meta/catalog.json',
+    'docs/_meta/collections.toml',
+    'docs/_generated/all_docs.rst',
+}
+_RECORD_ID_FILENAME_PARTS = 2
+
+# ============================================================================
 # Public API
 # ============================================================================
+
+
+class TaskCloseoutDecisionSummary(NamedTuple):
+    """Decision-record surface summary for one local task closeout."""
+
+    base_ref: str
+    head_ref: str
+    changed_paths: Tuple[str, ...]
+    primary_record_paths: Tuple[str, ...]
+    generated_artifact_paths: Tuple[str, ...]
+    implementation_link_paths: Tuple[str, ...]
+    governance_doc_paths: Tuple[str, ...]
+    metadata_paths: Tuple[str, ...]
+    ledger_events: Tuple[str, ...]
+    risk_labels: Tuple[str, ...]
 
 
 @frozen
@@ -64,6 +130,55 @@ class TaskBranchCloseoutResult:
     preserved_worktree_path: Optional[Path] = None
     bootstrap: Optional[TaskWorktreeBootstrapResult] = None
     scope: Optional[DirtyWorktreeScope] = None
+    decision_summary: Optional[TaskCloseoutDecisionSummary] = None
+
+
+def summarize_decision_closeout(
+    root: Path,
+    *,
+    base_ref: str,
+    head_ref: str = 'HEAD',
+) -> TaskCloseoutDecisionSummary:
+    """Summarize ADR/DEC decision surfaces changed by one closeout diff."""
+    changed_paths = tuple(_decision_surface_paths(_git_changed_paths(root, base_ref, head_ref)))
+    primary_record_paths = tuple(path for path in changed_paths if _is_primary_record_path(path))
+    generated_artifact_paths = tuple(
+        path for path in changed_paths if _is_generated_decision_artifact_path(path)
+    )
+    implementation_link_paths = tuple(
+        path for path in changed_paths if _is_implementation_link_path(path)
+    )
+    governance_doc_paths = tuple(
+        path for path in changed_paths if _is_decision_governance_doc_path(path)
+    )
+    metadata_paths = tuple(path for path in changed_paths if _is_decision_metadata_path(path))
+    ledger_events = tuple(
+        event
+        for event in [
+            _latest_ledger_event(root, head_ref=head_ref, rel_path=path)
+            for path in primary_record_paths
+        ]
+        if event
+    )
+    return TaskCloseoutDecisionSummary(
+        base_ref=base_ref,
+        head_ref=head_ref,
+        changed_paths=changed_paths,
+        primary_record_paths=primary_record_paths,
+        generated_artifact_paths=generated_artifact_paths,
+        implementation_link_paths=implementation_link_paths,
+        governance_doc_paths=governance_doc_paths,
+        metadata_paths=metadata_paths,
+        ledger_events=ledger_events,
+        risk_labels=_decision_risk_labels(
+            primary_record_paths=primary_record_paths,
+            generated_artifact_paths=generated_artifact_paths,
+            implementation_link_paths=implementation_link_paths,
+            governance_doc_paths=governance_doc_paths,
+            metadata_paths=metadata_paths,
+            ledger_events=ledger_events,
+        ),
+    )
 
 
 def closeout_task_branch(
@@ -86,6 +201,7 @@ def closeout_task_branch(
     )
     primary_root = status.primary_worktree.path.resolve()
     prune_git_worktrees(primary_root)
+    pre_closeout_head = git_head_sha(primary_root) or 'HEAD'
     active_worktree_info = find_active_branch_worktree(
         list_git_worktrees(primary_root),
         normalized_branch,
@@ -180,6 +296,11 @@ def closeout_task_branch(
         worktree_path=preserved_worktree_path,
         disposition=('preserved' if preserved_branch else 'integrated'),
     )
+    decision_summary = summarize_decision_closeout(
+        primary_root,
+        base_ref=pre_closeout_head,
+        head_ref='HEAD',
+    )
     return TaskBranchCloseoutResult(
         branch_name=normalized_branch,
         integration_result=integration_result,
@@ -190,6 +311,7 @@ def closeout_task_branch(
         preserved_worktree_path=preserved_worktree_path,
         bootstrap=bootstrap,
         scope=scope,
+        decision_summary=decision_summary,
     )
 
 
@@ -337,3 +459,134 @@ def _reconcile_closeout_execution_authority(
         current_root=current_root,
         expected_primary_branch=expected_primary_branch,
     )
+
+
+def _git_changed_paths(root: Path, base_ref: str, head_ref: str) -> List[str]:
+    result = run_command(
+        ['git', 'diff', '--name-only', base_ref, head_ref],
+        cwd=root,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        encoding='utf-8',
+    )
+    if not command_ok(result):
+        return []
+    return [line.strip() for line in command_stdout(result).splitlines() if line.strip()]
+
+
+def _decision_surface_paths(paths: List[str]) -> List[str]:
+    return sorted(
+        path
+        for path in paths
+        if _is_primary_record_path(path)
+        or _is_generated_decision_artifact_path(path)
+        or _is_implementation_link_path(path)
+        or _is_decision_governance_doc_path(path)
+        or _is_decision_metadata_path(path)
+    )
+
+
+def _is_primary_record_path(path: str) -> bool:
+    return bool(_PRIMARY_DECISION_RECORD_RE.match(path))
+
+
+def _is_generated_decision_artifact_path(path: str) -> bool:
+    return path in _DECISION_GENERATED_ARTIFACT_PATHS
+
+
+def _is_implementation_link_path(path: str) -> bool:
+    return path in _DECISION_IMPLEMENTATION_LINK_PATHS
+
+
+def _is_decision_governance_doc_path(path: str) -> bool:
+    return path in _DECISION_GOVERNANCE_DOC_PATHS
+
+
+def _is_decision_metadata_path(path: str) -> bool:
+    return path in _DECISION_METADATA_PATHS
+
+
+def _latest_ledger_event(root: Path, *, head_ref: str, rel_path: str) -> str:
+    text = _git_show_text(root, head_ref=head_ref, rel_path=rel_path)
+    if not text:
+        return ''
+    record_id = _record_id_from_text(text) or _record_id_from_path(rel_path)
+    for line in _ledger_section_lines(text):
+        match = _LEDGER_ROW_RE.match(line)
+        if match is None:
+            continue
+        return '{} {} {} {}: {}'.format(
+            record_id,
+            match.group('version').strip(),
+            match.group('date').strip(),
+            match.group('change_class').strip(),
+            match.group('authority_delta').strip(),
+        )
+    return ''
+
+
+def _git_show_text(root: Path, *, head_ref: str, rel_path: str) -> str:
+    result = run_command(
+        ['git', 'show', '{}:{}'.format(head_ref, rel_path)],
+        cwd=root,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        encoding='utf-8',
+    )
+    if not command_ok(result):
+        return ''
+    return command_stdout(result)
+
+
+def _record_id_from_text(text: str) -> str:
+    match = _H1_RECORD_RE.search(text)
+    return match.group('record_id') if match is not None else ''
+
+
+def _record_id_from_path(rel_path: str) -> str:
+    name = Path(rel_path).name
+    parts = name.split('-', _RECORD_ID_FILENAME_PARTS)
+    if len(parts) < _RECORD_ID_FILENAME_PARTS:
+        return ''
+    return '{}-{}'.format(parts[0].upper(), parts[1])
+
+
+def _ledger_section_lines(text: str) -> List[str]:
+    heading = '## Decision Change Ledger'
+    if heading not in text:
+        return []
+    section = text.split(heading, 1)[1]
+    lines = []
+    for line in section.splitlines():
+        if line.startswith('## '):
+            break
+        if line.startswith('|'):
+            lines.append(line)
+    return lines
+
+
+def _decision_risk_labels(
+    *,
+    primary_record_paths: Tuple[str, ...],
+    generated_artifact_paths: Tuple[str, ...],
+    implementation_link_paths: Tuple[str, ...],
+    governance_doc_paths: Tuple[str, ...],
+    metadata_paths: Tuple[str, ...],
+    ledger_events: Tuple[str, ...],
+) -> Tuple[str, ...]:
+    labels: List[str] = []
+    if primary_record_paths:
+        labels.append('primary-record-change')
+    if ledger_events:
+        labels.append('decision-ledger-change')
+    if implementation_link_paths:
+        labels.append('implementation-link-change')
+    if generated_artifact_paths:
+        labels.append('generated-artifact-change')
+    if governance_doc_paths:
+        labels.append('decision-governance-doc-change')
+    if metadata_paths:
+        labels.append('decision-metadata-change')
+    if not labels:
+        labels.append('no-decision-surface-change')
+    return tuple(labels)

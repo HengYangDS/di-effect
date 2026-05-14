@@ -73,6 +73,7 @@ def load_leases(
         )
         force_note = collapsed_text_token(data.get('force_note'))
         forced = bool(data.get('forced')) or bool(force_override_reasons)
+        takeover = data.get('takeover') if isinstance(data.get('takeover'), dict) else {}
         try:
             age = int(time.time() - path.stat().st_mtime)
         except OSError:
@@ -96,6 +97,7 @@ def load_leases(
             'forced': forced,
             'force_override_reasons': force_override_reasons,
             'force_note': force_note,
+            'takeover': takeover,
             **checkout_metadata,
         }
         lease['primary_matches_expected'] = bool(checkout_metadata.get('primary_matches_expected'))

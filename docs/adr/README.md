@@ -25,11 +25,16 @@ order. ADR/DEC lifecycle, versioning, supersession, and gate semantics are defin
 
 ## Canonical Index
 
-- [ADR Index](adr-index.md) - canonical ADR reading order and generated record list
-- [ADR Dependency Map](adr-dependency-map.md) - ADR-to-ADR reference map
-- [ADR Code Link Registry](adr-code-links.md) - ADR/code bidirectional link registry
-- [Decision Knowledge Graph](../_generated/decision-graph.md) - generated ADR/DEC graph across
-  supersession, references, code, specs, and evidence
+<!-- decision-family-summary:begin -->
+
+| Artifact                 | Path                                                 | Role                                                                         |
+| ------------------------ | ---------------------------------------------------- | ---------------------------------------------------------------------------- |
+| ADR Index                | [adr-index.md](adr-index.md)                         | Generated record table; accepted=40, superseded=1, latest_change=2026-05-12. |
+| ADR Dependency Map       | [adr-dependency-map.md](adr-dependency-map.md)       | Generated decision-reference rows for every primary ADR record.              |
+| ADR Implementation Links | [adr-code-links.md](adr-code-links.md)               | Authored forward implementation links plus generated reverse lookup.         |
+| Decision Knowledge Graph | [decision-graph.md](../_generated/decision-graph.md) | Generated cross-family edge audit for ADR and DEC records.                   |
+
+<!-- decision-family-summary:end -->
 
 ---
 

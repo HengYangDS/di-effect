@@ -243,3 +243,60 @@ def test_record_closeout_execution_transition_forwards_resolved_transitions(
     assert calls['record'][1]['binding'].task_branch == 'task/demo'
     assert calls['record'][1]['binding'].checkout_root == str(worktree.resolve())
     assert calls['record'][1]['transitions'] == transitions
+
+
+def test_summarize_decision_closeout_classifies_decision_surfaces(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(
+        closeout_module,
+        '_git_changed_paths',
+        lambda *args, **kwargs: [
+            'docs/dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md',
+            'docs/dec/dec-code-links.md',
+            'docs/_generated/decision-graph.md',
+            'docs/guides/reference/decision-record-operating-model.md',
+            'packages/example.py',
+        ],
+    )
+    monkeypatch.setattr(
+        closeout_module,
+        '_git_show_text',
+        lambda *args, **kwargs: '\n'.join(
+            [
+                '# DEC-009: Worktree-First Local Collaboration and GitLab Projection',
+                '',
+                '## Decision Change Ledger',
+                '',
+                '| Version | Date       | Change Class | Authority Delta | Evidence |',
+                '| ------- | ---------- | ------------ | --------------- | -------- |',
+                '| 1.4 | 2026-05-14 | Mechanized | Mechanize stale-lease takeover evidence | tests |',
+            ]
+        ),
+    )
+
+    summary = closeout_module.summarize_decision_closeout(
+        tmp_path,
+        base_ref='base',
+        head_ref='HEAD',
+    )
+
+    assert summary.primary_record_paths == (
+        'docs/dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md',
+    )
+    assert summary.implementation_link_paths == ('docs/dec/dec-code-links.md',)
+    assert summary.generated_artifact_paths == ('docs/_generated/decision-graph.md',)
+    assert summary.governance_doc_paths == (
+        'docs/guides/reference/decision-record-operating-model.md',
+    )
+    assert summary.ledger_events == (
+        'DEC-009 1.4 2026-05-14 Mechanized: Mechanize stale-lease takeover evidence',
+    )
+    assert summary.risk_labels == (
+        'primary-record-change',
+        'decision-ledger-change',
+        'implementation-link-change',
+        'generated-artifact-change',
+        'decision-governance-doc-change',
+    )

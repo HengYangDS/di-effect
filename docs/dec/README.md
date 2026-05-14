@@ -28,12 +28,16 @@ supersession, and quality-gate rules are defined by the [Decision Record Operati
 
 ## Canonical Index
 
-- [DEC Index](dec-index.md) - canonical DEC reading order and generated record list
-- [DEC Dependency Map](dec-dependency-map.md) - DEC-to-DEC reference map
-- [DEC Implementation Link Registry](dec-code-links.md) - DEC/implementation bidirectional link
-  registry
-- [Decision Knowledge Graph](../_generated/decision-graph.md) - generated ADR/DEC graph across
-  supersession, references, implementation links, specs, and evidence
+<!-- decision-family-summary:begin -->
+
+| Artifact                 | Path                                                 | Role                                                                        |
+| ------------------------ | ---------------------------------------------------- | --------------------------------------------------------------------------- |
+| DEC Index                | [dec-index.md](dec-index.md)                         | Generated record table; accepted=7, superseded=4, latest_change=2026-05-14. |
+| DEC Dependency Map       | [dec-dependency-map.md](dec-dependency-map.md)       | Generated decision-reference rows for every primary DEC record.             |
+| DEC Implementation Links | [dec-code-links.md](dec-code-links.md)               | Authored forward implementation links plus generated reverse lookup.        |
+| Decision Knowledge Graph | [decision-graph.md](../_generated/decision-graph.md) | Generated cross-family edge audit for ADR and DEC records.                  |
+
+<!-- decision-family-summary:end -->
 
 ---
 

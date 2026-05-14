@@ -41,6 +41,8 @@ _INDEX_BEGIN = '<!-- decision-record-index:begin -->'
 _INDEX_END = '<!-- decision-record-index:end -->'
 _MAP_BEGIN = '<!-- decision-dependency-map:begin -->'
 _MAP_END = '<!-- decision-dependency-map:end -->'
+_SUMMARY_BEGIN = '<!-- decision-family-summary:begin -->'
+_SUMMARY_END = '<!-- decision-family-summary:end -->'
 _NO_REFERENCES = '-'
 _MIN_TABLE_COLUMN_WIDTH = 3
 
@@ -151,6 +153,22 @@ def _planned_family_updates(
 ) -> Tuple[List[_DecisionArtifactUpdate], List[str]]:
     updates: List[_DecisionArtifactUpdate] = []
     findings: List[str] = []
+    readme_path = root / spec.metadata.readme_path
+    readme_text = read_text(readme_path, encoding='utf-8')
+    next_readme = _replace_or_insert_block(
+        readme_text,
+        begin=_SUMMARY_BEGIN,
+        end=_SUMMARY_END,
+        replace_after='## Canonical Index',
+        insert_before='---',
+        rendered=_render_family_summary(root, readme_path, spec, records),
+        path=readme_path,
+        findings=findings,
+    )
+    if next_readme is not None and next_readme != readme_text:
+        updates.append(
+            _DecisionArtifactUpdate(path=readme_path, before=readme_text, after=next_readme)
+        )
     index_path = (
         root / spec.metadata.index_path
         if spec.metadata.index_path
@@ -207,6 +225,8 @@ def _planned_update_findings(
             findings.append('{}: generated dependency map is out of date'.format(rel))
         elif update.path == root / DECISION_GRAPH_PATH:
             findings.append('{}: generated decision graph is out of date'.format(rel))
+        elif update.path.name == 'README.md':
+            findings.append('{}: generated decision family summary is out of date'.format(rel))
         else:
             findings.append('{}: generated decision artifact is out of date'.format(rel))
     return findings
@@ -240,6 +260,50 @@ def _artifact_boundary_findings(
         if _INDEX_BEGIN in text:
             findings.append('{}: dependency map must not contain index markers'.format(rel))
     return findings
+
+
+def _render_family_summary(
+    root: Path,
+    readme_path: Path,
+    spec: DecisionRecordFamilySpec,
+    records: Sequence[_DecisionRecord],
+) -> str:
+    accepted_count = len([record for record in records if record.status == 'Accepted'])
+    superseded_count = len([record for record in records if record.status == 'Superseded'])
+    latest_change = max((record.decision_changed for record in records), default='-')
+    prefix = spec.metadata.prefix
+    index_path = spec.metadata.index_path or spec.metadata.readme_path
+    rows = [
+        [
+            '{} Index'.format(prefix),
+            _path_link(readme_path, root / index_path),
+            'Generated record table; accepted={}, superseded={}, latest_change={}.'.format(
+                accepted_count,
+                superseded_count,
+                latest_change,
+            ),
+        ],
+        [
+            '{} Implementation Links'.format(prefix),
+            _path_link(readme_path, root / spec.metadata.code_links_path),
+            'Authored forward implementation links plus generated reverse lookup.',
+        ],
+        [
+            'Decision Knowledge Graph',
+            _path_link(readme_path, root / DECISION_GRAPH_PATH),
+            'Generated cross-family edge audit for ADR and DEC records.',
+        ],
+    ]
+    if spec.metadata.dependency_map_path is not None:
+        rows.insert(
+            1,
+            [
+                '{} Dependency Map'.format(prefix),
+                _path_link(readme_path, root / spec.metadata.dependency_map_path),
+                'Generated decision-reference rows for every primary {} record.'.format(prefix),
+            ],
+        )
+    return '\n'.join(_markdown_table(['Artifact', 'Path', 'Role'], rows))
 
 
 def _records(
@@ -449,6 +513,11 @@ def _references(text: str, record_id_re: Pattern[str]) -> List[str]:
 def _record_link(from_path: Path, record: _DecisionRecord) -> str:
     target = os.path.relpath(record.path, from_path.parent).replace(os.sep, '/')
     return '[{}]({})'.format(record.record_id, target)
+
+
+def _path_link(from_path: Path, target_path: Path) -> str:
+    target = os.path.relpath(target_path, from_path.parent).replace(os.sep, '/')
+    return '[{}]({})'.format(target_path.name, target)
 
 
 def _record_id_re(prefix: str) -> Pattern[str]:

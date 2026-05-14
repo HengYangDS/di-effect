@@ -117,3 +117,51 @@ def test_decision_version_guard_allows_review_only_refresh() -> None:
     )
 
     assert module.diff_findings_for_text('docs/adr/accepted/adr-001-demo.md', old, new) == []
+
+
+def test_decision_version_guard_auto_base_prefers_worktree_diff(monkeypatch) -> None:
+    calls = []
+
+    def _git_lines(_root: object, command: object) -> list:
+        calls.append(list(command))
+        if list(command)[:4] == ['git', 'diff', '--name-only', 'HEAD']:
+            return ['docs/adr/accepted/adr-001-demo.md']
+        return []
+
+    monkeypatch.setattr(module, '_git_lines', _git_lines)
+
+    assert module._resolve_base_ref(object(), 'AUTO') == 'HEAD'  # noqa: SLF001
+    assert calls == [
+        ['git', 'diff', '--name-only', 'HEAD', '--', 'docs/adr', 'docs/dec'],
+        [
+            'git',
+            'ls-files',
+            '--others',
+            '--exclude-standard',
+            '--',
+            'docs/adr',
+            'docs/dec',
+        ],
+    ]
+
+
+def test_decision_version_guard_auto_base_uses_latest_commit_when_tree_clean(
+    monkeypatch,
+) -> None:
+    def _git_lines(_root: object, command: object) -> list:
+        command = list(command)
+        if command[:4] == ['git', 'diff', '--name-only', 'HEAD']:
+            return []
+        if command[:4] == ['git', 'rev-parse', '--verify', 'HEAD^']:
+            return ['deadbeef']
+        if command[:4] == ['git', 'diff', '--name-only', 'HEAD^']:
+            return ['docs/dec/accepted/dec-001-demo.md']
+        return []
+
+    monkeypatch.setattr(module, '_git_lines', _git_lines)
+
+    assert module._resolve_base_ref(object(), 'AUTO') == 'HEAD^'  # noqa: SLF001
+
+
+def test_decision_version_guard_keeps_explicit_base_ref() -> None:
+    assert module._resolve_base_ref(object(), 'origin/dev') == 'origin/dev'  # noqa: SLF001

@@ -77,7 +77,7 @@ def _seed_family(root: Path, prefix: str, readme_tail: str, map_head: str, map_t
     )
     _write(
         base / 'README.md',
-        '\n'.join(['# {} Records'.format(prefix), '', readme_tail]),
+        '\n'.join(['# {} Records'.format(prefix), '', '## Canonical Index', '', readme_tail]),
     )
     _write(
         base / '{}-index.md'.format(lower),
@@ -106,6 +106,20 @@ def _seed_artifact_tree(root: Path) -> None:
     _seed_family(
         root, 'DEC', '---\n\n## Boundary', '## Reference Map', '---\n\n## Maintenance Notes'
     )
+    _write(
+        root / 'docs' / '_meta' / 'registry.toml',
+        '\n'.join(
+            [
+                '[[documents]]',
+                'path = "adr/accepted/adr-001-alpha.md"',
+                'type = "decision"',
+                '',
+                '[[documents]]',
+                'path = "dec/accepted/dec-001-alpha.md"',
+                'type = "decision"',
+            ]
+        ),
+    )
 
 
 # ============================================================================
@@ -125,10 +139,14 @@ def test_decision_artifacts_update_rewrites_indexes_and_maps(
     exit_code = module.run(TestNamespace(update_derived=True))
 
     assert exit_code == 0
-    assert_check_success(messages, 'Decision artifacts', detail='5 derived artifact(s) updated')
+    assert_check_success(messages, 'Decision artifacts', detail='7 derived artifact(s) updated')
+    adr_readme = (tmp_path / 'docs' / 'adr' / 'README.md').read_text(encoding='utf-8')
     adr_index = (tmp_path / 'docs' / 'adr' / 'adr-index.md').read_text(encoding='utf-8')
     dec_map = (tmp_path / 'docs' / 'dec' / 'dec-dependency-map.md').read_text(encoding='utf-8')
     graph = (tmp_path / 'docs' / '_generated' / 'decision-graph.md').read_text(encoding='utf-8')
+    assert '<!-- decision-family-summary:begin -->' in adr_readme
+    assert '[adr-index.md](adr-index.md)' in adr_readme
+    assert 'accepted=1, superseded=1, latest_change=2026-05-12' in adr_readme
     assert '## Index\n\n<!-- decision-record-index:begin -->' in adr_index
     assert '[ADR-001](accepted/adr-001-alpha.md)' in adr_index
     assert 'Alpha | 1.0     | 2026-05-12 | 2026-05-13' in adr_index
@@ -137,6 +155,9 @@ def test_decision_artifacts_update_rewrites_indexes_and_maps(
     assert '## Reference Map\n\n<!-- decision-dependency-map:begin -->' in dec_map
     assert '[DEC-001](accepted/dec-001-alpha.md) | DEC-002' in dec_map
     assert '# Decision Knowledge Graph' in graph
+    assert '## Edge Audit' in graph
+    assert 'decision-reference' in graph
+    assert 'registry' in graph
     assert '[ADR-001](../adr/accepted/adr-001-alpha.md)' in graph
 
 

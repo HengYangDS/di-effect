@@ -321,9 +321,9 @@ def _decision_family_symmetry(
 def _decision_version_guard(
     ctx: typer.Context,
     base_ref: str = typer.Option(
-        'HEAD',
+        'AUTO',
         '--base-ref',
-        help='Git ref used as the semantic diff base.',
+        help='Git ref used as the semantic diff base; AUTO checks worktree diffs or the latest commit.',
     ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,

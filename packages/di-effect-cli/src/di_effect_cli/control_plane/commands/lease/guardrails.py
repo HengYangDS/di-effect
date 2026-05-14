@@ -130,7 +130,7 @@ def lease_start_contract_error(
 
 
 def lease_takeover_error(*, lease_path: Path, force: bool) -> str:
-    """Return takeover validation errors for an existing lease file."""
+    """Return takeover validation errors for an existing lease file without mutating it."""
     if not lease_path.exists():
         return ''
     data = read_json(lease_path) or {}
@@ -138,11 +138,30 @@ def lease_takeover_error(*, lease_path: Path, force: bool) -> str:
         return 'Task already leased. Use --force only for stale leases.'
     if not _lease_is_stale(lease_path, data):
         return 'Lease is active. Takeover allowed only for stale leases.'
-    try:
-        lease_path.unlink()
-    except OSError:
-        return 'Failed to remove stale lease.'
     return ''
+
+
+def lease_takeover_evidence(*, lease_path: Path, force: bool) -> Dict[str, object]:
+    """Return structured stale-lease takeover evidence for a validated forced acquire."""
+    if not force or not lease_path.exists():
+        return {}
+    data = read_json(lease_path) or {}
+    if not _lease_is_stale(lease_path, data):
+        return {}
+    return {
+        'previous_task_id': text_token(data.get('task_id') or lease_path.stem),
+        'previous_agent': text_token(data.get('agent') or 'unknown'),
+        'previous_checkout_root': text_token(data.get('checkout_root')),
+        'previous_task_branch': text_token(data.get('task_branch')),
+        'previous_execution_id': text_token(data.get('execution_id')),
+        'previous_ttl_minutes': int_value(
+            data.get('ttl_minutes'),
+            default=DEFAULT_LEASE_TTL_MIN,
+        ),
+        'previous_age_seconds': _lease_age_seconds(lease_path),
+        'previous_lease_path': lease_path.as_posix(),
+        'takeover_kind': 'stale-lease-explicit-force',
+    }
 
 
 def lease_coordination_error(
@@ -327,11 +346,15 @@ def _task_convergence_profile(
 def _lease_is_stale(path: Path, data: Dict) -> bool:
     """Return whether one lease file is older than its declared TTL."""
     ttl = int_value(data.get('ttl_minutes'), default=DEFAULT_LEASE_TTL_MIN)
+    return _lease_age_seconds(path) > ttl * 60
+
+
+def _lease_age_seconds(path: Path) -> int:
+    """Return the file-age evidence used to classify stale lease takeover."""
     try:
-        age = time.time() - path.stat().st_mtime
+        return max(0, int(time.time() - path.stat().st_mtime))
     except OSError:
-        return False
-    return age > ttl * 60
+        return 0
 
 
 def _active_checkout_conflict_task_ids(

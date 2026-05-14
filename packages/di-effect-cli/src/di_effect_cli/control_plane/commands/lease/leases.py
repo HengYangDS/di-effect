@@ -20,6 +20,7 @@ from di_effect_cli.control_plane.commands.lease.guardrails import lease_coordina
 from di_effect_cli.control_plane.commands.lease.guardrails import lease_dependency_error
 from di_effect_cli.control_plane.commands.lease.guardrails import lease_start_contract_error
 from di_effect_cli.control_plane.commands.lease.guardrails import lease_takeover_error
+from di_effect_cli.control_plane.commands.lease.guardrails import lease_takeover_evidence
 from di_effect_cli.control_plane.commands.lease.reporting import emit_coordination_action_report
 from di_effect_cli.control_plane.commands.operations.observation.command import (
     resolve_agent_awareness,
@@ -126,7 +127,7 @@ _LEASE_DEPENDENCY_PATCH_SURFACE = (
 # ============================================================================
 
 
-def acquire_task_lease(  # noqa: C901, PLR0911, PLR0915
+def acquire_task_lease(  # noqa: C901, PLR0911, PLR0912, PLR0915
     task_id: str,
     agent_id: str,
     ttl_minutes: int,
@@ -146,6 +147,11 @@ def acquire_task_lease(  # noqa: C901, PLR0911, PLR0915
     takeover_error = lease_takeover_error(lease_path=lease_path, force=force)
     if takeover_error:
         return fail(takeover_error)
+    normalized_force_note = _normalized_force_note(force_note)
+    force_note_error = _lease_force_note_error(force=force, force_note=normalized_force_note)
+    if force_note_error:
+        return fail(force_note_error)
+    takeover_evidence = lease_takeover_evidence(lease_path=lease_path, force=force)
     directive = sync_active_directive(paths=paths, current_agent_id=agent_id)
     snapshot = resolve_control_plane_snapshot(paths=paths)
     tasks = snapshot.tasks
@@ -168,11 +174,14 @@ def acquire_task_lease(  # noqa: C901, PLR0911, PLR0915
     )
     if priority_error:
         return fail(priority_error)
+    current_task_lease = None
+    if not takeover_evidence and isinstance(snapshot.leases, dict):
+        current_task_lease = snapshot.leases.get(task_id)
     task_convergence_profile = resolve_task_convergence_profile_sources(
         task,
         task_id=task_id,
         tasks=tasks,
-        lease=snapshot.leases.get(task_id) if isinstance(snapshot.leases, dict) else None,
+        lease=current_task_lease,
         leases=snapshot.leases if isinstance(snapshot.leases, dict) else {},
         execution=snapshot.task_executions.get(task_id)
         if isinstance(snapshot.task_executions, dict)
@@ -199,10 +208,6 @@ def acquire_task_lease(  # noqa: C901, PLR0911, PLR0915
     )
     if precondition_error:
         return fail(precondition_error)
-    normalized_force_note = _normalized_force_note(force_note)
-    force_note_error = _lease_force_note_error(force=force, force_note=normalized_force_note)
-    if force_note_error:
-        return fail(force_note_error)
     normalized_force_override_reasons = merge_list_tokens(force_override_reasons or [])
     if force and not normalized_force_override_reasons:
         normalized_force_override_reasons = merge_list_tokens(
@@ -216,7 +221,9 @@ def acquire_task_lease(  # noqa: C901, PLR0911, PLR0915
         )
     if force and not normalized_force_override_reasons:
         normalized_force_override_reasons = ['explicit-force']
-    leases = snapshot.leases
+    leases = dict(snapshot.leases)
+    if takeover_evidence:
+        leases.pop(task_id, None)
     try:
         binding = describe_task_worktree_binding(
             paths.root,
@@ -274,7 +281,17 @@ def acquire_task_lease(  # noqa: C901, PLR0911, PLR0915
         lease['forced'] = True
         lease['force_override_reasons'] = normalized_force_override_reasons
         lease['force_note'] = normalized_force_note
+    if takeover_evidence:
+        lease['takeover'] = takeover_evidence
     try:
+        if takeover_evidence:
+            takeover_error = lease_takeover_error(lease_path=lease_path, force=force)
+            if takeover_error:
+                return fail(takeover_error)
+            try:
+                lease_path.unlink()
+            except OSError:
+                return fail('Failed to replace stale lease.')
         write_json(lease_path, lease, indent=2, mode='x')
     except FileExistsError:
         return fail('Task already leased.')
@@ -302,6 +319,8 @@ def acquire_task_lease(  # noqa: C901, PLR0911, PLR0915
         event['forced'] = True
         event['force_override_reasons'] = normalized_force_override_reasons
         event['force_note'] = normalized_force_note
+    if takeover_evidence:
+        event['takeover'] = takeover_evidence
     append_event(event, paths=paths)
     snapshot.leases[task_id] = {**lease, 'stale': False}
     snapshot.events.append(event)

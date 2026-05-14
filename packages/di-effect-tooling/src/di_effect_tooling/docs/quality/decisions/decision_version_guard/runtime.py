@@ -42,6 +42,7 @@ _SEMANTIC_FIELDS = ('Decision Version', 'Decision Change Date')
 _REVIEW_FIELD = 'Record Review Date'
 _FRONTMATTER_FIELDS = ('decision_version', 'decision_changed', 'record_reviewed')
 _LEDGER_COLUMN_COUNT = 5
+_AUTO_BASE_REF = 'AUTO'
 _LedgerRow = NamedTuple(
     '_LedgerRow',
     [
@@ -69,7 +70,8 @@ _Snapshot = NamedTuple(
 def run(args: object) -> int:
     """Run the changed-file decision semantic-version guard."""
     root = repo_root()
-    base_ref = str(getattr(args, 'base_ref', '') or 'HEAD').strip() or 'HEAD'
+    requested_base_ref = str(getattr(args, 'base_ref', '') or _AUTO_BASE_REF).strip()
+    base_ref = _resolve_base_ref(root, requested_base_ref)
     findings: List[str] = []
     for path in _changed_record_paths(root, base_ref):
         rel = _format_path(root, path)
@@ -94,15 +96,34 @@ def diff_findings_for_text(rel: str, old_text: str, new_text: str) -> List[str]:
 
 
 def _changed_record_paths(root: Path, base_ref: str) -> List[Path]:
+    return [root / rel for rel in _changed_record_paths_for_ref(root, base_ref)]
+
+
+def _resolve_base_ref(root: Path, requested_base_ref: str) -> str:
+    """Resolve AUTO to a worktree or latest-commit decision diff base."""
+    token = str(requested_base_ref or '').strip() or _AUTO_BASE_REF
+    if token.upper() != _AUTO_BASE_REF:
+        return token
+    if _changed_record_paths_for_ref(root, 'HEAD'):
+        return 'HEAD'
+    if _git_lines(root, ['git', 'rev-parse', '--verify', 'HEAD^']) and (
+        _changed_record_paths_for_ref(root, 'HEAD^')
+    ):
+        return 'HEAD^'
+    return 'HEAD'
+
+
+def _changed_record_paths_for_ref(root: Path, base_ref: str) -> List[str]:
     tracked = _git_lines(
         root, ['git', 'diff', '--name-only', base_ref, '--', 'docs/adr', 'docs/dec']
     )
-    untracked = _git_lines(
-        root,
-        ['git', 'ls-files', '--others', '--exclude-standard', '--', 'docs/adr', 'docs/dec'],
-    )
-    rel_paths = sorted({*tracked, *untracked})
-    return [root / rel for rel in rel_paths if _PRIMARY_RECORD_RE.match(rel)]
+    untracked = []
+    if base_ref == 'HEAD':
+        untracked = _git_lines(
+            root,
+            ['git', 'ls-files', '--others', '--exclude-standard', '--', 'docs/adr', 'docs/dec'],
+        )
+    return sorted(rel for rel in {*tracked, *untracked} if _PRIMARY_RECORD_RE.match(rel))
 
 
 def _git_show(root: Path, base_ref: str, rel: str) -> str:

@@ -86,12 +86,11 @@ not the generated primary-record list.
 | Knowledge graph     | `docs/_generated/decision-graph.md`  | `docs/_generated/decision-graph.md`  | Generated cross-family trace graph              |
 | Template            | `docs/adr/templates/`                | `docs/dec/templates/`                | Starting shape for new primary records          |
 
-Generated decision-record indexes are synchronized into the record-index files only. The generated
-knowledge graph is a derived cross-family projection, not a new authority surface. A record family
-is
-out of sync when its README, record index, dependency map, implementation link registry, knowledge
-graph, DocOS registry, and generated artifacts disagree about the active record set or authority
-boundary. The governed family contract is checked by
+Generated family summaries are synchronized into the README files, but generated primary-record
+tables stay in the record-index files. The generated knowledge graph is a derived cross-family
+projection, not a new authority surface. A record family is out of sync when its README, record
+index, dependency map, implementation link registry, knowledge graph, DocOS registry, and generated
+artifacts disagree about the active record set or authority boundary. The governed family contract is checked by
 `di-effect docs check quality decision-family-symmetry`.
 
 ---
@@ -210,8 +209,10 @@ ledger row, and refreshes generated decision artifacts unless `--no-refresh-deri
 ### Diff Guard
 
 `di-effect docs check quality decision-version-guard` compares changed ADR/DEC primary records with
-the selected Git base ref. It allows review-date-only refreshes, new `1.0` records, and one
-canonical
+the selected Git base ref. The default `AUTO` base first checks the current worktree against `HEAD`;
+when the worktree has no primary-record diff, it checks the latest local commit against `HEAD^`;
+otherwise it falls back to `HEAD`. This keeps the gate useful both before commit and during
+post-commit closeout. It allows review-date-only refreshes, new `1.0` records, and one canonical
 semantic transaction shape: body/frontmatter version clocks advance together, exactly one newest
 ledger row is prepended, and all older ledger rows remain byte-for-byte intact. Arbitrary ledger
 rewrites, version regressions, and split frontmatter/body clocks fail before closeout.
@@ -331,6 +332,11 @@ Decision-record governance changes close through the
 plan defines the review order, archive readiness criteria, and post-closeout backlog so routine ADR
 or DEC edits do not have to rediscover the governance boundary.
 
+Local task closeout also reports the ADR/DEC decision surface it just integrated: primary records,
+generated artifacts, implementation-link registries, governance docs, metadata artifacts, latest
+ledger events, and category risk labels. That report is evidence for local closeout only; it does
+not publish `task/*` or `integration/*` branches remotely.
+
 ---
 
 ## Maintenance Rules
@@ -355,6 +361,7 @@ or DEC edits do not have to rediscover the governance boundary.
 
 | Version | Date       | Change                                                   |
 | ------- | ---------- | -------------------------------------------------------- |
+| 2.10    | 2026-05-14 | Add AUTO diff base, README summary, graph audit, closeout report |
 | 2.9     | 2026-05-14 | Add create CLI, diff guard, transaction, and graph model |
 | 2.8     | 2026-05-14 | Add family-symmetry gate and decision refresh command    |
 | 2.7     | 2026-05-14 | Require resolvable ledger evidence and delta specificity |
