@@ -37,6 +37,7 @@ from di_effect_tooling.docs.quality.decisions.decision_automation.family_artifac
 )
 from di_effect_tooling.docs.quality.decisions.decision_automation.graph import DECISION_GRAPH_PATH
 from di_effect_tooling.docs.quality.decisions.decision_automation.graph import DecisionGraphRecord
+from di_effect_tooling.docs.quality.decisions.decision_automation.graph import decision_graph_edges
 from di_effect_tooling.docs.quality.decisions.decision_automation.graph import planned_graph_update
 from di_effect_tooling.docs.quality.decisions.decision_automation.manifest import (
     DECISION_RECORD_MANIFEST_PATH,
@@ -51,6 +52,12 @@ from di_effect_tooling.docs.quality.decisions.decision_automation.models import 
     DecisionArtifactUpdate,
 )
 from di_effect_tooling.docs.quality.decisions.decision_automation.models import DecisionRecord
+from di_effect_tooling.docs.quality.decisions.decision_automation.projections.coverage import (
+    DECISION_COVERAGE_MATRIX_PATH,
+)
+from di_effect_tooling.docs.quality.decisions.decision_automation.projections.coverage import (
+    planned_coverage_matrix_update,
+)
 from di_effect_tooling.docs.quality.decisions.record_family.model import DecisionRecordMetadataSpec
 from di_effect_tooling.docs.quality.decisions.record_family.registry import decision_record_families
 from di_effect_tooling.docs.quality.scan_runtime import emit_findings
@@ -116,9 +123,8 @@ def plan_decision_artifact_updates(
         family_updates, family_findings = planned_family_updates(root, spec, records)
         updates.extend(family_updates)
         findings.extend(family_findings)
-    graph_update, graph_findings = planned_graph_update(
-        root, [_graph_record(record) for record in all_records]
-    )
+    graph_records = [_graph_record(record) for record in all_records]
+    graph_update, graph_findings = planned_graph_update(root, graph_records)
     if graph_update is not None:
         updates.append(
             DecisionArtifactUpdate(
@@ -128,6 +134,13 @@ def plan_decision_artifact_updates(
             )
         )
     findings.extend(graph_findings)
+    coverage_update = planned_coverage_matrix_update(
+        root,
+        all_records,
+        decision_graph_edges(root, graph_records),
+    )
+    if coverage_update.after != coverage_update.before:
+        updates.append(coverage_update)
     manifest_update = planned_manifest_update(
         root,
         families,
@@ -160,6 +173,19 @@ def decision_graph_records(
     return [_graph_record(record) for record in sorted(records, key=lambda item: item.record_id)]
 
 
+def decision_records(
+    *,
+    root: Optional[Path] = None,
+    record_overrides: Optional[Dict[Path, str]] = None,
+) -> List[DecisionRecord]:
+    """Return parsed ADR/DEC primary records in generated-artifact shape."""
+    active_root = repo_root() if root is None else root
+    records: List[DecisionRecord] = []
+    for spec in decision_record_families(active_root):
+        records.extend(_records(active_root, spec.metadata, record_overrides=record_overrides))
+    return sorted(records, key=lambda item: item.record_id)
+
+
 def decision_ledger_events(
     *,
     root: Optional[Path] = None,
@@ -170,7 +196,7 @@ def decision_ledger_events(
     records: List[DecisionRecord] = []
     for spec in decision_record_families(active_root):
         records.extend(_records(active_root, spec.metadata, record_overrides=record_overrides))
-    return decision_ledger_events_from_records(records)
+    return decision_ledger_events_from_records(records, root=active_root)
 
 
 def apply_decision_artifact_updates(updates: Sequence[DecisionArtifactUpdate]) -> None:
@@ -201,6 +227,8 @@ def _planned_update_findings(
             findings.append(f'{rel}: generated decision graph is out of date')
         elif update.path == root / DECISION_CHANGELOG_PATH:
             findings.append(f'{rel}: generated decision changelog is out of date')
+        elif update.path == root / DECISION_COVERAGE_MATRIX_PATH:
+            findings.append(f'{rel}: generated decision coverage matrix is out of date')
         elif update.path == root / DECISION_RECORD_MANIFEST_PATH:
             findings.append(f'{rel}: generated decision manifest is out of date')
         elif update.path.name == 'README.md':
@@ -234,6 +262,8 @@ def _artifact_kind(root: Path, path: Path) -> str:
         return 'graph'
     if path == root / DECISION_CHANGELOG_PATH:
         return 'changelog'
+    if path == root / DECISION_COVERAGE_MATRIX_PATH:
+        return 'coverage-matrix'
     if path == root / DECISION_RECORD_MANIFEST_PATH:
         return 'manifest'
     return 'other'

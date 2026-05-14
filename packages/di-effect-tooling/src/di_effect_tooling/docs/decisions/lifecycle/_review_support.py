@@ -27,6 +27,7 @@ DECISION_CLOSEOUT_GATES = (
     'di-effect docs check quality adr-metadata',
     'di-effect docs check quality dec-metadata',
     'di-effect docs check quality decision-integrity',
+    'di-effect docs check quality decision-conflicts',
     'di-effect docs check quality decision-artifacts',
     'di-effect docs check quality decision-family-symmetry',
     'di-effect docs check quality decision-boundary',

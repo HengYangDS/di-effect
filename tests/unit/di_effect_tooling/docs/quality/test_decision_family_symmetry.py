@@ -39,12 +39,14 @@ def _seed_family(root: Path, prefix: str) -> None:
             [
                 'di-effect docs decision create',
                 'di-effect docs decision update',
+                'di-effect docs decision transaction',
                 'di-effect docs decision supersede',
                 'di-effect docs decision archive',
                 'di-effect docs decision refresh',
                 'di-effect docs decision check',
                 'di-effect docs check quality decision-family-symmetry',
                 'di-effect docs check quality decision-integrity',
+                'di-effect docs check quality decision-conflicts',
                 'di-effect docs check quality decision-boundary',
             ]
         ),
@@ -93,9 +95,11 @@ def _template_text(prefix: str) -> str:
             'Decision Record Operating Model',
             'Decision Change Ledger',
             'di-effect docs decision update',
+            'di-effect docs decision transaction',
             'di-effect docs decision refresh',
             'di-effect docs check quality decision-family-symmetry',
             'di-effect docs check quality decision-integrity',
+            'di-effect docs check quality decision-conflicts',
             'di-effect docs check quality decision-boundary',
             '',
         ]

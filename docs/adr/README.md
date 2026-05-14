@@ -32,14 +32,15 @@ generated [Decision Knowledge Graph](../_generated/decision-graph.md).
 
 <!-- decision-family-summary:begin -->
 
-| Artifact                 | Path                                                                    | Role                                                                         |
-| ------------------------ | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| ADR Index                | [adr-index.md](adr-index.md)                                            | Architecture authority; accepted=40, superseded=1, latest_change=2026-05-12. |
-| ADR Dependency Map       | [adr-dependency-map.md](adr-dependency-map.md)                          | Generated decision-reference rows for every primary ADR record.              |
-| ADR Implementation Links | [adr-code-links.md](adr-code-links.md)                                  | Authored forward implementation links plus generated reverse lookup.         |
-| Decision Knowledge Graph | [decision-graph.md](../_generated/decision-graph.md)                    | Generated cross-family edge audit for ADR and DEC records.                   |
-| Decision Changelog       | [decision-changelog.md](../_generated/decision-changelog.md)            | Generated cross-family ledger event stream with impact text.                 |
-| Decision Record Manifest | [decision_record_manifest.json](../_meta/decision_record_manifest.json) | Generated machine-readable ADR/DEC family and record projection.             |
+| Artifact                 | Path                                                                     | Role                                                                         |
+| ------------------------ | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| ADR Index                | [adr-index.md](adr-index.md)                                             | Architecture authority; accepted=40, superseded=1, latest_change=2026-05-12. |
+| ADR Dependency Map       | [adr-dependency-map.md](adr-dependency-map.md)                           | Generated decision-reference rows for every primary ADR record.              |
+| ADR Implementation Links | [adr-code-links.md](adr-code-links.md)                                   | Authored forward implementation links plus generated reverse lookup.         |
+| Decision Knowledge Graph | [decision-graph.md](../_generated/decision-graph.md)                     | Generated cross-family edge audit for ADR and DEC records.                   |
+| Decision Changelog       | [decision-changelog.md](../_generated/decision-changelog.md)             | Generated cross-family ledger event stream with impact text.                 |
+| Decision Coverage Matrix | [decision-coverage-matrix.md](../_generated/decision-coverage-matrix.md) | Generated typed evidence, impact-category, and graph coverage matrix.        |
+| Decision Record Manifest | [decision_record_manifest.json](../_meta/decision_record_manifest.json)  | Generated machine-readable ADR/DEC family and record projection.             |
 
 <!-- decision-family-summary:end -->
 
@@ -111,6 +112,7 @@ Use the shared decision authoring surface for lifecycle operations:
 - `di-effect docs decision create ADR --title ... --decision-date ... --review-date ...
   --decision-makers ... --scope ...`
 - `di-effect docs decision update ADR-### --from-version ... --version ...`
+- `di-effect docs decision transaction ADR-### --from-version ... --change-class ... --apply`
 - `di-effect docs decision supersede ADR-### ADR-### --from-version ... --version ...`
 - `di-effect docs decision archive ADR-###`
 - `di-effect docs decision refresh`
@@ -132,8 +134,8 @@ Use the shared decision authoring surface for lifecycle operations:
   `di-effect docs check quality adr-code-links --update-derived`.
 - [ ] Keep canonical frontmatter, body metadata, and Decision Change Ledger aligned.
 - [ ] Refresh generated ADR/DEC indexes and dependency maps with `di-effect docs decision refresh`.
-- [ ] For semantic ADR revisions, run `di-effect docs decision update --from-version ... --dry-run`,
-  review the planned transition, then rerun without `--dry-run`.
+- [ ] For semantic ADR revisions, run `di-effect docs decision transaction --from-version ...`
+  first, review the planned transition, then rerun with `--apply`.
 - [ ] For new ADRs, prefer `di-effect docs decision create ADR --title ... --decision-date ...` so
   record ID, frontmatter, initial ledger, and derived artifacts start from the same transaction.
 - [ ] Use concrete ledger evidence: body section, OpenSpec change/spec, proof, registry, or review
@@ -146,6 +148,7 @@ Use the shared decision authoring surface for lifecycle operations:
 - [ ] Run `di-effect docs check quality adr-code-links`.
 - [ ] Run `di-effect docs check quality adr-metadata`.
 - [ ] Run `di-effect docs check quality decision-integrity`.
+- [ ] Run `di-effect docs check quality decision-conflicts`.
 - [ ] Run `di-effect docs check quality decision-family-symmetry`.
 - [ ] Run `di-effect docs check quality decision-boundary`.
 - [ ] Run `di-effect docs decision report`, `di-effect docs decision staleness`, and
@@ -160,6 +163,8 @@ Use the shared decision authoring surface for lifecycle operations:
 - [ADR Dependency Map](adr-dependency-map.md) - ADR dependency map
 - [ADR Code Link Registry](adr-code-links.md) - ADR/code bidirectional link registry
 - [Decision Knowledge Graph](../_generated/decision-graph.md) - generated cross-family graph
+- [Decision Coverage Matrix](../_generated/decision-coverage-matrix.md) - generated typed evidence,
+  impact-category, and graph coverage matrix
 - [Decision Record Manifest](../_meta/decision_record_manifest.json) - generated machine projection
   of family and primary-record state
 - [Decision Family Registry](../_meta/decision_families.toml) - tracked ADR/DEC family contract

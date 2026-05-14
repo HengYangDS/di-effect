@@ -51,14 +51,17 @@ _FIELD_LINE_RE = re.compile(r'^-\s+\*\*(?P<name>[^*]+)\*\*:[ \t]*(?P<value>.*?)[
 _TEMPLATE_REQUIRED_TOKENS = (
     'Decision Record Operating Model',
     'Decision Change Ledger',
+    'di-effect docs decision transaction',
     'di-effect docs decision update',
     'di-effect docs decision refresh',
     'di-effect docs check quality decision-family-symmetry',
     'di-effect docs check quality decision-integrity',
+    'di-effect docs check quality decision-conflicts',
     'di-effect docs check quality decision-boundary',
 )
 _README_REQUIRED_TOKENS = (
     'di-effect docs decision create',
+    'di-effect docs decision transaction',
     'di-effect docs decision update',
     'di-effect docs decision supersede',
     'di-effect docs decision archive',
@@ -66,6 +69,7 @@ _README_REQUIRED_TOKENS = (
     'di-effect docs decision check',
     'di-effect docs check quality decision-family-symmetry',
     'di-effect docs check quality decision-integrity',
+    'di-effect docs check quality decision-conflicts',
     'di-effect docs check quality decision-boundary',
 )
 _SYSTEM_AUDIT_PATH = Path('docs/operations/decision-record-system-audit.md')

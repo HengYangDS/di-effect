@@ -19,6 +19,8 @@ from typing import Tuple
 
 import di_effect_tooling.docs.quality.decisions.decision_automation.artifacts as decision_artifacts_runtime
 import di_effect_tooling.docs.quality.decisions.decision_automation.graph as decision_graph_runtime
+import di_effect_tooling.docs.quality.decisions.decision_automation.projections.coverage as decision_coverage_runtime
+import di_effect_tooling.docs.quality.decisions.structural.conflicts as decision_conflicts_runtime
 from di_effect_tooling.cli.reporting.checks.report import emit_structured_check_report
 from di_effect_tooling.cli.reporting.presentation import section_payload
 from di_effect_tooling.docs.decisions.ledger.semantics import class_counts
@@ -50,6 +52,7 @@ _GOVERNANCE_DOCS = (
     Path('docs/operations/decision-record-closeout-plan.md'),
     DECISION_FAMILY_REGISTRY_PATH,
     Path('docs/_generated/decision-changelog.md'),
+    Path('docs/_generated/decision-coverage-matrix.md'),
     Path('docs/_generated/decision-graph.md'),
     DECISION_RECORD_MANIFEST_PATH,
 )
@@ -76,15 +79,26 @@ def run_report(args: object) -> int:
     del args
     root = repo_root()
     records = decision_artifacts_runtime.decision_graph_records(root=root)
+    primary_records = decision_artifacts_runtime.decision_records(root=root)
     edges = decision_graph_runtime.decision_graph_edges(root, records)
     events = decision_artifacts_runtime.decision_ledger_events(root=root)
     artifact_updates, artifact_findings = decision_artifacts_runtime.plan_decision_artifact_updates(
         root=root
     )
-    failed = bool(artifact_updates or artifact_findings)
+    conflict_findings = decision_conflicts_runtime.decision_conflict_findings(root)
+    failed = bool(artifact_updates or artifact_findings or conflict_findings)
     emit_structured_check_report(
         _CLOSEOUT_TITLE,
-        _closeout_sections(root, records, edges, events, artifact_updates, artifact_findings),
+        _closeout_sections(
+            root,
+            records,
+            primary_records,
+            edges,
+            events,
+            artifact_updates,
+            artifact_findings,
+            conflict_findings,
+        ),
         level='error' if failed else 'info',
         report_type='decision_closeout_report',
     )
@@ -128,11 +142,14 @@ class _TraceFilters(NamedTuple):
 def _closeout_sections(
     root: Path,
     records: Sequence[decision_graph_runtime.DecisionGraphRecord],
+    primary_records: Sequence[decision_artifacts_runtime.DecisionRecord],
     edges: Sequence[decision_graph_runtime.DecisionGraphEdge],
     events: Sequence[decision_artifacts_runtime.DecisionLedgerEvent],
     artifact_updates: Sequence[object],
     artifact_findings: Sequence[str],
+    conflict_findings: Sequence[str],
 ) -> List[dict]:
+    coverage_rows = decision_coverage_runtime.decision_coverage_rows(root, primary_records, edges)
     sections = [
         section_payload(
             'Summary',
@@ -146,11 +163,15 @@ def _closeout_sections(
                 ('Ledger Events', len(events)),
                 ('Generated Artifact Drift', len(artifact_updates)),
                 ('Artifact Findings', len(artifact_findings)),
+                ('Structural Conflicts', len(conflict_findings)),
             ],
         ),
         section_payload('Families', rows=_family_rows(root, records)),
         section_payload('Edge Types', rows=_edge_type_rows(edges)),
         section_payload('Ledger Classes', rows=_ledger_class_rows(events)),
+        section_payload('Impact Categories', rows=_impact_category_rows(events)),
+        section_payload('Evidence Types', rows=_evidence_type_rows(events)),
+        section_payload('Coverage', rows=_coverage_rows(coverage_rows)),
         section_payload('Latest Ledger Events', bullets=_latest_ledger_event_bullets(root, events)),
         section_payload('Generated Artifacts', bullets=_artifact_bullets(root, artifact_updates)),
         section_payload('Governance Documents', bullets=_governance_document_bullets(root)),
@@ -158,6 +179,8 @@ def _closeout_sections(
     ]
     if artifact_findings:
         sections.insert(4, section_payload('Artifact Findings', bullets=list(artifact_findings)))
+    if conflict_findings:
+        sections.insert(4, section_payload('Structural Conflicts', bullets=list(conflict_findings)))
     return sections
 
 
@@ -224,6 +247,32 @@ def _ledger_class_rows(
 ) -> List[Tuple[str, object]]:
     counts = class_counts(events)
     return [(change_class, counts.get(change_class, 0)) for change_class in sorted(counts)]
+
+
+def _impact_category_rows(
+    events: Sequence[decision_artifacts_runtime.DecisionLedgerEvent],
+) -> List[Tuple[str, object]]:
+    counts = Counter(event.impact_category for event in events)
+    return [(category, counts.get(category, 0)) for category in sorted(counts)]
+
+
+def _evidence_type_rows(
+    events: Sequence[decision_artifacts_runtime.DecisionLedgerEvent],
+) -> List[Tuple[str, object]]:
+    counts: Counter = Counter()
+    for event in events:
+        for evidence_type in str(event.evidence_types or '').split(','):
+            evidence_type_name = evidence_type.strip()
+            if evidence_type_name and evidence_type_name != '-':
+                counts[evidence_type_name] += 1
+    return [(evidence_type, counts.get(evidence_type, 0)) for evidence_type in sorted(counts)]
+
+
+def _coverage_rows(
+    rows: Sequence[decision_coverage_runtime.DecisionCoverageRow],
+) -> List[Tuple[str, object]]:
+    counts = Counter(row.coverage for row in rows)
+    return [(state, counts.get(state, 0)) for state in sorted(counts)]
 
 
 def _latest_ledger_event_bullets(

@@ -17,6 +17,7 @@ from tests._tooling_command_kernel_support import assert_run_prepares_cli_args_b
 
 CREATE_COMMAND_ATTR = '_create'
 UPDATE_COMMAND_ATTR = '_update'
+TRANSACTION_COMMAND_ATTR = '_transaction'
 REFRESH_COMMAND_ATTR = '_refresh'
 SUPERSEDE_COMMAND_ATTR = '_supersede'
 ARCHIVE_COMMAND_ATTR = '_archive'
@@ -50,6 +51,20 @@ UPDATE_RUN_KWARGS = {
     'evidence': 'openspec/changes/archive/2026-05-13-harden-decision-update-authoring-safety/',
     'refresh_derived': False,
     'dry_run': False,
+}
+TRANSACTION_RUN_KWARGS = {
+    'record_id': 'ADR-041',
+    'from_version': '1.2',
+    'version': '1.3',
+    'bump': 'minor',
+    'change_date': '2026-05-13',
+    'review_date': '2026-05-13',
+    'change_class': 'Mechanized',
+    'authority_delta': 'Mechanized decision update authoring safety.',
+    'impact': 'Binds update-command validation to generated artifact preflight.',
+    'evidence': 'openspec/changes/archive/2026-05-13-harden-decision-update-authoring-safety/',
+    'refresh_derived': False,
+    'apply': False,
 }
 SUPERSEDE_RUN_KWARGS = {
     'record_id': 'ADR-041',
@@ -118,6 +133,28 @@ def test_run_passes_explicit_runtime_runner(monkeypatch: pytest.MonkeyPatch) -> 
         run_kwargs=UPDATE_RUN_KWARGS,
         expected_fields=UPDATE_RUN_KWARGS,
         runner_attr='decision_update_command.run',
+    )
+
+
+def test_transaction_prepares_cli_args_before_dispatch(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert_run_prepares_cli_args_before_dispatch(
+        monkeypatch,
+        module,
+        command_attr=TRANSACTION_COMMAND_ATTR,
+        run_kwargs=TRANSACTION_RUN_KWARGS,
+        expected_fields=TRANSACTION_RUN_KWARGS,
+        dispatch_attr='decision_transaction_command.run',
+    )
+
+
+def test_transaction_passes_explicit_runtime_runner(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert_run_passes_explicit_runner(
+        monkeypatch,
+        module,
+        command_attr=TRANSACTION_COMMAND_ATTR,
+        run_kwargs=TRANSACTION_RUN_KWARGS,
+        expected_fields=TRANSACTION_RUN_KWARGS,
+        runner_attr='decision_transaction_command.run',
     )
 
 

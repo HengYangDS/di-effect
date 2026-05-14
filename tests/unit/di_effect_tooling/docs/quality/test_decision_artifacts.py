@@ -9,6 +9,8 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.docs.quality.decisions.decision_automation.artifacts as module
+import di_effect_tooling.docs.quality.decisions.decision_automation.projections.coverage as coverage_module
+from di_effect_tooling.docs.quality.decisions.decision_automation.models import DecisionRecord
 from tests._docs_reporting_checks_support import assert_check_success
 from tests._docs_reporting_checks_support import assert_failure_metadata
 from tests._docs_reporting_checks_support import capture_lines
@@ -143,8 +145,8 @@ def test_decision_artifacts_update_rewrites_indexes_and_maps(
         messages,
         'Decision artifacts',
         detail=(
-            '9 derived artifact(s) updated; precheck: changelog=1, dependency-map=2, '
-            'family-summary=2, graph=1, index=2, manifest=1'
+            '10 derived artifact(s) updated; precheck: changelog=1, coverage-matrix=1, '
+            'dependency-map=2, family-summary=2, graph=1, index=2, manifest=1'
         ),
     )
     adr_readme = (tmp_path / 'docs' / 'adr' / 'README.md').read_text(encoding='utf-8')
@@ -154,6 +156,9 @@ def test_decision_artifacts_update_rewrites_indexes_and_maps(
         encoding='utf-8'
     )
     graph = (tmp_path / 'docs' / '_generated' / 'decision-graph.md').read_text(encoding='utf-8')
+    coverage = (tmp_path / 'docs' / '_generated' / 'decision-coverage-matrix.md').read_text(
+        encoding='utf-8'
+    )
     manifest = (tmp_path / 'docs' / '_meta' / 'decision_record_manifest.json').read_text(
         encoding='utf-8'
     )
@@ -174,6 +179,9 @@ def test_decision_artifacts_update_rewrites_indexes_and_maps(
     assert 'Tooling and process authority coordinates' in dec_map
     assert '# Decision Changelog' in changelog
     assert 'ADR/DEC semantic ledger events with impact text' in changelog
+    assert '# Decision Coverage Matrix' in coverage
+    assert 'Evidence Types' in coverage
+    assert 'Graph Edge Types' in coverage
     assert '# Decision Knowledge Graph' in graph
     assert '## Review Lenses' in graph
     assert '### Authority Lens' in graph
@@ -248,8 +256,53 @@ def test_decision_artifacts_check_reports_stale_generated_blocks(
         'docs/_generated/decision-changelog.md: generated decision changelog is out of date'
         in report
     )
+    assert (
+        'docs/_generated/decision-coverage-matrix.md: generated decision coverage matrix is out of date'
+        in report
+    )
     assert 'docs/_generated/decision-graph.md: generated decision graph is out of date' in report
     assert (
         'docs/_meta/decision_record_manifest.json: generated decision manifest is out of date'
         in report
     )
+
+
+def test_decision_coverage_marks_missing_graph_edges_for_review(tmp_path: Path) -> None:
+    record_path = tmp_path / 'docs' / 'adr' / 'accepted' / 'adr-001-alpha.md'
+    record_text = '\n'.join(
+        [
+            _record('ADR-001', 'Alpha', status='Accepted'),
+            '## Decision',
+            '',
+            'Alpha ruling.',
+            '',
+            '## Decision Change Ledger',
+            '',
+            '| Version | Date       | Change Class | Authority Delta | Impact                                                         | Evidence              |',
+            '| ------- | ---------- | ------------ | --------------- | -------------------------------------------------------------- | --------------------- |',
+            '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | Establishes initial decision authority for the declared scope. | [Decision](#decision) |',
+            '',
+        ]
+    )
+    row = coverage_module.decision_coverage_rows(
+        tmp_path,
+        [
+            DecisionRecord(
+                record_id='ADR-001',
+                title='Alpha',
+                status='Accepted',
+                decision_version='1.0',
+                decision_changed='2026-05-12',
+                record_reviewed='2026-05-13',
+                path=record_path,
+                text=record_text,
+                scope='Architecture authority',
+                supersedes='',
+                superseded_by='',
+            )
+        ],
+        [],
+    )[0]
+
+    assert row.edge_types == '-'
+    assert row.coverage == 'review'

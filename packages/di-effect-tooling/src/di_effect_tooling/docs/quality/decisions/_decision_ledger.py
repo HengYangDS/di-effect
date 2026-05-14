@@ -18,6 +18,9 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_tooling.docs.decisions.ledger.evidence import evidence_requirement_findings
+from di_effect_tooling.docs.decisions.ledger.guardrails import authoring_guardrail_findings
+from di_effect_tooling.docs.decisions.ledger.impact import impact_category_findings
 from di_effect_tooling.docs.decisions.ledger.quality import authority_delta_findings
 from di_effect_tooling.docs.decisions.ledger.quality import is_generic_ledger_evidence
 from di_effect_tooling.docs.decisions.ledger.quality import is_underspecific_ledger_evidence
@@ -37,7 +40,6 @@ _LEDGER_HEADING = '## Decision Change Ledger'
 _DEPRECATED_LEDGER_HEADING = '## Version History'
 _LEDGER_HEADER = tuple(column.lower() for column in LEDGER_COLUMNS)
 _LEDGER_COLUMN_COUNT = len(LEDGER_COLUMNS)
-_BROAD_BODY_ANCHORS = {'context', 'decision', 'summary', 'evidence'}
 
 # ============================================================================
 # Public API
@@ -219,6 +221,12 @@ def _row_value_findings(
     if row.change_class not in CHANGE_CLASSES:
         findings.append(f'{rel}: Decision Change Ledger class {row.change_class} is not allowed')
     findings.extend(
+        authoring_guardrail_findings(
+            f'{rel}: Decision Change Ledger authority delta',
+            row.authority_delta,
+        )
+    )
+    findings.extend(
         authority_delta_findings(
             f'{rel}: Decision Change Ledger',
             row.change_class,
@@ -229,6 +237,20 @@ def _row_value_findings(
         impact_quality_findings(
             f'{rel}: Decision Change Ledger',
             row.impact,
+        )
+    )
+    findings.extend(
+        authoring_guardrail_findings(
+            f'{rel}: Decision Change Ledger impact',
+            row.impact,
+        )
+    )
+    findings.extend(
+        impact_category_findings(
+            f'{rel}: Decision Change Ledger',
+            row.impact,
+            change_class=row.change_class,
+            authority_delta=row.authority_delta,
         )
     )
     if not row.evidence:
@@ -244,6 +266,12 @@ def _row_value_findings(
         )
     elif root is not None and record_path is not None:
         findings.extend(
+            authoring_guardrail_findings(
+                f'{rel}: Decision Change Ledger evidence',
+                row.evidence,
+            )
+        )
+        findings.extend(
             ledger_evidence_reference_findings(
                 root=root,
                 record_path=record_path,
@@ -253,9 +281,9 @@ def _row_value_findings(
             )
         )
         findings.extend(
-            _evidence_kind_findings(
+            evidence_requirement_findings(
                 rel,
-                row,
+                row.change_class,
                 ledger_evidence_references(
                     root=root,
                     record_path=record_path,
@@ -266,40 +294,6 @@ def _row_value_findings(
             )
         )
     return findings
-
-
-def _evidence_kind_findings(
-    rel: str,
-    row: _LedgerRow,
-    references: Sequence[object],
-) -> List[str]:
-    kinds = {str(getattr(reference, 'kind', '') or '') for reference in references}
-    if not kinds:
-        return []
-    if row.change_class == 'Accepted' and 'body-anchor' not in kinds:
-        return [f'{rel}: Accepted ledger evidence must include a decision-record body anchor']
-    if row.change_class in {'Amended', 'Clarified'} and not kinds.intersection(
-        {'body-anchor', 'repo-path-anchor', 'repo-path', 'openspec-spec-scenario'}
-    ):
-        return [
-            f'{rel}: {row.change_class} ledger evidence must include a body, repo, or spec reference'
-        ]
-    if row.change_class == 'Mechanized' and not kinds.difference({'body-anchor'}):
-        anchors = {
-            str(getattr(reference, 'anchor', '') or '').strip().lower() for reference in references
-        }
-        if anchors.difference(_BROAD_BODY_ANCHORS):
-            return []
-        return [
-            f'{rel}: Mechanized ledger evidence must include code, spec, proof, registry, generated-artifact, or specific body evidence'
-        ]
-    if row.change_class == 'Superseded' and not kinds.intersection(
-        {'body-anchor', 'repo-path-anchor', 'registry-artifact'}
-    ):
-        return [
-            f'{rel}: Superseded ledger evidence must include supersession body or registry evidence'
-        ]
-    return []
 
 
 def _ledger_order_findings(rel: str, rows: Sequence[_LedgerRow]) -> List[str]:

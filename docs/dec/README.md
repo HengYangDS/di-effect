@@ -35,14 +35,15 @@ generated [Decision Knowledge Graph](../_generated/decision-graph.md).
 
 <!-- decision-family-summary:begin -->
 
-| Artifact                 | Path                                                                    | Role                                                                               |
-| ------------------------ | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| DEC Index                | [dec-index.md](dec-index.md)                                            | Tooling and process authority; accepted=7, superseded=4, latest_change=2026-05-14. |
-| DEC Dependency Map       | [dec-dependency-map.md](dec-dependency-map.md)                          | Generated decision-reference rows for every primary DEC record.                    |
-| DEC Implementation Links | [dec-code-links.md](dec-code-links.md)                                  | Authored forward implementation links plus generated reverse lookup.               |
-| Decision Knowledge Graph | [decision-graph.md](../_generated/decision-graph.md)                    | Generated cross-family edge audit for ADR and DEC records.                         |
-| Decision Changelog       | [decision-changelog.md](../_generated/decision-changelog.md)            | Generated cross-family ledger event stream with impact text.                       |
-| Decision Record Manifest | [decision_record_manifest.json](../_meta/decision_record_manifest.json) | Generated machine-readable ADR/DEC family and record projection.                   |
+| Artifact                 | Path                                                                     | Role                                                                               |
+| ------------------------ | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| DEC Index                | [dec-index.md](dec-index.md)                                             | Tooling and process authority; accepted=7, superseded=4, latest_change=2026-05-14. |
+| DEC Dependency Map       | [dec-dependency-map.md](dec-dependency-map.md)                           | Generated decision-reference rows for every primary DEC record.                    |
+| DEC Implementation Links | [dec-code-links.md](dec-code-links.md)                                   | Authored forward implementation links plus generated reverse lookup.               |
+| Decision Knowledge Graph | [decision-graph.md](../_generated/decision-graph.md)                     | Generated cross-family edge audit for ADR and DEC records.                         |
+| Decision Changelog       | [decision-changelog.md](../_generated/decision-changelog.md)             | Generated cross-family ledger event stream with impact text.                       |
+| Decision Coverage Matrix | [decision-coverage-matrix.md](../_generated/decision-coverage-matrix.md) | Generated typed evidence, impact-category, and graph coverage matrix.              |
+| Decision Record Manifest | [decision_record_manifest.json](../_meta/decision_record_manifest.json)  | Generated machine-readable ADR/DEC family and record projection.                   |
 
 <!-- decision-family-summary:end -->
 
@@ -78,6 +79,7 @@ Use the shared decision authoring surface for lifecycle operations:
 - `di-effect docs decision create DEC --title ... --decision-date ... --review-date ...
   --decision-makers ... --scope ...`
 - `di-effect docs decision update DEC-### --from-version ... --version ...`
+- `di-effect docs decision transaction DEC-### --from-version ... --change-class ... --apply`
 - `di-effect docs decision supersede DEC-### DEC-### --from-version ... --version ...`
 - `di-effect docs decision archive DEC-###`
 - `di-effect docs decision refresh`
@@ -105,8 +107,8 @@ Use the shared decision authoring surface for lifecycle operations:
   lifecycle, versioning, and supersession changes.
 - Keep DEC frontmatter on the same canonical decision schema, field order, and H1 spacing as ADR
   frontmatter.
-- For semantic DEC revisions, run `di-effect docs decision update --from-version ... --dry-run`,
-  review the planned transition, then rerun without `--dry-run`.
+- For semantic DEC revisions, run `di-effect docs decision transaction --from-version ...` first,
+  review the planned transition, then rerun with `--apply`.
 - For new DECs, prefer `di-effect docs decision create DEC --title ... --decision-date ...` so
   record ID, frontmatter, initial ledger, and derived artifacts start from the same transaction.
 - Use concrete ledger evidence: body section, OpenSpec change/spec, proof, registry, or review
@@ -118,6 +120,7 @@ Use the shared decision authoring surface for lifecycle operations:
   record changes.
 - Run `di-effect docs check quality dec-metadata` and `di-effect docs check quality dec-code-links`.
 - Run `di-effect docs check quality decision-integrity`.
+- Run `di-effect docs check quality decision-conflicts`.
 - Run `di-effect docs check quality decision-family-symmetry`.
 - Run `di-effect docs check quality decision-boundary`.
 - Run `di-effect docs decision report`, `di-effect docs decision staleness`, and

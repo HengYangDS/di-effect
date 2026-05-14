@@ -31,7 +31,11 @@ Reference maps:
 - [Decision Record Operating Model][ref-1]
 
 Prefer `di-effect docs decision create DEC --title "..." --decision-date YYYY-MM-DD` for new records
-so the initial frontmatter, ledger, and generated artifacts start from one transaction.
+so the initial frontmatter, ledger, and generated artifacts start from one transaction. Use
+`di-effect docs decision transaction DEC-### --from-version ...` for semantic updates so the default
+path remains dry-run until `--apply` is explicit. The lower-level `di-effect docs decision update`
+command remains available for scripted update workflows that already provide an explicit `--dry-run`
+or reviewed write path.
 
 ---
 
@@ -98,14 +102,15 @@ Key implementation details or migration steps.
   `di-effect docs check quality dec-code-links --update-derived`.
 - [ ] Refresh generated ADR/DEC indexes and dependency maps with `di-effect docs decision refresh`.
 - [ ] For semantic updates after acceptance, run
-  `di-effect docs decision update --from-version ... --dry-run`, review the planned transition, then
-  rerun without `--dry-run`.
+  `di-effect docs decision transaction --from-version ...`, review the planned transition, then
+  rerun with `--apply`.
 - [ ] Run `di-effect docs check quality decision-version-guard`.
 - [ ] Regenerate generated decision artifacts with
   `di-effect docs check quality decision-artifacts --update-derived`.
 - [ ] Run `di-effect docs check quality dec-metadata`.
 - [ ] Run `di-effect docs check quality dec-code-links`.
 - [ ] Run `di-effect docs check quality decision-integrity`.
+- [ ] Run `di-effect docs check quality decision-conflicts`.
 - [ ] Run `di-effect docs check quality decision-family-symmetry`.
 - [ ] Run `di-effect docs check quality decision-boundary`.
 
@@ -116,10 +121,9 @@ Key implementation details or migration steps.
 This ledger records semantic changes to the ruling, not editorial maintenance. Use reverse
 chronological order. Editorial-only changes update `Record Review Date` without adding a ledger row.
 
-For semantic updates after acceptance, use
-`di-effect docs decision update --from-version ... --dry-run` first, then rerun without `--dry-run`.
-Evidence must point to a resolvable body section, spec, proof, registry, or review artifact.
-Authority Delta must state the concrete authority change.
+For semantic updates after acceptance, use `di-effect docs decision transaction --from-version ...`
+first, then rerun with `--apply`. Evidence must point to a resolvable body section, spec, proof,
+registry, or review artifact. Authority Delta must state the concrete authority change.
 
 | Version | Date       | Change Class | Authority Delta | Impact                                                                | Evidence                                    |
 | ------- | ---------- | ------------ | --------------- | --------------------------------------------------------------------- | ------------------------------------------- |

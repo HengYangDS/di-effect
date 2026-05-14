@@ -21,12 +21,17 @@ import di_effect_tooling.docs.quality.decisions.decision_automation.artifacts as
 import di_effect_tooling.docs.quality.decisions.decision_integrity as decision_integrity_runtime
 import di_effect_tooling.docs.quality.decisions.record_family.boundary as decision_boundary_runtime
 import di_effect_tooling.docs.quality.decisions.record_family.symmetry as decision_family_symmetry_runtime
+import di_effect_tooling.docs.quality.decisions.structural.conflicts as decision_conflicts_runtime
 import di_effect_tooling.docs.quality.version_history as version_history_runtime
 from di_effect_stdlib.io.text import write_text
+from di_effect_tooling.docs.decisions.ledger.evidence import evidence_requirement_findings
+from di_effect_tooling.docs.decisions.ledger.guardrails import authoring_guardrail_findings
+from di_effect_tooling.docs.decisions.ledger.impact import impact_category_findings
 from di_effect_tooling.docs.decisions.ledger.quality import is_generic_authority_delta
 from di_effect_tooling.docs.decisions.ledger.quality import is_generic_ledger_evidence
 from di_effect_tooling.docs.decisions.ledger.quality import is_underspecific_ledger_evidence
 from di_effect_tooling.docs.decisions.ledger.references import ledger_evidence_reference_findings
+from di_effect_tooling.docs.decisions.ledger.references import ledger_evidence_references
 from di_effect_tooling.docs.decisions.ledger.semantics import CHANGE_CLASSES
 from di_effect_tooling.docs.decisions.ledger.semantics import default_impact
 from di_effect_tooling.docs.decisions.ledger.semantics import impact_quality_findings
@@ -109,6 +114,20 @@ def run_supersede(args: object) -> int:
             )
         )
         findings.extend(impact_quality_findings(f'{old_id}: --impact', impact))
+        findings.extend(
+            authoring_guardrail_findings(
+                f'{old_id}: --impact',
+                impact,
+            )
+        )
+        findings.extend(
+            impact_category_findings(
+                f'{old_id}: --impact',
+                impact,
+                change_class='Superseded',
+                authority_delta=authority_delta,
+            )
+        )
     if findings:
         return emit_findings('Decision supersede', findings)
     old_location = _validated_record_location(old_location, 'old supersede decision')
@@ -221,6 +240,7 @@ def run_check(args: object) -> int:
         adr_metadata_runtime.run(check_args),
         dec_metadata_runtime.run(check_args),
         decision_integrity_runtime.run(RuntimeNamespace()),
+        decision_conflicts_runtime.run(RuntimeNamespace()),
         decision_artifacts_runtime.run(artifact_args),
         decision_family_symmetry_runtime.run(RuntimeNamespace()),
         decision_boundary_runtime.run(RuntimeNamespace()),
@@ -388,6 +408,9 @@ def _evidence_quality_findings(
     record_text: str,
 ) -> List[str]:
     findings: List[str] = []
+    findings.extend(
+        authoring_guardrail_findings(f'{record_id}: --authority-delta', authority_delta)
+    )
     if authority_delta and is_generic_authority_delta(authority_delta):
         findings.append(
             f'{record_id}: --authority-delta must describe the concrete authority change'
@@ -399,6 +422,7 @@ def _evidence_quality_findings(
     elif evidence and is_underspecific_ledger_evidence(evidence):
         findings.append(f'{record_id}: --evidence must not point only at a broad record section')
     elif evidence:
+        findings.extend(authoring_guardrail_findings(f'{record_id}: --evidence', evidence))
         findings.extend(
             ledger_evidence_reference_findings(
                 root=root,
@@ -406,6 +430,19 @@ def _evidence_quality_findings(
                 record_text=record_text,
                 evidence=evidence,
                 label=f'{record_id}: --evidence',
+            )
+        )
+        findings.extend(
+            evidence_requirement_findings(
+                record_id,
+                'Superseded',
+                ledger_evidence_references(
+                    root=root,
+                    record_path=record_path,
+                    record_text=record_text,
+                    evidence=evidence,
+                    label=f'{record_id}: --evidence',
+                ),
             )
         )
     return findings

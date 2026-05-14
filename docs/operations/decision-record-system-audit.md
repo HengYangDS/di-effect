@@ -30,6 +30,8 @@ generated inventory lives in [`docs/_meta/registry.toml`](../_meta/registry.toml
 | Are generated surfaces current?          | Yes; registry, catalog, and toctree are regenerated from current paths.         |
 | Is closeout inspectable by command?      | Yes; `decision report` and `decision trace` expose readiness and graph queries. |
 | Is the family contract machine-readable? | Yes; `decision_families.toml` owns family roots, fields, terms, and roles.      |
+| Are evidence and impact typed?           | Yes; ledger evidence types and impact categories are generated and checked.     |
+| Are structural conflicts blocked?        | Yes; `decision-conflicts` checks status, ledger, path, and supersession drift.  |
 
 ---
 
@@ -38,7 +40,7 @@ generated inventory lives in [`docs/_meta/registry.toml`](../_meta/registry.toml
 | Family | Accepted | Superseded | Primary Records | Navigation                                    |
 | ------ | -------: | ---------: | --------------: | --------------------------------------------- |
 | ADR    |       40 |          1 |              41 | README, ADR index, dependency map, code links |
-| DEC    |        7 |          4 |              11 | README, dependency map, implementation links  |
+| DEC    |        7 |          4 |              11 | README, DEC index, dependency map, code links |
 
 ---
 
@@ -95,18 +97,20 @@ No active primary decision points to a missing supersession target.
 
 ## Mechanism Coverage
 
-| Gate                         | Coverage                                                                          |
-| ---------------------------- | --------------------------------------------------------------------------------- |
-| `adr-metadata`               | ADR filename, H1, metadata order, dates, status, change ledger, maps              |
-| `dec-metadata`               | DEC filename, H1, metadata order, frontmatter, dates, change ledger, maps         |
-| `adr-code-links`             | ADR/code forward coverage and derived reverse link consistency                    |
-| `dec-code-links`             | DEC/implementation forward coverage and derived reverse link consistency          |
-| `decision-integrity`         | Cross-family version, supersession, registry role, and status integrity           |
-| `decision-family-symmetry`   | ADR/DEC surface symmetry and governance closeout-document consistency             |
-| registry and artifact checks | DocOS registry, catalog, decision graph, changelog, index, map, and toctree drift |
-| `docs decision report`       | Closeout readiness across records, generated-artifact drift, graph, and gates     |
-| `docs decision trace`        | Filtered graph inspection by record, package, process surface, and edge type      |
-| family registry and manifest | Machine-readable family contract plus generated primary-record projection         |
+| Gate                          | Coverage                                                                          |
+| ----------------------------- | --------------------------------------------------------------------------------- |
+| `adr-metadata`                | ADR filename, H1, metadata order, dates, status, change ledger, maps              |
+| `dec-metadata`                | DEC filename, H1, metadata order, frontmatter, dates, change ledger, maps         |
+| `adr-code-links`              | ADR/code forward coverage and derived reverse link consistency                    |
+| `dec-code-links`              | DEC/implementation forward coverage and derived reverse link consistency          |
+| `decision-integrity`          | Cross-family version, supersession, registry role, and status integrity           |
+| `decision-conflicts`          | Duplicate IDs, status/path conflicts, latest-ledger conflicts, supersession drift |
+| `decision-family-symmetry`    | ADR/DEC surface symmetry and governance closeout-document consistency             |
+| registry and artifact checks  | DocOS registry, catalog, decision graph, changelog, index, map, and toctree drift |
+| `docs decision report`        | Closeout readiness across records, conflicts, generated-artifact drift, and gates |
+| `docs decision trace`         | Filtered graph inspection by record, package, process surface, and edge type      |
+| family registry and manifest  | Machine-readable family contract plus generated primary-record projection         |
+| coverage matrix and changelog | Generated typed evidence, impact category, ledger, and graph coverage             |
 
 ---
 
@@ -126,6 +130,8 @@ closed or reclassified as non-blocking product improvements:
 | Manual closeout summary         | `di-effect docs decision report` now emits a closeout readiness report.        |
 | Static family constants         | `docs/_meta/decision_families.toml` now owns the tracked family contract.      |
 | No machine record projection    | `docs/_meta/decision_record_manifest.json` now projects families/records.      |
+| Untyped ledger review           | Changelog and coverage matrix project evidence types and impact categories.    |
+| Structural conflict review      | `decision-conflicts` blocks status, ledger, path, and supersession conflicts.  |
 
 Historical audit reports remain evidence, not active planning authority. Future improvements should
 enter a new OpenSpec change instead of reviving this audit as a backlog.
@@ -157,12 +163,18 @@ for the exact graph edges behind a record, package, process surface, or implemen
 can read `docs/_meta/decision_record_manifest.json` when they need a machine projection instead of
 scraping README, graph, changelog, or index Markdown.
 
+The final hardening pass added the generated coverage matrix and the structural conflict detector.
+The matrix makes typed evidence and impact-category coverage reviewable in one place. The conflict
+detector keeps accepted/archive placement, latest ledger class, duplicate primary IDs, and
+supersession state from silently diverging after future ADR/DEC edits.
+
 ---
 
 ## Version History
 
 | Version | Date       | Change                                                   |
 | ------- | ---------- | -------------------------------------------------------- |
+| 2.3     | 2026-05-14 | Add typed coverage matrix and structural conflict gate   |
 | 2.2     | 2026-05-14 | Add family registry, manifest, closeout, and trace audit |
 | 2.1     | 2026-05-14 | Record post-closeout semantic audit and consistency pass |
 | 2.0     | 2026-05-13 | Record decision change ledger schema migration           |

@@ -77,28 +77,31 @@ Use a DEC when a change modifies or establishes:
 ADR and DEC use the same family layout. The family README is a landing and operating guide; it is
 not the generated primary-record list.
 
-| Surface             | ADR                                        | DEC                                        | Role                                            |
-| ------------------- | ------------------------------------------ | ------------------------------------------ | ----------------------------------------------- |
-| Landing guide       | `docs/adr/README.md`                       | `docs/dec/README.md`                       | Boundary, author workflow, and artifact links   |
-| Record index        | `docs/adr/adr-index.md`                    | `docs/dec/dec-index.md`                    | Generated record list plus reading-order SSOT   |
-| Dependency map      | `docs/adr/adr-dependency-map.md`           | `docs/dec/dec-dependency-map.md`           | Decision-to-decision reference map              |
-| Implementation link | `docs/adr/adr-code-links.md`               | `docs/dec/dec-code-links.md`               | Authored forward links plus derived reverse map |
-| Knowledge graph     | `docs/_generated/decision-graph.md`        | `docs/_generated/decision-graph.md`        | Generated cross-family trace graph              |
-| Changelog           | `docs/_generated/decision-changelog.md`    | `docs/_generated/decision-changelog.md`    | Generated ledger-event stream                   |
-| Family registry     | `docs/_meta/decision_families.toml`        | `docs/_meta/decision_families.toml`        | Machine-readable family contract                |
-| Record manifest     | `docs/_meta/decision_record_manifest.json` | `docs/_meta/decision_record_manifest.json` | Generated machine projection                    |
-| Template            | `docs/adr/templates/`                      | `docs/dec/templates/`                      | Starting shape for new primary records          |
+| Surface             | ADR                                           | DEC                                           | Role                                            |
+| ------------------- | --------------------------------------------- | --------------------------------------------- | ----------------------------------------------- |
+| Landing guide       | `docs/adr/README.md`                          | `docs/dec/README.md`                          | Boundary, author workflow, and artifact links   |
+| Record index        | `docs/adr/adr-index.md`                       | `docs/dec/dec-index.md`                       | Generated record list plus reading-order SSOT   |
+| Dependency map      | `docs/adr/adr-dependency-map.md`              | `docs/dec/dec-dependency-map.md`              | Decision-to-decision reference map              |
+| Implementation link | `docs/adr/adr-code-links.md`                  | `docs/dec/dec-code-links.md`                  | Authored forward links plus derived reverse map |
+| Knowledge graph     | `docs/_generated/decision-graph.md`           | `docs/_generated/decision-graph.md`           | Generated cross-family trace graph              |
+| Changelog           | `docs/_generated/decision-changelog.md`       | `docs/_generated/decision-changelog.md`       | Generated ledger-event stream                   |
+| Coverage matrix     | `docs/_generated/decision-coverage-matrix.md` | `docs/_generated/decision-coverage-matrix.md` | Generated evidence, impact, and graph coverage  |
+| Family registry     | `docs/_meta/decision_families.toml`           | `docs/_meta/decision_families.toml`           | Machine-readable family contract                |
+| Record manifest     | `docs/_meta/decision_record_manifest.json`    | `docs/_meta/decision_record_manifest.json`    | Generated machine projection                    |
+| Template            | `docs/adr/templates/`                         | `docs/dec/templates/`                         | Starting shape for new primary records          |
 
 Generated family summaries are synchronized into the README files, but generated primary-record
 tables stay in the record-index files. The generated knowledge graph is a derived cross-family
 projection, not a new authority surface; it includes authority, package, process-surface,
 supersession, and edge-impact review lenses so reviewers do not have to infer those views from the
 raw edge table. The generated decision changelog is likewise derived: it gathers primary-record
-ledger rows into one cross-family event stream, but the primary ADR/DEC ledger row remains the
-authority. A record family is out of sync when its README, record index, dependency map,
-implementation link registry, knowledge graph, changelog, decision-family registry, machine
-manifest, DocOS registry, and generated artifacts disagree about the active record set or authority
-boundary. The governed family contract is checked by
+ledger rows into one cross-family event stream with typed evidence and impact categories, but the
+primary ADR/DEC ledger row remains the authority. The generated coverage matrix joins ledger
+classes, evidence types, impact categories, and graph edge types so closeout can see coverage gaps
+without scraping every record. A record family is out of sync when its README, record index,
+dependency map, implementation link registry, knowledge graph, changelog, coverage matrix,
+decision-family registry, machine manifest, DocOS registry, and generated artifacts disagree about
+the active record set or authority boundary. The governed family contract is checked by
 `di-effect docs check quality decision-family-symmetry`.
 
 Operational reports are command surfaces, not new document truth. `di-effect docs decision report`
@@ -110,7 +113,9 @@ lenses without hand-parsing `docs/_generated/decision-graph.md`.
 `di-effect docs decision staleness`, `di-effect docs decision drift`,
 `di-effect docs decision spot-check`, and `di-effect docs decision evidence-bundle` are
 post-closeout review surfaces for semantic aging, changed-target review, high-authority sample
-review, and local evidence capture.
+review, and local evidence capture. `di-effect docs check quality decision-conflicts` is the
+blocking structural conflict detector for status, latest ledger class, path placement, duplicate
+primary IDs, and supersession contradictions.
 
 `docs/_meta/decision_families.toml` is the machine source for family roots, template paths, metadata
 order, authority terms, forbidden fields, and cross-family reference roles. The generated
@@ -184,6 +189,10 @@ generated-artifact change. `Impact` states what downstream review, implementatio
 authority surface is affected. `Evidence` points to the body section, linked spec, implementation
 proof, registry, or generated artifact that supports the change. The generated
 `docs/_generated/decision-changelog.md` is rendered from these rows and must not be edited by hand.
+Ledger evidence is typed as body, repository, specification, proof, registry, or generated-artifact
+coverage. Ledger impact is typed as authority, implementation, specification, registry, process,
+review, supersession, or generated-artifact impact. The generated changelog and coverage matrix
+project these types for review; they do not replace concrete ledger prose.
 
 ### Authoring Command Surface
 
@@ -228,10 +237,31 @@ canonical `--bump` policy; omitting `--version` lets the command compute the nex
 generated artifacts, then rerun without `--dry-run` after reviewing the exact record path, version
 transition, impact text, and evidence.
 
+For human-driven work, prefer the dry-run-first transaction surface:
+
+```bash
+di-effect docs decision transaction ADR-041 \
+  --from-version 1.2 \
+  --bump minor \
+  --change-date 2026-05-14 \
+  --review-date 2026-05-14 \
+  --change-class Clarified \
+  --authority-delta "Clarify the package authority boundary." \
+  --impact "Narrows interpretation for package-boundary review without expanding authority." \
+  --evidence "[Decision](#decision) + [Rationale](#rationale)"
+```
+
+`transaction` defaults to dry-run and writes only when `--apply` is present. This keeps ad hoc
+authoring, AI-assisted edits, and closeout repair work on a non-mutating path until the exact diff,
+typed evidence coverage, impact category, and generated artifact plan have been inspected. The
+lower-level `update` command remains the canonical scripted update runtime for callers that already
+choose `--dry-run` or a reviewed write path explicitly.
+
 The semantic update command constructs the next record in memory, validates the generated ledger and
 derived artifact plan, and writes the primary record plus derived decision artifacts as one local
 text transaction. Dry-run emits the unified diff for the planned primary-record write, reports the
-precheck summary, and does not plan or write derived artifacts.
+precheck summary, plans derived artifact effects, and does not write primary records or generated
+artifacts.
 
 Use `di-effect docs decision supersede` when one accepted record replaces another. The command marks
 the old record as `Superseded`, moves it to `archive/`, writes the reverse `Supersedes` edge onto
@@ -258,6 +288,7 @@ di-effect docs decision archive ADR-041
 di-effect docs decision refresh
 di-effect docs decision refresh --check
 di-effect docs decision check
+di-effect docs check quality decision-conflicts
 di-effect docs decision report
 di-effect docs decision trace --record ADR-041
 di-effect docs decision trace --package packages/di-effect-tooling --edge-type implementation
@@ -269,19 +300,21 @@ di-effect docs decision evidence-bundle
 ```
 
 Refresh never changes primary record authority. It only materializes derived record indexes,
-dependency maps, and the cross-family decision graph from the current ADR/DEC primary records. Its
-terminal output reports whether drift exists and which generated artifact kinds are planned.
+dependency maps, the cross-family decision graph, the changelog, the coverage matrix, and the
+machine manifest from the current ADR/DEC primary records. Its terminal output reports whether drift
+exists and which generated artifact kinds are planned.
 
-`report` is the closeout-oriented read model: it fails when generated ADR/DEC artifacts are stale or
-artifact planning reports findings, and it lists the required quality gates that must still pass for
-local closure. `trace` is the graph inspection read model: it fails on invalid filters or empty
-matches, can group matches by package, command, OpenSpec capability, process surface, or record, and
-never edits records or generated artifacts. `staleness` highlights records whose review date exceeds
-the review window, archived OpenSpec references, and missing linked paths. `drift` maps changed
-implementation/spec/command targets back to governing decisions and can fail with
-`--fail-on-findings` for blocking review workflows. `spot-check` emits the position, meaning, role,
-mechanism, and evidence columns for high-authority records. `evidence-bundle` writes local closeout
-evidence under `var/evidence/` by default; the bundle is evidence, not authority.
+`report` is the closeout-oriented read model: it fails when generated ADR/DEC artifacts are stale,
+artifact planning reports findings, or the structural conflict detector finds contradictions, and it
+lists the required quality gates that must still pass for local closure. `trace` is the graph
+inspection read model: it fails on invalid filters or empty matches, can group matches by package,
+command, OpenSpec capability, process surface, or record, and never edits records or generated
+artifacts. `staleness` highlights records whose review date exceeds the review window, archived
+OpenSpec references, and missing linked paths. `drift` maps changed implementation/spec/command
+targets back to governing decisions and can fail with `--fail-on-findings` for blocking review
+workflows. `spot-check` emits the position, meaning, role, mechanism, and evidence columns for
+high-authority records. `evidence-bundle` writes local closeout evidence under `var/evidence/` by
+default; the bundle is evidence, not authority.
 
 ### Creation Command
 
@@ -413,6 +446,7 @@ di-effect docs check quality adr-code-links
 di-effect docs check quality dec-metadata
 di-effect docs check quality dec-code-links
 di-effect docs check quality decision-integrity
+di-effect docs check quality decision-conflicts
 di-effect docs check quality decision-artifacts
 di-effect docs check quality decision-family-symmetry
 di-effect docs check quality decision-version-guard

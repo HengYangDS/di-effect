@@ -11,20 +11,14 @@ Boundary: update-command input validation only; steady-state ledger parsing live
 
 from pathlib import Path
 from typing import List
-from typing import Set
 
+from di_effect_tooling.docs.decisions.ledger.evidence import evidence_requirement_findings
+from di_effect_tooling.docs.decisions.ledger.guardrails import authoring_guardrail_findings
 from di_effect_tooling.docs.decisions.ledger.quality import authority_delta_findings
 from di_effect_tooling.docs.decisions.ledger.quality import is_generic_ledger_evidence
 from di_effect_tooling.docs.decisions.ledger.quality import is_underspecific_ledger_evidence
-from di_effect_tooling.docs.decisions.ledger.references import LedgerEvidenceReference
 from di_effect_tooling.docs.decisions.ledger.references import ledger_evidence_reference_findings
 from di_effect_tooling.docs.decisions.ledger.references import ledger_evidence_references
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_BROAD_BODY_ANCHORS = {'context', 'decision', 'summary', 'evidence'}
 
 # ============================================================================
 # Public API
@@ -43,6 +37,9 @@ def update_evidence_quality_findings(
 ) -> List[str]:
     """Return update-command findings for authority delta and evidence inputs."""
     findings: List[str] = []
+    findings.extend(
+        authoring_guardrail_findings(f'{record_id}: --authority-delta', authority_delta)
+    )
     findings.extend(_cli_authority_delta_findings(record_id, change_class, authority_delta))
     if evidence and is_generic_ledger_evidence(evidence):
         findings.append(
@@ -51,6 +48,7 @@ def update_evidence_quality_findings(
     if evidence and is_underspecific_ledger_evidence(evidence):
         findings.append(f'{record_id}: --evidence must not point only at a broad record section')
     if evidence:
+        findings.extend(authoring_guardrail_findings(f'{record_id}: --evidence', evidence))
         findings.extend(
             ledger_evidence_reference_findings(
                 root=root,
@@ -61,7 +59,7 @@ def update_evidence_quality_findings(
             )
         )
         findings.extend(
-            _cli_evidence_kind_findings(
+            evidence_requirement_findings(
                 record_id,
                 change_class,
                 ledger_evidence_references(
@@ -97,48 +95,4 @@ def _cli_authority_delta_findings(
             f'{record_id}: --authority-delta',
         )
         for finding in findings
-    ]
-
-
-def _cli_evidence_kind_findings(
-    record_id: str,
-    change_class: str,
-    references: List[LedgerEvidenceReference],
-) -> List[str]:
-    kinds = {str(getattr(reference, 'kind', '') or '') for reference in references}
-    if not kinds:
-        return []
-    if change_class == 'Accepted' and 'body-anchor' not in kinds:
-        return [f'{record_id}: --evidence for Accepted must include a decision-record body anchor']
-    if change_class in {'Amended', 'Clarified'} and not kinds.intersection(
-        {'body-anchor', 'repo-path-anchor', 'repo-path', 'openspec-spec-scenario'}
-    ):
-        return [
-            f'{record_id}: --evidence for {change_class} must include a body, repo, or spec reference'
-        ]
-    if change_class == 'Mechanized':
-        return _mechanized_evidence_findings(record_id, references, kinds)
-    if change_class == 'Superseded' and not kinds.intersection(
-        {'body-anchor', 'repo-path-anchor', 'registry-artifact'}
-    ):
-        return [
-            f'{record_id}: --evidence for Superseded must include supersession body or registry evidence'
-        ]
-    return []
-
-
-def _mechanized_evidence_findings(
-    record_id: str,
-    references: List[LedgerEvidenceReference],
-    kinds: Set[str],
-) -> List[str]:
-    if kinds.difference({'body-anchor'}):
-        return []
-    anchors = {
-        str(getattr(reference, 'anchor', '') or '').strip().lower() for reference in references
-    }
-    if anchors.difference(_BROAD_BODY_ANCHORS):
-        return []
-    return [
-        f'{record_id}: --evidence for Mechanized must include code, spec, proof, registry, generated-artifact, or specific body evidence'
     ]

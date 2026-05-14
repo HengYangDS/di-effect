@@ -15,6 +15,11 @@ from typing import List
 from typing import Sequence
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.docs.decisions.ledger.evidence import evidence_type_summary
+from di_effect_tooling.docs.decisions.ledger.guardrails import authoring_guardrail_findings
+from di_effect_tooling.docs.decisions.ledger.impact import impact_category_findings
+from di_effect_tooling.docs.decisions.ledger.impact import impact_category_summary
+from di_effect_tooling.docs.decisions.ledger.references import ledger_evidence_references
 from di_effect_tooling.docs.decisions.ledger.semantics import CHANGE_CLASSES
 from di_effect_tooling.docs.decisions.ledger.semantics import default_impact
 from di_effect_tooling.docs.decisions.ledger.semantics import impact_quality_findings
@@ -46,12 +51,13 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 def run(args: object) -> int:
     """Update one decision record and refresh generated decision artifacts."""
+    report_title = str(getattr(args, 'report_title', '') or 'Decision update')
     root = repo_root()
     record_id = str(getattr(args, 'record_id', '') or '').strip().upper()
     findings: List[str] = []
     location = DECISION_RECORDS.locate_record(root, record_id)
     if location is None:
-        return emit_findings('Decision update', [f'unknown decision record: {record_id}'])
+        return emit_findings(report_title, [f'unknown decision record: {record_id}'])
     text = read_text(location.path, encoding='utf-8')
     fields = DECISION_RECORDS.metadata_fields(text)
     from_version = _required_arg(args, 'from_version', '--from-version', record_id, findings)
@@ -104,11 +110,20 @@ def run(args: object) -> int:
             record_text=text,
         )
     )
+    findings.extend(authoring_guardrail_findings(f'{record_id}: --impact', impact))
     findings.extend(impact_quality_findings(f'{record_id}: --impact', impact))
+    findings.extend(
+        impact_category_findings(
+            f'{record_id}: --impact',
+            impact,
+            change_class=change_class,
+            authority_delta=authority_delta,
+        )
+    )
     if DECISION_RECORDS.ledger_insert_index(text) is None:
         findings.append(f'{record_id}: Decision Change Ledger table header is required')
     if findings:
-        return emit_findings('Decision update', findings)
+        return emit_findings(report_title, findings)
     next_text = DECISION_RECORDS.replace_metadata_field(text, 'Decision Version', version)
     next_text = DECISION_RECORDS.replace_metadata_field(
         next_text,
@@ -140,7 +155,7 @@ def run(args: object) -> int:
     )
     if generated_findings:
         return emit_findings(
-            'Decision update',
+            report_title,
             [
                 f'{record_id}: generated update would violate decision-ledger quality',
                 *generated_findings,
@@ -157,7 +172,7 @@ def run(args: object) -> int:
         )
         if artifact_findings:
             return emit_findings(
-                'Decision update',
+                report_title,
                 [
                     f'{record_id}: generated artifact refresh would violate decision-artifact boundaries',
                     *artifact_findings,
@@ -172,17 +187,34 @@ def run(args: object) -> int:
         ],
     ]
     if bool(getattr(args, 'dry_run', False)):
+        references = ledger_evidence_references(
+            root=root,
+            record_path=location.path,
+            record_text=text,
+            evidence=evidence,
+            label=f'{record_id}: --evidence',
+        )
         emit_dry_run_report(
-            'Decision update dry-run',
+            f'{report_title} dry-run',
             record_id=record_id,
             root=root,
             updates=planned_updates,
             from_version=from_version,
             version=version,
-            preflight_bullets=_preflight_bullets(root, artifact_updates, bump=bump),
+            preflight_bullets=_preflight_bullets(
+                root,
+                artifact_updates,
+                bump=bump,
+                evidence_types=evidence_type_summary(references),
+                impact_category=impact_category_summary(
+                    impact,
+                    change_class=change_class,
+                    authority_delta=authority_delta,
+                ),
+            ),
         )
         return emit_findings(
-            'Decision update',
+            report_title,
             [],
             success_detail=(
                 f'{record_id} dry-run: {DECISION_RECORDS.format_path(root, location.path)} '
@@ -191,7 +223,7 @@ def run(args: object) -> int:
         )
     apply_text_updates(planned_updates)
     return emit_findings(
-        'Decision update',
+        report_title,
         [],
         success_detail=f'{record_id} updated at {DECISION_RECORDS.format_path(root, location.path)}; precheck: {len(artifact_updates)} derived artifact(s) planned',
     )
@@ -371,9 +403,18 @@ def _change_date_progress_findings(
     ]
 
 
-def _preflight_bullets(root: Path, artifact_updates: Sequence[object], *, bump: str) -> List[str]:
+def _preflight_bullets(
+    root: Path,
+    artifact_updates: Sequence[object],
+    *,
+    bump: str,
+    evidence_types: str = '-',
+    impact_category: str = 'authority',
+) -> List[str]:
     bullets = [
         f'confirm semantic version bump policy is {bump}',
+        f'confirm impact category is {impact_category}',
+        f'confirm typed evidence coverage is {evidence_types}',
         'review generated artifact plan before rerunning without --dry-run',
         'confirm implementation-link impact text covers every changed bound path',
         'confirm ledger evidence resolves to concrete body, spec, proof, registry, or generated artifact support',

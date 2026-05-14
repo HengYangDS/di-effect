@@ -925,10 +925,52 @@ generated artifact placement, and quality-gate coverage.
 - AND dependency maps MUST include derived impact text for each decision-reference row
 - AND `docs/_generated/decision-changelog.md` MUST synchronize as the cross-family ledger event
   projection
+- AND `docs/_generated/decision-coverage-matrix.md` MUST synchronize as the cross-family typed
+  evidence, impact-category, ledger, and graph coverage projection
 - AND `docs/_meta/decision_record_manifest.json` MUST synchronize as a machine-readable projection
   of the tracked family registry and primary record metadata
 - AND `di-effect docs decision refresh --check` MUST validate the same generated artifacts without
   rewriting files
+
+#### Scenario: decision ledger impact and evidence are typed in generated views
+
+- GIVEN ADR and DEC primary records contain `Decision Change Ledger` rows
+- WHEN generated decision artifacts are refreshed
+- THEN the generated changelog MUST include an impact category for each ledger event
+- AND the generated changelog MUST include typed evidence coverage for each ledger event
+- AND the generated coverage matrix MUST include each primary record's ledger classes, evidence
+  types, impact categories, graph edge types, and coverage state
+- AND missing or stale changelog or coverage-matrix output MUST fail
+  `di-effect docs decision refresh --check`
+
+#### Scenario: structural decision conflicts are blocking
+
+- GIVEN ADR and DEC primary records exist
+- WHEN `di-effect docs check quality decision-conflicts` validates the repository
+- THEN duplicate primary record ids across accepted/archive paths MUST fail
+- AND accepted/archive path placement MUST match the record status
+- AND accepted records MUST NOT have latest `Decision Change Ledger` class `Superseded`
+- AND superseded records MUST have latest `Decision Change Ledger` class `Superseded`
+- AND supersession targets MUST not contradict accepted/superseded status
+
+#### Scenario: decision transaction command is dry-run first
+
+- GIVEN an operator invokes `di-effect docs decision transaction` for an ADR or DEC
+- WHEN `--apply` is omitted
+- THEN the command MUST validate and report the same semantic update plan as
+  `di-effect docs decision update --dry-run`
+- AND it MUST report typed evidence coverage and impact category preflight
+- AND it MUST NOT write primary records or generated artifacts
+- WHEN `--apply` is present
+- THEN the command MUST apply through the canonical decision update transaction runtime
+
+#### Scenario: AI-shaped ledger placeholders are rejected
+
+- GIVEN an ADR or DEC ledger row, update input, or transaction input contains placeholder wording
+- WHEN decision-record metadata or authoring validation runs
+- THEN ledger Authority Delta, Impact, and Evidence cells containing phrases such as `todo`, `tbd`,
+  `placeholder`, `lorem ipsum`, `as an ai`, or `ai-generated` MUST fail
+- AND the finding MUST point at the specific ledger cell or CLI option
 
 #### Scenario: decision boundary is mechanically checked
 
@@ -1038,8 +1080,8 @@ records.
 
 #### Scenario: authoring dry-run reports generated artifact preflight
 
-- GIVEN an operator invokes `di-effect docs decision create --dry-run` or
-  `di-effect docs decision update --dry-run`
+- GIVEN an operator invokes `di-effect docs decision create --dry-run`,
+  `di-effect docs decision update --dry-run`, or `di-effect docs decision transaction`
 - WHEN generated artifact refresh is enabled
 - THEN the dry-run MUST plan affected generated decision artifacts without writing them
 - AND it MUST include guidance for implementation-link impact text and concrete ledger evidence

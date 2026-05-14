@@ -16,6 +16,9 @@ from typing import NamedTuple
 from typing import Sequence
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.docs.decisions.ledger.evidence import evidence_type_summary
+from di_effect_tooling.docs.decisions.ledger.impact import impact_category_summary
+from di_effect_tooling.docs.decisions.ledger.references import ledger_evidence_references
 from di_effect_tooling.docs.decisions.records.codec import DECISION_RECORDS
 from di_effect_tooling.docs.quality.decisions.decision_automation.models import (
     DecisionArtifactUpdate,
@@ -49,17 +52,28 @@ class DecisionLedgerEvent(NamedTuple):
     change_class: str
     authority_delta: str
     impact: str
+    impact_category: str
     evidence: str
+    evidence_types: str
     path: Path
 
 
 def decision_ledger_events_from_records(
     records: Sequence[DecisionRecord],
+    *,
+    root: Path = Path('.'),
 ) -> List[DecisionLedgerEvent]:
     """Return normalized ADR/DEC ledger events from primary decision records."""
     events = []
     for record in records:
         for row in DECISION_RECORDS.ledger_rows(record.text):
+            references = ledger_evidence_references(
+                root=root,
+                record_path=record.path,
+                record_text=record.text,
+                evidence=row.evidence,
+                label=f'{record.record_id}: Decision Change Ledger evidence',
+            )
             events.append(
                 DecisionLedgerEvent(
                     record_id=record.record_id,
@@ -71,7 +85,13 @@ def decision_ledger_events_from_records(
                     change_class=row.change_class,
                     authority_delta=row.authority_delta,
                     impact=row.impact,
+                    impact_category=impact_category_summary(
+                        row.impact,
+                        change_class=row.change_class,
+                        authority_delta=row.authority_delta,
+                    ),
                     evidence=row.evidence,
+                    evidence_types=evidence_type_summary(references),
                     path=record.path,
                 )
             )
@@ -85,7 +105,7 @@ def planned_changelog_update(
     """Return the generated decision changelog update."""
     path = root / DECISION_CHANGELOG_PATH
     before = read_text(path, encoding='utf-8') if path.is_file() else ''
-    after = _render_decision_changelog(path, records)
+    after = _render_decision_changelog(root, path, records)
     after = _format_markdown(root, path, after)
     return DecisionArtifactUpdate(path=path, before=before, after=after)
 
@@ -96,10 +116,11 @@ def planned_changelog_update(
 
 
 def _render_decision_changelog(
+    root: Path,
     changelog_path: Path,
     records: Sequence[DecisionRecord],
 ) -> str:
-    events = decision_ledger_events_from_records(records)
+    events = decision_ledger_events_from_records(records, root=root)
     latest_date = max((event.date for event in events), default='2026-05-14')
     lines = [
         '---',
@@ -130,8 +151,10 @@ def _render_decision_changelog(
             event.family,
             event.version,
             event.change_class,
+            event.impact_category,
             _escape_cell(event.authority_delta),
             _escape_cell(event.impact),
+            event.evidence_types,
             _inline_code(event.evidence),
         ]
         for event in events
@@ -144,8 +167,10 @@ def _render_decision_changelog(
                 'Family',
                 'Version',
                 'Class',
+                'Impact Category',
                 'Authority Delta',
                 'Impact',
+                'Evidence Types',
                 'Evidence',
             ],
             rows,

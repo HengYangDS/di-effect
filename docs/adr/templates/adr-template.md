@@ -423,11 +423,12 @@ Remove this section if scoring is not needed.
 
 - [ ] Refresh generated ADR/DEC indexes and dependency maps with `di-effect docs decision refresh`.
 - [ ] For semantic updates after acceptance, run
-  `di-effect docs decision update --from-version ... --dry-run`, review the planned transition, then
-  rerun without `--dry-run`.
+  `di-effect docs decision transaction --from-version ...`, review the planned transition, then
+  rerun with `--apply`.
 - [ ] Run `di-effect docs check quality adr-metadata`.
 - [ ] Run `di-effect docs check quality adr-code-links`.
 - [ ] Run `di-effect docs check quality decision-integrity`.
+- [ ] Run `di-effect docs check quality decision-conflicts`.
 - [ ] Run `di-effect docs check quality decision-family-symmetry`.
 - [ ] Run `di-effect docs check quality decision-boundary`.
 
@@ -439,10 +440,11 @@ This ledger records semantic changes to the ruling, not editorial maintenance. U
 chronological order. Record minor versions only (`X.Y`); editorial-only changes update
 `Record Review Date` without adding a ledger row.
 
-For semantic updates after acceptance, use
-`di-effect docs decision update --from-version ... --dry-run` first, then rerun without `--dry-run`.
-Evidence must point to a resolvable body section, spec, proof, registry, or review artifact.
-Authority Delta must state the concrete authority change.
+For semantic updates after acceptance, use `di-effect docs decision transaction --from-version ...`
+first, then rerun with `--apply`. The lower-level `di-effect docs decision update` command remains
+available for scripted update workflows that already provide an explicit `--dry-run` or reviewed
+write path. Evidence must point to a resolvable body section, spec, proof, registry, or review
+artifact. Authority Delta must state the concrete authority change.
 
 Before closeout, run `di-effect docs check quality decision-version-guard` and regenerate derived
 decision artifacts with `di-effect docs check quality decision-artifacts --update-derived`.

@@ -26,6 +26,7 @@ import di_effect_tooling.docs.quality.decisions.decision_integrity as decision_i
 import di_effect_tooling.docs.quality.decisions.decision_version_guard.runtime as decision_version_guard_runtime
 import di_effect_tooling.docs.quality.decisions.record_family.boundary as decision_boundary_runtime
 import di_effect_tooling.docs.quality.decisions.record_family.symmetry as decision_family_symmetry_runtime
+import di_effect_tooling.docs.quality.decisions.structural.conflicts as decision_conflicts_runtime
 import di_effect_tooling.docs.quality.markdown.lint_check as markdown_lint_check
 import di_effect_tooling.docs.quality.scan_runtime as scan_runtime
 import di_effect_tooling.docs.quality.signals.freshness as docs_freshness
@@ -70,6 +71,7 @@ adr_metadata_validation = RuntimeNamespace(run=adr_metadata_runtime.run)
 dec_code_links_validation = RuntimeNamespace(run=dec_code_links_runtime.run)
 dec_metadata_validation = RuntimeNamespace(run=dec_metadata_runtime.run)
 decision_integrity_validation = RuntimeNamespace(run=decision_integrity_runtime.run)
+decision_conflicts_validation = RuntimeNamespace(run=decision_conflicts_runtime.run)
 decision_artifacts_validation = RuntimeNamespace(run=decision_artifacts_runtime.run)
 decision_family_symmetry_validation = RuntimeNamespace(run=decision_family_symmetry_runtime.run)
 decision_boundary_validation = RuntimeNamespace(run=decision_boundary_runtime.run)
@@ -297,6 +299,16 @@ def _decision_integrity(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_integrity_validation.run)
+
+
+@app.command(name='decision-conflicts')
+def _decision_conflicts(
+    ctx: typer.Context,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(locals(), runner=decision_conflicts_validation.run)
 
 
 @app.command(name='decision-artifacts')

@@ -30,6 +30,9 @@ from di_effect_tooling.docs.quality.decisions.decision_automation.models import 
     DecisionArtifactUpdate,
 )
 from di_effect_tooling.docs.quality.decisions.decision_automation.models import DecisionRecord
+from di_effect_tooling.docs.quality.decisions.decision_automation.projections.coverage import (
+    DECISION_COVERAGE_MATRIX_PATH,
+)
 from di_effect_tooling.docs.quality.decisions.record_family.model import DecisionRecordFamilySpec
 from di_effect_tooling.docs.quality.decisions.record_family.model import DecisionRecordMetadataSpec
 from di_effect_tooling.docs.runtime.mdformat import format_strict_markdown
@@ -192,6 +195,11 @@ def _render_family_summary(
             'Decision Changelog',
             _path_link(readme_path, root / DECISION_CHANGELOG_PATH),
             'Generated cross-family ledger event stream with impact text.',
+        ],
+        [
+            'Decision Coverage Matrix',
+            _path_link(readme_path, root / DECISION_COVERAGE_MATRIX_PATH),
+            'Generated typed evidence, impact-category, and graph coverage matrix.',
         ],
         [
             'Decision Record Manifest',

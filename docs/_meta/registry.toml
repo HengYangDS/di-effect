@@ -118,6 +118,22 @@ portal = false
 notes = ""
 
 [[documents]]
+doc_id = "DOC-ROOT-335"
+path = "_generated/decision-coverage-matrix.md"
+title = "Decision Coverage Matrix"
+type = "spec"
+domain = "ROOT"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-11-10"
+source_of_truth = true
+knowledge_class = "normative"
+authority = "derived"
+render = "sphinx"
+portal = false
+notes = ""
+
+[[documents]]
 doc_id = "DOC-ROOT-333"
 path = "_generated/decision-graph.md"
 title = "Decision Knowledge Graph"
