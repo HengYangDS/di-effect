@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.docs.quality.decisions.structural.conflicts as module
+from tests._decision_registry_support import seed_decision_family_registry
 from tests._docs_reporting_checks_support import assert_check_success
 from tests._docs_reporting_checks_support import capture_lines
 from tests._namespace import TestNamespace
@@ -65,6 +66,7 @@ def test_decision_conflicts_accepts_consistent_records(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    seed_decision_family_registry(tmp_path)
     _write(
         tmp_path / 'docs' / 'adr' / 'accepted' / 'adr-001-demo.md',
         _record('Accepted', 'Accepted'),
@@ -84,6 +86,7 @@ def test_decision_conflicts_accepts_consistent_records(
 
 
 def test_decision_conflicts_reports_status_ledger_conflict(tmp_path: Path) -> None:
+    seed_decision_family_registry(tmp_path)
     _write(
         tmp_path / 'docs' / 'adr' / 'accepted' / 'adr-001-demo.md',
         _record('Accepted', 'Superseded'),
@@ -97,6 +100,7 @@ def test_decision_conflicts_reports_status_ledger_conflict(tmp_path: Path) -> No
 
 
 def test_decision_conflicts_reports_duplicate_primary_ids(tmp_path: Path) -> None:
+    seed_decision_family_registry(tmp_path)
     _write(
         tmp_path / 'docs' / 'adr' / 'accepted' / 'adr-001-demo.md',
         _record('Accepted', 'Accepted'),
