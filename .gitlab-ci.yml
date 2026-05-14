@@ -325,6 +325,27 @@ after_script:
 .install_pre_commit: &install_pre_commit |
   di_effect_ci_pip_install pre-commit
 
+.install_shfmt: &install_shfmt |
+  set -euo pipefail
+  SHFMT_VERSION="3.13.1"
+  case "$(uname -m)" in
+    x86_64|amd64) shfmt_arch="amd64" ;;
+    aarch64|arm64) shfmt_arch="arm64" ;;
+    armv7l|armv6l) shfmt_arch="arm" ;;
+    i386|i686) shfmt_arch="386" ;;
+    *)
+      echo "Unsupported architecture for shfmt: $(uname -m)" >&2
+      exit 1
+      ;;
+  esac
+  ci_bin_dir="var/tools/ci/bin"
+  mkdir -p "${ci_bin_dir}"
+  curl -fsSL "https://github.com/mvdan/sh/releases/download/v${SHFMT_VERSION}/shfmt_v${SHFMT_VERSION}_linux_${shfmt_arch}" \
+    > "${ci_bin_dir}/shfmt"
+  chmod +x "${ci_bin_dir}/shfmt"
+  export PATH="$(pwd)/${ci_bin_dir}:${PATH}"
+  shfmt --version
+
 # ==============================================================================
 # Jobs
 # ==============================================================================
@@ -439,6 +460,7 @@ precommit:
   script:
   - *install_node_24
   - *install_taplo
+  - *install_shfmt
   - |
     if command -v uv >/dev/null 2>&1; then
       uv pip install --system -r .config/requirements/requirements-dev.txt

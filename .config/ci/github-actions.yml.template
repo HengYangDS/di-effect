@@ -83,6 +83,28 @@ jobs:
     - &install-pre-commit
       name: Install pre-commit
       run: python -m pip install --root-user-action=ignore pre-commit
+    - &install-shfmt
+      name: Install shfmt
+      run: |
+        set -euo pipefail
+        SHFMT_VERSION="3.13.1"
+        case "$(uname -m)" in
+          x86_64|amd64) shfmt_arch="amd64" ;;
+          aarch64|arm64) shfmt_arch="arm64" ;;
+          armv7l|armv6l) shfmt_arch="arm" ;;
+          i386|i686) shfmt_arch="386" ;;
+          *)
+            echo "Unsupported architecture for shfmt: $(uname -m)" >&2
+            exit 1
+            ;;
+        esac
+        ci_bin_dir="var/tools/ci/bin"
+        mkdir -p "${ci_bin_dir}"
+        curl -fsSL "https://github.com/mvdan/sh/releases/download/v${SHFMT_VERSION}/shfmt_v${SHFMT_VERSION}_linux_${shfmt_arch}" \
+          > "${ci_bin_dir}/shfmt"
+        chmod +x "${ci_bin_dir}/shfmt"
+        echo "${PWD}/${ci_bin_dir}" >> "${GITHUB_PATH}"
+        "${ci_bin_dir}/shfmt" --version
     - name: IDE settings
       run: di-effect workspace ide sync --check --ide-dir .config/ide/pycharm
     - name: LikeC4 mermaid
@@ -261,6 +283,7 @@ jobs:
     - *upgrade-pip
     - *install-dev-deps-lock
     - *install-pre-commit
+    - *install-shfmt
     - name: Setup Node
       uses: actions/setup-node@v4
       with:
