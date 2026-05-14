@@ -76,7 +76,7 @@ newest ledger row, then refreshing generated decision artifacts. Keeping that co
 
 - Register `docs decision` in the command-plane catalog.
 - Add a concrete `di_effect_tooling.docs.decisions.command` Typer surface.
-- Move the update runtime to `di_effect_tooling.docs.decisions.update`.
+- Move the update runtime to `di_effect_tooling.docs.decisions.lifecycle.update`.
 - Remove the quality-family `decision-update` command and tests.
 - Update unit and command-plane tests to prove the new command surface.
 

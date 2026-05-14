@@ -595,7 +595,7 @@ checks read-only unless a check explicitly operates on derived artifacts.
 
 - GIVEN an operator needs to create, supersede, archive, refresh, or audit ADR/DEC records
 - WHEN the operator uses the canonical decision authoring surface
-- THEN `di-effect docs decision new` MUST create primary records from the shared ADR/DEC schema
+- THEN `di-effect docs decision create` MUST create primary records from the shared ADR/DEC schema
 - AND `di-effect docs decision supersede` MUST update the supersession graph and archive the old
   record in one operation
 - AND `di-effect docs decision archive` MUST move only already-superseded records
@@ -684,8 +684,8 @@ checks read-only unless a check explicitly operates on derived artifacts.
 
 #### Scenario: changed decision semantic diffs are guarded
 
-- GIVEN ADR or DEC primary records changed relative to a selected Git base ref or the latest
-  local commit
+- GIVEN ADR or DEC primary records changed relative to a selected Git base ref or the latest local
+  commit
 - WHEN `di-effect docs check quality decision-version-guard` runs
 - THEN review-date-only refreshes MAY pass without a ledger row
 - AND new primary records MUST start at `Decision Version` `1.0` with a matching initial ledger row

@@ -17,8 +17,8 @@ from typing import List
 from typing import NamedTuple
 from typing import Optional
 
-from di_effect_tooling.docs.decisions.transaction import TextUpdate
-from di_effect_tooling.docs.decisions.transaction import apply_text_updates
+from di_effect_tooling.docs.decisions.lifecycle.transaction import TextUpdate
+from di_effect_tooling.docs.decisions.lifecycle.transaction import apply_text_updates
 from di_effect_tooling.docs.quality.decisions._decision_ledger import (
     decision_change_ledger_findings,
 )

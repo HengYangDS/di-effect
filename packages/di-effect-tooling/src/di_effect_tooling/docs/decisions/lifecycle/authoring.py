@@ -1,7 +1,7 @@
 """ADR/DEC decision-record authoring workflows.
 
 Responsibility: create, supersede, archive, and check primary ADR/DEC records through one surface.
-Usage: invoked by ``di-effect docs decision new|supersede|archive|check``.
+Usage: invoked by ``di-effect docs decision supersede|archive|check``.
 Boundary: workflow orchestration over public decision-record primitives; CLI binding lives in command.
 """
 
@@ -9,14 +9,12 @@ Boundary: workflow orchestration over public decision-record primitives; CLI bin
 # Imports
 # ============================================================================
 
-from collections.abc import Iterable as IterableABC
 from pathlib import Path
 from typing import List
 from typing import Optional
 from typing import Sequence
 
-import di_effect_tooling.docs.decisions.record_rendering as record_rendering
-import di_effect_tooling.docs.decisions.records as decision_record_model
+import di_effect_tooling.docs.decisions.records.codec as decision_record_model
 import di_effect_tooling.docs.quality.decisions.adr_metadata as adr_metadata_runtime
 import di_effect_tooling.docs.quality.decisions.dec_metadata as dec_metadata_runtime
 import di_effect_tooling.docs.quality.decisions.decision_automation.artifacts as decision_artifacts_runtime
@@ -25,11 +23,11 @@ import di_effect_tooling.docs.quality.decisions.record_family.boundary as decisi
 import di_effect_tooling.docs.quality.decisions.record_family.symmetry as decision_family_symmetry_runtime
 import di_effect_tooling.docs.quality.version_history as version_history_runtime
 from di_effect_stdlib.io.text import write_text
-from di_effect_tooling.docs.decisions.ledger_quality import is_generic_authority_delta
-from di_effect_tooling.docs.decisions.ledger_quality import is_generic_ledger_evidence
-from di_effect_tooling.docs.decisions.ledger_quality import is_underspecific_ledger_evidence
-from di_effect_tooling.docs.decisions.ledger_references import ledger_evidence_reference_findings
-from di_effect_tooling.docs.decisions.records import DECISION_RECORDS
+from di_effect_tooling.docs.decisions.ledger.quality import is_generic_authority_delta
+from di_effect_tooling.docs.decisions.ledger.quality import is_generic_ledger_evidence
+from di_effect_tooling.docs.decisions.ledger.quality import is_underspecific_ledger_evidence
+from di_effect_tooling.docs.decisions.ledger.references import ledger_evidence_reference_findings
+from di_effect_tooling.docs.decisions.records.codec import DECISION_RECORDS
 from di_effect_tooling.docs.quality.decisions._decision_ledger import (
     decision_change_ledger_findings,
 )
@@ -49,91 +47,6 @@ CHANGE_CLASSES = frozenset({'Accepted', 'Amended', 'Clarified', 'Mechanized', 'S
 # ============================================================================
 # Public API
 # ============================================================================
-
-
-def run_new(args: object) -> int:  # noqa: C901
-    """Create a new accepted ADR or DEC primary record."""
-    root = repo_root()
-    findings: List[str] = []
-    family = str(getattr(args, 'family', '') or '').strip().upper()
-    title = str(getattr(args, 'title', '') or '').strip()
-    record_id = _record_id_arg(args, family, findings)
-    date = _required_arg(args, 'decision_date', '--decision-date', 'new decision', findings)
-    review_date = _required_arg(args, 'review_date', '--review-date', 'new decision', findings)
-    summary = str(getattr(args, 'summary', '') or '').strip() or title
-    decision_makers = str(getattr(args, 'decision_makers', '') or '').strip()
-    owner = str(getattr(args, 'owner', '') or '').strip() or 'architecture-committee'
-    scope = str(getattr(args, 'scope', '') or '').strip()
-    priority = str(getattr(args, 'priority', '') or '').strip() or 'P1'
-    constraints = (
-        str(getattr(args, 'constraints', '') or '').strip() or 'See [Constraints](#constraints)'
-    )
-    supersedes = _record_id_list(getattr(args, 'supersedes', None))
-    if family not in {'ADR', 'DEC'}:
-        findings.append('new decision: family must be ADR or DEC')
-    if not title:
-        findings.append('new decision: --title is required')
-    if not decision_makers:
-        findings.append('new decision: --decision-makers is required')
-    if not scope:
-        findings.append('new decision: --scope is required')
-    findings.extend(_date_findings('new decision', date, review_date))
-    record_id = record_id or DECISION_RECORDS.next_record_id(root, family)
-    if record_id is None:
-        findings.append('new decision: cannot allocate record id for {}'.format(family or '<none>'))
-        record_id = '{}-000'.format(family or 'ADR')
-    normalized = DECISION_RECORDS.normalize_record_id(record_id)
-    if normalized.split('-', 1)[0] != family:
-        findings.append(
-            'new decision: record id {} does not match family {}'.format(normalized, family)
-        )
-    if DECISION_RECORDS.locate_record(root, normalized) is not None:
-        findings.append('new decision: {} already exists'.format(normalized))
-    path = DECISION_RECORDS.new_record_path(root, record_id=normalized, title=title, accepted=True)
-    if path is None:
-        findings.append('new decision: cannot derive path for {}'.format(normalized))
-    elif path.exists():
-        findings.append(
-            'new decision: target path already exists: {}'.format(
-                DECISION_RECORDS.format_path(root, path)
-            )
-        )
-    if findings:
-        return emit_findings('Decision new', findings)
-    path = _validated_record_path(path, 'new decision')
-    text = record_rendering.render_new_record(
-        record_id=normalized,
-        title=title,
-        date=date,
-        review_date=review_date,
-        summary=summary,
-        decision_makers=decision_makers,
-        owner=owner,
-        scope=scope,
-        supersedes=supersedes,
-        priority=priority,
-        constraints=constraints,
-    )
-    text = record_rendering.replace_initial_ledger_date(text, date)
-    if bool(getattr(args, 'dry_run', False)):
-        return emit_findings(
-            'Decision new',
-            [],
-            success_detail='{} dry-run: {}'.format(
-                normalized, DECISION_RECORDS.format_path(root, path)
-            ),
-        )
-    path.parent.mkdir(parents=True, exist_ok=True)
-    write_text(path, text, encoding='utf-8', newline='\n')
-    if bool(getattr(args, 'refresh_derived', True)):
-        sync_decision_artifacts()
-    return emit_findings(
-        'Decision new',
-        [],
-        success_detail='{} created at {}'.format(
-            normalized, DECISION_RECORDS.format_path(root, path)
-        ),
-    )
 
 
 def run_supersede(args: object) -> int:
@@ -324,35 +237,6 @@ def run_check(args: object) -> int:
 # ============================================================================
 
 
-def _record_id_arg(args: object, family: str, findings: List[str]) -> Optional[str]:
-    value = str(getattr(args, 'record_id', '') or '').strip()
-    if value:
-        return DECISION_RECORDS.normalize_record_id(value)
-    if family:
-        return None
-    findings.append('new decision: family is required when --record-id is omitted')
-    return None
-
-
-def _record_id_list(value: object) -> List[str]:
-    if value is None:
-        return []
-    if isinstance(value, (str, bytes, Path)) or not isinstance(value, IterableABC):
-        raw_values = [value]
-    else:
-        raw_values = list(value)
-    values: List[str] = []
-    for raw in raw_values:
-        token = str(raw or '').strip()
-        if not token:
-            continue
-        for item in token.split(','):
-            normalized = DECISION_RECORDS.normalize_record_id(item)
-            if normalized:
-                values.append(normalized)
-    return sorted(set(values))
-
-
 def _required_arg(
     args: object,
     attr: str,
@@ -366,13 +250,6 @@ def _required_arg(
     return value
 
 
-def _validated_record_path(path: Optional[Path], label: str) -> Path:
-    if path is None:
-        message = '{} path was not resolved after validation'.format(label)
-        raise RuntimeError(message)
-    return path
-
-
 def _validated_record_location(
     location: Optional[decision_record_model.DecisionRecordLocation],
     label: str,
@@ -381,23 +258,6 @@ def _validated_record_location(
         message = '{} location was not resolved after validation'.format(label)
         raise RuntimeError(message)
     return location
-
-
-def _date_findings(label: str, change_date: str, review_date: str) -> List[str]:
-    findings: List[str] = []
-    if change_date and not DECISION_RECORDS.DATE_RE.match(change_date):
-        findings.append('{}: decision date must use YYYY-MM-DD'.format(label))
-    if review_date and not DECISION_RECORDS.DATE_RE.match(review_date):
-        findings.append('{}: review date must use YYYY-MM-DD'.format(label))
-    if (
-        change_date
-        and review_date
-        and DECISION_RECORDS.DATE_RE.match(change_date)
-        and DECISION_RECORDS.DATE_RE.match(review_date)
-        and review_date < change_date
-    ):
-        findings.append('{}: review date must not be earlier than decision date'.format(label))
-    return findings
 
 
 def _supersede_shape_findings(

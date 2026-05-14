@@ -20,6 +20,7 @@ from typing import Pattern
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
 
 # ============================================================================
@@ -156,8 +157,8 @@ def _render_decision_graph(
             [
                 _record_link(graph_path, record),
                 record.status,
-                _list_or_dash(_record_id_tokens(record.supersedes)),
-                _list_or_dash(_record_id_tokens(record.superseded_by)),
+                _list_or_dash(_all_record_ids(record.supersedes)),
+                _list_or_dash(_all_record_ids(record.superseded_by)),
                 _list_or_dash(refs),
                 _list_or_dash(record_implementation_links),
                 _list_or_dash(spec_refs),
@@ -224,11 +225,11 @@ def _record_edges(
     registered_decision_paths: Sequence[str],
 ) -> List[DecisionGraphEdge]:
     edges: List[DecisionGraphEdge] = []
-    for target in _record_id_tokens(record.supersedes):
+    for target in _all_record_ids(record.supersedes):
         edges.append(
             DecisionGraphEdge('supersession', record.record_id, target, 'supersedes target')
         )
-    for target in _record_id_tokens(record.superseded_by):
+    for target in _all_record_ids(record.superseded_by):
         edges.append(
             DecisionGraphEdge('supersession', record.record_id, target, 'superseded by target')
         )
@@ -298,10 +299,6 @@ def _all_record_ids(text: str) -> List[str]:
         seen.add(record_id)
         records.append(record_id)
     return sorted(records)
-
-
-def _record_id_tokens(value: str) -> List[str]:
-    return _all_record_ids(value)
 
 
 def _evidence_paths(text: str) -> List[str]:
@@ -403,10 +400,9 @@ def _registered_decision_paths(root: Path) -> List[str]:
     registry_path = root / 'docs/_meta/registry.toml'
     if not registry_path.is_file():
         return []
-    text = read_text(registry_path, encoding='utf-8')
     paths: List[str] = []
     pending_path = ''
-    for raw_line in text.splitlines():
+    for raw_line in read_lines(registry_path, encoding='utf-8'):
         line = raw_line.strip()
         if line.startswith('path = '):
             pending_path = line.split('=', 1)[1].strip().strip('"')

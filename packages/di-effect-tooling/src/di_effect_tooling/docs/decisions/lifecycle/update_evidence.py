@@ -13,11 +13,12 @@ from pathlib import Path
 from typing import List
 from typing import Set
 
-from di_effect_tooling.docs.decisions.ledger_quality import authority_delta_findings
-from di_effect_tooling.docs.decisions.ledger_quality import is_generic_ledger_evidence
-from di_effect_tooling.docs.decisions.ledger_quality import is_underspecific_ledger_evidence
-from di_effect_tooling.docs.decisions.ledger_references import ledger_evidence_reference_findings
-from di_effect_tooling.docs.decisions.ledger_references import ledger_evidence_references
+from di_effect_tooling.docs.decisions.ledger.quality import authority_delta_findings
+from di_effect_tooling.docs.decisions.ledger.quality import is_generic_ledger_evidence
+from di_effect_tooling.docs.decisions.ledger.quality import is_underspecific_ledger_evidence
+from di_effect_tooling.docs.decisions.ledger.references import LedgerEvidenceReference
+from di_effect_tooling.docs.decisions.ledger.references import ledger_evidence_reference_findings
+from di_effect_tooling.docs.decisions.ledger.references import ledger_evidence_references
 
 # ============================================================================
 # Types and Constants
@@ -106,7 +107,7 @@ def _cli_authority_delta_findings(
 def _cli_evidence_kind_findings(
     record_id: str,
     change_class: str,
-    references: List[object],
+    references: List[LedgerEvidenceReference],
 ) -> List[str]:
     kinds = {str(getattr(reference, 'kind', '') or '') for reference in references}
     if not kinds:
@@ -141,7 +142,7 @@ def _cli_evidence_kind_findings(
 
 def _mechanized_evidence_findings(
     record_id: str,
-    references: List[object],
+    references: List[LedgerEvidenceReference],
     kinds: Set[str],
 ) -> List[str]:
     if kinds.difference({'body-anchor'}):

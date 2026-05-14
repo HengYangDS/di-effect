@@ -1,6 +1,6 @@
 # Quality Tooling Inventory
 
-- Policy steps: 194
+- Policy steps: 195
 - Policy tools: 146
 - Pre-commit hooks: 65
 - Pre-commit tools: 61
@@ -46,9 +46,9 @@
 
 | Mode      | Listed Steps | Will Run Steps |
 | --------- | -----------: | -------------: |
-| local     |          172 |            159 |
-| full      |          172 |            164 |
-| scheduled |          173 |            172 |
+| local     |          173 |            160 |
+| full      |          173 |            165 |
+| scheduled |          174 |            173 |
 
 ## Policy Steps
 

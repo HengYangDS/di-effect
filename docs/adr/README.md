@@ -101,7 +101,7 @@ one blank line before the H1.
 
 Use the shared decision authoring surface for lifecycle operations:
 
-- `di-effect docs decision new ADR --title ... --decision-date ... --review-date ...
+- `di-effect docs decision create ADR --title ... --decision-date ... --review-date ...
   --decision-makers ... --scope ...`
 - `di-effect docs decision update ADR-### --from-version ... --version ...`
 - `di-effect docs decision supersede ADR-### ADR-### --from-version ... --version ...`
@@ -121,8 +121,8 @@ Use the shared decision authoring surface for lifecycle operations:
 - [ ] Refresh generated ADR/DEC indexes and dependency maps with `di-effect docs decision refresh`.
 - [ ] For semantic ADR revisions, run `di-effect docs decision update --from-version ... --dry-run`,
   review the planned transition, then rerun without `--dry-run`.
-- [ ] For new ADRs, prefer `di-effect docs decision create ADR --title ... --decision-date ...`
-  so record ID, frontmatter, initial ledger, and derived artifacts start from the same transaction.
+- [ ] For new ADRs, prefer `di-effect docs decision create ADR --title ... --decision-date ...` so
+  record ID, frontmatter, initial ledger, and derived artifacts start from the same transaction.
 - [ ] Use concrete ledger evidence: body section, OpenSpec change/spec, proof, registry, or review
   artifact; do not use placeholder text such as `Decision body`, `test`, or `unit test`; do not use
   a single broad anchor such as `[Decision](#decision)`; every evidence anchor or path must resolve

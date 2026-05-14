@@ -13,13 +13,15 @@ from typing import Dict
 from typing import List
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.docs.decisions.lifecycle.transaction import TextUpdate
+from di_effect_tooling.docs.decisions.lifecycle.transaction import apply_text_updates
+from di_effect_tooling.docs.decisions.lifecycle.transaction import emit_dry_run_report
+from di_effect_tooling.docs.decisions.lifecycle.update_evidence import (
+    update_evidence_quality_findings,
+)
 from di_effect_tooling.docs.decisions.metadata.order import normalize_decision_metadata_block
-from di_effect_tooling.docs.decisions.records import DECISION_RECORDS
-from di_effect_tooling.docs.decisions.records import LedgerRow
-from di_effect_tooling.docs.decisions.transaction import TextUpdate
-from di_effect_tooling.docs.decisions.transaction import apply_text_updates
-from di_effect_tooling.docs.decisions.transaction import emit_dry_run_report
-from di_effect_tooling.docs.decisions.update_evidence import update_evidence_quality_findings
+from di_effect_tooling.docs.decisions.records.codec import DECISION_RECORDS
+from di_effect_tooling.docs.decisions.records.codec import LedgerRow
 from di_effect_tooling.docs.quality.decisions._decision_ledger import (
     decision_change_ledger_findings,
 )

@@ -78,6 +78,23 @@ def test_render_freshness_table_uses_fixed_width_columns() -> None:
     ]
 
 
+def test_render_freshness_table_escapes_underscores() -> None:
+    lines = auto_blocks_freshness._render_freshness_table(  # noqa: SLF001
+        [
+            {
+                'path': 'docs/_generated/quality_tooling_inventory.md',
+                'class': 'generated_docs',
+                'last_updated': 'missing',
+                'age': None,
+                'issue': 'missing metadata',
+            }
+        ]
+    )
+
+    assert 'docs/\\_generated/quality\\_tooling\\_inventory.md' in lines[-1]
+    assert 'generated\\_docs' in lines[-1]
+
+
 def test_match_doc_class_uses_repo_relative_path_semantics(tmp_path: Path) -> None:
     direct = tmp_path / 'docs' / 'guide.md'
     nested = tmp_path / 'docs' / 'guides' / 'guide.md'

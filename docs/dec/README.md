@@ -68,7 +68,7 @@ work.
 
 Use the shared decision authoring surface for lifecycle operations:
 
-- `di-effect docs decision new DEC --title ... --decision-date ... --review-date ...
+- `di-effect docs decision create DEC --title ... --decision-date ... --review-date ...
   --decision-makers ... --scope ...`
 - `di-effect docs decision update DEC-### --from-version ... --version ...`
 - `di-effect docs decision supersede DEC-### DEC-### --from-version ... --version ...`

@@ -9,11 +9,11 @@ edits across multiple files.
 
 ## Decisions
 
-- Introduce a public `di_effect_tooling.docs.decisions.records` module as the shared semantic record
-  layer for locating, parsing, rendering, and mutating primary ADR/DEC records.
-- Keep mutating workflows in `di_effect_tooling.docs.decisions.authoring`, behind
-  `di-effect docs decision new|supersede|archive|check`, so quality checks remain read-only unless
-  explicitly documented as derived-artifact refreshers.
+- Introduce a public `di_effect_tooling.docs.decisions.records.codec` module as the shared semantic
+  record layer for locating, parsing, rendering, and mutating primary ADR/DEC records.
+- Keep mutating workflows in `di_effect_tooling.docs.decisions.lifecycle.authoring`, behind
+  `di-effect docs decision create|supersede|archive|check`, so quality checks remain read-only
+  unless explicitly documented as derived-artifact refreshers.
 - Add `decision-boundary` as a conservative classifier gate. It rejects obvious family drift without
   trying to replace human judgment about nuanced authority boundaries.
 - Replace the previous `version-history` selection-only scan with a semantic table parser for

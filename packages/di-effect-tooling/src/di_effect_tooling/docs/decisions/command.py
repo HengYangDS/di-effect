@@ -1,7 +1,7 @@
 """ADR and DEC decision-record authoring commands.
 
 Responsibility: expose mutating decision-record authoring workflows.
-Usage: invoke via ``di-effect docs decision create|new|update|supersede|archive|refresh|check``.
+Usage: invoke via ``di-effect docs decision create|update|supersede|archive|refresh|check``.
 Boundary: CLI option binding only; update mechanics live in the decision runtime.
 """
 
@@ -9,12 +9,11 @@ Boundary: CLI option binding only; update mechanics live in the decision runtime
 # Imports
 # ============================================================================
 
-from typing import List
 from typing import Optional
 
-import di_effect_tooling.docs.decisions.authoring as decision_authoring_runtime
-import di_effect_tooling.docs.decisions.create as decision_create_runtime
-import di_effect_tooling.docs.decisions.update as decision_update_runtime
+import di_effect_tooling.docs.decisions.lifecycle.authoring as decision_authoring_runtime
+import di_effect_tooling.docs.decisions.lifecycle.create as decision_create_runtime
+import di_effect_tooling.docs.decisions.lifecycle.update as decision_update_runtime
 import di_effect_tooling.docs.quality.decisions.decision_automation.artifacts as decision_artifacts_runtime
 from di_effect_tooling.cli.runtime_support.command import run_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -31,7 +30,6 @@ from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 decision_create_command = RuntimeNamespace(run=decision_create_runtime.run)
 decision_update_command = RuntimeNamespace(run=decision_update_runtime.run)
 decision_refresh_command = RuntimeNamespace(run=decision_artifacts_runtime.run)
-decision_new_command = RuntimeNamespace(run=decision_authoring_runtime.run_new)
 decision_supersede_command = RuntimeNamespace(run=decision_authoring_runtime.run_supersede)
 decision_archive_command = RuntimeNamespace(run=decision_authoring_runtime.run_archive)
 decision_check_command = RuntimeNamespace(run=decision_authoring_runtime.run_check)
@@ -52,69 +50,10 @@ _DECISION_KIND_ARGUMENT = typer.Argument(
     help='Decision record kind: ADR or DEC.',
 )
 
-_DECISION_FAMILY_ARGUMENT = typer.Argument(
-    ...,
-    help='Decision record family: ADR or DEC.',
-)
-
-_SUPERSEDES_OPTION = typer.Option(
-    [],
-    '--supersedes',
-    help='Existing same-family record id superseded by the new record.',
-)
-
 
 @app.callback()
 def _main(_ctx: typer.Context) -> None:
     return None
-
-
-@app.command(name='new')
-def _new(  # noqa: PLR0913
-    ctx: typer.Context,
-    family: str = _DECISION_FAMILY_ARGUMENT,
-    title: str = typer.Option(..., '--title', help='Decision record title.'),
-    decision_date: str = typer.Option(..., '--decision-date', help='Decision Date value.'),
-    review_date: str = typer.Option(..., '--review-date', help='Record Review Date value.'),
-    decision_makers: str = typer.Option(
-        ...,
-        '--decision-makers',
-        help='Decision Makers metadata value.',
-    ),
-    scope: str = typer.Option(..., '--scope', help='Scope metadata value.'),
-    record_id: Optional[str] = typer.Option(
-        None,
-        '--record-id',
-        help='Explicit record id such as ADR-042; defaults to next family id.',
-    ),
-    summary: Optional[str] = typer.Option(None, '--summary', help='Frontmatter summary value.'),
-    owner: str = typer.Option(
-        'architecture-committee',
-        '--owner',
-        help='Frontmatter owner value.',
-    ),
-    supersedes: List[str] = _SUPERSEDES_OPTION,
-    priority: str = typer.Option('P1', '--priority', help='ADR Priority metadata value.'),
-    constraints: str = typer.Option(
-        'See [Constraints](#constraints)',
-        '--constraints',
-        help='ADR Constraints metadata value.',
-    ),
-    refresh_derived: bool = typer.Option(
-        True,
-        '--refresh-derived/--no-refresh-derived',
-        help='Refresh generated decision artifacts after creating the record.',
-    ),
-    dry_run: bool = typer.Option(
-        False,
-        '--dry-run',
-        help='Validate and preview without creating the record.',
-    ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
-) -> int:
-    return run_prepared_command(locals(), runner=decision_new_command.run)
 
 
 @app.command(name='update')

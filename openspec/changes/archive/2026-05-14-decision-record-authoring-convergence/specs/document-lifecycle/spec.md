@@ -10,7 +10,7 @@ checks read-only unless a check explicitly operates on derived artifacts.
 
 - GIVEN an operator needs to create, supersede, archive, refresh, or audit ADR/DEC records
 - WHEN the operator uses the canonical decision authoring surface
-- THEN `di-effect docs decision new` MUST create primary records from the shared ADR/DEC schema
+- THEN `di-effect docs decision create` MUST create primary records from the shared ADR/DEC schema
 - AND `di-effect docs decision supersede` MUST update the supersession graph and archive the old
   record in one operation
 - AND `di-effect docs decision archive` MUST move only already-superseded records

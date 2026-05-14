@@ -18,11 +18,11 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.docs.decisions.ledger_quality import authority_delta_findings
-from di_effect_tooling.docs.decisions.ledger_quality import is_generic_ledger_evidence
-from di_effect_tooling.docs.decisions.ledger_quality import is_underspecific_ledger_evidence
-from di_effect_tooling.docs.decisions.ledger_references import ledger_evidence_reference_findings
-from di_effect_tooling.docs.decisions.ledger_references import ledger_evidence_references
+from di_effect_tooling.docs.decisions.ledger.quality import authority_delta_findings
+from di_effect_tooling.docs.decisions.ledger.quality import is_generic_ledger_evidence
+from di_effect_tooling.docs.decisions.ledger.quality import is_underspecific_ledger_evidence
+from di_effect_tooling.docs.decisions.ledger.references import ledger_evidence_reference_findings
+from di_effect_tooling.docs.decisions.ledger.references import ledger_evidence_references
 
 # ============================================================================
 # Types and Constants

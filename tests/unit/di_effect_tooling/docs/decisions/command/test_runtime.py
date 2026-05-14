@@ -18,7 +18,6 @@ from tests._tooling_command_kernel_support import assert_run_prepares_cli_args_b
 CREATE_COMMAND_ATTR = '_create'
 UPDATE_COMMAND_ATTR = '_update'
 REFRESH_COMMAND_ATTR = '_refresh'
-NEW_COMMAND_ATTR = '_new'
 SUPERSEDE_COMMAND_ATTR = '_supersede'
 ARCHIVE_COMMAND_ATTR = '_archive'
 CHECK_COMMAND_ATTR = '_check'
@@ -35,22 +34,6 @@ CREATE_RUN_KWARGS = {
     'decision_makers': 'Architecture Committee | Repository Steward',
     'priority': 'P1',
     'authority_delta': 'Initial accepted decision-creation ruling.',
-    'refresh_derived': False,
-    'dry_run': False,
-}
-NEW_RUN_KWARGS = {
-    'family': 'ADR',
-    'title': 'Demo Decision',
-    'decision_date': '2026-05-14',
-    'review_date': '2026-05-14',
-    'decision_makers': 'Architecture Committee | Repository Steward',
-    'scope': 'Global / Package Ontology',
-    'record_id': 'ADR-042',
-    'summary': 'Demo Decision',
-    'owner': 'architecture-committee',
-    'supersedes': ['ADR-041'],
-    'priority': 'P1',
-    'constraints': 'See [Constraints](#constraints)',
     'refresh_derived': False,
     'dry_run': False,
 }
@@ -125,28 +108,6 @@ def test_run_passes_explicit_runtime_runner(monkeypatch: pytest.MonkeyPatch) -> 
         run_kwargs=UPDATE_RUN_KWARGS,
         expected_fields=UPDATE_RUN_KWARGS,
         runner_attr='decision_update_command.run',
-    )
-
-
-def test_new_prepares_cli_args_before_dispatch(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert_run_prepares_cli_args_before_dispatch(
-        monkeypatch,
-        module,
-        command_attr=NEW_COMMAND_ATTR,
-        run_kwargs=NEW_RUN_KWARGS,
-        expected_fields=NEW_RUN_KWARGS,
-        dispatch_attr='decision_new_command.run',
-    )
-
-
-def test_new_passes_explicit_runtime_runner(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert_run_passes_explicit_runner(
-        monkeypatch,
-        module,
-        command_attr=NEW_COMMAND_ATTR,
-        run_kwargs=NEW_RUN_KWARGS,
-        expected_fields=NEW_RUN_KWARGS,
-        runner_attr='decision_new_command.run',
     )
 
 

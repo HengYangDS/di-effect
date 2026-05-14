@@ -77,21 +77,21 @@ Use a DEC when a change modifies or establishes:
 ADR and DEC use the same family layout. The family README is a landing and operating guide; it is
 not the generated primary-record list.
 
-| Surface             | ADR                                  | DEC                                  | Role                                            |
-| ------------------- | ------------------------------------ | ------------------------------------ | ----------------------------------------------- |
-| Landing guide       | `docs/adr/README.md`                 | `docs/dec/README.md`                 | Boundary, author workflow, and artifact links   |
-| Record index        | `docs/adr/adr-index.md`              | `docs/dec/dec-index.md`              | Generated record list plus reading-order SSOT   |
-| Dependency map      | `docs/adr/adr-dependency-map.md`     | `docs/dec/dec-dependency-map.md`     | Decision-to-decision reference map              |
-| Implementation link | `docs/adr/adr-code-links.md`         | `docs/dec/dec-code-links.md`         | Authored forward links plus derived reverse map |
-| Knowledge graph     | `docs/_generated/decision-graph.md`  | `docs/_generated/decision-graph.md`  | Generated cross-family trace graph              |
-| Template            | `docs/adr/templates/`                | `docs/dec/templates/`                | Starting shape for new primary records          |
+| Surface             | ADR                                 | DEC                                 | Role                                            |
+| ------------------- | ----------------------------------- | ----------------------------------- | ----------------------------------------------- |
+| Landing guide       | `docs/adr/README.md`                | `docs/dec/README.md`                | Boundary, author workflow, and artifact links   |
+| Record index        | `docs/adr/adr-index.md`             | `docs/dec/dec-index.md`             | Generated record list plus reading-order SSOT   |
+| Dependency map      | `docs/adr/adr-dependency-map.md`    | `docs/dec/dec-dependency-map.md`    | Decision-to-decision reference map              |
+| Implementation link | `docs/adr/adr-code-links.md`        | `docs/dec/dec-code-links.md`        | Authored forward links plus derived reverse map |
+| Knowledge graph     | `docs/_generated/decision-graph.md` | `docs/_generated/decision-graph.md` | Generated cross-family trace graph              |
+| Template            | `docs/adr/templates/`               | `docs/dec/templates/`               | Starting shape for new primary records          |
 
 Generated family summaries are synchronized into the README files, but generated primary-record
 tables stay in the record-index files. The generated knowledge graph is a derived cross-family
 projection, not a new authority surface. A record family is out of sync when its README, record
 index, dependency map, implementation link registry, knowledge graph, DocOS registry, and generated
-artifacts disagree about the active record set or authority boundary. The governed family contract is checked by
-`di-effect docs check quality decision-family-symmetry`.
+artifacts disagree about the active record set or authority boundary. The governed family contract
+is checked by `di-effect docs check quality decision-family-symmetry`.
 
 ---
 
@@ -159,14 +159,14 @@ Use the decision authoring commands instead of editing lifecycle metadata, super
 derived artifacts by hand:
 
 ```bash
-di-effect docs decision new ADR \
+di-effect docs decision create ADR \
   --title "Title" \
   --decision-date YYYY-MM-DD \
   --review-date YYYY-MM-DD \
   --decision-makers "Architecture Committee | Repository Steward" \
   --scope "Global / Package Ontology"
 
-di-effect docs decision new DEC \
+di-effect docs decision create DEC \
   --title "Title" \
   --decision-date YYYY-MM-DD \
   --review-date YYYY-MM-DD \
@@ -390,9 +390,9 @@ not publish `task/*` or `integration/*` branches remotely.
 
 - Add or move a primary record only with its family README, family index, dependency map,
   implementation links, and registry sync.
-- Create primary records with `di-effect docs decision new ADR ...` or
-  `di-effect docs decision new DEC ...` so the initial frontmatter, metadata mirror, and ledger row
-  start from the same schema.
+- Create primary records with `di-effect docs decision create ADR ...` or
+  `di-effect docs decision create DEC ...` so the initial frontmatter, metadata mirror, and ledger
+  row start from the same schema.
 - Refresh generated decision indexes and dependency maps with `di-effect docs decision refresh`
   after adding, moving, accepting, superseding, or archiving a primary record.
 - Prefer updating an existing decision over adding a new one when the subject and authority boundary
@@ -413,18 +413,18 @@ not publish `task/*` or `integration/*` branches remotely.
 
 ## Version History
 
-| Version | Date       | Change                                                   |
-| ------- | ---------- | -------------------------------------------------------- |
+| Version | Date       | Change                                                    |
+| ------- | ---------- | --------------------------------------------------------- |
 | 2.11    | 2026-05-14 | Canonicalize body metadata order and three-digit samples |
 | 2.10    | 2026-05-14 | Add graph audit, closeout report, and lifecycle authoring |
-| 2.9     | 2026-05-14 | Add create CLI, diff guard, transaction, and graph model |
-| 2.8     | 2026-05-14 | Add family-symmetry gate and decision refresh command    |
-| 2.7     | 2026-05-14 | Require resolvable ledger evidence and delta specificity |
-| 2.6     | 2026-05-13 | Define symmetric ADR/DEC family surfaces                 |
-| 2.5     | 2026-05-13 | Reject broad-only ledger evidence anchors                |
-| 2.4     | 2026-05-13 | Require concrete ledger evidence in history gates        |
-| 2.3     | 2026-05-13 | Require machine-truth ordering and concrete link impact  |
-| 2.2     | 2026-05-13 | Converge ADR and DEC frontmatter schema                  |
-| 2.1     | 2026-05-13 | Require guarded decision update authoring                |
-| 2.0     | 2026-05-13 | Split decision change ledger from record review          |
-| 1.0     | 2026-05-12 | Define ADR/DEC operating model and quality gates         |
+| 2.9     | 2026-05-14 | Add create CLI, diff guard, transaction, and graph model  |
+| 2.8     | 2026-05-14 | Add family-symmetry gate and decision refresh command     |
+| 2.7     | 2026-05-14 | Require resolvable ledger evidence and delta specificity  |
+| 2.6     | 2026-05-13 | Define symmetric ADR/DEC family surfaces                  |
+| 2.5     | 2026-05-13 | Reject broad-only ledger evidence anchors                 |
+| 2.4     | 2026-05-13 | Require concrete ledger evidence in history gates         |
+| 2.3     | 2026-05-13 | Require machine-truth ordering and concrete link impact   |
+| 2.2     | 2026-05-13 | Converge ADR and DEC frontmatter schema                   |
+| 2.1     | 2026-05-13 | Require guarded decision update authoring                 |
+| 2.0     | 2026-05-13 | Split decision change ledger from record review           |
+| 1.0     | 2026-05-12 | Define ADR/DEC operating model and quality gates          |

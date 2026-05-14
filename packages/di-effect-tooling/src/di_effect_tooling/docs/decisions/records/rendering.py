@@ -13,7 +13,7 @@ import re
 from typing import List
 from typing import Sequence
 
-from di_effect_tooling.docs.decisions.records import DECISION_RECORDS
+from di_effect_tooling.docs.decisions.records.codec import DECISION_RECORDS
 
 # ============================================================================
 # Types and Constants

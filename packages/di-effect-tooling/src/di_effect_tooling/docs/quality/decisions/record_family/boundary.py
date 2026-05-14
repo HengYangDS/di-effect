@@ -14,7 +14,7 @@ from typing import List
 from typing import Sequence
 
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.docs.decisions.records import DECISION_RECORDS
+from di_effect_tooling.docs.decisions.records.codec import DECISION_RECORDS
 from di_effect_tooling.docs.quality.decisions.record_family.contract import (
     DECISION_RECORD_METADATA_SPECS,
 )

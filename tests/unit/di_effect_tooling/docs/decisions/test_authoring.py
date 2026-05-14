@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-import di_effect_tooling.docs.decisions.authoring as module
-import di_effect_tooling.docs.decisions.record_rendering as record_rendering
+import di_effect_tooling.docs.decisions.lifecycle.authoring as module
+import di_effect_tooling.docs.decisions.records.rendering as record_rendering
 from tests._docs_reporting_checks_support import assert_check_success
 from tests._docs_reporting_checks_support import assert_failure_metadata
 from tests._docs_reporting_checks_support import capture_lines
@@ -44,27 +44,6 @@ def _record(record_id: str, title: str, *, supersedes: tuple = ()) -> str:
     return record_rendering.replace_initial_ledger_date(text, '2026-05-12')
 
 
-def _new_args(**overrides: object) -> TestNamespace:
-    values = {
-        'family': 'ADR',
-        'title': 'Package Boundary',
-        'decision_date': '2026-05-14',
-        'review_date': '2026-05-14',
-        'decision_makers': 'Architecture Committee | Repository Steward',
-        'scope': 'Global / Package Ontology',
-        'record_id': None,
-        'summary': 'Package Boundary',
-        'owner': 'architecture-committee',
-        'supersedes': [],
-        'priority': 'P1',
-        'constraints': 'See [Constraints](#constraints)',
-        'refresh_derived': False,
-        'dry_run': False,
-    }
-    values.update(overrides)
-    return TestNamespace(**values)
-
-
 def _supersede_args(**overrides: object) -> TestNamespace:
     values = {
         'record_id': 'ADR-001',
@@ -85,50 +64,6 @@ def _supersede_args(**overrides: object) -> TestNamespace:
 # ============================================================================
 # Tests
 # ============================================================================
-
-
-def test_new_creates_next_family_record(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    messages = capture_lines(monkeypatch)
-
-    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
-
-    exit_code = module.run_new(_new_args())
-
-    assert exit_code == 0
-    record = tmp_path / 'docs' / 'adr' / 'accepted' / 'adr-001-package-boundary.md'
-    assert record.is_file()
-    text = record.read_text(encoding='utf-8')
-    assert 'id: ADR-001-package-boundary\n' in text
-    assert '# ADR-001: Package Boundary' in text
-    assert '- **Status**: Accepted' in text
-    assert '| 1.0     | 2026-05-14 | Accepted' in text
-    assert_check_success(
-        messages,
-        'Decision new',
-        detail='ADR-001 created at docs/adr/accepted/adr-001-package-boundary.md',
-    )
-
-
-def test_new_dry_run_does_not_create_record(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    messages = capture_lines(monkeypatch)
-
-    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
-
-    exit_code = module.run_new(_new_args(dry_run=True, record_id='DEC-012', family='DEC'))
-
-    assert exit_code == 0
-    assert not (tmp_path / 'docs' / 'dec').exists()
-    assert_check_success(
-        messages,
-        'Decision new',
-        detail='DEC-012 dry-run: docs/dec/accepted/dec-012-package-boundary.md',
-    )
 
 
 def test_supersede_moves_old_record_and_updates_reverse_edge(

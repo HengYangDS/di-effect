@@ -9,7 +9,7 @@
 ## Checklist
 
 - [x] 1. Add public shared ADR/DEC record primitives.
-- [x] 2. Add `di-effect docs decision new`, `supersede`, `archive`, and `check`.
+- [x] 2. Add `di-effect docs decision create`, `supersede`, `archive`, and `check`.
 - [x] 3. Add `decision-boundary` and wire it into docs policy.
 - [x] 4. Replace no-op `version-history` with semantic validation.
 - [x] 5. Extend family symmetry to validate README/template command and gate coverage.
