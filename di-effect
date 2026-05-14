@@ -66,7 +66,48 @@ else
 			echo "Canonical host env is not import-ready and ${_DI_EFFECT_REQUIREMENTS} is missing." >&2
 			exit 1
 		fi
-		"${_DI_EFFECT_PYTHON}" -m pip install --disable-pip-version-check -r "${_DI_EFFECT_REQUIREMENTS}"
+		_DI_EFFECT_FILTERED_REQUIREMENTS="$(mktemp "${TMPDIR:-/tmp}/di-effect-requirements.XXXXXX")"
+		_di_effect_cleanup_filtered_requirements() {
+			rm -f "${_DI_EFFECT_FILTERED_REQUIREMENTS}"
+		}
+		trap _di_effect_cleanup_filtered_requirements EXIT HUP INT TERM
+		if ! "${_DI_EFFECT_PYTHON}" - "${_DI_EFFECT_REQUIREMENTS}" "${_DI_EFFECT_FILTERED_REQUIREMENTS}" <<'PY'
+import sys
+from pathlib import Path
+
+try:
+    from packaging.requirements import InvalidRequirement
+    from packaging.requirements import Requirement
+except Exception:  # pragma: no cover - bootstrap fallback before project deps are ready.
+    from pip._vendor.packaging.requirements import InvalidRequirement
+    from pip._vendor.packaging.requirements import Requirement
+
+source = Path(sys.argv[1])
+target = Path(sys.argv[2])
+kept = []
+for raw_line in source.read_text(encoding='utf-8').splitlines():
+    line = raw_line.strip()
+    if not line or line.startswith('#') or raw_line[:1].isspace():
+        continue
+    if line.startswith('-'):
+        kept.append(line)
+        continue
+    try:
+        requirement = Requirement(line)
+    except InvalidRequirement:
+        kept.append(line)
+        continue
+    if requirement.marker is None or requirement.marker.evaluate():
+        kept.append(line)
+target.write_text('\n'.join(kept) + '\n', encoding='utf-8')
+PY
+		then
+			echo "Failed to filter platform-inapplicable locked requirements before host env sync." >&2
+			exit 1
+		fi
+		"${_DI_EFFECT_PYTHON}" -m pip install --disable-pip-version-check -r "${_DI_EFFECT_FILTERED_REQUIREMENTS}"
+		_di_effect_cleanup_filtered_requirements
+		trap - EXIT HUP INT TERM
 		if ! PYTHONPATH="${_DI_EFFECT_PYTHONPATH}" "${_DI_EFFECT_PYTHON}" -c "import di_effect_cli.doctor.runtime.app" >/dev/null 2>&1; then
 			echo "Canonical host env remains not import-ready after locked requirements sync." >&2
 			exit 1

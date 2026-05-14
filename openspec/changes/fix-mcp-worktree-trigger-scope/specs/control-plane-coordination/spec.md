@@ -20,6 +20,19 @@ preparation.
 - WHEN post-create actions sync repo-local MCP configs
 - THEN the sync MUST include `--ensure-venv`
 
+### Requirement: Task Worktree Post-Create Modules Are Role Scoped
+
+Task-worktree post-create implementation modules MUST be explicitly registered and named by their
+owned responsibility. Generic mixed-duty modules such as `commands.py` MUST NOT hold post-create
+control-plane, MCP, IDE, environment, or launcher behavior.
+
+#### Scenario: a new post-create module is added
+
+- GIVEN a contributor adds an implementation module under the task-worktree post-create package
+- WHEN task-worktree surface governance runs
+- THEN the actual module list MUST match the registered implementation surface
+- AND post-create action modules MUST remain role-scoped by file name
+
 ### Requirement: Checkout Hooks Do Not Create Repo-Local MCP Targets
 
 Post-checkout MCP convergence MUST be a best-effort repair for existing repo-local MCP config

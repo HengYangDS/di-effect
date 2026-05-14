@@ -4,11 +4,16 @@
 # Imports
 # ============================================================================
 
+import os
+import shlex
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
 import di_effect_tooling.repo.requirements.runtime.installation as module
+from tests._factories import repository_root
 from tests._namespace import command_result
 
 # ============================================================================
@@ -82,6 +87,69 @@ def test_repo_root_from_script_resolves_checkout_root() -> None:
 
     assert (root / 'pyproject.toml').is_file()
     assert (root / 'packages').is_dir()
+
+
+def test_root_launcher_filters_false_marker_requirements_during_import_repair(
+    tmp_path: Path,
+) -> None:
+    root = repository_root()
+    requirements_path = tmp_path / '.config' / 'requirements' / 'requirements-dev.lock'
+    requirements_path.parent.mkdir(parents=True)
+    requirements_path.write_text(
+        '\n'.join(
+            [
+                'keep-package==1.0',
+                "skip-package==1.0 ; platform_machine == 'not-a-real-machine'",
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    installed_payload_path = tmp_path / 'installed-requirements.txt'
+    fake_python = tmp_path / '.pixi' / 'envs' / 'di-effect' / 'bin' / 'python3.12'
+    fake_python.parent.mkdir(parents=True)
+    fake_python.write_text(
+        '\n'.join(
+            [
+                '#!/bin/sh',
+                'set -eu',
+                'if [ "${1:-}" = "-c" ]; then',
+                '\texit 1',
+                'fi',
+                'if [ "${1:-}" = "-m" ] && [ "${2:-}" = "pip" ]; then',
+                '\trequirement_path=""',
+                '\tprevious=""',
+                '\tfor arg in "$@"; do',
+                '\t\tif [ "$previous" = "-r" ]; then',
+                '\t\t\trequirement_path="$arg"',
+                '\t\tfi',
+                '\t\tprevious="$arg"',
+                '\tdone',
+                f'\tcp "$requirement_path" {shlex.quote(str(installed_payload_path))}',
+                '\texit 0',
+                'fi',
+                f'exec {shlex.quote(sys.executable)} "$@"',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    fake_python.chmod(0o755)
+
+    result = subprocess.run(
+        [str(root / 'di-effect'), 'env', 'doctor'],
+        check=False,
+        env={
+            'DI_EFFECT_REPO_ROOT': str(tmp_path),
+            'PATH': os.environ.get('PATH', ''),
+        },
+        stderr=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        universal_newlines=True,
+    )
+
+    assert result.returncode == 1
+    assert installed_payload_path.read_text(encoding='utf-8') == 'keep-package==1.0\n'
 
 
 def test_python_version_raises_when_command_fails(monkeypatch: pytest.MonkeyPatch) -> None:

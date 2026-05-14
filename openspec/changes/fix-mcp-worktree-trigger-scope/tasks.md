@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 8/10 completed
+- Progress: 11/12 completed
 - Last Updated: 2026-05-14
 
 ---
@@ -20,17 +20,19 @@
 - [x] 5. Allow evidence-only decision ledger reference repair without a semantic version bump.
 - [x] 6. Filter platform-inapplicable requirement marker rows before repo-owned pip installs.
 - [x] 7. Seed registry fixtures in the remaining decision authoring and quality tests.
+- [x] 8. Filter platform-inapplicable requirement marker rows in root launcher host-env repair.
+- [x] 9. Add surface coverage that rejects unregistered task-worktree post-create modules.
 
 ---
 
 ## Validation
 
-- [x] 8. Run focused unit coverage for MCP trigger scope, decision fixtures, decision version guard,
+- [x] 10. Run focused unit coverage for MCP trigger scope, decision fixtures, decision version guard,
   and requirements marker filtering.
-- [ ] 9. Run docs warning checks, policy, and local test gates.
+- [x] 11. Run docs warning checks, policy, and local test gates.
 
 ---
 
 ## Closeout
 
-- [ ] 10. Integrate the task branch and verify remote CI.
+- [ ] 12. Integrate the task branch and verify remote CI.

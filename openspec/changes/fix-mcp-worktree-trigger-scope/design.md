@@ -17,7 +17,9 @@ any bootstrap problem blocked the task before its own scope could be edited or t
   default. Operators can opt into runtime preparation with `--mcp-ensure-venv`.
 - Move post-create execution into concrete responsibility modules: `control_plane.py` owns
   control-plane init and recovery command text, `mcp.py` owns MCP sync arguments, `ide.py` owns
-  template application, and `environment.py` owns child environment cleanup.
+  template application, and `environment.py` owns child environment cleanup. Add a surface
+  governance assertion that the real module list matches the registered surface so a future
+  generic `commands.py` cannot appear outside review.
 - Keep post-checkout convergence best-effort and narrow it to targets that already exist. A missing
   repo-local MCP config is repaired by explicit workspace/task bootstrap, not by every checkout.
 - Keep child command environments bound to the target worktree and remove inherited local Python
@@ -26,10 +28,10 @@ any bootstrap problem blocked the task before its own scope could be edited or t
 - Keep decision history protection strict for version/date/class/authority/impact changes, but let
   evidence-only ledger path repairs pass without a semantic version bump. Decision integrity still
   resolves those references, so stale or missing evidence paths remain blocking.
-- Keep universal lockfiles intact, but have the repo-owned pip installer evaluate requirement
-  markers for the active interpreter and write a temporary filtered requirements file before
-  invoking pip. This suppresses platform-mismatch warnings such as `greenlet` on Darwin `arm64`
-  without changing dependency resolution for other platforms.
+- Keep universal lockfiles intact, but have the repo-owned pip installer and root launcher host-env
+  repair evaluate requirement markers for the active interpreter and write a temporary filtered
+  requirements file before invoking pip. This suppresses platform-mismatch warnings such as
+  `greenlet` on Darwin `arm64` without changing dependency resolution for other platforms.
 
 ## Tradeoffs
 
@@ -42,3 +44,5 @@ any bootstrap problem blocked the task before its own scope could be edited or t
   ledger rows.
 - Installer-side marker filtering means pip no longer sees environment-inapplicable lock rows. The
   tradeoff is one temporary file per filtered install, which is removed after the subprocess exits.
+  The root launcher duplicates only this bootstrap-safe filtering step because the command-plane
+  package may be unavailable at the exact point it needs to repair the host env.

@@ -24,12 +24,14 @@ In scope:
   environments.
 - Split task-worktree post-create command execution by responsibility so MCP sync, control-plane
   initialization, IDE template application, and child environment projection cannot drift as one
-  mixed command module.
+  mixed command module; add surface coverage that rejects unregistered post-create modules such as
+  a generic `commands.py`.
 - Seed decision-family registry fixtures in authoring, boundary, and integrity tests.
 - Allow decision version-guard evidence-cell repair when a code refactor moves repository evidence
   without changing the decision ledger semantics.
-- Filter environment-inapplicable requirement marker lines before repo-owned pip installs so
-  universal locks do not emit platform-mismatch warnings during host-env repair.
+- Filter environment-inapplicable requirement marker lines before repo-owned pip installs and root
+  launcher host-env repair so universal locks do not emit platform-mismatch warnings during
+  host-env repair.
 
 Out of scope:
 
@@ -47,6 +49,9 @@ None.
 - `control-plane-coordination`: subject=task-worktree-mcp-trigger-scope; reuse=extend;
   change=task-worktree and checkout bootstrap paths keep MCP runtime preparation explicit while
   preserving config convergence for existing repo-local targets; facet:surface=cli
+- `control-plane-coordination`: subject=task-worktree-post-create-surface; reuse=extend;
+  change=post-create implementation modules are registered and role-scoped so mixed command
+  modules cannot reappear unnoticed; facet:surface=cli
 - `document-lifecycle`: subject=decision-registry-test-fixtures; reuse=extend; change=temporary
   decision-record tests seed the decision-family registry before exercising registry-backed
   discovery; facet:surface=docs
@@ -54,5 +59,5 @@ None.
   version guard treats evidence-only ledger path updates as maintenance while keeping semantic
   history rewrites blocked; facet:surface=docs
 - `runtime-readiness`: subject=host-env-requirements-marker-filtering; reuse=extend;
-  change=repo-owned pip installs filter universal lock marker lines for the active interpreter
-  before invoking pip; facet:surface=cli
+  change=repo-owned pip installs and root launcher host-env repair filter universal lock marker
+  lines for the active interpreter before invoking pip; facet:surface=cli
