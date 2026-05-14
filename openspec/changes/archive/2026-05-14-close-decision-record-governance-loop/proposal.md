@@ -6,10 +6,8 @@
 
 ADR and DEC records now share frontmatter, ledger, evidence, and artifact checks, but the loop is
 not closed. Semantic version and ledger edits can still be hand-shaped, update writes are not
-planned
-as one transaction, creation still depends on manual copying, and generated artifacts do not expose
-a
-single graph view across records, supersession, code, specs, and evidence.
+planned as one transaction, creation still depends on manual copying, and generated artifacts do not
+expose a single graph view across records, supersession, code, specs, and evidence.
 
 Decision records are authority objects. Their lifecycle needs one authoring path, one diff guard,
 one typed evidence model, and one generated graph so reviewers can see whether a record is faithful

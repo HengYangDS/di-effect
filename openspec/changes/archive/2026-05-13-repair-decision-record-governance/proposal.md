@@ -7,8 +7,8 @@
 ADR and DEC records had drifted into two partially overlapping systems: ADR carried richer
 historical content, DEC carried newer tooling/process authority, and shared mechanisms for version
 semantics, supersession, registry role, and implementation links were incomplete. That left too much
-truth in prose and generated artifacts, which made stale records and stale registry rows easy to
-miss.
+truth in prose and generated artifacts, which made stale records and stale registry rows hard to
+detect.
 
 This change repairs the shared decision-record mechanism so ADR and DEC remain distinct authority
 surfaces but use one lifecycle and proof model.

@@ -91,7 +91,7 @@ def run(args: object) -> int:
     return emit_findings(
         'Decision family symmetry',
         findings,
-        success_detail='{} decision-record family surface(s) checked'.format(len(families)),
+        success_detail=f'{len(families)} decision-record family surface(s) checked',
         hint='Keep ADR and DEC layouts, generated artifacts, and quality gates symmetric.',
     )
 
@@ -127,9 +127,7 @@ def _governance_document_findings(root: Path) -> List[str]:
         and '## Residual Watch Items' in audit_text
     ):
         findings.append(
-            '{}: residual watch-item section contradicts the closeout plan no-correctness-backlog state'.format(
-                _SYSTEM_AUDIT_PATH.as_posix()
-            )
+            f'{_SYSTEM_AUDIT_PATH.as_posix()}: residual watch-item section contradicts the closeout plan no-correctness-backlog state'
         )
     if (
         'This branch is ready for closeout review' in closeout_text
@@ -137,9 +135,7 @@ def _governance_document_findings(root: Path) -> List[str]:
         in closeout_text
     ):
         findings.append(
-            '{}: closeout document must describe the completed local closeout state, not pre-closeout instructions'.format(
-                _CLOSEOUT_PLAN_PATH.as_posix()
-            )
+            f'{_CLOSEOUT_PLAN_PATH.as_posix()}: closeout document must describe the completed local closeout state, not pre-closeout instructions'
         )
     return findings
 
@@ -160,31 +156,19 @@ def _shared_contract_findings(families: Sequence[DecisionRecordFamilySpec]) -> L
         findings.extend(_required_field_contract_findings(metadata))
         if metadata.frontmatter_required_fields != reference.frontmatter_required_fields:
             findings.append(
-                '{}: frontmatter required fields must match {}'.format(
-                    metadata.prefix,
-                    reference.prefix,
-                )
+                f'{metadata.prefix}: frontmatter required fields must match {reference.prefix}'
             )
         if metadata.frontmatter_nonempty_fields != reference.frontmatter_nonempty_fields:
             findings.append(
-                '{}: frontmatter nonempty fields must match {}'.format(
-                    metadata.prefix,
-                    reference.prefix,
-                )
+                f'{metadata.prefix}: frontmatter nonempty fields must match {reference.prefix}'
             )
         if metadata.frontmatter_allowed_fields != reference.frontmatter_allowed_fields:
             findings.append(
-                '{}: frontmatter allowed fields must match {}'.format(
-                    metadata.prefix,
-                    reference.prefix,
-                )
+                f'{metadata.prefix}: frontmatter allowed fields must match {reference.prefix}'
             )
         if metadata.readme_covers_all_records != reference.readme_covers_all_records:
             findings.append(
-                '{}: README coverage mode must match {}'.format(
-                    metadata.prefix,
-                    reference.prefix,
-                )
+                f'{metadata.prefix}: README coverage mode must match {reference.prefix}'
             )
         findings.extend(_artifact_marker_findings(family))
     return findings
@@ -224,7 +208,7 @@ def _artifact_marker_findings(family: DecisionRecordFamilySpec) -> List[str]:
     )
     for field in marker_fields:
         if not str(getattr(family, field, '') or '').strip():
-            findings.append('{}: {} must be declared'.format(family.metadata.prefix, field))
+            findings.append(f'{family.metadata.prefix}: {field} must be declared')
     return findings
 
 
@@ -239,23 +223,23 @@ def _family_surface_findings(root: Path, family: DecisionRecordFamilySpec) -> Li
         ('archive_root', metadata.archive_root, expected_root / 'archive', 'directory'),
         ('template_root', metadata.template_root, expected_root / 'templates', 'directory'),
         ('readme_path', metadata.readme_path, expected_root / 'README.md', 'file'),
-        ('index_path', metadata.index_path, expected_root / '{}-index.md'.format(lower), 'file'),
+        ('index_path', metadata.index_path, expected_root / f'{lower}-index.md', 'file'),
         (
             'dependency_map_path',
             metadata.dependency_map_path,
-            expected_root / '{}-dependency-map.md'.format(lower),
+            expected_root / f'{lower}-dependency-map.md',
             'file',
         ),
         (
             'code_links_path',
             metadata.code_links_path,
-            expected_root / '{}-code-links.md'.format(lower),
+            expected_root / f'{lower}-code-links.md',
             'file',
         ),
         (
             'template_path',
-            metadata.template_root / '{}-template.md'.format(lower),
-            expected_root / 'templates' / '{}-template.md'.format(lower),
+            metadata.template_root / f'{lower}-template.md',
+            expected_root / 'templates' / f'{lower}-template.md',
             'file',
         ),
     )
@@ -267,10 +251,7 @@ def _family_surface_findings(root: Path, family: DecisionRecordFamilySpec) -> Li
     reports_path = root / metadata.root / 'reports'
     if reports_path.exists():
         findings.append(
-            '{}: family-local reports directory is forbidden: {}'.format(
-                metadata.prefix,
-                _format_path(root, reports_path),
-            )
+            f'{metadata.prefix}: family-local reports directory is forbidden: {_format_path(root, reports_path)}'
         )
     findings.extend(_family_template_content_findings(root, metadata))
     findings.extend(_family_readme_content_findings(root, metadata))
@@ -289,16 +270,10 @@ def _template_surface_findings(root: Path, family: DecisionRecordFamilySpec) -> 
 
 
 def _sample_identifier_findings(prefix: str, rel: str, text: str) -> List[str]:
-    pattern = re.compile(r'\b{}-\d{{4,}}\b'.format(prefix), re.IGNORECASE)
+    pattern = re.compile(rf'\b{prefix}-\d{{4,}}\b', re.IGNORECASE)
     if pattern.search(text) is None:
         return []
-    return [
-        '{}: {} sample identifiers must use three digits such as {}-000'.format(
-            prefix,
-            rel,
-            prefix,
-        )
-    ]
+    return [f'{prefix}: {rel} sample identifiers must use three digits such as {prefix}-000']
 
 
 def _template_metadata_order_findings(
@@ -308,7 +283,7 @@ def _template_metadata_order_findings(
 ) -> List[str]:
     fields = _metadata_block_fields(metadata.prefix, text)
     if not fields:
-        return ['{}: {} template must include a body metadata block'.format(metadata.prefix, rel)]
+        return [f'{metadata.prefix}: {rel} template must include a body metadata block']
     expected = tuple(metadata.required_fields)
     if fields == expected:
         return []
@@ -341,7 +316,7 @@ def _metadata_block_fields(prefix: str, text: str) -> Tuple[str, ...]:
 
 def _template_heading_index(prefix: str, lines: Sequence[str]) -> Optional[int]:
     for index, line in enumerate(lines):
-        if line.startswith('# {}-'.format(prefix)):
+        if line.startswith(f'# {prefix}-'):
             return index
     return None
 
@@ -375,19 +350,14 @@ def _path_contract_findings(
     findings: List[str] = []
     if actual != expected:
         findings.append(
-            '{}: {} must be {}; got {}'.format(
-                prefix,
-                label,
-                expected.as_posix(),
-                _path_text(actual),
-            )
+            f'{prefix}: {label} must be {expected.as_posix()}; got {_path_text(actual)}'
         )
         return findings
     path = root / expected
     if kind == 'directory' and not path.is_dir():
-        findings.append('{}: missing {} directory {}'.format(prefix, label, expected.as_posix()))
+        findings.append(f'{prefix}: missing {label} directory {expected.as_posix()}')
     if kind == 'file' and not path.is_file():
-        findings.append('{}: missing {} file {}'.format(prefix, label, expected.as_posix()))
+        findings.append(f'{prefix}: missing {label} file {expected.as_posix()}')
     return findings
 
 
@@ -402,7 +372,7 @@ def _family_template_content_findings(
     metadata: DecisionRecordMetadataSpec,
 ) -> List[str]:
     lower = metadata.prefix.lower()
-    template_path = root / metadata.template_root / '{}-template.md'.format(lower)
+    template_path = root / metadata.template_root / f'{lower}-template.md'
     if not template_path.is_file():
         return []
     return _required_token_findings(
@@ -442,14 +412,7 @@ def _required_token_findings(
     findings: List[str] = []
     for token in tokens:
         if token not in text:
-            findings.append(
-                '{}: {} {} must mention `{}`'.format(
-                    prefix,
-                    _format_path(root, path),
-                    label,
-                    token,
-                )
-            )
+            findings.append(f'{prefix}: {_format_path(root, path)} {label} must mention `{token}`')
     return findings
 
 

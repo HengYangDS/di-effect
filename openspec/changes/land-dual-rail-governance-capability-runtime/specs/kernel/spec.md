@@ -15,7 +15,8 @@ runtime-plan, evidence, and Chronicle substrate.
 - GIVEN a system/governance transition or a capability transition is authored
 - WHEN the transition is prepared for execution or projection
 - THEN it MUST be explainable through the shared chain:
-  `subject or capability spec -> contract -> IR -> Effect or Computation -> runtime plan or compiled source -> adapter or worker -> outcome -> evidence -> Chronicle -> evolve`
+  `subject or capability spec -> contract -> IR -> Effect or Computation -> runtime plan or compiled
+  source -> adapter or worker -> outcome -> evidence -> Chronicle -> evolve`
 - AND the rail distinction MUST describe subject ownership, not a separate semantic kernel
 
 #### Scenario: design decisions cite documentation and code evidence

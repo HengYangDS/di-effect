@@ -31,10 +31,11 @@
 - [x] 1.3 Record design decisions with both documentation evidence and code evidence.
 - [x] 1.4 Record current gaps, including governance runtime incompleteness and ADR-003 vs code
   mismatch in core computation variants.
-- [x] 1.5 Record the design-prep absorption ledger: absorb truth classes, epoch gates, gap registers,
-  and target-checking discipline; reject direct P312/root-script/package-repartition absorption.
-- [x] 1.6 Record the implementation roadmap with phase order, proof obligations, and estimated
-  work size.
+- [x] 1.5 Record the design-prep absorption ledger: absorb truth classes, epoch gates, gap
+  registers, and target-checking discipline; reject direct P312/root-script/package-repartition
+  absorption.
+- [x] 1.6 Record the implementation roadmap with phase order, proof obligations, and estimated work
+  size.
 - [x] 1.7 Record the public experience contract for profiles, packs, explicit run modes, proof, and
   evidence so users are not forced to understand package topology first.
 - [x] 1.8 Record the coordination closeout precondition for mutation-capable governance runtime.
@@ -75,8 +76,8 @@
   target gap register in active docs.
 - [ ] 4.3 Open a follow-up change for external project governance profiles and evidence sinks.
 - [ ] 4.4 Open a follow-up change for core computation variant alignment with ADR-003.
-- [ ] 4.5 Close out `task/fix-coordination-carriers-and-preflight` after the peer worktree state
-  is resolved, explicitly paused, or otherwise accounted for, then rerun compact dry-run and decide
+- [ ] 4.5 Close out `task/fix-coordination-carriers-and-preflight` after the peer worktree state is
+  resolved, explicitly paused, or otherwise accounted for, then rerun compact dry-run and decide
   whether real Chronicle compaction is safe.
 - [ ] 4.6 Open a follow-up change for a guided CLI/API experience over profiles, packs, run modes,
   proof, and evidence.

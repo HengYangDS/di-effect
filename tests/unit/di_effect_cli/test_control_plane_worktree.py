@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+import pytest
+
 import di_effect_cli.control_plane.core.worktree as module
 
 # ============================================================================
@@ -15,7 +17,7 @@ import di_effect_cli.control_plane.core.worktree as module
 
 def test_checkout_single_writer_error_uses_current_agent_id(
     tmp_path: Path,
-    monkeypatch,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     captured = {}
 
@@ -34,7 +36,7 @@ def test_checkout_single_writer_error_uses_current_agent_id(
 
 def test_checkout_single_writer_error_does_not_silently_authorize_unknown_writer(
     tmp_path: Path,
-    monkeypatch,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     captured = {}
 

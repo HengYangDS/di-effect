@@ -49,11 +49,11 @@ None.
 
 ### Modified Capabilities
 
-- `document-lifecycle`: subject=decision-record-machine-truth; reuse=extend;
-  change=ADR/DEC primary records MUST keep canonical ordered frontmatter, generated decision
-  artifacts MUST derive machine metadata from frontmatter, and implementation-link impact cells MUST
-  be concrete rather than placeholder text; facet:surface=docs,cli;
-  facet:lifecycle=authoring,validation; facet:authority=repo-local
+- `document-lifecycle`: subject=decision-record-machine-truth; reuse=extend; change=ADR/DEC primary
+  records MUST keep canonical ordered frontmatter, generated decision artifacts MUST derive machine
+  metadata from frontmatter, and implementation-link impact cells MUST be concrete rather than
+  placeholder text; facet:surface=docs,cli; facet:lifecycle=authoring,validation;
+  facet:authority=repo-local
 
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.

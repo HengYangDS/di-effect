@@ -86,52 +86,44 @@ _PROCESS_SURFACE_PREFIXES = (
     ('Runtime state', ('var/',)),
     ('Runtime packages', ('packages/',)),
 )
-DecisionGraphUpdate = NamedTuple(
-    'DecisionGraphUpdate',
-    [
-        ('path', Path),
-        ('before', str),
-        ('after', str),
-    ],
-)
-DecisionGraphRecord = NamedTuple(
-    'DecisionGraphRecord',
-    [
-        ('record_id', str),
-        ('status', str),
-        ('decision_changed', str),
-        ('path', Path),
-        ('text', str),
-        ('supersedes', str),
-        ('superseded_by', str),
-    ],
-)
-DecisionGraphEdge = NamedTuple(
-    'DecisionGraphEdge',
-    [
-        ('edge_type', str),
-        ('source', str),
-        ('target', str),
-        ('role', str),
-    ],
-)
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
+class DecisionGraphRecord(NamedTuple):
+    """Primary decision-record fields used to render the decision graph."""
+
+    record_id: str
+    status: str
+    decision_changed: str
+    path: Path
+    text: str
+    supersedes: str
+    superseded_by: str
+
+
+class DecisionGraphEdge(NamedTuple):
+    """Typed edge in the generated decision-record graph."""
+
+    edge_type: str
+    source: str
+    target: str
+    role: str
+
+
 def planned_graph_update(
     root: Path,
     records: Sequence[DecisionGraphRecord],
-) -> Tuple[Optional[DecisionGraphUpdate], List[str]]:
+) -> Tuple[Optional['_DecisionGraphUpdate'], List[str]]:
     """Return the generated decision graph update without mutating the filesystem."""
     path = root / DECISION_GRAPH_PATH
     before = read_text(path, encoding='utf-8') if path.is_file() else ''
     after = _render_decision_graph(root, path, records)
     if after == before:
         return None, []
-    return DecisionGraphUpdate(path=path, before=before, after=after), []
+    return _DecisionGraphUpdate(path=path, before=before, after=after), []
 
 
 def decision_graph_edges(
@@ -168,6 +160,12 @@ def process_surface_for_graph_target(target: str) -> str:
     return _process_surface(target)
 
 
+class _DecisionGraphUpdate(NamedTuple):
+    path: Path
+    before: str
+    after: str
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -184,13 +182,13 @@ def _render_decision_graph(
     lines = [
         '---',
         'Status: stable',
-        'Date: {}'.format(changed_date),
+        f'Date: {changed_date}',
         '---',
         '',
         '# Decision Knowledge Graph',
         '',
         '- **Status**: Active',
-        '- **Last Updated**: {}'.format(changed_date),
+        f'- **Last Updated**: {changed_date}',
         '- **Scope**: ADR/DEC supersession, references, implementation links, specs, and evidence',
         '- **Reference map**: [Operating Model](../guides/reference/decision-record-operating-model.md)',
         '',
@@ -341,7 +339,7 @@ def _record_edges(
             DecisionGraphEdge(
                 'registry',
                 record.record_id,
-                'docs/_meta/registry.toml#{}'.format(registry_path),
+                f'docs/_meta/registry.toml#{registry_path}',
                 'projects DocOS decision metadata',
             )
         )
@@ -449,7 +447,7 @@ def _package_target(target: str) -> Optional[str]:
     parts = normalized.split('/')
     if len(parts) < _PACKAGE_TARGET_PARTS:
         return None
-    return 'packages/{}'.format(parts[1])
+    return f'packages/{parts[1]}'
 
 
 def _process_surface(target: str) -> str:
@@ -486,8 +484,8 @@ def _all_record_ids(text: str) -> List[str]:
     seen = set()
     records: List[str] = []
     prefixes = '|'.join(re.escape(spec.prefix) for spec in DECISION_RECORD_METADATA_SPECS)
-    for match in re.finditer(r'\b({})-(\d{{3}})\b'.format(prefixes), text, re.IGNORECASE):
-        record_id = '{}-{}'.format(match.group(1).upper(), match.group(2))
+    for match in re.finditer(rf'\b({prefixes})-(\d{{3}})\b', text, re.IGNORECASE):
+        record_id = f'{match.group(1).upper()}-{match.group(2)}'
         if record_id in seen:
             continue
         seen.add(record_id)
@@ -664,16 +662,16 @@ def _first_record_id(text: str, prefix: str) -> Optional[str]:
     match = _record_id_re(prefix).search(text)
     if match is None:
         return None
-    return '{}-{}'.format(prefix, match.group(2))
+    return f'{prefix}-{match.group(2)}'
 
 
 def _record_link(from_path: Path, record: DecisionGraphRecord) -> str:
     target = os.path.relpath(record.path, from_path.parent).replace(os.sep, '/')
-    return '[{}]({})'.format(record.record_id, target)
+    return f'[{record.record_id}]({target})'
 
 
 def _record_id_re(prefix: str) -> Pattern[str]:
-    return re.compile(r'\b({})-(\d{{3}})\b'.format(prefix), re.IGNORECASE)
+    return re.compile(rf'\b({prefix})-(\d{{3}})\b', re.IGNORECASE)
 
 
 def _format_path(root: Path, path: Path) -> str:

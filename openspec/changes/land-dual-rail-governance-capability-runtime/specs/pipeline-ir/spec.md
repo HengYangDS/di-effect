@@ -6,8 +6,8 @@
 
 ### Requirement: Capability Rail Uses Compiler-Led IR And Evidence As The Reference Path
 
-Capability implementations MUST use compiler-led IR, stable artifacts, and evidence envelopes as
-the reference path when moving from authored capability specs to adapter or worker execution.
+Capability implementations MUST use compiler-led IR, stable artifacts, and evidence envelopes as the
+reference path when moving from authored capability specs to adapter or worker execution.
 
 #### Scenario: capability execution has an inspectable lowering path
 

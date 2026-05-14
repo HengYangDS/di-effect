@@ -32,10 +32,6 @@ SECTION_HEADING = '## Version History'
 MIN_HEADER_CELLS = 3
 MIN_DATA_CELLS = 3
 MIN_TABLE_CELLS = 2
-_VersionRow = NamedTuple(
-    '_VersionRow',
-    [('version', str), ('date', str), ('line_number', int)],
-)
 
 # ============================================================================
 # Public API
@@ -52,7 +48,7 @@ def run(args: object) -> int:
     return emit_findings(
         'Version history',
         findings,
-        success_detail='{} markdown file(s) scanned'.format(len(paths)),
+        success_detail=f'{len(paths)} markdown file(s) scanned',
         hint='Keep Version History tables newest-first with unique major.minor versions.',
     )
 
@@ -70,6 +66,12 @@ def version_history_findings(root: Path, path: Path) -> List[str]:
     return findings
 
 
+class _VersionRow(NamedTuple):
+    version: str
+    date: str
+    line_number: int
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -85,7 +87,7 @@ def _section_rows(rel: str, text: str, section_start: int) -> Tuple[List[_Versio
     section_lines = _section_lines(lines, section_start)
     table_start = _version_table_start(section_lines)
     if table_start is None:
-        return [], ['{}:{}: Version History table is missing'.format(rel, section_start + 1)]
+        return [], [f'{rel}:{section_start + 1}: Version History table is missing']
     findings: List[str] = []
     rows: List[_VersionRow] = []
     header = _table_cells(section_lines[table_start][1])
@@ -93,10 +95,7 @@ def _section_rows(rel: str, text: str, section_start: int) -> Tuple[List[_Versio
         cell.lower() for cell in header[:MIN_TABLE_CELLS]
     ) != ('version', 'date'):
         findings.append(
-            '{}:{}: Version History header must start with Version and Date'.format(
-                rel,
-                section_lines[table_start][0] + 1,
-            )
+            f'{rel}:{section_lines[table_start][0] + 1}: Version History header must start with Version and Date'
         )
     for line_number, line in section_lines[table_start + 2 :]:
         if not line.startswith('|'):
@@ -105,27 +104,21 @@ def _section_rows(rel: str, text: str, section_start: int) -> Tuple[List[_Versio
         if _is_separator(cells):
             continue
         if len(cells) < MIN_DATA_CELLS:
-            findings.append('{}:{}: malformed Version History row'.format(rel, line_number + 1))
+            findings.append(f'{rel}:{line_number + 1}: malformed Version History row')
             continue
         version = cells[0]
         date = cells[1]
         if not VERSION_RE.match(version):
             findings.append(
-                '{}:{}: Version History version must use major.minor form'.format(
-                    rel, line_number + 1
-                )
+                f'{rel}:{line_number + 1}: Version History version must use major.minor form'
             )
             continue
         if not DATE_RE.match(date):
-            findings.append(
-                '{}:{}: Version History date must use YYYY-MM-DD'.format(rel, line_number + 1)
-            )
+            findings.append(f'{rel}:{line_number + 1}: Version History date must use YYYY-MM-DD')
             continue
         rows.append(_VersionRow(version=version, date=date, line_number=line_number + 1))
     if not rows:
-        findings.append(
-            '{}:{}: Version History must contain at least one row'.format(rel, section_start + 1)
-        )
+        findings.append(f'{rel}:{section_start + 1}: Version History must contain at least one row')
     return rows, findings
 
 
@@ -161,9 +154,7 @@ def _row_order_findings(rel: str, rows: Sequence[_VersionRow]) -> List[str]:
     for row in rows:
         parsed = _parse_version(row.version)
         if row.version in seen:
-            findings.append(
-                '{}:{}: duplicate Version History row {}'.format(rel, row.line_number, row.version)
-            )
+            findings.append(f'{rel}:{row.line_number}: duplicate Version History row {row.version}')
         seen.add(row.version)
         if previous_version is not None and parsed > previous_version:
             findings.append(
@@ -171,17 +162,12 @@ def _row_order_findings(rel: str, rows: Sequence[_VersionRow]) -> List[str]:
                     rel,
                     row.line_number,
                     row.version,
-                    '{}.{}'.format(previous_version[0], previous_version[1]),
+                    f'{previous_version[0]}.{previous_version[1]}',
                 )
             )
         if previous_date is not None and row.date > previous_date:
             findings.append(
-                '{}:{}: Version History dates must be newest first; {} follows {}'.format(
-                    rel,
-                    row.line_number,
-                    row.date,
-                    previous_date,
-                )
+                f'{rel}:{row.line_number}: Version History dates must be newest first; {row.date} follows {previous_date}'
             )
         previous_version = parsed
         previous_date = row.date

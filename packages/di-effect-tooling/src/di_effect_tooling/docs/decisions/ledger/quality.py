@@ -152,15 +152,15 @@ def authority_delta_findings(label: str, change_class: str, value: str) -> List[
     """Return class-aware findings for a ledger authority-delta cell."""
     findings: List[str] = []
     if not str(value or '').strip():
-        return ['{} authority delta must be non-empty'.format(label)]
+        return [f'{label} authority delta must be non-empty']
     if is_generic_authority_delta(value):
         return [
-            '{} authority delta must describe the concrete authority change'.format(label),
+            f'{label} authority delta must describe the concrete authority change',
         ]
     normalized = normalize_ledger_value(value)
     if change_class == 'Accepted':
         if normalized in {'initial', 'accepted'}:
-            findings.append('{} Accepted delta must name the initial ruling'.format(label))
+            findings.append(f'{label} Accepted delta must name the initial ruling')
     elif change_class == 'Amended':
         findings.extend(
             _token_findings(
@@ -237,4 +237,4 @@ def _token_findings(
     tokens = set(re.findall(r'[a-z]+', normalized))
     if tokens.intersection(allowed):
         return []
-    return ['{} {}'.format(label, message)]
+    return [f'{label} {message}']

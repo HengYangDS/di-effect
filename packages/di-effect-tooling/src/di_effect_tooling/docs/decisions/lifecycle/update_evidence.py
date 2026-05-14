@@ -46,14 +46,10 @@ def update_evidence_quality_findings(
     findings.extend(_cli_authority_delta_findings(record_id, change_class, authority_delta))
     if evidence and is_generic_ledger_evidence(evidence):
         findings.append(
-            '{}: --evidence must reference concrete body, spec, proof, or review evidence'.format(
-                record_id
-            )
+            f'{record_id}: --evidence must reference concrete body, spec, proof, or review evidence'
         )
     if evidence and is_underspecific_ledger_evidence(evidence):
-        findings.append(
-            '{}: --evidence must not point only at a broad record section'.format(record_id)
-        )
+        findings.append(f'{record_id}: --evidence must not point only at a broad record section')
     if evidence:
         findings.extend(
             ledger_evidence_reference_findings(
@@ -61,7 +57,7 @@ def update_evidence_quality_findings(
                 record_path=record_path,
                 record_text=record_text,
                 evidence=evidence,
-                label='{}: --evidence'.format(record_id),
+                label=f'{record_id}: --evidence',
             )
         )
         findings.extend(
@@ -73,7 +69,7 @@ def update_evidence_quality_findings(
                     record_path=record_path,
                     record_text=record_text,
                     evidence=evidence,
-                    label='{}: --evidence'.format(record_id),
+                    label=f'{record_id}: --evidence',
                 ),
             )
         )
@@ -91,14 +87,14 @@ def _cli_authority_delta_findings(
     authority_delta: str,
 ) -> List[str]:
     findings = authority_delta_findings(
-        '{}: --authority-delta'.format(record_id),
+        f'{record_id}: --authority-delta',
         change_class,
         authority_delta,
     )
     return [
         finding.replace(
-            '{}: --authority-delta authority delta'.format(record_id),
-            '{}: --authority-delta'.format(record_id),
+            f'{record_id}: --authority-delta authority delta',
+            f'{record_id}: --authority-delta',
         )
         for finding in findings
     ]
@@ -113,19 +109,12 @@ def _cli_evidence_kind_findings(
     if not kinds:
         return []
     if change_class == 'Accepted' and 'body-anchor' not in kinds:
-        return [
-            '{}: --evidence for Accepted must include a decision-record body anchor'.format(
-                record_id
-            )
-        ]
+        return [f'{record_id}: --evidence for Accepted must include a decision-record body anchor']
     if change_class in {'Amended', 'Clarified'} and not kinds.intersection(
         {'body-anchor', 'repo-path-anchor', 'repo-path', 'openspec-spec-scenario'}
     ):
         return [
-            '{}: --evidence for {} must include a body, repo, or spec reference'.format(
-                record_id,
-                change_class,
-            )
+            f'{record_id}: --evidence for {change_class} must include a body, repo, or spec reference'
         ]
     if change_class == 'Mechanized':
         return _mechanized_evidence_findings(record_id, references, kinds)
@@ -133,9 +122,7 @@ def _cli_evidence_kind_findings(
         {'body-anchor', 'repo-path-anchor', 'registry-artifact'}
     ):
         return [
-            '{}: --evidence for Superseded must include supersession body or registry evidence'.format(
-                record_id
-            )
+            f'{record_id}: --evidence for Superseded must include supersession body or registry evidence'
         ]
     return []
 
@@ -153,7 +140,5 @@ def _mechanized_evidence_findings(
     if anchors.difference(_BROAD_BODY_ANCHORS):
         return []
     return [
-        '{}: --evidence for Mechanized must include code, spec, proof, registry, generated-artifact, or specific body evidence'.format(
-            record_id
-        )
+        f'{record_id}: --evidence for Mechanized must include code, spec, proof, registry, generated-artifact, or specific body evidence'
     ]

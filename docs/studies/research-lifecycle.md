@@ -63,12 +63,12 @@ The [template](templates/research-dossier.md) is the starting point for new doss
 
 Use explicit labels when a claim could otherwise look stronger than it is:
 
-| Label              | Meaning                                                               |
-| ------------------ | --------------------------------------------------------------------- |
-| Fact               | directly supported by dated evidence or prior corpus text             |
-| Inference          | reasoned interpretation of facts                                      |
-| Recommendation     | proposed next action, still non-binding                               |
-| Decision Candidate | possible normative decision that requires a later governed transition |
+| Label              | Meaning                                                                         |
+| ------------------ | ------------------------------------------------------------------------------- |
+| Fact               | directly supported by dated evidence or prior corpus text                       |
+| Inference          | reasoned interpretation of facts                                                |
+| Recommendation     | proposed next action, still non-binding                                         |
+| Decision Candidate | possible normative decision that requires a governed transition before adoption |
 
 Do not write a study as if its recommendation is already accepted.
 

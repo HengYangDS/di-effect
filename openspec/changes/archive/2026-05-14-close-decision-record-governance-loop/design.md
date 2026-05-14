@@ -15,9 +15,8 @@ surfaces need to agree on what a legitimate decision-record mutation is.
 
 - `di-effect docs decision update` remains the only semantic-version authoring command. It now
   builds the next record text in memory, validates ledger invariants, plans derived artifacts
-  against
-  that future text, and writes all changed text files through temp-file replacement with rollback on
-  write failure.
+  against that future text, and writes all changed text files through temp-file replacement with
+  rollback on write failure.
 - Dry-run validates the requested primary-record transition and emits a unified diff. It does not
   write or refresh generated artifacts.
 - `di-effect docs check quality decision-version-guard` compares changed ADR/DEC primary records

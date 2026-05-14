@@ -170,10 +170,10 @@ def _normalize_record_id(value: str) -> str:
     """Return a canonical ``ADR-###`` or ``DEC-###`` record id token."""
     token = str(value or '').strip().upper()
     prefixes = '|'.join(re.escape(spec.prefix) for spec in DECISION_RECORD_METADATA_SPECS)
-    match = re.match(r'^({})[- ]?(\d{{1,4}})\b'.format(prefixes), token)
+    match = re.match(rf'^({prefixes})[- ]?(\d{{1,4}})\b', token)
     if match is None:
         return token
-    return '{}-{}'.format(match.group(1), match.group(2).zfill(3))
+    return f'{match.group(1)}-{match.group(2).zfill(3)}'
 
 
 def _locate_record(root: Path, record_id: str) -> Optional[DecisionRecordLocation]:
@@ -184,7 +184,7 @@ def _locate_record(root: Path, record_id: str) -> Optional[DecisionRecordLocatio
     if spec is None:
         return None
     for folder, directory in (('accepted', spec.accepted_root), ('archive', spec.archive_root)):
-        matches = sorted((root / directory).glob('{}-*.md'.format(normalized.lower())))
+        matches = sorted((root / directory).glob(f'{normalized.lower()}-*.md'))
         if matches:
             return DecisionRecordLocation(
                 path=matches[0],
@@ -197,8 +197,8 @@ def _locate_record(root: Path, record_id: str) -> Optional[DecisionRecordLocatio
 
 def _all_record_paths(root: Path, spec: DecisionRecordMetadataSpec) -> List[Path]:
     """Return all primary record paths for one family."""
-    paths = list((root / spec.accepted_root).glob('{}-*.md'.format(spec.prefix.lower())))
-    paths.extend((root / spec.archive_root).glob('{}-*.md'.format(spec.prefix.lower())))
+    paths = list((root / spec.accepted_root).glob(f'{spec.prefix.lower()}-*.md'))
+    paths.extend((root / spec.archive_root).glob(f'{spec.prefix.lower()}-*.md'))
     return sorted(path for path in paths if path.is_file())
 
 
@@ -208,12 +208,12 @@ def _next_record_id(root: Path, prefix: str) -> Optional[str]:
     if spec is None:
         return None
     highest = 0
-    pattern = re.compile(r'^{}-(\d{{3}})-'.format(spec.prefix.lower()))
+    pattern = re.compile(rf'^{spec.prefix.lower()}-(\d{{3}})-')
     for path in _all_record_paths(root, spec):
         match = pattern.match(path.name)
         if match:
             highest = max(highest, int(match.group(1)))
-    return '{}-{}'.format(spec.prefix, str(highest + 1).zfill(3))
+    return f'{spec.prefix}-{str(highest + 1).zfill(3)}'
 
 
 def _new_record_path(
@@ -230,7 +230,7 @@ def _new_record_path(
     if spec is None:
         return None
     directory = spec.accepted_root if accepted else spec.archive_root
-    return root / directory / '{}-{}.md'.format(normalized.lower(), _slugify(title))
+    return root / directory / f'{normalized.lower()}-{_slugify(title)}.md'
 
 
 def _slugify(value: str) -> str:
@@ -267,8 +267,8 @@ def _record_heading(text: str) -> Optional[Tuple[str, str, str]]:
 
 def _replace_metadata_field(text: str, field: str, value: str) -> str:
     """Replace or insert one body metadata field."""
-    pattern = re.compile(r'^-\s+\*\*{}\*\*:[ \t]*.*$'.format(re.escape(field)), re.MULTILINE)
-    replacement = '- **{}**: {}'.format(field, value)
+    pattern = re.compile(rf'^-\s+\*\*{re.escape(field)}\*\*:[ \t]*.*$', re.MULTILINE)
+    replacement = f'- **{field}**: {value}'
     if pattern.search(text):
         return pattern.sub(replacement, text, count=1)
     insert_at = _metadata_insert_index(text, field)
@@ -277,8 +277,8 @@ def _replace_metadata_field(text: str, field: str, value: str) -> str:
         if heading_match is None:
             return text
         insert_at = heading_match.end()
-        return '{}\n{}'.format(text[:insert_at], replacement) + text[insert_at:]
-    return '{}{}\n{}'.format(text[:insert_at], replacement, text[insert_at:])
+        return f'{text[:insert_at]}\n{replacement}' + text[insert_at:]
+    return f'{text[:insert_at]}{replacement}\n{text[insert_at:]}'
 
 
 def _metadata_insert_index(text: str, field: str) -> Optional[int]:
@@ -290,7 +290,7 @@ def _metadata_insert_index(text: str, field: str) -> Optional[int]:
         'Reference map': (),
     }.get(field, ('Scope', 'Reference map'))
     for anchor in anchors:
-        match = re.search(r'^-\s+\*\*{}\*\*:.*$'.format(re.escape(anchor)), text, re.MULTILINE)
+        match = re.search(rf'^-\s+\*\*{re.escape(anchor)}\*\*:.*$', text, re.MULTILINE)
         if match:
             return match.start()
     return None
@@ -308,8 +308,8 @@ def _replace_metadata_record_ids(
 
 def _metadata_record_ids(value: str, prefix: str) -> List[str]:
     """Return normalized same-family record IDs from a body metadata value."""
-    pattern = re.compile(r'\b{}[- ]?(\d{{3}})(?:-[a-z0-9-]+)?\b'.format(prefix), re.IGNORECASE)
-    return sorted({'{}-{}'.format(prefix, match.group(1)) for match in pattern.finditer(value)})
+    pattern = re.compile(rf'\b{prefix}[- ]?(\d{{3}})(?:-[a-z0-9-]+)?\b', re.IGNORECASE)
+    return sorted({f'{prefix}-{match.group(1)}' for match in pattern.finditer(value)})
 
 
 def _replace_frontmatter(text: str, *, location: DecisionRecordLocation) -> str:
@@ -328,10 +328,10 @@ def _replace_frontmatter(text: str, *, location: DecisionRecordLocation) -> str:
     links_block = _frontmatter_block_lines(text, 'links') or ['links:']
     header = [
         '---',
-        'id: {}'.format(metadata_id),
-        'kind: {}'.format(location.kind),
+        f'id: {metadata_id}',
+        f'kind: {location.kind}',
         'status: {}'.format(fields.get('Status', frontmatter.get('status', '')).lower()),
-        'owner: {}'.format(owner),
+        f'owner: {owner}',
         'date: {}'.format(fields.get('Decision Date', frontmatter.get('date', ''))),
         'decision_version: {}'.format(
             fields.get('Decision Version', frontmatter.get('decision_version', ''))
@@ -342,7 +342,7 @@ def _replace_frontmatter(text: str, *, location: DecisionRecordLocation) -> str:
         'record_reviewed: {}'.format(
             fields.get('Record Review Date', frontmatter.get('record_reviewed', ''))
         ),
-        'summary: {}'.format(_quote_yaml(summary)),
+        f'summary: {_quote_yaml(summary)}',
         _frontmatter_line('supersedes', supersedes),
         _frontmatter_line('superseded_by', superseded_by),
     ]
@@ -491,21 +491,21 @@ def _parse_version(value: str) -> Tuple[int, int]:
 def _next_minor_version(value: str) -> str:
     """Return the next minor version after ``value``."""
     major, minor = _parse_version(value)
-    return '{}.{}'.format(major, minor + 1)
+    return f'{major}.{minor + 1}'
 
 
 def _quote_yaml(value: str) -> str:
     """Render a single-quoted YAML scalar."""
     token = str(value or '').strip().replace("'", "''")
-    return "'{}'".format(token)
+    return f"'{token}'"
 
 
 def _frontmatter_line(field: str, value: str) -> str:
     """Render one top-level frontmatter scalar line."""
     token = str(value or '').strip()
     if not token:
-        return '{}:'.format(field)
-    return '{}: {}'.format(field, token)
+        return f'{field}:'
+    return f'{field}: {token}'
 
 
 def _clean_frontmatter_scalar(value: str) -> str:
@@ -528,7 +528,7 @@ def _is_top_level_frontmatter_line(line: str) -> bool:
 def _canonical_frontmatter_line(field: str, line: str) -> str:
     """Normalize the casing of one top-level frontmatter field line."""
     _name, value = line.split(':', 1)
-    return '{}:{}'.format(field, value)
+    return f'{field}:{value}'
 
 
 def _escape_table_cell(value: str) -> str:

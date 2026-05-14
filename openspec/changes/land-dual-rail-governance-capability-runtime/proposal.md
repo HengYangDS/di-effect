@@ -6,18 +6,18 @@
 
 The repository has reached the point where the old `kernel-convergence` work has landed on `dev`,
 but the design truth still needs one current-base, py36-compatible landing contract. Without that
-contract, the next implementation steps can easily blur three different states:
+contract, the next implementation steps can conflate three different states:
 
 1. current `dev` implementation reality,
 1. future design-prep target material, and
-1. the later Python `>=3.12` modernization program.
+1. the planned Python `>=3.12` modernization program.
 
 That blur is already visible in the repo. The current kernel documents describe one kernel and two
 rails, while current code shows a stronger capability rail than governance execution rail. The
 governance package has a DI+Effect planning kernel, but mutation, proof execution, Chronicle
 persistence, and projection publishing are still adapter/runtime work. The data and orchestration
-packages already have a stronger capability path through `PipelineSpec`, IR emission, CAS
-artifacts, compiled orchestration sources, and adapters.
+packages already have a stronger capability path through `PipelineSpec`, IR emission, CAS artifacts,
+compiled orchestration sources, and adapters.
 
 The design-prep worktree contains useful target discipline: truth classes, epoch gates, current vs
 target gap registers, and selected data-platform target architecture. It also contains material that
@@ -51,13 +51,13 @@ In scope:
 - record the coordination precondition for mutation-capable governance runtime: bounded carriers,
   stale-presence archival, mutation-disabled projection, dirty-peer preflight, and safe Chronicle
   compaction must be closed before block/auto behavior is promoted
-- absorb only the design-prep material that is compatible with the current epoch:
-  truth-class discipline, epoch/gate discipline, gap-register discipline, and target-doc checking
-  as a package-owned command-plane idea
+- absorb only the design-prep material that is compatible with the current epoch: truth-class
+  discipline, epoch/gate discipline, gap-register discipline, and target-doc checking as a
+  package-owned command-plane idea
 - reject direct absorption of P312-only stack choices, root `scripts`, dirty worktree wholesale
   merge, or package renames while the py36+ LTS epoch is active
 - define the implementation sequence from evidence ledger through governance runtime, capability
-  pack unification, external project profiles, and later P312 activation
+  pack unification, external project profiles, and planned P312 activation
 
 Out of scope for this change:
 
@@ -96,9 +96,9 @@ None.
   and adapters as the current reference lowering path for capability execution while keeping vendor
   runtimes downstream; facet:lifecycle=runtime,validation; facet:surface=docs,cli
 
-If this work later turns into direct runtime implementation, split follow-up changes by the
-runtime slice being landed: governance planning-to-execution, Chronicle persistence, proof runner
-adapter, capability pack registry, external project profiles, or P312 modernization gate.
+If direct runtime implementation follows this work, split follow-up changes by the runtime slice
+being landed: governance planning-to-execution, Chronicle persistence, proof runner adapter,
+capability pack registry, external project profiles, or P312 modernization gate.
 
 ---
 
@@ -134,5 +134,5 @@ adapter, capability pack registry, external project profiles, or P312 modernizat
   - The current design exposes a real mismatch between ADR-003 and the existing
     `di_effect_core.computation.io/reader/state/writer` modules. Follow-up work must either remove
     or relocate those modules through a governed change; new code must not expand that mismatch.
-  - The later P312 target can be recorded as target design only. Current implementation choices must
-    remain py36-compatible until the epoch gate changes.
+  - The planned P312 target can be recorded as target design only. Current implementation choices
+    must remain py36-compatible until the epoch gate changes.

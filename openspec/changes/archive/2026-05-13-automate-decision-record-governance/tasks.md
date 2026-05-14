@@ -26,8 +26,8 @@
 - [x] 1.5 Promote ADR frontmatter to the decision-specific schema and enforce it.
 - [x] 1.6 Add a decision update CLI that updates body metadata, frontmatter, ledger, and derived
   artifacts.
-- [x] 1.7 Refine single-writer diagnostics with current/stale/other-active classification and
-  safer remediation guidance.
+- [x] 1.7 Refine single-writer diagnostics with current/stale/other-active classification and safer
+  remediation guidance.
 
 ---
 

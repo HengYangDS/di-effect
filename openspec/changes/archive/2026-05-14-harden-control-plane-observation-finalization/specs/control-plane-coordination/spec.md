@@ -28,8 +28,8 @@ reopened with the same claim identity.
 
 ### Requirement: Observation Finalization Acknowledges Post-Sync Events
 
-Control-plane commands that finalize the selected agent observation after local runtime mutation MUST
-acknowledge the latest event marker after view synchronization has completed.
+Control-plane commands that finalize the selected agent observation after local runtime mutation
+MUST acknowledge the latest event marker after view synchronization has completed.
 
 #### Scenario: view sync emits lifecycle rows after the initial acknowledgement
 

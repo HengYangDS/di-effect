@@ -76,12 +76,7 @@ def _emit_compact_summary(result: object) -> None:
     saved = _int_payload_value(payload.get('bytes_saved'))
     archive_path = str(payload.get('archive_path') or '').strip()
     sys.stdout.write(
-        'Control-plane compact: status={}, rows={}, changed={}, bytes-saved={}\n'.format(
-            status,
-            rows,
-            changed,
-            saved,
-        )
+        f'Control-plane compact: status={status}, rows={rows}, changed={changed}, bytes-saved={saved}\n'
     )
     if archive_path:
         sys.stdout.write(f'Archive: {archive_path}\n')

@@ -23,7 +23,8 @@
 - [x] 1.1 Add active writer lease discovery and conflict reporting.
 - [x] 1.2 Switch single-writer CLI and checkout guardrails to lease-aware blocking.
 - [x] 1.3 Preserve process-session reporting as diagnostic-only and non-mutating.
-- [x] 1.4 Update DEC/runbook guidance and generated command artifacts as needed.
+- [x] 1.4 Update DEC/runbook guidance and generated command artifacts after command behavior
+  changes.
 
 ---
 

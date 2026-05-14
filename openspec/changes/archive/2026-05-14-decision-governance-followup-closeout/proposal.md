@@ -4,11 +4,11 @@
 
 ## Why
 
-The ADR/DEC governance loop already had shared frontmatter, semantic ledgers, generated indexes,
-and a decision update command. The remaining weak points were operational: default version-guard
-base selection was easy to forget after commit, README navigation had no generated family summary,
-the generated graph did not expose edge inventory, closeout did not summarize ADR/DEC risk, and
-stale lease takeover needed to prove that writer isolation never means killing local processes.
+The ADR/DEC governance loop already had shared frontmatter, semantic ledgers, generated indexes, and
+a decision update command. The remaining weak points were operational: operators could forget
+default version-guard base selection after commit, README navigation had no generated family
+summary, the generated graph did not expose edge inventory, closeout did not summarize ADR/DEC risk,
+and stale lease takeover needed to prove that writer isolation never means killing local processes.
 
 ## What Changes
 

@@ -52,7 +52,17 @@ None.
 
 - `packages/di-effect-cli/src/di_effect_cli/control_plane/state/runtime/_coordination_projection.py`
 - `packages/di-effect-cli/src/di_effect_cli/control_plane/state/runtime/_coordination_records.py`
-- `packages/di-effect-cli/src/di_effect_cli/control_plane/commands/operations/observation/command.py`
-- `packages/di-effect-cli/src/di_effect_cli/control_plane/commands/commit/runtime/execution/apply.py`
+- Path:
+
+  ```text
+  packages/di-effect-cli/src/di_effect_cli/control_plane/commands/operations/observation/command.py
+  ```
+
+- Path:
+
+  ```text
+  packages/di-effect-cli/src/di_effect_cli/control_plane/commands/commit/runtime/execution/apply.py
+  ```
+
 - `tests/unit/di_effect_cli/test_control_plane_coordination_runtime.py`
 - `tests/unit/di_effect_cli/test_control_plane_observation_finalization.py`

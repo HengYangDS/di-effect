@@ -4,9 +4,9 @@
 
 ## Why
 
-Task closeout currently treats a clean task worktree whose patch has landed in `dev` as a disposable
-retirement candidate. That is correct for ordinary task closure, but it is unsafe when an operator
-has explicitly retained the worktree for a second purpose after the patch landed.
+As of 2026-05-14, task closeout treats a clean task worktree whose patch has landed in `dev` as a
+disposable retirement candidate. That is correct for ordinary task closure, but it is unsafe when an
+operator has explicitly retained the worktree for a second purpose after the patch landed.
 
 The failure mode is structural: restoring a branch and linked worktree is not enough if the closeout
 audit still classifies it as `ready_to_retire`. The next landed-task cleanup can remove the worktree

@@ -2,9 +2,10 @@
 
 ## Thesis
 
-ADR and DEC are durable decision records. Their primary files remain the authority for decision text,
-but indexes, dependency maps, and reverse implementation-link views are projections. A projection
-that can be derived must be generated or checked from the authority, not maintained by memory.
+ADR and DEC are durable decision records. Their primary files remain the authority for decision
+text, but indexes, dependency maps, and reverse implementation-link views are projections. A
+projection that can be derived must be generated or checked from the authority, not maintained by
+memory.
 
 ## Decisions
 

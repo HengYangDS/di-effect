@@ -61,15 +61,13 @@ def decision_change_ledger_findings(
     decision_changed = fields.get('Decision Change Date', '')
     status = _normalize_status(fields.get('Status', ''))
     if decision_version and not _VERSION_RE.match(decision_version):
-        findings.append('{}: Decision Version must use major.minor form'.format(rel))
+        findings.append(f'{rel}: Decision Version must use major.minor form')
     if _DEPRECATED_LEDGER_HEADING in text:
-        findings.append('{}: Version History is deprecated; use Decision Change Ledger'.format(rel))
+        findings.append(f'{rel}: Version History is deprecated; use Decision Change Ledger')
 
     rows = _ledger_rows(rel, text, findings, root=root, record_path=record_path)
     if not rows:
-        findings.append(
-            '{}: Decision Change Ledger must contain at least one version row'.format(rel)
-        )
+        findings.append(f'{rel}: Decision Change Ledger must contain at least one version row')
         return findings
 
     findings.extend(_latest_row_findings(rel, rows[0], decision_version, decision_changed, status))
@@ -102,26 +100,16 @@ def _latest_row_findings(
     findings: List[str] = []
     if decision_version and row.version != decision_version:
         findings.append(
-            '{}: Decision Version {} does not match Decision Change Ledger latest row {}'.format(
-                rel,
-                decision_version,
-                row.version,
-            )
+            f'{rel}: Decision Version {decision_version} does not match Decision Change Ledger latest row {row.version}'
         )
     if decision_changed and row.date != decision_changed:
         findings.append(
-            '{}: Decision Change Date {} does not match Decision Change Ledger latest row date {}'.format(
-                rel,
-                decision_changed,
-                row.date,
-            )
+            f'{rel}: Decision Change Date {decision_changed} does not match Decision Change Ledger latest row date {row.date}'
         )
     if status == 'Superseded' and row.change_class != 'Superseded':
-        findings.append('{}: superseded record latest ledger class must be Superseded'.format(rel))
+        findings.append(f'{rel}: superseded record latest ledger class must be Superseded')
     if status == 'Accepted' and row.change_class == 'Superseded':
-        findings.append(
-            '{}: accepted record latest ledger class must not be Superseded'.format(rel)
-        )
+        findings.append(f'{rel}: accepted record latest ledger class must not be Superseded')
     return findings
 
 
@@ -157,7 +145,7 @@ def _ledger_rows(
         if row is not None:
             rows.append(row)
     if not header_checked:
-        findings.append('{}: Decision Change Ledger header is missing'.format(rel))
+        findings.append(f'{rel}: Decision Change Ledger header is missing')
     return rows
 
 
@@ -188,7 +176,7 @@ def _is_separator(cells: Sequence[str]) -> bool:
 def _header_findings(rel: str, cells: Sequence[str]) -> List[str]:
     if tuple(cell.lower() for cell in cells[: len(_LEDGER_HEADER)]) == _LEDGER_HEADER:
         return []
-    return ['{}: Decision Change Ledger header is not canonical'.format(rel)]
+    return [f'{rel}: Decision Change Ledger header is not canonical']
 
 
 def _parse_ledger_row(
@@ -204,7 +192,7 @@ def _parse_ledger_row(
     match = _LEDGER_ROW_RE.match(line)
     if match is None:
         if cells and cells[0].strip() and cells[0].strip()[0].isdigit():
-            findings.append('{}: malformed Decision Change Ledger row'.format(rel))
+            findings.append(f'{rel}: malformed Decision Change Ledger row')
         return None
     row = _LedgerRow(
         version=match.group('version'),
@@ -227,31 +215,24 @@ def _row_value_findings(
 ) -> List[str]:
     findings: List[str] = []
     if row.change_class not in _CHANGE_CLASSES:
-        findings.append(
-            '{}: Decision Change Ledger class {} is not allowed'.format(
-                rel,
-                row.change_class,
-            )
-        )
+        findings.append(f'{rel}: Decision Change Ledger class {row.change_class} is not allowed')
     findings.extend(
         authority_delta_findings(
-            '{}: Decision Change Ledger'.format(rel),
+            f'{rel}: Decision Change Ledger',
             row.change_class,
             row.authority_delta,
         )
     )
     if not row.evidence:
-        findings.append('{}: Decision Change Ledger evidence must be non-empty'.format(rel))
+        findings.append(f'{rel}: Decision Change Ledger evidence must be non-empty')
     elif is_generic_ledger_evidence(row.evidence):
         findings.append(
-            '{}: Decision Change Ledger evidence must identify concrete body, spec, proof, '
-            'registry, or review evidence'.format(rel)
+            f'{rel}: Decision Change Ledger evidence must identify concrete body, spec, proof, '
+            'registry, or review evidence'
         )
     elif is_underspecific_ledger_evidence(row.evidence):
         findings.append(
-            '{}: Decision Change Ledger evidence must not point only at a broad record section'.format(
-                rel
-            )
+            f'{rel}: Decision Change Ledger evidence must not point only at a broad record section'
         )
     elif root is not None and record_path is not None:
         findings.extend(
@@ -260,7 +241,7 @@ def _row_value_findings(
                 record_path=record_path,
                 record_text=text,
                 evidence=row.evidence,
-                label='{}: Decision Change Ledger evidence'.format(rel),
+                label=f'{rel}: Decision Change Ledger evidence',
             )
         )
         findings.extend(
@@ -272,7 +253,7 @@ def _row_value_findings(
                     record_path=record_path,
                     record_text=text,
                     evidence=row.evidence,
-                    label='{}: Decision Change Ledger evidence'.format(rel),
+                    label=f'{rel}: Decision Change Ledger evidence',
                 ),
             )
         )
@@ -288,17 +269,12 @@ def _evidence_kind_findings(
     if not kinds:
         return []
     if row.change_class == 'Accepted' and 'body-anchor' not in kinds:
-        return [
-            '{}: Accepted ledger evidence must include a decision-record body anchor'.format(rel)
-        ]
+        return [f'{rel}: Accepted ledger evidence must include a decision-record body anchor']
     if row.change_class in {'Amended', 'Clarified'} and not kinds.intersection(
         {'body-anchor', 'repo-path-anchor', 'repo-path', 'openspec-spec-scenario'}
     ):
         return [
-            '{}: {} ledger evidence must include a body, repo, or spec reference'.format(
-                rel,
-                row.change_class,
-            )
+            f'{rel}: {row.change_class} ledger evidence must include a body, repo, or spec reference'
         ]
     if row.change_class == 'Mechanized' and not kinds.difference({'body-anchor'}):
         anchors = {
@@ -307,17 +283,13 @@ def _evidence_kind_findings(
         if anchors.difference(_BROAD_BODY_ANCHORS):
             return []
         return [
-            '{}: Mechanized ledger evidence must include code, spec, proof, registry, generated-artifact, or specific body evidence'.format(
-                rel
-            )
+            f'{rel}: Mechanized ledger evidence must include code, spec, proof, registry, generated-artifact, or specific body evidence'
         ]
     if row.change_class == 'Superseded' and not kinds.intersection(
         {'body-anchor', 'repo-path-anchor', 'registry-artifact'}
     ):
         return [
-            '{}: Superseded ledger evidence must include supersession body or registry evidence'.format(
-                rel
-            )
+            f'{rel}: Superseded ledger evidence must include supersession body or registry evidence'
         ]
     return []
 
@@ -330,7 +302,7 @@ def _ledger_order_findings(rel: str, rows: Sequence[_LedgerRow]) -> List[str]:
     for row in rows:
         parsed_version = _parse_version(row.version)
         if row.version in seen:
-            findings.append('{}: duplicate Decision Change Ledger row {}'.format(rel, row.version))
+            findings.append(f'{rel}: duplicate Decision Change Ledger row {row.version}')
         seen.add(row.version)
         findings.extend(_version_order_findings(rel, row, parsed_version, previous_version))
         findings.extend(_date_order_findings(rel, row.date, previous_date))
@@ -351,7 +323,7 @@ def _version_order_findings(
         '{}: Decision Change Ledger must list newest versions first; {} follows {}'.format(
             rel,
             row.version,
-            '{}.{}'.format(previous_version[0], previous_version[1]),
+            f'{previous_version[0]}.{previous_version[1]}',
         )
     ]
 
@@ -364,11 +336,7 @@ def _date_order_findings(
     if previous_date is None or row_date <= previous_date:
         return []
     return [
-        '{}: Decision Change Ledger dates must be newest first; {} follows {}'.format(
-            rel,
-            row_date,
-            previous_date,
-        )
+        f'{rel}: Decision Change Ledger dates must be newest first; {row_date} follows {previous_date}'
     ]
 
 

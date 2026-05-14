@@ -80,7 +80,7 @@ def run_decision_record_metadata(
             _coverage_findings(
                 root / spec.readme_path,
                 ids=readme_ids,
-                label='{} README coverage'.format(spec.prefix),
+                label=f'{spec.prefix} README coverage',
                 prefix=spec.prefix,
             )
         )
@@ -91,7 +91,7 @@ def run_decision_record_metadata(
             _coverage_findings(
                 root / spec.index_path,
                 ids=all_ids,
-                label='{} index primary-record coverage'.format(spec.prefix),
+                label=f'{spec.prefix} index primary-record coverage',
                 prefix=spec.prefix,
             )
         )
@@ -111,7 +111,7 @@ def run_decision_record_metadata(
     return emit_findings(
         title,
         findings,
-        success_detail='{} {} primary file(s) checked'.format(len(primary_files), spec.prefix),
+        success_detail=f'{len(primary_files)} {spec.prefix} primary file(s) checked',
         hint='Keep decision-record metadata, change ledgers, indexes, and maps in sync.',
     )
 
@@ -131,33 +131,14 @@ def _primary_record_findings(
     findings: List[str] = []
     filename_match = _filename_re(spec.prefix).match(path.name)
     if not filename_match:
-        return [
-            '{}: {} primary filename must be {}-###-slug.md'.format(
-                rel,
-                spec.prefix,
-                spec.prefix.lower(),
-            )
-        ]
+        return [f'{rel}: {spec.prefix} primary filename must be {spec.prefix.lower()}-###-slug.md']
     expected_id = filename_match.group(1)
     heading = _heading_re(spec.prefix).search(text)
     if heading is None:
-        findings.append(
-            '{}: missing H1 in form "# {}-{}: Title"'.format(
-                rel,
-                spec.prefix,
-                expected_id,
-            )
-        )
+        findings.append(f'{rel}: missing H1 in form "# {spec.prefix}-{expected_id}: Title"')
     elif heading.group(1) != expected_id:
         findings.append(
-            '{}: H1 {} id {}-{} does not match filename {}-{}'.format(
-                rel,
-                spec.prefix,
-                spec.prefix,
-                heading.group(1),
-                spec.prefix,
-                expected_id,
-            )
+            f'{rel}: H1 {spec.prefix} id {spec.prefix}-{heading.group(1)} does not match filename {spec.prefix}-{expected_id}'
         )
 
     fields = _metadata_fields(text)
@@ -226,7 +207,7 @@ def _required_field_findings(
     findings: List[str] = []
     for field in required_fields:
         if not fields.get(field):
-            findings.append('{}: missing required metadata field "{}"'.format(rel, field))
+            findings.append(f'{rel}: missing required metadata field "{field}"')
     return findings
 
 
@@ -235,10 +216,7 @@ def _deprecated_field_findings(rel: str, fields: Dict[str, str]) -> List[str]:
     for field in _DEPRECATED_FIELDS:
         if field in fields:
             findings.append(
-                '{}: metadata field "{}" is deprecated for primary decision records'.format(
-                    rel,
-                    field,
-                )
+                f'{rel}: metadata field "{field}" is deprecated for primary decision records'
             )
     return findings
 
@@ -248,7 +226,7 @@ def _date_field_findings(rel: str, fields: Dict[str, str]) -> List[str]:
     for field in ('Decision Date', 'Decision Change Date', 'Record Review Date'):
         value = fields.get(field, '')
         if value and not _DATE_RE.match(value):
-            findings.append('{}: {} must use YYYY-MM-DD'.format(rel, field))
+            findings.append(f'{rel}: {field} must use YYYY-MM-DD')
     decision_changed = fields.get('Decision Change Date', '')
     record_reviewed = fields.get('Record Review Date', '')
     if (
@@ -257,11 +235,7 @@ def _date_field_findings(rel: str, fields: Dict[str, str]) -> List[str]:
         and record_reviewed < decision_changed
     ):
         findings.append(
-            '{}: Record Review Date {} must not be earlier than Decision Change Date {}'.format(
-                rel,
-                record_reviewed,
-                decision_changed,
-            )
+            f'{rel}: Record Review Date {record_reviewed} must not be earlier than Decision Change Date {decision_changed}'
         )
     return findings
 
@@ -275,9 +249,9 @@ def _status_findings(
     status = _normalize_status(fields.get('Status', ''))
     parts = path.parts
     if spec.accepted_root.name in parts and status != 'Accepted':
-        return ['{}: accepted {} status must be Accepted'.format(rel, spec.prefix)]
+        return [f'{rel}: accepted {spec.prefix} status must be Accepted']
     if spec.archive_root.name in parts and status != 'Superseded':
-        return ['{}: archived {} status must be Superseded'.format(rel, spec.prefix)]
+        return [f'{rel}: archived {spec.prefix} status must be Superseded']
     return []
 
 
@@ -296,15 +270,13 @@ def _coverage_findings(
     prefix: str,
 ) -> List[str]:
     if not path.is_file():
-        return ['{}: missing {}'.format(_format_path(repo_root(), path), label)]
+        return [f'{_format_path(repo_root(), path)}: missing {label}']
     text = read_text(path, encoding='utf-8')
     present = set(_canonical_record_ids(text, prefix))
     findings = []
     for record_id in ids:
         if record_id not in present:
-            findings.append(
-                '{}: missing {} for {}'.format(_format_path(repo_root(), path), label, record_id)
-            )
+            findings.append(f'{_format_path(repo_root(), path)}: missing {label} for {record_id}')
     return findings
 
 
@@ -312,7 +284,7 @@ def _dependency_map_findings(path: Path, ids: Sequence[str], *, prefix: str) -> 
     root = repo_root()
     rel = _format_path(root, path)
     if not path.is_file():
-        return ['{}: missing {} dependency map'.format(rel, prefix)]
+        return [f'{rel}: missing {prefix} dependency map']
     row_ids: List[str] = []
     referenced_ids = set()
     for line in read_lines(path, encoding='utf-8'):
@@ -326,11 +298,11 @@ def _dependency_map_findings(path: Path, ids: Sequence[str], *, prefix: str) -> 
     findings = []
     for record_id in ids:
         if record_id not in row_set:
-            findings.append('{}: missing dependency-map row for {}'.format(rel, record_id))
+            findings.append(f'{rel}: missing dependency-map row for {record_id}')
     for record_id in sorted(row_set.difference(known_ids)):
-        findings.append('{}: dependency-map row references unknown {}'.format(rel, record_id))
+        findings.append(f'{rel}: dependency-map row references unknown {record_id}')
     for record_id in sorted(referenced_ids.difference(known_ids)):
-        findings.append('{}: dependency-map references unknown {}'.format(rel, record_id))
+        findings.append(f'{rel}: dependency-map references unknown {record_id}')
     return findings
 
 
@@ -369,13 +341,13 @@ def _selected_primary_record_files(
 
 
 def _all_primary_record_files(root: Path, spec: DecisionRecordMetadataSpec) -> List[Path]:
-    files = list((root / spec.accepted_root).glob('{}-*.md'.format(spec.prefix.lower())))
-    files.extend((root / spec.archive_root).glob('{}-*.md'.format(spec.prefix.lower())))
+    files = list((root / spec.accepted_root).glob(f'{spec.prefix.lower()}-*.md'))
+    files.extend((root / spec.archive_root).glob(f'{spec.prefix.lower()}-*.md'))
     return sorted(path for path in files if path.is_file())
 
 
 def _ids_from_files(directory: Path, prefix: str) -> List[str]:
-    return _ids_from_primary_files(sorted(directory.glob('{}-*.md'.format(prefix.lower()))), prefix)
+    return _ids_from_primary_files(sorted(directory.glob(f'{prefix.lower()}-*.md')), prefix)
 
 
 def _ids_from_primary_files(files: Iterable[Path], prefix: str) -> List[str]:
@@ -384,7 +356,7 @@ def _ids_from_primary_files(files: Iterable[Path], prefix: str) -> List[str]:
     for path in files:
         match = filename_re.match(path.name)
         if match:
-            ids.append('{}-{}'.format(prefix, match.group(1)))
+            ids.append(f'{prefix}-{match.group(1)}')
     return sorted(set(ids))
 
 
@@ -417,28 +389,26 @@ def _raw_path_items(raw_paths: object) -> Tuple[object, ...]:
 
 
 def _canonical_record_ids(text: str, prefix: str) -> List[str]:
-    return [
-        '{}-{}'.format(prefix, match.group(1)) for match in _record_id_re(prefix).finditer(text)
-    ]
+    return [f'{prefix}-{match.group(1)}' for match in _record_id_re(prefix).finditer(text)]
 
 
 def _first_record_id(text: str, prefix: str) -> Optional[str]:
     match = _record_id_re(prefix).search(text)
     if match is None:
         return None
-    return '{}-{}'.format(prefix, match.group(1))
+    return f'{prefix}-{match.group(1)}'
 
 
 def _filename_re(prefix: str) -> Pattern[str]:
-    return re.compile(r'{}-(\d{{3}})-[a-z0-9-]+\.md$'.format(prefix.lower()))
+    return re.compile(rf'{prefix.lower()}-(\d{{3}})-[a-z0-9-]+\.md$')
 
 
 def _heading_re(prefix: str) -> Pattern[str]:
-    return re.compile(r'^#\s+{}-(\d{{3}}):\s+(.+?)\s*$'.format(prefix), re.MULTILINE)
+    return re.compile(rf'^#\s+{prefix}-(\d{{3}}):\s+(.+?)\s*$', re.MULTILINE)
 
 
 def _record_id_re(prefix: str) -> Pattern[str]:
-    return re.compile(r'{}-(\d{{3}})'.format(prefix), re.IGNORECASE)
+    return re.compile(rf'{prefix}-(\d{{3}})', re.IGNORECASE)
 
 
 def _format_path(root: Path, path: Path) -> str:

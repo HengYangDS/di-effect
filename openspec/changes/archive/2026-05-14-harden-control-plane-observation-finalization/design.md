@@ -2,9 +2,9 @@
 
 ## Decision
 
-Treat coordination lifecycle rows as transition evidence, not as a repeated projection snapshot.
-The runtime may re-project the same active coordination action many times, but the Chronicle should
-only receive another `coordination.reclaimable` row when the claim identity changes or reclaimability
+Treat coordination lifecycle rows as transition evidence, not as a repeated projection snapshot. The
+runtime may re-project the same active coordination action many times, but the Chronicle should only
+receive another `coordination.reclaimable` row when the claim identity changes or reclaimability
 first appears.
 
 Observation finalization now has two phases:

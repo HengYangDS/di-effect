@@ -55,7 +55,7 @@ def run(args: object) -> int:
     return emit_findings(
         'Decision integrity',
         findings,
-        success_detail='{} decision record(s) checked'.format(len(records)),
+        success_detail=f'{len(records)} decision record(s) checked',
         hint='Keep ADR/DEC status, registry role, and supersession graph converged.',
     )
 
@@ -90,8 +90,8 @@ def _collect_records(
 
 
 def _primary_paths(root: Path, spec: DecisionRecordMetadataSpec) -> List[Path]:
-    paths = list((root / spec.accepted_root).glob('{}-*.md'.format(spec.prefix.lower())))
-    paths.extend((root / spec.archive_root).glob('{}-*.md'.format(spec.prefix.lower())))
+    paths = list((root / spec.accepted_root).glob(f'{spec.prefix.lower()}-*.md'))
+    paths.extend((root / spec.archive_root).glob(f'{spec.prefix.lower()}-*.md'))
     return sorted(path for path in paths if path.is_file())
 
 
@@ -120,9 +120,9 @@ def _metadata_fields(text: str) -> Dict[str, str]:
 
 
 def _record_id_from_filename(prefix: str, path: Path) -> str:
-    match = re.match(r'{}-(\d{{3}})-'.format(prefix.lower()), path.name)
+    match = re.match(rf'{prefix.lower()}-(\d{{3}})-', path.name)
     suffix = match.group(1) if match else '000'
-    return '{}-{}'.format(prefix, suffix)
+    return f'{prefix}-{suffix}'
 
 
 def _registry_rows(root: Path) -> Dict[str, dict]:
@@ -140,15 +140,11 @@ def _record_shape_findings(records: Dict[str, _DecisionRecord]) -> List[str]:
     findings: List[str] = []
     for record in records.values():
         if not record.decision_version:
-            findings.append('{}: missing Decision Version'.format(record.rel_path))
+            findings.append(f'{record.rel_path}: missing Decision Version')
         if record.status == 'Accepted' and record.superseded_by:
-            findings.append(
-                '{}: accepted record must not declare Superseded By'.format(record.rel_path)
-            )
+            findings.append(f'{record.rel_path}: accepted record must not declare Superseded By')
         if record.status == 'Superseded' and not record.superseded_by:
-            findings.append(
-                '{}: superseded record must declare Superseded By'.format(record.rel_path)
-            )
+            findings.append(f'{record.rel_path}: superseded record must declare Superseded By')
     return findings
 
 
@@ -160,22 +156,16 @@ def _registry_findings(
     for record in records.values():
         row = registry_rows.get(record.registry_path)
         if not row:
-            findings.append('{}: missing DocOS registry row'.format(record.rel_path))
+            findings.append(f'{record.rel_path}: missing DocOS registry row')
             continue
         if row.get('type') != 'decision':
-            findings.append('{}: DocOS registry type must be decision'.format(record.rel_path))
+            findings.append(f'{record.rel_path}: DocOS registry type must be decision')
         if row.get('domain') != record.prefix:
-            findings.append(
-                '{}: DocOS registry domain must be {}'.format(record.rel_path, record.prefix)
-            )
+            findings.append(f'{record.rel_path}: DocOS registry domain must be {record.prefix}')
         registry_status = _normalize_status(str(row.get('status', '')))
         if registry_status and registry_status != record.status:
             findings.append(
-                '{}: DocOS registry status {} does not match record status {}'.format(
-                    record.rel_path,
-                    registry_status,
-                    record.status,
-                )
+                f'{record.rel_path}: DocOS registry status {registry_status} does not match record status {record.status}'
             )
     return findings
 
@@ -194,28 +184,18 @@ def _supersession_target_findings(records: Dict[str, _DecisionRecord]) -> List[s
         for target_id in sorted(record.supersedes):
             target = records.get(target_id)
             if target is None:
-                findings.append(
-                    '{}: Supersedes references unknown {}'.format(record.rel_path, target_id)
-                )
+                findings.append(f'{record.rel_path}: Supersedes references unknown {target_id}')
             elif target.status != 'Superseded':
                 findings.append(
-                    '{}: Supersedes target {} must be Superseded'.format(
-                        record.rel_path,
-                        target_id,
-                    )
+                    f'{record.rel_path}: Supersedes target {target_id} must be Superseded'
                 )
         for target_id in sorted(record.superseded_by):
             target = records.get(target_id)
             if target is None:
-                findings.append(
-                    '{}: Superseded By references unknown {}'.format(record.rel_path, target_id)
-                )
+                findings.append(f'{record.rel_path}: Superseded By references unknown {target_id}')
             elif target.status != 'Accepted':
                 findings.append(
-                    '{}: Superseded By target {} must be Accepted'.format(
-                        record.rel_path,
-                        target_id,
-                    )
+                    f'{record.rel_path}: Superseded By target {target_id} must be Accepted'
                 )
     return findings
 
@@ -227,21 +207,13 @@ def _supersession_reverse_findings(records: Dict[str, _DecisionRecord]) -> List[
             old = records.get(old_id)
             if old is not None and record.record_id not in old.superseded_by:
                 findings.append(
-                    '{}: {} supersedes {} but reverse Superseded By is missing'.format(
-                        record.rel_path,
-                        record.record_id,
-                        old_id,
-                    )
+                    f'{record.rel_path}: {record.record_id} supersedes {old_id} but reverse Superseded By is missing'
                 )
         for new_id in sorted(record.superseded_by):
             new = records.get(new_id)
             if new is not None and record.record_id not in new.supersedes:
                 findings.append(
-                    '{}: {} is superseded by {} but reverse Supersedes is missing'.format(
-                        record.rel_path,
-                        record.record_id,
-                        new_id,
-                    )
+                    f'{record.rel_path}: {record.record_id} is superseded by {new_id} but reverse Supersedes is missing'
                 )
     return findings
 
@@ -253,7 +225,7 @@ def _supersession_cycle_findings(records: Dict[str, _DecisionRecord]) -> List[st
         cursor = record_id
         while cursor in records:
             if cursor in seen:
-                findings.append('{}: supersession graph contains a cycle'.format(record_id))
+                findings.append(f'{record_id}: supersession graph contains a cycle')
                 break
             seen.add(cursor)
             successors = sorted(records[cursor].superseded_by)
@@ -264,8 +236,8 @@ def _supersession_cycle_findings(records: Dict[str, _DecisionRecord]) -> List[st
 
 
 def _record_ids_from_text(text: str, prefix: str) -> List[str]:
-    pattern = re.compile(r'\b{}[- ]?(\d{{3}})(?:-[a-z0-9-]+)?\b'.format(prefix), re.IGNORECASE)
-    return sorted({'{}-{}'.format(prefix, match.group(1)) for match in pattern.finditer(text)})
+    pattern = re.compile(rf'\b{prefix}[- ]?(\d{{3}})(?:-[a-z0-9-]+)?\b', re.IGNORECASE)
+    return sorted({f'{prefix}-{match.group(1)}' for match in pattern.finditer(text)})
 
 
 def _normalize_status(value: str) -> str:

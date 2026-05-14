@@ -171,8 +171,8 @@ documentation volume, and dependency drift while providing little actual isolati
 
 ### Why The Machine SSOT Is Mandatory
 
-The package array is easy to misread from prose alone. The policy file gives validators, generators,
-and agents the same concrete topology facts: package name, track, role, disposition, and rationale.
+Prose alone can misstate the package array. The policy file gives validators, generators, and agents
+the same concrete topology facts: package name, track, role, disposition, and rationale.
 
 ### Why `di-effect-adapters` And `di-effect-surface` Are Active Hosts
 

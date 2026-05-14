@@ -14,7 +14,7 @@
 
 - [x] 1. Add diff-aware semantic version guard for ADR/DEC primary-record changes.
 - [x] 2. Make decision update a planned local text transaction with post-write invariants and
-      dry-run diff output.
+  dry-run diff output.
 - [x] 3. Classify ledger evidence types and enforce evidence by `Change Class`.
 - [x] 4. Tighten Authority Delta semantics by `Change Class`.
 - [x] 5. Audit and refresh ADR/DEC operating prose and templates for the stricter mechanism.

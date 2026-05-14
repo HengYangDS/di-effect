@@ -6,8 +6,8 @@
 
 `docs/studies` is exploratory, but its previous shape made exploration look like authority: many
 files, nested topic trees, and duplicated templates created surface area without a strong evidence
-boundary. The repair is intentionally destructive because a research area should be easy to judge,
-archive, and promote.
+boundary. The repair is intentionally destructive because a research area should have a small,
+reviewable shape for judgment, archive, and promotion.
 
 The implementation also touched proof support: Sphinx/MyST does not reliably render page TOCs when
 Markdown headings contain file links, and policy flagged a decision graph helper that read TOML text

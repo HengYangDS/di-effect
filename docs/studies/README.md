@@ -18,7 +18,7 @@ Read this area after the [Tao source text](../../system/tao.md) and the
 
 `tao -> subject -> contract -> ir -> transition -> inscription -> chronicle -> evolve`
 
-`docs/studies` sits before durable transition. It may produce candidate evidence for later
+`docs/studies` sits before durable transition. It may produce candidate evidence for governed
 contracts, specs, ADRs, DECs, guides, or chronicles, but it is not a substitute for those surfaces.
 
 If a study conflicts with a normative source, the normative source wins about intent. If a study

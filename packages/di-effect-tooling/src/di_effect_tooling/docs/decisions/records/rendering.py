@@ -46,43 +46,43 @@ def render_new_record(  # noqa: PLR0913
     supersedes_text = ', '.join(DECISION_RECORDS.normalize_record_id(item) for item in supersedes)
     lines = [
         '---',
-        'id: {}-{}'.format(normalized, _slugify(title)),
-        'kind: {}'.format(kind),
+        f'id: {normalized}-{_slugify(title)}',
+        f'kind: {kind}',
         'status: accepted',
         'owner: {}'.format(owner or 'architecture-committee'),
-        'date: {}'.format(date),
+        f'date: {date}',
         'decision_version: 1.0',
-        'decision_changed: {}'.format(date),
-        'record_reviewed: {}'.format(review_date),
-        'summary: {}'.format(_quote_yaml(summary or title)),
+        f'decision_changed: {date}',
+        f'record_reviewed: {review_date}',
+        f'summary: {_quote_yaml(summary or title)}',
         _frontmatter_line('supersedes', supersedes_text),
         'superseded_by:',
         'links:',
         '---',
         '',
-        '# {}: {}'.format(normalized, title),
+        f'# {normalized}: {title}',
         '',
-        '- **Decision Makers**: {}'.format(decision_makers),
+        f'- **Decision Makers**: {decision_makers}',
     ]
     if kind == 'ADR':
-        lines.append('- **Priority**: {}'.format(priority))
+        lines.append(f'- **Priority**: {priority}')
     lines.extend(
         [
             '- **Status**: Accepted',
-            '- **Decision Date**: {}'.format(date),
+            f'- **Decision Date**: {date}',
             '- **Decision Version**: 1.0',
-            '- **Decision Change Date**: {}'.format(date),
-            '- **Record Review Date**: {}'.format(review_date),
-            '- **Scope**: {}'.format(scope),
+            f'- **Decision Change Date**: {date}',
+            f'- **Record Review Date**: {review_date}',
+            f'- **Scope**: {scope}',
         ]
     )
     if kind == 'ADR':
-        lines.append('- **Constraints**: {}'.format(constraints))
+        lines.append(f'- **Constraints**: {constraints}')
     if supersedes_text:
-        lines.append('- **Supersedes**: {}'.format(supersedes_text))
+        lines.append(f'- **Supersedes**: {supersedes_text}')
     lines.extend(
         [
-            '- **Reference map**: [{} Index](../{}-index.md)'.format(kind, kind.lower()),
+            f'- **Reference map**: [{kind} Index](../{kind.lower()}-index.md)',
             '',
             'Reference maps:',
             '',
@@ -100,9 +100,7 @@ def render_new_record(  # noqa: PLR0913
 
 def replace_initial_ledger_date(text: str, date: str) -> str:
     """Replace the starter ``YYYY-MM-DD`` ledger date in a newly rendered record."""
-    return text.replace(
-        '| 1.0     | YYYY-MM-DD | Accepted', '| 1.0     | {} | Accepted'.format(date)
-    )
+    return text.replace('| 1.0     | YYYY-MM-DD | Accepted', f'| 1.0     | {date} | Accepted')
 
 
 # ============================================================================
@@ -212,12 +210,12 @@ def _slugify(value: str) -> str:
 def _quote_yaml(value: str) -> str:
     """Render a single-quoted YAML scalar."""
     token = str(value or '').strip().replace("'", "''")
-    return "'{}'".format(token)
+    return f"'{token}'"
 
 
 def _frontmatter_line(field: str, value: str) -> str:
     """Render one top-level frontmatter scalar line."""
     token = str(value or '').strip()
     if not token:
-        return '{}:'.format(field)
-    return '{}: {}'.format(field, token)
+        return f'{field}:'
+    return f'{field}: {token}'

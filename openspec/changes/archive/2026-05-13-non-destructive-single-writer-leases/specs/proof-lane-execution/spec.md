@@ -24,7 +24,7 @@ migration from stale-session cleanup.
 - GIVEN other active sessions share the checkout root
 - WHEN the single-writer check reports diagnostics
 - THEN the hint MUST direct operators to close or move sessions into separate linked task worktrees
-  before mutation when needed
+  before mutation whenever diagnostics report shared checkout sessions
 - AND stale-session cleanup MUST be described as an explicit operator action outside the check
 
 #### Scenario: active writer leases are the blocking authority

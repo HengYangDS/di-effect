@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+import pytest
+
 import di_effect_tooling.repo.policy.checks.cli.worktree.single_writer as module
 
 # ============================================================================
@@ -15,7 +17,7 @@ import di_effect_tooling.repo.policy.checks.cli.worktree.single_writer as module
 
 def test_single_writer_check_fails_on_writer_lease_conflict(
     tmp_path: Path,
-    monkeypatch,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(module, 'describe_shared_checkout_writer_conflict', lambda _root: 'lease')
 
@@ -27,7 +29,7 @@ def test_single_writer_check_fails_on_writer_lease_conflict(
 
 def test_single_writer_check_allows_process_diagnostics_without_conflict(
     tmp_path: Path,
-    monkeypatch,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(module, 'describe_shared_checkout_writer_conflict', lambda _root: '')
     monkeypatch.setattr(

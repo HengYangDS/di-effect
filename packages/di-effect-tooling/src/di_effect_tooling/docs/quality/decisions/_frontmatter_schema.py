@@ -99,10 +99,10 @@ def decision_frontmatter_findings(
     expected_id = '{}-{}'.format(prefix, path.stem.split('-', 1)[1])
     declared_id = frontmatter.get('id', '')
     if declared_id != expected_id:
-        findings.append('{}: frontmatter id must be {}'.format(rel, expected_id))
+        findings.append(f'{rel}: frontmatter id must be {expected_id}')
     declared_kind = frontmatter.get('kind', '')
     if declared_kind != prefix:
-        findings.append('{}: frontmatter kind must be {}'.format(rel, prefix))
+        findings.append(f'{rel}: frontmatter kind must be {prefix}')
     findings.extend(_frontmatter_status_findings(rel, frontmatter, fields, required_fields))
     findings.extend(_frontmatter_decision_date_findings(rel, frontmatter, fields, required_fields))
     findings.extend(
@@ -177,24 +177,18 @@ def _frontmatter_schema_findings(
         if field in _FRONTMATTER_SPECIALIZED_FIELDS:
             continue
         if field not in frontmatter:
-            findings.append('{}: frontmatter {} must be declared'.format(rel, field))
+            findings.append(f'{rel}: frontmatter {field} must be declared')
     for field in nonempty_fields:
         if field in _FRONTMATTER_SPECIALIZED_FIELDS:
             continue
         if field in frontmatter and not frontmatter.get(field, ''):
-            findings.append('{}: frontmatter {} must be non-empty'.format(rel, field))
+            findings.append(f'{rel}: frontmatter {field} must be non-empty')
     for raw_name in frontmatter_names:
         field = raw_name.lower()
         if field not in allowed_field_set:
-            findings.append('{}: frontmatter field {} is not allowed'.format(rel, raw_name))
+            findings.append(f'{rel}: frontmatter field {raw_name} is not allowed')
         elif raw_name != field:
-            findings.append(
-                '{}: frontmatter field {} must be lowercase {}'.format(
-                    rel,
-                    raw_name,
-                    field,
-                )
-            )
+            findings.append(f'{rel}: frontmatter field {raw_name} must be lowercase {field}')
     return findings
 
 
@@ -238,7 +232,7 @@ def _frontmatter_spacing_findings(rel: str, text: str) -> List[str]:
         and lines[closing_index + 2].startswith('# ')
     ):
         return []
-    return ['{}: frontmatter block must be followed by one blank line before H1'.format(rel)]
+    return [f'{rel}: frontmatter block must be followed by one blank line before H1']
 
 
 def _frontmatter_status_findings(
@@ -252,14 +246,10 @@ def _frontmatter_status_findings(
     declared_status = _normalize_status(frontmatter.get('status', ''))
     metadata_status = _normalize_status(fields.get('Status', ''))
     if not declared_status:
-        return ['{}: frontmatter status must be declared'.format(rel)]
+        return [f'{rel}: frontmatter status must be declared']
     if metadata_status and declared_status != metadata_status:
         return [
-            '{}: frontmatter status {} does not match metadata Status {}'.format(
-                rel,
-                declared_status,
-                metadata_status,
-            )
+            f'{rel}: frontmatter status {declared_status} does not match metadata Status {metadata_status}'
         ]
     return []
 
@@ -275,16 +265,12 @@ def _frontmatter_decision_date_findings(
     frontmatter_date = frontmatter.get('date', '')
     decision_date = fields.get('Decision Date', '')
     if not frontmatter_date:
-        return ['{}: frontmatter date must be declared'.format(rel)]
+        return [f'{rel}: frontmatter date must be declared']
     if not _DATE_RE.match(frontmatter_date):
-        return ['{}: frontmatter date must use YYYY-MM-DD'.format(rel)]
+        return [f'{rel}: frontmatter date must use YYYY-MM-DD']
     if decision_date and frontmatter_date != decision_date:
         return [
-            '{}: frontmatter date {} does not match Decision Date {}'.format(
-                rel,
-                frontmatter_date,
-                decision_date,
-            )
+            f'{rel}: frontmatter date {frontmatter_date} does not match Decision Date {decision_date}'
         ]
     return []
 
@@ -300,14 +286,10 @@ def _frontmatter_decision_version_findings(
     declared_version = frontmatter.get('decision_version', '')
     decision_version = fields.get('Decision Version', '')
     if not declared_version:
-        return ['{}: frontmatter decision_version must be declared'.format(rel)]
+        return [f'{rel}: frontmatter decision_version must be declared']
     if decision_version and declared_version != decision_version:
         return [
-            '{}: frontmatter decision_version {} does not match metadata Decision Version {}'.format(
-                rel,
-                declared_version,
-                decision_version,
-            )
+            f'{rel}: frontmatter decision_version {declared_version} does not match metadata Decision Version {decision_version}'
         ]
     return []
 
@@ -323,14 +305,10 @@ def _frontmatter_decision_changed_findings(
     frontmatter_changed = frontmatter.get('decision_changed', '')
     decision_changed = fields.get('Decision Change Date', '')
     if not frontmatter_changed:
-        return ['{}: frontmatter decision_changed must be declared'.format(rel)]
+        return [f'{rel}: frontmatter decision_changed must be declared']
     if decision_changed and frontmatter_changed != decision_changed:
         return [
-            '{}: frontmatter decision_changed {} does not match Decision Change Date {}'.format(
-                rel,
-                frontmatter_changed,
-                decision_changed,
-            )
+            f'{rel}: frontmatter decision_changed {frontmatter_changed} does not match Decision Change Date {decision_changed}'
         ]
     return []
 
@@ -346,14 +324,10 @@ def _frontmatter_record_reviewed_findings(
     frontmatter_reviewed = frontmatter.get('record_reviewed', '')
     record_reviewed = fields.get('Record Review Date', '')
     if not frontmatter_reviewed:
-        return ['{}: frontmatter record_reviewed must be declared'.format(rel)]
+        return [f'{rel}: frontmatter record_reviewed must be declared']
     if record_reviewed and frontmatter_reviewed != record_reviewed:
         return [
-            '{}: frontmatter record_reviewed {} does not match Record Review Date {}'.format(
-                rel,
-                frontmatter_reviewed,
-                record_reviewed,
-            )
+            f'{rel}: frontmatter record_reviewed {frontmatter_reviewed} does not match Record Review Date {record_reviewed}'
         ]
     return []
 
@@ -374,11 +348,7 @@ def _frontmatter_supersession_findings(
         if frontmatter_ids == metadata_ids:
             continue
         findings.append(
-            '{}: frontmatter {} must match metadata {}'.format(
-                rel,
-                frontmatter_field,
-                metadata_field,
-            )
+            f'{rel}: frontmatter {frontmatter_field} must match metadata {metadata_field}'
         )
     return findings
 
@@ -386,17 +356,15 @@ def _frontmatter_supersession_findings(
 def _frontmatter_deprecated_findings(rel: str, frontmatter: Dict[str, str]) -> List[str]:
     if 'updated' not in frontmatter:
         return []
-    return ['{}: frontmatter updated is deprecated; use decision_changed'.format(rel)]
+    return [f'{rel}: frontmatter updated is deprecated; use decision_changed']
 
 
 def _canonical_record_ids(text: str, prefix: str) -> List[str]:
-    return [
-        '{}-{}'.format(prefix, match.group(1)) for match in _record_id_re(prefix).finditer(text)
-    ]
+    return [f'{prefix}-{match.group(1)}' for match in _record_id_re(prefix).finditer(text)]
 
 
 def _record_id_re(prefix: str) -> Pattern[str]:
-    return re.compile(r'{}-(\d{{3}})'.format(prefix), re.IGNORECASE)
+    return re.compile(rf'{prefix}-(\d{{3}})', re.IGNORECASE)
 
 
 def _normalize_status(value: str) -> str:

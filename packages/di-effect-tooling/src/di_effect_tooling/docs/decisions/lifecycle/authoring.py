@@ -58,9 +58,9 @@ def run_supersede(args: object) -> int:
     old_location = DECISION_RECORDS.locate_record(root, old_id)
     new_location = DECISION_RECORDS.locate_record(root, new_id)
     if old_location is None:
-        findings.append('supersede: unknown old decision record: {}'.format(old_id))
+        findings.append(f'supersede: unknown old decision record: {old_id}')
     if new_location is None:
-        findings.append('supersede: unknown replacement decision record: {}'.format(new_id))
+        findings.append(f'supersede: unknown replacement decision record: {new_id}')
     from_version = _required_arg(args, 'from_version', '--from-version', old_id, findings)
     version = _required_arg(args, 'version', '--version', old_id, findings)
     change_date = _required_arg(args, 'change_date', '--change-date', old_id, findings)
@@ -122,7 +122,7 @@ def run_supersede(args: object) -> int:
         return emit_findings(
             'Decision supersede',
             [
-                '{}: generated supersession would violate decision-ledger quality'.format(old_id),
+                f'{old_id}: generated supersession would violate decision-ledger quality',
                 *generated_findings,
             ],
         )
@@ -131,11 +131,7 @@ def run_supersede(args: object) -> int:
         return emit_findings(
             'Decision supersede',
             [],
-            success_detail='{} dry-run: {} -> {}'.format(
-                old_id,
-                DECISION_RECORDS.format_path(root, old_location.path),
-                DECISION_RECORDS.format_path(root, archive_path),
-            ),
+            success_detail=f'{old_id} dry-run: {DECISION_RECORDS.format_path(root, old_location.path)} -> {DECISION_RECORDS.format_path(root, archive_path)}',
         )
     archive_path.parent.mkdir(parents=True, exist_ok=True)
     write_text(archive_path, next_old, encoding='utf-8', newline='\n')
@@ -147,7 +143,7 @@ def run_supersede(args: object) -> int:
     return emit_findings(
         'Decision supersede',
         [],
-        success_detail='{} superseded by {}'.format(old_id, new_id),
+        success_detail=f'{old_id} superseded by {new_id}',
     )
 
 
@@ -157,9 +153,7 @@ def run_archive(args: object) -> int:
     record_id = DECISION_RECORDS.normalize_record_id(str(getattr(args, 'record_id', '') or ''))
     location = DECISION_RECORDS.locate_record(root, record_id)
     if location is None:
-        return emit_findings(
-            'Decision archive', ['archive: unknown decision record: {}'.format(record_id)]
-        )
+        return emit_findings('Decision archive', [f'archive: unknown decision record: {record_id}'])
     text = DECISION_RECORDS.read_record_text(location)
     fields = DECISION_RECORDS.metadata_fields(text)
     findings: List[str] = []
@@ -167,19 +161,12 @@ def run_archive(args: object) -> int:
         return emit_findings(
             'Decision archive',
             [],
-            success_detail='{} already archived at {}'.format(
-                record_id,
-                DECISION_RECORDS.format_path(root, location.path),
-            ),
+            success_detail=f'{record_id} already archived at {DECISION_RECORDS.format_path(root, location.path)}',
         )
     if _normalize_status(fields.get('Status', '')) != 'Superseded':
-        findings.append(
-            '{}: use `di-effect docs decision supersede` before archive'.format(record_id)
-        )
+        findings.append(f'{record_id}: use `di-effect docs decision supersede` before archive')
     if not fields.get('Superseded By', '').strip():
-        findings.append(
-            '{}: archived decision records must declare Superseded By'.format(record_id)
-        )
+        findings.append(f'{record_id}: archived decision records must declare Superseded By')
     if findings:
         return emit_findings('Decision archive', findings)
     archive_path = root / location.spec.archive_root / location.path.name
@@ -187,11 +174,7 @@ def run_archive(args: object) -> int:
         return emit_findings(
             'Decision archive',
             [],
-            success_detail='{} dry-run: {} -> {}'.format(
-                record_id,
-                DECISION_RECORDS.format_path(root, location.path),
-                DECISION_RECORDS.format_path(root, archive_path),
-            ),
+            success_detail=f'{record_id} dry-run: {DECISION_RECORDS.format_path(root, location.path)} -> {DECISION_RECORDS.format_path(root, archive_path)}',
         )
     archive_path.parent.mkdir(parents=True, exist_ok=True)
     write_text(archive_path, text, encoding='utf-8', newline='\n')
@@ -201,9 +184,7 @@ def run_archive(args: object) -> int:
     return emit_findings(
         'Decision archive',
         [],
-        success_detail='{} archived at {}'.format(
-            record_id, DECISION_RECORDS.format_path(root, archive_path)
-        ),
+        success_detail=f'{record_id} archived at {DECISION_RECORDS.format_path(root, archive_path)}',
     )
 
 
@@ -246,7 +227,7 @@ def _required_arg(
 ) -> str:
     value = str(getattr(args, attr, '') or '').strip()
     if not value:
-        findings.append('{}: {} is required'.format(label, option))
+        findings.append(f'{label}: {option} is required')
     return value
 
 
@@ -255,7 +236,7 @@ def _validated_record_location(
     label: str,
 ) -> decision_record_model.DecisionRecordLocation:
     if location is None:
-        message = '{} location was not resolved after validation'.format(label)
+        message = f'{label} location was not resolved after validation'
         raise RuntimeError(message)
     return location
 
@@ -270,19 +251,17 @@ def _supersede_shape_findings(
     if old_id == new_id:
         findings.append('supersede: old and replacement record must differ')
     if old_location.kind != new_location.kind:
-        findings.append(
-            'supersede: {} and {} must be in the same decision family'.format(old_id, new_id)
-        )
+        findings.append(f'supersede: {old_id} and {new_id} must be in the same decision family')
     old_fields = DECISION_RECORDS.metadata_fields(DECISION_RECORDS.read_record_text(old_location))
     new_fields = DECISION_RECORDS.metadata_fields(DECISION_RECORDS.read_record_text(new_location))
     if old_location.folder != 'accepted':
-        findings.append('{}: only accepted records can be superseded'.format(old_id))
+        findings.append(f'{old_id}: only accepted records can be superseded')
     if new_location.folder != 'accepted':
-        findings.append('{}: replacement record must be accepted'.format(new_id))
+        findings.append(f'{new_id}: replacement record must be accepted')
     if _normalize_status(old_fields.get('Status', '')) != 'Accepted':
-        findings.append('{}: old record status must be Accepted before supersession'.format(old_id))
+        findings.append(f'{old_id}: old record status must be Accepted before supersession')
     if _normalize_status(new_fields.get('Status', '')) != 'Accepted':
-        findings.append('{}: replacement record status must be Accepted'.format(new_id))
+        findings.append(f'{new_id}: replacement record status must be Accepted')
     return findings
 
 
@@ -299,13 +278,13 @@ def _semantic_update_findings(  # noqa: C901
 ) -> List[str]:
     findings: List[str] = []
     if version and not DECISION_RECORDS.VERSION_RE.match(version):
-        findings.append('{}: --version must use major.minor form'.format(record_id))
+        findings.append(f'{record_id}: --version must use major.minor form')
     if from_version and not DECISION_RECORDS.VERSION_RE.match(from_version):
-        findings.append('{}: --from-version must use major.minor form'.format(record_id))
+        findings.append(f'{record_id}: --from-version must use major.minor form')
     if change_date and not DECISION_RECORDS.DATE_RE.match(change_date):
-        findings.append('{}: --change-date must use YYYY-MM-DD'.format(record_id))
+        findings.append(f'{record_id}: --change-date must use YYYY-MM-DD')
     if review_date and not DECISION_RECORDS.DATE_RE.match(review_date):
-        findings.append('{}: --review-date must use YYYY-MM-DD'.format(record_id))
+        findings.append(f'{record_id}: --review-date must use YYYY-MM-DD')
     if (
         change_date
         and review_date
@@ -313,19 +292,13 @@ def _semantic_update_findings(  # noqa: C901
         and DECISION_RECORDS.DATE_RE.match(review_date)
         and review_date < change_date
     ):
-        findings.append(
-            '{}: --review-date must not be earlier than --change-date'.format(record_id)
-        )
+        findings.append(f'{record_id}: --review-date must not be earlier than --change-date')
     if change_class not in CHANGE_CLASSES:
-        findings.append('{}: --change-class {} is not allowed'.format(record_id, change_class))
+        findings.append(f'{record_id}: --change-class {change_class} is not allowed')
     current_version = str(fields.get('Decision Version', '') or '')
     if from_version and current_version and from_version != current_version:
         findings.append(
-            '{}: --from-version {} must match current Decision Version {}'.format(
-                record_id,
-                from_version,
-                current_version,
-            )
+            f'{record_id}: --from-version {from_version} must match current Decision Version {current_version}'
         )
     if (
         version
@@ -336,15 +309,11 @@ def _semantic_update_findings(  # noqa: C901
         <= DECISION_RECORDS.parse_version(current_version)
     ):
         findings.append(
-            '{}: --version {} must be greater than current Decision Version {}'.format(
-                record_id,
-                version,
-                current_version,
-            )
+            f'{record_id}: --version {version} must be greater than current Decision Version {current_version}'
         )
     if version and version in {row.version for row in ledger_rows}:
         findings.append(
-            '{}: --version {} already exists in Decision Change Ledger'.format(record_id, version)
+            f'{record_id}: --version {version} already exists in Decision Change Ledger'
         )
     current_date = str(fields.get('Decision Change Date', '') or '')
     if (
@@ -355,11 +324,7 @@ def _semantic_update_findings(  # noqa: C901
         and change_date < current_date
     ):
         findings.append(
-            '{}: --change-date {} must not be earlier than current Decision Change Date {}'.format(
-                record_id,
-                change_date,
-                current_date,
-            )
+            f'{record_id}: --change-date {change_date} must not be earlier than current Decision Change Date {current_date}'
         )
     return findings
 
@@ -376,18 +341,14 @@ def _evidence_quality_findings(
     findings: List[str] = []
     if authority_delta and is_generic_authority_delta(authority_delta):
         findings.append(
-            '{}: --authority-delta must describe the concrete authority change'.format(record_id)
+            f'{record_id}: --authority-delta must describe the concrete authority change'
         )
     if evidence and is_generic_ledger_evidence(evidence):
         findings.append(
-            '{}: --evidence must reference concrete body, spec, proof, or review evidence'.format(
-                record_id
-            )
+            f'{record_id}: --evidence must reference concrete body, spec, proof, or review evidence'
         )
     elif evidence and is_underspecific_ledger_evidence(evidence):
-        findings.append(
-            '{}: --evidence must not point only at a broad record section'.format(record_id)
-        )
+        findings.append(f'{record_id}: --evidence must not point only at a broad record section')
     elif evidence:
         findings.extend(
             ledger_evidence_reference_findings(
@@ -395,7 +356,7 @@ def _evidence_quality_findings(
                 record_path=record_path,
                 record_text=record_text,
                 evidence=evidence,
-                label='{}: --evidence'.format(record_id),
+                label=f'{record_id}: --evidence',
             )
         )
     return findings

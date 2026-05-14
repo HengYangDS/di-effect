@@ -23,8 +23,8 @@ and otherwise to `HEAD`. Explicit `--base-ref` remains authoritative.
 
 Local task closeout computes the diff from the primary checkout head before integration to final
 `HEAD`. The report classifies changed decision surfaces into primary records, generated artifacts,
-implementation-link registries, governance docs, metadata artifacts, ledger events, and risk
-labels. This is a local evidence report; it does not publish task or integration branches.
+implementation-link registries, governance docs, metadata artifacts, ledger events, and risk labels.
+This is a local evidence report; it does not publish task or integration branches.
 
 ## Lease Takeover
 

@@ -132,30 +132,20 @@ def decision_family_registry_findings(root: Path) -> List[str]:
     """Return validation findings for the tracked decision-family registry."""
     path = decision_family_registry_path(root)
     if not path.is_file():
-        return ['{}: missing decision-family registry'.format(DECISION_FAMILY_REGISTRY_PATH)]
+        return [f'{DECISION_FAMILY_REGISTRY_PATH}: missing decision-family registry']
     try:
         payload = load_toml_mapping(path, encoding='utf-8')
     except Exception as exc:  # noqa: BLE001
-        return [
-            '{}: cannot parse decision-family registry: {}'.format(
-                DECISION_FAMILY_REGISTRY_PATH,
-                exc,
-            )
-        ]
+        return [f'{DECISION_FAMILY_REGISTRY_PATH}: cannot parse decision-family registry: {exc}']
     findings: List[str] = []
     version = payload.get('schema_version')
     if version != DECISION_FAMILY_REGISTRY_SCHEMA_VERSION:
         findings.append(
-            '{}: schema_version must be {}'.format(
-                DECISION_FAMILY_REGISTRY_PATH,
-                DECISION_FAMILY_REGISTRY_SCHEMA_VERSION,
-            )
+            f'{DECISION_FAMILY_REGISTRY_PATH}: schema_version must be {DECISION_FAMILY_REGISTRY_SCHEMA_VERSION}'
         )
     rows = tuple(dict(row) for row in mapping_sequence(payload.get('families')))
     if not rows:
-        findings.append(
-            '{}: families table must not be empty'.format(DECISION_FAMILY_REGISTRY_PATH)
-        )
+        findings.append(f'{DECISION_FAMILY_REGISTRY_PATH}: families table must not be empty')
         return findings
     findings.extend(_row_shape_findings(rows))
     prefixes = tuple(_row_text(row, 'prefix').upper() for row in rows)
@@ -206,13 +196,13 @@ def _row_shape_findings(rows: Sequence[Mapping[str, object]]) -> List[str]:
     prefixes: List[str] = []
     ids: List[str] = []
     for index, row in enumerate(rows, start=1):
-        label = '{}: families[{}]'.format(DECISION_FAMILY_REGISTRY_PATH, index)
+        label = f'{DECISION_FAMILY_REGISTRY_PATH}: families[{index}]'
         for key in _REQUIRED_ROW_KEYS:
             if not _row_text(row, key):
-                findings.append('{} missing required key {}'.format(label, key))
+                findings.append(f'{label} missing required key {key}')
         for key in _SEQUENCE_ROW_KEYS:
             if not string_sequence(row.get(key)):
-                findings.append('{} must declare non-empty {}'.format(label, key))
+                findings.append(f'{label} must declare non-empty {key}')
         prefix = _row_text(row, 'prefix').upper()
         family_id = _row_text(row, 'id').lower()
         prefixes.append(prefix)
@@ -233,7 +223,7 @@ def _field_contract_findings(
     findings: List[str] = []
     for field in _COMMON_REQUIRED_FIELDS:
         if field not in fields:
-            findings.append('{} missing shared required field {}'.format(label, field))
+            findings.append(f'{label} missing shared required field {field}')
     allowed = set(_COMMON_REQUIRED_FIELDS)
     allowed.update(_FAMILY_REQUIRED_FIELD_EXTRAS.get(prefix, ()))
     extra = sorted(set(fields) - allowed)
@@ -246,7 +236,7 @@ def _field_contract_findings(
         )
     for field in fields:
         if field not in order:
-            findings.append('{} metadata_field_order missing {}'.format(label, field))
+            findings.append(f'{label} metadata_field_order missing {field}')
     return findings
 
 
@@ -255,7 +245,7 @@ def _unique_value_findings(label: str, values: Sequence[str]) -> List[str]:
     seen = set()
     for value in values:
         if value in seen:
-            findings.append('{}: duplicate {}'.format(DECISION_FAMILY_REGISTRY_PATH, label))
+            findings.append(f'{DECISION_FAMILY_REGISTRY_PATH}: duplicate {label}')
         seen.add(value)
     return findings
 

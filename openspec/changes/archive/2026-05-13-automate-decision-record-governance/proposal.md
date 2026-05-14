@@ -14,8 +14,8 @@ depend on human synchronization:
   decision-specific metadata.
 - Decision updates still require manual edits across body metadata, ledgers, frontmatter, maps,
   implementation-link registries, and generated artifacts.
-- Single-writer isolation correctly blocks shared-checkout risk, but its diagnostics do not
-  separate the current session, stale sessions, and other active sessions clearly enough to avoid
+- Single-writer isolation correctly blocks shared-checkout risk, but its diagnostics do not separate
+  the current session, stale sessions, and other active sessions with enough precision to prevent
   unsafe process termination as an operator reflex.
 
 ## What Changes

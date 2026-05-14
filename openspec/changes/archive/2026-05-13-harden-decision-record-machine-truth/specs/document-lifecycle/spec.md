@@ -58,10 +58,9 @@ registry classification, and implementation-link traceability.
 - AND each implementation path MUST have a reverse row that references the same decision
 - AND the reverse implementation-link table MUST be generated from the forward table in canonical
   path order
-- AND the authored forward row MUST include concrete impact text for the listed implementation
-  paths
-- AND generic placeholders such as `Governs ADR-001 implementation paths.`, `Governs DEC-001
-  implementation paths.`, `todo`, or `-` MUST be rejected
+- AND the authored forward row MUST include concrete impact text for the listed implementation paths
+- AND generic placeholders such as `Governs ADR-001 implementation paths.`,
+  `Governs DEC-001 implementation paths.`, `todo`, or `-` MUST be rejected
 
 ### Requirement: Decision Record Automation
 

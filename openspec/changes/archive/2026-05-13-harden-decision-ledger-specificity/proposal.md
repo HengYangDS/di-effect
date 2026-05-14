@@ -24,7 +24,8 @@ In scope:
   `[Evidence](#evidence)`.
 - Apply the same rule to historical ADR/DEC metadata validation and new decision update authoring.
 - Replace current broad-only ledger evidence with paired evidence: context/problem plus decision for
-  initial rows, and decision plus rationale/boundary/consequence/references for later rows.
+  initial rows, and decision plus rationale/boundary/consequence/references for amendment and
+  supersession rows.
 - Update ADR/DEC templates, README guidance, and the operating model.
 
 Out of scope:

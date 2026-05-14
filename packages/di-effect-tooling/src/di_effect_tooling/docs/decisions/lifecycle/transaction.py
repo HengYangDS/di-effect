@@ -10,7 +10,6 @@ Boundary: file replacement, rollback, and dry-run diff reporting only.
 # ============================================================================
 
 import difflib
-import os
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -23,22 +22,16 @@ from di_effect_tooling.cli.reporting.checks.report import emit_structured_check_
 from di_effect_tooling.cli.reporting.presentation import section_payload
 
 # ============================================================================
-# Types and Constants
-# ============================================================================
-
-TextUpdate = NamedTuple('TextUpdate', [('path', Path), ('before', str), ('after', str)])
-_AppliedTextUpdate = NamedTuple(
-    '_AppliedTextUpdate',
-    [
-        ('path', Path),
-        ('before', str),
-        ('existed', bool),
-    ],
-)
-
-# ============================================================================
 # Public API
 # ============================================================================
+
+
+class TextUpdate(NamedTuple):
+    """Planned text replacement for one repository-local file."""
+
+    path: Path
+    before: str
+    after: str
 
 
 def emit_dry_run_report(
@@ -103,7 +96,7 @@ def apply_text_updates(updates: List[TextUpdate]) -> None:
         ]
         temp_paths.extend(temp_path for temp_path, _update, _existed in prepared)
         for temp_path, update, existed in prepared:
-            os.replace(str(temp_path), str(update.path))
+            Path(str(temp_path)).replace(str(update.path))
             applied.append(
                 _AppliedTextUpdate(path=update.path, before=update.before, existed=existed)
             )
@@ -117,6 +110,12 @@ def apply_text_updates(updates: List[TextUpdate]) -> None:
                 temp_path.unlink()
 
 
+class _AppliedTextUpdate(NamedTuple):
+    path: Path
+    before: str
+    existed: bool
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -128,8 +127,8 @@ def _unified_diff(root: Path, update: TextUpdate) -> List[str]:
         difflib.unified_diff(
             update.before.splitlines(),
             update.after.splitlines(),
-            fromfile='a/{}'.format(rel),
-            tofile='b/{}'.format(rel),
+            fromfile=f'a/{rel}',
+            tofile=f'b/{rel}',
             lineterm='',
         )
     )
@@ -154,7 +153,7 @@ def _rollback_text_updates(updates: List[_AppliedTextUpdate]) -> None:
             rollback = TextUpdate(path=update.path, before='', after=update.before)
             temp_path = _prepare_temp_file(rollback)
             try:
-                os.replace(str(temp_path), str(update.path))
+                Path(str(temp_path)).replace(str(update.path))
             finally:
                 if temp_path.exists():
                     temp_path.unlink()

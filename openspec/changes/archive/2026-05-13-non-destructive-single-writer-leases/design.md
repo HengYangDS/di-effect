@@ -10,7 +10,7 @@ blocking condition. That conflates three different facts:
 
 - a process exists;
 - a process is an agent/chat surface;
-- a process currently owns mutation authority for this checkout.
+- a process owns mutation authority for this checkout in the active session.
 
 Only the third fact should block writes.
 

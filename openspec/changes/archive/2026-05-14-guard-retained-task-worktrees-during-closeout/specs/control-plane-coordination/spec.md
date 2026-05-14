@@ -6,8 +6,8 @@
 
 ### Requirement: Locked Task Worktrees Are Retained During Closeout
 
-Task-closeout tooling MUST treat a locked linked `task/*` worktree as explicit local retention
-state and MUST NOT retire that worktree or delete its branch while the lock remains.
+Task-closeout tooling MUST treat a locked linked `task/*` worktree as explicit local retention state
+and MUST NOT retire that worktree or delete its branch while the lock remains.
 
 #### Scenario: audit classifies landed locked task worktree as retained
 

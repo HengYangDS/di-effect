@@ -448,11 +448,7 @@ def _same_checkout_root(left: Path, right: Path) -> bool:
 def _session_group_preview(sessions: Sequence[ActiveAgentSession]) -> str:
     return ', '.join(
         [
-            'pid={} role={} {}'.format(
-                session.pid,
-                session.role,
-                _command_preview(session.command),
-            )
+            f'pid={session.pid} role={session.role} {_command_preview(session.command)}'
             for session in sessions
         ]
     )
@@ -461,12 +457,7 @@ def _session_group_preview(sessions: Sequence[ActiveAgentSession]) -> str:
 def _lease_group_preview(leases: Sequence[ActiveWriterLease]) -> str:
     return ', '.join(
         [
-            'task={} agent={} age={}s ttl={}m'.format(
-                lease.task_id,
-                lease.agent,
-                lease.age_seconds,
-                lease.ttl_minutes,
-            )
+            f'task={lease.task_id} agent={lease.agent} age={lease.age_seconds}s ttl={lease.ttl_minutes}m'
             for lease in leases
         ]
     )

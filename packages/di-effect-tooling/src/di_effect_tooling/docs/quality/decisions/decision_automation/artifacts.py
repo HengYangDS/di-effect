@@ -55,31 +55,6 @@ _SUMMARY_END = '<!-- decision-family-summary:end -->'
 _NO_REFERENCES = '-'
 _MIN_TABLE_COLUMN_WIDTH = 3
 
-
-_DecisionRecord = NamedTuple(
-    '_DecisionRecord',
-    [
-        ('record_id', str),
-        ('title', str),
-        ('status', str),
-        ('decision_version', str),
-        ('decision_changed', str),
-        ('record_reviewed', str),
-        ('path', Path),
-        ('text', str),
-        ('supersedes', str),
-        ('superseded_by', str),
-    ],
-)
-_DecisionArtifactUpdate = NamedTuple(
-    '_DecisionArtifactUpdate',
-    [
-        ('path', Path),
-        ('before', str),
-        ('after', str),
-    ],
-)
-
 # ============================================================================
 # Public API
 # ============================================================================
@@ -94,17 +69,12 @@ def run(args: object) -> int:
         findings.extend(_planned_update_findings(root, artifact_updates))
     if update and not findings:
         apply_decision_artifact_updates(artifact_updates)
-        detail = '{} derived artifact(s) updated; {}'.format(
-            len(artifact_updates),
-            _artifact_precheck_summary(root, artifact_updates),
-        )
+        detail = f'{len(artifact_updates)} derived artifact(s) updated; {_artifact_precheck_summary(root, artifact_updates)}'
         return emit_findings('Decision artifacts', [], success_detail=detail)
     return emit_findings(
         'Decision artifacts',
         findings,
-        success_detail='{}; ADR/DEC indexes and dependency maps are synchronized'.format(
-            _artifact_precheck_summary(root, artifact_updates)
-        ),
+        success_detail=f'{_artifact_precheck_summary(root, artifact_updates)}; ADR/DEC indexes and dependency maps are synchronized',
         hint='Run `di-effect docs check quality decision-artifacts --update-derived`.',
     )
 
@@ -122,7 +92,7 @@ def plan_decision_artifact_updates(
     record_overrides: Optional[Dict[Path, str]] = None,
     *,
     root: Optional[Path] = None,
-) -> Tuple[List[_DecisionArtifactUpdate], List[str]]:
+) -> Tuple[List['_DecisionArtifactUpdate'], List[str]]:
     """Return derived decision artifact writes without mutating the filesystem."""
     root = repo_root() if root is None else root
     updates: List[_DecisionArtifactUpdate] = []
@@ -176,12 +146,31 @@ def decision_graph_records(
     return [_graph_record(record) for record in sorted(records, key=lambda item: item.record_id)]
 
 
-def apply_decision_artifact_updates(updates: Sequence[_DecisionArtifactUpdate]) -> None:
+def apply_decision_artifact_updates(updates: Sequence['_DecisionArtifactUpdate']) -> None:
     """Apply precomputed derived artifact writes."""
     for update in updates:
         if update.after != update.before:
             update.path.parent.mkdir(parents=True, exist_ok=True)
             write_text(update.path, update.after, encoding='utf-8', newline='\n')
+
+
+class _DecisionRecord(NamedTuple):
+    record_id: str
+    title: str
+    status: str
+    decision_version: str
+    decision_changed: str
+    record_reviewed: str
+    path: Path
+    text: str
+    supersedes: str
+    superseded_by: str
+
+
+class _DecisionArtifactUpdate(NamedTuple):
+    path: Path
+    before: str
+    after: str
 
 
 # ============================================================================
@@ -263,17 +252,17 @@ def _planned_update_findings(
     for update in updates:
         rel = _format_path(root, update.path)
         if update.path.name.endswith('-index.md'):
-            findings.append('{}: generated decision index is out of date'.format(rel))
+            findings.append(f'{rel}: generated decision index is out of date')
         elif update.path.name.endswith('-dependency-map.md'):
-            findings.append('{}: generated dependency map is out of date'.format(rel))
+            findings.append(f'{rel}: generated dependency map is out of date')
         elif update.path == root / DECISION_GRAPH_PATH:
-            findings.append('{}: generated decision graph is out of date'.format(rel))
+            findings.append(f'{rel}: generated decision graph is out of date')
         elif update.path == root / DECISION_RECORD_MANIFEST_PATH:
-            findings.append('{}: generated decision manifest is out of date'.format(rel))
+            findings.append(f'{rel}: generated decision manifest is out of date')
         elif update.path.name == 'README.md':
-            findings.append('{}: generated decision family summary is out of date'.format(rel))
+            findings.append(f'{rel}: generated decision family summary is out of date')
         else:
-            findings.append('{}: generated decision artifact is out of date'.format(rel))
+            findings.append(f'{rel}: generated decision artifact is out of date')
     return findings
 
 
@@ -287,9 +276,7 @@ def _artifact_precheck_summary(
     for update in updates:
         kind = _artifact_kind(root, update.path)
         counts[kind] = counts.get(kind, 0) + 1
-    return 'precheck: {}'.format(
-        ', '.join('{}={}'.format(key, counts[key]) for key in sorted(counts))
-    )
+    return 'precheck: {}'.format(', '.join(f'{key}={counts[key]}' for key in sorted(counts)))
 
 
 def _artifact_kind(root: Path, path: Path) -> str:
@@ -317,22 +304,18 @@ def _artifact_boundary_findings(
     findings: List[str] = []
     if _INDEX_BEGIN in readme_text or _MAP_BEGIN in readme_text:
         findings.append(
-            '{}: README must remain a landing guide, not a generated decision artifact'.format(
-                _format_path(root, root / spec.metadata.readme_path)
-            )
+            f'{_format_path(root, root / spec.metadata.readme_path)}: README must remain a landing guide, not a generated decision artifact'
         )
     if spec.metadata.index_path and path == root / spec.metadata.index_path:
         if (_INDEX_BEGIN in text) != (_INDEX_END in text):
-            findings.append('{}: decision index generated markers are incomplete'.format(rel))
+            findings.append(f'{rel}: decision index generated markers are incomplete')
         if _MAP_BEGIN in text:
-            findings.append(
-                '{}: decision index must not contain dependency-map markers'.format(rel)
-            )
+            findings.append(f'{rel}: decision index must not contain dependency-map markers')
     if spec.metadata.dependency_map_path and path == root / spec.metadata.dependency_map_path:
         if (_MAP_BEGIN in text) != (_MAP_END in text):
-            findings.append('{}: dependency-map generated markers are incomplete'.format(rel))
+            findings.append(f'{rel}: dependency-map generated markers are incomplete')
         if _INDEX_BEGIN in text:
-            findings.append('{}: dependency map must not contain index markers'.format(rel))
+            findings.append(f'{rel}: dependency map must not contain index markers')
     return findings
 
 
@@ -349,16 +332,12 @@ def _render_family_summary(
     index_path = spec.metadata.index_path or spec.metadata.readme_path
     rows = [
         [
-            '{} Index'.format(prefix),
+            f'{prefix} Index',
             _path_link(readme_path, root / index_path),
-            'Generated record table; accepted={}, superseded={}, latest_change={}.'.format(
-                accepted_count,
-                superseded_count,
-                latest_change,
-            ),
+            f'Generated record table; accepted={accepted_count}, superseded={superseded_count}, latest_change={latest_change}.',
         ],
         [
-            '{} Implementation Links'.format(prefix),
+            f'{prefix} Implementation Links',
             _path_link(readme_path, root / spec.metadata.code_links_path),
             'Authored forward implementation links plus generated reverse lookup.',
         ],
@@ -377,9 +356,9 @@ def _render_family_summary(
         rows.insert(
             1,
             [
-                '{} Dependency Map'.format(prefix),
+                f'{prefix} Dependency Map',
                 _path_link(readme_path, root / spec.metadata.dependency_map_path),
-                'Generated decision-reference rows for every primary {} record.'.format(prefix),
+                f'Generated decision-reference rows for every primary {prefix} record.',
             ],
         )
     return '\n'.join(_markdown_table(['Artifact', 'Path', 'Role'], rows))
@@ -400,8 +379,8 @@ def _records(
 
 
 def _primary_files(root: Path, spec: DecisionRecordMetadataSpec) -> List[Path]:
-    files = list((root / spec.accepted_root).glob('{}-*.md'.format(spec.prefix.lower())))
-    files.extend((root / spec.archive_root).glob('{}-*.md'.format(spec.prefix.lower())))
+    files = list((root / spec.accepted_root).glob(f'{spec.prefix.lower()}-*.md'))
+    files.extend((root / spec.archive_root).glob(f'{spec.prefix.lower()}-*.md'))
     return sorted(path for path in files if path.is_file())
 
 
@@ -409,7 +388,7 @@ def _parse_record(path: Path, *, text: Optional[str] = None) -> _DecisionRecord:
     record_text = text if text is not None else read_text(path, encoding='utf-8')
     heading = _HEADING_RE.search(record_text)
     if heading is None:
-        message = '{}: missing decision-record heading'.format(path.as_posix())
+        message = f'{path.as_posix()}: missing decision-record heading'
         raise RuntimeError(message)
     frontmatter = decision_frontmatter_fields(record_text)
     return _DecisionRecord(
@@ -471,10 +450,10 @@ def _replace_or_insert_block(
     path: Path,
     findings: List[str],
 ) -> Optional[str]:
-    block = '{}\n\n{}\n\n{}'.format(begin, rendered.rstrip(), end)
+    block = f'{begin}\n\n{rendered.rstrip()}\n\n{end}'
     if begin in text or end in text:
         if begin not in text or end not in text:
-            findings.append('{}: generated block markers are incomplete'.format(path.as_posix()))
+            findings.append(f'{path.as_posix()}: generated block markers are incomplete')
             return None
         prefix, remainder = text.split(begin, 1)
         _old, suffix = remainder.split(end, 1)
@@ -482,20 +461,12 @@ def _replace_or_insert_block(
     if replace_after in text and insert_before in text:
         prefix, remainder = text.split(replace_after, 1)
         _old, suffix = remainder.split(insert_before, 1)
-        return '{}{}\n\n{}\n\n{}{}'.format(
-            prefix,
-            replace_after.rstrip(),
-            block,
-            insert_before,
-            suffix,
-        )
+        return f'{prefix}{replace_after.rstrip()}\n\n{block}\n\n{insert_before}{suffix}'
     if insert_before not in text:
-        findings.append(
-            '{}: cannot place generated block before {}'.format(path.as_posix(), insert_before)
-        )
+        findings.append(f'{path.as_posix()}: cannot place generated block before {insert_before}')
         return None
     prefix, suffix = text.split(insert_before, 1)
-    return '{}\n\n{}\n\n{}{}'.format(prefix.rstrip(), block, insert_before, suffix)
+    return f'{prefix.rstrip()}\n\n{block}\n\n{insert_before}{suffix}'
 
 
 def _join_bounded_block(prefix: str, block: str, suffix: str) -> str:
@@ -565,7 +536,7 @@ def _render_dependency_map(
                 ', '.join(references) if references else _NO_REFERENCES,
             ]
         )
-    return '\n'.join(_markdown_table([prefix, 'References ({} IDs)'.format(prefix)], rows))
+    return '\n'.join(_markdown_table([prefix, f'References ({prefix} IDs)'], rows))
 
 
 def _list_or_dash(items: Sequence[str]) -> str:
@@ -596,7 +567,7 @@ def _references(text: str, record_id_re: Pattern[str]) -> List[str]:
     seen = set()
     references = []
     for match in record_id_re.finditer(text):
-        record_id = '{}-{}'.format(match.group(1).upper(), match.group(2))
+        record_id = f'{match.group(1).upper()}-{match.group(2)}'
         if record_id in seen:
             continue
         seen.add(record_id)
@@ -606,16 +577,16 @@ def _references(text: str, record_id_re: Pattern[str]) -> List[str]:
 
 def _record_link(from_path: Path, record: _DecisionRecord) -> str:
     target = os.path.relpath(record.path, from_path.parent).replace(os.sep, '/')
-    return '[{}]({})'.format(record.record_id, target)
+    return f'[{record.record_id}]({target})'
 
 
 def _path_link(from_path: Path, target_path: Path) -> str:
     target = os.path.relpath(target_path, from_path.parent).replace(os.sep, '/')
-    return '[{}]({})'.format(target_path.name, target)
+    return f'[{target_path.name}]({target})'
 
 
 def _record_id_re(prefix: str) -> Pattern[str]:
-    return re.compile(r'\b({})-(\d{{3}})\b'.format(prefix), re.IGNORECASE)
+    return re.compile(rf'\b({prefix})-(\d{{3}})\b', re.IGNORECASE)
 
 
 def _escape_cell(value: str) -> str:

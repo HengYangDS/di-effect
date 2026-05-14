@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from typing import Callable
 
 import pytest
 
@@ -122,7 +123,7 @@ def test_archive_rejects_accepted_record(
 def test_check_runs_complete_decision_gate_set(monkeypatch: pytest.MonkeyPatch) -> None:
     calls = []
 
-    def _runner(name: str):
+    def _runner(name: str) -> Callable[[object], int]:
         def _run(args: object) -> int:
             calls.append((name, args))
             return 0

@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from typing import Dict
 
 import pytest
 
@@ -156,7 +157,7 @@ def test_command_env_binds_target_worktree_and_unsets_parent_python(
 ) -> None:
     captured = {}
 
-    def fake_apply_pythonpath(**kwargs):
+    def fake_apply_pythonpath(**kwargs: object) -> Dict[str, str]:
         captured.update(kwargs)
         return {'DI_EFFECT_PYTHON': '/primary/python', 'PATH': 'path'}
 

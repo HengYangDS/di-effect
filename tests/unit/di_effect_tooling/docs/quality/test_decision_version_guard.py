@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+import pytest
+
 import di_effect_tooling.docs.quality.decisions.decision_version_guard.runtime as module
 
 # ============================================================================
@@ -20,9 +22,9 @@ def _record(version: str, changed: str, reviewed: str, ledger_rows: str) -> str:
             'status: accepted',
             'owner: architecture-committee',
             'date: 2026-05-12',
-            'decision_version: {}'.format(version),
-            'decision_changed: {}'.format(changed),
-            'record_reviewed: {}'.format(reviewed),
+            f'decision_version: {version}',
+            f'decision_changed: {changed}',
+            f'record_reviewed: {reviewed}',
             'summary: Demo',
             'supersedes:',
             'superseded_by:',
@@ -31,13 +33,13 @@ def _record(version: str, changed: str, reviewed: str, ledger_rows: str) -> str:
             '',
             '# ADR-001: Demo',
             '',
-            '- **Record Review Date**: {}'.format(reviewed),
+            f'- **Record Review Date**: {reviewed}',
             '- **Decision Makers**: Architecture Committee | Repository Steward',
             '- **Priority**: P0',
             '- **Status**: Accepted',
             '- **Decision Date**: 2026-05-12',
-            '- **Decision Version**: {}'.format(version),
-            '- **Decision Change Date**: {}'.format(changed),
+            f'- **Decision Version**: {version}',
+            f'- **Decision Change Date**: {changed}',
             '- **Scope**: Demo',
             '- **Constraints**: See [Constraints](#constraints)',
             '- **Reference map**: [ADR Index](../adr-index.md)',
@@ -119,7 +121,9 @@ def test_decision_version_guard_allows_review_only_refresh() -> None:
     assert module.diff_findings_for_text('docs/adr/accepted/adr-001-demo.md', old, new) == []
 
 
-def test_decision_version_guard_auto_base_prefers_worktree_diff(monkeypatch) -> None:
+def test_decision_version_guard_auto_base_prefers_worktree_diff(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     calls = []
 
     def _git_lines(_root: object, command: object) -> list:
@@ -146,7 +150,7 @@ def test_decision_version_guard_auto_base_prefers_worktree_diff(monkeypatch) -> 
 
 
 def test_decision_version_guard_auto_base_uses_latest_commit_when_tree_clean(
-    monkeypatch,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     def _git_lines(_root: object, command: object) -> list:
         command = list(command)

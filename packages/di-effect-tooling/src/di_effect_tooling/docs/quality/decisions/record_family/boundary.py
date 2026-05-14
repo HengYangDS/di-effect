@@ -75,30 +75,22 @@ def _record_boundary_findings(
     findings: List[str] = []
     scope = fields.get('Scope', '')
     title = _title_text(text)
-    evidence_text = '{} {}'.format(title, scope).lower()
+    evidence_text = f'{title} {scope}'.lower()
     own_terms = decision_authority_terms(spec.prefix, root)
     architecture_terms = decision_authority_terms('ADR', root)
     if spec.prefix == 'ADR':
         if scope and not _contains_any(evidence_text, own_terms):
             findings.append(
-                '{}: ADR scope must identify architecture, runtime, package, or kernel authority'.format(
-                    rel
-                )
+                f'{rel}: ADR scope must identify architecture, runtime, package, or kernel authority'
             )
         return findings
     for field in decision_forbidden_fields(spec.prefix, root):
         if field in fields:
             if spec.prefix == 'DEC':
-                findings.append(
-                    '{}: DEC records must not declare ADR-only field {}'.format(rel, field)
-                )
+                findings.append(f'{rel}: DEC records must not declare ADR-only field {field}')
             else:
                 findings.append(
-                    '{}: {} records must not declare forbidden field {}'.format(
-                        rel,
-                        spec.prefix,
-                        field,
-                    )
+                    f'{rel}: {spec.prefix} records must not declare forbidden field {field}'
                 )
     if (
         scope
@@ -106,10 +98,7 @@ def _record_boundary_findings(
         and not _contains_any(evidence_text, own_terms)
     ):
         findings.append(
-            '{}: {} scope looks architecture-owned; use ADR unless tooling/process authority is explicit'.format(
-                rel,
-                spec.prefix,
-            )
+            f'{rel}: {spec.prefix} scope looks architecture-owned; use ADR unless tooling/process authority is explicit'
         )
     return findings
 

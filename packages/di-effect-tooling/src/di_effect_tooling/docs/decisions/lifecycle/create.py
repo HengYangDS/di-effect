@@ -40,31 +40,6 @@ _FIELD_RE = re.compile(
     r'^-\s+\*\*(?P<name>[^*]+)\*\*:[ \t]*(?P<value>.*?)[ \t]*$',
     re.MULTILINE,
 )
-_InputValidation = NamedTuple(
-    '_InputValidation',
-    [
-        ('findings', List[str]),
-        ('decision_date', str),
-        ('review_date', str),
-    ],
-)
-_RecordDraft = NamedTuple(
-    '_RecordDraft',
-    [
-        ('kind', str),
-        ('record_id', str),
-        ('slug', str),
-        ('title', str),
-        ('owner', str),
-        ('decision_date', str),
-        ('review_date', str),
-        ('summary', str),
-        ('scope', str),
-        ('decision_makers', str),
-        ('priority', str),
-        ('authority_delta', str),
-    ],
-)
 
 # ============================================================================
 # Public API
@@ -84,11 +59,9 @@ def run(args: object) -> int:
     spec = DECISION_RECORDS.family_spec_for_prefix(kind)
     if spec is None:
         return emit_findings('Decision create', ['--kind must be a registered decision family'])
-    path = root / spec.accepted_root / '{}-{}.md'.format(record_id.lower(), slug)
+    path = root / spec.accepted_root / f'{record_id.lower()}-{slug}.md'
     if path.exists():
-        return emit_findings(
-            'Decision create', ['{} already exists'.format(_format_path(root, path))]
-        )
+        return emit_findings('Decision create', [f'{_format_path(root, path)} already exists'])
     text = _render_record(
         _RecordDraft(
             kind=kind,
@@ -106,7 +79,7 @@ def run(args: object) -> int:
             ).strip(),
             priority=str(getattr(args, 'priority', '') or 'P1').strip(),
             authority_delta=str(
-                getattr(args, 'authority_delta', '') or 'Initial accepted {} ruling.'.format(kind)
+                getattr(args, 'authority_delta', '') or f'Initial accepted {kind} ruling.'
             ).strip(),
         )
     )
@@ -144,22 +117,35 @@ def run(args: object) -> int:
         return emit_findings(
             'Decision create',
             [],
-            success_detail='{} dry-run: {}; precheck: {} file(s) planned'.format(
-                record_id,
-                _format_path(root, path),
-                len(updates),
-            ),
+            success_detail=f'{record_id} dry-run: {_format_path(root, path)}; precheck: {len(updates)} file(s) planned',
         )
     apply_text_updates(updates)
     return emit_findings(
         'Decision create',
         [],
-        success_detail='{} created at {}; precheck: {} derived artifact(s) planned'.format(
-            record_id,
-            _format_path(root, path),
-            len(artifact_updates),
-        ),
+        success_detail=f'{record_id} created at {_format_path(root, path)}; precheck: {len(artifact_updates)} derived artifact(s) planned',
     )
+
+
+class _InputValidation(NamedTuple):
+    findings: List[str]
+    decision_date: str
+    review_date: str
+
+
+class _RecordDraft(NamedTuple):
+    kind: str
+    record_id: str
+    slug: str
+    title: str
+    owner: str
+    decision_date: str
+    review_date: str
+    summary: str
+    scope: str
+    decision_makers: str
+    priority: str
+    authority_delta: str
 
 
 # ============================================================================
@@ -170,9 +156,9 @@ def run(args: object) -> int:
 def _required_date(args: object, attr: str, option: str, findings: List[str]) -> str:
     value = _date_arg(args, attr)
     if not value:
-        findings.append('{} is required'.format(option))
+        findings.append(f'{option} is required')
     elif not _DATE_RE.match(value):
-        findings.append('{} must use YYYY-MM-DD'.format(option))
+        findings.append(f'{option} must use YYYY-MM-DD')
     return value
 
 
@@ -216,7 +202,7 @@ def _generated_ledger_findings(root: Path, path: Path, record_id: str, text: str
     if not ledger_findings:
         return []
     return [
-        '{}: generated initial ledger would violate decision-ledger quality'.format(record_id),
+        f'{record_id}: generated initial ledger would violate decision-ledger quality',
         *ledger_findings,
     ]
 
@@ -234,50 +220,48 @@ def _record_id(root: Path, kind: str, explicit: Optional[str]) -> str:
         return DECISION_RECORDS.normalize_record_id(value)
     next_id = DECISION_RECORDS.next_record_id(root, kind)
     if next_id is None:
-        return '{}-001'.format(kind)
+        return f'{kind}-001'
     return next_id
 
 
 def _render_record(draft: _RecordDraft) -> str:
     lines = [
         '---',
-        'id: {}-{}'.format(draft.record_id, draft.slug),
-        'kind: {}'.format(draft.kind),
+        f'id: {draft.record_id}-{draft.slug}',
+        f'kind: {draft.kind}',
         'status: accepted',
-        'owner: {}'.format(draft.owner),
-        'date: {}'.format(draft.decision_date),
+        f'owner: {draft.owner}',
+        f'date: {draft.decision_date}',
         'decision_version: 1.0',
-        'decision_changed: {}'.format(draft.decision_date),
-        'record_reviewed: {}'.format(draft.review_date),
+        f'decision_changed: {draft.decision_date}',
+        f'record_reviewed: {draft.review_date}',
         "summary: '{}'".format(draft.summary.replace("'", "''")),
         'supersedes:',
         'superseded_by:',
         'links:',
         '---',
         '',
-        '# {}: {}'.format(draft.record_id, draft.title),
+        f'# {draft.record_id}: {draft.title}',
         '',
-        '- **Decision Makers**: {}'.format(draft.decision_makers),
+        f'- **Decision Makers**: {draft.decision_makers}',
     ]
     if draft.kind == 'ADR':
-        lines.append('- **Priority**: {}'.format(draft.priority))
+        lines.append(f'- **Priority**: {draft.priority}')
     lines.extend(
         [
             '- **Status**: Accepted',
-            '- **Decision Date**: {}'.format(draft.decision_date),
+            f'- **Decision Date**: {draft.decision_date}',
             '- **Decision Version**: 1.0',
-            '- **Decision Change Date**: {}'.format(draft.decision_date),
-            '- **Record Review Date**: {}'.format(draft.review_date),
-            '- **Scope**: {}'.format(draft.scope),
+            f'- **Decision Change Date**: {draft.decision_date}',
+            f'- **Record Review Date**: {draft.review_date}',
+            f'- **Scope**: {draft.scope}',
         ]
     )
     if draft.kind == 'ADR':
         lines.append('- **Constraints**: See [Constraints](#constraints)')
     lines.extend(
         [
-            '- **Reference map**: [{} Index](../{}-index.md)'.format(
-                draft.kind, draft.kind.lower()
-            ),
+            f'- **Reference map**: [{draft.kind} Index](../{draft.kind.lower()}-index.md)',
             '',
             '---',
             '',
@@ -290,11 +274,7 @@ def _render_record(draft: _RecordDraft) -> str:
             '',
             '| Version | Date       | Change Class | Authority Delta | Evidence                                                        |',
             '| ------- | ---------- | ------------ | --------------- | --------------------------------------------------------------- |',
-            '| 1.0     | {} | Accepted     | {} | {} |'.format(
-                draft.decision_date,
-                draft.authority_delta,
-                _initial_evidence(draft.kind),
-            ),
+            f'| 1.0     | {draft.decision_date} | Accepted     | {draft.authority_delta} | {_initial_evidence(draft.kind)} |',
             '',
         ]
     )
@@ -307,10 +287,7 @@ def _body_sections(draft: _RecordDraft) -> List[str]:
             ('Background', draft.summary),
             (
                 'Problem Statement',
-                '{} needs an explicit architecture ruling inside {}.'.format(
-                    draft.title,
-                    draft.scope,
-                ),
+                f'{draft.title} needs an explicit architecture ruling inside {draft.scope}.',
             ),
             (
                 'Constraints',
@@ -341,10 +318,7 @@ def _body_sections(draft: _RecordDraft) -> List[str]:
             ('Decision', draft.authority_delta),
             (
                 'Consequences',
-                '{} now governs {} and later changes must use semantic decision updates.'.format(
-                    draft.title,
-                    draft.scope,
-                ),
+                f'{draft.title} now governs {draft.scope} and later changes must use semantic decision updates.',
             ),
             (
                 'References',
@@ -355,7 +329,7 @@ def _body_sections(draft: _RecordDraft) -> List[str]:
     for heading, body in sections:
         lines.extend(
             [
-                '## {}'.format(heading),
+                f'## {heading}',
                 '',
                 body,
                 '',
@@ -379,7 +353,7 @@ def _default_scope(kind: str) -> str:
 def _refresh_label(args: object, artifact_updates: Sequence[object]) -> str:
     if not bool(getattr(args, 'refresh_derived', True)):
         return 'disabled'
-    return '{} artifact update(s) planned'.format(len(artifact_updates))
+    return f'{len(artifact_updates)} artifact update(s) planned'
 
 
 def _slug(value: str) -> str:

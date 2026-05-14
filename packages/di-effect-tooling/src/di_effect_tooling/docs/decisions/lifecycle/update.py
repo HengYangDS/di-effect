@@ -49,7 +49,7 @@ def run(args: object) -> int:
     findings: List[str] = []
     location = DECISION_RECORDS.locate_record(root, record_id)
     if location is None:
-        return emit_findings('Decision update', ['unknown decision record: {}'.format(record_id)])
+        return emit_findings('Decision update', [f'unknown decision record: {record_id}'])
     text = read_text(location.path, encoding='utf-8')
     fields = DECISION_RECORDS.metadata_fields(text)
     from_version = _required_arg(args, 'from_version', '--from-version', record_id, findings)
@@ -90,7 +90,7 @@ def run(args: object) -> int:
         )
     )
     if DECISION_RECORDS.ledger_insert_index(text) is None:
-        findings.append('{}: Decision Change Ledger table header is required'.format(record_id))
+        findings.append(f'{record_id}: Decision Change Ledger table header is required')
     if findings:
         return emit_findings('Decision update', findings)
     next_text = DECISION_RECORDS.replace_metadata_field(text, 'Decision Version', version)
@@ -125,7 +125,7 @@ def run(args: object) -> int:
         return emit_findings(
             'Decision update',
             [
-                '{}: generated update would violate decision-ledger quality'.format(record_id),
+                f'{record_id}: generated update would violate decision-ledger quality',
                 *generated_findings,
             ],
         )
@@ -145,12 +145,7 @@ def run(args: object) -> int:
         return emit_findings(
             'Decision update',
             [],
-            success_detail='{} dry-run: {} {} -> {}; precheck: primary record only'.format(
-                record_id,
-                DECISION_RECORDS.format_path(root, location.path),
-                from_version,
-                version,
-            ),
+            success_detail=f'{record_id} dry-run: {DECISION_RECORDS.format_path(root, location.path)} {from_version} -> {version}; precheck: primary record only',
         )
     artifact_updates = []
     if bool(getattr(args, 'refresh_derived', True)):
@@ -161,9 +156,7 @@ def run(args: object) -> int:
             return emit_findings(
                 'Decision update',
                 [
-                    '{}: generated artifact refresh would violate decision-artifact boundaries'.format(
-                        record_id
-                    ),
+                    f'{record_id}: generated artifact refresh would violate decision-artifact boundaries',
                     *artifact_findings,
                 ],
             )
@@ -176,11 +169,7 @@ def run(args: object) -> int:
     return emit_findings(
         'Decision update',
         [],
-        success_detail='{} updated at {}; precheck: {} derived artifact(s) planned'.format(
-            record_id,
-            DECISION_RECORDS.format_path(root, location.path),
-            len(artifact_updates),
-        ),
+        success_detail=f'{record_id} updated at {DECISION_RECORDS.format_path(root, location.path)}; precheck: {len(artifact_updates)} derived artifact(s) planned',
     )
 
 
@@ -198,7 +187,7 @@ def _required_arg(
 ) -> str:
     value = str(getattr(args, attr, '') or '').strip()
     if not value:
-        findings.append('{}: {} is required for every decision update'.format(record_id, option))
+        findings.append(f'{record_id}: {option} is required for every decision update')
     return value
 
 
@@ -215,11 +204,11 @@ def _update_invariant_findings(
 ) -> List[str]:
     findings: List[str] = []
     if version and not DECISION_RECORDS.VERSION_RE.match(version):
-        findings.append('{}: --version must use major.minor form'.format(record_id))
+        findings.append(f'{record_id}: --version must use major.minor form')
     if change_date and not DECISION_RECORDS.DATE_RE.match(change_date):
-        findings.append('{}: --change-date must use YYYY-MM-DD'.format(record_id))
+        findings.append(f'{record_id}: --change-date must use YYYY-MM-DD')
     if review_date and not DECISION_RECORDS.DATE_RE.match(review_date):
-        findings.append('{}: --review-date must use YYYY-MM-DD'.format(record_id))
+        findings.append(f'{record_id}: --review-date must use YYYY-MM-DD')
     if (
         change_date
         and review_date
@@ -228,19 +217,10 @@ def _update_invariant_findings(
         and review_date < change_date
     ):
         findings.append(
-            '{}: --review-date {} must not be earlier than --change-date {}'.format(
-                record_id,
-                review_date,
-                change_date,
-            )
+            f'{record_id}: --review-date {review_date} must not be earlier than --change-date {change_date}'
         )
     if change_class and change_class not in _CHANGE_CLASSES:
-        findings.append(
-            '{}: --change-class {} is not allowed'.format(
-                record_id,
-                change_class,
-            )
-        )
+        findings.append(f'{record_id}: --change-class {change_class} is not allowed')
     findings.extend(_source_version_findings(record_id, fields, from_version))
     findings.extend(_version_progress_findings(record_id, fields, ledger_rows, version))
     findings.extend(_change_date_progress_findings(record_id, fields, change_date))
@@ -256,27 +236,20 @@ def _source_version_findings(
         return []
     findings: List[str] = []
     if not DECISION_RECORDS.VERSION_RE.match(from_version):
-        findings.append('{}: --from-version must use major.minor form'.format(record_id))
+        findings.append(f'{record_id}: --from-version must use major.minor form')
         return findings
     current_version = fields.get('Decision Version', '')
     if not current_version:
-        findings.append('{}: current Decision Version is required before update'.format(record_id))
+        findings.append(f'{record_id}: current Decision Version is required before update')
         return findings
     if not DECISION_RECORDS.VERSION_RE.match(current_version):
         findings.append(
-            '{}: current Decision Version {} must use major.minor form'.format(
-                record_id,
-                current_version,
-            )
+            f'{record_id}: current Decision Version {current_version} must use major.minor form'
         )
         return findings
     if from_version != current_version:
         findings.append(
-            '{}: --from-version {} must match current Decision Version {}'.format(
-                record_id,
-                from_version,
-                current_version,
-            )
+            f'{record_id}: --from-version {from_version} must match current Decision Version {current_version}'
         )
     return findings
 
@@ -295,16 +268,12 @@ def _version_progress_findings(
         version
     ) <= DECISION_RECORDS.parse_version(current_version):
         findings.append(
-            '{}: --version {} must be greater than current Decision Version {}'.format(
-                record_id,
-                version,
-                current_version,
-            )
+            f'{record_id}: --version {version} must be greater than current Decision Version {current_version}'
         )
     ledger_versions = {row.version for row in ledger_rows}
     if version in ledger_versions:
         findings.append(
-            '{}: --version {} already exists in Decision Change Ledger'.format(record_id, version)
+            f'{record_id}: --version {version} already exists in Decision Change Ledger'
         )
     return findings
 
@@ -323,9 +292,5 @@ def _change_date_progress_findings(
     if change_date >= current_date:
         return []
     return [
-        '{}: --change-date {} must not be earlier than current Decision Change Date {}'.format(
-            record_id,
-            change_date,
-            current_date,
-        )
+        f'{record_id}: --change-date {change_date} must not be earlier than current Decision Change Date {current_date}'
     ]

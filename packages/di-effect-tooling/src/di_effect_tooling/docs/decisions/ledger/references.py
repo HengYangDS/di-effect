@@ -43,27 +43,20 @@ _REGISTRY_ARTIFACT_PATHS = {
     'docs/dec/dec-dependency-map.md',
     'docs/dec/dec-code-links.md',
 }
-_EvidenceReference = NamedTuple(
-    '_EvidenceReference',
-    [
-        ('raw', str),
-        ('target', str),
-    ],
-)
-LedgerEvidenceReference = NamedTuple(
-    'LedgerEvidenceReference',
-    [
-        ('raw', str),
-        ('target', str),
-        ('kind', str),
-        ('path', Optional[Path]),
-        ('anchor', str),
-    ],
-)
 
 # ============================================================================
 # Public API
 # ============================================================================
+
+
+class LedgerEvidenceReference(NamedTuple):
+    """Resolved evidence reference details for one ledger evidence cell."""
+
+    raw: str
+    target: str
+    kind: str
+    path: Optional[Path]
+    anchor: str
 
 
 def ledger_evidence_reference_findings(
@@ -84,7 +77,7 @@ def ledger_evidence_reference_findings(
     )
     if not references and not findings:
         return [
-            '{} must include a repository-local body anchor or path reference'.format(label),
+            f'{label} must include a repository-local body anchor or path reference',
         ]
     return findings
 
@@ -106,6 +99,11 @@ def ledger_evidence_references(
         label=label,
     )
     return references
+
+
+class _EvidenceReference(NamedTuple):
+    raw: str
+    target: str
 
 
 # ============================================================================
@@ -177,15 +175,13 @@ def _resolve_evidence_reference(
     anchor_cache: Dict[Path, List[str]],
 ) -> Tuple[Optional[LedgerEvidenceReference], List[str]]:
     if _is_external_reference(reference.target):
-        return None, ['{} reference {} must be repository-local'.format(label, reference.raw)]
+        return None, [f'{label} reference {reference.raw} must be repository-local']
     resolved = _resolve_reference(root, record_path, reference.target)
     if resolved is None:
-        return None, [
-            '{} reference {} must stay inside the repository'.format(label, reference.raw)
-        ]
+        return None, [f'{label} reference {reference.raw} must stay inside the repository']
     target_path, anchor = resolved
     if not target_path.exists() and target_path != record_path:
-        return None, ['{} reference {} does not exist'.format(label, reference.raw)]
+        return None, [f'{label} reference {reference.raw} does not exist']
     if anchor:
         findings = _anchor_findings(
             target_path=target_path,
@@ -227,9 +223,9 @@ def _anchor_findings(
     anchor_cache: Dict[Path, List[str]],
 ) -> List[str]:
     if target_path.is_dir():
-        return ['{} reference {} cannot use an anchor on a directory'.format(label, raw)]
+        return [f'{label} reference {raw} cannot use an anchor on a directory']
     if target_path.suffix.lower() not in _MARKDOWN_SUFFIXES:
-        return ['{} reference {} anchor target must be Markdown'.format(label, raw)]
+        return [f'{label} reference {raw} anchor target must be Markdown']
     anchors = anchor_cache.get(target_path)
     if anchors is None:
         text = (
@@ -240,7 +236,7 @@ def _anchor_findings(
     normalized_anchor = _normalize_anchor(anchor)
     if normalized_anchor in anchors:
         return []
-    return ['{} reference {} anchor #{} does not exist'.format(label, raw, normalized_anchor)]
+    return [f'{label} reference {raw} anchor #{normalized_anchor} does not exist']
 
 
 def _resolve_reference(
@@ -319,7 +315,7 @@ def _markdown_anchors(text: str) -> List[str]:
         slug = _slug(match.group('title'))
         count = counts.get(slug, 0)
         counts[slug] = count + 1
-        anchors.append(slug if count == 0 else '{}-{}'.format(slug, count))
+        anchors.append(slug if count == 0 else f'{slug}-{count}')
     return anchors
 
 

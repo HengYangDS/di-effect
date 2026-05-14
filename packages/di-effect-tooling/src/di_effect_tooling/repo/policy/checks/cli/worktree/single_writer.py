@@ -68,7 +68,7 @@ def _evaluate(*, root: Path, env: Mapping[str, str]) -> StatusCheckResult:
     diagnostics = describe_shared_checkout_session_diagnostics(root)
     detail = 'validated no conflicting active writer leases'
     if diagnostics:
-        detail = '{}; {}'.format(detail, diagnostics)
+        detail = f'{detail}; {diagnostics}'
     return StatusCheckResult(
         status='pass',
         detail=detail,

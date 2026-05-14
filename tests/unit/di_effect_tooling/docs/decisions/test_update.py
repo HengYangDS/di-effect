@@ -34,8 +34,8 @@ def _decision_record(kind: str) -> str:
     return '\n'.join(
         [
             '---',
-            'id: {}-001-demo'.format(kind),
-            'kind: {}'.format(kind),
+            f'id: {kind}-001-demo',
+            f'kind: {kind}',
             'status: accepted',
             'owner: architecture-committee',
             'date: 2026-05-12',
@@ -48,7 +48,7 @@ def _decision_record(kind: str) -> str:
             'links:',
             '---',
             '',
-            '# {}-001: Demo'.format(kind),
+            f'# {kind}-001: Demo',
             '',
             '- **Record Review Date**: 2026-05-13',
             '- **Decision Makers**: Architecture Committee | Repository Steward',
@@ -59,7 +59,7 @@ def _decision_record(kind: str) -> str:
             '- **Decision Change Date**: 2026-05-12',
             '- **Scope**: Demo',
             '- **Constraints**: See [Constraints](#constraints)',
-            '- **Reference map**: [{} Index](../README.md)'.format(kind),
+            f'- **Reference map**: [{kind} Index](../README.md)',
             '',
             '## Context',
             '',
@@ -142,7 +142,7 @@ def test_decision_update_rewrites_metadata_frontmatter_and_latest_ledger_row(
     assert updated.index('- **Decision Change Date**:') < updated.index('- **Record Review Date**:')
     assert updated.index('- **Record Review Date**:') < updated.index('- **Scope**:')
     assert '| 1.1     | 2026-05-13 | Mechanized   |' in updated
-    assert '| {} | {} |'.format(_REAL_AUTHORITY_DELTA, _REAL_EVIDENCE) in updated
+    assert f'| {_REAL_AUTHORITY_DELTA} | {_REAL_EVIDENCE} |' in updated
     assert '| 1.0     | 2026-05-12 | Accepted     | Initial ruling' in updated
     assert '[Context](#context) + [Decision](#decision)' in updated
     assert updated.index('| 1.1     | 2026-05-13') < updated.index('| 1.0     | 2026-05-12')

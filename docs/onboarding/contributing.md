@@ -191,7 +191,7 @@ Bootstrap hooks once per checkout:
 di-effect repo workspace setup-git
 ```
 
-Run all configured hooks manually when needed:
+Run all configured hooks manually before pushing a change set or after editing hook-owned surfaces:
 
 ```bash
 di-effect repo pre-commit run --all-files --hook-stage manual --color

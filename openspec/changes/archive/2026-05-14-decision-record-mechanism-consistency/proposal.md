@@ -27,10 +27,10 @@ None.
 
 ### Modified Capabilities
 
-- `document-lifecycle`: subject=decision-record-mechanism-consistency; reuse=extend;
-  change=ADR and DEC authoring templates, create/update commands, and family-symmetry checks MUST
-  share the same three-digit identifier shape and body metadata order;
-  facet:lifecycle=validation,authoring; facet:surface=docs,cli; facet:authority=repo-local
+- `document-lifecycle`: subject=decision-record-mechanism-consistency; reuse=extend; change=ADR and
+  DEC authoring templates, create/update commands, and family-symmetry checks MUST share the same
+  three-digit identifier shape and body metadata order; facet:lifecycle=validation,authoring;
+  facet:surface=docs,cli; facet:authority=repo-local
 
 ## Evidence Plan
 

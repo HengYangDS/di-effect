@@ -42,33 +42,32 @@ _FIELD_RE = re.compile(
 )
 _RECORD_ID_RE = re.compile(r'\b(?P<prefix>[A-Z]+)-(?P<number>\d{3})\b')
 
-DecisionManifestUpdate = NamedTuple(
-    'DecisionManifestUpdate',
-    [
-        ('path', Path),
-        ('before', str),
-        ('after', str),
-    ],
-)
-DecisionManifestRecord = NamedTuple(
-    'DecisionManifestRecord',
-    [
-        ('record_id', str),
-        ('title', str),
-        ('status', str),
-        ('decision_version', str),
-        ('decision_changed', str),
-        ('record_reviewed', str),
-        ('path', Path),
-        ('text', str),
-        ('supersedes', str),
-        ('superseded_by', str),
-    ],
-)
-
 # ============================================================================
 # Public API
 # ============================================================================
+
+
+class DecisionManifestUpdate(NamedTuple):
+    """Planned update for the generated decision-record manifest."""
+
+    path: Path
+    before: str
+    after: str
+
+
+class DecisionManifestRecord(NamedTuple):
+    """Primary decision-record fields projected into the machine manifest."""
+
+    record_id: str
+    title: str
+    status: str
+    decision_version: str
+    decision_changed: str
+    record_reviewed: str
+    path: Path
+    text: str
+    supersedes: str
+    superseded_by: str
 
 
 def planned_manifest_update(

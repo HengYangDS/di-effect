@@ -49,10 +49,9 @@ None.
   change=task-worktree post-create commands MUST execute through the target worktree command-plane
   runtime rather than inherited primary-checkout bindings; facet:surface=cli;
   facet:lifecycle=runtime,validation; facet:authority=repo-local
-- `document-lifecycle`: subject=decision-update-canonical-rendering; reuse=extend;
-  change=decision update MUST emit canonical frontmatter and ledger table formatting when advancing
-  ADR/DEC semantic versions; facet:surface=docs,cli; facet:lifecycle=authoring,validation;
-  facet:authority=repo-local
+- `document-lifecycle`: subject=decision-update-canonical-rendering; reuse=extend; change=decision
+  update MUST emit canonical frontmatter and ledger table formatting when advancing ADR/DEC semantic
+  versions; facet:surface=docs,cli; facet:lifecycle=authoring,validation; facet:authority=repo-local
 
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
@@ -64,5 +63,5 @@ changes or separately classified change units before implementation.
 - Focused worktree post-create command tests for target-root environment binding.
 - Focused decision update tests for canonical frontmatter and ledger rendering.
 - Real `di-effect repo task-worktree create` reuse run from the task worktree.
-- ADR/DEC metadata, artifacts, integrity, code-link, registry, toctree, ruff, mypy, and changed-scope
-  validation before closeout.
+- ADR/DEC metadata, artifacts, integrity, code-link, registry, toctree, ruff, mypy, and
+  changed-scope validation before closeout.

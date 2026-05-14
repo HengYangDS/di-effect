@@ -9,8 +9,8 @@ actions initialize and sync the linked task worktree. Those actions must be targ
 `cwd` alone is insufficient because the public `di-effect` wrapper also observes environment values
 from the parent process.
 
-Decision updates are semantic authority events. The authoring command is now the canonical writer for
-decision version metadata and ledger rows, so its generated text must be clean enough to commit
+Decision updates are semantic authority events. The authoring command is now the canonical writer
+for decision version metadata and ledger rows, so its generated text must be clean enough to commit
 without hand repair.
 
 ---
@@ -57,12 +57,12 @@ without hand repair.
 
 ## Decisions
 
-- Post-create command helpers build an explicit env through `apply_pythonpath(root=worktree_root,
-  bind_current_python=False)`.
+- Post-create command helpers build an explicit env through
+  `apply_pythonpath(root=worktree_root, bind_current_python=False)`.
 - Post-create command helpers set `DI_EFFECT_REPO_ROOT` to the target worktree and remove
   `DI_EFFECT_PYTHON` from the child environment.
-- Decision update frontmatter rendering uses empty scalar lines without trailing spaces and keeps one
-  blank line before the H1.
+- Decision update frontmatter rendering uses empty scalar lines without trailing spaces and keeps
+  one blank line before the H1.
 - Decision update ledger insertion re-renders the ledger table around the inserted row so the latest
   row does not degrade table readability.
 

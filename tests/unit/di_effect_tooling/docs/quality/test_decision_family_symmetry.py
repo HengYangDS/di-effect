@@ -49,10 +49,10 @@ def _seed_family(root: Path, prefix: str) -> None:
             ]
         ),
     )
-    _write(base / '{}-index.md'.format(lower))
-    _write(base / '{}-dependency-map.md'.format(lower))
-    _write(base / '{}-code-links.md'.format(lower))
-    _write(base / 'templates' / '{}-template.md'.format(lower), _template_text(prefix))
+    _write(base / f'{lower}-index.md')
+    _write(base / f'{lower}-dependency-map.md')
+    _write(base / f'{lower}-code-links.md')
+    _write(base / 'templates' / f'{lower}-template.md', _template_text(prefix))
 
 
 def _template_text(prefix: str) -> str:
@@ -83,10 +83,10 @@ def _template_text(prefix: str) -> str:
     return '\n'.join(
         [
             '---',
-            'id: {}-000-short-slug'.format(prefix),
+            f'id: {prefix}-000-short-slug',
             '---',
             '',
-            '# {}-000: Template'.format(prefix),
+            f'# {prefix}-000: Template',
             '',
             *fields,
             '',

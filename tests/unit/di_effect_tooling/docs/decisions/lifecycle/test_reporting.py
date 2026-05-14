@@ -31,8 +31,8 @@ def _record(root: Path, record_id: str, status: str) -> DecisionGraphRecord:
         record_id=record_id,
         status=status,
         decision_changed='2026-05-14',
-        path=root / 'docs' / family / folder / '{}-alpha.md'.format(record_id.lower()),
-        text='# {}: Alpha\n'.format(record_id),
+        path=root / 'docs' / family / folder / f'{record_id.lower()}-alpha.md',
+        text=f'# {record_id}: Alpha\n',
         supersedes='',
         superseded_by='',
     )

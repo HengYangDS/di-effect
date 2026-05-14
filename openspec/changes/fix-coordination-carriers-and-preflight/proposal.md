@@ -5,10 +5,9 @@
 ## Why
 
 The local-first control plane already records shared task state, leases, handoffs, presence, and
-Chronicle events, but several carriers could still grow beyond useful agent context. Large
-Chronicle reference lists, unbounded board projections, and stale presence files make the
-coordination surface harder to trust because agents must scan too much historical or irrelevant
-state before acting.
+Chronicle events, but several carriers could still grow beyond useful agent context. Large Chronicle
+reference lists, unbounded board projections, and stale presence files make the coordination surface
+harder to trust because agents must scan too much historical or irrelevant state before acting.
 
 The same gap appears at mutation time. A current agent can have a locally valid command path while a
 peer task worktree is dirty or a task-worktree bootstrap has failed in a way that should disable
@@ -49,10 +48,10 @@ None.
 
 ### Modified Capabilities
 
-- `control-plane-coordination`: subject=coordination-carriers-and-mutation-preflight;
-  reuse=extend; change=coordination carriers are bounded by default and mutating readiness fails
-  closed when shared worktree context is unsafe; facet:surface=cli,docs;
-  facet:lifecycle=runtime,validation; facet:authority=repo-local
+- `control-plane-coordination`: subject=coordination-carriers-and-mutation-preflight; reuse=extend;
+  change=coordination carriers are bounded by default and mutating readiness fails closed when
+  shared worktree context is unsafe; facet:surface=cli,docs; facet:lifecycle=runtime,validation;
+  facet:authority=repo-local
 
 ---
 
@@ -63,7 +62,12 @@ None.
   - `di-effect control-plane compact`
   - `packages/di-effect-cli/src/di_effect_cli/control_plane/commands/operations/compact.py`
   - `packages/di-effect-cli/src/di_effect_cli/control_plane/state/analysis/control/convergence.py`
-  - `packages/di-effect-cli/src/di_effect_cli/control_plane/state/analysis/control/worktrees/intent.py`
+  - Path:
+
+    ```text
+    packages/di-effect-cli/src/di_effect_cli/control_plane/state/analysis/control/worktrees/intent.py
+    ```
+
   - `packages/di-effect-cli/src/di_effect_cli/control_plane/state/runtime/presence.py`
   - `packages/di-effect-cli/src/di_effect_cli/control_plane/state/views/_board_tasks.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/chronicle/compaction.py`

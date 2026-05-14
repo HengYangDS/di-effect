@@ -72,7 +72,7 @@ def run_decision_code_links(args: object, *, spec: DecisionCodeLinkSpec) -> int:
     registry_path = root / spec.registry_path
     findings: List[str] = []
     if not registry_path.is_file():
-        return emit_findings(spec.display_name, ['{}: missing registry'.format(spec.registry_path)])
+        return emit_findings(spec.display_name, [f'{spec.registry_path}: missing registry'])
     text = read_text(registry_path, encoding='utf-8')
     accepted_ids = _accepted_record_ids(root, spec)
     forward = _parse_forward_rows(root, spec, registry_path, text, findings)
@@ -81,11 +81,7 @@ def run_decision_code_links(args: object, *, spec: DecisionCodeLinkSpec) -> int:
         updated = _replace_reverse_section(root, spec, registry_path, text, forward)
         if updated is None:
             findings.append(
-                '{}: reverse section must be bounded by "{}" and "{}"'.format(
-                    spec.registry_path,
-                    spec.reverse_heading,
-                    spec.end_heading,
-                )
+                f'{spec.registry_path}: reverse section must be bounded by "{spec.reverse_heading}" and "{spec.end_heading}"'
             )
         if findings:
             return emit_findings(
@@ -96,18 +92,14 @@ def run_decision_code_links(args: object, *, spec: DecisionCodeLinkSpec) -> int:
         if updated is None:
             return emit_findings(
                 spec.display_name,
-                ['{}: failed to render derived reverse table'.format(spec.registry_path)],
+                [f'{spec.registry_path}: failed to render derived reverse table'],
             )
         if updated != text:
             write_text(registry_path, updated, encoding='utf-8', newline='\n')
         return emit_findings(
             spec.display_name,
             [],
-            success_detail='{} {} row(s), {} derived implementation row(s) updated'.format(
-                len(forward),
-                spec.prefix,
-                len(_reverse_from_forward(forward)),
-            ),
+            success_detail=f'{len(forward)} {spec.prefix} row(s), {len(_reverse_from_forward(forward))} derived implementation row(s) updated',
         )
 
     reverse = _parse_reverse_rows(root, spec, registry_path, text, findings)
@@ -116,11 +108,7 @@ def run_decision_code_links(args: object, *, spec: DecisionCodeLinkSpec) -> int:
     return emit_findings(
         spec.display_name,
         findings,
-        success_detail='{} {} row(s), {} implementation row(s) checked'.format(
-            len(forward),
-            spec.prefix,
-            len(reverse.rows),
-        ),
+        success_detail=f'{len(forward)} {spec.prefix} row(s), {len(reverse.rows)} implementation row(s) checked',
         hint='Update forward rows, then run the command with --update-derived.',
     )
 
@@ -149,20 +137,12 @@ def _parse_forward_rows(
             continue
         if _is_placeholder_impact(impact, record_id):
             findings.append(
-                '{}: forward row for {} must include concrete impact text'.format(
-                    spec.registry_path,
-                    record_id,
-                )
+                f'{spec.registry_path}: forward row for {record_id} must include concrete impact text'
             )
         paths = _registry_paths(root, spec, registry_path, cell, findings)
         rows[record_id] = paths
         if not paths:
-            findings.append(
-                '{}: forward row for {} has no paths'.format(
-                    spec.registry_path,
-                    record_id,
-                )
-            )
+            findings.append(f'{spec.registry_path}: forward row for {record_id} has no paths')
     return rows
 
 
@@ -184,30 +164,18 @@ def _parse_reverse_rows(
         paths = _registry_paths(root, spec, registry_path, cells[0], findings)
         ids = set(_canonical_record_ids(cells[1], spec.prefix))
         if len(paths) > 1:
-            findings.append(
-                '{}: reverse row must contain exactly one path'.format(spec.registry_path)
-            )
+            findings.append(f'{spec.registry_path}: reverse row must contain exactly one path')
         for path in paths:
             if path in rows:
-                findings.append(
-                    '{}: duplicate reverse row for {}'.format(
-                        spec.registry_path,
-                        path,
-                    )
-                )
+                findings.append(f'{spec.registry_path}: duplicate reverse row for {path}')
                 rows[path].update(ids)
             else:
                 rows[path] = set(ids)
                 order.append(path)
         if not paths:
-            findings.append('{}: reverse row has no path'.format(spec.registry_path))
+            findings.append(f'{spec.registry_path}: reverse row has no path')
         if not ids:
-            findings.append(
-                '{}: reverse row has no {} ids'.format(
-                    spec.registry_path,
-                    spec.prefix,
-                )
-            )
+            findings.append(f'{spec.registry_path}: reverse row has no {spec.prefix} ids')
     return _ReverseRows(rows=rows, order=order)
 
 
@@ -227,12 +195,7 @@ def _registry_paths(
         rel = _format_path(root, absolute)
         paths.add(rel)
         if not absolute.exists():
-            findings.append(
-                '{}: linked path does not exist: {}'.format(
-                    spec.registry_path,
-                    rel,
-                )
-            )
+            findings.append(f'{spec.registry_path}: linked path does not exist: {rel}')
     return paths
 
 
@@ -281,19 +244,9 @@ def _coverage_findings(
     row_ids = set(forward)
     for record_id in accepted_ids:
         if record_id not in row_ids:
-            findings.append(
-                '{}: missing forward row for {}'.format(
-                    spec.registry_path,
-                    record_id,
-                )
-            )
+            findings.append(f'{spec.registry_path}: missing forward row for {record_id}')
     for record_id in sorted(row_ids.difference(accepted_ids)):
-        findings.append(
-            '{}: forward row references unknown {}'.format(
-                spec.registry_path,
-                record_id,
-            )
-        )
+        findings.append(f'{spec.registry_path}: forward row references unknown {record_id}')
     return findings
 
 
@@ -308,22 +261,14 @@ def _bidirectional_findings(
             reverse_ids = reverse.get(path, set())
             if record_id not in reverse_ids:
                 findings.append(
-                    '{}: {} -> {} missing reverse entry'.format(
-                        spec.registry_path,
-                        record_id,
-                        path,
-                    )
+                    f'{spec.registry_path}: {record_id} -> {path} missing reverse entry'
                 )
     for path, ids in sorted(reverse.items()):
         for record_id in sorted(ids):
             forward_paths = forward.get(record_id, set())
             if path not in forward_paths:
                 findings.append(
-                    '{}: {} -> {} missing reverse entry'.format(
-                        spec.registry_path,
-                        path,
-                        record_id,
-                    )
+                    f'{spec.registry_path}: {path} -> {record_id} missing reverse entry'
                 )
     return findings
 
@@ -338,11 +283,8 @@ def _derived_reverse_findings(
     findings: List[str] = []
     if reverse.order != expected_order:
         findings.append(
-            '{}: reverse rows must be derived from forward rows in canonical path order; run '
-            '`di-effect docs check quality {}-code-links --update-derived`'.format(
-                spec.registry_path,
-                spec.prefix.lower(),
-            )
+            f'{spec.registry_path}: reverse rows must be derived from forward rows in canonical path order; run '
+            f'`di-effect docs check quality {spec.prefix.lower()}-code-links --update-derived`'
         )
     for path in expected_order:
         expected_ids = expected[path]
@@ -357,10 +299,7 @@ def _derived_reverse_findings(
             )
     for path in sorted(set(reverse.rows).difference(expected)):
         findings.append(
-            '{}: reverse row for {} is not derived from a forward row'.format(
-                spec.registry_path,
-                path,
-            )
+            f'{spec.registry_path}: reverse row for {path} is not derived from a forward row'
         )
     return findings
 
@@ -379,12 +318,7 @@ def _replace_reverse_section(
         return None
     _old_reverse, suffix = remainder.split(spec.end_heading, 1)
     reverse_section = _render_reverse_section(root, spec, registry_path, forward)
-    return '{}\n\n{}\n\n{}{}'.format(
-        prefix.rstrip(),
-        reverse_section.rstrip(),
-        spec.end_heading,
-        suffix,
-    )
+    return f'{prefix.rstrip()}\n\n{reverse_section.rstrip()}\n\n{spec.end_heading}{suffix}'
 
 
 def _render_reverse_section(
@@ -406,7 +340,7 @@ def _render_reverse_section(
                 ', '.join(sorted(reverse[path])),
             ]
         )
-    lines.extend(_markdown_table([spec.reverse_path_label, '{}s'.format(spec.prefix)], rows))
+    lines.extend(_markdown_table([spec.reverse_path_label, f'{spec.prefix}s'], rows))
     return '\n'.join(lines) + '\n'
 
 
@@ -447,10 +381,10 @@ def _accepted_record_ids(root: Path, spec: DecisionCodeLinkSpec) -> List[str]:
     filename_re = _filename_re(spec.prefix)
     return sorted(
         {
-            '{}-{}'.format(spec.prefix, match.group(1))
+            f'{spec.prefix}-{match.group(1)}'
             for match in (
                 filename_re.match(path.name)
-                for path in (root / spec.accepted_root).glob('{}-*.md'.format(spec.prefix.lower()))
+                for path in (root / spec.accepted_root).glob(f'{spec.prefix.lower()}-*.md')
             )
             if match is not None
         }
@@ -458,24 +392,22 @@ def _accepted_record_ids(root: Path, spec: DecisionCodeLinkSpec) -> List[str]:
 
 
 def _canonical_record_ids(text: str, prefix: str) -> List[str]:
-    return [
-        '{}-{}'.format(prefix, match.group(1)) for match in _record_id_re(prefix).finditer(text)
-    ]
+    return [f'{prefix}-{match.group(1)}' for match in _record_id_re(prefix).finditer(text)]
 
 
 def _first_record_id(text: str, prefix: str) -> Optional[str]:
     match = _record_id_re(prefix).search(text)
     if match is None:
         return None
-    return '{}-{}'.format(prefix, match.group(1))
+    return f'{prefix}-{match.group(1)}'
 
 
 def _filename_re(prefix: str) -> Pattern[str]:
-    return re.compile(r'{}-(\d{{3}})-[a-z0-9-]+\.md$'.format(prefix.lower()))
+    return re.compile(rf'{prefix.lower()}-(\d{{3}})-[a-z0-9-]+\.md$')
 
 
 def _record_id_re(prefix: str) -> Pattern[str]:
-    return re.compile(r'{}-(\d{{3}})'.format(prefix), re.IGNORECASE)
+    return re.compile(rf'{prefix}-(\d{{3}})', re.IGNORECASE)
 
 
 def _format_path(root: Path, path: Path) -> str:

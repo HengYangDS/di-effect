@@ -184,16 +184,16 @@ def _family_rows(
         rows.extend(
             [
                 (
-                    '{} Accepted'.format(family),
+                    f'{family} Accepted',
                     len([record for record in family_records if record.status == 'Accepted']),
                 ),
                 (
-                    '{} Superseded'.format(family),
+                    f'{family} Superseded',
                     len([record for record in family_records if record.status == 'Superseded']),
                 ),
-                ('{} Total'.format(family), len(family_records)),
+                (f'{family} Total', len(family_records)),
                 (
-                    '{} Latest Change'.format(family),
+                    f'{family} Latest Change',
                     max((record.decision_changed for record in family_records), default='-'),
                 ),
             ]
@@ -223,7 +223,7 @@ def _governance_document_bullets(root: Path) -> List[str]:
     bullets: List[str] = []
     for path in _GOVERNANCE_DOCS:
         state = 'present' if (root / path).is_file() else 'missing'
-        bullets.append('{}: {}'.format(path.as_posix(), state))
+        bullets.append(f'{path.as_posix()}: {state}')
     return bullets
 
 
@@ -316,16 +316,10 @@ def _edge_lines(
     lines = ['edge_type | source | target | surface | role']
     for edge in edges[:limit]:
         lines.append(
-            '{} | {} | {} | {} | {}'.format(
-                edge.edge_type,
-                edge.source,
-                edge.target,
-                decision_graph_runtime.process_surface_for_graph_target(edge.target),
-                edge.role,
-            )
+            f'{edge.edge_type} | {edge.source} | {edge.target} | {decision_graph_runtime.process_surface_for_graph_target(edge.target)} | {edge.role}'
         )
     if len(edges) > limit:
-        lines.append('display limited to {} of {} matching edges'.format(limit, len(edges)))
+        lines.append(f'display limited to {limit} of {len(edges)} matching edges')
     return lines
 
 

@@ -7,8 +7,8 @@
 The architecture corpus is now flat and derived. It contains a boundary document that tells readers
 where delivery plans belong, but the old `implementation-roadmap.md` path preserved the exact
 concept the document was trying to keep out of architecture. The sync helper also carried that
-filename as a counted architecture document, which would keep regenerating the old label if the
-tooling surface were used later.
+filename as a counted architecture document, which would regenerate the old label during future sync
+runs.
 
 ---
 

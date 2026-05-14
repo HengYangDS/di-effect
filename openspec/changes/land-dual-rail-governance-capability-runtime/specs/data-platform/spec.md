@@ -17,8 +17,8 @@ for tools, runtimes, package topology, or platform centers.
 - WHEN current-epoch docs, CLI output, or implementation plans describe repository support
 - THEN the claim MUST state whether the center is current-active, program-active, target-design, or
   absent
-- AND target-design selections MUST NOT be presented as implemented support until tracked code,
-  tool surfaces, and proof lanes exist
+- AND target-design selections MUST NOT be presented as implemented support until tracked code, tool
+  surfaces, and proof lanes exist
 
 #### Scenario: gap registers bind target ambition to current code evidence
 
@@ -59,7 +59,7 @@ warehouse runtimes.
 - GIVEN a quant platform scenario needs ingestion, PIT construction, quality checks, lineage,
   serving, publication, or audit
 - WHEN current-epoch support is described or implemented
-- THEN the support claim MUST name the repo-owned capability pack, spec, IR, compiled source,
-  proof, and evidence path first
+- THEN the support claim MUST name the repo-owned capability pack, spec, IR, compiled source, proof,
+  and evidence path first
 - AND external engines, portals, schedulers, warehouses, and metadata systems MUST remain downstream
   projections until tracked adapters and proof lanes make them current-active support

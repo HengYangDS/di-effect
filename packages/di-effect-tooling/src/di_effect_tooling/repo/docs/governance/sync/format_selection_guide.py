@@ -267,11 +267,7 @@ def _format_table(root: Optional[Path] = None) -> List[str]:
     for path in allowed_files:
         classification, rationale = FILE_METADATA[path]
         lines.append(
-            '| {} | file | {} | {} |'.format(
-                _file_path_cell(tracked_files, path),
-                classification,
-                rationale,
-            )
+            f'| {_file_path_cell(tracked_files, path)} | file | {classification} | {rationale} |'
         )
 
     for prefix in allowed_prefixes:
@@ -302,8 +298,8 @@ def _tracked_allowed_files(root: Path, allowed_files: Tuple[str, ...]) -> Set[st
 
 def _file_path_cell(tracked_files: Set[str], repo_relative_path: str) -> str:
     if repo_relative_path in tracked_files:
-        return '[`{}`]({})'.format(repo_relative_path, _relative_doc_link(repo_relative_path))
-    return '`{}`'.format(repo_relative_path)
+        return f'[`{repo_relative_path}`]({_relative_doc_link(repo_relative_path)})'
+    return f'`{repo_relative_path}`'
 
 
 def _relative_doc_link(repo_relative_path: str) -> str:

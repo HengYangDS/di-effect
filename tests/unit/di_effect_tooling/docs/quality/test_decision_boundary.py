@@ -41,7 +41,7 @@ def _dec(scope: str, extra_field: str = '') -> str:
         lines.append(extra_field)
     lines.extend(
         [
-            '- **Scope**: {}'.format(scope),
+            f'- **Scope**: {scope}',
             '- **Reference map**: [DEC Index](../dec-index.md)',
         ]
     )

@@ -553,7 +553,7 @@ def _latest_ledger_event(root: Path, *, head_ref: str, rel_path: str) -> str:
 
 def _git_show_text(root: Path, *, head_ref: str, rel_path: str) -> str:
     result = run_command(
-        ['git', 'show', '{}:{}'.format(head_ref, rel_path)],
+        ['git', 'show', f'{head_ref}:{rel_path}'],
         cwd=root,
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
@@ -574,7 +574,7 @@ def _record_id_from_path(rel_path: str) -> str:
     parts = name.split('-', _RECORD_ID_FILENAME_PARTS)
     if len(parts) < _RECORD_ID_FILENAME_PARTS:
         return ''
-    return '{}-{}'.format(parts[0].upper(), parts[1])
+    return f'{parts[0].upper()}-{parts[1]}'
 
 
 def _ledger_section_lines(text: str) -> List[str]:

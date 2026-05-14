@@ -38,6 +38,6 @@ provided one.
 ## Non-Goals
 
 This change does not alter ordinary clean landed task retirement. It also does not define long-term
-semantic ownership for retained worktrees beyond the local Git lock. If a retained worktree later
-needs to become active work again, that should be represented by the normal task execution and
+semantic ownership for retained worktrees beyond the local Git lock. If a retained worktree needs to
+become active work in a follow-up task, that should be represented by the normal task execution and
 handoff surfaces.

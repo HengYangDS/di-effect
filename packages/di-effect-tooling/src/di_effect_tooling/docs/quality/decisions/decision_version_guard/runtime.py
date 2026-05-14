@@ -43,24 +43,6 @@ _REVIEW_FIELD = 'Record Review Date'
 _FRONTMATTER_FIELDS = ('decision_version', 'decision_changed', 'record_reviewed')
 _LEDGER_COLUMN_COUNT = 5
 _AUTO_BASE_REF = 'AUTO'
-_LedgerRow = NamedTuple(
-    '_LedgerRow',
-    [
-        ('version', str),
-        ('date', str),
-        ('change_class', str),
-        ('authority_delta', str),
-        ('evidence', str),
-    ],
-)
-_Snapshot = NamedTuple(
-    '_Snapshot',
-    [
-        ('fields', Dict[str, str]),
-        ('frontmatter', Dict[str, str]),
-        ('rows', List[_LedgerRow]),
-    ],
-)
 
 # ============================================================================
 # Public API
@@ -88,6 +70,20 @@ def run(args: object) -> int:
 def diff_findings_for_text(rel: str, old_text: str, new_text: str) -> List[str]:
     """Return guard findings for tests and other in-memory callers."""
     return _diff_findings(rel, old_text, new_text)
+
+
+class _LedgerRow(NamedTuple):
+    version: str
+    date: str
+    change_class: str
+    authority_delta: str
+    evidence: str
+
+
+class _Snapshot(NamedTuple):
+    fields: Dict[str, str]
+    frontmatter: Dict[str, str]
+    rows: List[_LedgerRow]
 
 
 # ============================================================================
@@ -129,7 +125,7 @@ def _changed_record_paths_for_ref(root: Path, base_ref: str) -> List[str]:
 def _git_show(root: Path, base_ref: str, rel: str) -> str:
     try:
         result = run_command(
-            ['git', 'show', '{}:{}'.format(base_ref, rel)],
+            ['git', 'show', f'{base_ref}:{rel}'],
             cwd=str(root),
             check=False,
             stdout=subprocess.PIPE,
@@ -205,15 +201,15 @@ def _review_only_change(old: _Snapshot, new: _Snapshot) -> bool:
 def _new_record_findings(rel: str, new: _Snapshot) -> List[str]:
     findings: List[str] = []
     if new.fields.get('Decision Version', '') != '1.0':
-        findings.append('{}: new decision records must start at Decision Version 1.0'.format(rel))
+        findings.append(f'{rel}: new decision records must start at Decision Version 1.0')
     if not new.rows:
-        findings.append('{}: new decision records must include an initial ledger row'.format(rel))
+        findings.append(f'{rel}: new decision records must include an initial ledger row')
         return findings
     latest = new.rows[0]
     if latest.version != new.fields.get('Decision Version', ''):
-        findings.append('{}: initial ledger row must match Decision Version'.format(rel))
+        findings.append(f'{rel}: initial ledger row must match Decision Version')
     if latest.date != new.fields.get('Decision Change Date', ''):
-        findings.append('{}: initial ledger row must match Decision Change Date'.format(rel))
+        findings.append(f'{rel}: initial ledger row must match Decision Change Date')
     findings.extend(_frontmatter_mirror_findings(rel, new))
     return findings
 
@@ -223,26 +219,21 @@ def _transaction_shape_findings(rel: str, old: _Snapshot, new: _Snapshot) -> Lis
     old_version = old.fields.get('Decision Version', '')
     new_version = new.fields.get('Decision Version', '')
     if not (_VERSION_RE.match(old_version) and _VERSION_RE.match(new_version)):
-        findings.append('{}: Decision Version diff must use major.minor values'.format(rel))
+        findings.append(f'{rel}: Decision Version diff must use major.minor values')
     elif _parse_version(new_version) <= _parse_version(old_version):
         findings.append(
-            '{}: Decision Version diff must advance from {} to a greater version'.format(
-                rel,
-                old_version,
-            )
+            f'{rel}: Decision Version diff must advance from {old_version} to a greater version'
         )
     if len(new.rows) != len(old.rows) + 1 or new.rows[1:] != old.rows:
         findings.append(
-            '{}: Decision Change Ledger edits must prepend exactly one new row and preserve history'.format(
-                rel
-            )
+            f'{rel}: Decision Change Ledger edits must prepend exactly one new row and preserve history'
         )
     elif new.rows[0].version != new_version:
-        findings.append('{}: new ledger row must match new Decision Version'.format(rel))
+        findings.append(f'{rel}: new ledger row must match new Decision Version')
     elif new.rows[0].date != new.fields.get('Decision Change Date', ''):
-        findings.append('{}: new ledger row must match new Decision Change Date'.format(rel))
+        findings.append(f'{rel}: new ledger row must match new Decision Change Date')
     if old.rows and old.rows[0].version != old_version:
-        findings.append('{}: old latest ledger row did not match old Decision Version'.format(rel))
+        findings.append(f'{rel}: old latest ledger row did not match old Decision Version')
     findings.extend(_frontmatter_mirror_findings(rel, new))
     return findings
 
@@ -256,13 +247,7 @@ def _frontmatter_mirror_findings(rel: str, snapshot: _Snapshot) -> List[str]:
     findings: List[str] = []
     for frontmatter_field, body_field in mirrors:
         if snapshot.frontmatter.get(frontmatter_field, '') != snapshot.fields.get(body_field, ''):
-            findings.append(
-                '{}: frontmatter {} must mirror {}'.format(
-                    rel,
-                    frontmatter_field,
-                    body_field,
-                )
-            )
+            findings.append(f'{rel}: frontmatter {frontmatter_field} must mirror {body_field}')
     return findings
 
 

@@ -32,23 +32,23 @@ def _record(record_id: str, title: str, *, status: str, reference: str = '') -> 
     return '\n'.join(
         [
             '---',
-            'id: {}-{}'.format(record_id, slug),
+            f'id: {record_id}-{slug}',
             'kind: {}'.format(record_id.split('-', 1)[0]),
-            'status: {}'.format(lower_status),
+            f'status: {lower_status}',
             'owner: architecture-committee',
             'date: 2026-05-12',
             'decision_version: 1.0',
             'decision_changed: 2026-05-12',
             'record_reviewed: 2026-05-13',
-            'summary: {}'.format(title),
+            f'summary: {title}',
             'supersedes:',
             'superseded_by:',
             'links:',
             '---',
             '',
-            '# {}: {}'.format(record_id, title),
+            f'# {record_id}: {title}',
             '',
-            '- **Status**: {}'.format(status),
+            f'- **Status**: {status}',
             '- **Decision Version**: 1.0',
             '- **Decision Change Date**: 2026-05-12',
             '- **Record Review Date**: 2026-05-13',
@@ -63,27 +63,27 @@ def _seed_family(root: Path, prefix: str, readme_tail: str, map_head: str, map_t
     lower = prefix.lower()
     base = root / 'docs' / lower
     _write(
-        base / 'accepted' / '{}-001-alpha.md'.format(lower),
+        base / 'accepted' / f'{lower}-001-alpha.md',
         _record(
-            '{}-001'.format(prefix),
+            f'{prefix}-001',
             'Alpha',
             status='Accepted',
-            reference='See {}-002.'.format(prefix),
+            reference=f'See {prefix}-002.',
         ),
     )
     _write(
-        base / 'archive' / '{}-002-beta.md'.format(lower),
-        _record('{}-002'.format(prefix), 'Beta', status='Superseded'),
+        base / 'archive' / f'{lower}-002-beta.md',
+        _record(f'{prefix}-002', 'Beta', status='Superseded'),
     )
     _write(
         base / 'README.md',
-        '\n'.join(['# {} Records'.format(prefix), '', '## Canonical Index', '', readme_tail]),
+        '\n'.join([f'# {prefix} Records', '', '## Canonical Index', '', readme_tail]),
     )
     _write(
-        base / '{}-index.md'.format(lower),
+        base / f'{lower}-index.md',
         '\n'.join(
             [
-                '# {} Index'.format(prefix),
+                f'# {prefix} Index',
                 '',
                 '## Index',
                 '',
@@ -96,7 +96,7 @@ def _seed_family(root: Path, prefix: str, readme_tail: str, map_head: str, map_t
         ),
     )
     _write(
-        base / '{}-dependency-map.md'.format(lower),
+        base / f'{lower}-dependency-map.md',
         '\n'.join([map_head, '', 'stale', '', map_tail]),
     )
 
