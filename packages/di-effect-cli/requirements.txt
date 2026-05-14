@@ -3,11 +3,11 @@
 # Do not edit by hand.
 # SSOT: pyproject.toml (project.dependencies).
 
-di-effect-core>=0.3.1
-di-effect-compat>=0.3.1
-di-effect-stdlib>=0.3.1
-di-effect-contracts>=0.3.1
-di-effect-tooling>=0.3.1
+di-effect-core>=0.4.0
+di-effect-compat>=0.4.0
+di-effect-stdlib>=0.4.0
+di-effect-contracts>=0.4.0
+di-effect-tooling>=0.4.0
 typing-extensions>=4.0
 click>=7.1.2,<8.1; python_version < '3.7'
 click>=8.0; python_version >= '3.7'

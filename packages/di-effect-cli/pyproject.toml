@@ -10,7 +10,7 @@ build-backend = "hatchling.build"
 # ==============================================================================
 [project]
 name = "di-effect-cli"
-version = "0.3.1"
+version = "0.4.0"
 description = "CLI helpers for di-effect"
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.6,<3.14"
@@ -24,11 +24,11 @@ dependencies = [
   # ---------------------------------------------------------------------------
   # Internal Dependencies
   # ---------------------------------------------------------------------------
-  "di-effect-core>=0.3.1",
-  "di-effect-compat>=0.3.1",
-  "di-effect-stdlib>=0.3.1",
-  "di-effect-contracts>=0.3.1",
-  "di-effect-tooling>=0.3.1",
+  "di-effect-core>=0.4.0",
+  "di-effect-compat>=0.4.0",
+  "di-effect-stdlib>=0.4.0",
+  "di-effect-contracts>=0.4.0",
+  "di-effect-tooling>=0.4.0",
 
   # ---------------------------------------------------------------------------
   # Foundation (Type System + Metadata)

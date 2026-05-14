@@ -1,7 +1,7 @@
 # Changelog
 
 - **Status**: Active
-- **Last Updated**: 2026-04-18
+- **Last Updated**: 2026-05-14
 
 All notable changes to the di-effect monorepo will be documented in this file.
 
@@ -21,6 +21,68 @@ All notable changes to the di-effect monorepo will be documented in this file.
 ## [Unreleased]
 
 - No unreleased entries yet.
+
+---
+
+## [0.4.0] - 2026-05-14
+
+### Package impact summary
+
+- [`di-effect-tooling`](../../../packages/di-effect-tooling/README.md) and
+  [`di-effect-cli`](../../../packages/di-effect-cli/README.md): major governance and operator
+  runtime convergence across task worktree lifecycle, control-plane readiness, MCP bootstrap scope,
+  closeout auditing, hosted CI repair, and decision-record automation.
+- [`di-effect-core`](../../../packages/di-effect-core/README.md),
+  [`di-effect-data`](../../../packages/di-effect-data/README.md), and
+  [`di-effect-orchestration`](../../../packages/di-effect-orchestration/README.md): no new runtime
+  API break is introduced by the release cut; the release train version and internal dependency
+  floors advance together to `0.4.0`.
+- [`di-effect-surface`](../../../packages/di-effect-surface/README.md),
+  [`di-effect-adapters`](../../../packages/di-effect-adapters/README.md),
+  [`di-effect-ai`](../../../packages/di-effect-ai/README.md),
+  [`di-effect-governance`](../../../packages/di-effect-governance/README.md),
+  [`di-effect-observability`](../../../packages/di-effect-observability/README.md),
+  [`di-effect-security`](../../../packages/di-effect-security/README.md),
+  [`di-effect-test`](../../../packages/di-effect-test/README.md),
+  [`di-effect-stdlib`](../../../packages/di-effect-stdlib/README.md),
+  [`di-effect-compat`](../../../packages/di-effect-compat/README.md), and
+  [`di-effect-contracts`](../../../packages/di-effect-contracts/README.md): release metadata and
+  internal dependency floors are aligned to the same `0.4.0` train.
+
+### Changed
+
+- Decision-record governance now has registry-backed family discovery, generated ADR/DEC indexes,
+  dependency maps, coverage matrices, changelog projections, review reports, transaction-backed
+  update helpers, and stricter decision-version guard behavior.
+- Control-plane coordination now bounds high-cardinality Chronicle payloads, supports explicit
+  compaction, preserves stale peer-state evidence without rewriting source rows, and fails closed on
+  dirty peer worktrees or mutation-disabled markers.
+- Task-worktree closeout now distinguishes landed, retained, preserved, dirty, and residual local
+  state; clean manually reviewed residual task worktrees require explicit preservation before
+  deletion.
+- Task-worktree post-create responsibilities are split by concrete role, and default worktree
+  creation initializes control-plane state without implicitly syncing MCP clients or preparing the
+  MCP venv.
+- Onboarding, architecture, runbook, package metadata, generated registry, and OpenSpec docs are
+  reworked around the current tracked SSOT and local-first operator workflow.
+
+### Fixed
+
+- Hosted CI, GitLab-local, pre-push, docs, gitleaks, shfmt, markdown, and Python 3.6 portability
+  lanes were hardened so local and hosted proof paths use the same tracked command surfaces.
+- Post-checkout MCP convergence no longer creates missing repo-local MCP targets as a side effect of
+  ordinary branch checkout.
+- Decision authoring and conflict tests now seed the tracked decision-family registry instead of
+  relying on implicit directory discovery.
+- Release and docs checks exclude local-only generated catalog navigation residue, preventing stale
+  ignored files from producing documentation warnings.
+- Worktree parsing handles older Git/Python lanes where `git worktree list --porcelain` omits lock
+  metadata by falling back to linked worktree admin files.
+
+### Release
+
+- Advanced all tracked package versions, repo-root tooling metadata, regenerated package
+  requirements, and internal release-train dependency floors from `0.3.1` to `0.4.0`.
 
 ---
 

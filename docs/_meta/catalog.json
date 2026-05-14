@@ -1,6 +1,6 @@
 {
   "generated": true,
-  "entry_count": 248,
+  "entry_count": 249,
   "collections": [
     {
       "id": "getting-started",
@@ -2084,7 +2084,7 @@
       "path": "operations/registry-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 74078,
+      "size_bytes": 74388,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -2095,7 +2095,7 @@
       "path": "operations/release/CHANGELOG.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 17791,
+      "size_bytes": 21456,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -2145,6 +2145,17 @@
       "render": "sphinx",
       "portal": false,
       "type": "spec"
+    },
+    {
+      "path": "operations/release/release-notes-v0.4.0.md",
+      "zone": "OPS",
+      "exists": true,
+      "size_bytes": 7261,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "reference"
     },
     {
       "path": "planning/README.md",

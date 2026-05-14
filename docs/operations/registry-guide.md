@@ -364,6 +364,7 @@ Rules:
 | DOC-OPS-040 | [`operations/release/gitlab-release-guide.md`](../operations/release/gitlab-release-guide.md)                                                                                         | Spec      | Active   |                                                                                      |
 | DOC-OPS-041 | [`operations/release/release-notes-v0.3.0.md`](../operations/release/release-notes-v0.3.0.md)                                                                                         | Spec      | Active   |                                                                                      |
 | DOC-OPS-042 | [`operations/release/release-notes-v0.3.1.md`](../operations/release/release-notes-v0.3.1.md)                                                                                         | Spec      | Draft    |                                                                                      |
+| DOC-OPS-043 | [`operations/release/release-notes-v0.4.0.md`](../operations/release/release-notes-v0.4.0.md)                                                                                         | Reference | Active   |                                                                                      |
 
 ### Onboarding
 

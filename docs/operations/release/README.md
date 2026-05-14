@@ -6,7 +6,7 @@ Date: 2026-04-14
 # Release Hub
 
 - **Status**: Active
-- **Last Updated**: 2026-04-26
+- **Last Updated**: 2026-05-14
 
 This directory hosts release artifacts and publishing guides for di-effect. This hub is the only
 release-history surface. Package roots do not keep their own release-history-like files
@@ -23,7 +23,7 @@ notes first when you need package-scoped release context quickly.
   release-history surface for the monorepo and its packages. Each active entry begins with a
   `Package impact summary` block for package-level scanning.
 - Versioned release notes (`release-notes-v<semver>.md`; current example
-  [release-notes-v0.3.1.md](release-notes-v0.3.1.md)): per-release narrative documents that also
+  [release-notes-v0.4.0.md](release-notes-v0.4.0.md)): per-release narrative documents that also
   start with a `Package impact summary` block. The release contract scans every file matching this
   pattern.
 - [gitlab-release-guide.md](gitlab-release-guide.md): step-by-step release creation.

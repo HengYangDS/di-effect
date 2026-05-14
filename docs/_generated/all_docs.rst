@@ -187,6 +187,7 @@ All Docs
    ../operations/release/gitlab-release-guide
    ../operations/release/release-notes-v0.3.0
    ../operations/release/release-notes-v0.3.1
+   ../operations/release/release-notes-v0.4.0
    ../planning/README
    ../planning/archive/co-001-enterprise-agentic-platform-cutover-playbook
    ../planning/archive/co-004-toolchain-integration-and-replacement-matrix

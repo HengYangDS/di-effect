@@ -3030,6 +3030,22 @@ portal = false
 notes = ""
 
 [[documents]]
+doc_id = "DOC-OPS-043"
+path = "operations/release/release-notes-v0.4.0.md"
+title = "Release Notes - di-effect v0.4.0"
+type = "reference"
+domain = "OPS"
+status = "active"
+owner = "ops-maintainers"
+review_after = "2026-11-10"
+source_of_truth = true
+knowledge_class = "normative"
+authority = "canonical"
+render = "sphinx"
+portal = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-PLAN-001"
 path = "planning/README.md"
 title = "Planning Directory"
