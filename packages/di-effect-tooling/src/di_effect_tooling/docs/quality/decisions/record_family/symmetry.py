@@ -164,13 +164,10 @@ def _policy_catalog_gate_findings(root: Path) -> List[str]:
         check_name = _decision_quality_check_name(gate)
         if not check_name:
             continue
-        expected = "build_docs_quality_check_command('{}')".format(check_name)
+        expected = f"build_docs_quality_check_command('{check_name}')"
         if expected not in text:
             findings.append(
-                '{}: closeout gate `{}` is missing from docs policy catalog'.format(
-                    _POLICY_DOCS_SLICE_PATH.as_posix(),
-                    gate,
-                )
+                f'{_POLICY_DOCS_SLICE_PATH.as_posix()}: closeout gate `{gate}` is missing from docs policy catalog'
             )
     return findings
 

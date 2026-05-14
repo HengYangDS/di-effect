@@ -43,7 +43,7 @@ def _record(root: Path, record_id: str, status: str) -> DecisionGraphRecord:
 def _record_view(root: Path, record_id: str, *, reviewed: str = '2026-05-14') -> object:
     return review_module._DecisionRecordView(  # noqa: SLF001
         record_id=record_id,
-        title='{}: Demo'.format(record_id),
+        title=f'{record_id}: Demo',
         status='Accepted',
         decision_version='1.0',
         decision_changed='2026-05-14',

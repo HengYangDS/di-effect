@@ -283,12 +283,7 @@ def _render_record(draft: _RecordDraft) -> str:
             '',
             '| Version | Date       | Change Class | Authority Delta | Impact | Evidence                                                        |',
             '| ------- | ---------- | ------------ | --------------- | ------ | --------------------------------------------------------------- |',
-            '| 1.0     | {} | Accepted     | {} | {} | {} |'.format(
-                draft.decision_date,
-                _escape_table_cell(draft.authority_delta),
-                _escape_table_cell(impact),
-                _initial_evidence(draft.kind),
-            ),
+            f'| 1.0     | {draft.decision_date} | Accepted     | {_escape_table_cell(draft.authority_delta)} | {_escape_table_cell(impact)} | {_initial_evidence(draft.kind)} |',
             '',
         ]
     )

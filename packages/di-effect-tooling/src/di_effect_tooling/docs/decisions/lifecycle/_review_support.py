@@ -88,7 +88,7 @@ def record_id_from_path(path: Path) -> str:
     parts = path.name.split('-', 2)
     if len(parts) < _RECORD_ID_PARTS:
         return path.stem.upper()
-    return '{}-{}'.format(parts[0].upper(), parts[1])
+    return f'{parts[0].upper()}-{parts[1]}'
 
 
 def title_text(text: str) -> str:
@@ -110,10 +110,10 @@ def positive_int(value: object, *, option: str, default: int, findings: List[str
     try:
         parsed = value if isinstance(value, int) else int(str(value).strip())
     except (TypeError, ValueError):
-        findings.append('{} must be a positive integer'.format(option))
+        findings.append(f'{option} must be a positive integer')
         return default
     if parsed < 1:
-        findings.append('{} must be a positive integer'.format(option))
+        findings.append(f'{option} must be a positive integer')
         return default
     return parsed
 

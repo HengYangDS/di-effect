@@ -89,11 +89,7 @@ def impact_category_findings(
     if allowed is None or category in allowed:
         return []
     return [
-        '{}: {} impact category {} is not valid for this change class'.format(
-            label,
-            change_class,
-            category,
-        )
+        f'{label}: {change_class} impact category {category} is not valid for this change class'
     ]
 
 

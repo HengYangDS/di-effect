@@ -99,19 +99,16 @@ def render_evidence_bundle(
         '# Decision Record Closeout Evidence',
         '',
         '- Status: local evidence bundle',
-        '- Policy command: `di-effect policy run --base {} --head {} --mode fast --docs-changed-only --mypy-changed-only --cli-changed-only --mermaid-cache`'.format(
-            base_ref,
-            head_ref,
-        ),
-        '- Primary records: {}'.format(len(records)),
-        '- Graph edges: {}'.format(len(edges)),
-        '- Generated artifact drift: {}'.format(len(artifact_updates)),
-        '- Artifact findings: {}'.format(len(artifact_findings)),
+        f'- Policy command: `di-effect policy run --base {base_ref} --head {head_ref} --mode fast --docs-changed-only --mypy-changed-only --cli-changed-only --mermaid-cache`',
+        f'- Primary records: {len(records)}',
+        f'- Graph edges: {len(edges)}',
+        f'- Generated artifact drift: {len(artifact_updates)}',
+        f'- Artifact findings: {len(artifact_findings)}',
         '',
         '## Required Gates',
         '',
     ]
-    lines.extend('- `{}`'.format(gate) for gate in DECISION_CLOSEOUT_GATES)
+    lines.extend(f'- `{gate}`' for gate in DECISION_CLOSEOUT_GATES)
     lines.extend(
         [
             '',
@@ -135,15 +132,10 @@ def render_evidence_bundle(
         lines.append('- no generated decision artifact drift')
     if artifact_findings:
         lines.extend(['', '## Artifact Findings', ''])
-        lines.extend('- {}'.format(finding) for finding in artifact_findings)
+        lines.extend(f'- {finding}' for finding in artifact_findings)
     lines.extend(['', '## Latest Ledger Events', ''])
     lines.extend(
-        '- {} {} changed {} at {}'.format(
-            record.record_id,
-            record.decision_version,
-            record.decision_changed,
-            format_path(root, record.path),
-        )
+        f'- {record.record_id} {record.decision_version} changed {record.decision_changed} at {format_path(root, record.path)}'
         for record in latest_records
     )
     lines.append('')

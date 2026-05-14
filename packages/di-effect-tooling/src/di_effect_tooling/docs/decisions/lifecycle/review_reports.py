@@ -295,7 +295,7 @@ def _stale_record_rows(
             rows.append(
                 (
                     record.record_id,
-                    '{} days since review ({})'.format(age, record.record_reviewed),
+                    f'{age} days since review ({record.record_reviewed})',
                 )
             )
     return rows
@@ -307,7 +307,7 @@ def _archived_openspec_reference_rows(
     rows = []
     for edge in edges:
         if edge.target.startswith(_OPEN_SPEC_ARCHIVE_PREFIX):
-            rows.append('{} -> {}'.format(edge.source, edge.target))
+            rows.append(f'{edge.source} -> {edge.target}')
     return sorted(set(rows))
 
 
@@ -322,7 +322,7 @@ def _missing_target_rows(
         path = _repo_path_for_target(root, edge.target)
         if path is None or path.exists():
             continue
-        rows.append('{} {} -> {}'.format(edge.source, edge.edge_type, edge.target))
+        rows.append(f'{edge.source} {edge.edge_type} -> {edge.target}')
     return sorted(set(rows))
 
 
@@ -418,12 +418,7 @@ def _drift_sections(
     rows = [
         (
             item.path,
-            '{} {} -> {}; {}'.format(
-                item.record_id,
-                item.edge_type,
-                item.target,
-                item.recommendation,
-            ),
+            f'{item.record_id} {item.edge_type} -> {item.target}; {item.recommendation}',
         )
         for item in matches[:_MISSING_TARGET_LIMIT]
     ]
@@ -550,7 +545,7 @@ def _spot_check_rows(
     for record_id in requested:
         record = records.get(record_id)
         if record is None:
-            findings.append('{}: spot-check record is missing'.format(record_id))
+            findings.append(f'{record_id}: spot-check record is missing')
             continue
         checks = {
             'position': 'review' if findings_by_record.get(record_id) else 'ok',
@@ -560,7 +555,7 @@ def _spot_check_rows(
             'evidence': 'ok' if _evidence_edges(edges_by_record.get(record_id, [])) else 'review',
         }
         if 'review' in checks.values():
-            findings.append('{}: spot-check has review column(s)'.format(record_id))
+            findings.append(f'{record_id}: spot-check has review column(s)')
         rows.append(
             (
                 record_id,

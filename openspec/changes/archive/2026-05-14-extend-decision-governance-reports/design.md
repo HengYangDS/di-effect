@@ -20,8 +20,8 @@ This avoids a second ADR/DEC mechanism while adding the requested review lenses.
    The drift report can fail with `--fail-on-findings`, but normal reporting remains
    review-oriented.
 1. The spot-check command uses a fixed high-authority sample by default. The default sample covers
-   ADR-038 through ADR-041 and DEC-009 through DEC-011 because these records currently define the
-   repository architecture/process boundary most likely to affect future work.
+   ADR-038 through ADR-041 and DEC-009 through DEC-011 because, as of 2026-05-14, these records
+   define the repository architecture/process boundary most likely to affect future work.
 1. Evidence bundles are local evidence, not tracked truth. The bundle records commands, artifact
    drift, trace samples, and latest ledger events under `var/evidence/` for local closeout review.
 1. Authority-overlap detection is conservative. A record fails only when title, scope, or decision

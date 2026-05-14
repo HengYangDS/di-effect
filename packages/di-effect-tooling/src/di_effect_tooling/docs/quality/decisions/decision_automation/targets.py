@@ -58,7 +58,7 @@ def package_target_for_graph_target(target: str) -> Optional[str]:
     parts = normalized.split('/')
     if len(parts) < _PACKAGE_TARGET_PARTS:
         return None
-    return 'packages/{}'.format(parts[1])
+    return f'packages/{parts[1]}'
 
 
 def process_surface_for_graph_target(target: str) -> str:

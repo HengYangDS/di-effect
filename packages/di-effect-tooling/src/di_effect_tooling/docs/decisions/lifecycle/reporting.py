@@ -383,13 +383,7 @@ def _latest_ledger_event_bullets(
     if not events:
         return ['no decision ledger events']
     return [
-        '{} {} {} {} at {}'.format(
-            event.date,
-            event.record_id,
-            event.version,
-            event.change_class,
-            _format_path(root, event.path),
-        )
+        f'{event.date} {event.record_id} {event.version} {event.change_class} at {_format_path(root, event.path)}'
         for event in events[:10]
     ]
 
@@ -582,7 +576,7 @@ def _lens_lines(
             continue
         grouped.setdefault(key, []).append(edge)
     if not grouped:
-        return ['no {} bindings in matching edges'.format(group_by)]
+        return [f'no {group_by} bindings in matching edges']
     lines = ['group | target_count | records']
     for key in sorted(grouped):
         group_edges = grouped[key]

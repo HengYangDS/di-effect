@@ -174,12 +174,7 @@ def _render_family_summary(
         [
             f'{prefix} Index',
             _path_link(readme_path, root / index_path),
-            '{}; accepted={}, superseded={}, latest_change={}.'.format(
-                spec.metadata.authority_surface,
-                accepted_count,
-                superseded_count,
-                latest_change,
-            ),
+            f'{spec.metadata.authority_surface}; accepted={accepted_count}, superseded={superseded_count}, latest_change={latest_change}.',
         ],
         [
             f'{prefix} Implementation Links',

@@ -61,7 +61,7 @@ class DecisionLedgerEvent(NamedTuple):
 def decision_ledger_events_from_records(
     records: Sequence[DecisionRecord],
     *,
-    root: Path = Path('.'),
+    root: Path = Path(),
 ) -> List[DecisionLedgerEvent]:
     """Return normalized ADR/DEC ledger events from primary decision records."""
     events = []

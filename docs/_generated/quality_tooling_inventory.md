@@ -1,7 +1,7 @@
 # Quality Tooling Inventory
 
-- Policy steps: 195
-- Policy tools: 146
+- Policy steps: 197
+- Policy tools: 147
 - Pre-commit hooks: 65
 - Pre-commit tools: 61
 - just recipes (quality): 87
@@ -46,9 +46,9 @@
 
 | Mode      | Listed Steps | Will Run Steps |
 | --------- | -----------: | -------------: |
-| local     |          173 |            160 |
-| full      |          173 |            165 |
-| scheduled |          174 |            173 |
+| local     |          175 |            162 |
+| full      |          175 |            167 |
+| scheduled |          176 |            175 |
 
 ## Policy Steps
 
@@ -115,6 +115,7 @@
 | Check cross-platform portability             | `repo.check.portability.cross-platform`                  | `local`                | `text`                                 | `di-effect repo check portability cross-platform --report-path var/reports/compliance/cross-platform-portability.json --changed-only`                                                                                                    |
 | Check decision artifacts                     | `docs.check.quality`                                     | `full,local,scheduled` | `docs_ssot_adr,docs_ssot_dec`          | `di-effect docs check quality decision-artifacts`                                                                                                                                                                                        |
 | Check decision boundary                      | `docs.check.quality`                                     | `full,local,scheduled` | `docs_ssot_adr,docs_ssot_dec`          | `di-effect docs check quality decision-boundary`                                                                                                                                                                                         |
+| Check decision conflicts                     | `docs.check.quality`                                     | `full,local,scheduled` | `docs_ssot_adr,docs_ssot_dec`          | `di-effect docs check quality decision-conflicts`                                                                                                                                                                                        |
 | Check decision family symmetry               | `docs.check.quality`                                     | `full,local,scheduled` | `docs_ssot_adr,docs_ssot_dec`          | `di-effect docs check quality decision-family-symmetry`                                                                                                                                                                                  |
 | Check decision integrity                     | `docs.check.quality`                                     | `full,local,scheduled` | `docs_ssot_adr,docs_ssot_dec`          | `di-effect docs check quality decision-integrity`                                                                                                                                                                                        |
 | Check decision version guard                 | `docs.check.quality`                                     | `full,local,scheduled` | `docs_ssot_adr,docs_ssot_dec`          | `di-effect docs check quality decision-version-guard`                                                                                                                                                                                    |
@@ -247,6 +248,7 @@
 | Generate OpenSpec routing signals            | `repo.openspec.routing-signals`                          | `full,local,scheduled` | \`\`                                   | `di-effect repo openspec routing-signals`                                                                                                                                                                                                |
 | Generate compliance report                   | `repo.governance.report.compliance`                      | `full,scheduled`       | `text`                                 | `di-effect repo governance report compliance`                                                                                                                                                                                            |
 | Generate format migration audit              | `repo.governance.report.format-migration`                | `full,scheduled`       | `text`                                 | `di-effect repo governance report format-migration`                                                                                                                                                                                      |
+| Report decision drift radar                  | `docs.decision`                                          | `full,local,scheduled` | `docs_ssot_adr,docs_ssot_dec`          | `di-effect docs decision drift --base-ref origin/dev --head-ref HEAD`                                                                                                                                                                    |
 | Run full doc checks                          | `docs.check.run`                                         | `scheduled`            | `docs`                                 | `di-effect docs check run`                                                                                                                                                                                                               |
 | Validate policy registry                     | `repo.check.governance.policy-registry`                  | `full,local,scheduled` | `policy`                               | `di-effect repo check governance policy-registry`                                                                                                                                                                                        |
 

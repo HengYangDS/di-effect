@@ -50,9 +50,7 @@ def _record(
             '',
             '| Version | Date       | Change Class | Authority Delta | Impact                                                         | Evidence                |',
             '| ------- | ---------- | ------------ | --------------- | -------------------------------------------------------------- | ----------------------- |',
-            '| 1.0     | 2026-05-12 | {} | Initial ruling  | Establishes initial decision authority for the declared scope. | [Decision](#decision)   |'.format(
-                latest_class.ljust(12)
-            ),
+            f'| 1.0     | 2026-05-12 | {latest_class.ljust(12)} | Initial ruling  | Establishes initial decision authority for the declared scope. | [Decision](#decision)   |',
             '',
         ]
     )
