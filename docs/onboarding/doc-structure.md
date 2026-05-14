@@ -67,7 +67,6 @@ Key entries:
 - [adr/README.md](../adr/README.md): Architecture Decision Records hub.
 - [adr/adr-index.md](../adr/adr-index.md): Active ADR index and status.
 - [docs/adr/archive/](../adr/archive/): Superseded ADRs.
-- [docs/adr/reports/](../adr/reports/): ADR audit and supporting analysis.
 - [docs/adr/templates/](../adr/templates/): ADR templates.
 - [guides/README.md](../guides/README.md): Developer guides (see registry).
 - [planning/README.md](../planning/README.md): Roadmap and execution.
@@ -95,7 +94,7 @@ Key entries:
 - **archive/**: Superseded ADRs retained for history.
 - **reports/**: Audit report and supporting analysis sections.
 
-See [ADR Index (di-effect-core)](../adr/adr-index.md) for the canonical list and status.
+See [ADR Index](../adr/adr-index.md) for the canonical list and status.
 
 ---
 

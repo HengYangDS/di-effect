@@ -52,42 +52,6 @@ All Docs
    ../adr/adr-dependency-map
    ../adr/adr-index
    ../adr/archive/adr-019-visualization
-   ../adr/reports/adr-audit-report
-   ../adr/reports/adr-audit-report/aar-001-executive-intent
-   ../adr/reports/adr-audit-report/aar-002-first-principles-frame
-   ../adr/reports/adr-audit-report/aar-003-hard-constraints-and-optimization-objectives
-   ../adr/reports/adr-audit-report/aar-004-decision-precedence
-   ../adr/reports/adr-audit-report/aar-005-optimization-model
-   ../adr/reports/adr-audit-report/aar-006-non-goals
-   ../adr/reports/adr-audit-report/aar-007-scope-and-inputs
-   ../adr/reports/adr-audit-report/aar-008-method-overview
-   ../adr/reports/adr-audit-report/aar-009-analysis-trace-evidence-walkthrough
-   ../adr/reports/adr-audit-report/aar-010-archive-adr-delta-analysis-historical-inputs
-   ../adr/reports/adr-audit-report/aar-011-core-invariants-non-negotiables
-   ../adr/reports/adr-audit-report/aar-012-mece-axes
-   ../adr/reports/adr-audit-report/aar-013-mece-and-overlap-diagnostics
-   ../adr/reports/adr-audit-report/aar-014-merge-split-and-new-adr-assessment
-   ../adr/reports/adr-audit-report/aar-015-proof-obligations-and-quality-gates
-   ../adr/reports/adr-audit-report/aar-016-ci-verification-matrix
-   ../adr/reports/adr-audit-report/aar-017-gap-register
-   ../adr/reports/adr-audit-report/aar-018-ssot-drift-scan-core-guides
-   ../adr/reports/adr-audit-report/aar-019-design-corrections
-   ../adr/reports/adr-audit-report/aar-020-field-metaphor-audit
-   ../adr/reports/adr-audit-report/aar-021-target-architecture
-   ../adr/reports/adr-audit-report/aar-022-pipeline-dsl-and-orchestration-alignment-extension-only
-   ../adr/reports/adr-audit-report/aar-023-integration-architecture-pattern-set
-   ../adr/reports/adr-audit-report/aar-024-adapter-template-canonical
-   ../adr/reports/adr-audit-report/aar-025-minimal-app-workflow-and-anti-patterns
-   ../adr/reports/adr-audit-report/aar-026-constraint-to-adr-traceability-matrix
-   ../adr/reports/adr-audit-report/aar-027-optimization-mapping-before-to-after
-   ../adr/reports/adr-audit-report/aar-028-post-029-adr-snapshot
-   ../adr/reports/adr-audit-report/aar-029-adr-set-shape-snapshot
-   ../adr/reports/adr-audit-report/aar-030-adr-ordering-plan
-   ../adr/reports/adr-audit-report/aar-031-future-adr-extension-guide
-   ../adr/reports/adr-audit-report/aar-032-next-step-plan-sustainment-and-expansion
-   ../adr/reports/adr-audit-report/aar-033-conclusion
-   ../adr/reports/adr-audit-report/aar-034-acceptance-summary
-   ../adr/reports/adr-audit-report/aar-035-execution-status
    ../adr/templates/adr-template
    ../api/di_effect_cli
    ../api/di_effect_core
@@ -144,6 +108,7 @@ All Docs
    ../dec/archive/dec-007-provider-boundary-and-single-master-enforcement
    ../dec/dec-code-links
    ../dec/dec-dependency-map
+   ../dec/dec-index
    ../dec/templates/dec-template
    ../guides/README
    ../guides/data-platform/README

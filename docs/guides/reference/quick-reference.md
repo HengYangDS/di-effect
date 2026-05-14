@@ -282,7 +282,7 @@ first with `di = di.use(Injector())`.
   - [ADR-033 cycle policy](../../adr/accepted/adr-033-dependency-cycle-policy.md)
   - [ADR-038 repo
     ontology](../../adr/accepted/adr-038-repo-ontology-and-projection-control-plane.md)
-  - [ADR-039 subject-transition kernel](../../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md)
+  - [ADR-039 subject-transition kernel][ref-25]
   - [ADR-040 package
     topology](../../adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md)
   - [ADR-041 package
@@ -591,7 +591,7 @@ async def run_async() -> Any:
   `di-effect policy run`.
 - Preview gate list: `di-effect policy run --list` (`--json` for machine output).
 - Build target gate: [RUN-08](runbook-registry.md) (Hatch wheel include/sources) via
-  `packages/di-effect-tooling/src/di_effect_tooling/repo/package/cli/metadata/build.py`
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/package/cli/metadata/checks.py`
   ([source][ref-7]).
 - Metadata sync: [RUN-66](runbook-registry.md) (package metadata) via
   `packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/consistency`
@@ -601,7 +601,7 @@ async def run_async() -> Any:
 - Command literal guard: `di-effect repo check policy command-literals`
   ([command_literals.py][ref-10]).
 - Format selection guard: `di-effect repo check quality format-selection` ([selection.py][ref-11]).
-- Metadata block lint: [SSOT-26](runbook-registry.md) ([ssot_metadata.py][ref-12]) in
+- Metadata block lint: [SSOT-26](runbook-registry.md) ([quality.py][ref-12]) in
   [Runbook Registry](runbook-registry.md).
 
 ---
@@ -692,7 +692,7 @@ Total: 38 days (code) + 27-33 days (docs) = 65-71 days
 [ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py
 [ref-10]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/command_surfaces/literals.py
 [ref-11]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/format/selection.py
-[ref-12]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/quality/ssot_metadata.py
+[ref-12]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py
 [ref-13]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/compliance/reporting/control.py
 [ref-14]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/compliance/reporting/diff.py
 [ref-15]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/compliance/reporting/format_migration.py
@@ -706,10 +706,11 @@ Total: 38 days (code) + 27-33 days (docs) = 65-71 days
 [ref-22]: ../usage/application-patterns/system-spec-and-pipeline-patterns.md#specissue-filter-and-format---minimal-example
 [ref-23]: ../usage/application-patterns/system-spec-and-pipeline-patterns.md#systemspec-validation---deterministic-checks
 [ref-24]: ../usage/application-patterns/system-spec-and-pipeline-patterns.md#spec-fingerprint-and-injector-cache---minimal-example
+[ref-25]: ../../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
 [ref-3]: ../../../examples/foundations/dependency_injection/injector_async.py
 [ref-4]: ../../adr/accepted/adr-020-enterprise-architecture.md
 [ref-5]: ../../adr/accepted/adr-031-field-capability-absorption.md
 [ref-6]: ../../adr/accepted/adr-032-python-portability-boundary.md
-[ref-7]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/package/cli/metadata/build.py
+[ref-7]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/package/cli/metadata/checks.py
 [ref-8]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/consistency/sync_metadata.py
 [ref-9]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/build/sync_targets.py

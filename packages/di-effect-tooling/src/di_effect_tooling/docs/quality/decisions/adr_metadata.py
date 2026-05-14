@@ -47,7 +47,7 @@ ADR_METADATA_SPEC = DecisionRecordMetadataSpec(
     frontmatter_required_fields=CANONICAL_DECISION_FRONTMATTER_FIELDS,
     frontmatter_nonempty_fields=CANONICAL_DECISION_FRONTMATTER_NONEMPTY_FIELDS,
     frontmatter_allowed_fields=CANONICAL_DECISION_FRONTMATTER_FIELDS,
-    readme_covers_all_records=True,
+    readme_covers_all_records=False,
 )
 
 # ============================================================================

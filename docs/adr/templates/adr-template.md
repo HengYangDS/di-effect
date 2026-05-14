@@ -38,8 +38,7 @@ links:
 > **Usage**: \[Start from invariants and assumptions, then constraints and design; state explicit
 > in/out-of-scope; remove optional sections instead of labeling them; keep SSOT references\]
 >
-> **Operating Model**: Follow
-> [Decision Record Operating Model](../../guides/reference/decision-record-operating-model.md).
+> **Operating Model**: Follow [Decision Record Operating Model][ref-2].
 
 ---
 
@@ -435,3 +434,4 @@ Evidence must point to a body section, spec, proof, registry, or review artifact
 | 1.0     | YYYY-MM-DD | Accepted     | Initial ruling                       | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
 [ref-1]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-2]: ../../guides/reference/decision-record-operating-model.md

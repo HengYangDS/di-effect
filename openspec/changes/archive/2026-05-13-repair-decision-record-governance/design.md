@@ -97,7 +97,7 @@ when all of the following are true:
 - Changed-scope policy passes after the closeout plan is added.
 
 The human review and archive route is tracked in
-[`docs/operations/decision-record-closeout-plan.md`](../../../docs/operations/decision-record-closeout-plan.md).
+[`docs/operations/decision-record-closeout-plan.md`][ref-1].
 
 ---
 
@@ -105,3 +105,5 @@ The human review and archive route is tracked in
 
 - None for this change; future work can decide whether ADR frontmatter should become a canonical
   machine header after the current body-metadata contract is stable.
+
+[ref-1]: ../../../docs/operations/decision-record-closeout-plan.md

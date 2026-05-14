@@ -20,17 +20,62 @@ This report summarizes freshness compliance for governed documentation. Rules ar
 
 <!-- DOC-AUTO: doc_freshness_audit -->
 
-- Governed docs: 549
+- Governed docs: 519
 - Stale (age): 0
-- Missing metadata: 5
+- Missing metadata: 58
 
-| Path                                                  | Class | Last Updated | Age (days) | Issue            |
-| ----------------------------------------------------- | ----- | ------------ | ---------- | ---------------- |
-| docs/dec/templates/dec-template.md                    | core  | missing      |            | missing metadata |
-| docs/studies/platform/governance/advanced-readme.md   | core  | missing      |            | missing metadata |
-| docs/studies/platform/governance/compliance-readme.md | core  | missing      |            | missing metadata |
-| docs/studies/platform/governance/release-readme.md    | core  | missing      |            | missing metadata |
-| docs/studies/platform/governance/sla-readme.md        | core  | missing      |            | missing metadata |
+| Path                                                                                              | Class | Last Updated | Age (days) | Issue            |
+| ------------------------------------------------------------------------------------------------- | ----- | ------------ | ---------- | ---------------- |
+| docs/adr/accepted/adr-001-immutability.md                                                         | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-002-effect-five-layer.md                                                    | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-003-effect-standardization.md                                               | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-004-di-run-return.md                                                        | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-005-scope-abstraction.md                                                    | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-006-constructor-injection.md                                                | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-007-exceptions-implementation.md                                            | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-008-backports-integration.md                                                | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-009-type-variable-management.md                                             | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-010-async-processing.md                                                     | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-011-observability-strategy.md                                               | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-012-thread-safety.md                                                        | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-013-progressive-compilation.md                                              | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-014-parallel-resolution.md                                                  | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-015-opentelemetry.md                                                        | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-016-global-cache.md                                                         | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-017-hkt-simulation.md                                                       | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-018-graph-persistence.md                                                    | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-020-enterprise-architecture.md                                              | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-021-config-dsl-syntax-sugar.md                                              | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-022-operator-overloading.md                                                 | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-023-result-type-definition.md                                               | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-024-result-extensions.md                                                    | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-025-optional-dependencies.md                                                | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-026-serialization-strategy.md                                               | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-027-hook-contracts.md                                                       | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-028-error-channel-policy.md                                                 | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-029-mapbackend-strategy.md                                                  | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-030-dependency-key-policy.md                                                | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-031-field-capability-absorption.md                                          | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-032-python-portability-boundary.md                                          | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-033-dependency-cycle-policy.md                                              | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-034-pipeline-dsl-specification.md                                           | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-035-orchestration-adapter-contract.md                                       | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-036-resource-limits-placement.md                                            | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-037-ir-foundation-and-audit-envelope.md                                     | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-038-repo-ontology-and-projection-control-plane.md                           | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md                      | core  | missing      |            | missing metadata |
+| docs/adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md                            | core  | missing      |            | missing metadata |
+| docs/adr/archive/adr-019-visualization.md                                                         | core  | missing      |            | missing metadata |
+| docs/adr/templates/adr-template.md                                                                | core  | missing      |            | missing metadata |
+| docs/dec/accepted/dec-001-open-spec-governance.md                                                 | core  | missing      |            | missing metadata |
+| docs/dec/accepted/dec-003-architecture-tooling-likec4.md                                          | core  | missing      |            | missing metadata |
+| docs/dec/accepted/dec-004-architecture-checks-python.md                                           | core  | missing      |            | missing metadata |
+| docs/dec/accepted/dec-008-openspec-only-sdd-toolchain.md                                          | core  | missing      |            | missing metadata |
+| docs/dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md             | core  | missing      |            | missing metadata |
+| docs/dec/accepted/dec-010-whole-repo-structural-compression-and-reuse-first-execution.md          | core  | missing      |            | missing metadata |
+| docs/dec/accepted/dec-011-single-command-plane-and-directive-driven-convergence.md                | core  | missing      |            | missing metadata |
+| docs/dec/archive/dec-002-architecture-tooling-structurizr.md                                      | core  | missing      |            | missing metadata |
 
 <!-- /DOC-AUTO -->
 
@@ -153,7 +198,7 @@ the parent file as the entry point.
 
 ### ADR Summary
 
-- Canonical list: [ADR Index (di-effect-core)](../adr/adr-index.md).
+- Canonical list: [ADR Index](../adr/adr-index.md).
 - Status counts are tracked in the status metrics block above.
 
 ### Technical Architecture

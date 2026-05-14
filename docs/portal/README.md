@@ -37,8 +37,8 @@ with its own contracts, ownership, and quality gates.
 | ------------------------- | ----------------------------------------------------------- | ----------------------------------------------- |
 | **Architecture** (7 docs) | [Framework Overview](../architecture/framework-overview.md) | Normative design layers, type system, lifecycle |
 | **Guides** (70 docs)      | [Guides Index](../guides/README.md)                         | Data-platform, reference, usage guides          |
-| **ADR** (80 docs)         | [ADR Index](../adr/README.md)                               | Architecture Decision Records                   |
-| **DEC** (9 docs)          | [DEC Index](../dec/README.md)                               | Design & Engineering Conventions                |
+| **ADR**                   | [ADR Index](../adr/adr-index.md)                            | Architecture Decision Records                   |
+| **DEC**                   | [DEC Index](../dec/dec-index.md)                            | Tooling and process decisions                   |
 | **Operations** (32 docs)  | [CI Contract](../operations/ci-contract.md)                 | CI, deployment, blueprint, agentic workspace    |
 | **Planning** (54 docs)    | [Planning Index](../planning/README.md)                     | Cutover, ecosystem, IR plans                    |
 | **Research** (257 docs)   | [Research Index](../studies/README.md)                      | Platform studies, vendor evaluations            |

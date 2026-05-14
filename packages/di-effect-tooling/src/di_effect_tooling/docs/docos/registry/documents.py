@@ -375,8 +375,13 @@ def _resolve_doc_type(
     existing: Mapping[str, object],
 ) -> str:
     domain_code = _domain_code(domain)
-    if _is_decision_record_path(rel_path, domain_code):
-        return 'decision'
+    decision_type = (
+        'decision'
+        if _is_decision_record_path(rel_path, domain_code)
+        else _decision_support_doc_type(rel_path, domain_code)
+    )
+    if decision_type:
+        return decision_type
     existing_type = str(existing.get('type') or '').strip().lower()
     if existing_type:
         return existing_type
@@ -392,6 +397,21 @@ def _resolve_doc_type(
     if rel_path.startswith('guides/'):
         return 'guide'
     return 'spec'
+
+
+def _decision_support_doc_type(rel_path: str, domain_code: str) -> str:
+    if domain_code not in {'ADR', 'DEC'}:
+        return ''
+    prefix = domain_code.lower()
+    lowered = rel_path.lower()
+    if lowered in {f'{prefix}/readme.md', f'{prefix}/{prefix}-index.md'}:
+        return 'index'
+    if lowered in {
+        f'{prefix}/{prefix}-code-links.md',
+        f'{prefix}/{prefix}-dependency-map.md',
+    }:
+        return 'reference'
+    return ''
 
 
 def _is_decision_record_path(rel_path: str, domain_code: str) -> bool:

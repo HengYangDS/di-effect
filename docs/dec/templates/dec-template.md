@@ -22,13 +22,13 @@ links:
 - **Decision Version**: X.Y
 - **Decision Change Date**: YYYY-MM-DD
 - **Scope**: [SDD workflow | Modeling tools | Quality tooling | Control plane | ...]
-- **Reference map**: [DEC Index](../README.md)
+- **Reference map**: [DEC Index](../dec-index.md)
 
 Reference maps:
 
 - [ADR Index](../../adr/README.md)
 - [OpenSpec Change Workflow](../../../openspec/changes/README.md)
-- [Decision Record Operating Model](../../guides/reference/decision-record-operating-model.md)
+- [Decision Record Operating Model][ref-1]
 
 ---
 
@@ -80,7 +80,7 @@ Key implementation details or migration steps.
 ## Related
 
 - ADRs: [ADR Index](../../adr/README.md); related file example: `../../adr/accepted/adr-nnn-slug.md`
-- DECs: [DEC Index](../README.md); sibling file example: `../accepted/dec-nnn-slug.md`
+- DECs: [DEC Index](../dec-index.md); sibling file example: `../accepted/dec-nnn-slug.md`
 - OpenSpec changes: [OpenSpec change workflow](../../../openspec/changes/README.md) (if applicable)
 
 ---
@@ -114,3 +114,5 @@ Evidence must point to a body section, spec, proof, registry, or review artifact
 | Version | Date       | Change Class | Authority Delta | Evidence                                    |
 | ------- | ---------- | ------------ | --------------- | ------------------------------------------- |
 | 1.0     | YYYY-MM-DD | Accepted     | Initial ruling  | [Context](#context) + [Decision](#decision) |
+
+[ref-1]: ../../guides/reference/decision-record-operating-model.md

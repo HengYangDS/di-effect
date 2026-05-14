@@ -45,11 +45,13 @@ The canonical host env contract lives in [host_env.toml](../../.config/tooling/r
 and [pixi.toml](../../pixi.toml) plus the tracked lock [pixi.lock](../../pixi.lock). `pixi`
 materializes the host env under `.pixi/envs/di-effect` for the active worktree. `apply` replays the
 locked pixi environment, performs the lock-first `dev` sync, and records the local requirements
-proof used by `doctor`. .pixi/ is a root-local ignored tool materialization, not a `var/` artifact
-bucket. The repository no longer treats `.venv`, `venv`, or `var/venvs/dev` as canonical development
-surfaces. Do not run `uv run`, `uv sync`, `uv lock`, `uv add`, `uv remove`, or `uv venv` from repo
-root. Those commands treat the root `pyproject.toml` as a uv project and materialize `.venv/` plus
-`uv.lock`. If `uv` is needed at root, keep it to `uvx`, `uv tool`, or `uv pip ...`.
+proof used by `doctor`. It also writes the environment-local `bin/di-effect` command shim, so
+`pixi shell -e di-effect` and IDE env PATHs resolve the public command plane. .pixi/ is a root-local
+ignored tool materialization, not a `var/` artifact bucket. The repository no longer treats `.venv`,
+`venv`, or `var/venvs/dev` as canonical development surfaces. Do not run `uv run`, `uv sync`,
+`uv lock`, `uv add`, `uv remove`, or `uv venv` from repo root. Those commands treat the root
+`pyproject.toml` as a uv project and materialize `.venv/` plus `uv.lock`. If `uv` is needed at root,
+keep it to `uvx`, `uv tool`, or `uv pip ...`.
 
 ---
 
@@ -63,6 +65,8 @@ If you want plain `python` in your shell to point at the canonical env, activate
 environment with `pixi shell -e di-effect`. This command ensures the canonical interpreter exists,
 syncs the locked `dev` requirements when the local proof is stale, and prints the interpreter path.
 Use `di-effect env apply` when you want the full host-env status report in addition to convergence.
+After `apply`, the same activated env also exposes the public `di-effect` command through its
+environment-local shim.
 
 After the canonical env is available, use the public `di-effect ...` command plane for repository
 workflows.

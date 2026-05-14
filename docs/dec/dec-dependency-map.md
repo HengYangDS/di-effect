@@ -7,7 +7,7 @@ Date: 2026-05-12
 
 - **Status**: Active
 - **Last Updated**: 2026-05-12
-- **Reference map**: [DEC Index](README.md)
+- **Reference map**: [DEC Index](dec-index.md)
 
 This map lists DEC-to-DEC references for impact analysis. It is a navigation aid, not a replacement
 for the decision text inside each DEC.

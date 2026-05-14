@@ -66,6 +66,8 @@ def _host_env_status(root: Path) -> HostEnvStatus:
         requirements_synced=True,
         sync_proof_path=str(root / '.state' / 'host-env' / 'dev.json'),
         requirements_hash='abc123',
+        command_path=str(root / '.pixi' / 'envs' / 'di-effect' / 'bin' / 'di-effect'),
+        command_ready=True,
         issues=(),
     )
 

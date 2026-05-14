@@ -23,7 +23,7 @@ links:
 - **Decision Change Date**: 2026-05-12
 - **Superseded By**: DEC-003
 - **Scope**: Architecture modeling | Historical tooling baseline
-- **Reference map**: [DEC Index](../README.md)
+- **Reference map**: [DEC Index](../dec-index.md)
 
 ## Summary
 

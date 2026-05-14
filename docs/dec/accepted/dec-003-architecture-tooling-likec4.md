@@ -23,7 +23,7 @@ links:
 - **Decision Change Date**: 2026-05-12
 - **Supersedes**: DEC-002
 - **Scope**: Architecture modeling | Diagram generation | Tooling configuration
-- **Reference map**: [DEC Index](../README.md)
+- **Reference map**: [DEC Index](../dec-index.md)
 
 ## Summary
 

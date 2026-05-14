@@ -307,18 +307,6 @@ def test_rewrites_semantic_retired_canonical_paths(tmp_path: Path) -> None:
                 'from = "operations/blueprint/bp-016-p8-final-acceptance-and-baseline-freeze.md"',
                 'to = "operations/blueprint/bp-016-acceptance-closeout-and-baseline-freeze.md"',
                 '',
-                '[[redirects]]',
-                'from = "adr/reports/adr-audit-report/aar-021-target-end-state-final-design.md"',
-                'to = "adr/reports/adr-audit-report/aar-021-target-architecture.md"',
-                '',
-                '[[redirects]]',
-                'from = "adr/reports/adr-audit-report/aar-028-post-029-adrs-current.md"',
-                'to = "adr/reports/adr-audit-report/aar-028-post-029-adr-snapshot.md"',
-                '',
-                '[[redirects]]',
-                'from = "adr/reports/adr-audit-report/aar-029-final-adr-shape-current.md"',
-                'to = "adr/reports/adr-audit-report/aar-029-adr-set-shape-snapshot.md"',
-                '',
             ]
         ),
     )
@@ -342,19 +330,6 @@ def test_rewrites_semantic_retired_canonical_paths(tmp_path: Path) -> None:
         root / 'docs/operations/blueprint/bp-016-acceptance-closeout-and-baseline-freeze.md',
         '# Blueprint 16\n',
     )
-    write_text_fixture(
-        root / 'docs/adr/reports/adr-audit-report/aar-021-target-architecture.md',
-        '# AAR 21\n',
-    )
-    write_text_fixture(
-        root / 'docs/adr/reports/adr-audit-report/aar-028-post-029-adr-snapshot.md',
-        '# AAR 28\n',
-    )
-    write_text_fixture(
-        root / 'docs/adr/reports/adr-audit-report/aar-029-adr-set-shape-snapshot.md',
-        '# AAR 29\n',
-    )
-
     readme = root / 'README.md'
     readme.write_text(
         '\n'.join(
@@ -366,9 +341,6 @@ def test_rewrites_semantic_retired_canonical_paths(tmp_path: Path) -> None:
                 '- [E4](docs/planning/ecosystem/eco-004-full-picture-progress.md)',
                 '- [Alignment](docs/planning/ecosystem/ecosystem-plan/alignment-with-final-design-ssot.md)',
                 '- [B16](docs/operations/blueprint/bp-016-p8-final-acceptance-and-baseline-freeze.md)',
-                '- [A21](docs/adr/reports/adr-audit-report/aar-021-target-end-state-final-design.md)',
-                '- [A28](docs/adr/reports/adr-audit-report/aar-028-post-029-adrs-current.md)',
-                '- [A29](docs/adr/reports/adr-audit-report/aar-029-final-adr-shape-current.md)',
                 '',
             ]
         ),
@@ -385,9 +357,6 @@ def test_rewrites_semantic_retired_canonical_paths(tmp_path: Path) -> None:
     assert (
         '(docs/operations/blueprint/bp-016-acceptance-closeout-and-baseline-freeze.md)' in rewritten
     )
-    assert '(docs/adr/reports/adr-audit-report/aar-021-target-architecture.md)' in rewritten
-    assert '(docs/adr/reports/adr-audit-report/aar-028-post-029-adr-snapshot.md)' in rewritten
-    assert '(docs/adr/reports/adr-audit-report/aar-029-adr-set-shape-snapshot.md)' in rewritten
 
 
 def test_explicit_repo_mappings_do_not_duplicate_control_plane_redirects() -> None:

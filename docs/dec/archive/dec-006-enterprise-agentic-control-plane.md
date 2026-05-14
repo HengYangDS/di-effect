@@ -25,7 +25,7 @@ links:
 - **Decision Change Date**: 2026-05-12
 - **Superseded By**: DEC-009
 - **Scope**: Historical control-plane model | Provider boundary | Archive
-- **Reference map**: [DEC Index](../README.md)
+- **Reference map**: [DEC Index](../dec-index.md)
 
 ## Summary
 
@@ -33,8 +33,7 @@ links:
   boundary isolation via `ControlPlanePort`.
 - At the time of acceptance, the then-current master provider followed the pre-control-plane
   authority model.
-- The active collaboration model is now defined by
-  [DEC-009](../accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md).
+- The active collaboration model is now defined by [DEC-009][ref-6].
 - Keep OpenSpec as repo-level design governance and enforce Docker-first runtime execution.
 - Provider adapters (GitLab and any historical second-authority residue) are pluggable through
   `WorkProvider` boundary.
@@ -59,8 +58,7 @@ explicit to support human + multi-agent collaboration and cross-dialog recoverab
 - OpenSpec documents remain mandatory for durable design and change governance.
 - Docker-first runtime is mandatory for policy and release-critical workflows.
 - The original target state assumed no compatibility residue after cutover acceptance; this was
-  relaxed and redefined in a follow-up decision by
-  [DEC-009](../accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md).
+  relaxed and redefined in a follow-up decision by [DEC-009][ref-7].
 
 ---
 
@@ -110,3 +108,5 @@ explicit to support human + multi-agent collaboration and cross-dialog recoverab
 [ref-3]: ../../../openspec/specs/control-plane-coordination/spec.md
 [ref-4]: ../../../openspec/specs/provider-boundaries/spec.md
 [ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/work_tracking/
+[ref-6]: ../accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md
+[ref-7]: ../accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md

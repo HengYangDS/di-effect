@@ -30,7 +30,7 @@ DEC_METADATA_SPEC = DecisionRecordMetadataSpec(
     accepted_root=Path('docs/dec/accepted'),
     archive_root=Path('docs/dec/archive'),
     readme_path=Path('docs/dec/README.md'),
-    index_path=None,
+    index_path=Path('docs/dec/dec-index.md'),
     dependency_map_path=Path('docs/dec/dec-dependency-map.md'),
     required_fields=(
         'Decision Makers',
@@ -45,7 +45,7 @@ DEC_METADATA_SPEC = DecisionRecordMetadataSpec(
     frontmatter_required_fields=CANONICAL_DECISION_FRONTMATTER_FIELDS,
     frontmatter_nonempty_fields=CANONICAL_DECISION_FRONTMATTER_NONEMPTY_FIELDS,
     frontmatter_allowed_fields=CANONICAL_DECISION_FRONTMATTER_FIELDS,
-    readme_covers_all_records=True,
+    readme_covers_all_records=False,
 )
 
 # ============================================================================

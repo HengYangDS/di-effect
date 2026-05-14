@@ -24,7 +24,7 @@ links:
 - **Decision Change Date**: 2026-05-12
 - **Superseded By**: DEC-008
 - **Scope**: Historical SDD tooling selection | Archive
-- **Reference map**: [DEC Index](../README.md)
+- **Reference map**: [DEC Index](../dec-index.md)
 
 ## Summary
 

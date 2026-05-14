@@ -23,7 +23,7 @@ links:
 - **Decision Change Date**: 2026-05-12
 - **Supersedes**: DEC-005
 - **Scope**: SDD toolchain | OpenSpec runtime | MCP/IDE bridge boundary
-- **Reference map**: [DEC Index](../README.md)
+- **Reference map**: [DEC Index](../dec-index.md)
 
 ## Summary
 

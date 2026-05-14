@@ -24,7 +24,7 @@ links:
 - **Decision Version**: 1.0
 - **Decision Change Date**: 2026-04-18
 - **Scope**: Kernel convergence | Tooling policy | Whole-repo execution posture
-- **Reference map**: [DEC Index](../README.md)
+- **Reference map**: [DEC Index](../dec-index.md)
 
 Reference maps:
 
@@ -138,7 +138,7 @@ Indicative planning baseline for the active convergence program:
   ../../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
   ```
 
-- DECs: [DEC Index](../README.md); related file:
+- DECs: [DEC Index](../dec-index.md); related file:
   `../accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md`
 - OpenSpec changes: [OpenSpec change workflow](../../../openspec/changes/README.md)
 

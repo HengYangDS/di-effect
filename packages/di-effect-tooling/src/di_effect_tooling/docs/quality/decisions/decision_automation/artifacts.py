@@ -1,6 +1,6 @@
 """Decision-record derived artifact synchronization.
 
-Responsibility: render and check ADR/DEC README indexes and dependency maps from primary records.
+Responsibility: render and check ADR/DEC indexes and dependency maps from primary records.
 Usage: invoked by ``di-effect docs check quality decision-artifacts``.
 Boundary: derived Markdown block rendering only; primary record semantics stay in record files.
 """
@@ -58,23 +58,23 @@ _DecisionArtifactSpec = NamedTuple(
     '_DecisionArtifactSpec',
     [
         ('metadata', DecisionRecordMetadataSpec),
-        ('readme_replace_after', str),
-        ('readme_insert_before', str),
+        ('index_replace_after', str),
+        ('index_insert_before', str),
         ('dependency_map_replace_after', str),
         ('dependency_map_insert_before', str),
     ],
 )
 _ADR_ARTIFACT_SPEC = _DecisionArtifactSpec(
     metadata=ADR_METADATA_SPEC,
-    readme_replace_after='## Index\n',
-    readme_insert_before='---\n\n## How to Read',
+    index_replace_after='## Index\n',
+    index_insert_before='---\n\n## Reading Order',
     dependency_map_replace_after='By ADR:\n',
     dependency_map_insert_before='[ref-1]:',
 )
 _DEC_ARTIFACT_SPEC = _DecisionArtifactSpec(
     metadata=DEC_METADATA_SPEC,
-    readme_replace_after='## Index\n',
-    readme_insert_before='---\n\n## Boundary',
+    index_replace_after='## Index\n',
+    index_insert_before='---\n\n## Reading Order',
     dependency_map_replace_after='## Reference Map\n',
     dependency_map_insert_before='---\n\n## Maintenance Notes',
 )
@@ -102,7 +102,7 @@ def run(args: object) -> int:
     return emit_findings(
         'Decision artifacts',
         findings,
-        success_detail='ADR/DEC README indexes and dependency maps are synchronized',
+        success_detail='ADR/DEC indexes and dependency maps are synchronized',
         hint='Run `di-effect docs check quality decision-artifacts --update-derived`.',
     )
 
@@ -134,30 +134,32 @@ def _sync_family(
 ) -> Tuple[List[str], List[str]]:
     changed: List[str] = []
     findings: List[str] = []
-    readme_path = root / spec.metadata.readme_path
+    index_path = (
+        root / spec.metadata.index_path
+        if spec.metadata.index_path
+        else root / spec.metadata.readme_path
+    )
     map_path = (
         root / spec.metadata.dependency_map_path if spec.metadata.dependency_map_path else None
     )
-    readme_text = read_text(readme_path, encoding='utf-8')
-    next_readme = _replace_or_insert_block(
-        readme_text,
+    index_text = read_text(index_path, encoding='utf-8')
+    next_index = _replace_or_insert_block(
+        index_text,
         begin=_INDEX_BEGIN,
         end=_INDEX_END,
-        replace_after=spec.readme_replace_after,
-        insert_before=spec.readme_insert_before,
-        rendered=_render_readme_index(readme_path, spec.metadata.prefix, records),
-        path=readme_path,
+        replace_after=spec.index_replace_after,
+        insert_before=spec.index_insert_before,
+        rendered=_render_record_index(index_path, spec.metadata.prefix, records),
+        path=index_path,
         findings=findings,
     )
-    if next_readme is not None and next_readme != readme_text:
+    if next_index is not None and next_index != index_text:
         if update:
-            write_text(readme_path, next_readme, encoding='utf-8', newline='\n')
-            changed.append(_format_path(root, readme_path))
+            write_text(index_path, next_index, encoding='utf-8', newline='\n')
+            changed.append(_format_path(root, index_path))
         else:
             findings.append(
-                '{}: generated decision index is out of date'.format(
-                    _format_path(root, readme_path)
-                )
+                '{}: generated decision index is out of date'.format(_format_path(root, index_path))
             )
     if map_path is None:
         return changed, findings
@@ -262,8 +264,8 @@ def _join_bounded_block(prefix: str, block: str, suffix: str) -> str:
     return '{}\n\n{}\n\n{}'.format(prefix.rstrip(), block, suffix.lstrip('\n'))
 
 
-def _render_readme_index(
-    readme_path: Path,
+def _render_record_index(
+    index_path: Path,
     prefix: str,
     records: Sequence[_DecisionRecord],
 ) -> str:
@@ -276,7 +278,7 @@ def _render_readme_index(
     lines.extend(
         _markdown_table(
             [prefix, 'Title', 'Version', 'Changed', 'Reviewed'],
-            [_readme_cells(readme_path, record) for record in accepted],
+            [_index_cells(index_path, record) for record in accepted],
         )
     )
     lines.extend(
@@ -289,15 +291,15 @@ def _render_readme_index(
     lines.extend(
         _markdown_table(
             [prefix, 'Title', 'Version', 'Changed', 'Reviewed'],
-            [_readme_cells(readme_path, record) for record in superseded],
+            [_index_cells(index_path, record) for record in superseded],
         )
     )
     return '\n'.join(lines)
 
 
-def _readme_cells(readme_path: Path, record: _DecisionRecord) -> List[str]:
+def _index_cells(index_path: Path, record: _DecisionRecord) -> List[str]:
     return [
-        _record_link(readme_path, record),
+        _record_link(index_path, record),
         _escape_cell(record.title),
         record.decision_version,
         record.decision_changed,

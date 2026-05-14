@@ -22,7 +22,7 @@ links:
 - **Decision Version**: 1.1
 - **Decision Change Date**: 2026-05-12
 - **Scope**: Python architecture checks | Import boundaries | Quality tooling
-- **Reference map**: [DEC Index](../README.md)
+- **Reference map**: [DEC Index](../dec-index.md)
 
 ## Summary
 

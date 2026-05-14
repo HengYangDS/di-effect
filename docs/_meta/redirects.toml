@@ -221,24 +221,6 @@ remove_after_release = "vNext"
 reason = "semantic naming live-debt retirement blueprint rename"
 
 [[redirects]]
-from = "adr/reports/adr-audit-report/aar-021-target-end-state-final-design.md"
-to = "adr/reports/adr-audit-report/aar-021-target-architecture.md"
-remove_after_release = "vNext"
-reason = "semantic naming live-debt retirement ADR audit rename"
-
-[[redirects]]
-from = "adr/reports/adr-audit-report/aar-028-post-029-adrs-current.md"
-to = "adr/reports/adr-audit-report/aar-028-post-029-adr-snapshot.md"
-remove_after_release = "vNext"
-reason = "semantic naming live-debt retirement ADR audit rename"
-
-[[redirects]]
-from = "adr/reports/adr-audit-report/aar-029-final-adr-shape-current.md"
-to = "adr/reports/adr-audit-report/aar-029-adr-set-shape-snapshot.md"
-remove_after_release = "vNext"
-reason = "semantic naming live-debt retirement ADR audit rename"
-
-[[redirects]]
 from = "adr/current/"
 to = "adr/accepted/"
 match = "prefix"

@@ -3,7 +3,7 @@ Status: stable
 Date: 2026-04-14
 ---
 
-# ADR: Dependency Map - di-effect-core
+# ADR Dependency Map
 
 - **Status**: Active
 - **Last Updated**: 2026-05-12

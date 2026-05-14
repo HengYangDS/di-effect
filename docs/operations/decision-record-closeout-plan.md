@@ -87,10 +87,10 @@ DEC maps, ambiguous changelogs, stale registry roles, and hand-maintained revers
 
 Closeout requirement:
 
-- [x] ADR metadata check validates record shape, dates, status, ledger, README/index, and map
+- [x] ADR metadata check validates record shape, dates, status, ledger, family index, and map
   coverage.
-- [x] DEC metadata check validates record shape, frontmatter, dates, status, ledger, README, and map
-  coverage.
+- [x] DEC metadata check validates record shape, frontmatter, dates, status, ledger, family index,
+  and map coverage.
 - [x] Decision integrity validates registry status, supersession graph, and cross-family invariants.
 - [x] ADR/DEC implementation-link checks validate authored forward rows, concrete impact text, and
   derived reverse rows.

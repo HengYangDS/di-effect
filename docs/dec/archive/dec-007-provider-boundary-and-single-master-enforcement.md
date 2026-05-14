@@ -23,7 +23,7 @@ links:
 - **Decision Change Date**: 2026-05-12
 - **Superseded By**: DEC-009
 - **Scope**: Historical provider boundary enforcement | Archive
-- **Reference map**: [DEC Index](../README.md)
+- **Reference map**: [DEC Index](../dec-index.md)
 
 ## Summary
 

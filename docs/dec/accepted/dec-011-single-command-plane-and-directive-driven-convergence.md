@@ -27,7 +27,7 @@ links:
 - **Decision Version**: 1.2
 - **Decision Change Date**: 2026-05-13
 - **Scope**: Command plane | Collaboration runtime | Whole-repo convergence
-- **Reference map**: [DEC Index](../README.md)
+- **Reference map**: [DEC Index](../dec-index.md)
 
 Reference maps:
 
@@ -119,7 +119,7 @@ end state instead of continuing to stabilize residue.
 
 ## Related
 
-- DECs: [DEC Index](../README.md); related files:
+- DECs: [DEC Index](../dec-index.md); related files:
   `../accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md`,
   `../accepted/dec-010-whole-repo-structural-compression-and-reuse-first-execution.md`
 - Rules: [rules/agents/directives.md](../../../rules/agents/directives.md)

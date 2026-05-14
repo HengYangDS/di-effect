@@ -72,6 +72,25 @@ Use a DEC when a change modifies or establishes:
 
 ---
 
+## Family Surfaces
+
+ADR and DEC use the same family layout. The family README is a landing and operating guide; it is
+not the generated primary-record list.
+
+| Surface             | ADR                              | DEC                              | Role                                            |
+| ------------------- | -------------------------------- | -------------------------------- | ----------------------------------------------- |
+| Landing guide       | `docs/adr/README.md`             | `docs/dec/README.md`             | Boundary, author workflow, and artifact links   |
+| Record index        | `docs/adr/adr-index.md`          | `docs/dec/dec-index.md`          | Generated record list plus reading-order SSOT   |
+| Dependency map      | `docs/adr/adr-dependency-map.md` | `docs/dec/dec-dependency-map.md` | Decision-to-decision reference map              |
+| Implementation link | `docs/adr/adr-code-links.md`     | `docs/dec/dec-code-links.md`     | Authored forward links plus derived reverse map |
+| Template            | `docs/adr/templates/`            | `docs/dec/templates/`            | Starting shape for new primary records          |
+
+Generated decision-record indexes are synchronized into the record-index files only. A record family
+is out of sync when its README, record index, dependency map, implementation link registry, DocOS
+registry, and generated artifacts disagree about the active record set or authority boundary.
+
+---
+
 ## Lifecycle
 
 | Status     | Directory        | Meaning                                               | Rules                                   |
@@ -122,9 +141,9 @@ increment `Decision Version` and must not add a ledger row.
 
 Primary ADR/DEC records must use this table:
 
-| Version | Date       | Change Class | Authority Delta | Evidence                                                        |
-| ------- | ---------- | ------------ | --------------- | --------------------------------------------------------------- |
-| 1.0     | YYYY-MM-DD | Accepted     | Initial ruling  | [Problem Statement](#problem-statement) + [Decision](#decision) |
+| Version | Date       | Change Class | Authority Delta | Evidence                     |
+| ------- | ---------- | ------------ | --------------- | ---------------------------- |
+| 1.0     | YYYY-MM-DD | Accepted     | Initial ruling  | Problem Statement + Decision |
 
 The table is newest-first. `Authority Delta` states what changed in the ruling. `Evidence` points to
 the body section, linked spec, implementation proof, registry, or generated artifact that supports
@@ -173,8 +192,8 @@ Primary ADR and DEC files must have:
 - metadata block with status, dates, `Decision Version`, `Decision Change Date`,
   `Record Review Date`, scope, and reference map;
 - `Decision Change Ledger` table with newest semantic decision change first;
-- source-map coverage in README/index, dependency map, registry, and implementation link registry
-  when the decision binds implementation paths.
+- source-map coverage in the family index, dependency map, registry, and implementation link
+  registry when the decision binds implementation paths.
 
 Frontmatter is the machine-readable projection for both ADR and DEC primary records. Body metadata
 is the human-readable mirror. `date`, `decision_version`, `decision_changed`, and `record_reviewed`
@@ -258,8 +277,8 @@ or DEC edits do not have to rediscover the governance boundary.
 
 ## Maintenance Rules
 
-- Add or move a primary record only with its README/index, dependency map, implementation links, and
-  registry sync.
+- Add or move a primary record only with its family README, family index, dependency map,
+  implementation links, and registry sync.
 - Prefer updating an existing decision over adding a new one when the subject and authority boundary
   are unchanged.
 - Use `di-effect docs decision update --from-version ... --dry-run` before every semantic decision
@@ -276,6 +295,7 @@ or DEC edits do not have to rediscover the governance boundary.
 
 | Version | Date       | Change                                                  |
 | ------- | ---------- | ------------------------------------------------------- |
+| 2.6     | 2026-05-13 | Define symmetric ADR/DEC family surfaces                |
 | 2.5     | 2026-05-13 | Reject broad-only ledger evidence anchors               |
 | 2.4     | 2026-05-13 | Require concrete ledger evidence in history gates       |
 | 2.3     | 2026-05-13 | Require machine-truth ordering and concrete link impact |

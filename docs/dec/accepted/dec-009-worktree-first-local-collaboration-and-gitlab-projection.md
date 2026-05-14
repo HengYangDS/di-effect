@@ -23,7 +23,7 @@ links:
 - **Decision Change Date**: 2026-05-13
 - **Supersedes**: DEC-006, DEC-007
 - **Scope**: Collaboration workflow | Worktree parallelism | GitLab projection
-- **Reference map**: [DEC Index](../README.md)
+- **Reference map**: [DEC Index](../dec-index.md)
 
 ## Summary
 

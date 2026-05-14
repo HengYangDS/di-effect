@@ -79,15 +79,18 @@ def run_decision_record_metadata(
     selected_paths = selected_markdown_paths(raw_paths, default_root=spec.root)
     primary_files = _selected_primary_record_files(root, spec, selected_paths, raw_paths)
     all_primary_files = _all_primary_record_files(root, spec)
-    accepted_ids = _ids_from_files(root / spec.accepted_root, spec.prefix)
     all_ids = _ids_from_primary_files(all_primary_files, spec.prefix)
 
     findings: List[str] = []
     for path in primary_files:
         findings.extend(_primary_record_findings(root, spec, path))
 
-    if _should_check_navigation(raw_paths, selected_paths, root / spec.readme_path):
-        readme_ids = all_ids if spec.readme_covers_all_records else accepted_ids
+    if spec.readme_covers_all_records and _should_check_navigation(
+        raw_paths,
+        selected_paths,
+        root / spec.readme_path,
+    ):
+        readme_ids = all_ids
         findings.extend(
             _coverage_findings(
                 root / spec.readme_path,

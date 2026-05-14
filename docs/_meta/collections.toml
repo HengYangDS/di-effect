@@ -55,7 +55,9 @@ description = "Architecture Decision Records and project decisions"
 entry_point = "docs/adr/README.md"
 entries = [
   "docs/adr/README.md",
+  "docs/adr/adr-index.md",
   "docs/dec/README.md",
+  "docs/dec/dec-index.md",
 ]
 
 [[collection]]

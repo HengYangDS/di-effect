@@ -55,7 +55,7 @@ def _complete_dec() -> str:
             '- **Decision Version**: 1.0',
             '- **Decision Change Date**: 2026-05-12',
             '- **Scope**: Demo',
-            '- **Reference map**: [DEC Index](../README.md)',
+            '- **Reference map**: [DEC Index](../dec-index.md)',
             '',
             '## Decision Change Ledger',
             '',
@@ -212,6 +212,10 @@ def test_decision_metadata_run_passes_complete_dec_record(
     record = _write(tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-demo.md', _complete_dec())
     _write(
         tmp_path / 'docs' / 'dec' / 'README.md',
+        '# DEC Records\n\n[DEC Index](dec-index.md)\n',
+    )
+    _write(
+        tmp_path / 'docs' / 'dec' / 'dec-index.md',
         '# DEC Index\n\n[DEC-001](accepted/dec-001-demo.md)\n',
     )
     _write(

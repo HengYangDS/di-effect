@@ -42,6 +42,8 @@
 - Keep the project interpreter on the canonical pixi host env (or the path printed by
   `di-effect env python --ensure`). Do not create repo-root `uv` project SDKs; they materialize
   `.venv/` and `uv.lock` beside the real root entry surfaces.
+- Run `di-effect env apply` after creating or repairing the canonical env so the env-local
+  `di-effect` command shim exists for activated shells and IDE terminal PATHs.
 - Do not rely on PyCharm language level for Python 3.6 compatibility. Current PyCharm releases
   support Python 3.9+ syntax in the IDE; use
   `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability` `py36.py`

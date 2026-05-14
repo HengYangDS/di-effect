@@ -77,7 +77,7 @@ machine-enforceable?
 - **No compatibility residue**: removed package names must not re-enter as alias packages,
   forwarding shells, or caller-preservation shields.
 - **Machine SSOT**: the active package topology is
-  [`.config/tooling/repo/package_metadata.toml`](../../../.config/tooling/repo/package_metadata.toml).
+  [`.config/tooling/repo/package_metadata.toml`][ref-1].
 
 ---
 
@@ -221,8 +221,7 @@ surfaces.
 ## References
 
 - [ADR-020](adr-020-enterprise-architecture.md): Enterprise Architecture and Ecosystem Layout
-- [ADR-039](adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md):
-  Unified Subject-Transition Kernel and Docker-First Local Persistence
+- [ADR-039][ref-2]: Unified Subject-Transition Kernel and Docker-First Local Persistence
 - [ADR-041](adr-041-mece-package-ontology-and-extension-modes.md): Target-State Package Ontology and
   Extension Modes
 - [Package Metadata Policy](../../guides/reference/package-metadata-policy.md)
@@ -239,3 +238,6 @@ surfaces.
 | 1.2     | 2026-04-11 | Amended      | Add `di-effect-contracts` as an active shared contracts host                       | [Decision](#decision) + [Operational Consequences](#operational-consequences) |
 | 1.1     | 2026-04-11 | Amended      | Replace flat position labels with `track + role`; mark perf as dissolution residue | [Decision](#decision) + [Rationale](#rationale)                               |
 | 1.0     | 2026-04-11 | Accepted     | Initial package topology and canonical host convergence decision                   | [Problem Statement](#problem-statement) + [Decision](#decision)               |
+
+[ref-1]: ../../../.config/tooling/repo/package_metadata.toml
+[ref-2]: adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
