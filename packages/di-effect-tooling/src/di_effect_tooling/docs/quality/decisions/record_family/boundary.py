@@ -16,7 +16,7 @@ from typing import Sequence
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.docs.decisions.records.codec import DECISION_RECORDS
 from di_effect_tooling.docs.quality.decisions.record_family.contract import (
-    DECISION_RECORD_METADATA_SPECS,
+    decision_record_metadata_specs,
 )
 from di_effect_tooling.docs.quality.decisions.record_family.model import DecisionRecordMetadataSpec
 from di_effect_tooling.docs.quality.decisions.record_family.registry import decision_authority_terms
@@ -42,7 +42,7 @@ def run(args: object) -> int:
     del args
     root = repo_root()
     findings: List[str] = []
-    for spec in DECISION_RECORD_METADATA_SPECS:
+    for spec in decision_record_metadata_specs(root):
         findings.extend(_family_boundary_findings(root, spec))
     return emit_findings(
         'Decision boundary',
@@ -55,7 +55,7 @@ def run(args: object) -> int:
 def decision_boundary_findings(root: Path) -> List[str]:
     """Return authority-boundary findings for all decision families."""
     findings: List[str] = []
-    for spec in DECISION_RECORD_METADATA_SPECS:
+    for spec in decision_record_metadata_specs(root):
         findings.extend(_family_boundary_findings(root, spec))
     return findings
 

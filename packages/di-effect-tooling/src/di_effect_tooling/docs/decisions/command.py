@@ -365,6 +365,11 @@ def _check(
 @app.command(name='report')
 def _report(
     ctx: typer.Context,
+    report_json: Optional[str] = typer.Option(
+        None,
+        '--report-json',
+        help='Write a schema-versioned machine report to this JSON path.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -384,6 +389,11 @@ def _staleness(
         90,
         '--review-window-days',
         help='Maximum age for Record Review Date before a record is reported as stale.',
+    ),
+    report_json: Optional[str] = typer.Option(
+        None,
+        '--report-json',
+        help='Write a schema-versioned machine report to this JSON path.',
     ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
@@ -410,6 +420,11 @@ def _drift(
         '--fail-on-findings',
         help='Exit non-zero when changed paths touch governed decision targets.',
     ),
+    report_json: Optional[str] = typer.Option(
+        None,
+        '--report-json',
+        help='Write a schema-versioned machine report to this JSON path.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -423,7 +438,12 @@ def _spot_check(
     records: Optional[str] = typer.Option(
         None,
         '--records',
-        help='Comma-separated decision ids to inspect; defaults to the high-authority sample.',
+        help='Comma-separated decision ids to inspect; defaults to a graph-derived sample.',
+    ),
+    report_json: Optional[str] = typer.Option(
+        None,
+        '--report-json',
+        help='Write a schema-versioned machine report to this JSON path.',
     ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
@@ -449,6 +469,11 @@ def _evidence_bundle(
         'HEAD',
         '--head-ref',
         help='Git head ref named in the policy evidence section.',
+    ),
+    report_json: Optional[str] = typer.Option(
+        None,
+        '--report-json',
+        help='Write a schema-versioned machine report to this JSON path.',
     ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
@@ -501,6 +526,11 @@ def _trace(  # noqa: PLR0913
         help='Filter to graph edges whose target contains this substring.',
     ),
     limit: int = typer.Option(100, '--limit', help='Maximum matching edges to display.'),
+    report_json: Optional[str] = typer.Option(
+        None,
+        '--report-json',
+        help='Write a schema-versioned machine report to this JSON path.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,

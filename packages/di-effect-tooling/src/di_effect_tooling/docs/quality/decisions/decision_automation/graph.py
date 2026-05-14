@@ -32,7 +32,7 @@ from di_effect_tooling.docs.quality.decisions.decision_automation.targets import
     process_surface_for_graph_target,
 )
 from di_effect_tooling.docs.quality.decisions.record_family.contract import (
-    DECISION_RECORD_METADATA_SPECS,
+    decision_record_metadata_specs,
 )
 from di_effect_tooling.docs.runtime.mdformat import format_strict_markdown
 from di_effect_tooling.docs.runtime.mdformat import resolve_mdformat_config_path
@@ -458,7 +458,9 @@ def _decision_references(record: DecisionGraphRecord) -> List[str]:
 def _all_record_ids(text: str) -> List[str]:
     seen = set()
     records: List[str] = []
-    prefixes = '|'.join(re.escape(spec.prefix) for spec in DECISION_RECORD_METADATA_SPECS)
+    prefixes = '|'.join(re.escape(spec.prefix) for spec in decision_record_metadata_specs())
+    if not prefixes:
+        return records
     for match in re.finditer(rf'\b({prefixes})-(\d{{3}})\b', text, re.IGNORECASE):
         record_id = f'{match.group(1).upper()}-{match.group(2)}'
         if record_id in seen:
@@ -469,7 +471,7 @@ def _all_record_ids(text: str) -> List[str]:
 
 
 def _record_families(records: Sequence[DecisionGraphRecord]) -> Tuple[str, ...]:
-    configured = tuple(spec.prefix for spec in DECISION_RECORD_METADATA_SPECS)
+    configured = tuple(spec.prefix for spec in decision_record_metadata_specs())
     present = sorted({_record_family(record.record_id) for record in records})
     extras = tuple(family for family in present if family not in configured)
     return configured + extras

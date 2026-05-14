@@ -17,6 +17,7 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.docs.decisions.lifecycle._review_support import DECISION_CLOSEOUT_GATES
 from di_effect_tooling.docs.quality.decisions.record_family.model import DecisionRecordFamilySpec
 from di_effect_tooling.docs.quality.decisions.record_family.model import DecisionRecordMetadataSpec
 from di_effect_tooling.docs.quality.decisions.record_family.registry import (
@@ -74,6 +75,9 @@ _README_REQUIRED_TOKENS = (
 )
 _SYSTEM_AUDIT_PATH = Path('docs/operations/decision-record-system-audit.md')
 _CLOSEOUT_PLAN_PATH = Path('docs/operations/decision-record-closeout-plan.md')
+_POLICY_DOCS_SLICE_PATH = Path(
+    'packages/di-effect-tooling/src/di_effect_tooling/repo/policy/catalog/slices/docs.py'
+)
 
 # ============================================================================
 # Public API
@@ -90,6 +94,7 @@ def run(args: object) -> int:
     findings.extend(_family_set_findings(families))
     findings.extend(_shared_contract_findings(families))
     findings.extend(_governance_document_findings(root))
+    findings.extend(_policy_catalog_gate_findings(root))
     for family in families:
         findings.extend(_family_surface_findings(root, family))
     return emit_findings(
@@ -148,6 +153,34 @@ def _read_optional_text(path: Path) -> str:
     if not path.is_file():
         return ''
     return read_text(path, encoding='utf-8')
+
+
+def _policy_catalog_gate_findings(root: Path) -> List[str]:
+    text = _read_optional_text(root / _POLICY_DOCS_SLICE_PATH)
+    if not text:
+        return []
+    findings: List[str] = []
+    for gate in DECISION_CLOSEOUT_GATES:
+        check_name = _decision_quality_check_name(gate)
+        if not check_name:
+            continue
+        expected = "build_docs_quality_check_command('{}')".format(check_name)
+        if expected not in text:
+            findings.append(
+                '{}: closeout gate `{}` is missing from docs policy catalog'.format(
+                    _POLICY_DOCS_SLICE_PATH.as_posix(),
+                    gate,
+                )
+            )
+    return findings
+
+
+def _decision_quality_check_name(gate: str) -> str:
+    prefix = 'di-effect docs check quality '
+    if not gate.startswith(prefix):
+        return ''
+    check_name = gate[len(prefix) :].strip()
+    return check_name if check_name.startswith('decision-') else ''
 
 
 def _shared_contract_findings(families: Sequence[DecisionRecordFamilySpec]) -> List[str]:

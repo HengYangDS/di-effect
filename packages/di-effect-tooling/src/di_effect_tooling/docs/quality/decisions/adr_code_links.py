@@ -11,21 +11,8 @@ Boundary: ADR registry configuration only; shared runtime lives in docs.quality.
 
 from di_effect_tooling.docs.quality.decisions.decision_code_links import DecisionCodeLinkSpec
 from di_effect_tooling.docs.quality.decisions.decision_code_links import run_decision_code_links
-from di_effect_tooling.docs.quality.decisions.record_family.contract import ADR_METADATA_SPEC
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-ADR_CODE_LINK_SPEC = DecisionCodeLinkSpec(
-    prefix=ADR_METADATA_SPEC.prefix,
-    registry_path=ADR_METADATA_SPEC.code_links_path,
-    accepted_root=ADR_METADATA_SPEC.accepted_root,
-    forward_heading='## ADR to Code Mapping',
-    reverse_heading='## Code to ADR Mapping',
-    reverse_path_label='Code Path',
-    end_heading='## Maintenance Notes',
-    display_name='ADR code links',
+from di_effect_tooling.docs.quality.decisions.record_family.contract import (
+    require_decision_record_metadata_spec,
 )
 
 # ============================================================================
@@ -35,4 +22,28 @@ ADR_CODE_LINK_SPEC = DecisionCodeLinkSpec(
 
 def run(args: object) -> int:
     """Run ADR/code-link registry validation."""
-    return run_decision_code_links(args, spec=ADR_CODE_LINK_SPEC)
+    return run_decision_code_links(args, spec=decision_code_link_spec())
+
+
+def decision_code_link_spec() -> DecisionCodeLinkSpec:
+    """Return the ADR implementation-link spec from the tracked family registry."""
+    return _code_link_spec()
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _code_link_spec() -> DecisionCodeLinkSpec:
+    metadata = require_decision_record_metadata_spec('ADR')
+    return DecisionCodeLinkSpec(
+        prefix=metadata.prefix,
+        registry_path=metadata.code_links_path,
+        accepted_root=metadata.accepted_root,
+        forward_heading='## ADR to Code Mapping',
+        reverse_heading='## Code to ADR Mapping',
+        reverse_path_label='Code Path',
+        end_heading='## Maintenance Notes',
+        display_name='ADR code links',
+    )

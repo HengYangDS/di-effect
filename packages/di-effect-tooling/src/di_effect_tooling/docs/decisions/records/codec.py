@@ -22,7 +22,10 @@ from typing import Tuple
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.docs.quality.decisions.record_family.contract import (
-    DECISION_RECORD_METADATA_SPECS,
+    decision_record_metadata_spec_for_prefix,
+)
+from di_effect_tooling.docs.quality.decisions.record_family.contract import (
+    decision_record_metadata_specs,
 )
 from di_effect_tooling.docs.quality.decisions.record_family.model import DecisionRecordMetadataSpec
 
@@ -83,8 +86,12 @@ class _DecisionRecordCodec:
     DATE_RE = DATE_RE
     VERSION_RE = VERSION_RE
 
-    def family_spec_for_prefix(self, prefix: str) -> Optional[DecisionRecordMetadataSpec]:
-        return _family_spec_for_prefix(prefix)
+    def family_spec_for_prefix(
+        self,
+        prefix: str,
+        root: Optional[Path] = None,
+    ) -> Optional[DecisionRecordMetadataSpec]:
+        return decision_record_metadata_spec_for_prefix(prefix, root)
 
     def normalize_record_id(self, value: str) -> str:
         return _normalize_record_id(value)
@@ -165,19 +172,12 @@ class _DecisionRecordCodec:
         return _format_path(root, path)
 
 
-def _family_spec_for_prefix(prefix: str) -> Optional[DecisionRecordMetadataSpec]:
-    """Return the configured decision-record family for ``prefix``."""
-    normalized = str(prefix or '').strip().upper()
-    for spec in DECISION_RECORD_METADATA_SPECS:
-        if spec.prefix == normalized:
-            return spec
-    return None
-
-
 def _normalize_record_id(value: str) -> str:
     """Return a canonical ``ADR-###`` or ``DEC-###`` record id token."""
     token = str(value or '').strip().upper()
-    prefixes = '|'.join(re.escape(spec.prefix) for spec in DECISION_RECORD_METADATA_SPECS)
+    prefixes = '|'.join(re.escape(spec.prefix) for spec in decision_record_metadata_specs())
+    if not prefixes:
+        return token
     match = re.match(rf'^({prefixes})[- ]?(\d{{1,4}})\b', token)
     if match is None:
         return token
@@ -188,7 +188,7 @@ def _locate_record(root: Path, record_id: str) -> Optional[DecisionRecordLocatio
     """Locate a primary ADR/DEC record in accepted or archive directories."""
     normalized = _normalize_record_id(record_id)
     kind = normalized.split('-', 1)[0] if '-' in normalized else ''
-    spec = _family_spec_for_prefix(kind)
+    spec = decision_record_metadata_spec_for_prefix(kind, root)
     if spec is None:
         return None
     for folder, directory in (('accepted', spec.accepted_root), ('archive', spec.archive_root)):
@@ -212,7 +212,7 @@ def _all_record_paths(root: Path, spec: DecisionRecordMetadataSpec) -> List[Path
 
 def _next_record_id(root: Path, prefix: str) -> Optional[str]:
     """Return the next available record id for ``prefix``."""
-    spec = _family_spec_for_prefix(prefix)
+    spec = decision_record_metadata_spec_for_prefix(prefix, root)
     if spec is None:
         return None
     highest = 0
@@ -234,7 +234,7 @@ def _new_record_path(
     """Return the canonical path for a new primary decision record."""
     normalized = _normalize_record_id(record_id)
     kind = normalized.split('-', 1)[0] if '-' in normalized else ''
-    spec = _family_spec_for_prefix(kind)
+    spec = decision_record_metadata_spec_for_prefix(kind, root)
     if spec is None:
         return None
     directory = spec.accepted_root if accepted else spec.archive_root

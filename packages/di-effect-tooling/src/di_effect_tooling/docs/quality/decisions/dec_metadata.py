@@ -10,7 +10,9 @@ Boundary: DEC rule configuration only; shared runtime lives in docs.quality.deci
 # ============================================================================
 
 from di_effect_tooling.docs.quality.decisions.decision_records import run_decision_record_metadata
-from di_effect_tooling.docs.quality.decisions.record_family.contract import DEC_METADATA_SPEC
+from di_effect_tooling.docs.quality.decisions.record_family.contract import (
+    require_decision_record_metadata_spec,
+)
 
 # ============================================================================
 # Public API
@@ -19,4 +21,8 @@ from di_effect_tooling.docs.quality.decisions.record_family.contract import DEC_
 
 def run(args: object) -> int:
     """Run DEC metadata validation over the selected DEC surface."""
-    return run_decision_record_metadata(args, spec=DEC_METADATA_SPEC, title='DEC metadata')
+    return run_decision_record_metadata(
+        args,
+        spec=require_decision_record_metadata_spec('DEC'),
+        title='DEC metadata',
+    )

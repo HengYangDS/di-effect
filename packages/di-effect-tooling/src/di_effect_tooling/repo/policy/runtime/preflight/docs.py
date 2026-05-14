@@ -176,6 +176,8 @@ _COMMAND_SUBCOMMANDS = frozenset(
     {
         'content',
         'docs',
+        'decision',
+        'drift',
         'format',
         'markdown',
         'quality',

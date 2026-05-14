@@ -9,8 +9,9 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.docs.quality.decisions.record_family.symmetry as module
-from di_effect_tooling.docs.quality.decisions.record_family.contract import ADR_DECISION_FAMILY
-from di_effect_tooling.docs.quality.decisions.record_family.contract import DEC_DECISION_FAMILY
+from di_effect_tooling.docs.quality.decisions.record_family.contract import (
+    decision_record_family_specs,
+)
 from tests._docs_reporting_checks_support import assert_check_success
 from tests._docs_reporting_checks_support import assert_failure_metadata
 from tests._docs_reporting_checks_support import capture_lines
@@ -20,6 +21,8 @@ from tests._namespace import TestNamespace
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+ADR_DECISION_FAMILY, DEC_DECISION_FAMILY = decision_record_family_specs()
 
 
 def _write(path: Path, text: str = 'placeholder\n') -> Path:

@@ -645,6 +645,16 @@ explicitly operates on derived artifacts.
   generated-artifact drift, graph edges, governance docs, and required gate commands
 - AND `di-effect docs decision trace` MUST emit a read-only filtered graph report
 
+#### Scenario: supersede and archive use the decision transaction planner
+
+- GIVEN an operator invokes `di-effect docs decision supersede` or `di-effect docs decision archive`
+- WHEN the command plans the lifecycle operation
+- THEN primary-record writes, archive moves, old-path deletes, and generated artifact refreshes MUST
+  be represented in one text transaction plan
+- AND dry-run MUST emit the planned write/delete diff and generated-artifact preflight without
+  mutating files
+- AND apply mode MUST roll back already-applied writes and deletes if a later transaction step fails
+
 #### Scenario: decision update preserves historical ledger rows
 
 - GIVEN an ADR or DEC already has a Decision Change Ledger row for the current version
@@ -800,6 +810,7 @@ explicitly operates on derived artifacts.
   ledger event counts, artifact findings, governance documents, and the ADR/DEC closeout gate bundle
 - AND the command MUST fail when generated decision artifacts are stale or artifact planning reports
   findings
+- AND `--report-json` MUST write a schema-versioned machine report when requested
 - AND the command MUST NOT mutate primary records or generated artifacts
 
 #### Scenario: decision graph trace is queryable
@@ -810,7 +821,19 @@ explicitly operates on derived artifacts.
 - THEN the command MUST report matching graph edges with source, target, surface, edge type, and
   role plus impact text
 - AND empty matches or invalid limits MUST fail as actionable diagnostics
+- AND `--report-json` MUST write a schema-versioned machine trace report when requested
 - AND the command MUST NOT mutate primary records or generated artifacts
+
+#### Scenario: decision read models expose machine reports
+
+- GIVEN ADR and DEC review automation needs closeout, staleness, drift, spot-check, trace, or
+  evidence-bundle data
+- WHEN a decision read-model command is invoked with `--report-json`
+- THEN the command MUST write a JSON object with `schema_version`, `report_type`, and status fields
+- AND the JSON output MUST represent the same records, graph edges, findings, and artifact drift
+  summarized in the terminal report
+- AND writing the JSON report MUST NOT mutate primary decision records or generated decision
+  artifacts
 
 #### Scenario: decision artifact families keep separate roles
 
@@ -881,6 +904,8 @@ generated artifact placement, and quality-gate coverage.
 - THEN it MUST resolve them from `docs/_meta/decision_families.toml`
 - AND `di-effect docs check quality decision-family-symmetry` MUST fail when the tracked registry is
   missing, malformed, or no longer declares the canonical ADR and DEC family set
+- AND tooling MUST NOT synthesize ADR/DEC family contracts from private fallback rows when the
+  tracked registry is missing
 
 #### Scenario: ADR and DEC expose matching family surfaces
 
@@ -906,6 +931,15 @@ generated artifact placement, and quality-gate coverage.
 - AND the tooling family contract MUST be projected from that registry rather than hard-coded
   ADR/DEC constants
 - AND missing or malformed registry content MUST fail the family-symmetry gate
+
+#### Scenario: decision machine contracts have schema artifacts
+
+- GIVEN the decision-family registry and decision-record manifest are tracked machine-readable
+  contracts
+- WHEN decision artifact validation plans generated outputs
+- THEN `resources/schema/docos/decision-family-registry.schema.json` MUST exist
+- AND `resources/schema/docos/decision-record-manifest.schema.json` MUST exist
+- AND missing schema artifacts MUST be reported as decision artifact findings before closeout
 
 #### Scenario: decision-record manifest is generated and tracked
 
@@ -952,6 +986,15 @@ generated artifact placement, and quality-gate coverage.
 - AND accepted records MUST NOT have latest `Decision Change Ledger` class `Superseded`
 - AND superseded records MUST have latest `Decision Change Ledger` class `Superseded`
 - AND supersession targets MUST not contradict accepted/superseded status
+
+#### Scenario: closeout policy gates stay aligned
+
+- GIVEN the decision closeout report declares required ADR/DEC quality gates
+- WHEN `di-effect docs check quality decision-family-symmetry` validates governance surfaces
+- THEN every required `decision-*` quality gate in the closeout bundle MUST be present in the docs
+  policy catalog
+- AND changed-scope docs policy MUST include structural decision conflict checks
+- AND changed-scope docs policy MUST include decision drift review for ADR/DEC surfaces
 
 #### Scenario: decision transaction command is dry-run first
 
@@ -1090,7 +1133,11 @@ records.
 
 - GIVEN high-authority ADR and DEC records govern current architecture and process boundaries
 - WHEN `di-effect docs decision spot-check` runs without explicit record ids
-- THEN the report MUST inspect ADR-038 through ADR-041 and DEC-009 through DEC-011
+- THEN the report MUST derive its default sample from accepted ADR and DEC primary records and the
+  generated decision graph
+- AND the default sample MUST prefer records with higher graph impact while preserving ADR and DEC
+  family coverage
+- AND explicit `--records` input MUST override the default sample
 - AND it MUST report position, meaning, role, mechanism, and evidence columns for each sampled
   record
 
@@ -1108,6 +1155,9 @@ records.
 - GIVEN ADR/DEC primary records and generated decision graph edges exist
 - WHEN `di-effect docs decision evidence-bundle` runs
 - THEN the command MUST write a repository-local bundle under `var/evidence/` by default
+- AND explicit output paths MUST be relative repository paths under `var/evidence/`
+- AND absolute paths or paths escaping `var/evidence/` MUST fail before writing the bundle
+- AND `--report-json` MUST write a schema-versioned machine report when requested
 - AND the bundle MUST summarize policy command, decision gates, trace samples, generated artifact
   drift, artifact findings, and latest ledger events
 - AND the bundle MUST remain local evidence rather than tracked decision authority

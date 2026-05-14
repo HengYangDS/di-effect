@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.docs.quality.decisions.decision_code_links as module
-from di_effect_tooling.docs.quality.decisions.dec_code_links import DEC_CODE_LINK_SPEC
+from di_effect_tooling.docs.quality.decisions.dec_code_links import decision_code_link_spec
 from tests._docs_reporting_checks_support import assert_check_success
 from tests._docs_reporting_checks_support import assert_failure_metadata
 from tests._docs_reporting_checks_support import capture_lines
@@ -19,6 +19,8 @@ from tests._namespace import TestNamespace
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+DEC_CODE_LINK_SPEC = decision_code_link_spec()
 
 
 def _write(path: Path, text: str) -> Path:

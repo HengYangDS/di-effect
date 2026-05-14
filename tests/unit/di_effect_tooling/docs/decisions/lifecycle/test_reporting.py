@@ -14,6 +14,7 @@ import di_effect_tooling.docs.decisions.lifecycle.review_reports as review_modul
 from di_effect_tooling.docs.quality.decisions.decision_automation.graph import DecisionGraphEdge
 from di_effect_tooling.docs.quality.decisions.decision_automation.graph import DecisionGraphRecord
 from tests._docs_reporting_checks_support import capture_reports
+from tests._json import load_json_mapping_file
 from tests._namespace import TestNamespace
 
 # ============================================================================
@@ -97,6 +98,36 @@ def test_report_emits_ready_closeout_summary(
     assert 'Primary Records          : 2' in report
     assert 'Generated Artifact Drift : 0' in report
     assert 'no generated decision artifact drift' in report
+
+
+def test_report_writes_schema_versioned_json(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    capture_reports(monkeypatch)
+    records = [_record(tmp_path, 'ADR-001', 'Accepted'), _record(tmp_path, 'DEC-001', 'Accepted')]
+    output = 'var/artifacts/docs/decision-report.json'
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module.decision_artifacts_runtime, 'decision_graph_records', lambda root: records
+    )
+    monkeypatch.setattr(
+        module.decision_graph_runtime, 'decision_graph_edges', lambda root, records: []
+    )
+    monkeypatch.setattr(
+        module.decision_artifacts_runtime,
+        'plan_decision_artifact_updates',
+        lambda root: ([], []),
+    )
+
+    exit_code = module.run_report(TestNamespace(report_json=output))
+
+    assert exit_code == 0
+    payload = load_json_mapping_file(tmp_path / output)
+    assert payload['schema_version'] == 1
+    assert payload['report_type'] == 'decision_closeout_report'
+    assert payload['status'] == 'ready'
+    assert payload['primary_records'] == 2
 
 
 def test_report_fails_when_generated_artifacts_drift(
@@ -374,12 +405,53 @@ def test_spot_check_reports_five_columns(
     assert 'position=ok; meaning=ok; role=ok; mechanism=ok; evidence=ok' in report
 
 
+def test_default_spot_check_records_are_graph_ranked(tmp_path: Path) -> None:
+    records = {
+        record_id: _record_view(tmp_path, record_id)
+        for record_id in (
+            'ADR-001',
+            'ADR-002',
+            'ADR-003',
+            'ADR-004',
+            'ADR-005',
+            'DEC-001',
+            'DEC-002',
+            'DEC-003',
+            'DEC-004',
+        )
+    }
+    edges = [
+        DecisionGraphEdge('evidence', 'ADR-003', 'docs/_meta/registry.toml', 'supports'),
+        DecisionGraphEdge('implementation', 'ADR-003', 'packages/di-effect-core', 'binds'),
+        DecisionGraphEdge('evidence', 'ADR-001', 'docs/_meta/registry.toml', 'supports'),
+        DecisionGraphEdge('evidence', 'ADR-002', 'docs/_meta/registry.toml', 'supports'),
+        DecisionGraphEdge('evidence', 'ADR-005', 'docs/_meta/registry.toml', 'supports'),
+        DecisionGraphEdge('evidence', 'DEC-002', 'docs/_meta/registry.toml', 'supports'),
+        DecisionGraphEdge('command', 'DEC-002', 'di-effect docs decision spot-check', 'binds'),
+        DecisionGraphEdge('evidence', 'DEC-001', 'docs/_meta/registry.toml', 'supports'),
+        DecisionGraphEdge('evidence', 'DEC-004', 'docs/_meta/registry.toml', 'supports'),
+    ]
+
+    selected = review_module._default_spot_check_records(records, edges)  # noqa: SLF001
+
+    assert selected == [
+        'ADR-003',
+        'ADR-005',
+        'ADR-002',
+        'ADR-001',
+        'DEC-002',
+        'DEC-004',
+        'DEC-001',
+    ]
+
+
 def test_evidence_bundle_writes_local_bundle(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
     reports = capture_reports(monkeypatch)
-    output = tmp_path / 'var/evidence/decision.md'
+    output = 'var/evidence/decision.md'
+    report_json = 'var/artifacts/docs/decision-evidence.json'
 
     monkeypatch.setattr(review_module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
@@ -402,15 +474,40 @@ def test_evidence_bundle_writes_local_bundle(
     )
 
     exit_code = review_module.run_evidence_bundle(
-        TestNamespace(output=str(output), base_ref='origin/dev', head_ref='HEAD')
+        TestNamespace(
+            output=output,
+            base_ref='origin/dev',
+            head_ref='HEAD',
+            report_json=report_json,
+        )
     )
 
     assert exit_code == 0
-    text = output.read_text(encoding='utf-8')
+    text = (tmp_path / output).read_text(encoding='utf-8')
     assert 'Decision Record Closeout Evidence' in text
     assert 'di-effect docs decision trace --group-by command --limit 20' in text
+    payload = load_json_mapping_file(tmp_path / report_json)
+    assert payload['schema_version'] == 1
+    assert payload['report_type'] == 'decision_evidence_bundle_report'
+    assert payload['output'] == output
     report, _kwargs = reports[0]
     assert 'Status                   : written' in report
+
+
+def test_evidence_bundle_rejects_output_outside_var_evidence(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    reports = capture_reports(monkeypatch)
+    monkeypatch.setattr(review_module, 'repo_root', lambda: tmp_path)
+
+    exit_code = review_module.run_evidence_bundle(TestNamespace(output='var/artifacts/decision.md'))
+
+    assert exit_code == 1
+    report, kwargs = reports[0]
+    assert kwargs['level'] == 'error'
+    assert '--output must stay under var/evidence/' in report
+    assert not (tmp_path / 'var/artifacts/decision.md').exists()
 
 
 def test_trace_fails_when_no_edges_match(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

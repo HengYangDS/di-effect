@@ -53,12 +53,13 @@ closed.
 | Supersession    | Supersession edges are bidirectional and acyclic.                                               |
 | Code links      | Forward rows are authored; reverse rows are generated and order-stable.                         |
 | Registry        | DocOS classifies ADR/DEC primary records as `decision` with matching status.                    |
-| Family model    | `docs/_meta/decision_families.toml` owns family roots, fields, terms, and roles.                |
-| Manifest        | `docs/_meta/decision_record_manifest.json` projects family and record state.                    |
+| Family model    | `docs/_meta/decision_families.toml` owns family roots, fields, terms, and roles fail-closed.    |
+| Manifest        | `docs/_meta/decision_record_manifest.json` projects family and record state with a schema.      |
 | Changelog       | `docs/_generated/decision-changelog.md` projects cross-family ledger events.                    |
 | Coverage        | `docs/_generated/decision-coverage-matrix.md` projects typed evidence, impact, and graph edges. |
-| Reportability   | Closeout readiness and graph traces are available through read-only commands.                   |
-| Policy          | Changed-scope policy runs ADR/DEC gates and fails on drift.                                     |
+| Reportability   | Closeout readiness and graph traces are available through read-only commands and JSON reports.  |
+| Evidence        | Local closeout evidence bundles are constrained to `var/evidence/`.                             |
+| Policy          | Changed-scope policy runs ADR/DEC gates, conflict checks, and drift review.                     |
 
 ---
 
@@ -111,15 +112,24 @@ Closeout requirement:
 - [x] ADR/DEC implementation-link checks validate authored forward rows, concrete impact text, and
   derived reverse rows.
 - [x] The decision-family registry is tracked and checked as the machine source for family
-  contracts.
+  contracts; missing registry state fails closed instead of falling back to static ADR/DEC values.
 - [x] The generated decision-record manifest is synchronized and tracked as a reviewable machine
-  projection.
+  projection with a declared schema artifact.
 - [x] `di-effect docs decision report` exposes closeout readiness without mutating records or
-  generated artifacts.
+  generated artifacts and can emit a schema-versioned JSON report.
 - [x] `di-effect docs decision transaction` provides a dry-run-first semantic update route that
   writes only when `--apply` is explicit.
+- [x] `di-effect docs decision supersede` and `di-effect docs decision archive` plan primary writes,
+  archive moves, deletes, derived artifacts, and rollback state as one local text transaction.
 - [x] `di-effect docs decision trace` exposes filtered graph evidence without requiring manual
-  parsing of the generated graph.
+  parsing of the generated graph and can emit a schema-versioned JSON report.
+- [x] `di-effect docs decision staleness`, `drift`, `spot-check`, and `evidence-bundle` expose
+  read-only review payloads for machines through `--report-json`.
+- [x] `di-effect docs decision spot-check` derives the default accepted-record sample from the
+  manifest and graph edge impact instead of hard-coded record IDs.
+- [x] `di-effect docs decision evidence-bundle` rejects output paths outside `var/evidence/`.
+- [x] The decision-family-symmetry gate verifies that decision quality closeout gates stay wired
+  into changed-scope docs policy.
 
 ### Layer 4: Generated Surfaces
 
@@ -227,10 +237,18 @@ Do not publish `task/*` or `integration/*` branches.
 | `di-effect docs check quality decision-integrity`                                                                                  | Cross-family registry and supersession                 | Yes                   |
 | `di-effect docs check quality decision-conflicts`                                                                                  | Status, ledger, path, ID, and supersession conflicts   | Yes                   |
 | `di-effect docs check quality decision-family-symmetry`                                                                            | Family surface parity and governance-doc consistency   | Yes                   |
+| `di-effect docs check quality decision-artifacts`                                                                                  | Decision indexes, maps, graph, changelog, manifest     | Yes                   |
+| `di-effect docs check quality decision-version-guard`                                                                              | Semantic diff guard for changed primary records        | Yes                   |
+| `di-effect docs check quality decision-boundary`                                                                                   | ADR/DEC authority boundary drift                       | Yes                   |
 | `di-effect docs check quality adr-code-links`                                                                                      | ADR implementation links                               | Yes                   |
 | `di-effect docs check quality dec-code-links`                                                                                      | DEC implementation links                               | Yes                   |
 | `di-effect docs decision report`                                                                                                   | Closeout readiness and generated-artifact drift        | Yes                   |
+| `di-effect docs decision report --report-json var/artifacts/docs/decision-closeout-report.json`                                    | Machine closeout report                                | Evidence              |
 | `di-effect docs decision trace --record ADR-041 --limit 20`                                                                        | Record-level graph evidence inspection                 | Review sample         |
+| `di-effect docs decision staleness --review-window-days 90`                                                                        | Review-clock aging and dangling evidence               | Review sample         |
+| `di-effect docs decision drift --base-ref origin/dev --head-ref HEAD`                                                              | Changed target to decision mapping                     | Review sample         |
+| `di-effect docs decision spot-check`                                                                                               | Manifest/graph-derived semantic sample                 | Review sample         |
+| `di-effect docs decision evidence-bundle --output var/evidence/decision-record-closeout/evidence.md`                               | Local closeout evidence under `var/evidence/`          | Evidence              |
 | `di-effect docs decision refresh --check`                                                                                          | Family summaries, graph, changelog, coverage, manifest | Yes                   |
 | `di-effect docs sync registry --check`                                                                                             | DocOS registry drift                                   | Yes                   |
 | `di-effect docs toctree --check`                                                                                                   | Navigation drift                                       | Yes                   |
@@ -242,14 +260,18 @@ Do not publish `task/*` or `integration/*` branches.
 
 ## Residual Backlog After Closeout
 
-No correctness backlog remains for the ADR/DEC closeout surface. README summaries, record indexes,
+No known correctness backlog remains for the governed ADR/DEC closeout surface after the current
+validation batch. The remaining rule is procedural: any newly discovered defect must become a new
+OpenSpec-backed change instead of being treated as an implicit appendix to this closeout plan.
+
+The mechanisms now cover the previously discovered residual risks: README summaries, record indexes,
 dependency maps, canonical ADR/DEC frontmatter, canonical body metadata order, concrete ledger and
 implementation-link impact text, typed ledger evidence, typed impact categories, semantic version
 ledgers, the generated decision graph, the generated decision changelog, the generated coverage
-matrix, the structural conflict detector, and guarded dry-run-first decision authoring commands are
-now covered by repository checks and read-only closeout reports. The tracked family registry and
-generated manifest remove the remaining need for tools to scrape Markdown tables to discover ADR/DEC
-family shape.
+matrix, the structural conflict detector, the fail-closed decision-family registry, generated
+manifest schemas, guarded dry-run-first update authoring, transactional supersede/archive authoring,
+schema-versioned read reports, `var/evidence/` evidence-bundle confinement, dynamic spot-check
+selection, and changed-scope policy alignment.
 
 ---
 

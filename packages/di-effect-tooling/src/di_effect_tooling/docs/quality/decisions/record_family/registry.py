@@ -93,7 +93,7 @@ def decision_family_registry_rows(root: Optional[Path] = None) -> Tuple[Dict[str
     """Return normalized decision-family registry rows."""
     path = decision_family_registry_path(root)
     if not path.is_file():
-        return _fallback_registry_rows()
+        return ()
     payload = load_toml_mapping(path, encoding='utf-8')
     return tuple(dict(row) for row in mapping_sequence(payload.get('families')))
 
@@ -267,106 +267,3 @@ def _row_for_prefix(
 
 def _row_text(row: Mapping[str, object], key: str) -> str:
     return str(row.get(key, '') or '').strip()
-
-
-def _fallback_registry_rows() -> Tuple[Dict[str, object], ...]:
-    """Return built-in rows for isolated tests without a repo registry file."""
-    return (
-        {
-            'id': 'adr',
-            'prefix': 'ADR',
-            'root': 'docs/adr',
-            'accepted_root': 'docs/adr/accepted',
-            'archive_root': 'docs/adr/archive',
-            'readme_path': 'docs/adr/README.md',
-            'index_path': 'docs/adr/adr-index.md',
-            'dependency_map_path': 'docs/adr/adr-dependency-map.md',
-            'code_links_path': 'docs/adr/adr-code-links.md',
-            'template_root': 'docs/adr/templates',
-            'template_path': 'docs/adr/templates/adr-template.md',
-            'authority_surface': 'Architecture authority',
-            'authority_boundary': 'Architecture invariants, runtime semantics, package ontology, and contracts.',
-            'index_replace_after': '## Index\n',
-            'index_insert_before': '---\n\n## Reading Order',
-            'dependency_map_replace_after': 'By ADR:\n',
-            'dependency_map_insert_before': '[ref-1]:',
-            'required_fields': (
-                'Decision Makers',
-                'Priority',
-                'Status',
-                'Decision Date',
-                'Decision Version',
-                'Decision Change Date',
-                'Record Review Date',
-                'Scope',
-                'Constraints',
-                'Reference map',
-            ),
-            'metadata_field_order': (
-                'Decision Makers',
-                'Priority',
-                'Status',
-                'Decision Date',
-                'Decision Version',
-                'Decision Change Date',
-                'Record Review Date',
-                'Supersedes',
-                'Superseded By',
-                'Scope',
-                'Constraints',
-                'Reference map',
-            ),
-            'authority_terms': ('architecture', 'runtime', 'package', 'kernel', 'contract'),
-            'forbidden_fields': (),
-            'cross_family_reference_roles': (
-                'constrains',
-                'depends-on',
-                'governs',
-                'implements',
-                'references',
-                'supersedes',
-            ),
-        },
-        {
-            'id': 'dec',
-            'prefix': 'DEC',
-            'root': 'docs/dec',
-            'accepted_root': 'docs/dec/accepted',
-            'archive_root': 'docs/dec/archive',
-            'readme_path': 'docs/dec/README.md',
-            'index_path': 'docs/dec/dec-index.md',
-            'dependency_map_path': 'docs/dec/dec-dependency-map.md',
-            'code_links_path': 'docs/dec/dec-code-links.md',
-            'template_root': 'docs/dec/templates',
-            'template_path': 'docs/dec/templates/dec-template.md',
-            'authority_surface': 'Tooling and process authority',
-            'authority_boundary': 'Tooling, process, projection, collaboration, and command-plane choices.',
-            'index_replace_after': '## Index\n',
-            'index_insert_before': '---\n\n## Reading Order',
-            'dependency_map_replace_after': '## Reference Map\n',
-            'dependency_map_insert_before': '---\n\n## Maintenance Notes',
-            'required_fields': _COMMON_REQUIRED_FIELDS,
-            'metadata_field_order': (
-                'Decision Makers',
-                'Status',
-                'Decision Date',
-                'Decision Version',
-                'Decision Change Date',
-                'Record Review Date',
-                'Supersedes',
-                'Superseded By',
-                'Scope',
-                'Reference map',
-            ),
-            'authority_terms': ('tooling', 'process', 'governance', 'workflow', 'registry'),
-            'forbidden_fields': ('Priority', 'Constraints'),
-            'cross_family_reference_roles': (
-                'constrains',
-                'depends-on',
-                'governs',
-                'implements',
-                'references',
-                'supersedes',
-            ),
-        },
-    )

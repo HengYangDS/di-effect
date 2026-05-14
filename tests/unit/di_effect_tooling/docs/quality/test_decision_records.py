@@ -9,8 +9,9 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.docs.quality.decisions.decision_records as module
-from di_effect_tooling.docs.quality.decisions.adr_metadata import ADR_METADATA_SPEC
-from di_effect_tooling.docs.quality.decisions.dec_metadata import DEC_METADATA_SPEC
+from di_effect_tooling.docs.quality.decisions.record_family.contract import (
+    require_decision_record_metadata_spec,
+)
 from tests._docs_reporting_checks_support import assert_check_success
 from tests._docs_reporting_checks_support import assert_failure_metadata
 from tests._docs_reporting_checks_support import capture_lines
@@ -20,6 +21,9 @@ from tests._namespace import TestNamespace
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+ADR_METADATA_SPEC = require_decision_record_metadata_spec('ADR')
+DEC_METADATA_SPEC = require_decision_record_metadata_spec('DEC')
 
 
 def _write(path: Path, text: str) -> Path:

@@ -53,12 +53,12 @@ def run(args: object) -> int:
     root = repo_root()
     kind = str(getattr(args, 'kind', '') or '').strip().upper()
     title = str(getattr(args, 'title', '') or '').strip()
-    validation = _input_validation(args, kind, title)
+    validation = _input_validation(args, kind, title, root=root)
     if validation.findings:
         return emit_findings('Decision create', validation.findings)
     record_id = _record_id(root, kind, getattr(args, 'record_id', None))
     slug = _slug(str(getattr(args, 'slug', '') or title))
-    spec = DECISION_RECORDS.family_spec_for_prefix(kind)
+    spec = DECISION_RECORDS.family_spec_for_prefix(kind, root=root)
     if spec is None:
         return emit_findings('Decision create', ['--kind must be a registered decision family'])
     path = root / spec.accepted_root / f'{record_id.lower()}-{slug}.md'
@@ -131,6 +131,11 @@ def run(args: object) -> int:
     )
 
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
 class _InputValidation(NamedTuple):
     findings: List[str]
     decision_date: str
@@ -153,11 +158,6 @@ class _RecordDraft(NamedTuple):
     impact: str
 
 
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
 def _required_date(args: object, attr: str, option: str, findings: List[str]) -> str:
     value = _date_arg(args, attr)
     if not value:
@@ -167,9 +167,9 @@ def _required_date(args: object, attr: str, option: str, findings: List[str]) ->
     return value
 
 
-def _input_validation(args: object, kind: str, title: str) -> _InputValidation:
+def _input_validation(args: object, kind: str, title: str, *, root: Path) -> _InputValidation:
     findings: List[str] = []
-    if DECISION_RECORDS.family_spec_for_prefix(kind) is None:
+    if DECISION_RECORDS.family_spec_for_prefix(kind, root=root) is None:
         findings.append('--kind must be a registered decision family')
     explicit_id = str(getattr(args, 'record_id', '') or '').strip()
     if explicit_id:

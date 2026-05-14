@@ -115,13 +115,18 @@ lenses without hand-parsing `docs/_generated/decision-graph.md`.
 post-closeout review surfaces for semantic aging, changed-target review, high-authority sample
 review, and local evidence capture. `di-effect docs check quality decision-conflicts` is the
 blocking structural conflict detector for status, latest ledger class, path placement, duplicate
-primary IDs, and supersession contradictions.
+primary IDs, and supersession contradictions. Read-model commands support `--report-json` when a
+machine consumer needs schema-versioned evidence without scraping terminal output.
 
 `docs/_meta/decision_families.toml` is the machine source for family roots, template paths, metadata
 order, authority terms, forbidden fields, and cross-family reference roles. The generated
 `docs/_meta/decision_record_manifest.json` projects that registry plus primary record metadata for
 tools; it is tracked as a reviewable generated contract even though disposable generated JSON
-remains ignored by default.
+remains ignored by default. Tooling fails closed when the family registry is missing instead of
+reconstructing ADR/DEC contracts from private fallback constants. The schema files
+`resources/schema/docos/decision-family-registry.schema.json` and
+`resources/schema/docos/decision-record-manifest.schema.json` declare the machine contract shape for
+those tracked decision governance artifacts.
 
 ---
 
@@ -261,7 +266,8 @@ The semantic update command constructs the next record in memory, validates the 
 derived artifact plan, and writes the primary record plus derived decision artifacts as one local
 text transaction. Dry-run emits the unified diff for the planned primary-record write, reports the
 precheck summary, plans derived artifact effects, and does not write primary records or generated
-artifacts.
+artifacts. Supersede and archive use the same transaction planner: record writes, archive moves,
+old-path deletes, rollback state, and derived artifact refresh are planned before any write occurs.
 
 Use `di-effect docs decision supersede` when one accepted record replaces another. The command marks
 the old record as `Superseded`, moves it to `archive/`, writes the reverse `Supersedes` edge onto
@@ -290,13 +296,17 @@ di-effect docs decision refresh --check
 di-effect docs decision check
 di-effect docs check quality decision-conflicts
 di-effect docs decision report
+di-effect docs decision report --report-json var/artifacts/docs/decision-closeout-report.json
 di-effect docs decision trace --record ADR-041
+di-effect docs decision trace --record ADR-041 --report-json var/artifacts/docs/decision-trace.json
 di-effect docs decision trace --package packages/di-effect-tooling --edge-type implementation
 di-effect docs decision trace --group-by command --limit 20
 di-effect docs decision staleness --review-window-days 90
 di-effect docs decision drift --base-ref origin/dev --head-ref HEAD
-di-effect docs decision spot-check
-di-effect docs decision evidence-bundle
+di-effect docs decision spot-check --report-json var/artifacts/docs/decision-spot-check.json
+di-effect docs decision evidence-bundle \
+  --output var/evidence/decision-record-closeout/evidence.md \
+  --report-json var/artifacts/docs/decision-evidence-bundle.json
 ```
 
 Refresh never changes primary record authority. It only materializes derived record indexes,
@@ -312,9 +322,11 @@ command, OpenSpec capability, process surface, or record, and never edits record
 artifacts. `staleness` highlights records whose review date exceeds the review window, archived
 OpenSpec references, and missing linked paths. `drift` maps changed implementation/spec/command
 targets back to governing decisions and can fail with `--fail-on-findings` for blocking review
-workflows. `spot-check` emits the position, meaning, role, mechanism, and evidence columns for
-high-authority records. `evidence-bundle` writes local closeout evidence under `var/evidence/` by
-default; the bundle is evidence, not authority.
+workflows. `spot-check` emits the position, meaning, role, mechanism, and evidence columns for an
+explicit record list or for a manifest/graph-derived sample of accepted ADR and DEC records with the
+highest review impact. `evidence-bundle` writes local closeout evidence under `var/evidence/`;
+absolute paths and repository-local paths outside `var/evidence/` are rejected. The bundle is
+evidence, not authority.
 
 ### Creation Command
 
@@ -457,7 +469,7 @@ di-effect docs decision check
 di-effect docs decision staleness --review-window-days 90
 di-effect docs decision drift --base-ref origin/dev --head-ref HEAD
 di-effect docs decision spot-check
-di-effect docs decision evidence-bundle
+di-effect docs decision evidence-bundle --output var/evidence/decision-record-closeout/evidence.md
 di-effect docs sync registry --check
 di-effect docs artifacts control --check
 di-effect docs toctree --check
@@ -511,6 +523,7 @@ not publish `task/*` or `integration/*` branches remotely.
 
 | Version | Date       | Change                                                               |
 | ------- | ---------- | -------------------------------------------------------------------- |
+| 2.15    | 2026-05-14 | Fail closed on family registry and harden transactions and reports   |
 | 2.14    | 2026-05-14 | Add post-closeout drift, staleness, spot-check, and evidence reports |
 | 2.13    | 2026-05-14 | Add family registry, manifest, closeout report, and trace            |
 | 2.12    | 2026-05-14 | Enforce primary metadata order and graph review lenses               |

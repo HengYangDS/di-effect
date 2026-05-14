@@ -34,6 +34,9 @@ DECISION_CLOSEOUT_GATES = (
     'di-effect docs check quality decision-version-guard',
     'di-effect docs check quality adr-code-links',
     'di-effect docs check quality dec-code-links',
+    'di-effect docs decision staleness --review-window-days 90',
+    'di-effect docs decision drift --base-ref origin/dev --head-ref HEAD',
+    'di-effect docs decision spot-check',
 )
 _RECORD_ID_PARTS = 2
 

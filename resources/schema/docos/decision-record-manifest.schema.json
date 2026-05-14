@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "families": {
+      "items": {
+        "additionalProperties": true,
+        "required": [
+          "id",
+          "prefix",
+          "root",
+          "accepted_root",
+          "archive_root",
+          "records",
+          "metadata_field_order",
+          "authority_terms"
+        ],
+        "type": "object"
+      },
+      "minItems": 2,
+      "type": "array"
+    },
+    "manifest_path": {
+      "const": "docs/_meta/decision_record_manifest.json"
+    },
+    "records": {
+      "items": {
+        "additionalProperties": true,
+        "required": [
+          "id",
+          "family",
+          "prefix",
+          "title",
+          "status",
+          "version",
+          "decision_changed",
+          "record_reviewed",
+          "path"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "registry_path": {
+      "const": "docs/_meta/decision_families.toml"
+    },
+    "schema_version": {
+      "const": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "registry_path",
+    "manifest_path",
+    "families",
+    "records"
+  ],
+  "type": "object"
+}

@@ -10,7 +10,9 @@ Boundary: ADR rule configuration only; shared runtime lives in docs.quality.deci
 # ============================================================================
 
 from di_effect_tooling.docs.quality.decisions.decision_records import run_decision_record_metadata
-from di_effect_tooling.docs.quality.decisions.record_family.contract import ADR_METADATA_SPEC
+from di_effect_tooling.docs.quality.decisions.record_family.contract import (
+    require_decision_record_metadata_spec,
+)
 
 # ============================================================================
 # Public API
@@ -19,4 +21,8 @@ from di_effect_tooling.docs.quality.decisions.record_family.contract import ADR_
 
 def run(args: object) -> int:
     """Run ADR metadata validation over the selected ADR surface."""
-    return run_decision_record_metadata(args, spec=ADR_METADATA_SPEC, title='ADR metadata')
+    return run_decision_record_metadata(
+        args,
+        spec=require_decision_record_metadata_spec('ADR'),
+        title='ADR metadata',
+    )

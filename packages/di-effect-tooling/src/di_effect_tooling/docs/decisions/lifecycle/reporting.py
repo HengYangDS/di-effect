@@ -24,7 +24,9 @@ import di_effect_tooling.docs.quality.decisions.structural.conflicts as decision
 from di_effect_tooling.cli.reporting.checks.report import emit_structured_check_report
 from di_effect_tooling.cli.reporting.presentation import section_payload
 from di_effect_tooling.docs.decisions.ledger.semantics import class_counts
+from di_effect_tooling.docs.decisions.lifecycle._json_reports import write_optional_json_report
 from di_effect_tooling.docs.decisions.lifecycle._review_support import DECISION_CLOSEOUT_GATES
+from di_effect_tooling.docs.decisions.lifecycle._review_support import format_path
 from di_effect_tooling.docs.quality.decisions.decision_automation.manifest import (
     DECISION_RECORD_MANIFEST_PATH,
 )
@@ -76,7 +78,6 @@ _OPENSPEC_CHANGE_CAPABILITY_PARTS = 4
 
 def run_report(args: object) -> int:
     """Emit a read-only ADR/DEC closeout report."""
-    del args
     root = repo_root()
     records = decision_artifacts_runtime.decision_graph_records(root=root)
     primary_records = decision_artifacts_runtime.decision_records(root=root)
@@ -87,6 +88,21 @@ def run_report(args: object) -> int:
     )
     conflict_findings = decision_conflicts_runtime.decision_conflict_findings(root)
     failed = bool(artifact_updates or artifact_findings or conflict_findings)
+    write_optional_json_report(
+        root,
+        getattr(args, 'report_json', None),
+        _closeout_json_payload(
+            root,
+            records,
+            primary_records,
+            edges,
+            events,
+            artifact_updates,
+            artifact_findings,
+            conflict_findings,
+            failed=failed,
+        ),
+    )
     emit_structured_check_report(
         _CLOSEOUT_TITLE,
         _closeout_sections(
@@ -113,6 +129,11 @@ def run_trace(args: object) -> int:
     edges = decision_graph_runtime.decision_graph_edges(root, records)
     matches = [edge for edge in edges if _edge_matches(edge, filters)]
     failed = bool(filter_findings or not matches)
+    write_optional_json_report(
+        root,
+        getattr(args, 'report_json', None),
+        _trace_json_payload(filters, matches, filter_findings, failed=failed),
+    )
     emit_structured_check_report(
         _TRACE_TITLE,
         _trace_sections(filters, matches, filter_findings),
@@ -182,6 +203,86 @@ def _closeout_sections(
     if conflict_findings:
         sections.insert(4, section_payload('Structural Conflicts', bullets=list(conflict_findings)))
     return sections
+
+
+def _closeout_json_payload(
+    root: Path,
+    records: Sequence[decision_graph_runtime.DecisionGraphRecord],
+    primary_records: Sequence[decision_artifacts_runtime.DecisionRecord],
+    edges: Sequence[decision_graph_runtime.DecisionGraphEdge],
+    events: Sequence[decision_artifacts_runtime.DecisionLedgerEvent],
+    artifact_updates: Sequence[object],
+    artifact_findings: Sequence[str],
+    conflict_findings: Sequence[str],
+    *,
+    failed: bool,
+) -> Dict[str, object]:
+    coverage_rows = decision_coverage_runtime.decision_coverage_rows(root, primary_records, edges)
+    return {
+        'schema_version': 1,
+        'report_type': 'decision_closeout_report',
+        'status': 'blocked' if failed else 'ready',
+        'primary_records': len(records),
+        'graph_edges': len(edges),
+        'ledger_events': len(events),
+        'generated_artifact_drift': len(artifact_updates),
+        'artifact_findings': list(artifact_findings),
+        'structural_conflicts': list(conflict_findings),
+        'families': dict(_family_rows(root, records)),
+        'edge_types': dict(_edge_type_rows(edges)),
+        'ledger_classes': dict(_ledger_class_rows(events)),
+        'impact_categories': dict(_impact_category_rows(events)),
+        'evidence_types': dict(_evidence_type_rows(events)),
+        'coverage': dict(_coverage_rows(coverage_rows)),
+        'generated_artifacts': [
+            format_path(root, getattr(update, 'path', Path('unknown')))
+            for update in artifact_updates
+        ],
+        'closeout_gates': list(DECISION_CLOSEOUT_GATES),
+    }
+
+
+def _trace_json_payload(
+    filters: _TraceFilters,
+    matches: Sequence[decision_graph_runtime.DecisionGraphEdge],
+    filter_findings: Sequence[str],
+    *,
+    failed: bool,
+) -> Dict[str, object]:
+    return {
+        'schema_version': 1,
+        'report_type': 'decision_trace_report',
+        'status': 'blocked' if failed else 'matched',
+        'matched_edges': len(matches),
+        'displayed_edges': min(len(matches), filters.limit),
+        'filters': _trace_filter_payload(filters),
+        'findings': list(filter_findings)
+        or ([] if matches else ['no matching decision graph edges']),
+        'edges': [
+            {
+                'edge_type': edge.edge_type,
+                'source': edge.source,
+                'target': edge.target,
+                'role': edge.role,
+                'impact': decision_graph_runtime.decision_graph_edge_impact(edge),
+            }
+            for edge in matches[: filters.limit]
+        ],
+    }
+
+
+def _trace_filter_payload(filters: _TraceFilters) -> Dict[str, object]:
+    return {
+        'record': filters.record,
+        'package': filters.package,
+        'surface': filters.surface,
+        'command': filters.command,
+        'openspec_capability': filters.openspec_capability,
+        'edge_type': filters.edge_type,
+        'target_contains': filters.target_contains,
+        'group_by': filters.group_by,
+        'limit': filters.limit,
+    }
 
 
 def _trace_sections(

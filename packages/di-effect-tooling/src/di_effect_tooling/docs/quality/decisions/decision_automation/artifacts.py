@@ -72,6 +72,10 @@ _FIELD_RE = re.compile(
     r'^-\s+\*\*(?P<name>[^*]+)\*\*:[ \t]*(?P<value>.*?)[ \t]*$',
     re.MULTILINE,
 )
+_DECISION_SCHEMA_PATHS = (
+    Path('resources/schema/docos/decision-family-registry.schema.json'),
+    Path('resources/schema/docos/decision-record-manifest.schema.json'),
+)
 
 # ============================================================================
 # Public API
@@ -108,17 +112,23 @@ def sync_decision_artifacts() -> List[Path]:
 
 def plan_decision_artifact_updates(
     record_overrides: Optional[Dict[Path, str]] = None,
+    record_deletions: Sequence[Path] = (),
     *,
     root: Optional[Path] = None,
 ) -> Tuple[List[DecisionArtifactUpdate], List[str]]:
     """Return derived decision artifact writes without mutating the filesystem."""
     root = repo_root() if root is None else root
     updates: List[DecisionArtifactUpdate] = []
-    findings: List[str] = []
+    findings: List[str] = _schema_artifact_findings(root)
     all_records: List[DecisionRecord] = []
     families = decision_record_families(root)
     for spec in families:
-        records = _records(root, spec.metadata, record_overrides=record_overrides)
+        records = _records(
+            root,
+            spec.metadata,
+            record_overrides=record_overrides,
+            record_deletions=record_deletions,
+        )
         all_records.extend(records)
         family_updates, family_findings = planned_family_updates(root, spec, records)
         updates.extend(family_updates)
@@ -238,6 +248,14 @@ def _planned_update_findings(
     return findings
 
 
+def _schema_artifact_findings(root: Path) -> List[str]:
+    findings: List[str] = []
+    for path in _DECISION_SCHEMA_PATHS:
+        if not (root / path).is_file():
+            findings.append(f'{path.as_posix()}: missing decision machine-schema contract')
+    return findings
+
+
 def _artifact_precheck_summary(
     root: Path,
     updates: Sequence[DecisionArtifactUpdate],
@@ -274,19 +292,50 @@ def _records(
     spec: DecisionRecordMetadataSpec,
     *,
     record_overrides: Optional[Dict[Path, str]] = None,
+    record_deletions: Sequence[Path] = (),
 ) -> List[DecisionRecord]:
     overrides = record_overrides or {}
+    deleted = {path.resolve() for path in record_deletions}
     records = [
         _parse_record(path, text=overrides.get(path.resolve()) or overrides.get(path))
-        for path in _primary_files(root, spec)
+        for path in _primary_files(root, spec, overrides=overrides, deleted=tuple(deleted))
     ]
     return sorted(records, key=lambda item: item.record_id)
 
 
-def _primary_files(root: Path, spec: DecisionRecordMetadataSpec) -> List[Path]:
-    files = list((root / spec.accepted_root).glob(f'{spec.prefix.lower()}-*.md'))
-    files.extend((root / spec.archive_root).glob(f'{spec.prefix.lower()}-*.md'))
-    return sorted(path for path in files if path.is_file())
+def _primary_files(
+    root: Path,
+    spec: DecisionRecordMetadataSpec,
+    *,
+    overrides: Dict[Path, str],
+    deleted: Sequence[Path],
+) -> List[Path]:
+    files = set((root / spec.accepted_root).glob(f'{spec.prefix.lower()}-*.md'))
+    files.update((root / spec.archive_root).glob(f'{spec.prefix.lower()}-*.md'))
+    override_files = _override_primary_files(root, spec, overrides)
+    override_resolved = {path.resolve() for path in override_files}
+    files.update(override_files)
+    deleted_set = {path.resolve() for path in deleted}
+    return sorted(
+        path
+        for path in files
+        if path.resolve() not in deleted_set
+        and (path.is_file() or path.resolve() in override_resolved)
+    )
+
+
+def _override_primary_files(
+    root: Path,
+    spec: DecisionRecordMetadataSpec,
+    overrides: Dict[Path, str],
+) -> List[Path]:
+    paths: List[Path] = []
+    roots = ((root / spec.accepted_root).resolve(), (root / spec.archive_root).resolve())
+    for path in overrides:
+        resolved = path.resolve()
+        if any(resolved.parent == family_root for family_root in roots):
+            paths.append(path)
+    return paths
 
 
 def _parse_record(path: Path, *, text: Optional[str] = None) -> DecisionRecord:

@@ -1,8 +1,8 @@
 """Decision-record family data contracts.
 
 Responsibility: expose typed contracts for ADR/DEC family configuration.
-Usage: imported by decision-record family contract and quality runtimes.
-Boundary: type declarations only; concrete ADR/DEC family values live in ``contract``.
+Usage: imported by decision-record family registry and quality runtimes.
+Boundary: type declarations only; concrete ADR/DEC family values live in the tracked registry.
 """
 
 # ============================================================================

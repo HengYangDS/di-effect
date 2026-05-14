@@ -27,7 +27,13 @@ import di_effect_tooling.docs.quality.decisions.record_family.boundary as decisi
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.reporting.checks.report import emit_structured_check_report
 from di_effect_tooling.cli.reporting.presentation import section_payload
-from di_effect_tooling.docs.decisions.lifecycle._review_support import DECISION_CLOSEOUT_GATES
+from di_effect_tooling.docs.decisions.lifecycle._evidence_bundle import evidence_bundle_json_payload
+from di_effect_tooling.docs.decisions.lifecycle._evidence_bundle import evidence_bundle_output_path
+from di_effect_tooling.docs.decisions.lifecycle._evidence_bundle import render_evidence_bundle
+from di_effect_tooling.docs.decisions.lifecycle._json_reports import write_optional_json_report
+from di_effect_tooling.docs.decisions.lifecycle._review_payloads import drift_json_payload
+from di_effect_tooling.docs.decisions.lifecycle._review_payloads import spot_check_json_payload
+from di_effect_tooling.docs.decisions.lifecycle._review_payloads import staleness_json_payload
 from di_effect_tooling.docs.decisions.lifecycle._review_support import _DecisionRecordView
 from di_effect_tooling.docs.decisions.lifecycle._review_support import date_from_text
 from di_effect_tooling.docs.decisions.lifecycle._review_support import decision_record_views
@@ -49,15 +55,6 @@ _STALENESS_TITLE = 'Decision Record Staleness Report'
 _DRIFT_TITLE = 'Decision Record Drift Radar'
 _SPOT_CHECK_TITLE = 'Decision Record Spot Check'
 _EVIDENCE_BUNDLE_TITLE = 'Decision Record Evidence Bundle'
-_DEFAULT_SPOT_CHECK_RECORDS = (
-    'ADR-038',
-    'ADR-039',
-    'ADR-040',
-    'ADR-041',
-    'DEC-009',
-    'DEC-010',
-    'DEC-011',
-)
 _DRIFT_EDGE_TYPES = frozenset({'implementation', 'spec', 'evidence', 'command'})
 _PATH_EDGE_TYPES = frozenset({'implementation', 'spec', 'evidence', 'registry'})
 _COMMAND_EDGE_TYPE = 'command'
@@ -112,6 +109,19 @@ def run_staleness(args: object) -> int:
     stale_records = _stale_record_rows(records, today_value, review_window_days)
     archived_refs = _archived_openspec_reference_rows(edges)
     missing_refs = _missing_target_rows(root, edges)
+    write_optional_json_report(
+        root,
+        getattr(args, 'report_json', None),
+        staleness_json_payload(
+            today_value,
+            review_window_days,
+            records,
+            stale_records,
+            archived_refs,
+            missing_refs,
+            date_findings,
+        ),
+    )
     emit_structured_check_report(
         _STALENESS_TITLE,
         _staleness_sections(
@@ -143,6 +153,11 @@ def run_drift(args: object) -> int:
         changed_paths = []
     matches = _drift_rows(changed_paths, edges)
     failed = bool(findings) or (bool(matches) and bool(getattr(args, 'fail_on_findings', False)))
+    write_optional_json_report(
+        root,
+        getattr(args, 'report_json', None),
+        drift_json_payload(base_ref, head_ref, changed_paths, matches, findings, failed=failed),
+    )
     emit_structured_check_report(
         _DRIFT_TITLE,
         _drift_sections(base_ref, head_ref, changed_paths, matches, findings),
@@ -153,14 +168,19 @@ def run_drift(args: object) -> int:
 
 
 def run_spot_check(args: object) -> int:
-    """Emit a fixed high-authority ADR/DEC semantic spot-check report."""
+    """Emit a graph-derived ADR/DEC semantic spot-check report."""
     root = repo_root()
-    requested = _spot_check_records(getattr(args, 'records', None))
     records = {record.record_id: record for record in decision_record_views(root)}
     graph_records = decision_artifacts_runtime.decision_graph_records(root=root)
     edges = decision_graph_runtime.decision_graph_edges(root, graph_records)
+    requested = _spot_check_records(getattr(args, 'records', None), records, edges)
     boundary_findings = decision_boundary_runtime.decision_boundary_findings(root)
     rows, findings = _spot_check_rows(requested, records, edges, boundary_findings)
+    write_optional_json_report(
+        root,
+        getattr(args, 'report_json', None),
+        spot_check_json_payload(requested, rows, findings),
+    )
     emit_structured_check_report(
         _SPOT_CHECK_TITLE,
         _spot_check_sections(requested, rows, findings),
@@ -173,7 +193,15 @@ def run_spot_check(args: object) -> int:
 def run_evidence_bundle(args: object) -> int:
     """Write a local ADR/DEC closeout evidence bundle under ``var/evidence``."""
     root = repo_root()
-    output = _output_path(root, getattr(args, 'output', None))
+    output, output_findings = evidence_bundle_output_path(root, getattr(args, 'output', None))
+    if output_findings:
+        emit_structured_check_report(
+            _EVIDENCE_BUNDLE_TITLE,
+            [section_payload('Input Findings', bullets=output_findings)],
+            level='error',
+            report_type='decision_evidence_bundle_report',
+        )
+        return 1
     base_ref = str(getattr(args, 'base_ref', '') or '').strip() or 'origin/dev'
     head_ref = str(getattr(args, 'head_ref', '') or '').strip() or 'HEAD'
     records = decision_record_views(root)
@@ -182,10 +210,21 @@ def run_evidence_bundle(args: object) -> int:
     artifact_updates, artifact_findings = decision_artifacts_runtime.plan_decision_artifact_updates(
         root=root
     )
+    payload = evidence_bundle_json_payload(
+        root,
+        output,
+        base_ref=base_ref,
+        head_ref=head_ref,
+        records=records,
+        edges=edges,
+        artifact_updates=artifact_updates,
+        artifact_findings=artifact_findings,
+    )
+    write_optional_json_report(root, getattr(args, 'report_json', None), payload)
     output.parent.mkdir(parents=True, exist_ok=True)
     write_text(
         output,
-        _render_evidence_bundle(
+        render_evidence_bundle(
             root,
             base_ref=base_ref,
             head_ref=head_ref,
@@ -453,15 +492,49 @@ def _command_route_prefixes(tokens: Sequence[str]) -> Tuple[str, ...]:
     return _COMMAND_ROUTE_PATH_PREFIXES.get((tokens[0], tokens[1]), ())
 
 
-def _spot_check_records(raw: object) -> List[str]:
+def _spot_check_records(
+    raw: object,
+    records: Dict[str, _DecisionRecordView],
+    edges: Sequence[decision_graph_runtime.DecisionGraphEdge],
+) -> List[str]:
     text = str(raw or '').strip()
     if not text:
-        return list(_DEFAULT_SPOT_CHECK_RECORDS)
+        return _default_spot_check_records(records, edges)
     return [
         DECISION_RECORDS.normalize_record_id(item)
         for item in (part.strip() for part in text.split(','))
         if item
     ]
+
+
+def _default_spot_check_records(
+    records: Dict[str, _DecisionRecordView],
+    edges: Sequence[decision_graph_runtime.DecisionGraphEdge],
+) -> List[str]:
+    edge_counts: Dict[str, int] = {}
+    for edge in edges:
+        edge_counts[edge.source] = edge_counts.get(edge.source, 0) + 1
+        target_id = record_id_from_text(edge.target)
+        if target_id:
+            edge_counts[target_id] = edge_counts.get(target_id, 0) + 1
+    selected: List[str] = []
+    for family, limit in (('ADR', 4), ('DEC', 3)):
+        candidates = [
+            record
+            for record in records.values()
+            if record.record_id.startswith(family + '-') and record.status == 'Accepted'
+        ]
+        ranked = sorted(
+            candidates,
+            key=lambda record: (
+                edge_counts.get(record.record_id, 0),
+                record.decision_changed,
+                record.record_id,
+            ),
+            reverse=True,
+        )
+        selected.extend(record.record_id for record in ranked[:limit])
+    return selected
 
 
 def _spot_check_rows(
@@ -559,77 +632,6 @@ def _evidence_edges(
     edges: Sequence[decision_graph_runtime.DecisionGraphEdge],
 ) -> List[decision_graph_runtime.DecisionGraphEdge]:
     return [edge for edge in edges if edge.edge_type in {'evidence', 'spec', 'registry'}]
-
-
-def _render_evidence_bundle(
-    root: Path,
-    *,
-    base_ref: str,
-    head_ref: str,
-    records: Sequence[_DecisionRecordView],
-    edges: Sequence[decision_graph_runtime.DecisionGraphEdge],
-    artifact_updates: Sequence[object],
-    artifact_findings: Sequence[str],
-) -> str:
-    latest_records = sorted(records, key=lambda item: item.decision_changed, reverse=True)[:10]
-    lines = [
-        '# Decision Record Closeout Evidence',
-        '',
-        '- Status: local evidence bundle',
-        '- Policy command: `di-effect policy run --base {} --head {} --mode fast --docs-changed-only --mypy-changed-only --cli-changed-only --mermaid-cache`'.format(
-            base_ref,
-            head_ref,
-        ),
-        '- Primary records: {}'.format(len(records)),
-        '- Graph edges: {}'.format(len(edges)),
-        '- Generated artifact drift: {}'.format(len(artifact_updates)),
-        '- Artifact findings: {}'.format(len(artifact_findings)),
-        '',
-        '## Required Gates',
-        '',
-    ]
-    lines.extend('- `{}`'.format(gate) for gate in DECISION_CLOSEOUT_GATES)
-    lines.extend(
-        [
-            '',
-            '## Trace Samples',
-            '',
-            '- `di-effect docs decision trace --record ADR-041 --limit 20`',
-            '- `di-effect docs decision trace --group-by package --limit 20`',
-            '- `di-effect docs decision trace --group-by command --limit 20`',
-            '- `di-effect docs decision trace --group-by openspec-capability --limit 20`',
-            '',
-            '## Generated Artifact Drift',
-            '',
-        ]
-    )
-    if artifact_updates:
-        lines.extend(
-            '- {}'.format(format_path(root, getattr(update, 'path', Path('unknown'))))
-            for update in artifact_updates
-        )
-    else:
-        lines.append('- no generated decision artifact drift')
-    if artifact_findings:
-        lines.extend(['', '## Artifact Findings', ''])
-        lines.extend('- {}'.format(finding) for finding in artifact_findings)
-    lines.extend(['', '## Latest Ledger Events', ''])
-    lines.extend(
-        '- {} {} changed {} at {}'.format(
-            record.record_id,
-            record.decision_version,
-            record.decision_changed,
-            format_path(root, record.path),
-        )
-        for record in latest_records
-    )
-    lines.append('')
-    return '\n'.join(lines)
-
-
-def _output_path(root: Path, raw: object) -> Path:
-    path = Path(str(raw or '') or 'var/evidence/decision-record-closeout/evidence.md')
-    return path if path.is_absolute() else root / path
 
 
 def _parse_date(value: str) -> Optional[date]:

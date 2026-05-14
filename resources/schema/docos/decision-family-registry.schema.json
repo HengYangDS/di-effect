@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "families": {
+      "items": {
+        "additionalProperties": true,
+        "required": [
+          "id",
+          "prefix",
+          "root",
+          "accepted_root",
+          "archive_root",
+          "readme_path",
+          "index_path",
+          "dependency_map_path",
+          "code_links_path",
+          "template_root",
+          "template_path",
+          "authority_surface",
+          "authority_boundary",
+          "required_fields",
+          "metadata_field_order",
+          "authority_terms",
+          "cross_family_reference_roles"
+        ],
+        "type": "object"
+      },
+      "minItems": 2,
+      "type": "array"
+    },
+    "schema_version": {
+      "const": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "families"
+  ],
+  "type": "object"
+}

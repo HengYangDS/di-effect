@@ -23,27 +23,23 @@ import di_effect_tooling.docs.quality.decisions.record_family.boundary as decisi
 import di_effect_tooling.docs.quality.decisions.record_family.symmetry as decision_family_symmetry_runtime
 import di_effect_tooling.docs.quality.decisions.structural.conflicts as decision_conflicts_runtime
 import di_effect_tooling.docs.quality.version_history as version_history_runtime
-from di_effect_stdlib.io.text import write_text
-from di_effect_tooling.docs.decisions.ledger.evidence import evidence_requirement_findings
-from di_effect_tooling.docs.decisions.ledger.guardrails import authoring_guardrail_findings
-from di_effect_tooling.docs.decisions.ledger.impact import impact_category_findings
-from di_effect_tooling.docs.decisions.ledger.quality import is_generic_authority_delta
-from di_effect_tooling.docs.decisions.ledger.quality import is_generic_ledger_evidence
-from di_effect_tooling.docs.decisions.ledger.quality import is_underspecific_ledger_evidence
-from di_effect_tooling.docs.decisions.ledger.references import ledger_evidence_reference_findings
-from di_effect_tooling.docs.decisions.ledger.references import ledger_evidence_references
-from di_effect_tooling.docs.decisions.ledger.semantics import CHANGE_CLASSES
-from di_effect_tooling.docs.decisions.ledger.semantics import default_impact
-from di_effect_tooling.docs.decisions.ledger.semantics import impact_quality_findings
-from di_effect_tooling.docs.decisions.ledger.semantics import next_semantic_version
+from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.docs.decisions.ledger.semantics import normalize_bump
-from di_effect_tooling.docs.decisions.ledger.semantics import semantic_version_findings
+from di_effect_tooling.docs.decisions.lifecycle._authoring_preflight import (
+    authoring_preflight_bullets,
+)
+from di_effect_tooling.docs.decisions.lifecycle._supersede_semantics import SupersedeSemanticRequest
+from di_effect_tooling.docs.decisions.lifecycle._supersede_semantics import supersede_semantic_plan
+from di_effect_tooling.docs.decisions.lifecycle.transaction import TextDelete
+from di_effect_tooling.docs.decisions.lifecycle.transaction import TextUpdate
+from di_effect_tooling.docs.decisions.lifecycle.transaction import apply_text_updates
+from di_effect_tooling.docs.decisions.lifecycle.transaction import emit_text_plan_report
 from di_effect_tooling.docs.decisions.records.codec import DECISION_RECORDS
 from di_effect_tooling.docs.quality.decisions._decision_ledger import (
     decision_change_ledger_findings,
 )
 from di_effect_tooling.docs.quality.decisions.decision_automation.artifacts import (
-    sync_decision_artifacts,
+    plan_decision_artifact_updates,
 )
 from di_effect_tooling.docs.quality.scan_runtime import emit_findings
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
@@ -76,58 +72,21 @@ def run_supersede(args: object) -> int:
     impact = ''
     if old_location is not None and new_location is not None:
         findings.extend(_supersede_shape_findings(old_id, old_location, new_id, new_location))
-    if old_location is not None:
-        old_text = DECISION_RECORDS.read_record_text(old_location)
-        old_fields = DECISION_RECORDS.metadata_fields(old_text)
-        version = _decision_update_version(
-            old_id,
-            old_fields,
-            raw_version=getattr(args, 'version', None),
+    version, impact = supersede_semantic_plan(
+        root,
+        args,
+        SupersedeSemanticRequest(
+            old_id=old_id,
+            old_location=old_location,
+            from_version=from_version,
+            change_date=change_date,
+            review_date=review_date,
+            authority_delta=authority_delta,
+            evidence=evidence,
             bump=bump,
-            findings=findings,
-        )
-        impact = str(getattr(args, 'impact', '') or '').strip() or default_impact(
-            'Superseded',
-            authority_delta,
-        )
-        findings.extend(
-            _semantic_update_findings(
-                old_id,
-                old_fields,
-                DECISION_RECORDS.ledger_rows(old_text),
-                from_version=from_version,
-                version=version,
-                change_date=change_date,
-                review_date=review_date,
-                change_class='Superseded',
-                bump=bump,
-            )
-        )
-        findings.extend(
-            _evidence_quality_findings(
-                old_id,
-                authority_delta,
-                evidence,
-                root=root,
-                record_path=old_location.path,
-                record_text=old_text,
-            )
-        )
-        findings.extend(impact_quality_findings(f'{old_id}: --impact', impact))
-        findings.extend(
-            authoring_guardrail_findings(
-                f'{old_id}: --impact',
-                impact,
-            )
-        )
-        findings.extend(
-            impact_category_findings(
-                f'{old_id}: --impact',
-                impact,
-                change_class='Superseded',
-                authority_delta=authority_delta,
-            )
-        )
+        ),
+        findings=findings,
+    )
     if findings:
         return emit_findings('Decision supersede', findings)
     old_location = _validated_record_location(old_location, 'old supersede decision')
@@ -162,23 +121,71 @@ def run_supersede(args: object) -> int:
             ],
         )
     archive_path = root / old_location.spec.archive_root / old_location.path.name
+    if archive_path.exists() and archive_path.resolve() != old_location.path.resolve():
+        return emit_findings(
+            'Decision supersede',
+            [
+                f'{old_id}: archive target already exists: {DECISION_RECORDS.format_path(root, archive_path)}'
+            ],
+        )
+    delete_updates = _delete_updates([old_location.path], skip_paths=[archive_path])
+    artifact_updates = []
+    artifact_findings: List[str] = []
+    if bool(getattr(args, 'refresh_derived', True)):
+        artifact_updates, artifact_findings = plan_decision_artifact_updates(
+            root=root,
+            record_overrides={
+                archive_path.resolve(): next_old,
+                new_location.path.resolve(): next_new,
+            },
+            record_deletions=[delete.path for delete in delete_updates],
+        )
+    if artifact_findings:
+        return emit_findings(
+            'Decision supersede',
+            [
+                f'{old_id}: generated artifact refresh would violate decision-artifact boundaries',
+                *artifact_findings,
+            ],
+        )
+    text_updates = [
+        TextUpdate(
+            path=archive_path,
+            before=_existing_text(archive_path),
+            after=next_old,
+        ),
+        TextUpdate(path=new_location.path, before=new_text, after=next_new),
+        *[
+            TextUpdate(path=update.path, before=update.before, after=update.after)
+            for update in artifact_updates
+        ],
+    ]
+    text_updates = [update for update in text_updates if update.before != update.after]
     if bool(getattr(args, 'dry_run', False)):
+        emit_text_plan_report(
+            'Decision supersede dry-run',
+            root=root,
+            updates=text_updates,
+            deletes=delete_updates,
+            rows=[
+                ('Record', old_id),
+                ('Replacement', new_id),
+                ('From Version', from_version),
+                ('To Version', version),
+            ],
+            preflight_bullets=authoring_preflight_bullets(root, artifact_updates),
+            report_type='decision_supersede_dry_run',
+        )
         return emit_findings(
             'Decision supersede',
             [],
-            success_detail=f'{old_id} dry-run: {DECISION_RECORDS.format_path(root, old_location.path)} -> {DECISION_RECORDS.format_path(root, archive_path)}',
+            success_detail=f'{old_id} dry-run: {len(text_updates) + len(delete_updates)} file(s) planned',
         )
-    archive_path.parent.mkdir(parents=True, exist_ok=True)
-    write_text(archive_path, next_old, encoding='utf-8', newline='\n')
-    if archive_path.resolve() != old_location.path.resolve():
-        old_location.path.unlink()
-    write_text(new_location.path, next_new, encoding='utf-8', newline='\n')
-    if bool(getattr(args, 'refresh_derived', True)):
-        sync_decision_artifacts()
+    apply_text_updates(text_updates, deletes=delete_updates)
     return emit_findings(
         'Decision supersede',
         [],
-        success_detail=f'{old_id} superseded by {new_id}',
+        success_detail=f'{old_id} superseded by {new_id}; precheck: {len(artifact_updates)} derived artifact(s) planned',
     )
 
 
@@ -205,21 +212,65 @@ def run_archive(args: object) -> int:
     if findings:
         return emit_findings('Decision archive', findings)
     archive_path = root / location.spec.archive_root / location.path.name
+    if archive_path.exists() and archive_path.resolve() != location.path.resolve():
+        return emit_findings(
+            'Decision archive',
+            [
+                f'{record_id}: archive target already exists: {DECISION_RECORDS.format_path(root, archive_path)}'
+            ],
+        )
+    delete_updates = _delete_updates([location.path], skip_paths=[archive_path])
+    artifact_updates = []
+    artifact_findings: List[str] = []
+    if bool(getattr(args, 'refresh_derived', True)):
+        artifact_updates, artifact_findings = plan_decision_artifact_updates(
+            root=root,
+            record_overrides={archive_path.resolve(): text},
+            record_deletions=[delete.path for delete in delete_updates],
+        )
+    if artifact_findings:
+        return emit_findings(
+            'Decision archive',
+            [
+                f'{record_id}: generated artifact refresh would violate decision-artifact boundaries',
+                *artifact_findings,
+            ],
+        )
+    text_updates = [
+        TextUpdate(
+            path=archive_path,
+            before=_existing_text(archive_path),
+            after=text,
+        ),
+        *[
+            TextUpdate(path=update.path, before=update.before, after=update.after)
+            for update in artifact_updates
+        ],
+    ]
+    text_updates = [update for update in text_updates if update.before != update.after]
     if bool(getattr(args, 'dry_run', False)):
+        emit_text_plan_report(
+            'Decision archive dry-run',
+            root=root,
+            updates=text_updates,
+            deletes=delete_updates,
+            rows=[
+                ('Record', record_id),
+                ('Path', DECISION_RECORDS.format_path(root, archive_path)),
+            ],
+            preflight_bullets=authoring_preflight_bullets(root, artifact_updates),
+            report_type='decision_archive_dry_run',
+        )
         return emit_findings(
             'Decision archive',
             [],
-            success_detail=f'{record_id} dry-run: {DECISION_RECORDS.format_path(root, location.path)} -> {DECISION_RECORDS.format_path(root, archive_path)}',
+            success_detail=f'{record_id} dry-run: {len(text_updates) + len(delete_updates)} file(s) planned',
         )
-    archive_path.parent.mkdir(parents=True, exist_ok=True)
-    write_text(archive_path, text, encoding='utf-8', newline='\n')
-    location.path.unlink()
-    if bool(getattr(args, 'refresh_derived', True)):
-        sync_decision_artifacts()
+    apply_text_updates(text_updates, deletes=delete_updates)
     return emit_findings(
         'Decision archive',
         [],
-        success_detail=f'{record_id} archived at {DECISION_RECORDS.format_path(root, archive_path)}',
+        success_detail=f'{record_id} archived at {DECISION_RECORDS.format_path(root, archive_path)}; precheck: {len(artifact_updates)} derived artifact(s) planned',
     )
 
 
@@ -254,6 +305,29 @@ def run_check(args: object) -> int:
 # ============================================================================
 
 
+def _existing_text(path: Path) -> str:
+    return read_text(path, encoding='utf-8') if path.is_file() else ''
+
+
+def _delete_updates(
+    paths: Sequence[Path],
+    *,
+    skip_paths: Sequence[Path] = (),
+) -> List[TextDelete]:
+    skip = {path.resolve() for path in skip_paths}
+    deletes: List[TextDelete] = []
+    for path in paths:
+        if path.resolve() in skip:
+            continue
+        deletes.append(
+            TextDelete(
+                path=path,
+                before=_existing_text(path),
+            )
+        )
+    return deletes
+
+
 def _required_arg(
     args: object,
     attr: str,
@@ -265,29 +339,6 @@ def _required_arg(
     if not value:
         findings.append(f'{label}: {option} is required')
     return value
-
-
-def _decision_update_version(
-    record_id: str,
-    fields: dict,
-    *,
-    raw_version: object,
-    bump: str,
-    findings: List[str],
-) -> str:
-    value = str(raw_version or '').strip()
-    if value:
-        return value
-    current_version = str(fields.get('Decision Version', '') or '')
-    if not current_version or not DECISION_RECORDS.VERSION_RE.match(current_version):
-        findings.append(
-            f'{record_id}: --version is required when current Decision Version is missing or malformed'
-        )
-        return value
-    if bump not in {'minor', 'major'}:
-        findings.append(f'{record_id}: --bump must be minor or major')
-        return value
-    return next_semantic_version(current_version, bump=bump)
 
 
 def _validated_record_location(
@@ -321,130 +372,6 @@ def _supersede_shape_findings(
         findings.append(f'{old_id}: old record status must be Accepted before supersession')
     if _normalize_status(new_fields.get('Status', '')) != 'Accepted':
         findings.append(f'{new_id}: replacement record status must be Accepted')
-    return findings
-
-
-def _semantic_update_findings(  # noqa: C901
-    record_id: str,
-    fields: dict,
-    ledger_rows: Sequence[decision_record_model.LedgerRow],
-    *,
-    from_version: str,
-    version: str,
-    change_date: str,
-    review_date: str,
-    change_class: str,
-    bump: str,
-) -> List[str]:
-    findings: List[str] = []
-    if version and not DECISION_RECORDS.VERSION_RE.match(version):
-        findings.append(f'{record_id}: --version must use major.minor form')
-    if from_version and not DECISION_RECORDS.VERSION_RE.match(from_version):
-        findings.append(f'{record_id}: --from-version must use major.minor form')
-    if change_date and not DECISION_RECORDS.DATE_RE.match(change_date):
-        findings.append(f'{record_id}: --change-date must use YYYY-MM-DD')
-    if review_date and not DECISION_RECORDS.DATE_RE.match(review_date):
-        findings.append(f'{record_id}: --review-date must use YYYY-MM-DD')
-    if (
-        change_date
-        and review_date
-        and DECISION_RECORDS.DATE_RE.match(change_date)
-        and DECISION_RECORDS.DATE_RE.match(review_date)
-        and review_date < change_date
-    ):
-        findings.append(f'{record_id}: --review-date must not be earlier than --change-date')
-    if change_class not in CHANGE_CLASSES:
-        findings.append(f'{record_id}: --change-class {change_class} is not allowed')
-    current_version = str(fields.get('Decision Version', '') or '')
-    if from_version and current_version and from_version != current_version:
-        findings.append(
-            f'{record_id}: --from-version {from_version} must match current Decision Version {current_version}'
-        )
-    if (
-        version
-        and current_version
-        and DECISION_RECORDS.VERSION_RE.match(version)
-        and DECISION_RECORDS.VERSION_RE.match(current_version)
-        and DECISION_RECORDS.parse_version(version)
-        <= DECISION_RECORDS.parse_version(current_version)
-    ):
-        findings.append(
-            f'{record_id}: --version {version} must be greater than current Decision Version {current_version}'
-        )
-    if version and version in {row.version for row in ledger_rows}:
-        findings.append(
-            f'{record_id}: --version {version} already exists in Decision Change Ledger'
-        )
-    findings.extend(
-        semantic_version_findings(
-            record_id,
-            current_version=current_version,
-            next_version=version,
-            change_class=change_class,
-            bump=bump,
-        )
-    )
-    current_date = str(fields.get('Decision Change Date', '') or '')
-    if (
-        change_date
-        and current_date
-        and DECISION_RECORDS.DATE_RE.match(change_date)
-        and DECISION_RECORDS.DATE_RE.match(current_date)
-        and change_date < current_date
-    ):
-        findings.append(
-            f'{record_id}: --change-date {change_date} must not be earlier than current Decision Change Date {current_date}'
-        )
-    return findings
-
-
-def _evidence_quality_findings(
-    record_id: str,
-    authority_delta: str,
-    evidence: str,
-    *,
-    root: Path,
-    record_path: Path,
-    record_text: str,
-) -> List[str]:
-    findings: List[str] = []
-    findings.extend(
-        authoring_guardrail_findings(f'{record_id}: --authority-delta', authority_delta)
-    )
-    if authority_delta and is_generic_authority_delta(authority_delta):
-        findings.append(
-            f'{record_id}: --authority-delta must describe the concrete authority change'
-        )
-    if evidence and is_generic_ledger_evidence(evidence):
-        findings.append(
-            f'{record_id}: --evidence must reference concrete body, spec, proof, or review evidence'
-        )
-    elif evidence and is_underspecific_ledger_evidence(evidence):
-        findings.append(f'{record_id}: --evidence must not point only at a broad record section')
-    elif evidence:
-        findings.extend(authoring_guardrail_findings(f'{record_id}: --evidence', evidence))
-        findings.extend(
-            ledger_evidence_reference_findings(
-                root=root,
-                record_path=record_path,
-                record_text=record_text,
-                evidence=evidence,
-                label=f'{record_id}: --evidence',
-            )
-        )
-        findings.extend(
-            evidence_requirement_findings(
-                record_id,
-                'Superseded',
-                ledger_evidence_references(
-                    root=root,
-                    record_path=record_path,
-                    record_text=record_text,
-                    evidence=evidence,
-                    label=f'{record_id}: --evidence',
-                ),
-            )
-        )
     return findings
 
 

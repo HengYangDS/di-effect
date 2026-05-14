@@ -155,6 +155,11 @@ def build_docs_and_reporting_steps(
             requires=['docs_ssot_adr', 'docs_ssot_dec'],
         ),
         build_policy_step(
+            'Check decision conflicts',
+            build_docs_quality_check_command('decision-conflicts'),
+            requires=['docs_ssot_adr', 'docs_ssot_dec'],
+        ),
+        build_policy_step(
             'Check decision version guard',
             build_docs_quality_check_command('decision-version-guard'),
             requires=['docs_ssot_adr', 'docs_ssot_dec'],
@@ -172,6 +177,18 @@ def build_docs_and_reporting_steps(
         build_policy_step(
             'Check decision boundary',
             build_docs_quality_check_command('decision-boundary'),
+            requires=['docs_ssot_adr', 'docs_ssot_dec'],
+        ),
+        build_policy_step(
+            'Report decision drift radar',
+            build_docs_tool_command(
+                'decision',
+                'drift',
+                '--base-ref',
+                'origin/dev',
+                '--head-ref',
+                'HEAD',
+            ),
             requires=['docs_ssot_adr', 'docs_ssot_dec'],
         ),
         build_policy_step(

@@ -20,7 +20,7 @@ from typing import Set
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.docs.quality.decisions.record_family.contract import (
-    DECISION_RECORD_METADATA_SPECS,
+    decision_record_metadata_specs,
 )
 from di_effect_tooling.docs.quality.decisions.record_family.model import DecisionRecordMetadataSpec
 from di_effect_tooling.docs.quality.scan_runtime import emit_findings
@@ -46,7 +46,7 @@ def run(args: object) -> int:
     """Run cross-family decision-record integrity validation."""
     del args
     root = repo_root()
-    records = _collect_records(root, DECISION_RECORD_METADATA_SPECS)
+    records = _collect_records(root, decision_record_metadata_specs(root))
     registry_rows = _registry_rows(root)
     findings: List[str] = []
     findings.extend(_record_shape_findings(records))

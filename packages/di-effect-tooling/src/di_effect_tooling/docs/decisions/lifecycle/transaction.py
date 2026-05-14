@@ -34,6 +34,13 @@ class TextUpdate(NamedTuple):
     after: str
 
 
+class TextDelete(NamedTuple):
+    """Planned repository-local text-file deletion."""
+
+    path: Path
+    before: str
+
+
 def emit_dry_run_report(
     title: str,
     *,
@@ -64,6 +71,7 @@ def emit_text_plan_report(
     *,
     root: Path,
     updates: Sequence[TextUpdate],
+    deletes: Sequence[TextDelete] = (),
     rows: Sequence[Tuple[str, Any]] = (),
     preflight_bullets: Sequence[str] = (),
     report_type: str,
@@ -72,12 +80,14 @@ def emit_text_plan_report(
     diff_lines: List[str] = []
     for update in updates:
         diff_lines.extend(_unified_diff(root, update))
+    for delete in deletes:
+        diff_lines.extend(_delete_unified_diff(root, delete))
     sections = [
         section_payload(
             'Summary',
             rows=[
                 *rows,
-                ('Files', len(updates)),
+                ('Files', len(updates) + len(deletes)),
             ],
         ),
     ]
@@ -94,7 +104,7 @@ def emit_text_plan_report(
     )
 
 
-def apply_text_updates(updates: List[TextUpdate]) -> None:
+def apply_text_updates(updates: List[TextUpdate], deletes: Sequence[TextDelete] = ()) -> None:
     """Apply planned text updates with rollback for files already replaced in this process."""
     temp_paths: List[Path] = []
     applied: List[_AppliedTextUpdate] = []
@@ -109,6 +119,12 @@ def apply_text_updates(updates: List[TextUpdate]) -> None:
                 _AppliedTextUpdate(path=update.path, before=update.before, existed=existed)
             )
             temp_paths.remove(temp_path)
+        for delete in deletes:
+            existed = delete.path.exists()
+            before = delete.before if existed else ''
+            if existed:
+                delete.path.unlink()
+            applied.append(_AppliedTextUpdate(path=delete.path, before=before, existed=existed))
     except Exception:
         _rollback_text_updates(applied)
         raise
@@ -118,15 +134,15 @@ def apply_text_updates(updates: List[TextUpdate]) -> None:
                 temp_path.unlink()
 
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
 class _AppliedTextUpdate(NamedTuple):
     path: Path
     before: str
     existed: bool
-
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
 
 
 def _unified_diff(root: Path, update: TextUpdate) -> List[str]:
@@ -137,6 +153,19 @@ def _unified_diff(root: Path, update: TextUpdate) -> List[str]:
             update.after.splitlines(),
             fromfile=f'a/{rel}',
             tofile=f'b/{rel}',
+            lineterm='',
+        )
+    )
+
+
+def _delete_unified_diff(root: Path, delete: TextDelete) -> List[str]:
+    rel = _format_path(root, delete.path)
+    return list(
+        difflib.unified_diff(
+            delete.before.splitlines(),
+            [],
+            fromfile=f'a/{rel}',
+            tofile='/dev/null',
             lineterm='',
         )
     )
