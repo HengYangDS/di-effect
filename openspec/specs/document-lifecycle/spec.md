@@ -1208,3 +1208,30 @@ drift, and spot-check evidence under the governed reports tree.
 - AND the spot-check step MUST pass
   `--report-json var/reports/governance/decision-spot-check-report.json`
 - AND the resulting report paths MUST stay under the repository-governed `var/reports` tree
+
+### Requirement: Sphinx Excludes Local-Only Catalog Navigation Artifacts
+
+Sphinx documentation builds MUST exclude local-only generated catalog navigation artifacts that are
+ignored by git and not part of the tracked docs toctree.
+
+#### Scenario: stale local catalog nav does not create docs warnings
+
+- GIVEN `docs/_generated/catalog_nav.rst` exists as an ignored local generated artifact
+- AND the file contains stale references to retired documents
+- WHEN Sphinx docs build or linkcheck runs with the tracked docs configuration
+- THEN Sphinx MUST exclude `_generated/catalog_nav.rst` from source scanning
+- AND the stale local artifact MUST NOT produce repository documentation warnings
+
+### Requirement: Decision Conflict Tests Seed Decision Family Registry
+
+Decision conflict validation tests that construct temporary repository records MUST seed the
+decision-family registry before invoking registry-backed discovery.
+
+#### Scenario: conflict fixtures preserve registry-backed coverage
+
+- GIVEN a focused decision conflict test constructs ADR or DEC records in a temporary repository
+- WHEN the test invokes decision conflict discovery
+- THEN the temporary repository MUST contain the decision-family registry required by production
+  discovery
+- AND the test MUST continue to report expected status ledger conflicts and duplicate primary ids
+  without relying on implicit directory discovery

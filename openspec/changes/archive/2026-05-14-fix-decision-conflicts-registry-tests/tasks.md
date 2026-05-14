@@ -4,8 +4,8 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 4/5 completed
+- State: completed
+- Progress: 5/5 completed
 - Last Updated: 2026-05-14
 
 ---
@@ -26,4 +26,4 @@
 
 ## Closeout
 
-- [ ] 5. Archive the OpenSpec change after integration when the live spec is synced.
+- [x] 5. Archive the OpenSpec change after integration when the live spec is synced.

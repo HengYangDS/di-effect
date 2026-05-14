@@ -1953,6 +1953,19 @@ migration from stale-session cleanup.
 - THEN stale leases MUST be reported as non-blocking diagnostics
 - AND takeover or cleanup MUST remain an explicit operator command outside validation
 
+### Requirement: Markdownlint Proof Lanes Exclude GitLab Local Runtime Artifacts
+
+Markdownlint proof lanes MUST exclude generated GitLab local runtime artifacts while continuing to
+lint repository-authored Markdown surfaces.
+
+#### Scenario: local CI residue stays outside markdownlint scope
+
+- GIVEN GitLab local emulation has created files under `.gitlab-ci-local/`
+- WHEN repository docs checks run markdownlint with the canonical default or strict config
+- THEN markdownlint MUST ignore `.gitlab-ci-local/**`
+- AND generated Docker build copies, cache archives, and third-party package README files under that
+  root MUST NOT produce repository documentation findings
+
 [ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/imports/contracts.py
 [ref-10]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/integration/runtime/suite.py
 [ref-11]: ../../../tests/unit/di_effect_tooling/repo/integration/runtime/test_suite.py

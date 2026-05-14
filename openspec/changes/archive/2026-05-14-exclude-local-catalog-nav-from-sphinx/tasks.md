@@ -4,8 +4,8 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 2/3 completed
+- State: completed
+- Progress: 3/3 completed
 - Last Updated: 2026-05-14
 
 ---
@@ -19,4 +19,4 @@
 
 ## Validation
 
-- [ ] 3. Rerun docs checks in a checkout containing a stale local `catalog_nav.rst`.
+- [x] 3. Rerun docs checks in a checkout containing a stale local `catalog_nav.rst`.

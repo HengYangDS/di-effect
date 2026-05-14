@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 11/12 completed
+- Progress: 11/14 completed
 - Last Updated: 2026-05-14
 
 ---
@@ -27,7 +27,8 @@
 
 ## Validation
 
-- [x] 10. Run focused unit coverage for MCP trigger scope, decision fixtures, decision version guard,
+- [x] 10. Run focused unit coverage for MCP trigger scope, decision fixtures, decision version
+  guard,
   and requirements marker filtering.
 - [x] 11. Run docs warning checks, policy, and local test gates.
 
@@ -35,4 +36,8 @@
 
 ## Closeout
 
-- [ ] 12. Integrate the task branch and verify remote CI.
+- [ ] 12. Integrate the docs line-break repair and verify remote CI.
+- [ ] 13. Archive this OpenSpec change after live specs sync and remote CI is green.
+- [ ] 14. Unlock and close out the residual
+  `task/fix-mcp-post-create-and-decision-fixtures-handoff-20260514-123744` worktree, then rerun
+  `di-effect repo task-branch audit-closeout`.

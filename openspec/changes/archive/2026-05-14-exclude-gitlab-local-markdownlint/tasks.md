@@ -4,8 +4,8 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 3/4 completed
+- State: completed
+- Progress: 4/4 completed
 - Last Updated: 2026-05-14
 
 ---
@@ -25,5 +25,5 @@
 
 ## Closeout
 
-- [ ] 4. Validate docs check in a checkout containing `.gitlab-ci-local/**` residue after
+- [x] 4. Validate docs check in a checkout containing `.gitlab-ci-local/**` residue after
   integration.
