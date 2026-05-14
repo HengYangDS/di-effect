@@ -90,6 +90,7 @@ worktree has been created.
 - WHEN the create command reports the failure
 - THEN it MUST write `var/tools/control_plane/MUTATION_DISABLED.json` in the created worktree
 - AND the marker MUST include enough failure detail for readiness and remediation surfaces
+- AND the recovery command MUST be derived through the task-worktree post-create owner helper
 
 ### Requirement: Stale Presence Does Not Create Live Coordination Edges
 

@@ -30,6 +30,9 @@ from di_effect_tooling.process.commands.results.access import command_ok
 from di_effect_tooling.process.commands.results.access import command_stdout
 from di_effect_tooling.repo.control_plane.checkout import same_worktree_root
 from di_effect_tooling.repo.paths.state.tools import resolve_tools_state_subdir
+from di_effect_tooling.repo.task_worktree.post_create.commands import (
+    control_plane_init_command_text,
+)
 from di_effect_tooling.repo.task_worktree.primary.status import list_git_worktrees
 
 # ============================================================================
@@ -50,6 +53,7 @@ _RUNTIME_DIRECTIVE_RELS = (
 _MUTATION_DISABLED_MARKER_REL = Path('var/tools/control_plane/MUTATION_DISABLED.json')
 _OPEN_SPEC_CHANGES_REL = Path('openspec/changes')
 _OPEN_SPEC_CHANGE_FILES = ('proposal.md', 'design.md', 'tasks.md')
+_CONTROL_PLANE_INIT_COMMAND = control_plane_init_command_text()
 
 # ============================================================================
 # Public API
@@ -349,15 +353,14 @@ def _mutation_disabled_payload(root: Path) -> Dict[str, Any]:
         return {
             'path': format_path(path, root),
             'reason': 'mutation disabled marker is unreadable',
-            'recovery_command': 'di-effect control-plane init',
+            'recovery_command': _CONTROL_PLANE_INIT_COMMAND,
         }
     if not bool(raw.get('mutation_disabled')):
         return {}
     return {
         'path': format_path(path, root),
         'reason': text_token(raw.get('reason')),
-        'recovery_command': text_token(raw.get('recovery_command'))
-        or 'di-effect control-plane init',
+        'recovery_command': text_token(raw.get('recovery_command')) or _CONTROL_PLANE_INIT_COMMAND,
     }
 
 

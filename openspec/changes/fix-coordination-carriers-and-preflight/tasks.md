@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 14/15 completed
+- Progress: 16/17 completed
 - Last Updated: 2026-05-14
 
 ---
@@ -37,6 +37,9 @@
 - [x] 2.3 Run changed-only py36 portability and whitespace checks.
 - [x] 2.4 Run `di-effect control-plane compact` help and dry-run JSON smoke checks.
 - [x] 2.5 Harden and type-check plain compact summary payload handling.
+- [x] 2.6 Derive mutation-disabled recovery command text from command-plane helpers.
+- [x] 2.7 Route mutation-disabled recovery command text through the task-worktree post-create owner
+  boundary.
 
 ---
 

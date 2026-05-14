@@ -250,6 +250,7 @@ def test_run_returns_error_when_post_create_actions_fail(
     assert marker['mutation_disabled'] is True
     assert marker['reason'] == 'Requested PyCharm launcher was not found'
     assert marker['task_branch'] == 'task/demo'
+    assert marker['recovery_command'] == module._CONTROL_PLANE_INIT_COMMAND  # noqa: SLF001
 
 
 def test_run_prepares_cli_args_before_dispatch(

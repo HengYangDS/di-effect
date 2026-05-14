@@ -19,6 +19,7 @@ from di_effect_tooling.mcp.runtime.configuration.projections.local_clients impor
     authoritative_repo_local_profile,
 )
 from di_effect_tooling.process.commands.argv import build_control_plane_cli_command
+from di_effect_tooling.process.commands.argv import build_control_plane_cli_command_text
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.checked import require_command_ok
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
@@ -49,6 +50,11 @@ def initialize_control_plane_runtime(
         result,
         f'initialize control-plane runtime in {worktree_root.as_posix()}',
     )
+
+
+def control_plane_init_command_text() -> str:
+    """Return the canonical control-plane initialization command text."""
+    return build_control_plane_cli_command_text('init')
 
 
 def apply_ide_template(

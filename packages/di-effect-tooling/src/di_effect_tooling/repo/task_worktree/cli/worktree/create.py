@@ -30,6 +30,9 @@ from di_effect_tooling.repo.paths.state.tools import resolve_tools_state_subdir
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.repo.task_worktree.bootstrap.control import ensure_task_worktree
 from di_effect_tooling.repo.task_worktree.branches.identity import normalize_task_branch_name
+from di_effect_tooling.repo.task_worktree.post_create.commands import (
+    control_plane_init_command_text,
+)
 from di_effect_tooling.repo.task_worktree.post_create.control import run_post_create_actions
 
 # ============================================================================
@@ -60,6 +63,8 @@ _PYCHARM_LAUNCHER_OPTION = typer.Option(
 )
 
 _MUTATION_DISABLED_MARKER = 'MUTATION_DISABLED.json'
+
+_CONTROL_PLANE_INIT_COMMAND = control_plane_init_command_text()
 
 
 @app.command()
@@ -150,7 +155,7 @@ def _write_mutation_disabled_marker(
             'reason': reason,
             'task_branch': task_branch,
             'worktree_path': worktree_path.as_posix(),
-            'recovery_command': 'di-effect control-plane init',
+            'recovery_command': _CONTROL_PLANE_INIT_COMMAND,
         },
         ensure_parent=True,
         sort_keys=True,

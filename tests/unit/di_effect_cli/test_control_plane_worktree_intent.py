@@ -12,7 +12,7 @@ import di_effect_cli.control_plane.state.analysis.control.worktrees.intent as mo
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
 from di_effect_tooling.repo.task_worktree.primary.status import WorktreeInfo
 from tests._namespace import TestNamespace
-from tests.unit.di_effect_tooling.repo.task_worktree._support import completed
+from tests._task_worktree_support import completed
 
 # ============================================================================
 # Tests
@@ -30,7 +30,6 @@ def test_worktree_intent_projects_current_mutation_disabled_marker(
         {
             'mutation_disabled': True,
             'reason': 'control-plane init failed',
-            'recovery_command': 'di-effect control-plane init',
         },
         ensure_parent=True,
     )
@@ -64,3 +63,6 @@ def test_worktree_intent_projects_current_mutation_disabled_marker(
     assert row['mutation_disabled'] is True
     assert row['mutation_disabled_reason'] == 'control-plane init failed'
     assert row['mutation_disabled_marker'] == 'var/tools/control_plane/MUTATION_DISABLED.json'
+    assert (
+        row['mutation_disabled_recovery_command'] == module._CONTROL_PLANE_INIT_COMMAND  # noqa: SLF001
+    )
