@@ -7,7 +7,9 @@
 Lifecycle, freshness, status, naming scope, and authored-content integrity for governed documents.
 
 ---
+
 ## Requirements
+
 ### Requirement: Document Lifecycle
 
 Every document under [`docs/`](../../../docs/README.md) MUST publish `Status`, `Reference map`, and
