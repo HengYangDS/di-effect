@@ -8,7 +8,7 @@ import os
 import time
 from pathlib import Path
 
-from di_effect_cli.control_plane.commands.lease import guardrails as module
+import di_effect_cli.control_plane.commands.lease.guardrails as module
 from di_effect_cli.control_plane.io.json import write_json
 
 # ============================================================================

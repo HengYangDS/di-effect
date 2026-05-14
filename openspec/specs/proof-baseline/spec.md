@@ -7,7 +7,9 @@
 Baseline proof requirements such as tests, lint, builds, and coverage.
 
 ---
+
 ## Requirements
+
 ### Requirement: Test Coverage Threshold
 
 The test suite MUST maintain a minimum coverage percentage as defined in
@@ -113,7 +115,7 @@ longer carry active waiver entries.
 
 #### Scenario: format exception registry carries zero active txt exceptions
 
-- GIVEN [`.config/tooling/repo/format_selection.toml`][ref-5] defines no explicit tracked `.txt`
+- GIVEN \[`.config/tooling/repo/format_selection.toml`\][ref-5] defines no explicit tracked `.txt`
   file exceptions
 - WHEN proof-baseline policy artifacts are refreshed
 - THEN the tracked `format_exceptions.toml` registry and its sidecar metadata MUST be removed
@@ -596,3 +598,16 @@ support context that enforces public/private section placement.
 - WHEN module-layout normalization scaffolds or rebuilds that file from AST structure
 - THEN path-declared bootstrap calls MUST stay in the canonical `Bootstrap` section
 - AND those calls MUST NOT be downgraded into generic `Types and Constants` or `Config` sections
+
+### Requirement: Module Namespace Imports Use Concrete Module Paths
+
+Proof lanes MUST reject imports that bind a module namespace by importing the submodule through its
+parent package, including in tests and repository-governed support code.
+
+#### Scenario: test binds a private module namespace
+
+- GIVEN a test needs to patch or call a concrete module namespace
+- WHEN the test imports that namespace
+- THEN it MUST use `import package.subpackage.module as local_name`
+- AND it MUST NOT use `from package.subpackage import module as local_name`
+- AND symbol imports MAY continue to use `from package.module import Symbol`

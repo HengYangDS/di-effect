@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from di_effect_cli.control_plane.state.views import _board_tasks
+import di_effect_cli.control_plane.state.views._board_tasks as _board_tasks
 
 # ============================================================================
 # Tests
