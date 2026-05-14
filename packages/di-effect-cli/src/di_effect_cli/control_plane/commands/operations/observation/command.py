@@ -12,6 +12,8 @@ Boundary: writes heartbeat observation markers only when explicitly invoked.
 # Imports
 # ============================================================================
 
+from inspect import Parameter
+from inspect import signature
 from typing import Callable
 from typing import Dict
 from typing import List
@@ -91,23 +93,24 @@ from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 def run_observe(args: RuntimeNamespace) -> int:
     """Acknowledge that the active agent has read the current control plane."""
     paths = get_paths()
-    session_error = checkout_single_writer_error(paths.root)
-    if session_error:
-        return fail(session_error)
     agent_id = str(get_agent_id(args) or '').strip()
     if not agent_id:
         return fail(AGENT_ID_REQUIRED_MESSAGE)
+    session_error = checkout_single_writer_error(paths.root, current_agent_id=agent_id)
+    if session_error:
+        return fail(session_error)
     coordination_task_ids = normalize_task_ids(getattr(args, 'task', ()) or ())
     extra_context_refs = normalize_context_refs(getattr(args, 'ref', ()) or ())
-    snapshot = resolve_control_plane_snapshot(paths=paths)
-    ack_agent_observation(
+    finalize_agent_observation_sync(
         agent_id,
-        snapshot,
+        paths=paths,
+        resolve_snapshot_fn=resolve_control_plane_snapshot,
+        ack_observation_fn=ack_agent_observation,
+        sync_control_plane_views_fn=sync_control_plane_views,
         coordination_task_ids=coordination_task_ids,
         extra_context_refs=extra_context_refs,
     )
     refreshed_snapshot = resolve_control_plane_snapshot(paths=paths)
-    sync_control_plane_views(snapshot=refreshed_snapshot)
     observation_gate = resolve_agent_observation_gate(
         refreshed_snapshot,
         agent_id,
@@ -463,7 +466,47 @@ def finalize_agent_observation_sync(
     if context_refs or preserve_empty_context_refs:
         ack_kwargs['extra_context_refs'] = context_refs
     ack_observation_fn(agent_id, snapshot, **ack_kwargs)
-    sync_control_plane_views_fn(snapshot=resolve_snapshot_fn(paths=paths))
+    refreshed_snapshot = resolve_snapshot_fn(paths=paths)
+    _sync_control_plane_views_for_agent(
+        sync_control_plane_views_fn,
+        snapshot=refreshed_snapshot,
+        agent_id=agent_id,
+    )
+    post_sync_snapshot = resolve_snapshot_fn(paths=paths)
+    ack_observation_fn(agent_id, post_sync_snapshot, **ack_kwargs)
+    post_ack_snapshot = resolve_snapshot_fn(paths=paths)
+    _sync_control_plane_views_for_agent(
+        sync_control_plane_views_fn,
+        snapshot=post_ack_snapshot,
+        agent_id=agent_id,
+        emit_coordination_events=False,
+    )
+
+
+def _sync_control_plane_views_for_agent(
+    sync_control_plane_views_fn: Callable[..., object],
+    *,
+    snapshot: object,
+    agent_id: str,
+    emit_coordination_events: bool = True,
+) -> object:
+    kwargs: Dict[str, object] = {'snapshot': snapshot}
+    if _call_accepts_keyword(sync_control_plane_views_fn, 'current_agent_id'):
+        kwargs['current_agent_id'] = agent_id
+    if _call_accepts_keyword(sync_control_plane_views_fn, 'emit_coordination_events'):
+        kwargs['emit_coordination_events'] = emit_coordination_events
+    return sync_control_plane_views_fn(**kwargs)
+
+
+def _call_accepts_keyword(callable_obj: Callable[..., object], keyword: str) -> bool:
+    """Return whether one callable advertises a keyword or generic kwargs."""
+    try:
+        parameters = signature(callable_obj).parameters
+    except (TypeError, ValueError):
+        return False
+    if keyword in parameters:
+        return True
+    return any(parameter.kind == Parameter.VAR_KEYWORD for parameter in parameters.values())
 
 
 # ============================================================================

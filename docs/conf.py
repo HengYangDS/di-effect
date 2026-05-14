@@ -60,7 +60,14 @@ mermaid_init_js = 'mermaid.initialize({startOnLoad:true});'
 copybutton_prompt_text = r'>>> |\.\.\. |\$ '
 copybutton_prompt_is_regexp = True
 templates_path = ['_templates']
-exclude_patterns = ['_build', '_meta', 'api/_autosummary/*', 'Thumbs.db', '.DS_Store']
+exclude_patterns = [
+    '_build',
+    '_meta',
+    '_generated/catalog_nav.rst',
+    'api/_autosummary/*',
+    'Thumbs.db',
+    '.DS_Store',
+]
 source_suffix = {
     '.rst': 'restructuredtext',
     '.md': 'markdown',

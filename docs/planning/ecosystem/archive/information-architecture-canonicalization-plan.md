@@ -75,12 +75,16 @@ Rule:
 
 ## OpenSpec Domain Contract
 
-### [`openspec/specs/`](../../../../openspec/specs/README.md)
+### openspec/specs/
+
+See [`openspec/specs/`](../../../../openspec/specs/README.md).
 
 - Stores durable behavior truths after acceptance.
 - Must be stable and concise; avoid time-local migration chatter.
 
-### [`openspec/changes/`](../../../../openspec/changes/README.md)
+### openspec/changes/
+
+See [`openspec/changes/`](../../../../openspec/changes/README.md).
 
 - Stores proposal packets before archival.
 - Every packet must include:

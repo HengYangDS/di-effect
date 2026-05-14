@@ -9,6 +9,7 @@ Boundary: checkout metadata shaping and single-writer checks only; root comparis
 # Imports
 # ============================================================================
 
+import os
 from pathlib import Path
 from typing import Dict
 
@@ -19,7 +20,7 @@ from di_effect_tooling.repo.branch_promotion.policy import primary_integration_b
 from di_effect_tooling.repo.control_plane.checkout import checkout_metadata_payload
 from di_effect_tooling.repo.control_plane.checkout import same_worktree_root
 from di_effect_tooling.repo.control_plane.runtime.sessions import (
-    describe_shared_checkout_session_conflict,
+    describe_shared_checkout_writer_conflict,
 )
 
 # ============================================================================
@@ -27,20 +28,35 @@ from di_effect_tooling.repo.control_plane.runtime.sessions import (
 # ============================================================================
 
 _MISSING = object()
+_UNKNOWN_CURRENT_WRITER_AGENT = '__di_effect_unknown_current_writer__'
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def checkout_single_writer_error(current_root: object = None) -> str:
-    """Return a single-writer isolation error for one checkout root."""
-    return describe_shared_checkout_session_conflict(_checkout_root_path(current_root))
+def checkout_single_writer_error(
+    current_root: object = None, current_agent_id: object = None
+) -> str:
+    """Return a single-writer isolation error for one checkout mutation."""
+    agent_id = _current_writer_agent_id(current_agent_id)
+    message = describe_shared_checkout_writer_conflict(
+        _checkout_root_path(current_root),
+        current_agent_id=agent_id,
+    )
+    if message and agent_id == _UNKNOWN_CURRENT_WRITER_AGENT:
+        return (
+            f'{message} Current writer identity is unknown; set AGENT_ID or pass --agent so the '
+            'guard can match the active lease owner.'
+        )
+    return message
 
 
-def require_checkout_single_writer(current_root: object = None) -> None:
+def require_checkout_single_writer(
+    current_root: object = None, current_agent_id: object = None
+) -> None:
     """Raise when concurrent agent sessions share one checkout root."""
-    session_error = checkout_single_writer_error(current_root)
+    session_error = checkout_single_writer_error(current_root, current_agent_id=current_agent_id)
     if session_error:
         raise RuntimeError(session_error)
 
@@ -96,3 +112,9 @@ def _checkout_root_path(current_root: object = None) -> Path:
         return Path(str(root)).resolve()
     except OSError:
         return Path(str(root)).absolute()
+
+
+def _current_writer_agent_id(current_agent_id: object = None) -> str:
+    """Return the agent id used to match the current writer lease."""
+    agent_id = str(current_agent_id or os.environ.get('AGENT_ID') or '').strip()
+    return agent_id or _UNKNOWN_CURRENT_WRITER_AGENT

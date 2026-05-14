@@ -13,6 +13,7 @@ from di_effect_tooling.repo.task_branch.archive import ArchivedTaskBranchRef
 from di_effect_tooling.repo.task_branch.archive import TaskBranchRefArchiveBatchResult
 from di_effect_tooling.repo.task_branch.integration.workflow import TaskBranchIntegrationResult
 from di_effect_tooling.repo.task_closeout.closeout import TaskBranchCloseoutResult
+from di_effect_tooling.repo.task_closeout.closeout import TaskCloseoutDecisionSummary
 from di_effect_tooling.repo.task_worktree.handoff.scope import DirtyWorktreeScope
 from di_effect_tooling.repo.task_worktree.retirement import TaskWorktreeRetirementResult
 from tests._namespace import TestNamespace
@@ -62,6 +63,34 @@ def _integration_result(primary_root: Path, integration_root: Path) -> TaskBranc
     )
 
 
+def _decision_summary() -> TaskCloseoutDecisionSummary:
+    return TaskCloseoutDecisionSummary(
+        base_ref='base',
+        head_ref='HEAD',
+        changed_paths=(
+            'docs/dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md',
+            'docs/dec/dec-code-links.md',
+            'docs/_generated/decision-graph.md',
+        ),
+        primary_record_paths=(
+            'docs/dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md',
+        ),
+        generated_artifact_paths=('docs/_generated/decision-graph.md',),
+        implementation_link_paths=('docs/dec/dec-code-links.md',),
+        governance_doc_paths=(),
+        metadata_paths=(),
+        ledger_events=(
+            'DEC-009 1.4 2026-05-14 Mechanized: Mechanize stale-lease takeover evidence',
+        ),
+        risk_labels=(
+            'primary-record-change',
+            'decision-ledger-change',
+            'implementation-link-change',
+            'generated-artifact-change',
+        ),
+    )
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -87,6 +116,7 @@ def test_run_emits_integration_and_retirement_summary(
             ),
             archive_result=None,
             primary_status=primary_status(primary, primary),
+            decision_summary=_decision_summary(),
         ),
     )
     messages = capture_emit_lines(monkeypatch, module)
@@ -113,6 +143,12 @@ def test_run_emits_integration_and_retirement_summary(
     assert any('Archived task refs: 1' in message for message in messages)
     assert any('Deleted local refs: task/demo' in message for message in messages)
     assert any('Primary checkout remains on dev' in message for message in messages)
+    assert any(
+        'Decision closeout summary: primary_records=1 generated_artifacts=1 '
+        'implementation_links=1 governance_docs=0 metadata=0 ledger_events=1' in message
+        for message in messages
+    )
+    assert any('Decision ledger events: DEC-009 1.4 2026-05-14' in message for message in messages)
 
 
 def test_run_emits_ref_only_summary_when_no_task_worktree_exists(

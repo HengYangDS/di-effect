@@ -59,7 +59,7 @@ authority_order = [
   "system/tao.md",
   "docs/README.md",
   "docs/adr/adr-index.md",
-  "docs/dec/README.md",
+  "docs/dec/dec-index.md",
   "docs/_meta",
   ".config/tooling/repo",
   "rules/README.md",
@@ -129,7 +129,7 @@ authority_order = [
   "system/tao.md",
   "docs/README.md",
   "docs/adr/adr-index.md",
-  "docs/dec/README.md",
+  "docs/dec/dec-index.md",
   "rules/README.md",
 ]
 required_reading = [

@@ -28,8 +28,6 @@ The end state is not "replacing one tool" but rather "a stable pluggable system"
 
 ## End-State Architecture (Six Planes)
 
----
-
 ## Control Plane
 
 Goal: decouple "task lifecycle" from specific platforms.

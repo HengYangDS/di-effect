@@ -27,7 +27,7 @@ def test_resolve_required_services_returns_sorted_unique_services() -> None:
     services = mcp_service_scope.resolve_required_services(
         [
             'packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime/probe.py',
-            'openspec/changes/ci-arm64-tooling/.openspec.yaml',
+            'packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/container_mcp_smoke.py',
             'packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime/probe.py',
         ]
     )
@@ -62,3 +62,23 @@ def test_resolve_required_services_accepts_dot_prefixed_mcp_config_scope() -> No
         'di-effect-ssot',
         'openspec',
     ]
+
+
+def test_resolve_required_services_ignores_plain_openspec_docs() -> None:
+    services = mcp_service_scope.resolve_required_services(
+        [
+            'openspec/changes/demo/proposal.md',
+            'openspec/specs/proof-lane-execution/spec.md',
+            'docs/guides/reference/spec-workflow.md',
+        ]
+    )
+
+    assert services == []
+
+
+def test_resolve_required_services_requires_openspec_for_mcp_bridge_surfaces() -> None:
+    services = mcp_service_scope.resolve_required_services(
+        ['packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/container_mcp_smoke.py']
+    )
+
+    assert services == ['openspec']

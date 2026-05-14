@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import os
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -61,6 +62,22 @@ di-effect = []
     contract.lock_path.write_text('version: 6\n', encoding='utf-8')
 
 
+def _write_root_command(contract: HostEnvContract) -> None:
+    command_path = contract.root / 'di-effect'
+    command_path.write_text('#!/bin/sh\nexit 0\n', encoding='utf-8')
+    if os.name != 'nt':
+        command_path.chmod(0o755)
+
+
+def _write_current_command_shim(contract: HostEnvContract) -> Path:
+    command_path = env_management._host_env_command_shim_path(contract)  # noqa: SLF001
+    env_management._write_host_env_command_shim(  # noqa: SLF001
+        contract,
+        command_path=command_path,
+    )
+    return command_path
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -107,6 +124,7 @@ def test_doctor_host_env_reports_forbidden_local_env_path(
 ) -> None:
     contract = _contract(tmp_path)
     _write_manifest_and_lock(contract)
+    _write_root_command(contract)
     (tmp_path / '.venv').mkdir(parents=True, exist_ok=True)
     requirements_dir = tmp_path / '.config' / 'requirements'
     requirements_dir.mkdir(parents=True, exist_ok=True)
@@ -125,6 +143,7 @@ def test_apply_host_env_syncs_requirements_after_python_is_ready(
 ) -> None:
     contract = _contract(tmp_path)
     _write_manifest_and_lock(contract)
+    _write_root_command(contract)
     requirements_dir = tmp_path / '.config' / 'requirements'
     requirements_dir.mkdir(parents=True, exist_ok=True)
     (requirements_dir / 'requirements-dev.lock').write_text('lock\n', encoding='utf-8')
@@ -160,6 +179,11 @@ def test_apply_host_env_syncs_requirements_after_python_is_ready(
 
     assert status.ready is True
     assert status.requirements_synced is True
+    assert status.command_ready is True
+    assert Path(status.command_path).is_file()
+    assert str(contract.root) in Path(status.command_path).read_text(encoding='utf-8')
+    if os.name != 'nt':
+        assert Path(status.command_path).stat().st_mode & 0o111 != 0
     assert captured['contract'] == contract
     assert captured['sync_requirements'] is True
     assert captured['require_requirements_sync'] is True
@@ -170,6 +194,7 @@ def test_ensure_host_env_python_syncs_requirements(
 ) -> None:
     contract = _contract(tmp_path)
     _write_manifest_and_lock(contract)
+    _write_root_command(contract)
     requirements_dir = tmp_path / '.config' / 'requirements'
     requirements_dir.mkdir(parents=True, exist_ok=True)
     (requirements_dir / 'requirements-dev.lock').write_text('lock\n', encoding='utf-8')
@@ -205,8 +230,88 @@ def test_ensure_host_env_python_syncs_requirements(
 
     assert status.ready is True
     assert status.requirements_synced is True
+    assert status.command_ready is True
     assert captured['sync_requirements'] is True
     assert captured['require_requirements_sync'] is True
+
+
+def test_doctor_host_env_reports_missing_command_shim(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    contract = _contract(tmp_path)
+    _write_manifest_and_lock(contract)
+    _write_root_command(contract)
+    requirements_dir = tmp_path / '.config' / 'requirements'
+    requirements_dir.mkdir(parents=True, exist_ok=True)
+    (requirements_dir / 'requirements-dev.lock').write_text('lock\n', encoding='utf-8')
+    monkeypatch.setattr(env_management, 'load_host_env_contract', lambda root=None: contract)
+    monkeypatch.setattr(env_management, 'host_env_lock', _noop_lock)
+    monkeypatch.setattr(
+        env_management,
+        '_resolve_host_env_manager',
+        lambda *_args, **_kwargs: str(tmp_path / '.pixi' / 'bin' / 'pixi'),
+    )
+    monkeypatch.setattr(
+        env_management,
+        'resolve_host_env_python_state',
+        lambda *_args, **_kwargs: (
+            str(tmp_path / '.pixi' / 'envs' / 'di-effect' / 'bin' / 'python'),
+            '3.12.8',
+            (),
+        ),
+    )
+    monkeypatch.setattr(
+        env_management,
+        'resolve_host_env_requirements_state',
+        lambda *_args, **_kwargs: (True, ()),
+    )
+
+    status = env_management.doctor_host_env(tmp_path)
+
+    assert status.ready is False
+    assert status.command_ready is False
+    assert any('command shim is missing or stale' in issue for issue in status.issues)
+
+
+def test_doctor_host_env_accepts_current_command_shim(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    contract = _contract(tmp_path)
+    _write_manifest_and_lock(contract)
+    _write_root_command(contract)
+    command_path = _write_current_command_shim(contract)
+    requirements_dir = tmp_path / '.config' / 'requirements'
+    requirements_dir.mkdir(parents=True, exist_ok=True)
+    (requirements_dir / 'requirements-dev.lock').write_text('lock\n', encoding='utf-8')
+    monkeypatch.setattr(env_management, 'load_host_env_contract', lambda root=None: contract)
+    monkeypatch.setattr(env_management, 'host_env_lock', _noop_lock)
+    monkeypatch.setattr(
+        env_management,
+        '_resolve_host_env_manager',
+        lambda *_args, **_kwargs: str(tmp_path / '.pixi' / 'bin' / 'pixi'),
+    )
+    monkeypatch.setattr(
+        env_management,
+        'resolve_host_env_python_state',
+        lambda *_args, **_kwargs: (
+            str(tmp_path / '.pixi' / 'envs' / 'di-effect' / 'bin' / 'python'),
+            '3.12.8',
+            (),
+        ),
+    )
+    monkeypatch.setattr(
+        env_management,
+        'resolve_host_env_requirements_state',
+        lambda *_args, **_kwargs: (True, ()),
+    )
+
+    status = env_management.doctor_host_env(tmp_path)
+
+    assert status.ready is True
+    assert status.command_ready is True
+    assert status.command_path == str(command_path)
 
 
 def test_doctor_host_env_requires_current_requirements_sync_proof(
@@ -215,6 +320,7 @@ def test_doctor_host_env_requires_current_requirements_sync_proof(
 ) -> None:
     contract = _contract(tmp_path)
     _write_manifest_and_lock(contract)
+    _write_root_command(contract)
     requirements_dir = tmp_path / '.config' / 'requirements'
     requirements_dir.mkdir(parents=True, exist_ok=True)
     (requirements_dir / 'requirements-dev.lock').write_text('lock\n', encoding='utf-8')
@@ -274,6 +380,8 @@ def test_emit_host_env_status_reports_issues(
         requirements_synced=False,
         sync_proof_path='',
         requirements_hash='',
+        command_path='',
+        command_ready=False,
         issues=('boom',),
     )
 
@@ -282,4 +390,5 @@ def test_emit_host_env_status_reports_issues(
     assert code == 1
     captured = capsys.readouterr()
     assert 'status=not-ready' in captured.out
+    assert 'command_status=not-ready' in captured.out
     assert 'boom' in captured.err

@@ -66,9 +66,11 @@ def finalize_runtime_event_observation(
     )
 
 
-def shared_checkout_session_error(current_root: object = None, *, deps: DynamicValue) -> str:
+def shared_checkout_session_error(
+    current_root: object = None, current_agent_id: object = None, *, deps: DynamicValue
+) -> str:
     """Return shared-worktree agent-session conflicts for the current checkout."""
-    return deps.checkout_single_writer_error(current_root)
+    return deps.checkout_single_writer_error(current_root, current_agent_id=current_agent_id)
 
 
 def autopilot_checkout_error(

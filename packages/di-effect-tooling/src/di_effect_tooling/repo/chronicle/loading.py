@@ -21,13 +21,39 @@ from di_effect_stdlib.config.loaders.formats.jsonl.load import load_optional_jso
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+CHRONICLE_LOAD_REF_PREVIEW_LIMIT = 100
+
+# ============================================================================
 # Public API
 # ============================================================================
 
 
 def load_chronicle_rows(path: Path) -> List[Dict[str, object]]:
     """Load raw Chronicle-compatible JSONL rows from disk."""
-    return load_optional_jsonl_mappings(path, skip_invalid=True)
+    return [
+        compact_chronicle_row(row) for row in load_optional_jsonl_mappings(path, skip_invalid=True)
+    ]
+
+
+def compact_chronicle_row(row: Dict[str, object]) -> Dict[str, object]:
+    """Return one context-bounded Chronicle row projection."""
+    compacted = dict(row)
+    _compact_ref_field(
+        compacted,
+        field='inscription_refs',
+        count_field='inscription_ref_count',
+        truncated_field='inscription_refs_truncated',
+    )
+    _compact_ref_field(
+        compacted,
+        field='paths',
+        count_field='path_ref_count',
+        truncated_field='paths_truncated',
+    )
+    return compacted
 
 
 def load_kernel_chronicle_rows(path: Path) -> List[Dict[str, object]]:
@@ -77,6 +103,25 @@ def _chronicle_row_matches_runtime(row: Dict[str, object], runtime: str) -> bool
         return True
     payload = mapping_or_empty(row.get('payload'))
     return str(payload.get('runtime') or '').strip() == runtime_token
+
+
+def _compact_ref_field(
+    row: Dict[str, object],
+    *,
+    field: str,
+    count_field: str,
+    truncated_field: str,
+) -> None:
+    values = row.get(field)
+    if not isinstance(values, list):
+        return
+    tokens = [str(item).strip() for item in values if isinstance(item, str) and str(item).strip()]
+    if len(tokens) <= CHRONICLE_LOAD_REF_PREVIEW_LIMIT:
+        return
+    row[field] = tokens[:CHRONICLE_LOAD_REF_PREVIEW_LIMIT]
+    row[count_field] = len(tokens)
+    row[truncated_field] = True
+    row[f'{field}_preview_limit'] = CHRONICLE_LOAD_REF_PREVIEW_LIMIT
 
 
 def _string_object_dict(value: object) -> Dict[str, object]:

@@ -1,20 +1,29 @@
 ---
 id: DEC-008-openspec-only-sdd-toolchain
+kind: DEC
 status: accepted
 owner: architecture-committee
 date: 2026-03-21
+decision_version: 1.1
+decision_changed: 2026-05-12
+record_reviewed: 2026-05-13
 summary: Adopt OpenSpec as the only SDD toolchain and remove external drift adapters from active runtime.
 supersedes: docs/dec/archive/dec-005-superseded-sdd-tooling-selection.md
+superseded_by:
 links:
-
-  - openspec/specs/official-surface-reuse/spec.md
 ---
 
-# OpenSpec-Only SDD Toolchain
+# DEC-008: OpenSpec-Only SDD Toolchain
 
-- **Last Updated**: 2026-03-22
+- **Decision Makers**: Architecture Committee | Repository Steward
 - **Status**: Accepted
-- **Reference map**: [DEC Index](../README.md)
+- **Decision Date**: 2026-03-21
+- **Decision Version**: 1.1
+- **Decision Change Date**: 2026-05-12
+- **Record Review Date**: 2026-05-13
+- **Supersedes**: DEC-005
+- **Scope**: SDD toolchain | OpenSpec runtime | MCP/IDE bridge boundary
+- **Reference map**: [DEC Index](../dec-index.md)
 
 ## Summary
 
@@ -71,6 +80,15 @@ governance text, and avoidable operational overhead.
 1. `packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/toolchain_probe.py`
    ([source][ref-1])
 1. `packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native.py` ([source][ref-2])
+
+---
+
+## Decision Change Ledger
+
+| Version | Date       | Change Class | Authority Delta                       | Impact                                                                | Evidence                                                        |
+| ------- | ---------- | ------------ | ------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------- |
+| 1.1     | 2026-05-12 | Amended      | Normalize DEC metadata and versioning | Changes active ruling while preserving the decision identity.         | frontmatter + [Decision Change Ledger](#decision-change-ledger) |
+| 1.0     | 2026-03-22 | Accepted     | Initial OpenSpec-only SDD record      | Establishes initial tooling/process authority for the declared scope. | [Context](#context) + [Decision](#decision)                     |
 
 [ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/toolchain_probe.py
 [ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native.py

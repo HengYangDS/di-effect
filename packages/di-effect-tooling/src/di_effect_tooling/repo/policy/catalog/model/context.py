@@ -58,6 +58,8 @@ class PolicyStepContext(TypedDict, total=False):
     ssot_scan_targets_file: Optional[str]
     adr_targets: List[str]
     adr_targets_file: Optional[str]
+    dec_targets: List[str]
+    dec_targets_file: Optional[str]
     cli_smoke_command: PolicyCommand
     cli_completions_command: PolicyCommand
     portability_imports_command: PolicyCommand

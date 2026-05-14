@@ -18,7 +18,7 @@ How This Site Is Organized
      - Onboarding, contributing guide, documentation overview
      - New developers
    * - **Architecture**
-     - Normative design: layers, type system, implementation roadmap
+     - Derived architecture reading surfaces: topology, layers, type system, lifecycle
      - Architects, senior devs
    * - **Guides**
      - How-to guides, data platform, usage patterns
@@ -58,13 +58,15 @@ Quick Start Paths
 
 .. toctree::
    :maxdepth: 2
-   :caption: Architecture (Normative)
+   :caption: Architecture (Derived)
 
    architecture/README
+   architecture/framework-overview
    architecture/architecture-layers
    architecture/type-system
    architecture/implementation-reference
-   architecture/implementation-roadmap
+   architecture/lifecycle-and-diagnostics
+   architecture/planning-boundary
 
 .. toctree::
    :maxdepth: 2
@@ -96,8 +98,11 @@ Quick Start Paths
    :caption: Studies (Exploratory)
 
    studies/README
-   studies/platform/index
-   studies/vendors/index
+   studies/research-lifecycle
+   studies/dossiers/README
+   studies/dossiers/dolphindb-evaluation
+   studies/dossiers/platform-governance-patterns
+   studies/archive/README
 
 .. toctree::
    :maxdepth: 2
@@ -118,6 +123,9 @@ Quick Start Paths
    :caption: All Docs
 
    _generated/all_docs
-   _generated/catalog_nav
+   _generated/decision-changelog
+   _generated/decision-coverage-matrix
+   _generated/decision-graph
    _generated/governance_mapping
    _generated/quality_tooling_inventory
+   _generated/repo_ontology_summary

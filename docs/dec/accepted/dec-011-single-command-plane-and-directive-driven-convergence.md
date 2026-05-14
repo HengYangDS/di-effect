@@ -1,9 +1,12 @@
 ---
 id: DEC-011-single-command-plane-and-directive-driven-convergence
+kind: DEC
 status: accepted
 owner: architecture-committee
 date: 2026-04-21
-updated: 2026-05-03
+decision_version: 1.2
+decision_changed: 2026-05-13
+record_reviewed: 2026-05-13
 summary: Converge the repository onto one public root CLI, retire the former root script tree, and enforce that end state through tracked directives plus runtime control-plane propagation.
 supersedes:
 superseded_by:
@@ -17,12 +20,14 @@ links:
 
 # DEC-011: Single Command Plane and Directive-Driven Convergence
 
-- **Last Updated**: 2026-05-03
 - **Decision Makers**: Architecture Committee | Repository Steward
 - **Status**: Accepted
 - **Decision Date**: 2026-04-21
+- **Decision Version**: 1.2
+- **Decision Change Date**: 2026-05-13
+- **Record Review Date**: 2026-05-13
 - **Scope**: Command plane | Collaboration runtime | Whole-repo convergence
-- **Reference map**: [DEC Index](../README.md)
+- **Reference map**: [DEC Index](../dec-index.md)
 
 Reference maps:
 
@@ -114,7 +119,7 @@ end state instead of continuing to stabilize residue.
 
 ## Related
 
-- DECs: [DEC Index](../README.md); related files:
+- DECs: [DEC Index](../dec-index.md); related files:
   `../accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md`,
   `../accepted/dec-010-whole-repo-structural-compression-and-reuse-first-execution.md`
 - Rules: [rules/agents/directives.md](../../../rules/agents/directives.md)
@@ -122,9 +127,10 @@ end state instead of continuing to stabilize residue.
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                       |
-| ------- | ---------- | -------------------------------------------- |
-| 1.0     | 2026-04-21 | Initial version                              |
-| 1.1     | 2026-05-03 | Record completed root script tree retirement |
+| Version | Date       | Change Class | Authority Delta                                                                   | Impact                                                                | Evidence                                                                                         |
+| ------- | ---------- | ------------ | --------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| 1.2     | 2026-05-13 | Mechanized   | Mechanize command-plane post-create re-entry through the target worktree runtime. | Binds the ruling to enforcement, generated surfaces, or proof.        | packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/post_create/control_plane.py |
+| 1.1     | 2026-05-03 | Clarified    | Record completed root script tree retirement                                      | Narrows interpretation without expanding decision authority.          | [Decision](#decision) + [Consequences](#consequences)                                            |
+| 1.0     | 2026-04-21 | Accepted     | Initial version                                                                   | Establishes initial tooling/process authority for the declared scope. | [Context](#context) + [Decision](#decision)                                                      |

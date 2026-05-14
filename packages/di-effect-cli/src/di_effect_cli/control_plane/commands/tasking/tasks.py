@@ -114,22 +114,24 @@ def _task_command_context(
     args: RuntimeNamespace,
 ) -> Tuple[Optional[RuntimeNamespace], Optional[int]]:
     """Return shared task-command runtime context after precondition checks."""
-    paths, exit_code = _shared_paths_or_exit()
-    if exit_code is not None:
-        return None, exit_code
     error = validate_task_id(args.task_id)
     if error:
         return None, fail(error)
     agent_id = get_agent_id(args)
     if not agent_id:
         return None, fail(AGENT_ID_REQUIRED_MESSAGE)
+    paths, exit_code = _shared_paths_or_exit(current_agent_id=agent_id)
+    if exit_code is not None:
+        return None, exit_code
     return RuntimeNamespace(paths=paths, agent_id=str(agent_id or '').strip()), None
 
 
-def _shared_paths_or_exit() -> Tuple[RuntimeNamespace, Optional[int]]:
+def _shared_paths_or_exit(
+    current_agent_id: object = None,
+) -> Tuple[RuntimeNamespace, Optional[int]]:
     """Return resolved paths and one fail exit code for shared-checkout conflicts."""
     paths = get_paths()
-    session_error = checkout_single_writer_error(paths.root)
+    session_error = checkout_single_writer_error(paths.root, current_agent_id=current_agent_id)
     if not session_error:
         return paths, None
     return paths, fail(session_error)

@@ -1,8 +1,9 @@
 """Task-worktree retirement helpers.
 
-Responsibility: Remove clean landed task worktrees and archive the backing local task refs.
+Responsibility: Remove clean task worktrees and archive the backing local task refs.
 Usage: Import from repo-local git cleanup scripts once a task has landed.
-Boundary: Remove only active linked task worktrees that are clean and already landed in the expected primary integration branch.
+Boundary: Remove active linked task worktrees only when they are clean, not current, and either
+already landed or explicitly selected for preservation-only cleanup.
 """
 
 # ============================================================================
@@ -48,9 +49,10 @@ def retire_task_worktree(
     current_root: Optional[Path] = None,
     archive_root: Optional[Path] = None,
     expected_primary_branch: Optional[str] = None,
+    preserve_unlanded: bool = False,
     delete: bool = False,
 ) -> TaskWorktreeRetirementResult:
-    """Retire one landed task worktree and archive its local ref."""
+    """Retire one clean task worktree and archive its local ref."""
     normalized_branch = normalize_task_branch_name(branch_name)
     status = evaluate_primary_worktree_branch(
         root,
@@ -77,6 +79,15 @@ def retire_task_worktree(
             'Run this command from the primary checkout or another linked worktree.'
         )
         raise RuntimeError(message)
+    if task_worktree_info is not None and task_worktree_info.is_locked:
+        detail = str(task_worktree_info.lock_reason or '').strip()
+        message = (
+            f'Task worktree is locked for {normalized_branch}: {task_worktree.as_posix()}. '
+            'Unlock it before retirement.'
+        )
+        if detail:
+            message = f'{message} reason={detail}'
+        raise RuntimeError(message)
     dirty = git_is_dirty(task_worktree)
     if dirty is None:
         message = f'Unable to determine whether task worktree is dirty: {task_worktree.as_posix()}'
@@ -84,17 +95,18 @@ def retire_task_worktree(
     if dirty:
         message = (
             f'Task worktree is dirty for {normalized_branch}: {task_worktree.as_posix()}. '
-            'Commit, stash, or hand off the changes before retirement.'
+            'Commit or hand off the changes before retirement.'
         )
         raise RuntimeError(message)
-    if not git_ref_is_landed(
+    landed = git_ref_is_landed(
         primary_root,
         branch_ref=normalized_branch,
         target_ref=status.expected_branch,
-    ):
+    )
+    if not landed and not preserve_unlanded:
         message = (
             f'Task branch {normalized_branch} is not yet landed in {status.expected_branch}. '
-            'Integrate/export it first, or use archive_task_branch_refs for preservation-only cleanup.'
+            'Integrate/export it first, or explicitly enable preservation-only cleanup.'
         )
         raise RuntimeError(message)
     _run_git_checked(

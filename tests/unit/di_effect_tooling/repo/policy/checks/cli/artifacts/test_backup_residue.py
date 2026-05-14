@@ -172,6 +172,22 @@ def test_collect_root_issues_preserves_bound_policy_scoped_targets(
     assert not other_cache.exists()
 
 
+def test_collect_root_issues_reports_git_stash_residue(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(module, '_tracked_paths', lambda _root: [])  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_collect_git_stash_residue',
+        lambda _root: ['stash@{0}: On dev: tmp-dev-governance-artifact-drift'],
+    )
+
+    assert module._collect_root_issues(tmp_path) == [  # noqa: SLF001
+        'git stash residue detected: stash@{0}: On dev: tmp-dev-governance-artifact-drift'
+    ]
+
+
 def test_main_cleans_disposable_var_residue_created_during_check(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,

@@ -1,17 +1,27 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-029-mapbackend-strategy
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-26
+decision_version: 1.6
+decision_changed: 2026-03-01
+record_reviewed: 2026-05-13
+summary: MapBackend Strategy and Diagnostics
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-029: MapBackend Strategy and Diagnostics
 
-- **Last Updated**: 2026-03-01
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P0
 - **Status**: Accepted
 - **Decision Date**: 2026-01-26
-- **Updated**: 2026-03-01
-- **Latest Version**: 1.6
+- **Decision Version**: 1.6
+- **Decision Change Date**: 2026-03-01
+- **Record Review Date**: 2026-05-13
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core / map_backend
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
@@ -46,7 +56,7 @@ Date: 2026-04-14
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
-- [Version History](#version-history)
+- [Decision Change Ledger](#decision-change-ledger)
 
 ---
 
@@ -285,17 +295,17 @@ semantics contract, diagnostics payload, and performance notes.
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                                                  |
-| ------- | ---------- | ----------------------------------------------------------------------- |
-| 1.6     | 2026-03-01 | Move appendix content to appendix; add contract summary                 |
-| 1.5     | 2026-03-01 | Add explicit backend selection and reset helpers                        |
-| 1.4     | 2026-02-13 | Require pyrsistent typing surface; missing deps fail fast               |
-| 1.3     | 2026-01-28 | Rename python portability module to map_backend; remove backends naming |
-| 1.2     | 2026-01-26 | Remove core re-export requirement                                       |
-| 1.1     | 2026-01-26 | Add Python-portability boundary ownership and re-export                 |
-| 1.0     | 2026-01-26 | Initial version                                                         |
+| Version | Date       | Change Class | Authority Delta                                                         | Impact                                                             | Evidence                                                                |
+| ------- | ---------- | ------------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| 1.6     | 2026-03-01 | Amended      | Move appendix content to appendix; add contract summary                 | Changes active ruling while preserving the decision identity.      | [Appendix](#appendix)                                                   |
+| 1.5     | 2026-03-01 | Amended      | Add explicit backend selection and reset helpers                        | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                         |
+| 1.4     | 2026-02-13 | Amended      | Require pyrsistent typing surface; missing deps fail fast               | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
+| 1.3     | 2026-01-28 | Amended      | Rename python portability module to map_backend; remove backends naming | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
+| 1.2     | 2026-01-26 | Amended      | Remove core re-export requirement                                       | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
+| 1.1     | 2026-01-26 | Amended      | Add Python-portability boundary ownership and re-export                 | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
+| 1.0     | 2026-01-26 | Accepted     | Initial version                                                         | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/map_backend.py
 [ref-2]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py

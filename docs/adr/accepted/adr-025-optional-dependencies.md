@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-025-optional-dependencies
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-24
+decision_version: 1.5
+decision_changed: 2026-02-18
+record_reviewed: 2026-05-13
+summary: Optional Dependency Resolution Policy
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-025: Optional Dependency Resolution Policy
@@ -8,10 +18,10 @@ Date: 2026-04-14
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P1
 - **Status**: Accepted
-- **Last Updated**: 2026-03-01
 - **Decision Date**: 2026-01-24
-- **Updated**: 2026-02-18
-- **Latest Version**: 1.5
+- **Decision Version**: 1.5
+- **Decision Change Date**: 2026-02-18
+- **Record Review Date**: 2026-05-13
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Module / optional
   dependency management
 - **Constraints**: See [Constraints](#constraints)
@@ -48,7 +58,7 @@ Date: 2026-04-14
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
-- [Version History](#version-history)
+- [Decision Change Ledger](#decision-change-ledger)
 
 ---
 
@@ -359,15 +369,15 @@ Notes:
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                                             |
-| ------- | ---------- | ------------------------------------------------------------------ |
-| 1.5     | 2026-02-18 | Align optional module paths with `optional.core` and hooks adapter |
-| 1.4     | 2026-02-01 | Add `require_optional()` helper for consistent import handling     |
-| 1.3     | 2026-01-29 | Add `optional_available()` for SSOT availability checks            |
-| 1.2     | 2026-01-28 | Use feature-oriented metadata module for optional deps             |
-| 1.0     | 2026-01-24 | Initial version, optional loader core                              |
+| Version | Date       | Change Class | Authority Delta                                                    | Impact                                                             | Evidence                                                                |
+| ------- | ---------- | ------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| 1.5     | 2026-02-18 | Clarified    | Align optional module paths with `optional.core` and hooks adapter | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
+| 1.4     | 2026-02-01 | Amended      | Add `require_optional()` helper for consistent import handling     | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                         |
+| 1.3     | 2026-01-29 | Amended      | Add `optional_available()` for SSOT availability checks            | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                         |
+| 1.2     | 2026-01-28 | Amended      | Use feature-oriented metadata module for optional deps             | Changes active ruling while preserving the decision identity.      | frontmatter + [Decision Change Ledger](#decision-change-ledger)         |
+| 1.0     | 2026-01-24 | Accepted     | Initial version, optional loader core                              | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
 [ref-1]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/resolution/optional.py
 [ref-10]: ../../../packages/di-effect-core/src/di_effect_core/optional/hooks.py

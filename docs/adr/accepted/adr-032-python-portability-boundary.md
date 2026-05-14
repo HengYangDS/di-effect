@@ -1,12 +1,27 @@
+---
+id: ADR-032-python-portability-boundary
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-26
+decision_version: 1.7
+decision_changed: 2026-04-01
+record_reviewed: 2026-05-13
+summary: Python Portability Package Boundary
+supersedes:
+superseded_by:
+links:
+---
+
 # ADR-032: Python Portability Package Boundary
 
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P0
 - **Status**: Accepted
-- **Last Updated**: 2026-04-01
 - **Decision Date**: 2026-01-26
-- **Updated**: 2026-04-01
-- **Latest Version**: 1.7
+- **Decision Version**: 1.7
+- **Decision Change Date**: 2026-04-01
+- **Record Review Date**: 2026-05-13
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Global / Python 3.6
   portability boundary
 - **Constraints**: See [Constraints](#constraints)
@@ -42,7 +57,7 @@
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
-- [Version History](#version-history)
+- [Decision Change Ledger](#decision-change-ledger)
 
 ---
 
@@ -298,18 +313,18 @@ current = metadata.version("di-effect-core")
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                                                                                                                               |
-| ------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1.7     | 2026-04-01 | Add single-authority governance rule and tracked policy for canonical python portability capability ownership                                        |
-| 1.6     | 2026-02-13 | Add fail-fast rule for required Python-portability dependencies                                                                                      |
-| 1.5     | 2026-01-28 | Split backports into per-capability Python-portability modules                                                                                       |
-| 1.4     | 2026-01-28 | Rename backend selector module to [`map_backend`](../../../packages/di-effect-compat/src/di_effect_compat/runtime/map_backend.py)                    |
-| 1.3     | 2026-01-28 | Remove backports re-export shell; `di-effect-compat` surface defined                                                                                 |
-| 1.2     | 2026-01-28 | Introduce capability-driven [`di_effect_compat.runtime.attrs`](../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py) slots guard |
-| 1.1     | 2026-01-26 | Remove core re-export requirement                                                                                                                    |
-| 1.0     | 2026-01-26 | Initial version                                                                                                                                      |
+| Version | Date       | Change Class | Authority Delta                                                                                                                                      | Impact                                                             | Evidence                                                                |
+| ------- | ---------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| 1.7     | 2026-04-01 | Amended      | Add single-authority governance rule and tracked policy for canonical python portability capability ownership                                        | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                         |
+| 1.6     | 2026-02-13 | Amended      | Add fail-fast rule for required Python-portability dependencies                                                                                      | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                         |
+| 1.5     | 2026-01-28 | Amended      | Split backports into per-capability Python-portability modules                                                                                       | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
+| 1.4     | 2026-01-28 | Amended      | Rename backend selector module to [`map_backend`](../../../packages/di-effect-compat/src/di_effect_compat/runtime/map_backend.py)                    | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
+| 1.3     | 2026-01-28 | Amended      | Remove backports re-export shell; `di-effect-compat` surface defined                                                                                 | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
+| 1.2     | 2026-01-28 | Amended      | Introduce capability-driven [`di_effect_compat.runtime.attrs`](../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py) slots guard | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
+| 1.1     | 2026-01-26 | Amended      | Remove core re-export requirement                                                                                                                    | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
+| 1.0     | 2026-01-26 | Accepted     | Initial version                                                                                                                                      | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-10]: ../../../packages/di-effect-compat/src/di_effect_compat/stdlib/strings.py

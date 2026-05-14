@@ -100,13 +100,14 @@ def _run(args: object, *, current_root: Path) -> int:
         exit_code=0 if closeability != 'blocked' else 1,
     )
     emit_line(
-        'Task closeout audit: closeability={} ready_to_close={} ready_to_retire={} ready_to_archive_ref={} active_local_state={} preserved_local_state={} review={} other={} report={}'.format(
+        'Task closeout audit: closeability={} ready_to_close={} ready_to_retire={} ready_to_archive_ref={} active_local_state={} preserved_local_state={} retained_worktree={} review={} other={} report={}'.format(
             closeability,
             int(summary['ready_to_close']),
             int(summary['ready_to_retire']),
             int(summary['ready_to_archive_ref']),
             int(summary['active_local_state']),
             int(summary['preserved_local_state']),
+            int(summary['retained_worktree']),
             int(summary['review']),
             int(summary['other']),
             report.output_path,
@@ -124,6 +125,8 @@ def _serialize_entry(item: TaskCloseoutAuditEntry) -> dict:
         'has_active_worktree': bool(item.has_active_worktree),
         'worktree_path': str(item.worktree_path) if item.worktree_path is not None else None,
         'worktree_dirty': item.worktree_dirty,
+        'worktree_locked': bool(item.worktree_locked),
+        'worktree_lock_reason': item.worktree_lock_reason,
         'landed_in_primary': bool(item.landed_in_primary),
         'classification': item.classification,
         'branch_to_primary_unique_count': int(item.branch_to_primary_unique_count),
@@ -140,6 +143,7 @@ def _summary(entries: Tuple[TaskCloseoutAuditEntry, ...]) -> Dict[str, int]:
         'ready_to_archive_ref': 0,
         'active_local_state': 0,
         'preserved_local_state': 0,
+        'retained_worktree': 0,
         'review': 0,
         'other': 0,
     }

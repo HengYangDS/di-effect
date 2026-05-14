@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-037-ir-foundation-and-audit-envelope
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-02-26
+decision_version: 1.1
+decision_changed: 2026-02-27
+record_reviewed: 2026-05-13
+summary: Unified IR Foundation and Audit Envelope
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-037: Unified IR Foundation and Audit Envelope
@@ -9,12 +19,12 @@ Date: 2026-04-14
 - **Priority**: P1
 - **Status**: Accepted
 - **Decision Date**: 2026-02-26
-- **Updated**: 2026-02-27
-- **Latest Version**: 1.1
+- **Decision Version**: 1.1
+- **Decision Change Date**: 2026-02-27
 - **Scope**: [di-effect-data](../../../packages/di-effect-data/README.md) / Extension / IR +
   Governance
 - **Constraints**: See [Constraints](#constraints)
-- **Last Updated**: 2026-03-01
+- **Record Review Date**: 2026-05-13
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR introduces an extension-level IR substrate and audit envelope;
@@ -41,7 +51,7 @@ Date: 2026-04-14
 - [Compatibility Strategy](#compatibility-strategy)
 - [Alternatives](#alternatives)
 - [References](#references)
-- [Version History](#version-history)
+- [Decision Change Ledger](#decision-change-ledger)
 
 ---
 
@@ -212,12 +222,12 @@ switch; failures in IR emission are treated as errors.
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                           |
-| ------- | ---------- | ------------------------------------------------ |
-| 1.1     | 2026-02-27 | Remove dual-path IR modes; IR emission mandatory |
-| 1.0     | 2026-02-26 | Initial IR foundation and audit envelope         |
+| Version | Date       | Change Class | Authority Delta                                  | Impact                                                             | Evidence                                                        |
+| ------- | ---------- | ------------ | ------------------------------------------------ | ------------------------------------------------------------------ | --------------------------------------------------------------- |
+| 1.1     | 2026-02-27 | Amended      | Remove dual-path IR modes; IR emission mandatory | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                 |
+| 1.0     | 2026-02-26 | Accepted     | Initial IR foundation and audit envelope         | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
 [ref-1]: ../../../packages/di-effect-core/src/di_effect_core/computation/core.py
 [ref-2]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py

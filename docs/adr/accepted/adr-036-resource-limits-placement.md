@@ -1,12 +1,27 @@
+---
+id: ADR-036-resource-limits-placement
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-02-19
+decision_version: 1.4
+decision_changed: 2026-02-20
+record_reviewed: 2026-05-13
+summary: Resource Limits and Safety Boundaries Placement
+supersedes:
+superseded_by:
+links:
+---
+
 # ADR-036: Resource Limits and Safety Boundaries Placement
 
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P1
 - **Status**: Accepted
-- **Last Updated**: 2026-03-01
 - **Decision Date**: 2026-02-19
-- **Updated**: 2026-02-20
-- **Latest Version**: 1.4
+- **Decision Version**: 1.4
+- **Decision Change Date**: 2026-02-20
+- **Record Review Date**: 2026-05-13
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Architecture / package
   boundaries
 - **Constraints**: See [Constraints](#constraints)
@@ -40,7 +55,7 @@
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
-- [Version History](#version-history)
+- [Decision Change Ledger](#decision-change-ledger)
 
 ---
 
@@ -157,7 +172,9 @@ patterns stay in perf.
 | **Metrics/Tracing**     | Yes: basic hooks ([ADR-027](adr-027-hook-contracts.md)); audit metadata on [`Result`](../../../packages/di-effect-core/src/di_effect_core/result/base.py) | No                                                                                                                                                                       | Yes: Prometheus metrics; OpenTelemetry spans; structured logging                                 |
 | **Exceptions**          | Yes: DependencyError; ResolutionError; InvalidScopeError; ContractError; resource-limit exception family; CircuitBreakerOpenError                         | No canonical extension-only exception hierarchy                                                                                                                          | No                                                                                               |
 
-### Core Resource Limits (Existing in [constants.py](../../../packages/di-effect-core/src/di_effect_core/constants.py))
+### Core Resource Limits (Existing in constants.py)
+
+See [constants.py](../../../packages/di-effect-core/src/di_effect_core/constants.py).
 
 ```python
 # packages/di-effect-core/src/di_effect_core/constants.py
@@ -190,7 +207,9 @@ MAX_SINGLETON_CACHE_SIZE: Final[int] = 10_000  # Enforced in ScopeManager
 - Setting any limit in `DIConfig.limits` to `None` disables enforcement for that limit.
 - Defaults remain the constants above when limits are not overridden.
 
-### Core Resource Exceptions (Existing in [`exceptions/runtime/`](../../../packages/di-effect-core/src/di_effect_core/exceptions/runtime/))
+### Core Resource Exceptions (Existing in exceptions/runtime/)
+
+See the `exceptions/runtime/` package.
 
 ```python
 # packages/di-effect-core/src/di_effect_core/exceptions/runtime/_resource_limit.py
@@ -506,15 +525,15 @@ class MetricsPlugin:
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                                        |
-| ------- | ---------- | ------------------------------------------------------------- |
-| 1.4     | 2026-02-20 | Shorten diagram labels; refresh metadata                      |
-| 1.3     | 2026-02-19 | Clarify opt-out behavior and config-based enforcement example |
-| 1.2     | 2026-02-19 | Note breaking change for global resource limit helpers        |
-| 1.1     | 2026-02-19 | Document configurable limits and align exception names        |
-| 1.0     | 2026-02-19 | Initial version defining resource limits placement            |
+| Version | Date       | Change Class | Authority Delta                                               | Impact                                                             | Evidence                                                        |
+| ------- | ---------- | ------------ | ------------------------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------- |
+| 1.4     | 2026-02-20 | Amended      | Shorten diagram labels; refresh metadata                      | Changes active ruling while preserving the decision identity.      | frontmatter + [Decision Change Ledger](#decision-change-ledger) |
+| 1.3     | 2026-02-19 | Mechanized   | Clarify opt-out behavior and config-based enforcement example | Binds the ruling to enforcement, generated surfaces, or proof.     | [Decision](#decision) + [Rationale](#rationale)                 |
+| 1.2     | 2026-02-19 | Amended      | Note breaking change for global resource limit helpers        | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                 |
+| 1.1     | 2026-02-19 | Clarified    | Document configurable limits and align exception names        | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Rationale](#rationale)                 |
+| 1.0     | 2026-02-19 | Accepted     | Initial version defining resource limits placement            | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
 [ref-1]: ../../../packages/di-effect-core/src/di_effect_core/injector/resolve_ops/resolve.py
 [ref-10]: ../../../packages/di-effect-adapters/src/di_effect_adapters/cache/redis.py

@@ -171,6 +171,7 @@ def sync_coordination_runtime(
     paths: Optional[object] = None,
     enforce_single_writer: bool = True,
     emit_events: bool = False,
+    current_agent_id: object = None,
 ) -> Dict[str, object]:
     """Sync current awareness actions into runtime state and return enriched awareness."""
     runtime_paths = resolve_runtime_paths(
@@ -178,7 +179,8 @@ def sync_coordination_runtime(
     )
     if enforce_single_writer:
         require_checkout_single_writer(
-            getattr(runtime_paths, 'root', None) or getattr(runtime_paths, 'checkout_root', None)
+            getattr(runtime_paths, 'root', None) or getattr(runtime_paths, 'checkout_root', None),
+            current_agent_id=current_agent_id,
         )
     awareness = getattr(snapshot, 'awareness', {})
     awareness = awareness if isinstance(awareness, dict) else {}

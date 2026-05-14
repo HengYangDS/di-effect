@@ -86,12 +86,12 @@ from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
 def run_coord_ack(args: RuntimeNamespace) -> int:
     """Acknowledge one or more current coordination actions for the active agent."""
-    paths, exit_code = _shared_paths_or_exit()
-    if exit_code is not None:
-        return exit_code
     agent_id = str(get_agent_id(args) or '').strip()
     if not agent_id:
         return fail(AGENT_ID_REQUIRED_MESSAGE)
+    paths, exit_code = _shared_paths_or_exit(current_agent_id=agent_id)
+    if exit_code is not None:
+        return exit_code
     snapshot = resolve_control_plane_snapshot(paths=paths)
     sync_coordination_runtime(snapshot, paths=paths, enforce_single_writer=False)
     selection, exit_code = _resolve_coordination_match_selection(
@@ -162,12 +162,12 @@ def run_coord_ack(args: RuntimeNamespace) -> int:
 
 def run_coord_claim(args: RuntimeNamespace) -> int:
     """Claim one or more current actionable coordination actions for the active agent."""
-    paths, exit_code = _shared_paths_or_exit()
-    if exit_code is not None:
-        return exit_code
     agent_id = str(get_agent_id(args) or '').strip()
     if not agent_id:
         return fail(AGENT_ID_REQUIRED_MESSAGE)
+    paths, exit_code = _shared_paths_or_exit(current_agent_id=agent_id)
+    if exit_code is not None:
+        return exit_code
     snapshot = resolve_control_plane_snapshot(paths=paths)
     sync_coordination_runtime(snapshot, paths=paths, enforce_single_writer=False)
     note = str(getattr(args, 'note', '') or '').strip()
@@ -474,10 +474,10 @@ def _coordination_claim_result_error(
     return 'No coordination actions were claimed.'
 
 
-def _shared_paths_or_exit() -> Tuple[object, Optional[int]]:
+def _shared_paths_or_exit(current_agent_id: object = None) -> Tuple[object, Optional[int]]:
     """Return resolved paths and one fail exit code for shared-checkout conflicts."""
     paths = get_paths()
-    session_error = checkout_single_writer_error(paths.root)
+    session_error = checkout_single_writer_error(paths.root, current_agent_id=current_agent_id)
     if not session_error:
         return paths, None
     return paths, fail(session_error)

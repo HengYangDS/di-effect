@@ -1,25 +1,35 @@
 ---
 id: DEC-003-architecture-tooling-likec4
+kind: DEC
 status: accepted
-owner: unassigned
+owner: architecture-committee
 date: 2026-03-08
-summary: Adopt LikeC4 CLI as the repo-level architecture modeling tool.
-supersedes:
+decision_version: 1.1
+decision_changed: 2026-05-12
+record_reviewed: 2026-05-13
+summary: Adopt LikeC4 CLI as the active repo-level architecture modeling tool.
+supersedes: docs/dec/archive/dec-002-architecture-tooling-structurizr.md
 superseded_by:
 links:
-
-  - openspec/specs/architecture-modeling/spec.md
 ---
 
-# Architecture Tooling Baseline (LikeC4)
+# DEC-003: Architecture Tooling Baseline (LikeC4)
 
-- **Last Updated**: 2026-03-22
+- **Decision Makers**: Architecture Committee | Repository Steward
 - **Status**: Accepted
-- **Reference map**: [DEC Index](../README.md)
+- **Decision Date**: 2026-03-08
+- **Decision Version**: 1.1
+- **Decision Change Date**: 2026-05-12
+- **Record Review Date**: 2026-05-13
+- **Supersedes**: DEC-002
+- **Scope**: Architecture modeling | Diagram generation | Tooling configuration
+- **Reference map**: [DEC Index](../dec-index.md)
 
 ## Summary
 
 - Adopt LikeC4 CLI as the repo-level architecture modeling tool.
+- Supersede the older Structurizr baseline in
+  [DEC-002](../archive/dec-002-architecture-tooling-structurizr.md).
 - Export diagrams to Mermaid for documentation and review.
 - Keep Mermaid 9.1.7 compatible output and existing lint/render gates.
 - Keep tool configuration in [`tools/likec4/`](../../../tools/likec4/) and runtime state in
@@ -72,5 +82,14 @@ links:
 
 - LikeC4 reference: <https://likec4.dev>
 - Architecture modeling spec: [`openspec/specs/architecture-modeling/spec.md`][ref-1]
+
+---
+
+## Decision Change Ledger
+
+| Version | Date       | Change Class | Authority Delta                                 | Impact                                                                | Evidence                                              |
+| ------- | ---------- | ------------ | ----------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------- |
+| 1.1     | 2026-05-12 | Amended      | Make DEC-003 the active replacement for DEC-002 | Changes active ruling while preserving the decision identity.         | [Decision](#decision) + [Consequences](#consequences) |
+| 1.0     | 2026-03-22 | Accepted     | Initial LikeC4 architecture tooling record      | Establishes initial tooling/process authority for the declared scope. | [Context](#context) + [Decision](#decision)           |
 
 [ref-1]: ../../../openspec/specs/architecture-modeling/spec.md

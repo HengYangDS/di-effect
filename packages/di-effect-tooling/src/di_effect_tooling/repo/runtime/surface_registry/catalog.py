@@ -137,9 +137,11 @@ _TRACKED_DOCS_CHECK_COMMAND_SURFACES = (
     'di_effect_tooling.docs.checks.commands.governance',
     'di_effect_tooling.docs.checks.commands.quality',
 )
+_TRACKED_DOCS_DECISION_COMMAND_SURFACES = ('di_effect_tooling.docs.decisions.command',)
 _EXPLICIT_TRACKED_CANONICAL_SURFACE_MODULES = (
     'di_effect_tooling.repo.autonomy.runtime.single_agent.__main__',
     *_TRACKED_DOCS_CHECK_COMMAND_SURFACES,
+    *_TRACKED_DOCS_DECISION_COMMAND_SURFACES,
     'di_effect_tooling.repo.host_env.control',
     *_TRACKED_POLICY_CHECK_CLI_MODULES,
     'di_effect_tooling.repo.requirements.control',

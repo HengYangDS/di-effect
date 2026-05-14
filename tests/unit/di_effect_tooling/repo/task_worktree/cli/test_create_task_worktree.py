@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.repo.task_worktree.cli.worktree.create as module
+from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_tooling.repo.task_worktree.bootstrap.control import TaskWorktreeBootstrapResult
 from di_effect_tooling.repo.task_worktree.post_create.control import TaskWorktreePostCreateResult
 from di_effect_tooling.repo.task_worktree.primary.status import PrimaryWorktreeStatus
@@ -91,12 +92,15 @@ def test_run_uses_shared_task_worktree_bootstrap(
     monkeypatch.setattr(
         module,
         'run_post_create_actions',
-        lambda *args, **kwargs: TaskWorktreePostCreateResult(
-            control_plane_initialized=True,
-            project_mcp_synced=True,
-            ide_template_applied=False,
-            pycharm_launched=False,
-            launcher=None,
+        lambda *args, **kwargs: (
+            calls.append(('post_create', args, kwargs))
+            or TaskWorktreePostCreateResult(
+                control_plane_initialized=True,
+                project_mcp_synced=False,
+                ide_template_applied=False,
+                pycharm_launched=False,
+                launcher=None,
+            )
         ),
     )
     silence_emit_lines(monkeypatch, module)
@@ -107,7 +111,7 @@ def test_run_uses_shared_task_worktree_bootstrap(
     )
 
     assert code == 0
-    assert len(calls) == 1
+    assert len(calls) == 2
     args, kwargs = calls[0]
     assert args == (primary,)
     assert kwargs == {
@@ -115,6 +119,17 @@ def test_run_uses_shared_task_worktree_bootstrap(
         'target_path': created.resolve(),
         'base_ref': 'origin/dev',
     }
+    assert calls[1] == (
+        'post_create',
+        (created.resolve(),),
+        {
+            'ide_apply': False,
+            'mcp_sync_local_clients': False,
+            'mcp_ensure_venv': False,
+            'open_pycharm': False,
+            'pycharm_launcher': None,
+        },
+    )
 
 
 def test_run_reports_reused_worktree(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -137,7 +152,7 @@ def test_run_reports_reused_worktree(monkeypatch: pytest.MonkeyPatch, tmp_path: 
         'run_post_create_actions',
         lambda *args, **kwargs: TaskWorktreePostCreateResult(
             control_plane_initialized=True,
-            project_mcp_synced=True,
+            project_mcp_synced=False,
             ide_template_applied=False,
             pycharm_launched=False,
             launcher=None,
@@ -188,6 +203,7 @@ def test_run_emits_post_create_messages(monkeypatch: pytest.MonkeyPatch, tmp_pat
             path=str(created),
             base_ref=None,
             ide_apply=True,
+            mcp_sync_local_clients=True,
             open_pycharm=True,
             pycharm_launcher='custom-pycharm',
         ),
@@ -243,6 +259,13 @@ def test_run_returns_error_when_post_create_actions_fail(
     )
 
     assert code == 1
+    marker = load_json_mapping(
+        created.resolve() / 'var' / 'tools' / 'control_plane' / 'MUTATION_DISABLED.json'
+    )
+    assert marker['mutation_disabled'] is True
+    assert marker['reason'] == 'Requested PyCharm launcher was not found'
+    assert marker['task_branch'] == 'task/demo'
+    assert marker['recovery_command'] == module._CONTROL_PLANE_INIT_COMMAND  # noqa: SLF001
 
 
 def test_run_prepares_cli_args_before_dispatch(
@@ -259,6 +282,8 @@ def test_run_prepares_cli_args_before_dispatch(
             path=kwargs['path'],
             base_ref=kwargs['base_ref'],
             ide_apply=kwargs['ide_apply'],
+            mcp_sync_local_clients=kwargs['mcp_sync_local_clients'],
+            mcp_ensure_venv=kwargs['mcp_ensure_venv'],
             open_pycharm=kwargs['open_pycharm'],
             pycharm_launcher=kwargs['pycharm_launcher'],
         )
@@ -278,6 +303,8 @@ def test_run_prepares_cli_args_before_dispatch(
         path='repo-task-demo',
         base_ref='origin/dev',
         ide_apply=True,
+        mcp_sync_local_clients=True,
+        mcp_ensure_venv=True,
         open_pycharm=True,
         pycharm_launcher='pycharm',
         config_path='config.toml',
@@ -292,5 +319,7 @@ def test_run_prepares_cli_args_before_dispatch(
     assert calls['cli_kwargs']['log_json'] is True
     assert calls['cli_kwargs']['script_path'] == Path(module.__file__).resolve()
     assert calls['run'][0].branch == 'demo'
+    assert calls['run'][0].mcp_sync_local_clients is True
+    assert calls['run'][0].mcp_ensure_venv is True
     assert calls['run'][0].path == 'repo-task-demo'
     assert calls['run'][1] == tmp_path

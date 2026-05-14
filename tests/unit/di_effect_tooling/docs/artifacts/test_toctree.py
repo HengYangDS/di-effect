@@ -7,6 +7,7 @@
 from pathlib import Path
 from typing import Dict
 from typing import List
+from typing import Optional
 
 import di_effect_tooling.docs.artifacts.toctree as module
 from tests._json import write_json_mapping_file
@@ -16,14 +17,18 @@ from tests._json import write_json_mapping_file
 # ============================================================================
 
 
-def _catalog(tmp_path: Path, entries: List[Dict[str, object]]) -> Path:
+def _catalog(
+    tmp_path: Path,
+    entries: List[Dict[str, object]],
+    collections: Optional[List[Dict[str, object]]] = None,
+) -> Path:
     catalog_path = tmp_path / 'catalog.json'
     write_json_mapping_file(
         catalog_path,
         {
             'entry_count': len(entries),
             'entries': entries,
-            'collections': [],
+            'collections': collections or [],
         },
         indent=None,
     )
@@ -69,6 +74,36 @@ def test_generate_toctree_skips_non_existing_entries(tmp_path: Path) -> None:
     result = module.generate_toctree(catalog_path=catalog_path, output_path=output_path)
 
     assert result['entry_count'] == 1
+
+
+def test_generate_toctree_uses_collection_order_within_zone(tmp_path: Path) -> None:
+    catalog_path = _catalog(
+        tmp_path,
+        [
+            {'path': 'architecture/type-system.md', 'zone': 'ARCH', 'exists': True},
+            {'path': 'architecture/README.md', 'zone': 'ARCH', 'exists': True},
+            {'path': 'architecture/framework-overview.md', 'zone': 'ARCH', 'exists': True},
+        ],
+        collections=[
+            {
+                'id': 'architecture',
+                'entries': [
+                    'docs/architecture/README.md',
+                    'docs/architecture/framework-overview.md',
+                    'docs/architecture/type-system.md',
+                ],
+            }
+        ],
+    )
+    output_path = tmp_path / 'nav.rst'
+
+    module.generate_toctree(catalog_path=catalog_path, output_path=output_path)
+
+    content = output_path.read_text('utf-8')
+    assert content.index('/architecture/README') < content.index('/architecture/framework-overview')
+    assert content.index('/architecture/framework-overview') < content.index(
+        '/architecture/type-system'
+    )
 
 
 def test_generate_toctree_skips_meta_entries(tmp_path: Path) -> None:

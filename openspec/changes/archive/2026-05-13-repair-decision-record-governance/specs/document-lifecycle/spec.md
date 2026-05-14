@@ -1,0 +1,51 @@
+# Delta for document-lifecycle
+
+---
+
+## ADDED Requirements
+
+### Requirement: Decision Record Governance
+
+The document lifecycle system MUST govern ADR and DEC primary records with one checked lifecycle for
+metadata, semantic decision versions, supersession, DocOS registry classification, and
+implementation-link traceability.
+
+#### Scenario: ADR and DEC records share lifecycle checks
+
+- GIVEN a primary ADR or DEC record under `docs/adr/accepted/`, `docs/adr/archive/`,
+  `docs/dec/accepted/`, or `docs/dec/archive/`
+- WHEN repository documentation quality gates validate decision records
+- THEN the record MUST expose required metadata, `Decision Version`, `Decision Change Date`,
+  `Record Review Date`, and a newest-first `Decision Change Ledger`
+- AND the latest `Decision Change Ledger` row MUST match `Decision Version` and
+  `Decision Change Date`
+- AND primary DEC frontmatter MUST expose `decision_changed` and `record_reviewed` instead of
+  `updated`
+
+#### Scenario: supersession is graph-checked
+
+- GIVEN an accepted decision record supersedes another decision record
+- WHEN decision integrity validation runs
+- THEN every `Supersedes` edge MUST reference an existing superseded record
+- AND every superseded record MUST declare the reverse `Superseded By` edge
+- AND the supersession graph MUST NOT contain cycles
+
+#### Scenario: DocOS registry reflects decision metadata
+
+- GIVEN a primary ADR or DEC record is synchronized into `docs/_meta/registry.toml`
+- WHEN DocOS registry synchronization runs
+- THEN the registry row MUST use type `decision`
+- AND the registry domain MUST match the record family
+- AND the registry status MUST match the decision-record body metadata
+- AND the registry row MUST include required extended schema fields for catalog and portal
+  projections
+
+#### Scenario: implementation links are bidirectional
+
+- GIVEN an accepted ADR or DEC binds concrete packages, tools, specs, configs, or operational
+  directories
+- WHEN decision implementation-link validation runs
+- THEN the decision-to-implementation table MUST include that decision
+- AND each implementation path MUST have a reverse row that references the same decision
+- AND the reverse implementation-link table MUST be generated from the forward table in canonical
+  path order

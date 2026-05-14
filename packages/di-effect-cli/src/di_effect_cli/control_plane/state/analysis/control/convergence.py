@@ -139,6 +139,13 @@ def build_convergence_snapshot(
             'peer_worktree_directive_drifts': int(
                 (worktree_intent.get('summary') or {}).get('peer_directive_drift_worktrees') or 0
             ),
+            'worktree_mutation_disabled': int(
+                (worktree_intent.get('summary') or {}).get('mutation_disabled_worktrees') or 0
+            ),
+            'current_worktree_mutation_disabled': int(
+                (worktree_intent.get('summary') or {}).get('current_mutation_disabled_worktrees')
+                or 0
+            ),
         },
         'current_checkout': current_checkout,
         'control_plane': {

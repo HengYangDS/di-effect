@@ -115,12 +115,6 @@ meaning = "Tool and process decision sequence"
 status = "canonical"
 
 [[series_prefixes]]
-prefix = "aar"
-roots = ["docs/adr/reports/adr-audit-report"]
-meaning = "ADR audit report appendix sequence"
-status = "frozen"
-
-[[series_prefixes]]
 prefix = "bp"
 roots = ["docs/operations/blueprint"]
 meaning = "Blueprint sequence"

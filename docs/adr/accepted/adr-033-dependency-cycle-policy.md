@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-033-dependency-cycle-policy
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-26
+decision_version: 1.0
+decision_changed: 2026-01-26
+record_reviewed: 2026-05-13
+summary: Dependency Cycle Policy
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-033: Dependency Cycle Policy
@@ -8,10 +18,10 @@ Date: 2026-04-14
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P0
 - **Status**: Accepted
-- **Last Updated**: 2026-03-01
 - **Decision Date**: 2026-01-26
-- **Updated**: 2026-01-26
-- **Latest Version**: 1.0
+- **Decision Version**: 1.0
+- **Decision Change Date**: 2026-01-26
+- **Record Review Date**: 2026-05-13
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core / dependency graph
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
@@ -46,7 +56,7 @@ Date: 2026-04-14
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
-- [Version History](#version-history)
+- [Decision Change Ledger](#decision-change-ledger)
 
 ---
 
@@ -282,11 +292,11 @@ def detect_cycles(edges: Iterable[Edge]) -> List[object]:
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change          |
-| ------- | ---------- | --------------- |
-| 1.0     | 2026-01-26 | Initial version |
+| Version | Date       | Change Class | Authority Delta | Impact                                                             | Evidence                                                        |
+| ------- | ---------- | ------------ | --------------- | ------------------------------------------------------------------ | --------------------------------------------------------------- |
+| 1.0     | 2026-01-26 | Accepted     | Initial version | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

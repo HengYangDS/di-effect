@@ -34,6 +34,8 @@ class HostEnvStatus:
     requirements_synced: bool
     sync_proof_path: str
     requirements_hash: str
+    command_path: str
+    command_ready: bool
     issues: Tuple[str, ...]
 
 
@@ -49,6 +51,8 @@ def emit_host_env_status(status: HostEnvStatus) -> int:
         'requirements_hash={}'.format(status.requirements_hash or '-'),
         'requirements_status={}'.format('ready' if status.requirements_synced else 'not-ready'),
         'requirements_proof={}'.format(status.sync_proof_path or '-'),
+        'command_path={}'.format(status.command_path or '-'),
+        'command_status={}'.format('ready' if status.command_ready else 'not-ready'),
         'status={}'.format('ready' if status.ready else 'not-ready'),
     ]
     for line in lines:

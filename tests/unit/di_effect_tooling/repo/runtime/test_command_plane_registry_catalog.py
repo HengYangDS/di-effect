@@ -398,6 +398,10 @@ def test_docs_family_command_plane_specs_publish_public_paths() -> None:
             ('docs', 'check', 'quality'),
             'di-effect docs check quality markdown-lint',
         ),
+        'docs.decision': (
+            ('docs', 'decision'),
+            'di-effect docs decision check',
+        ),
         'repo.check.layout.githooks': (
             ('repo', 'check', 'layout', 'githooks'),
             'di-effect repo check layout githooks',

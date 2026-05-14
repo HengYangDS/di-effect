@@ -45,6 +45,34 @@ def test_audit_task_closeout_marks_landed_clean_worktree_ready_to_retire(tmp_pat
     assert 'di-effect repo task-branch closeout task/demo' in str(entry.recommended_command)
 
 
+def test_audit_task_closeout_marks_locked_landed_worktree_retained(tmp_path: Path) -> None:
+    repo = init_repo(tmp_path)
+    create_task_branch(repo)
+    task_worktree = add_task_worktree(repo, tmp_path)
+    run_git(repo, 'merge', '--ff-only', 'task/demo')
+    run_git(
+        repo,
+        'worktree',
+        'lock',
+        '--reason',
+        'retained for external validation',
+        str(task_worktree),
+    )
+
+    result = audit_module.audit_task_closeout(repo)
+    entry = _entry(result, 'task/demo')
+
+    assert entry.classification == 'retained_worktree'
+    assert entry.has_active_worktree is True
+    assert entry.worktree_dirty is False
+    assert entry.worktree_locked is True
+    assert entry.worktree_lock_reason == 'retained for external validation'
+    assert entry.landed_in_primary is True
+    assert 'locked_worktree' in entry.reason_codes
+    assert 'retained_worktree_lock' in entry.reason_codes
+    assert entry.recommended_command is None
+
+
 def test_audit_task_closeout_marks_clean_unlanded_worktree_ready_to_close(tmp_path: Path) -> None:
     repo = init_repo(tmp_path)
     create_task_branch(repo)
@@ -85,6 +113,31 @@ def test_audit_task_closeout_marks_multi_change_worktree_review(tmp_path: Path) 
     assert entry.classification == 'review'
     assert 'multiple_active_changes' in entry.reason_codes
     assert 'manual_scope_review_required' in entry.reason_codes
+
+
+def test_audit_task_closeout_ignores_primary_owned_active_changes(tmp_path: Path) -> None:
+    repo = init_repo(tmp_path)
+    (repo / 'openspec' / 'changes' / 'primary-a').mkdir(parents=True, exist_ok=True)
+    (repo / 'openspec' / 'changes' / 'primary-b').mkdir(parents=True, exist_ok=True)
+    (repo / 'openspec' / 'changes' / 'primary-a' / '.openspec.yaml').write_text(
+        'schema: change\ncreated: 2026-04-01\n',
+        encoding='utf-8',
+    )
+    (repo / 'openspec' / 'changes' / 'primary-b' / '.openspec.yaml').write_text(
+        'schema: change\ncreated: 2026-04-01\n',
+        encoding='utf-8',
+    )
+    run_git(repo, 'add', 'openspec')
+    run_git(repo, 'commit', '-m', 'primary active changes')
+    create_task_branch(repo)
+    add_task_worktree(repo, tmp_path)
+
+    result = audit_module.audit_task_closeout(repo)
+    entry = _entry(result, 'task/demo')
+
+    assert entry.classification == 'ready_to_close'
+    assert 'multiple_active_changes' not in entry.reason_codes
+    assert 'manual_scope_review_required' not in entry.reason_codes
 
 
 def test_audit_task_closeout_marks_high_divergence_review(

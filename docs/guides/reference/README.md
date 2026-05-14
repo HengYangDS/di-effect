@@ -55,6 +55,8 @@ the parent file as the entry point.
   commands, recovery protocol, and scaling guidance.
 - [Documentation Operating Model](documentation-operating-model.md): reusable repo-wide
   documentation operating model for human + Agent systems.
+- [Decision Record Operating Model](decision-record-operating-model.md): ADR/DEC authority,
+  lifecycle, versioning, and quality gates.
 - [Documentation System Adoption Contract](documentation-system-adoption.md): project-level
   canonical adoption and sedimentation contract for the documentation system.
 - [Quant Private Fund Agent Operating Model][ref-2]: quant-private-fund-specific activation model

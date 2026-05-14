@@ -17,10 +17,21 @@ import di_effect_tooling.docs.quality.corpus.depth as corpus_depth
 import di_effect_tooling.docs.quality.corpus.no_cjk as corpus_no_cjk
 import di_effect_tooling.docs.quality.corpus.size as corpus_size
 import di_effect_tooling.docs.quality.corpus.uniqueness as corpus_uniqueness
+import di_effect_tooling.docs.quality.decisions.adr_code_links as adr_code_links_runtime
+import di_effect_tooling.docs.quality.decisions.adr_metadata as adr_metadata_runtime
+import di_effect_tooling.docs.quality.decisions.dec_code_links as dec_code_links_runtime
+import di_effect_tooling.docs.quality.decisions.dec_metadata as dec_metadata_runtime
+import di_effect_tooling.docs.quality.decisions.decision_automation.artifacts as decision_artifacts_runtime
+import di_effect_tooling.docs.quality.decisions.decision_integrity as decision_integrity_runtime
+import di_effect_tooling.docs.quality.decisions.decision_version_guard.runtime as decision_version_guard_runtime
+import di_effect_tooling.docs.quality.decisions.record_family.boundary as decision_boundary_runtime
+import di_effect_tooling.docs.quality.decisions.record_family.symmetry as decision_family_symmetry_runtime
+import di_effect_tooling.docs.quality.decisions.structural.conflicts as decision_conflicts_runtime
 import di_effect_tooling.docs.quality.markdown.lint_check as markdown_lint_check
 import di_effect_tooling.docs.quality.scan_runtime as scan_runtime
 import di_effect_tooling.docs.quality.signals.freshness as docs_freshness
 import di_effect_tooling.docs.quality.signals.metrics as doc_metrics_runtime
+import di_effect_tooling.docs.quality.version_history as version_history_runtime
 from di_effect_tooling.cli.runtime_support.cache import CACHE_PATH_OPTION
 from di_effect_tooling.cli.runtime_support.cache import cache_option
 from di_effect_tooling.cli.runtime_support.command import run_prepared_command
@@ -55,11 +66,19 @@ def _run_mermaid_render_scan(args: object) -> int:
     return scan_runtime.run_simple_scan(args, title='Mermaid render')
 
 
-adr_code_links_validation = _scan_surface('ADR code links')
-adr_metadata_validation = _scan_surface('ADR metadata')
+adr_code_links_validation = RuntimeNamespace(run=adr_code_links_runtime.run)
+adr_metadata_validation = RuntimeNamespace(run=adr_metadata_runtime.run)
+dec_code_links_validation = RuntimeNamespace(run=dec_code_links_runtime.run)
+dec_metadata_validation = RuntimeNamespace(run=dec_metadata_runtime.run)
+decision_integrity_validation = RuntimeNamespace(run=decision_integrity_runtime.run)
+decision_conflicts_validation = RuntimeNamespace(run=decision_conflicts_runtime.run)
+decision_artifacts_validation = RuntimeNamespace(run=decision_artifacts_runtime.run)
+decision_family_symmetry_validation = RuntimeNamespace(run=decision_family_symmetry_runtime.run)
+decision_boundary_validation = RuntimeNamespace(run=decision_boundary_runtime.run)
+decision_version_guard_validation = RuntimeNamespace(run=decision_version_guard_runtime.run)
 ssot_metadata_validation = _scan_surface('SSOT metadata')
 superseded_adr_refs_validation = _scan_surface('Superseded ADR references')
-version_history_validation = _scan_surface('Version history')
+version_history_validation = RuntimeNamespace(run=version_history_runtime.run)
 markdown_conventions_validation = _scan_surface('Markdown conventions')
 markdown_format_idempotence_runtime = _scan_surface('Markdown format idempotence')
 mermaid_rendering = RuntimeNamespace(
@@ -92,6 +111,11 @@ _COMMON_PATHS_ARGUMENT = typer.Argument(
 _ADR_PATHS_ARGUMENT = typer.Argument(
     None,
     help='ADR files or directories to scan.',
+)
+
+_DEC_PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='DEC files or directories to scan.',
 )
 
 _FRESHNESS_PATHS_ARGUMENT = typer.Argument(
@@ -133,6 +157,18 @@ _WARN_ONLY_OPTION = typer.Option(
     False,
     '--warn-only',
     help='Report findings without failing.',
+)
+
+_UPDATE_DERIVED_OPTION = typer.Option(
+    False,
+    '--update-derived',
+    help='Rewrite derived implementation-to-decision rows from the forward mapping.',
+)
+
+_UPDATE_DECISION_ARTIFACTS_OPTION = typer.Option(
+    False,
+    '--update-derived',
+    help='Rewrite generated ADR/DEC README indexes and dependency maps from primary records.',
 )
 
 
@@ -220,11 +256,105 @@ def _adr_metadata(
 @app.command(name='adr-code-links')
 def _adr_code_links(
     ctx: typer.Context,
+    update_derived: bool = _UPDATE_DERIVED_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=adr_code_links_validation.run)
+
+
+@app.command(name='dec-metadata')
+def _dec_metadata(
+    ctx: typer.Context,
+    paths: List[Path] = _DEC_PATHS_ARGUMENT,
+    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(
+        locals(),
+        post_prepare=apply_scoped_target_paths,
+        runner=dec_metadata_validation.run,
+    )
+
+
+@app.command(name='dec-code-links')
+def _dec_code_links(
+    ctx: typer.Context,
+    update_derived: bool = _UPDATE_DERIVED_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(locals(), runner=dec_code_links_validation.run)
+
+
+@app.command(name='decision-integrity')
+def _decision_integrity(
+    ctx: typer.Context,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(locals(), runner=decision_integrity_validation.run)
+
+
+@app.command(name='decision-conflicts')
+def _decision_conflicts(
+    ctx: typer.Context,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(locals(), runner=decision_conflicts_validation.run)
+
+
+@app.command(name='decision-artifacts')
+def _decision_artifacts(
+    ctx: typer.Context,
+    update_derived: bool = _UPDATE_DECISION_ARTIFACTS_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(locals(), runner=decision_artifacts_validation.run)
+
+
+@app.command(name='decision-family-symmetry')
+def _decision_family_symmetry(
+    ctx: typer.Context,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(locals(), runner=decision_family_symmetry_validation.run)
+
+
+@app.command(name='decision-version-guard')
+def _decision_version_guard(
+    ctx: typer.Context,
+    base_ref: str = typer.Option(
+        'AUTO',
+        '--base-ref',
+        help='Git ref used as the semantic diff base; AUTO checks worktree diffs or the latest commit.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(locals(), runner=decision_version_guard_validation.run)
+
+
+@app.command(name='decision-boundary')
+def _decision_boundary(
+    ctx: typer.Context,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(locals(), runner=decision_boundary_validation.run)
 
 
 @app.command(name='superseded-adr-refs')

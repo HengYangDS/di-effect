@@ -17,6 +17,7 @@ from di_effect_cli.control_plane.commands.lease.leases import run_lease_release
 from di_effect_cli.control_plane.commands.lease.leases import run_note
 from di_effect_cli.control_plane.commands.lease.leases import run_touch
 from di_effect_cli.control_plane.commands.operations.authority_sync import run_project
+from di_effect_cli.control_plane.commands.operations.compact import run_compact
 from di_effect_cli.control_plane.commands.operations.control_loops import run_pulse
 from di_effect_cli.control_plane.commands.operations.coordination.command import run_coord_ack
 from di_effect_cli.control_plane.commands.operations.coordination.command import run_coord_claim
@@ -246,6 +247,22 @@ def register_root_commands(app: TyperApp, typer_module: TyperModule) -> None:  #
     @app.command('sync')
     def _sync(ctx: TyperContext) -> int:
         return run_sync(ctx_args(ctx))
+
+    @app.command('compact')
+    def _compact(
+        ctx: TyperContext,
+        dry_run: bool = typer_module.Option(False, '--dry-run'),
+        json_output: bool = json_option(typer_module=typer_module, help_text=None),
+        json_lines: bool = json_lines_option(typer_module=typer_module, help_text=None),
+    ) -> int:
+        return run_compact(
+            ctx_args(
+                ctx,
+                dry_run=dry_run,
+                json=json_output,
+                json_lines=json_lines,
+            )
+        )
 
     @app.command('coord-ack')
     def _coord_ack(

@@ -407,6 +407,20 @@ so all linked worktrees observe one board, claim, and handoff surface.
 - THEN it MAY fall back to the canonical installed-package checkout root
 - AND that fallback MUST preserve existing non-checkout behavior
 
+#### Scenario: task-worktree post-create commands bind to the target checkout runtime
+
+- GIVEN `di-effect repo task-worktree create task/example-fix` creates or reuses a linked task
+  worktree from a different checkout
+- AND the parent process environment still points `DI_EFFECT_REPO_ROOT`, `PYTHONPATH`, or
+  `DI_EFFECT_PYTHON` at the parent checkout
+- WHEN post-create control-plane initialization, project-local MCP sync, or optional IDE bootstrap
+  commands run for the linked task worktree
+- THEN the child command environment MUST bind `DI_EFFECT_REPO_ROOT`, `PYTHONPATH`, and PATH to the
+  target worktree
+- AND it MUST NOT inherit a current-interpreter binding that forces the target wrapper back to the
+  parent checkout
+- AND current-checkout activation MUST load command modules from the target worktree
+
 ### Requirement: Task Worktree Bootstrap Preserves Primary IDE Separation
 
 Task-worktree bootstrap MUST prune stale `prunable` worktree metadata before deciding whether a
@@ -553,6 +567,16 @@ Claim acquisition MUST inspect active local coordination state before writing a 
 - WHEN claim acquisition runs
 - THEN the control-plane MAY write the lease
 - AND diagnostics MUST continue to surface the overlap as intentional shared ownership
+
+#### Scenario: stale lease takeover records evidence without process termination
+
+- GIVEN the target task already has a lease file older than its declared TTL
+- WHEN claim acquisition runs with explicit force intent and a non-empty force note
+- THEN the control-plane MUST validate the stale lease and force note before replacing lease state
+- AND the replacement lease MUST record previous task, agent, checkout, branch, execution, TTL, age,
+  lease path, and takeover kind
+- AND the lease-acquire event MUST carry the same takeover evidence
+- AND claim acquisition MUST NOT terminate local app-server, IDE, terminal, or chat processes
 
 ### Requirement: Local-First MCP Profiles Follow The Master Provider
 
@@ -785,6 +809,81 @@ hook activity cannot recreate noncanonical runtime trees.
 - WHEN it computes the runtime state path
 - THEN the path MUST resolve under the registered autonomy runtime subject
 - AND var-layout governance MUST NOT observe noncanonical hook runtime residue
+
+### Requirement: Coordination Lifecycle Events Are Transition-Idempotent
+
+The local-first control-plane runtime MUST append durable coordination lifecycle events only when a
+lifecycle fact transitions, not merely because a derived coordination action is re-projected or
+reopened with the same claim identity.
+
+#### Scenario: same reclaimable claim reopens without duplicate event
+
+- GIVEN a persisted coordination action is inactive
+- AND the record already has `claimed_reclaimable=true`
+- AND the record has a `claimed_by_agent_id`, `claimed_ts`, and `claim_reclaimable_observed_ts`
+- WHEN the same action key reappears with the same `claimed_by_agent_id` and `claimed_ts`
+- THEN the runtime MUST preserve the original `claim_reclaimable_observed_ts`
+- AND it MUST NOT append another `coordination.reclaimable` event
+
+#### Scenario: new reclaimable claim still emits an event
+
+- GIVEN a persisted coordination action was previously reclaimable for one claim identity
+- WHEN the action reappears with a different `claimed_ts` or claim owner
+- THEN the runtime MUST treat the claim as a new lifecycle transition
+- AND it MUST append one `coordination.reclaimable` event
+
+### Requirement: Observation Finalization Acknowledges Post-Sync Events
+
+Observation finalization MUST acknowledge the latest event marker after view synchronization has
+completed.
+
+#### Scenario: view sync emits lifecycle rows after the initial acknowledgement
+
+- GIVEN a control-plane command acknowledges the selected agent
+- AND view synchronization appends coordination lifecycle events
+- WHEN observation finalization completes
+- THEN the selected agent heartbeat MUST acknowledge the latest post-sync event marker
+- AND final view refresh MUST run without emitting another lifecycle-event pass
+
+#### Scenario: observe returns current after derived sync
+
+- GIVEN an agent runs `di-effect control-plane observe`
+- WHEN the observe command synchronizes derived coordination views
+- THEN the command MUST return an agent view with `observation_state=current`
+- AND immediately polling `di-effect control-plane sync-state` MUST NOT report
+  `selected-agent-unread` solely from lifecycle rows emitted by the observe command itself
+
+### Requirement: Locked Task Worktrees Are Retained During Closeout
+
+Task-closeout tooling MUST treat a locked linked `task/*` worktree as explicit local retention state
+and MUST NOT retire that worktree or delete its branch while the lock remains.
+
+#### Scenario: audit classifies landed locked task worktree as retained
+
+- GIVEN a linked `task/example` worktree is locked with Git worktree metadata
+- AND the branch patch is already landed in the primary integration branch
+- WHEN task-closeout audit classifies local task branches
+- THEN the audit entry MUST be classified as `retained_worktree`
+- AND the audit entry MUST expose `worktree_locked=true`
+- AND the audit entry MUST expose the lock reason when one exists
+- AND the audit entry MUST NOT recommend a closeout or retirement command
+
+#### Scenario: explicit closeout rejects retained worktree retirement
+
+- GIVEN a linked `task/example` worktree is locked
+- WHEN an operator invokes task-branch closeout for `task/example`
+- THEN the command MUST fail before removing the worktree
+- AND it MUST preserve the local task branch
+- AND the failure MUST tell the operator to unlock the worktree before retirement
+
+#### Scenario: landed-task retirement rejects locked worktree
+
+- GIVEN a linked `task/example` worktree is locked
+- AND the branch patch is already landed in the primary integration branch
+- WHEN landed-task retirement targets `task/example`
+- THEN the command MUST fail before removing the worktree
+- AND it MUST preserve the local task branch
+- AND the failure MUST tell the operator to unlock the worktree before retirement
 
 [ref-1]: ../../../.config/tooling/control_plane/profiles/interactive.toml
 [ref-2]: ../../../.config/tooling/control_plane/profiles/unattended.toml

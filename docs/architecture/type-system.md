@@ -1,49 +1,100 @@
 ---
 Status: stable
-Date: 2026-04-14
+Date: 2026-05-14
 ---
 
-# Type System Specification
+# Type System
 
-- **Last Updated**: 2026-03-31
+- **Last Updated**: 2026-05-14
 - **Status**: Active
-- **Reference map**: [Core Documents Index](README.md)
+- **Reference map**: [Architecture](README.md)
 
-Core type system specification, layer-by-layer type definitions, advanced types, constraints, and
-generics.
+This document summarizes the current type contracts. The implementation truth is the source under
+`packages/di-effect-core/src/di_effect_core`.
 
-## Prerequisites
+## Authority Trace
 
-- Read [Architecture Layers and DSL](architecture-layers.md)
-- Understand basic monad concepts
-- Familiar with Python type annotations
-- **Version**: 6.1 Final (ADR-driven)
+This type summary is derived from [ADR-009](../adr/accepted/adr-009-type-variable-management.md),
+[ADR-023](../adr/accepted/adr-023-result-type-definition.md),
+[ADR-029](../adr/accepted/adr-029-mapbackend-strategy.md),
+[ADR-030](../adr/accepted/adr-030-dependency-key-policy.md),
+[ADR-032](../adr/accepted/adr-032-python-portability-boundary.md),
+[ADR-033](../adr/accepted/adr-033-dependency-cycle-policy.md), and the core and compat source
+modules linked below.
 
----
+## Core Type Variables
 
-## Document Notes
+[`di_effect_core/types.py`](../../packages/di-effect-core/src/di_effect_core/types.py) is the shared
+type-variable owner:
 
-This document defines the complete DI + Effect type system based on all ADR decisions.
+| Symbol                | Meaning                             | Primary users                                |
+| --------------------- | ----------------------------------- | -------------------------------------------- |
+| `R`                   | Runtime environment or context type | `Effect[R, E, T]`, `Computation[R, E, T]`    |
+| `E`                   | Error value type                    | `Result[E, T]`, `Effect[R, E, T]`            |
+| `T`                   | Success value type                  | `Result[E, T]`, `Effect[R, E, T]`, `Lazy[T]` |
+| `K`, `KType`, `KName` | Dependency-key-bound variables      | Key helpers and registry code                |
 
-**Key ADRs applied**:
+Do not redeclare these symbols in architecture examples. Import them from the canonical module when
+code needs them.
 
-- ADR-001: Core Data Structure Immutability
-- ADR-002: Five-Layer Effect Architecture
-- ADR-004: Injector.run Return Semantics
-- ADR-017: Higher-Kinded Types Simulation
-- ADR-007: Framework Exceptions Taxonomy
-- ADR-008: Backports Integration
-- ADR-023: Result Type Definition
+## Runtime Types
 
-**Implementation note**: Use `di_effect_compat.runtime.attrs.frozen` in code to keep slots safe
-across Python 3.6-3.13; examples may show `@frozen` for brevity.
+| Type                   | Module                                                                                                                                                                              | Contract                                                                                                                   |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `Result[E, T]`         | [`result/base.py`](../../packages/di-effect-core/src/di_effect_core/result/base.py) and [`result/outcomes.py`](../../packages/di-effect-core/src/di_effect_core/result/outcomes.py) | Abstract success/failure channel with `Success` and `Failure` variants, metadata, mapping, folding, and unwrapping helpers |
+| `Effect[R, E, T]`      | [`runtime/effect.py`](../../packages/di-effect-core/src/di_effect_core/runtime/effect.py)                                                                                           | Pure Reader + Result composition with map, flat-map, fallback, zip, and operator aliases                                   |
+| `Computation[R, E, T]` | [`computation/core.py`](../../packages/di-effect-core/src/di_effect_core/computation/core.py)                                                                                       | Callable wrapper that carries dependency metadata, marker validation, policies, hooks, and an `Effect`                     |
+| `Lazy[T]`              | [`runtime/lazy.py`](../../packages/di-effect-core/src/di_effect_core/runtime/lazy.py)                                                                                               | Deferred dependency resolution helper used for lazy edges and cycle-safe access                                            |
+| `ExecutionPlan`        | [`compiler/core.py`](../../packages/di-effect-core/src/di_effect_core/compiler/core.py)                                                                                             | Compiled computation plan with dependency snapshots and compatibility reporting                                            |
 
----
+## Dependency Identity
 
-## Section Index
+Dependency keys are explicit value objects:
 
-- [Effect and Monad Laws](type-system/effect-and-monad-laws.md)
-- [Computation, Injector, and Supporting Types][ref-1]
-- [Core Spec and Generic Constraints](type-system/core-spec-and-generic-constraints.md)
+| Key       | Module                                                                          | Identity                                             |
+| --------- | ------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `TypeKey` | [`keys/core.py`](../../packages/di-effect-core/src/di_effect_core/keys/core.py) | Canonical module and qualified name of a Python type |
+| `NameKey` | [`keys/core.py`](../../packages/di-effect-core/src/di_effect_core/keys/core.py) | Normalized name string with optional display label   |
+| `DepKey`  | [`keys/core.py`](../../packages/di-effect-core/src/di_effect_core/keys/core.py) | Union of `TypeKey` and `NameKey`                     |
 
-[ref-1]: type-system/computation-injector-and-supporting-types.md
+Normalization helpers live in [`keys/normalize.py`][ref-1]. Identity helpers live in
+[`keys/identity.py`](../../packages/di-effect-core/src/di_effect_core/keys/identity.py).
+
+## Dependency Markers
+
+Markers keep callable parameters explicit:
+
+| Marker         | Module                                                                                          | Meaning                                                      |
+| -------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `Inject[T]`    | [`markers/injection.py`](../../packages/di-effect-core/src/di_effect_core/markers/injection.py) | Resolve `T` from dependency injection                        |
+| `Param[T]`     | [`markers/injection.py`](../../packages/di-effect-core/src/di_effect_core/markers/injection.py) | Treat `T` as a runtime parameter, not an injected dependency |
+| `Value[T]`     | [`markers/values.py`](../../packages/di-effect-core/src/di_effect_core/markers/values.py)       | Resolve a named value dependency                             |
+| `ConfigKey[T]` | [`markers/values.py`](../../packages/di-effect-core/src/di_effect_core/markers/values.py)       | Resolve a named configuration dependency                     |
+
+[`markers/spec.py`](../../packages/di-effect-core/src/di_effect_core/markers/spec.py) parses marker
+annotations into `ParamSpec`. [`computation/marker_contracts.py`][ref-3] owns marker inference,
+strictness, diagnostics, and validation messages.
+
+## Persistent Maps
+
+Persistent map selection belongs to [`di_effect_compat.runtime.map_backend`][ref-2]. Use
+`MapBackend`, `MapBackendSelection`, `map_backend`, and `select_map_backend` under their canonical
+names. Removed persistent-map aliases are not valid architecture vocabulary.
+
+## Import Discipline
+
+Use explicit submodule imports:
+
+```python
+from di_effect_core.computation.core import Computation
+from di_effect_core.keys.core import TypeKey
+from di_effect_core.result.base import Result
+from di_effect_core.runtime.effect import Effect
+from di_effect_core.types import E, R, T
+```
+
+Do not import from package roots and do not document package-root facades.
+
+[ref-1]: ../../packages/di-effect-core/src/di_effect_core/keys/normalize.py
+[ref-2]: ../../packages/di-effect-compat/src/di_effect_compat/runtime/map_backend.py
+[ref-3]: ../../packages/di-effect-core/src/di_effect_core/computation/marker_contracts.py

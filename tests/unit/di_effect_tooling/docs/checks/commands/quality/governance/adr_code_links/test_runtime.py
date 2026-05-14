@@ -27,8 +27,8 @@ def test_run_prepares_cli_args_before_dispatch(monkeypatch: pytest.MonkeyPatch) 
         monkeypatch,
         module,
         command_attr=COMMAND_ATTR,
-        run_kwargs={},
-        expected_fields={},
+        run_kwargs={'update_derived': True},
+        expected_fields={'update_derived': True},
         dispatch_attr='adr_code_links_validation.run',
     )
 
@@ -38,8 +38,8 @@ def test_run_passes_explicit_runtime_runner(monkeypatch: pytest.MonkeyPatch) -> 
         monkeypatch,
         module,
         command_attr=COMMAND_ATTR,
-        run_kwargs={},
-        expected_fields={},
+        run_kwargs={'update_derived': True},
+        expected_fields={'update_derived': True},
         runner_attr='adr_code_links_validation.run',
     )
 

@@ -61,6 +61,8 @@ def test_main_doctor_runs(
         requirements_synced=True,
         sync_proof_path='proof.json',
         requirements_hash='abc',
+        command_path='bin/di-effect',
+        command_ready=True,
         issues=(),
     )
 

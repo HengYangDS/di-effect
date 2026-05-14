@@ -15,6 +15,7 @@ from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Sequence
+from typing import Tuple
 
 from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
@@ -98,6 +99,7 @@ def generate_toctree(
     """Generate one RST toctree from catalog.json and return summary counts."""
     catalog = load_json_mapping(catalog_path, encoding='utf-8')
     entries = mapping_sequence(catalog.get('entries'))
+    collection_order = _collection_entry_order(catalog)
 
     by_zone: Dict[str, List[Dict[str, object]]] = defaultdict(list)
     for entry in entries:
@@ -133,7 +135,7 @@ def generate_toctree(
         lines.append(f'   :caption: {label} ({len(docs)} docs)')
         lines.append('')
 
-        for doc in sorted(docs, key=lambda item: str(item.get('path', ''))):
+        for doc in sorted(docs, key=lambda item: _doc_sort_key(item, collection_order)):
             lines.append('   /{}'.format(_toctree_ref(str(doc.get('path', '')))))
             total_entries += 1
         lines.append('')
@@ -163,6 +165,33 @@ def _toctree_ref(path: str) -> str:
 
 def _is_excluded_catalog_path(path: str) -> bool:
     return path.startswith(_EXCLUDED_PREFIXES)
+
+
+def _collection_entry_order(catalog: Dict[str, object]) -> Dict[str, int]:
+    order: Dict[str, int] = {}
+    for collection in mapping_sequence(catalog.get('collections')):
+        entries = collection.get('entries', [])
+        if not isinstance(entries, list):
+            continue
+        for entry in entries:
+            if not isinstance(entry, str):
+                continue
+            path = _normalize_collection_entry(entry)
+            if path and path not in order:
+                order[path] = len(order)
+    return order
+
+
+def _normalize_collection_entry(raw: str) -> str:
+    path = raw.split('#', 1)[0].strip()
+    if path.startswith('docs/'):
+        path = path[len('docs/') :]
+    return path
+
+
+def _doc_sort_key(doc: Dict[str, object], collection_order: Dict[str, int]) -> Tuple[int, str]:
+    path = str(doc.get('path', ''))
+    return (collection_order.get(path, len(collection_order)), path)
 
 
 # ============================================================================

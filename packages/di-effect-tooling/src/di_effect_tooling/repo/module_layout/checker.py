@@ -82,6 +82,9 @@ from di_effect_tooling.repo.module_layout.rules.sections.helper_sections import 
 from di_effect_tooling.repo.module_layout.rules.sections.parsing import divider_status
 from di_effect_tooling.repo.module_layout.rules.sections.parsing import extract_sections
 from di_effect_tooling.repo.module_layout.rules.sections.symbol_placement import (
+    private_symbol_section_violations,
+)
+from di_effect_tooling.repo.module_layout.rules.sections.symbol_placement import (
     symbol_section_violations,
 )
 from di_effect_tooling.repo.module_layout.rules.surfaces.definitions import (
@@ -307,6 +310,9 @@ def _divider_structure_violations(
     issues.extend(typer_command_placement_violations(tree, lines, context))
     issues.extend(main_section_violations(tree, lines, context))
     issues.extend(script_public_helper_violations(tree, context, path, root))
+    issues.extend(
+        private_symbol_section_violations(tree, lines, context, schema, targeted=targeted)
+    )
     issues.extend(symbol_section_violations(tree, lines, context, schema, targeted=targeted))
     issues.extend(public_in_helpers_violations(tree, lines, context, schema, targeted=targeted))
     return issues

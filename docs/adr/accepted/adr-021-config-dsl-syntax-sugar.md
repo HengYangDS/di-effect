@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-021-config-dsl-syntax-sugar
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-22
+decision_version: 2.2
+decision_changed: 2026-01-26
+record_reviewed: 2026-05-13
+summary: Configuration Adapter and Syntax Sugar Specification
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-021: Configuration Adapter and Syntax Sugar Specification
@@ -8,10 +18,10 @@ Date: 2026-04-14
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P2
 - **Status**: Accepted
-- **Last Updated**: 2026-03-01
 - **Decision Date**: 2026-01-22
-- **Updated**: 2026-01-26
-- **Latest Version**: 2.2
+- **Decision Version**: 2.2
+- **Decision Change Date**: 2026-01-26
+- **Record Review Date**: 2026-05-13
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Module / configuration
   layer
 - **Constraints**: See [Constraints](#constraints)
@@ -45,7 +55,7 @@ Date: 2026-04-14
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
-- [Version History](#version-history)
+- [Decision Change Ledger](#decision-change-ledger)
 
 ---
 
@@ -358,12 +368,12 @@ Notes:
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                          |
-| ------- | ---------- | ----------------------------------------------- |
-| 2.2     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
-| 1.0     | 2026-01-22 | Initial hybrid approach                         |
+| Version | Date       | Change Class | Authority Delta                                 | Impact                                                             | Evidence                                                                |
+| ------- | ---------- | ------------ | ----------------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| 2.2     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC | Changes active ruling while preserving the decision identity.      | [Performance and Stability Targets](#performance-and-stability-targets) |
+| 1.0     | 2026-01-22 | Accepted     | Initial hybrid approach                         | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-2]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py

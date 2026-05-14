@@ -32,6 +32,10 @@ _DOCUMENT_KEYS = (
     'owner',
     'review_after',
     'source_of_truth',
+    'knowledge_class',
+    'authority',
+    'render',
+    'portal',
     'notes',
 )
 
@@ -176,7 +180,7 @@ def render_registry_md(
                 '| {} | {} | {} | {} | {} |'.format(
                     row.get('doc_id', ''),
                     _markdown_path_link(str(row.get('path', ''))),
-                    _display_label(str(row.get('type', ''))),
+                    _display_role_label(str(row.get('type', '')), str(row.get('domain', ''))),
                     _display_label(str(row.get('status', ''))),
                     row.get('notes', ''),
                 )
@@ -244,13 +248,22 @@ def _markdown_path_link(path: str) -> str:
 
 def _display_label(value: str) -> str:
     legacy_labels = {
-        'decision': 'ADR',
         'plan': 'Planning',
     }
     if value in legacy_labels:
         return legacy_labels[value]
     text = value.replace('-', ' ').strip()
     return text.title() if text else ''
+
+
+def _display_role_label(value: str, domain: str) -> str:
+    normalized = value.strip().lower()
+    if normalized == 'decision':
+        domain_code = domain.strip().upper()
+        if domain_code in {'ADR', 'DEC'}:
+            return domain_code
+        return 'Decision'
+    return _display_label(normalized)
 
 
 def _render_registry_toml_payload(payload: Mapping[str, object]) -> str:

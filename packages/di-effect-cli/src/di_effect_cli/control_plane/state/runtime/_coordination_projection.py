@@ -564,15 +564,12 @@ def _coordination_lifecycle_events(
     for key, raw_next_record in next_actions.items():
         next_record = mapping_or_empty(raw_next_record)
         previous_record = mapping_or_empty(current_actions.get(key))
-        previous_cycle = max(1, int_value(previous_record.get('cycle'), default=1))
-        next_cycle = max(1, int_value(next_record.get('cycle'), default=1))
         if (
             str(next_record.get('claimed_by_agent_id') or '').strip()
             and bool(next_record.get('claimed_reclaimable'))
-            and (
-                not bool(previous_record.get('claimed_reclaimable'))
-                or previous_cycle != next_cycle
-                or not bool(previous_record.get('active'))
+            and _reclaimable_lifecycle_event_required(
+                previous_record,
+                next_record,
             )
         ):
             events.append(_coordination_lifecycle_event('coordination.reclaimable', next_record))
@@ -584,6 +581,24 @@ def _coordination_lifecycle_events(
         if bool(previous_record.get('active')) and not bool(next_record.get('active')):
             events.append(_coordination_lifecycle_event('coordination.resolved', next_record))
     return events
+
+
+def _reclaimable_lifecycle_event_required(
+    previous_record: Dict[str, object],
+    next_record: Dict[str, object],
+) -> bool:
+    if not bool(previous_record.get('claimed_reclaimable')):
+        return True
+    return not _same_reclaimable_claim(previous_record, next_record)
+
+
+def _same_reclaimable_claim(
+    previous_record: Dict[str, object],
+    next_record: Dict[str, object],
+) -> bool:
+    return text_token(previous_record.get('claimed_by_agent_id')) == text_token(
+        next_record.get('claimed_by_agent_id')
+    ) and text_token(previous_record.get('claimed_ts')) == text_token(next_record.get('claimed_ts'))
 
 
 def _coordination_lifecycle_event(

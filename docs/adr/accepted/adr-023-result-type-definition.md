@@ -1,12 +1,27 @@
+---
+id: ADR-023-result-type-definition
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-26
+decision_version: 4.9
+decision_changed: 2026-02-28
+record_reviewed: 2026-05-13
+summary: Result Type Definition
+supersedes:
+superseded_by:
+links:
+---
+
 # ADR-023: Result Type Definition
 
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P0
 - **Status**: Accepted
 - **Decision Date**: 2026-01-26
-- **Updated**: 2026-02-28
-- **Last Updated**: 2026-03-01
-- **Latest Version**: 4.9
+- **Decision Version**: 4.9
+- **Decision Change Date**: 2026-02-28
+- **Record Review Date**: 2026-05-13
 - **Scope**: Core ([di-effect-core](../../../packages/di-effect-core/README.md))
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
@@ -40,7 +55,7 @@
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
-- [Version History](#version-history)
+- [Decision Change Ledger](#decision-change-ledger)
 
 ---
 
@@ -398,13 +413,13 @@ Appendix content is retained in this ADR; no external appendix file is required.
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                          |
-| ------- | ---------- | ----------------------------------------------- |
-| 4.9     | 2026-02-28 | Doc maintenance: update Result import paths.    |
-| 4.8     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
-| 1.0     | 2026-01-21 | Initial Result concept                          |
+| Version | Date       | Change Class | Authority Delta                                 | Impact                                                             | Evidence                                                                |
+| ------- | ---------- | ------------ | ----------------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| 4.9     | 2026-02-28 | Amended      | Doc maintenance: update Result import paths.    | Changes active ruling while preserving the decision identity.      | [References](#references) + [Decision](#decision)                       |
+| 4.8     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC | Changes active ruling while preserving the decision identity.      | [Performance and Stability Targets](#performance-and-stability-targets) |
+| 1.0     | 2026-01-21 | Accepted     | Initial Result concept                          | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
 [ref-1]: ../../../packages/di-effect-core/src/di_effect_core/serde/core.py
 [ref-10]: ../../../packages/di-effect-core/src/di_effect_core/result/logging.py

@@ -85,13 +85,13 @@ def run_note(args: DynamicValue, *, deps: DynamicValue) -> int:
 
 def run_touch(args: DynamicValue, *, deps: DynamicValue) -> int:
     """Run one lease touch mutation with observation gating."""
-    paths, exit_code = deps.shared_paths_or_exit(deps=deps)
+    agent_id = text_token(deps.get_agent_id(args))
+    paths, exit_code = deps.shared_paths_or_exit(current_agent_id=agent_id, deps=deps)
     if exit_code is not None:
         return exit_code
     error = deps.validate_task_id(args.task_id)
     if error:
         return deps.fail(error)
-    agent_id = text_token(deps.get_agent_id(args))
     if agent_id:
         snapshot = deps.resolve_control_plane_snapshot(paths=paths)
         mutation_gate = deps.resolve_agent_mutation_gate(
@@ -110,7 +110,7 @@ def run_touch(args: DynamicValue, *, deps: DynamicValue) -> int:
     if not lease_path.exists():
         return deps.fail('Lease not found.')
     try:
-        deps.touch_lease_file(lease_path, paths=paths)
+        deps.touch_lease_file(lease_path, paths=paths, current_agent_id=agent_id)
     except OSError:
         return deps.fail('Failed to touch lease.')
     deps.append_event(

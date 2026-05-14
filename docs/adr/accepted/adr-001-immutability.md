@@ -1,17 +1,27 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-001-immutability
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-23
+decision_version: 2.12
+decision_changed: 2026-03-01
+record_reviewed: 2026-05-13
+summary: Core Data Structure Immutability
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-001: Core Data Structure Immutability
 
-- **Last Updated**: 2026-03-01
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P0
 - **Status**: Accepted
 - **Decision Date**: 2026-01-23
-- **Updated**: 2026-03-01
-- **Latest Version**: 2.12
+- **Decision Version**: 2.12
+- **Decision Change Date**: 2026-03-01
+- **Record Review Date**: 2026-05-13
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
@@ -46,7 +56,7 @@ Date: 2026-04-14
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
-- [Version History](#version-history)
+- [Decision Change Ledger](#decision-change-ledger)
 
 ---
 
@@ -183,7 +193,9 @@ targets while supporting version management, concurrency safety, and deep immuta
 
 ## Rationale
 
-### MapBackend fast path - see [ADR-029](adr-029-mapbackend-strategy.md)
+### MapBackend fast path - see ADR-029
+
+See [ADR-029](adr-029-mapbackend-strategy.md).
 
 MapBackend backend selection, immutables rationale, and diagnostics are defined in
 [ADR-029](adr-029-mapbackend-strategy.md).
@@ -196,7 +208,9 @@ MapBackend backend selection, immutables rationale, and diagnostics are defined 
 - **Cross-platform**: Pure Python implementation, portable and stable.
 - **Trade-off**: Slower on hot paths than immutables; use for deep immutability.
 
-#### [`di_effect_compat.runtime.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py)
+#### di_effect_compat.runtime.attrs.frozen
+
+See [`di_effect_compat.runtime.attrs.frozen`][ref-8].
 
 - **Simple value objects**: Shallow immutability is enough for \<5 fields without nested
   collections.
@@ -374,19 +388,19 @@ supporting material only.
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                                                               |
-| ------- | ---------- | ------------------------------------------------------------------------------------ |
-| 2.12    | 2026-03-01 | Move appendix content back to ADR-001 appendix file                                  |
-| 2.11    | 2026-03-01 | Inline ADR-001 appendix content into the main ADR                                    |
-| 2.10    | 2026-02-20 | Add explicit MapBackend selection to computation examples                            |
-| 2.9     | 2026-01-31 | Align canonicalization test wording with version-based stability                     |
-| 2.8     | 2026-01-31 | Clarify deterministic plan normalization acceptance criteria                         |
-| 2.7     | 2026-01-31 | Align immutability examples with attrs/tuples and graph map_backend/pset             |
-| 2.6     | 2026-01-28 | Clarify cached_property relies on **dict** on older Python                           |
-| 2.5     | 2026-01-26 | Split MapBackend strategy/diagnostics into [ADR-029](adr-029-mapbackend-strategy.md) |
-| 1.0     | 2026-01-21 | Initial version, pyrsistent-only approach                                            |
+| Version | Date       | Change Class | Authority Delta                                                                      | Impact                                                             | Evidence                                                        |
+| ------- | ---------- | ------------ | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------ | --------------------------------------------------------------- |
+| 2.12    | 2026-03-01 | Amended      | Move appendix content back to ADR-001 appendix file                                  | Changes active ruling while preserving the decision identity.      | [Appendix](#appendix)                                           |
+| 2.11    | 2026-03-01 | Amended      | Inline ADR-001 appendix content into the main ADR                                    | Changes active ruling while preserving the decision identity.      | [Appendix](#appendix)                                           |
+| 2.10    | 2026-02-20 | Amended      | Add explicit MapBackend selection to computation examples                            | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                 |
+| 2.9     | 2026-01-31 | Clarified    | Align canonicalization test wording with version-based stability                     | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Rationale](#rationale)                 |
+| 2.8     | 2026-01-31 | Clarified    | Clarify deterministic plan normalization acceptance criteria                         | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Rationale](#rationale)                 |
+| 2.7     | 2026-01-31 | Clarified    | Align immutability examples with attrs/tuples and graph map_backend/pset             | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Rationale](#rationale)                 |
+| 2.6     | 2026-01-28 | Clarified    | Clarify cached_property relies on **dict** on older Python                           | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Rationale](#rationale)                 |
+| 2.5     | 2026-01-26 | Amended      | Split MapBackend strategy/diagnostics into [ADR-029](adr-029-mapbackend-strategy.md) | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                 |
+| 1.0     | 2026-01-21 | Accepted     | Initial version, pyrsistent-only approach                                            | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
@@ -395,3 +409,4 @@ supporting material only.
 [ref-5]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-6]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-7]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-8]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py

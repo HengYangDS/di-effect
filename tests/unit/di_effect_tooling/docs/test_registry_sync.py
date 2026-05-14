@@ -294,12 +294,16 @@ def test_sync_documents_reassigns_invalid_and_mismatched_doc_ids(tmp_path: Path)
             'doc_id': 'DOC-DEC-003',
             'path': 'dec/accepted/dec-002-example.md',
             'title': 'DEC-002 Example',
-            'type': 'spec',
+            'type': 'decision',
             'domain': 'DEC',
             'status': 'active',
             'owner': 'architecture-committee',
             'review_after': documents[0]['review_after'],
             'source_of_truth': True,
+            'knowledge_class': 'normative',
+            'authority': 'canonical',
+            'render': 'sphinx',
+            'portal': True,
             'notes': '',
         },
         {
@@ -312,6 +316,10 @@ def test_sync_documents_reassigns_invalid_and_mismatched_doc_ids(tmp_path: Path)
             'owner': 'architecture-committee',
             'review_after': documents[1]['review_after'],
             'source_of_truth': True,
+            'knowledge_class': 'procedural',
+            'authority': 'canonical',
+            'render': 'sphinx',
+            'portal': False,
             'notes': '',
         },
     ]
@@ -351,12 +359,16 @@ def test_sync_documents_preserves_doc_id_through_redirected_path_rename(tmp_path
             'doc_id': 'DOC-DEC-002',
             'path': 'dec/accepted/dec-002-example.md',
             'title': 'DEC-002 Example',
-            'type': 'spec',
+            'type': 'decision',
             'domain': 'DEC',
             'status': 'active',
             'owner': 'architecture-committee',
             'review_after': '2026-12-31',
             'source_of_truth': True,
+            'knowledge_class': 'normative',
+            'authority': 'canonical',
+            'render': 'sphinx',
+            'portal': True,
             'notes': '',
         }
     ]
@@ -367,23 +379,33 @@ def test_sync_documents_normalizes_declared_and_archive_statuses(tmp_path: Path)
     accepted_doc = docs_root / 'adr' / 'accepted' / 'adr-001-example.md'
     template_doc = docs_root / 'dec' / 'templates' / 'dec-template.md'
     archive_doc = docs_root / 'planning' / 'archive' / 'eco-001-example.md'
+    superseded_doc = docs_root / 'dec' / 'archive' / 'dec-002-example.md'
     accepted_doc.parent.mkdir(parents=True, exist_ok=True)
     template_doc.parent.mkdir(parents=True, exist_ok=True)
     archive_doc.parent.mkdir(parents=True, exist_ok=True)
+    superseded_doc.parent.mkdir(parents=True, exist_ok=True)
     accepted_doc.write_text('# ADR Example\n- **Status**: Accepted\n', encoding='utf-8')
     template_doc.write_text(
         '# DEC Template\n- **Status**: Draft | Accepted | Superseded\n',
         encoding='utf-8',
     )
     archive_doc.write_text('# Archive Example\n- **Status**: Active\n', encoding='utf-8')
+    superseded_doc.write_text('# DEC Example\n- **Status**: Superseded\n', encoding='utf-8')
 
     documents = registry_documents.sync_documents(
         existing={
-            'adr/accepted/adr-001-example.md': {'doc_id': 'DOC-ADR-001'},
+            'adr/accepted/adr-001-example.md': {
+                'doc_id': 'DOC-ADR-001',
+                'status': 'stable',
+            },
             'dec/templates/dec-template.md': {'doc_id': 'DOC-DEC-001'},
+            'dec/archive/dec-002-example.md': {
+                'doc_id': 'DOC-DEC-002',
+                'status': 'stable',
+            },
             'planning/archive/eco-001-example.md': {'doc_id': 'DOC-PLAN-001'},
         },
-        current_paths=[accepted_doc, template_doc, archive_doc],
+        current_paths=[accepted_doc, template_doc, archive_doc, superseded_doc],
         domains=[
             {'code': 'ADR', 'name': 'Architecture Decision', 'prefixes': ['adr/']},
             {'code': 'DEC', 'name': 'Decision', 'prefixes': ['dec/']},
@@ -398,6 +420,8 @@ def test_sync_documents_normalizes_declared_and_archive_statuses(tmp_path: Path)
     assert by_path['adr/accepted/adr-001-example.md']['source_of_truth'] is True
     assert by_path['dec/templates/dec-template.md']['status'] == 'draft'
     assert by_path['dec/templates/dec-template.md']['source_of_truth'] is False
+    assert by_path['dec/archive/dec-002-example.md']['status'] == 'superseded'
+    assert by_path['dec/archive/dec-002-example.md']['source_of_truth'] is False
     assert by_path['planning/archive/eco-001-example.md']['status'] == 'archived'
     assert by_path['planning/archive/eco-001-example.md']['source_of_truth'] is False
 

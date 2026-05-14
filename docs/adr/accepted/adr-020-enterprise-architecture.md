@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-020-enterprise-architecture
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-26
+decision_version: 1.7
+decision_changed: 2026-02-01
+record_reviewed: 2026-05-13
+summary: Enterprise Architecture and Ecosystem Layout
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-020: Enterprise Architecture and Ecosystem Layout
@@ -8,10 +18,10 @@ Date: 2026-04-14
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P1
 - **Status**: Accepted
-- **Last Updated**: 2026-03-01
 - **Decision Date**: 2026-01-26
-- **Updated**: 2026-02-01
-- **Latest Version**: 1.7
+- **Decision Version**: 1.7
+- **Decision Change Date**: 2026-02-01
+- **Record Review Date**: 2026-05-13
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Global / ecosystem
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
@@ -42,7 +52,7 @@ Date: 2026-04-14
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
-- [Version History](#version-history)
+- [Decision Change Ledger](#decision-change-ledger)
 
 ---
 
@@ -394,15 +404,15 @@ Notes:
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                                         |
-| ------- | ---------- | -------------------------------------------------------------- |
-| 1.7     | 2026-02-01 | Refresh extension index dependencies (compat/stdlib alignment) |
-| 1.6     | 2026-01-29 | Reinforce curated dependency policy and app-layer minimization |
-| 1.5     | 2026-01-26 | Add compat tier and adapter contract constraints               |
-| 1.4     | 2026-01-26 | Promote to Accepted; confirm extension index SSOT              |
-| 1.0     | 2026-01-22 | Initial ecosystem draft                                        |
+| Version | Date       | Change Class | Authority Delta                                                | Impact                                                             | Evidence                                                                |
+| ------- | ---------- | ------------ | -------------------------------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| 1.7     | 2026-02-01 | Clarified    | Refresh extension index dependencies (compat/stdlib alignment) | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Rationale](#rationale)                         |
+| 1.6     | 2026-01-29 | Amended      | Reinforce curated dependency policy and app-layer minimization | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                         |
+| 1.5     | 2026-01-26 | Amended      | Add compat tier and adapter contract constraints               | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
+| 1.4     | 2026-01-26 | Amended      | Promote to Accepted; confirm extension index SSOT              | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                         |
+| 1.0     | 2026-01-22 | Accepted     | Initial ecosystem draft                                        | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
 [ref-1]: ../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot
 [ref-2]: ../../guides/usage/application-patterns.md

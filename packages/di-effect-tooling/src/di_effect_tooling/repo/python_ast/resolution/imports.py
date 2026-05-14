@@ -111,7 +111,7 @@ def collect_imported_symbol_alias_map(
     module: str,
     allowed_symbols: Iterable[str],
 ) -> Dict[str, str]:
-    """Return local alias to imported-symbol mappings for one ``from ... import ...`` source."""
+    """Return local alias to imported-symbol mappings for one import-from source."""
     symbols = set(allowed_symbols)
     aliases: Dict[str, str] = {}
     for node in ast.walk(tree):
@@ -135,7 +135,7 @@ def collect_imported_symbol_aliases(
     module: str,
     symbol: str,
 ) -> Set[str]:
-    """Return local aliases bound from one ``from ... import symbol`` source."""
+    """Return local aliases bound from one import-from-symbol source."""
     return set(
         collect_imported_symbol_alias_map(
             tree,

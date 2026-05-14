@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-035-orchestration-adapter-contract
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-26
+decision_version: 1.1
+decision_changed: 2026-04-19
+record_reviewed: 2026-05-13
+summary: Orchestration Adapter Contract
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-035: Orchestration Adapter Contract
@@ -8,10 +18,10 @@ Date: 2026-04-14
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P2
 - **Status**: Accepted
-- **Last Updated**: 2026-04-19
 - **Decision Date**: 2026-01-26
-- **Updated**: 2026-04-19
-- **Latest Version**: 1.1
+- **Decision Version**: 1.1
+- **Decision Change Date**: 2026-04-19
+- **Record Review Date**: 2026-05-13
 - **Scope**: [di-effect-orchestration](../../../packages/di-effect-orchestration/README.md) / Module
   / orchestration adapters
 - **Constraints**: See [Constraints](#constraints)
@@ -46,7 +56,7 @@ Date: 2026-04-14
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
-- [Version History](#version-history)
+- [Decision Change Ledger](#decision-change-ledger)
 
 ---
 
@@ -411,12 +421,12 @@ class OrchestrationAdapter(Protocol):
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                        |
-| ------- | ---------- | --------------------------------------------- |
-| 1.1     | 2026-04-19 | Clarify adapter boundary vs durable execution |
-| 1.0     | 2026-01-26 | Initial version                               |
+| Version | Date       | Change Class | Authority Delta                               | Impact                                                             | Evidence                                                                |
+| ------- | ---------- | ------------ | --------------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| 1.1     | 2026-04-19 | Clarified    | Clarify adapter boundary vs durable execution | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
+| 1.0     | 2026-01-26 | Accepted     | Initial version                               | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

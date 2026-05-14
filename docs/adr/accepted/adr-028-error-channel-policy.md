@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-028-error-channel-policy
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-26
+decision_version: 1.1
+decision_changed: 2026-02-28
+record_reviewed: 2026-05-13
+summary: Exception vs Result Error Channel Policy
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-028: Exception vs Result Error Channel Policy
@@ -9,9 +19,9 @@ Date: 2026-04-14
 - **Priority**: P0
 - **Status**: Accepted
 - **Decision Date**: 2026-01-26
-- **Updated**: 2026-02-28
-- **Last Updated**: 2026-03-01
-- **Latest Version**: 1.1
+- **Decision Version**: 1.1
+- **Decision Change Date**: 2026-02-28
+- **Record Review Date**: 2026-05-13
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core / error boundary
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
@@ -44,7 +54,7 @@ Date: 2026-04-14
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
-- [Version History](#version-history)
+- [Decision Change Ledger](#decision-change-ledger)
 
 ---
 
@@ -299,12 +309,12 @@ def price_handler() -> Result[Exception, int]:
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                       |
-| ------- | ---------- | -------------------------------------------- |
-| 1.1     | 2026-02-28 | Doc maintenance: update Result import paths. |
-| 1.0     | 2026-01-26 | Initial version                              |
+| Version | Date       | Change Class | Authority Delta                              | Impact                                                             | Evidence                                                        |
+| ------- | ---------- | ------------ | -------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------- |
+| 1.1     | 2026-02-28 | Amended      | Doc maintenance: update Result import paths. | Changes active ruling while preserving the decision identity.      | [References](#references) + [Decision](#decision)               |
+| 1.0     | 2026-01-26 | Accepted     | Initial version                              | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

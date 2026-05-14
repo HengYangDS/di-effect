@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-011-observability-strategy
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-22
+decision_version: 2.2
+decision_changed: 2026-01-26
+record_reviewed: 2026-05-13
+summary: Observability Strategy
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-011: Observability Strategy
@@ -8,10 +18,10 @@ Date: 2026-04-14
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P1
 - **Status**: Accepted
-- **Last Updated**: 2026-03-01
 - **Decision Date**: 2026-01-22
-- **Updated**: 2026-01-26
-- **Latest Version**: 2.2
+- **Decision Version**: 2.2
+- **Decision Change Date**: 2026-01-26
+- **Record Review Date**: 2026-05-13
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
@@ -42,7 +52,7 @@ Date: 2026-04-14
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
-- [Version History](#version-history)
+- [Decision Change Ledger](#decision-change-ledger)
 
 ---
 
@@ -282,12 +292,12 @@ Notes:
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                 |
-| ------- | ---------- | -------------------------------------- |
-| 2.2     | 2026-01-26 | Clarify sink-agnostic logging boundary |
-| 1.0     | 2026-01-22 | Initial hook strategy                  |
+| Version | Date       | Change Class | Authority Delta                        | Impact                                                             | Evidence                                                                |
+| ------- | ---------- | ------------ | -------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| 2.2     | 2026-01-26 | Clarified    | Clarify sink-agnostic logging boundary | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
+| 1.0     | 2026-01-22 | Accepted     | Initial hook strategy                  | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

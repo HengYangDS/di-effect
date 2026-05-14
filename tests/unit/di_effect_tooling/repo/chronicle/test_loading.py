@@ -53,6 +53,34 @@ def test_chronicle_row_loaders_filter_kernel_and_transition_rows(tmp_path: Path)
     ]
 
 
+def test_load_chronicle_rows_compacts_legacy_large_ref_fields(tmp_path: Path) -> None:
+    chronicle_path = tmp_path / 'var' / 'system' / 'chronicle.jsonl'
+    chronicle_path.parent.mkdir(parents=True, exist_ok=True)
+    refs = [
+        f'packages/demo/{index}.py' for index in range(module.CHRONICLE_LOAD_REF_PREVIEW_LIMIT + 5)
+    ]
+    write_jsonl_documents_file(
+        chronicle_path,
+        [
+            {
+                'type': 'kernel.chronicle',
+                'entry_kind': 'transition',
+                'inscription_refs': refs,
+                'paths': refs,
+            },
+        ],
+    )
+
+    row = module.load_chronicle_rows(chronicle_path)[0]
+
+    assert row['inscription_refs'] == refs[: module.CHRONICLE_LOAD_REF_PREVIEW_LIMIT]
+    assert row['paths'] == refs[: module.CHRONICLE_LOAD_REF_PREVIEW_LIMIT]
+    assert row['inscription_ref_count'] == len(refs)
+    assert row['path_ref_count'] == len(refs)
+    assert row['inscription_refs_truncated'] is True
+    assert row['paths_truncated'] is True
+
+
 def test_load_runtime_chronicle_rows_filters_temporal_runtime_rows(tmp_path: Path) -> None:
     chronicle_path = tmp_path / 'var' / 'system' / 'chronicle.jsonl'
     chronicle_path.parent.mkdir(parents=True, exist_ok=True)

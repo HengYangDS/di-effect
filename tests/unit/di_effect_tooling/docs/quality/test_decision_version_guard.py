@@ -1,0 +1,231 @@
+"""Tests for diff-aware decision-record semantic version guard."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import pytest
+
+import di_effect_tooling.docs.quality.decisions.decision_version_guard.runtime as module
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _record(version: str, changed: str, reviewed: str, ledger_rows: str) -> str:
+    return '\n'.join(
+        [
+            '---',
+            'id: ADR-001-demo',
+            'kind: ADR',
+            'status: accepted',
+            'owner: architecture-committee',
+            'date: 2026-05-12',
+            f'decision_version: {version}',
+            f'decision_changed: {changed}',
+            f'record_reviewed: {reviewed}',
+            'summary: Demo',
+            'supersedes:',
+            'superseded_by:',
+            'links:',
+            '---',
+            '',
+            '# ADR-001: Demo',
+            '',
+            f'- **Record Review Date**: {reviewed}',
+            '- **Decision Makers**: Architecture Committee | Repository Steward',
+            '- **Priority**: P0',
+            '- **Status**: Accepted',
+            '- **Decision Date**: 2026-05-12',
+            f'- **Decision Version**: {version}',
+            f'- **Decision Change Date**: {changed}',
+            '- **Scope**: Demo',
+            '- **Constraints**: See [Constraints](#constraints)',
+            '- **Reference map**: [ADR Index](../adr-index.md)',
+            '',
+            '## Problem Statement',
+            '',
+            'Problem.',
+            '',
+            '## Decision',
+            '',
+            'Decision.',
+            '',
+            '## Decision Change Ledger',
+            '',
+            '| Version | Date | Change Class | Authority Delta | Impact | Evidence |',
+            '| ------- | ---- | ------------ | --------------- | ------ | -------- |',
+            ledger_rows,
+            '',
+        ]
+    )
+
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_decision_version_guard_accepts_command_shaped_update() -> None:
+    old = _record(
+        '1.0',
+        '2026-05-12',
+        '2026-05-13',
+        '| 1.0 | 2026-05-12 | Accepted | Initial demo ruling | [Problem Statement](#problem-statement) + [Decision](#decision) |',
+    )
+    new = _record(
+        '1.1',
+        '2026-05-14',
+        '2026-05-14',
+        '\n'.join(
+            [
+                '| 1.1 | 2026-05-14 | Clarified | Clarify demo boundary | [Decision](#decision) + [Problem Statement](#problem-statement) |',
+                '| 1.0 | 2026-05-12 | Accepted | Initial demo ruling | [Problem Statement](#problem-statement) + [Decision](#decision) |',
+            ]
+        ),
+    )
+
+    assert module.diff_findings_for_text('docs/adr/accepted/adr-001-demo.md', old, new) == []
+
+
+def test_decision_version_guard_rejects_history_rewrite() -> None:
+    old = _record(
+        '1.0',
+        '2026-05-12',
+        '2026-05-13',
+        '| 1.0 | 2026-05-12 | Accepted | Initial demo ruling | [Problem Statement](#problem-statement) + [Decision](#decision) |',
+    )
+    new = old.replace('Initial demo ruling', 'Edited old ruling')
+
+    findings = module.diff_findings_for_text('docs/adr/accepted/adr-001-demo.md', old, new)
+
+    assert findings == [
+        'docs/adr/accepted/adr-001-demo.md: Decision Version diff must advance from 1.0 to a greater version',
+        'docs/adr/accepted/adr-001-demo.md: Decision Change Ledger edits must prepend exactly one new row and preserve history',
+    ]
+
+
+def test_decision_version_guard_allows_review_only_refresh() -> None:
+    old = _record(
+        '1.0',
+        '2026-05-12',
+        '2026-05-13',
+        '| 1.0 | 2026-05-12 | Accepted | Initial demo ruling | [Problem Statement](#problem-statement) + [Decision](#decision) |',
+    )
+    new = old.replace('record_reviewed: 2026-05-13', 'record_reviewed: 2026-05-14').replace(
+        '- **Record Review Date**: 2026-05-13',
+        '- **Record Review Date**: 2026-05-14',
+    )
+
+    assert module.diff_findings_for_text('docs/adr/accepted/adr-001-demo.md', old, new) == []
+
+
+def test_decision_version_guard_allows_impact_column_migration() -> None:
+    old = _record(
+        '1.0',
+        '2026-05-12',
+        '2026-05-13',
+        '| 1.0 | 2026-05-12 | Accepted | Initial demo ruling | [Problem Statement](#problem-statement) + [Decision](#decision) |',
+    )
+    new = _record(
+        '1.0',
+        '2026-05-12',
+        '2026-05-13',
+        '| 1.0 | 2026-05-12 | Accepted | Initial demo ruling | Establishes initial decision authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |',
+    )
+
+    assert module.diff_findings_for_text('docs/adr/accepted/adr-001-demo.md', old, new) == []
+
+
+def test_decision_version_guard_allows_evidence_reference_migration() -> None:
+    old = _record(
+        '1.0',
+        '2026-05-12',
+        '2026-05-13',
+        '| 1.0 | 2026-05-12 | Mechanized | Mechanize demo runtime | Binds ruling to code. | packages/demo/old.py |',
+    )
+    new = _record(
+        '1.0',
+        '2026-05-12',
+        '2026-05-13',
+        '| 1.0 | 2026-05-12 | Mechanized | Mechanize demo runtime | Binds ruling to code. | packages/demo/new.py |',
+    )
+
+    assert module.diff_findings_for_text('docs/adr/accepted/adr-001-demo.md', old, new) == []
+
+
+def test_decision_version_guard_rejects_invalid_semantic_bump() -> None:
+    old = _record(
+        '1.0',
+        '2026-05-12',
+        '2026-05-13',
+        '| 1.0 | 2026-05-12 | Accepted | Initial demo ruling | [Problem Statement](#problem-statement) + [Decision](#decision) |',
+    )
+    new = _record(
+        '2.0',
+        '2026-05-14',
+        '2026-05-14',
+        '\n'.join(
+            [
+                '| 2.0 | 2026-05-14 | Clarified | Clarify demo boundary | Narrows interpretation without expanding decision authority. | [Decision](#decision) + [Problem Statement](#problem-statement) |',
+                '| 1.0 | 2026-05-12 | Accepted | Initial demo ruling | [Problem Statement](#problem-statement) + [Decision](#decision) |',
+            ]
+        ),
+    )
+
+    findings = module.diff_findings_for_text('docs/adr/accepted/adr-001-demo.md', old, new)
+
+    assert findings == [
+        'docs/adr/accepted/adr-001-demo.md: Clarified changes must use --bump minor; major is reserved for Amended or Superseded authority breaks',
+    ]
+
+
+def test_decision_version_guard_auto_base_prefers_worktree_diff(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls = []
+
+    def _git_lines(_root: object, command: object) -> list:
+        calls.append(list(command))
+        if list(command)[:4] == ['git', 'diff', '--name-only', 'HEAD']:
+            return ['docs/adr/accepted/adr-001-demo.md']
+        return []
+
+    monkeypatch.setattr(module, '_git_lines', _git_lines)
+
+    assert module._resolve_base_ref(object(), 'AUTO') == 'HEAD'  # noqa: SLF001
+    assert calls == [
+        ['git', 'diff', '--name-only', 'HEAD', '--', 'docs/adr', 'docs/dec'],
+        [
+            'git',
+            'ls-files',
+            '--others',
+            '--exclude-standard',
+            '--',
+            'docs/adr',
+            'docs/dec',
+        ],
+    ]
+
+
+def test_decision_version_guard_auto_base_uses_latest_commit_when_tree_clean(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def _git_lines(_root: object, command: object) -> list:
+        command = list(command)
+        if command[:4] == ['git', 'diff', '--name-only', 'HEAD']:
+            return []
+        if command[:4] == ['git', 'rev-parse', '--verify', 'HEAD^']:
+            return ['deadbeef']
+        if command[:4] == ['git', 'diff', '--name-only', 'HEAD^']:
+            return ['docs/dec/accepted/dec-001-demo.md']
+        return []
+
+    monkeypatch.setattr(module, '_git_lines', _git_lines)
+
+    assert module._resolve_base_ref(object(), 'AUTO') == 'HEAD^'  # noqa: SLF001
+
+
+def test_decision_version_guard_keeps_explicit_base_ref() -> None:
+    assert module._resolve_base_ref(object(), 'origin/dev') == 'origin/dev'  # noqa: SLF001

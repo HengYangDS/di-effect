@@ -5,11 +5,14 @@
 # ============================================================================
 
 import os
+import subprocess
 import sys
 from functools import lru_cache
 from pathlib import Path
 from typing import Dict
 from typing import List
+from typing import Optional
+from typing import Set
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text_lines
@@ -19,6 +22,9 @@ from di_effect_tooling.cli.runtime_support.config import prepare_cli_args  # noq
 from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
 from di_effect_tooling.docs.runtime.mdformat import format_strict_markdown
 from di_effect_tooling.docs.runtime.mdformat import resolve_mdformat_config_dir
+from di_effect_tooling.process.commands.execution.run import run_command
+from di_effect_tooling.process.commands.results.access import command_ok
+from di_effect_tooling.process.commands.results.access import command_stdout
 from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path
 from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
     CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH,
@@ -43,6 +49,10 @@ FILE_METADATA: Dict[str, Tuple[str, str]] = {
         'DocOS stable-path and machine-doc manifest export.',
     ),
     'docs/_meta/catalog.json': ('Generated', 'DocOS registry and collection catalog export.'),
+    'docs/_meta/decision_record_manifest.json': (
+        'Generated',
+        'Decision-record family and primary-record manifest export.',
+    ),
     '.config/tooling/control_plane/team/role-matrix.template.json': (
         'Tool-bound',
         'Agent team role matrix template.',
@@ -245,8 +255,10 @@ def _ensure_metadata() -> None:
         raise SystemExit(f'Extra PREFIX_METADATA entries: {", ".join(extra_prefixes)}')
 
 
-def _format_table() -> List[str]:
+def _format_table(root: Optional[Path] = None) -> List[str]:
     allowed_files, allowed_prefixes = _json_allowlist_state()
+    active_root = repo_root() if root is None else root
+    tracked_files = _tracked_allowed_files(active_root, allowed_files)
     lines = [
         '| Path | Scope | Classification | Rationale |',
         '| --- | --- | --- | --- |',
@@ -255,7 +267,7 @@ def _format_table() -> List[str]:
     for path in allowed_files:
         classification, rationale = FILE_METADATA[path]
         lines.append(
-            f'| [`{path}`]({_relative_doc_link(path)}) | file | {classification} | {rationale} |'
+            f'| {_file_path_cell(tracked_files, path)} | file | {classification} | {rationale} |'
         )
 
     for prefix in allowed_prefixes:
@@ -263,6 +275,31 @@ def _format_table() -> List[str]:
         lines.append(f'| `{display}` | prefix | {classification} | {rationale} |')
 
     return lines
+
+
+def _tracked_allowed_files(root: Path, allowed_files: Tuple[str, ...]) -> Set[str]:
+    if not allowed_files:
+        return set()
+    result = run_command(
+        ['git', 'ls-files', '--', *allowed_files],
+        cwd=root,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        encoding='utf-8',
+    )
+    if not command_ok(result):
+        return set()
+    return {
+        line.strip()
+        for line in command_stdout(result).splitlines()
+        if line.strip() and line.strip().endswith('.json')
+    }
+
+
+def _file_path_cell(tracked_files: Set[str], repo_relative_path: str) -> str:
+    if repo_relative_path in tracked_files:
+        return f'[`{repo_relative_path}`]({_relative_doc_link(repo_relative_path)})'
+    return f'`{repo_relative_path}`'
 
 
 def _relative_doc_link(repo_relative_path: str) -> str:
@@ -304,7 +341,7 @@ def _sync_doc(root: Path, *, check: bool) -> int:
     content, lines = read_text_lines(doc_path, encoding='utf-8')
 
     _ensure_metadata()
-    table = _format_table()
+    table = _format_table(root)
 
     updated_lines = _replace_block(lines, ALLOWLIST_START, ALLOWLIST_END, table)
     updated = '\n'.join(updated_lines)
