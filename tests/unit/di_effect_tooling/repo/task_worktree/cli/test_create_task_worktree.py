@@ -96,7 +96,7 @@ def test_run_uses_shared_task_worktree_bootstrap(
             calls.append(('post_create', args, kwargs))
             or TaskWorktreePostCreateResult(
                 control_plane_initialized=True,
-                project_mcp_synced=True,
+                project_mcp_synced=False,
                 ide_template_applied=False,
                 pycharm_launched=False,
                 launcher=None,
@@ -124,6 +124,7 @@ def test_run_uses_shared_task_worktree_bootstrap(
         (created.resolve(),),
         {
             'ide_apply': False,
+            'mcp_sync_local_clients': False,
             'mcp_ensure_venv': False,
             'open_pycharm': False,
             'pycharm_launcher': None,
@@ -151,7 +152,7 @@ def test_run_reports_reused_worktree(monkeypatch: pytest.MonkeyPatch, tmp_path: 
         'run_post_create_actions',
         lambda *args, **kwargs: TaskWorktreePostCreateResult(
             control_plane_initialized=True,
-            project_mcp_synced=True,
+            project_mcp_synced=False,
             ide_template_applied=False,
             pycharm_launched=False,
             launcher=None,
@@ -202,6 +203,7 @@ def test_run_emits_post_create_messages(monkeypatch: pytest.MonkeyPatch, tmp_pat
             path=str(created),
             base_ref=None,
             ide_apply=True,
+            mcp_sync_local_clients=True,
             open_pycharm=True,
             pycharm_launcher='custom-pycharm',
         ),
@@ -280,6 +282,7 @@ def test_run_prepares_cli_args_before_dispatch(
             path=kwargs['path'],
             base_ref=kwargs['base_ref'],
             ide_apply=kwargs['ide_apply'],
+            mcp_sync_local_clients=kwargs['mcp_sync_local_clients'],
             mcp_ensure_venv=kwargs['mcp_ensure_venv'],
             open_pycharm=kwargs['open_pycharm'],
             pycharm_launcher=kwargs['pycharm_launcher'],
@@ -300,6 +303,7 @@ def test_run_prepares_cli_args_before_dispatch(
         path='repo-task-demo',
         base_ref='origin/dev',
         ide_apply=True,
+        mcp_sync_local_clients=True,
         mcp_ensure_venv=True,
         open_pycharm=True,
         pycharm_launcher='pycharm',
@@ -315,6 +319,7 @@ def test_run_prepares_cli_args_before_dispatch(
     assert calls['cli_kwargs']['log_json'] is True
     assert calls['cli_kwargs']['script_path'] == Path(module.__file__).resolve()
     assert calls['run'][0].branch == 'demo'
+    assert calls['run'][0].mcp_sync_local_clients is True
     assert calls['run'][0].mcp_ensure_venv is True
     assert calls['run'][0].path == 'repo-task-demo'
     assert calls['run'][1] == tmp_path

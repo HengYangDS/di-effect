@@ -198,11 +198,12 @@ For multi-worktree development:
   `di-effect repo task-worktree create <task-id> --ide-apply --open-pycharm`.
 - Open each task worktree in its own PyCharm window. Treat that task-scoped window as the only place
   where branch-local implementation happens.
-- Task-worktree creation now syncs the repo-local MCP client config set for the new worktree:
-  `var/tools/mcp/agentic/mcp.json`, `.ai/mcp/mcp.json`, and `.junie/mcp/mcp.json`. It does not
-  create the MCP venv unless `--mcp-ensure-venv` is requested. If an older worktree is missing any
-  of those files, run `di-effect workspace mcp sync-local-clients --profile agentic-memory` from
-  that worktree before trusting AI Chat or Junie there.
+- Task-worktree creation initializes control-plane state by default. Add `--mcp-sync-local-clients`
+  when the worktree needs the repo-local MCP client config set: `var/tools/mcp/agentic/mcp.json`,
+  `.ai/mcp/mcp.json`, and `.junie/mcp/mcp.json`. Add `--mcp-ensure-venv` only when the task also
+  needs a runnable MCP venv. If an older worktree is missing any of those files, run
+  `di-effect workspace mcp sync-local-clients --profile agentic-memory` from that worktree before
+  trusting AI Chat or Junie there.
 - When multiple local task branches need cleanup, audit the backlog with
   `di-effect repo task-branch audit-closeout [--strict]`.
 - When a task branch is ready for offline/local closure, run

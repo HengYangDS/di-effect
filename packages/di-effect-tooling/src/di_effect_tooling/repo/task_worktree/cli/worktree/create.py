@@ -56,6 +56,12 @@ _MCP_ENSURE_VENV_OPTION = typer.Option(
     help='Create and verify the repo-local MCP venv during post-create bootstrap.',
 )
 
+_MCP_SYNC_LOCAL_CLIENTS_OPTION = typer.Option(
+    False,
+    '--mcp-sync-local-clients',
+    help='Sync project-local AI client MCP configs during post-create bootstrap.',
+)
+
 _OPEN_PYCHARM_OPTION = typer.Option(
     False,
     '--open-pycharm',
@@ -81,6 +87,7 @@ def run(
     base_ref: Optional[str] = BASE_REF_OPTION,
     ide_apply: bool = _IDE_APPLY_OPTION,
     mcp_ensure_venv: bool = _MCP_ENSURE_VENV_OPTION,
+    mcp_sync_local_clients: bool = _MCP_SYNC_LOCAL_CLIENTS_OPTION,
     open_pycharm: bool = _OPEN_PYCHARM_OPTION,
     pycharm_launcher: Optional[str] = _PYCHARM_LAUNCHER_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
@@ -121,6 +128,7 @@ def _run(args: object, *, current_root: Path) -> int:
         post_create_result = run_post_create_actions(
             result.worktree_path,
             ide_apply=bool(getattr(args, 'ide_apply', False)),
+            mcp_sync_local_clients=bool(getattr(args, 'mcp_sync_local_clients', False)),
             mcp_ensure_venv=bool(getattr(args, 'mcp_ensure_venv', False)),
             open_pycharm=bool(getattr(args, 'open_pycharm', False)),
             pycharm_launcher=getattr(args, 'pycharm_launcher', None),

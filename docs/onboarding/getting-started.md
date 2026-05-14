@@ -108,8 +108,9 @@ For IDE work, the same command can apply the tracked PyCharm template and open t
 di-effect repo task-worktree create <task-id> --ide-apply --open-pycharm
 ```
 
-Add `--mcp-ensure-venv` only when the task needs a runnable repo-local MCP venv immediately; the
-default task-worktree bootstrap syncs MCP config files without installing the MCP runtime.
+Add `--mcp-sync-local-clients` only when the task worktree needs project-local MCP client configs.
+Add `--mcp-ensure-venv` only when the task needs a runnable repo-local MCP venv immediately; it also
+syncs the MCP client configs.
 
 ---
 

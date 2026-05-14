@@ -85,6 +85,32 @@ def test_retire_task_worktree_rejects_unmerged_branch(tmp_path: Path) -> None:
         module.retire_task_worktree(repo, branch_name='demo')
 
 
+def test_retire_task_worktree_can_preserve_unlanded_clean_worktree(
+    tmp_path: Path,
+) -> None:
+    repo = init_repo(tmp_path)
+    create_task_branch(repo)
+    task_worktree = add_task_worktree(repo, tmp_path)
+    archive_root = tmp_path / 'archive'
+
+    result = module.retire_task_worktree(
+        repo,
+        branch_name='demo',
+        archive_root=archive_root,
+        preserve_unlanded=True,
+        delete=True,
+    )
+
+    archived_ref = result.archive_result.archived_refs[0]
+    assert result.branch_name == 'task/demo'
+    assert result.worktree_path == task_worktree.resolve()
+    assert not task_worktree.exists()
+    assert archived_ref.branch_to_primary_unique_count == 1
+    assert archived_ref.deleted is True
+    deleted_ref = run_git(repo, 'rev-parse', '--verify', 'refs/heads/task/demo', check=False)
+    assert deleted_ref.returncode != 0
+
+
 def test_retire_task_worktree_rejects_current_checkout_equal_task_worktree(tmp_path: Path) -> None:
     repo = init_repo(tmp_path)
     create_task_branch(repo)

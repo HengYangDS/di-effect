@@ -44,6 +44,7 @@ def run_post_create_actions(
     worktree_root: Path,
     *,
     ide_apply: bool = False,
+    mcp_sync_local_clients: bool = False,
     mcp_ensure_venv: bool = False,
     open_pycharm: bool = False,
     pycharm_launcher: Optional[str] = None,
@@ -56,11 +57,13 @@ def run_post_create_actions(
         python_executable=python_executable,
         env=env,
     )
-    sync_project_local_mcp_configs(
-        worktree_root,
-        ensure_venv=mcp_ensure_venv,
-        env=env,
-    )
+    project_mcp_synced = bool(mcp_sync_local_clients or mcp_ensure_venv)
+    if project_mcp_synced:
+        sync_project_local_mcp_configs(
+            worktree_root,
+            ensure_venv=mcp_ensure_venv,
+            env=env,
+        )
     ide_template_applied = False
     pycharm_launched = False
     launcher = None
@@ -76,7 +79,7 @@ def run_post_create_actions(
         pycharm_launched = True
     return TaskWorktreePostCreateResult(
         control_plane_initialized=True,
-        project_mcp_synced=True,
+        project_mcp_synced=project_mcp_synced,
         ide_template_applied=ide_template_applied,
         pycharm_launched=pycharm_launched,
         launcher=launcher,
