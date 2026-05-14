@@ -17,7 +17,7 @@ Core stays aligned with the SSOT design set:
 - [Type System](../../../architecture/type-system.md)
 - [Implementation Reference](../../../architecture/implementation-reference.md)
 - [Lifecycle and Diagnostics](../../../architecture/lifecycle-and-diagnostics.md)
-- [Implementation Roadmap](../../../architecture/implementation-roadmap.md)
+- [Planning Boundary](../../../architecture/planning-boundary.md)
 - [ADR Index](../../../adr/adr-index.md) and
   [Architecture Decision Records (ADR)](../../../adr/README.md)
 

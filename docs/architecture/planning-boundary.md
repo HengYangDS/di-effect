@@ -3,14 +3,14 @@ Status: stable
 Date: 2026-05-14
 ---
 
-# Implementation Roadmap Boundary
+# Planning Boundary
 
 - **Last Updated**: 2026-05-14
 - **Status**: Active
 - **Reference map**: [Architecture](README.md)
 
-Architecture no longer owns delivery phase plans. This file exists to define that boundary and keep
-roadmap-like references from being read as current implementation truth.
+Architecture no longer owns delivery phase plans. This file defines that boundary and keeps
+roadmap-like content from being read as current implementation truth.
 
 ## Authority Trace
 
@@ -40,8 +40,8 @@ pseudo-implementation listings.
 
 ## Allowed Future Use
 
-This path may hold only a boundary summary like this one, or a future architecture-owned planning
-overview after the authority chain is clear. Any future roadmap-like content must:
+This document may hold only a boundary summary like this one, or a future architecture-owned
+planning overview after the authority chain is clear. Any future roadmap-like content must:
 
 - name the governing OpenSpec change, ADR, or DEC;
 - point to concrete package or planning evidence;

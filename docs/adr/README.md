@@ -153,7 +153,7 @@ Use the shared decision authoring surface for lifecycle operations:
 
 ### Active documents
 
-- [Implementation Roadmap Boundary](../architecture/implementation-roadmap.md)
+- [Planning Boundary](../architecture/planning-boundary.md)
 - [Design Style Guide](../guides/design/design-style-guide.md)
 - [Framework Overview](../architecture/framework-overview.md)
 - [Type System](../architecture/type-system.md)

@@ -66,7 +66,7 @@ Quick Start Paths
    architecture/type-system
    architecture/implementation-reference
    architecture/lifecycle-and-diagnostics
-   architecture/implementation-roadmap
+   architecture/planning-boundary
 
 .. toctree::
    :maxdepth: 2

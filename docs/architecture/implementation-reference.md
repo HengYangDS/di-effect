@@ -14,12 +14,11 @@ listing, or phase implementation plan.
 
 ## Authority Trace
 
-This implementation map is derived from package source trees, package READMEs, and the tracked
-Python portability authority policy, especially
-[`di-effect-core`](../../packages/di-effect-core/README.md),
+This implementation map is derived from package source trees, package READMEs, and the tracked py36+
+compatibility policy, especially [`di-effect-core`](../../packages/di-effect-core/README.md),
 [`di-effect-compat`](../../packages/di-effect-compat/README.md), and
-[`.config/tooling/repo/python_portability_authority.toml`][ref-1]. It points to owners; it does not
-define public API by itself.
+[`.config/tooling/repo/py36_compat.toml`][ref-1]. It points to owners; it does not define public API
+by itself.
 
 ## Core Runtime Modules
 
@@ -44,10 +43,9 @@ define public API by itself.
 
 ## Compatibility Boundary
 
-[`di-effect-compat`](../../packages/di-effect-compat/README.md) owns Python-version, optional-SDK,
-dynamic-typing, stdlib, packaging, and persistent-map compatibility. The approved modules are
-governed by [`.config/tooling/repo/python_portability_authority.toml`][ref-1] and mirrored in the
-package README.
+[`di-effect-compat`](../../packages/di-effect-compat/README.md) owns the approved Python 3.6+
+compatibility surface. The active py36+ policy is governed by
+[`.config/tooling/repo/py36_compat.toml`][ref-1] and mirrored in the package README.
 
 Do not add compatibility helpers in core, tooling, or architecture docs to preserve old caller
 names.
@@ -87,4 +85,4 @@ from di_effect_compat.runtime.map_backend import map_backend
 Avoid package-root imports and alias imports. If a caller needs a new public surface, add the
 canonical module or package README evidence first; do not paper over it in architecture prose.
 
-[ref-1]: ../../.config/tooling/repo/python_portability_authority.toml
+[ref-1]: ../../.config/tooling/repo/py36_compat.toml

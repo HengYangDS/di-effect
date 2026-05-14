@@ -63,8 +63,8 @@ All Docs
    ../architecture/architecture-layers
    ../architecture/framework-overview
    ../architecture/implementation-reference
-   ../architecture/implementation-roadmap
    ../architecture/lifecycle-and-diagnostics
+   ../architecture/planning-boundary
    ../architecture/type-system
    ../dec/README
    ../dec/accepted/dec-001-open-spec-governance

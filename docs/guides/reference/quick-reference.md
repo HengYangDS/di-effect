@@ -646,9 +646,9 @@ Sample policy file: [mermaid.json](../../../.config/lint/markdown/mermaid.json).
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
 
 Architecture no longer owns phase delivery plans. Use
-[Implementation Roadmap Boundary](../../architecture/implementation-roadmap.md) to choose the right
-current surface: OpenSpec for behavior changes, ADR/DEC for durable decisions, planning docs for
-execution plans, and package sources for implemented truth.
+[Planning Boundary](../../architecture/planning-boundary.md) to choose the right current surface:
+OpenSpec for behavior changes, ADR/DEC for durable decisions, planning docs for execution plans, and
+package sources for implemented truth.
 
 ---
 
@@ -665,7 +665,7 @@ execution plans, and package sources for implemented truth.
 | Type system       | [Core Type System Specification](../../architecture/type-system.md)                       |
 | Implementation    | [Core Type Implementation](../../architecture/implementation-reference.md)                |
 | Advanced features | [Compilation Optimization and Caching](../../architecture/lifecycle-and-diagnostics.md)   |
-| Planning boundary | [Implementation Roadmap Boundary](../../architecture/implementation-roadmap.md)           |
+| Planning boundary | [Planning Boundary](../../architecture/planning-boundary.md)                              |
 | Package metadata  | [Package Metadata Policy (pyproject.toml)](package-metadata-policy.md)                    |
 | ADR decisions     | [Architecture Decision Records (ADR)](../../adr/README.md)                                |
 | Project status    | [DI + Effect Framework - Project Status Report](../../architecture/framework-overview.md) |

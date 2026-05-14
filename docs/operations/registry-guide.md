@@ -111,8 +111,8 @@ Rules:
 | DOC-ARCH-008 | [`architecture/architecture-layers.md`](../architecture/architecture-layers.md)             | Spec  | Active | Derived architecture reading surface; canonical truth remains in Tao, OpenSpec, ADR, DEC, package source, and package README surfaces. |
 | DOC-ARCH-012 | [`architecture/framework-overview.md`](../architecture/framework-overview.md)               | Spec  | Active | Derived architecture reading surface; canonical truth remains in Tao, OpenSpec, ADR, DEC, package source, and package README surfaces. |
 | DOC-ARCH-019 | [`architecture/implementation-reference.md`](../architecture/implementation-reference.md)   | Spec  | Active | Derived architecture reading surface; canonical truth remains in Tao, OpenSpec, ADR, DEC, package source, and package README surfaces. |
-| DOC-ARCH-028 | [`architecture/implementation-roadmap.md`](../architecture/implementation-roadmap.md)       | Spec  | Active | Boundary note for historical roadmap references; current change intent belongs in OpenSpec and planning surfaces.                      |
 | DOC-ARCH-031 | [`architecture/lifecycle-and-diagnostics.md`](../architecture/lifecycle-and-diagnostics.md) | Spec  | Active | Derived architecture reading surface; canonical truth remains in Tao, OpenSpec, ADR, DEC, package source, and package README surfaces. |
+| DOC-ARCH-036 | [`architecture/planning-boundary.md`](../architecture/planning-boundary.md)                 | Spec  | Active | Derived architecture reading surface; canonical truth remains in Tao, OpenSpec, ADR, DEC, package source, and package README surfaces. |
 | DOC-ARCH-035 | [`architecture/type-system.md`](../architecture/type-system.md)                             | Spec  | Active | Derived architecture reading surface; canonical truth remains in Tao, OpenSpec, ADR, DEC, package source, and package README surfaces. |
 
 ### Architecture Decision Records

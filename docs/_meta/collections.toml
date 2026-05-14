@@ -27,7 +27,7 @@ entries = [
   "docs/architecture/type-system.md",
   "docs/architecture/implementation-reference.md",
   "docs/architecture/lifecycle-and-diagnostics.md",
-  "docs/architecture/implementation-roadmap.md",
+  "docs/architecture/planning-boundary.md",
 ]
 
 [[collection]]

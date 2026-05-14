@@ -52,16 +52,17 @@ do not export public API.
 | [`di-effect-orchestration`](../../packages/di-effect-orchestration/README.md) | Orchestration compilation, provider projections, workers, streams, and coordination patterns              |
 | [`di-effect-observability`](../../packages/di-effect-observability/README.md) | Logging, metrics, OpenTelemetry, and observability plugin extensions                                      |
 | [`di-effect-governance`](../../packages/di-effect-governance/README.md)       | Catalog, access policy, audit, lineage view, and governance helpers                                       |
-| [`di-effect-security`](../../packages/di-effect-security/README.md)           | Security helper package                                                                                   |
+| [`di-effect-security`](../../packages/di-effect-security/README.md)           | Security controls and crypto integrations                                                                 |
 | [`di-effect-stdlib`](../../packages/di-effect-stdlib/README.md)               | Optional utilities outside the core runtime boundary                                                      |
 | [`di-effect-surface`](../../packages/di-effect-surface/README.md)             | Shared invocation contexts and transport helpers                                                          |
-| [`di-effect-ai`](../../packages/di-effect-ai/README.md)                       | AI provider and prompt helpers                                                                            |
-| [`di-effect-test`](../../packages/di-effect-test/README.md)                   | Testing fixtures and law checks                                                                           |
-| [`di-effect-cli`](../../packages/di-effect-cli/README.md)                     | Local human and agent CLI helpers                                                                         |
-| [`di-effect-tooling`](../../packages/di-effect-tooling/README.md)             | Repository tooling, DocOS, command-plane, MCP, packaging, and workflow automation                         |
+| [`di-effect-ai`](../../packages/di-effect-ai/README.md)                       | AI adapter, provider, prompt, MCP, and tooling-registry helpers                                           |
+| [`di-effect-test`](../../packages/di-effect-test/README.md)                   | Testing utilities, fixtures, and law checks                                                               |
+| [`di-effect-cli`](../../packages/di-effect-cli/README.md)                     | Local human and agent command surface for the repository system                                           |
+| [`di-effect-tooling`](../../packages/di-effect-tooling/README.md)             | Repository automation, DocsOps, MCP runtime and servers, packaging, checks, and quality operations        |
 
 The compatibility package is the only approved portability surface. Do not add alternate
-compatibility modules, package-root forwarding shells, or caller-preservation aliases.
+compatibility modules, package-root forwarding shells, or caller-preservation aliases. Exact py36+
+compatibility authority lives in [`.config/tooling/repo/py36_compat.toml`][ref-1].
 
 ## Runtime Map
 
@@ -108,14 +109,14 @@ package README before expanding architecture examples.
 
 ## Reading Path
 
-| Goal                                                 | Read                                                         |
-| ---------------------------------------------------- | ------------------------------------------------------------ |
-| Understand authority and package topology            | This document                                                |
-| Understand runtime layers and data flow              | [Architecture Layers](architecture-layers.md)                |
-| Understand type contracts                            | [Type System](type-system.md)                                |
-| Find concrete modules                                | [Implementation Reference](implementation-reference.md)      |
-| Understand execution, scopes, cache, and diagnostics | [Lifecycle and Diagnostics](lifecycle-and-diagnostics.md)    |
-| Understand where planning belongs                    | [Implementation Roadmap Boundary](implementation-roadmap.md) |
+| Goal                                                 | Read                                                      |
+| ---------------------------------------------------- | --------------------------------------------------------- |
+| Understand authority and package topology            | This document                                             |
+| Understand runtime layers and data flow              | [Architecture Layers](architecture-layers.md)             |
+| Understand type contracts                            | [Type System](type-system.md)                             |
+| Find concrete modules                                | [Implementation Reference](implementation-reference.md)   |
+| Understand execution, scopes, cache, and diagnostics | [Lifecycle and Diagnostics](lifecycle-and-diagnostics.md) |
+| Understand where planning belongs                    | [Planning Boundary](planning-boundary.md)                 |
 
 ## Validation
 
@@ -123,3 +124,5 @@ package README before expanding architecture examples.
 ./di-effect docs check fast docs/architecture
 ./di-effect repo check governance agent-directives
 ```
+
+[ref-1]: ../../.config/tooling/repo/py36_compat.toml

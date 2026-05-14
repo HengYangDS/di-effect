@@ -1073,7 +1073,7 @@ After migration, explore advanced features:
 See:
 
 - [Lifecycle and Diagnostics](../../architecture/lifecycle-and-diagnostics.md)
-- [Implementation Roadmap Boundary](../../architecture/implementation-roadmap.md)
+- [Planning Boundary](../../architecture/planning-boundary.md)
 
 ---
 

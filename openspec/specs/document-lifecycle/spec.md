@@ -222,6 +222,14 @@ they identify instead of editorial posture, temporary state, or promissory quali
 - THEN the semantic naming gate MUST reject the slug
 - AND the change name MUST be rewritten to the stable problem or contract it changes
 
+#### Scenario: architecture planning boundary avoids roadmap identity
+
+- GIVEN a governed architecture document only routes planning and roadmap authority to OpenSpec,
+  ADR, DEC, planning, release, and package-owner surfaces
+- WHEN maintainers name or link that architecture document
+- THEN the document filename and displayed title MUST identify it as a planning boundary
+- AND they MUST NOT preserve roadmap wording that invites delivery plans back into architecture
+
 ### Requirement: Active Decision Collection Paths Use Semantic Canonical Roots
 
 Active ADR and DEC decision collections MUST use canonical `accepted/` directory roots rather than

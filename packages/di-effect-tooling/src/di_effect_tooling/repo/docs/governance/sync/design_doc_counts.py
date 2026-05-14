@@ -265,7 +265,7 @@ def _update_framework_overview(
         'type-system.md': core_counts.get('type-system.md'),
         'implementation-reference.md': core_counts.get('implementation-reference.md'),
         'lifecycle-and-diagnostics.md': core_counts.get('lifecycle-and-diagnostics.md'),
-        'implementation-roadmap.md': core_counts.get('implementation-roadmap.md'),
+        'planning-boundary.md': core_counts.get('planning-boundary.md'),
         'adr/README.md': totals['adr_readme_lines'],
         'planning/README.md': totals['planning_readme_lines'],
     }
@@ -283,8 +283,8 @@ def _update_framework_overview(
             'lifecycle-and-diagnostics.md',
         ),
         (
-            ('| [Implementation Roadmap](implementation-roadmap.md)',),
-            'implementation-roadmap.md',
+            ('| [Planning Boundary](planning-boundary.md)',),
+            'planning-boundary.md',
         ),
         (('| [Architecture Decision Records (ADR)](../adr/README.md)',), 'adr/README.md'),
         (('| [Planning Directory](../planning/README.md)',), 'planning/README.md'),

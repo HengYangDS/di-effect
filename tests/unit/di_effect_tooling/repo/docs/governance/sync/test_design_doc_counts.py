@@ -41,7 +41,7 @@ def test_run_uses_current_docs_layout_and_updates_architecture_overview(
     _write(docs_root / 'architecture' / 'type-system.md', 4)
     _write(docs_root / 'architecture' / 'implementation-reference.md', 5)
     _write(docs_root / 'architecture' / 'lifecycle-and-diagnostics.md', 6)
-    _write(docs_root / 'architecture' / 'implementation-roadmap.md', 7)
+    _write(docs_root / 'architecture' / 'planning-boundary.md', 7)
     _write(docs_root / 'adr' / 'README.md', 8)
     _write(docs_root / 'planning' / 'README.md', 9)
     _write_text(
@@ -56,7 +56,7 @@ def test_run_uses_current_docs_layout_and_updates_architecture_overview(
                 '| [Core Type System Specification](type-system.md) | 0 |',
                 '| [Implementation Reference](implementation-reference.md) | 0 |',
                 '| [Lifecycle and Diagnostics](lifecycle-and-diagnostics.md) | 0 |',
-                '| [Implementation Roadmap](implementation-roadmap.md) | 0 |',
+                '| [Planning Boundary](planning-boundary.md) | 0 |',
                 '| [Architecture Decision Records (ADR)](../adr/README.md) | 0 |',
                 '| [Planning Directory](../planning/README.md) | 0 |',
                 '',

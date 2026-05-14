@@ -1014,9 +1014,9 @@ portal = true
 notes = "Derived architecture reading surface; canonical truth remains in Tao, OpenSpec, ADR, DEC, package source, and package README surfaces."
 
 [[documents]]
-doc_id = "DOC-ARCH-028"
-path = "architecture/implementation-roadmap.md"
-title = "Implementation Roadmap Boundary"
+doc_id = "DOC-ARCH-031"
+path = "architecture/lifecycle-and-diagnostics.md"
+title = "Lifecycle and Diagnostics"
 type = "spec"
 domain = "ARCH"
 status = "active"
@@ -1027,12 +1027,12 @@ knowledge_class = "descriptive"
 authority = "derived"
 render = "sphinx"
 portal = true
-notes = "Boundary note for historical roadmap references; current change intent belongs in OpenSpec and planning surfaces."
+notes = "Derived architecture reading surface; canonical truth remains in Tao, OpenSpec, ADR, DEC, package source, and package README surfaces."
 
 [[documents]]
-doc_id = "DOC-ARCH-031"
-path = "architecture/lifecycle-and-diagnostics.md"
-title = "Lifecycle and Diagnostics"
+doc_id = "DOC-ARCH-036"
+path = "architecture/planning-boundary.md"
+title = "Planning Boundary"
 type = "spec"
 domain = "ARCH"
 status = "active"
