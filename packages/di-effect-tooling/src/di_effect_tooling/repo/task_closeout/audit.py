@@ -13,6 +13,8 @@ from pathlib import Path
 from typing import Any
 from typing import Dict
 from typing import Optional
+from typing import Sequence
+from typing import Set
 from typing import Tuple
 
 from di_effect_compat.runtime.attrs import frozen
@@ -32,6 +34,7 @@ from di_effect_tooling.repo.task_closeout.command_contract import task_branch_cl
 from di_effect_tooling.repo.task_execution.store.registry import current_execution_for_task
 from di_effect_tooling.repo.task_execution.store.registry import load_executions
 from di_effect_tooling.repo.task_worktree.primary.status import PrimaryWorktreeStatus
+from di_effect_tooling.repo.task_worktree.primary.status import WorktreeInfo
 from di_effect_tooling.repo.task_worktree.primary.status import evaluate_primary_worktree_branch
 from di_effect_tooling.repo.task_worktree.primary.status import list_git_worktrees
 
@@ -43,6 +46,7 @@ _MAX_AUTO_CLOSEOUT_UNLANDED_COMMITS = 15
 _MAX_AUTO_CLOSEOUT_PRIMARY_DRIFT = 50
 _MAX_AUTO_CLOSEOUT_PRIMARY_DRIFT_BRANCH_COMMITS = 5
 _MAX_AUTO_CLOSEOUT_ACTIVE_CHANGES = 1
+_OPENSPEC_CHANGE_PATH_PARTS = 3
 
 # ============================================================================
 # Public API
@@ -71,6 +75,8 @@ class TaskCloseoutAuditEntry:
     replay_status: str = ''
     replay_conflict_paths: Tuple[str, ...] = ()
     replay_failure_detail: Optional[str] = None
+    worktree_locked: bool = False
+    worktree_lock_reason: str = ''
 
 
 @frozen
@@ -97,7 +103,7 @@ def audit_task_closeout(
     executions = load_executions(root=primary_root)
     worktrees = list_git_worktrees(primary_root)
     active_task_worktrees = {
-        worktree.branch: worktree.path.resolve()
+        worktree.branch: worktree
         for worktree in worktrees
         if str(worktree.branch or '').strip().startswith('task/') and not worktree.is_prunable
     }
@@ -113,7 +119,9 @@ def audit_task_closeout(
             primary_root,
             branch_name=branch_name,
             primary_branch=status.expected_branch,
-            worktree_path=active_task_worktrees.get(branch_name),
+            worktree_path=_worktree_path(active_task_worktrees.get(branch_name)),
+            worktree_locked=_worktree_locked(active_task_worktrees.get(branch_name)),
+            worktree_lock_reason=_worktree_lock_reason(active_task_worktrees.get(branch_name)),
             worktree_prunable=branch_name in prunable_task_worktrees,
             current_root=status.current_root,
             executions=executions,
@@ -129,6 +137,8 @@ def build_audit_entry(
     branch_name: str,
     primary_branch: str,
     worktree_path: Optional[Path],
+    worktree_locked: bool = False,
+    worktree_lock_reason: str = '',
     worktree_prunable: bool = False,
     current_root: Optional[Path] = None,
     executions: Optional[Dict[str, Dict[str, Any]]] = None,
@@ -137,7 +147,12 @@ def build_audit_entry(
     branch_exists = git_ref_exists(root, f'refs/heads/{branch_name}')
     branch_head = _branch_head(root, branch_name=branch_name) if branch_exists else None
     has_active_worktree, worktree_dirty = _resolve_worktree_state(worktree_path)
-    active_change_count = _count_active_openspec_changes(worktree_path)
+    active_change_count = _count_changed_active_openspec_changes(
+        root,
+        branch_exists=branch_exists,
+        branch_name=branch_name,
+        primary_branch=primary_branch,
+    )
     landed_in_primary = bool(branch_exists) and git_ref_is_landed(
         root,
         branch_ref=branch_name,
@@ -168,6 +183,7 @@ def build_audit_entry(
             branch_exists=branch_exists,
             has_active_worktree=has_active_worktree,
             worktree_dirty=worktree_dirty,
+            worktree_locked=worktree_locked,
             landed_in_primary=landed_in_primary,
             worktree_prunable=worktree_prunable,
             execution=TaskExecutionAuditProjection(
@@ -189,6 +205,7 @@ def build_audit_entry(
         branch_exists=branch_exists,
         has_active_worktree=has_active_worktree,
         worktree_dirty=worktree_dirty,
+        worktree_locked=worktree_locked,
         landed_in_primary=landed_in_primary,
         execution_disposition=execution_disposition,
         execution_task_branch=execution_task_branch,
@@ -218,6 +235,8 @@ def build_audit_entry(
         has_active_worktree=has_active_worktree,
         worktree_path=worktree_path.resolve() if worktree_path is not None else None,
         worktree_dirty=worktree_dirty,
+        worktree_locked=bool(worktree_locked),
+        worktree_lock_reason=str(worktree_lock_reason or '').strip(),
         landed_in_primary=landed_in_primary,
         classification=classification,
         branch_to_primary_unique_count=branch_to_primary_unique_count,
@@ -258,6 +277,22 @@ def _manual_closeout_review_reason_codes(
     return tuple(dict.fromkeys(reason_codes))
 
 
+def _worktree_path(worktree: Optional[WorktreeInfo]) -> Optional[Path]:
+    if worktree is None:
+        return None
+    return worktree.path.resolve()
+
+
+def _worktree_locked(worktree: Optional[WorktreeInfo]) -> bool:
+    return bool(worktree is not None and worktree.is_locked)
+
+
+def _worktree_lock_reason(worktree: Optional[WorktreeInfo]) -> str:
+    if worktree is None:
+        return ''
+    return str(worktree.lock_reason or '').strip()
+
+
 def _resolve_worktree_state(worktree_path: Optional[Path]) -> Tuple[bool, Optional[bool]]:
     if worktree_path is None:
         return False, None
@@ -266,13 +301,58 @@ def _resolve_worktree_state(worktree_path: Optional[Path]) -> Tuple[bool, Option
     return True, git_is_dirty(worktree_path)
 
 
-def _count_active_openspec_changes(worktree_path: Optional[Path]) -> int:
-    if worktree_path is None:
+def _count_changed_active_openspec_changes(
+    root: Path,
+    *,
+    branch_exists: bool,
+    branch_name: str,
+    primary_branch: str,
+) -> int:
+    if not branch_exists:
         return 0
-    changes_root = worktree_path / 'openspec' / 'changes'
-    if not changes_root.is_dir():
-        return 0
-    return sum(1 for child in changes_root.iterdir() if child.is_dir() and child.name != 'archive')
+    merge_base = _merge_base(root, branch_name=branch_name, primary_branch=primary_branch)
+    result = run_command(
+        [
+            'git',
+            'diff',
+            '--name-only',
+            f'{merge_base}..{branch_name}',
+            '--',
+            'openspec/changes',
+        ],
+        cwd=root,
+        capture_output=True,
+        encoding='utf-8',
+    )
+    require_command_ok(result, f'list changed active OpenSpec changes for {branch_name}')
+    return len(_active_openspec_change_names(command_stdout(result).splitlines()))
+
+
+def _merge_base(root: Path, *, branch_name: str, primary_branch: str) -> str:
+    result = run_command(
+        ['git', 'merge-base', primary_branch, branch_name],
+        cwd=root,
+        capture_output=True,
+        encoding='utf-8',
+    )
+    require_command_ok(result, f'resolve merge-base for {primary_branch} and {branch_name}')
+    return command_stdout(result).strip() or primary_branch
+
+
+def _active_openspec_change_names(paths: Sequence[str]) -> Set[str]:
+    names: Set[str] = set()
+    for raw in paths:
+        path = str(raw or '').strip().replace('\\', '/')
+        parts = path.split('/')
+        if len(parts) < _OPENSPEC_CHANGE_PATH_PARTS:
+            continue
+        if parts[0] != 'openspec' or parts[1] != 'changes':
+            continue
+        change_name = parts[2].strip()
+        if not change_name or change_name == 'archive':
+            continue
+        names.add(change_name)
+    return names
 
 
 def _branch_divergence_counts(

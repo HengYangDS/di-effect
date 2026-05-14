@@ -86,6 +86,29 @@ def test_project_transition_chronicle_event_indexes_paths_and_actor() -> None:
     ]
 
 
+def test_project_transition_chronicle_event_bounds_inscription_refs() -> None:
+    refs = [f'packages/demo/{index}.py' for index in range(module.CHRONICLE_REF_PREVIEW_LIMIT + 5)]
+
+    chronicle_row = module.project_transition_chronicle_event(
+        {
+            'type': 'task.update',
+            'ts': '2099-01-02T03:04:05Z',
+            'task_id': 'task-1',
+            'payload': {
+                'type': 'task.update',
+                'task_id': 'task-1',
+                'paths': refs,
+            },
+        }
+    )
+
+    assert chronicle_row['inscription_refs'] == refs[: module.CHRONICLE_REF_PREVIEW_LIMIT]
+    assert chronicle_row['paths'] == refs[: module.CHRONICLE_REF_PREVIEW_LIMIT]
+    assert chronicle_row['inscription_ref_count'] == len(refs)
+    assert chronicle_row['inscription_refs_truncated'] is True
+    assert chronicle_row['inscription_ref_preview_limit'] == module.CHRONICLE_REF_PREVIEW_LIMIT
+
+
 def test_project_transition_chronicle_event_normalizes_retired_claim_to_lease_acquire() -> None:
     chronicle_row = module.project_transition_chronicle_event(
         {

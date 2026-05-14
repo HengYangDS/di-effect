@@ -159,7 +159,7 @@ def _finalize_task_handoff_mutation(
 
 
 def _handoff_preflight_error(*, args: RuntimeNamespace, paths: RuntimeNamespace) -> str:
-    session_error = checkout_single_writer_error(paths.root)
+    session_error = checkout_single_writer_error(paths.root, current_agent_id=get_agent_id(args))
     if session_error:
         return session_error
     return _handoff_input_error(args)

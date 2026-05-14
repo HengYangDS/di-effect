@@ -916,6 +916,16 @@
     {
       "path": [
         "docs",
+        "decision"
+      ],
+      "module": "di_effect_tooling.docs.decisions.command",
+      "help": "Manage ADR and DEC decision records.",
+      "prefix": [],
+      "example": "di-effect docs decision check"
+    },
+    {
+      "path": [
+        "docs",
         "format",
         "markdown"
       ],

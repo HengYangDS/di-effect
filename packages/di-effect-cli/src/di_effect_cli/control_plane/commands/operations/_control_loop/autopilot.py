@@ -61,7 +61,10 @@ def run_autopilot_loop(
     cycles = 0
     try:
         while True:
-            session_error = shared_checkout_session_error_fn(paths.root)
+            session_error = shared_checkout_session_error_fn(
+                paths.root,
+                current_agent_id=agent_id,
+            )
             if session_error:
                 return deps.fail(session_error)
             cycle_status = run_autopilot_cycle(

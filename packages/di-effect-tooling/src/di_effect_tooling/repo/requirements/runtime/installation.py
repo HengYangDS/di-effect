@@ -12,10 +12,16 @@ Boundary: local subprocess execution for installers.
 import shlex
 import sys
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from typing import List
+from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from packaging.requirements import InvalidRequirement
+from packaging.requirements import Requirement
+
+from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.process.commands.results.access import command_ok
@@ -39,6 +45,7 @@ _REQUIREMENTS_REL = Path('.config') / 'requirements'
 _LOCK_SUFFIX = '.lock'
 _TXT_SUFFIX = '.txt'
 _PIP24_MINIMUM = (3, 8)
+_PIP_INSTALL_COMMAND_PREFIX_LENGTH = 4
 _PYTHON_VERSION_PART_COUNT = 2
 
 # ============================================================================
@@ -186,10 +193,92 @@ def _run_commands(commands: Sequence[Sequence[str]], *, dry_run: bool) -> int:
         if dry_run:
             sys.stdout.write(_shell_join(normalized) + '\n')
             continue
-        result = run_command(normalized)
+        result = _run_command_with_filtered_requirements(normalized)
         if not command_ok(result):
             return command_exit_code(result)
     return 0
+
+
+def _run_command_with_filtered_requirements(command: Sequence[str]) -> object:
+    filtered_path = _write_marker_filtered_requirements_for_pip_command(command)
+    command_to_run = list(command)
+    if filtered_path is not None:
+        requirement_index = _pip_requirement_argument_index(command_to_run)
+        if requirement_index is not None:
+            command_to_run[requirement_index] = str(filtered_path)
+    try:
+        return run_command(command_to_run)
+    finally:
+        if filtered_path is not None:
+            _remove_temp_file(filtered_path)
+
+
+def _write_marker_filtered_requirements_for_pip_command(command: Sequence[str]) -> Optional[Path]:
+    requirement_index = _pip_requirement_argument_index(command)
+    if requirement_index is None:
+        return None
+    requirements_path = Path(command[requirement_index])
+    if not requirements_path.is_file():
+        return None
+    lines, changed = _marker_filtered_requirement_lines(
+        read_lines(requirements_path, encoding='utf-8')
+    )
+    if not changed:
+        return None
+    with NamedTemporaryFile(
+        'w',
+        delete=False,
+        encoding='utf-8',
+        prefix='di-effect-requirements-',
+        suffix='.txt',
+    ) as temp_file:
+        temp_file.write('\n'.join(lines))
+        temp_file.write('\n')
+        return Path(temp_file.name)
+
+
+def _marker_filtered_requirement_lines(lines: Sequence[str]) -> Tuple[Tuple[str, ...], bool]:
+    kept: List[str] = []
+    changed = False
+    for raw_line in lines:
+        line = raw_line.strip()
+        if not line or line.startswith('#') or raw_line[:1].isspace():
+            continue
+        if not _requirement_marker_matches(line):
+            changed = True
+            continue
+        kept.append(line)
+    return tuple(kept), changed
+
+
+def _requirement_marker_matches(line: str) -> bool:
+    if line.startswith('-'):
+        return True
+    try:
+        requirement = Requirement(line)
+    except InvalidRequirement:
+        return True
+    if requirement.marker is None:
+        return True
+    return bool(requirement.marker.evaluate())
+
+
+def _pip_requirement_argument_index(command: Sequence[str]) -> Optional[int]:
+    if len(command) < _PIP_INSTALL_COMMAND_PREFIX_LENGTH or tuple(
+        command[1:_PIP_INSTALL_COMMAND_PREFIX_LENGTH]
+    ) != ('-m', 'pip', 'install'):
+        return None
+    for index, token in enumerate(command):
+        if token in {'-r', '--requirement'} and index + 1 < len(command):
+            return index + 1
+    return None
+
+
+def _remove_temp_file(path: Path) -> None:
+    try:
+        path.unlink()
+    except FileNotFoundError:
+        return
 
 
 def _shell_join(parts: Sequence[str]) -> str:

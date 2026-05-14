@@ -353,7 +353,7 @@ stop_kind = "authority_conflict"
 [[coverage]]
 surface_path = "docs/dec/accepted"
 subject = "repo.policy"
-contracts = ["docs/dec/README.md", "docs/README.md"]
+contracts = ["docs/dec/dec-index.md", "docs/README.md"]
 transition = "DEC proposal -> accepted decision -> generated index"
 evidence = ["di-effect docs check fast", "di-effect docs artifacts control --check"]
 stop = "process decision conflict, stale index, or policy change without accepted DEC"

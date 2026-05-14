@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-024-result-extensions
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-26
+decision_version: 1.5
+decision_changed: 2026-02-28
+record_reviewed: 2026-05-13
+summary: Optional Result Combinator Extensions
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-024: Optional Result Combinator Extensions
@@ -9,9 +19,9 @@ Date: 2026-04-14
 - **Priority**: P2
 - **Status**: Accepted
 - **Decision Date**: 2026-01-26
-- **Updated**: 2026-02-28
-- **Last Updated**: 2026-03-01
-- **Latest Version**: 1.5
+- **Decision Version**: 1.5
+- **Decision Change Date**: 2026-02-28
+- **Record Review Date**: 2026-05-13
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Modules /
   result.combinators + result.inspectors
 - **Constraints**: See [Constraints](#constraints)
@@ -45,7 +55,7 @@ Date: 2026-04-14
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
-- [Version History](#version-history)
+- [Decision Change Ledger](#decision-change-ledger)
 
 ---
 
@@ -465,14 +475,14 @@ Extensions must not add new constructors or capture exceptions implicitly.
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                            |
-| ------- | ---------- | ------------------------------------------------- |
-| 1.5     | 2026-02-28 | Doc maintenance: update Result import paths.      |
-| 1.4     | 2026-01-26 | Promote to Accepted                               |
-| 1.3     | 2026-01-26 | Tighten swap type constraints and prototype notes |
-| 1.0     | 2026-01-24 | Initial result extensions scope                   |
+| Version | Date       | Change Class | Authority Delta                                   | Impact                                                             | Evidence                                                        |
+| ------- | ---------- | ------------ | ------------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------- |
+| 1.5     | 2026-02-28 | Amended      | Doc maintenance: update Result import paths.      | Changes active ruling while preserving the decision identity.      | [References](#references) + [Decision](#decision)               |
+| 1.4     | 2026-01-26 | Amended      | Promote to Accepted                               | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                 |
+| 1.3     | 2026-01-26 | Amended      | Tighten swap type constraints and prototype notes | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                 |
+| 1.0     | 2026-01-24 | Accepted     | Initial result extensions scope                   | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

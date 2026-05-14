@@ -149,11 +149,11 @@ def _render_freshness_table(rows: Sequence[Dict[str, object]]) -> List[str]:
     headers = ('Path', 'Class', 'Last Updated', 'Age (days)', 'Issue')
     body = [
         (
-            str(row.get('path', '')),
-            str(row.get('class', '')),
-            str(row.get('last_updated', '')),
-            '' if row.get('age') is None else str(row.get('age')),
-            str(row.get('issue', '')),
+            _escape_markdown_table_cell(str(row.get('path', ''))),
+            _escape_markdown_table_cell(str(row.get('class', ''))),
+            _escape_markdown_table_cell(str(row.get('last_updated', ''))),
+            '' if row.get('age') is None else _escape_markdown_table_cell(str(row.get('age'))),
+            _escape_markdown_table_cell(str(row.get('issue', ''))),
         )
         for row in rows
     ]
@@ -169,3 +169,7 @@ def _render_freshness_table(rows: Sequence[Dict[str, object]]) -> List[str]:
 
 def _format_row(values: Sequence[str], widths: Sequence[int]) -> str:
     return '| ' + ' | '.join(value.ljust(width) for value, width in zip(values, widths)) + ' |'
+
+
+def _escape_markdown_table_cell(value: str) -> str:
+    return value.replace('_', r'\_')

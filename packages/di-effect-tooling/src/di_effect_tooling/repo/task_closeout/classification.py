@@ -56,6 +56,7 @@ def audit_reason_codes(
     branch_exists: bool,
     has_active_worktree: bool,
     worktree_dirty: Optional[bool],
+    worktree_locked: bool,
     landed_in_primary: bool,
     worktree_prunable: bool,
     execution: TaskExecutionAuditProjection,
@@ -63,6 +64,8 @@ def audit_reason_codes(
 ) -> Tuple[str, ...]:
     """Return baseline reason codes for one audited task branch."""
     reason_codes = list(_worktree_reason_codes(has_active_worktree, worktree_dirty))
+    if worktree_locked:
+        reason_codes.append('locked_worktree')
     if worktree_prunable:
         reason_codes.append('prunable_worktree_metadata')
     reason_codes.append('local_ref_exists' if branch_exists else 'missing_local_ref')
@@ -92,6 +95,7 @@ def classify_audit_entry(
     branch_exists: bool,
     has_active_worktree: bool,
     worktree_dirty: Optional[bool],
+    worktree_locked: bool,
     landed_in_primary: bool,
     execution_disposition: str,
     execution_task_branch: str,
@@ -112,6 +116,7 @@ def classify_audit_entry(
         branch_name=branch_name,
         has_active_worktree=has_active_worktree,
         worktree_dirty=worktree_dirty,
+        worktree_locked=worktree_locked,
         landed_in_primary=landed_in_primary,
         execution_disposition=execution_disposition,
         execution_task_branch=execution_task_branch,
@@ -189,12 +194,17 @@ def _active_worktree_classification(
     branch_name: str,
     has_active_worktree: bool,
     worktree_dirty: Optional[bool],
+    worktree_locked: bool,
     landed_in_primary: bool,
     execution_disposition: str,
     execution_task_branch: str,
 ) -> Optional[Tuple[str, Tuple[str, ...], Optional[str]]]:
     if not has_active_worktree:
         return None
+    if worktree_locked:
+        if landed_in_primary:
+            return 'retained_worktree', ('retained_worktree_lock',), None
+        return 'review', ('locked_unlanded_worktree', 'manual_scope_review_required'), None
     if worktree_dirty is True:
         if _is_preserved_local_state_entry(
             branch_name=branch_name,

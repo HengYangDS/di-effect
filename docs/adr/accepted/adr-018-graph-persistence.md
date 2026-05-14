@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-018-graph-persistence
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-21
+decision_version: 2.3
+decision_changed: 2026-01-26
+record_reviewed: 2026-05-13
+summary: Dependency Graph Export Format
+supersedes: ADR-019
+superseded_by:
+links:
 ---
 
 # ADR-018: Dependency Graph Export Format
@@ -8,10 +18,11 @@ Date: 2026-04-14
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P2
 - **Status**: Accepted
-- **Last Updated**: 2026-03-01
 - **Decision Date**: 2026-01-21
-- **Updated**: 2026-01-26
-- **Latest Version**: 2.3
+- **Decision Version**: 2.3
+- **Decision Change Date**: 2026-01-26
+- **Record Review Date**: 2026-05-13
+- **Supersedes**: ADR-019
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Module / graph export
   and statistics
 - **Constraints**: See [Constraints](#constraints)
@@ -48,7 +59,7 @@ Date: 2026-04-14
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
-- [Version History](#version-history)
+- [Decision Change Ledger](#decision-change-ledger)
 
 ---
 
@@ -325,13 +336,13 @@ class GraphStatistics:
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                                                     |
-| ------- | ---------- | -------------------------------------------------------------------------- |
-| 2.3     | 2026-01-26 | Add DepKey metadata to exports                                             |
-| 2.2     | 2026-01-26 | Rename to export format; add statistics SSOT and merge visualization scope |
-| 1.0     | 2026-01-21 | Initial export format                                                      |
+| Version | Date       | Change Class | Authority Delta                                                            | Impact                                                             | Evidence                                                                |
+| ------- | ---------- | ------------ | -------------------------------------------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| 2.3     | 2026-01-26 | Amended      | Add DepKey metadata to exports                                             | Changes active ruling while preserving the decision identity.      | frontmatter + [Decision Change Ledger](#decision-change-ledger)         |
+| 2.2     | 2026-01-26 | Amended      | Rename to export format; add statistics SSOT and merge visualization scope | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
+| 1.0     | 2026-01-21 | Accepted     | Initial export format                                                      | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
 [ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

@@ -14,6 +14,7 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_compat.runtime.attrs import frozen
+from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.git.commands.refs import git_head_branch
 from di_effect_tooling.git.commands.refs import git_head_sha
 from di_effect_tooling.git.commands.refs import git_is_dirty
@@ -42,6 +43,8 @@ class WorktreeInfo:
     is_primary: bool
     is_prunable: bool = False
     prunable_reason: str = ''
+    is_locked: bool = False
+    lock_reason: str = ''
 
 
 @frozen
@@ -152,6 +155,12 @@ def _build_worktree_info(payload: dict) -> WorktreeInfo:
     git_marker = path / '.git'
     raw_prunable = payload.get('prunable', '')
     prunable_reason = str(raw_prunable or '').strip() if raw_prunable is not True else ''
+    raw_locked = payload.get('locked', '')
+    lock_reason = str(raw_locked or '').strip() if raw_locked is not True else ''
+    gitdir_locked, gitdir_lock_reason = _locked_from_worktree_gitdir(path)
+    if not raw_locked and gitdir_locked:
+        raw_locked = True
+        lock_reason = gitdir_lock_reason
     path_missing = not path.exists()
     if path_missing and not prunable_reason:
         prunable_reason = 'worktree path missing'
@@ -164,7 +173,36 @@ def _build_worktree_info(payload: dict) -> WorktreeInfo:
         is_primary=git_marker.is_dir(),
         is_prunable=bool(raw_prunable) or path_missing,
         prunable_reason=prunable_reason,
+        is_locked=bool(raw_locked),
+        lock_reason=lock_reason,
     )
+
+
+def _locked_from_worktree_gitdir(path: Path) -> Tuple[bool, str]:
+    git_marker = path / '.git'
+    if not git_marker.is_file():
+        return False, ''
+    try:
+        marker_text = read_text(git_marker, encoding='utf-8')
+    except OSError:
+        return False, ''
+    prefix = 'gitdir:'
+    marker_text = marker_text.strip()
+    if not marker_text.lower().startswith(prefix):
+        return False, ''
+    raw_gitdir = marker_text[len(prefix) :].strip()
+    if not raw_gitdir:
+        return False, ''
+    gitdir = Path(raw_gitdir)
+    if not gitdir.is_absolute():
+        gitdir = (path / gitdir).resolve()
+    locked_path = gitdir / 'locked'
+    if not locked_path.exists():
+        return False, ''
+    try:
+        return True, read_text(locked_path, encoding='utf-8').strip()
+    except OSError:
+        return True, ''
 
 
 def _primary_worktree(worktrees: Tuple[WorktreeInfo, ...]) -> WorktreeInfo:
@@ -197,4 +235,6 @@ def _live_worktree_info(root: Path) -> WorktreeInfo:
         is_primary=(root / '.git').is_dir(),
         is_prunable=False,
         prunable_reason='',
+        is_locked=False,
+        lock_reason='',
     )

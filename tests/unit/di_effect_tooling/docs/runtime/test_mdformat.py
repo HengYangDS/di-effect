@@ -224,6 +224,25 @@ def test_format_markdown_reports_missing_mdformat_plugin(
     )
 
 
+def test_format_strict_markdown_with_runtime_fallback_preserves_text_when_mdformat_missing(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    def _missing_mdformat(_name: str) -> NoReturn:
+        raise ModuleNotFoundError("No module named 'mdformat'")
+
+    mdformat_utils._load_mdformat_runtime_keyed.cache_clear()  # noqa: SLF001
+    monkeypatch.setattr(mdformat_utils.importlib, 'import_module', _missing_mdformat)
+
+    result = mdformat_utils.format_strict_markdown_with_runtime_fallback(
+        tmp_path / 'demo.md',
+        '# Demo',
+        config_dir=tmp_path,
+    )
+
+    assert result == '# Demo\n'
+    mdformat_utils._load_mdformat_runtime_keyed.cache_clear()  # noqa: SLF001
+
+
 def test_read_explicit_toml_opts_supports_named_config_file(tmp_path: Path) -> None:
     config_path = tmp_path / 'mdformat-strict.toml'
     write_toml_text_file(config_path, 'number = true\n')

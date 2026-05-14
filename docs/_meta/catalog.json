@@ -1,6 +1,6 @@
 {
   "generated": true,
-  "entry_count": 548,
+  "entry_count": 248,
   "collections": [
     {
       "id": "getting-started",
@@ -16,14 +16,16 @@
     {
       "id": "architecture",
       "label": "Architecture",
-      "description": "Core architecture and design documents",
+      "description": "Derived architecture reading surfaces",
       "entry_point": "docs/architecture/framework-overview.md",
       "entries": [
+        "docs/architecture/README.md",
         "docs/architecture/framework-overview.md",
         "docs/architecture/architecture-layers.md",
         "docs/architecture/type-system.md",
         "docs/architecture/implementation-reference.md",
-        "docs/architecture/lifecycle-and-diagnostics.md"
+        "docs/architecture/lifecycle-and-diagnostics.md",
+        "docs/architecture/planning-boundary.md"
       ]
     },
     {
@@ -53,7 +55,9 @@
       "entry_point": "docs/adr/README.md",
       "entries": [
         "docs/adr/README.md",
-        "docs/dec/README.md"
+        "docs/adr/adr-index.md",
+        "docs/dec/README.md",
+        "docs/dec/dec-index.md"
       ]
     },
     {
@@ -123,20 +127,65 @@
       "zone": "ROOT",
       "exists": true,
       "size_bytes": 10923,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
+    },
+    {
+      "path": "_generated/decision-changelog.md",
+      "zone": "ROOT",
+      "exists": true,
+      "size_bytes": 106607,
+      "knowledge_class": "normative",
+      "authority": "derived",
+      "render": "sphinx",
+      "portal": false,
+      "type": "spec"
+    },
+    {
+      "path": "_generated/decision-coverage-matrix.md",
+      "zone": "ROOT",
+      "exists": true,
+      "size_bytes": 20163,
+      "knowledge_class": "normative",
+      "authority": "derived",
+      "render": "sphinx",
+      "portal": false,
+      "type": "spec"
+    },
+    {
+      "path": "_generated/decision-graph.md",
+      "zone": "ROOT",
+      "exists": true,
+      "size_bytes": 294101,
+      "knowledge_class": "normative",
+      "authority": "derived",
+      "render": "sphinx",
+      "portal": false,
+      "type": "spec"
     },
     {
       "path": "_generated/governance_mapping.md",
       "zone": "ROOT",
       "exists": true,
       "size_bytes": 7055,
+      "knowledge_class": "normative",
+      "authority": "derived",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
       "path": "_generated/quality_tooling_inventory.md",
       "zone": "ROOT",
       "exists": true,
-      "size_bytes": 412195,
+      "size_bytes": 416694,
+      "knowledge_class": "normative",
+      "authority": "derived",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -144,6 +193,10 @@
       "zone": "ROOT",
       "exists": true,
       "size_bytes": 42724,
+      "knowledge_class": "normative",
+      "authority": "derived",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -151,216 +204,340 @@
       "zone": "ROOT",
       "exists": true,
       "size_bytes": 1220,
+      "knowledge_class": "normative",
+      "authority": "derived",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
       "path": "adr/README.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 11979,
+      "size_bytes": 10323,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
       "path": "adr/accepted/adr-001-immutability.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 20161,
-      "type": "spec"
+      "size_bytes": 22149,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "decision"
     },
     {
       "path": "adr/accepted/adr-001-immutability/appendix.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 6534,
+      "size_bytes": 6593,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
       "path": "adr/accepted/adr-002-effect-five-layer.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 13673,
+      "size_bytes": 14730,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-003-effect-standardization.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 10487,
+      "size_bytes": 11551,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-004-di-run-return.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 11113,
+      "size_bytes": 12165,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-005-scope-abstraction.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 12956,
+      "size_bytes": 14010,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-006-constructor-injection.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 9772,
+      "size_bytes": 10833,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-007-exceptions-implementation.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 13345,
+      "size_bytes": 14251,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-008-backports-integration.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 27107,
+      "size_bytes": 29108,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-009-type-variable-management.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 15931,
+      "size_bytes": 16949,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-010-async-processing.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 11271,
+      "size_bytes": 12284,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-011-observability-strategy.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 9718,
+      "size_bytes": 10614,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-012-thread-safety.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 9285,
+      "size_bytes": 10172,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-013-progressive-compilation.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 10583,
+      "size_bytes": 11812,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-014-parallel-resolution.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 9258,
+      "size_bytes": 10151,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-015-opentelemetry.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 9119,
-      "type": "spec"
+      "size_bytes": 10151,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "decision"
     },
     {
       "path": "adr/accepted/adr-016-global-cache.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 8532,
+      "size_bytes": 9412,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-017-hkt-simulation.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 9258,
+      "size_bytes": 10134,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-018-graph-persistence.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 12192,
+      "size_bytes": 13283,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-020-enterprise-architecture.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 16916,
+      "size_bytes": 18309,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-021-config-dsl-syntax-sugar.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 12354,
+      "size_bytes": 13281,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-022-operator-overloading.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 17960,
+      "size_bytes": 18885,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-023-result-type-definition.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 20197,
+      "size_bytes": 21292,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-024-result-extensions.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 17019,
+      "size_bytes": 18193,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-025-optional-dependencies.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 18182,
-      "type": "spec"
+      "size_bytes": 19566,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "decision"
     },
     {
       "path": "adr/accepted/adr-026-serialization-strategy.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 18737,
+      "size_bytes": 20154,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-027-hook-contracts.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 14610,
+      "size_bytes": 15983,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-028-error-channel-policy.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 12697,
+      "size_bytes": 13577,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-029-mapbackend-strategy.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 12538,
+      "size_bytes": 14234,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
@@ -368,713 +545,450 @@
       "zone": "ADR",
       "exists": true,
       "size_bytes": 8381,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
       "path": "adr/accepted/adr-030-dependency-key-policy.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 13990,
+      "size_bytes": 14902,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-031-field-capability-absorption.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 12507,
+      "size_bytes": 13431,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-032-python-portability-boundary.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 24430,
+      "size_bytes": 26333,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-033-dependency-cycle-policy.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 11028,
+      "size_bytes": 11744,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-034-pipeline-dsl-specification.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 15659,
+      "size_bytes": 16686,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-035-orchestration-adapter-contract.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 20214,
+      "size_bytes": 21126,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-036-resource-limits-placement.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 25104,
+      "size_bytes": 26469,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-037-ir-foundation-and-audit-envelope.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 9536,
+      "size_bytes": 10428,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-038-repo-ontology-and-projection-control-plane.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 13166,
+      "size_bytes": 13920,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 11903,
-      "type": "spec"
+      "size_bytes": 12845,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "decision"
     },
     {
       "path": "adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 1026,
-      "type": "spec"
+      "size_bytes": 13735,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "decision"
     },
     {
       "path": "adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 33144,
-      "type": "spec"
+      "size_bytes": 34084,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "decision"
     },
     {
       "path": "adr/adr-code-links.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 33003,
+      "size_bytes": 49045,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "reference"
     },
     {
       "path": "adr/adr-dependency-map.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 6108,
-      "type": "decision"
+      "size_bytes": 18238,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "reference"
     },
     {
       "path": "adr/adr-index.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 17819,
-      "type": "decision"
+      "size_bytes": 14061,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "index"
     },
     {
       "path": "adr/archive/adr-019-visualization.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 3548,
-      "type": "spec"
-    },
-    {
-      "path": "adr/reports/adr-audit-report.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 3589,
+      "size_bytes": 4450,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "decision"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-001-executive-intent.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 1209,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-002-first-principles-frame.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 763,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-003-hard-constraints-and-optimization-objectives.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 1907,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-004-decision-precedence.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 2636,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-005-optimization-model.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 2726,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-006-non-goals.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 931,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-007-scope-and-inputs.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 1840,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-008-method-overview.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 602,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-009-analysis-trace-evidence-walkthrough.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 1354,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-010-archive-adr-delta-analysis-historical-inputs.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 6491,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-011-core-invariants-non-negotiables.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 4230,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-012-mece-axes.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 1295,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-013-mece-and-overlap-diagnostics.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 8422,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-014-merge-split-and-new-adr-assessment.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 5036,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-015-proof-obligations-and-quality-gates.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 2808,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-016-ci-verification-matrix.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 5156,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-017-gap-register.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 13872,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-018-ssot-drift-scan-core-guides.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 1399,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-019-design-corrections.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 2301,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-020-field-metaphor-audit.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 2929,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-021-target-architecture.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 6312,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-022-pipeline-dsl-and-orchestration-alignment-extension-only.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 3955,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-023-integration-architecture-pattern-set.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 1552,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-024-adapter-template-canonical.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 1346,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-025-minimal-app-workflow-and-anti-patterns.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 885,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-026-constraint-to-adr-traceability-matrix.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 8159,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-027-optimization-mapping-before-to-after.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 7466,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-028-post-029-adr-snapshot.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 1955,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-029-adr-set-shape-snapshot.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 900,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-030-adr-ordering-plan.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 789,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-031-future-adr-extension-guide.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 2539,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-032-next-step-plan-sustainment-and-expansion.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 1619,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-033-conclusion.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 626,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-034-acceptance-summary.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 1178,
-      "type": "appendix"
-    },
-    {
-      "path": "adr/reports/adr-audit-report/aar-035-execution-status.md",
-      "zone": "ADR",
-      "exists": true,
-      "size_bytes": 2087,
-      "type": "appendix"
     },
     {
       "path": "adr/templates/adr-template.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 12020,
+      "size_bytes": 14620,
+      "knowledge_class": "procedural",
+      "authority": "derived",
+      "render": "sphinx",
+      "portal": false,
       "type": "template"
     },
     {
       "path": "architecture/README.md",
       "zone": "ARCH",
       "exists": true,
-      "size_bytes": 1929,
+      "size_bytes": 4671,
+      "knowledge_class": "descriptive",
+      "authority": "derived",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
       "path": "architecture/architecture-layers.md",
       "zone": "ARCH",
       "exists": true,
-      "size_bytes": 1558,
-      "type": "spec"
-    },
-    {
-      "path": "architecture/architecture-layers/architecture-overview.md",
-      "zone": "ARCH",
-      "exists": true,
-      "size_bytes": 4734,
-      "type": "spec"
-    },
-    {
-      "path": "architecture/architecture-layers/concurrency-model.md",
-      "zone": "ARCH",
-      "exists": true,
-      "size_bytes": 5177,
-      "type": "spec"
-    },
-    {
-      "path": "architecture/architecture-layers/core-components.md",
-      "zone": "ARCH",
-      "exists": true,
-      "size_bytes": 12826,
-      "type": "spec"
-    },
-    {
-      "path": "architecture/architecture-layers/data-flow-and-dsl.md",
-      "zone": "ARCH",
-      "exists": true,
-      "size_bytes": 3851,
-      "type": "spec"
-    },
-    {
-      "path": "architecture/architecture-layers/five-layer-architecture.md",
-      "zone": "ARCH",
-      "exists": true,
-      "size_bytes": 7078,
-      "type": "spec"
-    },
-    {
-      "path": "architecture/architecture-layers/module-dependencies-and-extensions.md",
-      "zone": "ARCH",
-      "exists": true,
-      "size_bytes": 17582,
-      "type": "spec"
-    },
-    {
-      "path": "architecture/framework-overview-foundations-and-concepts.md",
-      "zone": "ARCH",
-      "exists": true,
-      "size_bytes": 14408,
-      "type": "spec"
-    },
-    {
-      "path": "architecture/framework-overview-quick-start-and-api-reference.md",
-      "zone": "ARCH",
-      "exists": true,
-      "size_bytes": 19918,
-      "type": "spec"
-    },
-    {
-      "path": "architecture/framework-overview-quick-start-and-examples.md",
-      "zone": "ARCH",
-      "exists": true,
-      "size_bytes": 23612,
+      "size_bytes": 7958,
+      "knowledge_class": "descriptive",
+      "authority": "derived",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
       "path": "architecture/framework-overview.md",
       "zone": "ARCH",
       "exists": true,
-      "size_bytes": 18498,
+      "size_bytes": 11428,
+      "knowledge_class": "descriptive",
+      "authority": "derived",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
       "path": "architecture/implementation-reference.md",
       "zone": "ARCH",
       "exists": true,
-      "size_bytes": 1012,
-      "type": "spec"
-    },
-    {
-      "path": "architecture/implementation-reference/core-type-implementation-appendix.md",
-      "zone": "ARCH",
-      "exists": true,
-      "size_bytes": 4698,
-      "type": "spec"
-    },
-    {
-      "path": "architecture/implementation-reference/core-type-implementation.md",
-      "zone": "ARCH",
-      "exists": true,
-      "size_bytes": 10620,
-      "type": "spec"
-    },
-    {
-      "path": "architecture/implementation-reference/dependency-injection-system-implementation.md",
-      "zone": "ARCH",
-      "exists": true,
-      "size_bytes": 10066,
-      "type": "spec"
-    },
-    {
-      "path": "architecture/implementation-reference/hooks-and-plugin-system.md",
-      "zone": "ARCH",
-      "exists": true,
-      "size_bytes": 11236,
-      "type": "spec"
-    },
-    {
-      "path": "architecture/implementation-reference/testing-and-acceptance-standards.md",
-      "zone": "ARCH",
-      "exists": true,
-      "size_bytes": 15610,
-      "type": "spec"
-    },
-    {
-      "path": "architecture/implementation-reference/utility-implementations.md",
-      "zone": "ARCH",
-      "exists": true,
-      "size_bytes": 6890,
-      "type": "spec"
-    },
-    {
-      "path": "architecture/implementation-roadmap.md",
-      "zone": "ARCH",
-      "exists": true,
-      "size_bytes": 7951,
-      "type": "spec"
-    },
-    {
-      "path": "architecture/implementation-roadmap/observability-implementation-guide.md",
-      "zone": "ARCH",
-      "exists": true,
-      "size_bytes": 5126,
-      "type": "spec"
-    },
-    {
-      "path": "architecture/implementation-roadmap/phase-1-mvp-implementation.md",
-      "zone": "ARCH",
-      "exists": true,
-      "size_bytes": 9548,
-      "type": "spec"
-    },
-    {
-      "path": "architecture/implementation-roadmap/phase-2-core-features-implementation.md",
-      "zone": "ARCH",
-      "exists": true,
-      "size_bytes": 15524,
-      "type": "spec"
-    },
-    {
-      "path": "architecture/implementation-roadmap/phase-3-advanced-features-implementation.md",
-      "zone": "ARCH",
-      "exists": true,
-      "size_bytes": 14614,
-      "type": "spec"
-    },
-    {
-      "path": "architecture/implementation-roadmap/phase-4-production-ready-implementation.md",
-      "zone": "ARCH",
-      "exists": true,
-      "size_bytes": 935,
-      "type": "spec"
-    },
-    {
-      "path": "architecture/implementation-roadmap/policy-engine.md",
-      "zone": "ARCH",
-      "exists": true,
-      "size_bytes": 3965,
-      "type": "spec"
-    },
-    {
-      "path": "architecture/implementation-roadmap/type-system-implementation-guide.md",
-      "zone": "ARCH",
-      "exists": true,
-      "size_bytes": 4737,
-      "type": "spec"
-    },
-    {
-      "path": "architecture/implementation-roadmap/unified-optimization-strategy.md",
-      "zone": "ARCH",
-      "exists": true,
-      "size_bytes": 6186,
-      "type": "spec"
-    },
-    {
-      "path": "architecture/lifecycle-and-diagnostics-health-checks.md",
-      "zone": "ARCH",
-      "exists": true,
-      "size_bytes": 3840,
-      "type": "spec"
-    },
-    {
-      "path": "architecture/lifecycle-and-diagnostics-runtime.md",
-      "zone": "ARCH",
-      "exists": true,
-      "size_bytes": 19973,
+      "size_bytes": 13377,
+      "knowledge_class": "descriptive",
+      "authority": "derived",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
       "path": "architecture/lifecycle-and-diagnostics.md",
       "zone": "ARCH",
       "exists": true,
-      "size_bytes": 16227,
+      "size_bytes": 10549,
+      "knowledge_class": "descriptive",
+      "authority": "derived",
+      "render": "sphinx",
+      "portal": true,
+      "type": "spec"
+    },
+    {
+      "path": "architecture/planning-boundary.md",
+      "zone": "ARCH",
+      "exists": true,
+      "size_bytes": 2865,
+      "knowledge_class": "descriptive",
+      "authority": "derived",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
       "path": "architecture/type-system.md",
       "zone": "ARCH",
       "exists": true,
-      "size_bytes": 1351,
-      "type": "spec"
-    },
-    {
-      "path": "architecture/type-system/computation-injector-and-supporting-types.md",
-      "zone": "ARCH",
-      "exists": true,
-      "size_bytes": 27925,
-      "type": "spec"
-    },
-    {
-      "path": "architecture/type-system/core-spec-and-generic-constraints.md",
-      "zone": "ARCH",
-      "exists": true,
-      "size_bytes": 14401,
-      "type": "spec"
-    },
-    {
-      "path": "architecture/type-system/effect-and-monad-laws.md",
-      "zone": "ARCH",
-      "exists": true,
-      "size_bytes": 6458,
+      "size_bytes": 7389,
+      "knowledge_class": "descriptive",
+      "authority": "derived",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
       "path": "dec/README.md",
       "zone": "DEC",
       "exists": true,
-      "size_bytes": 1977,
+      "size_bytes": 9158,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
       "path": "dec/accepted/dec-001-open-spec-governance.md",
       "zone": "DEC",
       "exists": true,
-      "size_bytes": 5302,
-      "type": "decision"
-    },
-    {
-      "path": "dec/accepted/dec-002-architecture-tooling-structurizr.md",
-      "zone": "DEC",
-      "exists": true,
-      "size_bytes": 1941,
+      "size_bytes": 6438,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "dec/accepted/dec-003-architecture-tooling-likec4.md",
       "zone": "DEC",
       "exists": true,
-      "size_bytes": 2111,
+      "size_bytes": 3540,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "dec/accepted/dec-004-architecture-checks-python.md",
       "zone": "DEC",
       "exists": true,
-      "size_bytes": 2838,
-      "type": "decision"
-    },
-    {
-      "path": "dec/accepted/dec-006-enterprise-agentic-control-plane.md",
-      "zone": "DEC",
-      "exists": true,
-      "size_bytes": 3973,
-      "type": "decision"
-    },
-    {
-      "path": "dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md",
-      "zone": "DEC",
-      "exists": true,
-      "size_bytes": 3004,
+      "size_bytes": 4078,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "dec/accepted/dec-008-openspec-only-sdd-toolchain.md",
       "zone": "DEC",
       "exists": true,
-      "size_bytes": 2516,
+      "size_bytes": 3756,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "decision"
     },
     {
       "path": "dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md",
       "zone": "DEC",
       "exists": true,
-      "size_bytes": 2243,
-      "type": "spec"
+      "size_bytes": 6392,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "decision"
     },
     {
       "path": "dec/accepted/dec-010-whole-repo-structural-compression-and-reuse-first-execution.md",
       "zone": "DEC",
       "exists": true,
-      "size_bytes": 6966,
-      "type": "spec"
+      "size_bytes": 7520,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "decision"
     },
     {
       "path": "dec/accepted/dec-011-single-command-plane-and-directive-driven-convergence.md",
       "zone": "DEC",
       "exists": true,
-      "size_bytes": 6279,
-      "type": "spec"
+      "size_bytes": 7621,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "decision"
+    },
+    {
+      "path": "dec/archive/dec-002-architecture-tooling-structurizr.md",
+      "zone": "DEC",
+      "exists": true,
+      "size_bytes": 3423,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
+      "type": "decision"
     },
     {
       "path": "dec/archive/dec-005-superseded-sdd-tooling-selection.md",
       "zone": "DEC",
       "exists": true,
-      "size_bytes": 1392,
-      "type": "spec"
+      "size_bytes": 2654,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
+      "type": "decision"
+    },
+    {
+      "path": "dec/archive/dec-006-enterprise-agentic-control-plane.md",
+      "zone": "DEC",
+      "exists": true,
+      "size_bytes": 5376,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
+      "type": "decision"
+    },
+    {
+      "path": "dec/archive/dec-007-provider-boundary-and-single-master-enforcement.md",
+      "zone": "DEC",
+      "exists": true,
+      "size_bytes": 4184,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
+      "type": "decision"
+    },
+    {
+      "path": "dec/dec-code-links.md",
+      "zone": "DEC",
+      "exists": true,
+      "size_bytes": 26566,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "reference"
+    },
+    {
+      "path": "dec/dec-dependency-map.md",
+      "zone": "DEC",
+      "exists": true,
+      "size_bytes": 4167,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "reference"
+    },
+    {
+      "path": "dec/dec-index.md",
+      "zone": "DEC",
+      "exists": true,
+      "size_bytes": 5620,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "index"
     },
     {
       "path": "dec/templates/dec-template.md",
       "zone": "DEC",
       "exists": true,
-      "size_bytes": 1698,
+      "size_bytes": 4506,
+      "knowledge_class": "procedural",
+      "authority": "derived",
+      "render": "sphinx",
+      "portal": false,
       "type": "template"
     },
     {
@@ -1082,6 +996,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 767,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
@@ -1089,6 +1007,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 10479,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
@@ -1096,6 +1018,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 39147,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1103,6 +1029,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 75368,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1110,6 +1040,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 3902,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1117,6 +1051,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 21313,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1124,6 +1062,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 4210,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1131,6 +1073,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 34126,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1138,6 +1084,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 42815,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1145,6 +1095,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 15322,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1152,6 +1106,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 8758,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "guide"
     },
     {
@@ -1159,6 +1117,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 44121,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1166,6 +1128,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 15289,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1173,6 +1139,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 3038,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1180,6 +1150,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 25346,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1187,6 +1161,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 22457,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1194,6 +1172,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 2988,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1201,6 +1183,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 17301,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1208,6 +1194,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 43993,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1215,6 +1205,10 @@
       "zone": "DATA",
       "exists": true,
       "size_bytes": 15805,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1222,6 +1216,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 36161,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1229,6 +1227,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 235,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
@@ -1236,6 +1238,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 8998,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
@@ -1243,6 +1249,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 8609,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1250,6 +1260,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 12193,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1257,13 +1271,21 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 12230,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
       "path": "guides/reference/README.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 3739,
+      "size_bytes": 3875,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
@@ -1271,6 +1293,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 7972,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1278,6 +1304,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 29037,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1285,13 +1315,32 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 3539,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "guide"
+    },
+    {
+      "path": "guides/reference/decision-record-operating-model.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 32697,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "guide"
     },
     {
       "path": "guides/reference/developer-cheatsheet.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 35020,
+      "size_bytes": 35169,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "guide"
     },
     {
@@ -1299,6 +1348,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 8364,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "guide"
     },
     {
@@ -1306,6 +1359,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 17897,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "guide"
     },
     {
@@ -1313,6 +1370,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 13789,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "guide"
     },
     {
@@ -1320,13 +1381,21 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 12977,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "guide"
     },
     {
       "path": "guides/reference/format-selection-guide.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 26769,
+      "size_bytes": 27080,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "guide"
     },
     {
@@ -1334,13 +1403,21 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 43047,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "guide"
     },
     {
       "path": "guides/reference/ide-tooling.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 31411,
+      "size_bytes": 31728,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "guide"
     },
     {
@@ -1348,13 +1425,21 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 17532,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "guide"
     },
     {
       "path": "guides/reference/quick-reference.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 24810,
+      "size_bytes": 25604,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "guide"
     },
     {
@@ -1362,6 +1447,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 9155,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "guide"
     },
     {
@@ -1369,6 +1458,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 20467,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "guide"
     },
     {
@@ -1376,6 +1469,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 42099,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1383,6 +1480,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 14723,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "guide"
     },
     {
@@ -1390,13 +1491,21 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 47914,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "guide"
     },
     {
       "path": "guides/reference/runbook-registry.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 316486,
+      "size_bytes": 317409,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1404,6 +1513,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 22029,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1411,6 +1524,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 11205,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1418,6 +1535,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 9674,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1425,6 +1546,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 1256,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
@@ -1432,6 +1557,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 27005,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1439,6 +1568,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 17751,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1446,6 +1579,10 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 6807,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1453,13 +1590,21 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 19549,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
       "path": "guides/usage/migration-guide.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 28944,
+      "size_bytes": 28986,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1467,48 +1612,76 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 5797,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
       "path": "onboarding/contributing.md",
       "zone": "ONBOARD",
       "exists": true,
-      "size_bytes": 16423,
+      "size_bytes": 7932,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
       "path": "onboarding/doc-structure.md",
       "zone": "ONBOARD",
       "exists": true,
-      "size_bytes": 4535,
+      "size_bytes": 6233,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
       "path": "onboarding/getting-started.md",
       "zone": "ONBOARD",
       "exists": true,
-      "size_bytes": 5142,
+      "size_bytes": 5752,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
       "path": "onboarding/guidelines-overview.md",
       "zone": "ONBOARD",
       "exists": true,
-      "size_bytes": 653,
+      "size_bytes": 3082,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
       "path": "onboarding/how-to-read.md",
       "zone": "ONBOARD",
       "exists": true,
-      "size_bytes": 6655,
+      "size_bytes": 6282,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
       "path": "onboarding/rules-overview.md",
       "zone": "ONBOARD",
       "exists": true,
-      "size_bytes": 284,
+      "size_bytes": 3103,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1516,6 +1689,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 3512,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1523,6 +1700,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 4771,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
@@ -1530,13 +1711,21 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 21108,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
       "path": "operations/blueprint/bp-002-local-first-pluggable-architecture.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 13947,
+      "size_bytes": 13942,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1544,6 +1733,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 27701,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1551,6 +1744,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 15227,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1558,6 +1755,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 7849,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1565,6 +1766,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 1692,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1572,6 +1777,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 9449,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1579,6 +1788,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 10232,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1586,6 +1799,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 7865,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1593,6 +1810,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 5761,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1600,6 +1821,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 2177,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1607,6 +1832,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 2004,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1614,6 +1843,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 3458,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1621,6 +1854,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 4143,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1628,6 +1865,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 4516,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1635,6 +1876,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 7001,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1642,6 +1887,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 3767,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1649,6 +1898,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 1308,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1656,6 +1909,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 1318,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1663,6 +1920,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 5554,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1670,6 +1931,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 4916,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1677,13 +1942,21 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 12110,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
       "path": "operations/blueprint/bp-023-subject-transition-kernel-blueprint.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 16503,
+      "size_bytes": 16498,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1691,6 +1964,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 8986,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1698,6 +1975,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 20241,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1705,6 +1986,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 28711,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1712,6 +1997,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 11730,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1719,6 +2008,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 3695,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1726,6 +2019,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 5882,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1733,6 +2030,32 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 6465,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "reference"
+    },
+    {
+      "path": "operations/decision-record-closeout-plan.md",
+      "zone": "OPS",
+      "exists": true,
+      "size_bytes": 17853,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "reference"
+    },
+    {
+      "path": "operations/decision-record-system-audit.md",
+      "zone": "OPS",
+      "exists": true,
+      "size_bytes": 14783,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "reference"
     },
     {
@@ -1740,6 +2063,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 9828,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1747,13 +2074,21 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 2309,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
       "path": "operations/registry-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 146282,
+      "size_bytes": 74078,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1761,6 +2096,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 17791,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1768,13 +2107,21 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 3342,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
       "path": "operations/release/gitlab-release-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 7537,
+      "size_bytes": 7523,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1782,6 +2129,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 15552,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1789,6 +2140,10 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 4645,
+      "knowledge_class": "normative",
+      "authority": "derived",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1796,6 +2151,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 4949,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
@@ -1803,6 +2162,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 3905,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1810,6 +2173,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 4869,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1817,6 +2184,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 7651,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1824,6 +2195,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 3879,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1831,6 +2206,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 5507,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1838,6 +2217,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 5715,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1845,6 +2228,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 4623,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1852,6 +2239,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 7671,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1859,6 +2250,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 2741,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1866,6 +2261,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 19481,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1873,13 +2272,21 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 11873,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
       "path": "planning/archive/eco-004-architecture-map-and-progress-ledger.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 25799,
+      "size_bytes": 25669,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1887,6 +2294,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 1646,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1894,6 +2305,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 6265,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
@@ -1901,6 +2316,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 2353,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "plan"
     },
     {
@@ -1908,6 +2327,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 1015,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": false,
       "type": "template"
     },
     {
@@ -1915,6 +2338,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 5627,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "plan"
     },
     {
@@ -1922,6 +2349,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 6544,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1929,6 +2360,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 7996,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1936,13 +2371,21 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 19026,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
       "path": "planning/ecosystem/archive/information-architecture-canonicalization-plan.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 9963,
+      "size_bytes": 10009,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "spec"
     },
     {
@@ -1950,6 +2393,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 4349,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "appendix"
     },
     {
@@ -1957,6 +2404,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 10499,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1964,6 +2415,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 1019,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1971,6 +2426,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 1061,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1978,13 +2437,21 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 4490,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
       "path": "planning/ecosystem/ecosystem-plan/design-ssot-alignment.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 944,
+      "size_bytes": 917,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -1992,6 +2459,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 551,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "plan"
     },
     {
@@ -1999,6 +2470,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 464,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "plan"
     },
     {
@@ -2006,6 +2481,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 971,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "plan"
     },
     {
@@ -2013,6 +2492,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 608,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "plan"
     },
     {
@@ -2020,6 +2503,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 507,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "plan"
     },
     {
@@ -2027,6 +2514,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 618,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "plan"
     },
     {
@@ -2034,6 +2525,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 923,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "plan"
     },
     {
@@ -2041,6 +2536,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 1282,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "plan"
     },
     {
@@ -2048,6 +2547,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 1906,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "plan"
     },
     {
@@ -2055,6 +2558,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 540,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "plan"
     },
     {
@@ -2062,6 +2569,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 1222,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "plan"
     },
     {
@@ -2069,6 +2580,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 308,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "plan"
     },
     {
@@ -2076,6 +2591,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 1620,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2083,6 +2602,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 6978,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2090,6 +2613,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 537,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2097,6 +2624,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 358,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2104,6 +2635,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 1422,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2111,6 +2646,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 783,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2118,6 +2657,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 1256,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2125,6 +2668,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 3836,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2132,6 +2679,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 1883,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2139,6 +2690,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 3034,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2146,6 +2701,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 6438,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2153,6 +2712,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 6180,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2160,6 +2723,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 2970,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2167,6 +2734,10 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 4333,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
@@ -2174,1784 +2745,109 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 8069,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "spec"
     },
     {
       "path": "portal/README.md",
       "zone": "PORTAL",
       "exists": true,
-      "size_bytes": 10288,
+      "size_bytes": 10434,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
       "path": "studies/README.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 18750,
+      "size_bytes": 5260,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
-      "path": "studies/archive/control-plane-operating-model-v1.md",
+      "path": "studies/archive/README.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 10415,
-      "type": "spec"
-    },
-    {
-      "path": "studies/creative-mode-template.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1278,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/README.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 14801,
+      "size_bytes": 2101,
+      "knowledge_class": "archival",
+      "authority": "historical",
+      "render": "sphinx",
+      "portal": false,
       "type": "index"
     },
     {
-      "path": "studies/platform/governance/access-access-masking.md",
+      "path": "studies/dossiers/README.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 939,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/access-audit-report.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 872,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/access-isolation.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1242,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/access-job-governance.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1774,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/access-query-governance.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1624,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/access-readme.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 4276,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/advanced-backtest-traceability.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 964,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/advanced-calendar-alignment.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 613,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/advanced-calendars.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1003,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/advanced-change-freeze.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 810,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/advanced-contract-tests.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 997,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/advanced-cross-region-strategy.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1024,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/advanced-dependency-drills.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 592,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/advanced-event-orchestration.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1024,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/advanced-feature-service.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 616,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/advanced-incident-response.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 665,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/advanced-key-lifecycle.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 313,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/advanced-market-structure.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1412,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/advanced-platform-value.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 693,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/advanced-portal-self-service.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 729,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/advanced-readme-alt.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1613,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/advanced-readme.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 895,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/advanced-retention-legal-hold.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 988,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/advanced-retirement-notice-windows.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 483,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/advanced-retirement.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 655,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/audit-accountability-access.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 485,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/audit-api-version-retention.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 457,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/audit-data-map-export.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 449,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/audit-error-budget-lineage.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 481,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/audit-masking-sampling.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 432,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/audit-readme.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 929,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/compliance-backup-restore.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1001,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/compliance-export-compliance.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 902,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/compliance-governance-kpis.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1155,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/compliance-readme.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 633,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/compliance-reconciliation.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1129,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/compliance-streaming-ha.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 529,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/cost-anomaly-alerts.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 291,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/cost-canary-dual-write.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 259,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/cost-change-announcements.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 294,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/cost-readme.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 990,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/cost-requirements-backlog.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 275,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/cost-tier-rules.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 5295,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/cost-workload-classification.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 274,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/delivery-deliverables-closeout.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 462,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/delivery-metrics-risks-cadence.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 632,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/delivery-operations-handover.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 505,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/delivery-pilot-launch.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 432,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/delivery-readme.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 922,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/delivery-training-enablement.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 204,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/executive-summary.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 2950,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/observability-anomaly-self-healing.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1552,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/observability-caching-nearline.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 876,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/observability-chaos-drills.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1939,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/observability-data-map-sync.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1167,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/observability-feature-model-monitoring.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1412,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/observability-readme.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1433,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/observability-schema-registry.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 688,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/observability-security-baseline.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1068,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/observability-sla-metrics.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1471,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/observability-tenant-onboarding.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 716,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/operations-drill-checklist.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1483,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/operations-flow-control.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1242,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/operations-health-alerts.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1839,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/operations-health-score.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 864,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/operations-incident-escalation.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1580,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/operations-metric-definitions.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1434,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/operations-readme.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 4520,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/operations-risk-monitoring.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 415,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/operations-runbook-template.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1894,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/products-batch.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1786,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/products-consumer-mapping.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1590,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/products-data-map-entity.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1021,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/products-e2e-example.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1050,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/products-hot-path.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1701,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/products-pit-semantics.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 583,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/products-readme.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 2681,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/quality-ingest-matrix.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1181,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/quality-lineage-events.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 825,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/quality-naming-versioning.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 534,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/quality-quality-drift.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1152,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/quality-quality-gates.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1245,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/quality-readme.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 4012,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/quality-research-prod-consistency.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 584,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/references-glossary.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 122,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/references-readme.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 4514,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/release-billing-capacity.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 821,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/release-cost-attribution.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 537,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/release-delivery-package.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1587,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/release-maturity.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1869,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/release-performance-replay.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 867,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/release-readme.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 765,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/release-release-acceptance.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 3103,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/release-replay-orchestration.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1167,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/sla-change-impact.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 777,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/sla-data-map-fields.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1543,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/sla-readme.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 597,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/sla-sla-baselines.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1655,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/sla-sla-contracts.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1944,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/sla-trading-sessions.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 952,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/governance/sla-vendor-failover.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 980,
-      "type": "spec"
-    },
-    {
-      "path": "studies/platform/index.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1271,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/README.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 9165,
+      "size_bytes": 1086,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     },
     {
-      "path": "studies/vendors/dolphindb/diagnostics-capacity.md",
+      "path": "studies/dossiers/dolphindb-evaluation.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1123,
-      "type": "spec"
+      "size_bytes": 7231,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "report"
     },
     {
-      "path": "studies/vendors/dolphindb/diagnostics-import-throughput.md",
+      "path": "studies/dossiers/platform-governance-patterns.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 561,
-      "type": "spec"
+      "size_bytes": 7106,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "report"
     },
     {
-      "path": "studies/vendors/dolphindb/diagnostics-multi-model-mapping.md",
+      "path": "studies/research-lifecycle.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 480,
-      "type": "spec"
+      "size_bytes": 4985,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "report"
     },
     {
-      "path": "studies/vendors/dolphindb/diagnostics-perf-profiling.md",
+      "path": "studies/templates/research-dossier.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 2998,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/diagnostics-readme.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 990,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/diagnostics-script-versioning.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 501,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/diagnostics-streaming-cep.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 600,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/executive-summary.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 9885,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/export-downstream-consumption.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 385,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/export-exchange-formats.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 229,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/export-governance-templates-note.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 390,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/export-readme.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 791,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/export-training-data.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 274,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/fit-assessment-assessment.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 2644,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/fit-assessment-capabilities.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1684,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/fit-assessment-overview.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1624,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/fit-assessment-readme.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 4159,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/fit-assessment-release-highlights.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1745,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/fit-assessment-sdk-plugins.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1168,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/fit-assessment-streaming-batch.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 893,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/fit-assessment-upgrade-risks.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1507,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/fit-assessment-version-facts.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 2830,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/integration-alignment-di-effect.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1380,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/integration-architecture.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1278,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/integration-catalog-security.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 417,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/integration-data-models.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 630,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/integration-decision-matrices.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 2346,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/integration-ecosystem.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 13501,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/integration-end-to-end-path.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 245,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/integration-integration-map.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 888,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/integration-ops-checklists.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 987,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/integration-performance-security.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 726,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/integration-promotion-checklist.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 752,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/integration-readme-03.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 2652,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/integration-readme-11.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 923,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/integration-roadmap-acceptance.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1133,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/integration-streaming-patterns.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 544,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/monitoring-capacity-estimation.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 288,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/monitoring-dashboard.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 334,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/monitoring-domain-dictionary.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 627,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/monitoring-interface-contracts.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1703,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/monitoring-multi-cluster-collab.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 257,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/monitoring-ops-scripts.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 352,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/monitoring-partition-tuning.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 262,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/monitoring-readme.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1509,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/monitoring-regression-scenarios.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 223,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/monitoring-release-mechanism.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 227,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/monitoring-resource-governance.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 408,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/operations-delivery-flow.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 323,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/operations-ingest-standardization.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 521,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/operations-metadata-isolation.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1463,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/operations-productization-service.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 907,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/operations-readme.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1216,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/operations-release-management.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1393,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/operations-runbook.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 2533,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/operations-schema-evolution.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 487,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/operations-sli-slo.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 2480,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/optimization-patch-backfill.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 376,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/optimization-performance-tuning.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 366,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/optimization-pit-cdc.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 641,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/optimization-query-optimization.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 269,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/optimization-readme.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 901,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/optimization-subscription-fault-tolerance.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 819,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/phase-execution-phase0-assess.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 2076,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/phase-execution-phase1-evidence.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 399,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/phase-execution-phase1-execution.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 929,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/phase-execution-phase1-poc.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1093,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/phase-execution-phase2-pilot.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1131,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/phase-execution-phase3-scale.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 860,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/phase-execution-phase4-optimize.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 675,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/phase-execution-readme.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 956,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/phase-execution-roadmap.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 3140,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/poc-planning-acceptance-metrics.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 3622,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/poc-planning-batch-stream-script.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 705,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/poc-planning-evidence-pack.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 3526,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/poc-planning-execution-cadence.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 840,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/poc-planning-forward-plan.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 384,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/poc-planning-l1-checklist.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1247,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/poc-planning-learning-path.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 454,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/poc-planning-load-test-script.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 801,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/poc-planning-readme.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 7305,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/poc-planning-source-onboarding.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1283,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/poc-planning-strategy-batch-stream.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 318,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/poc-planning-strategy-ecosystem.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 905,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/poc-planning-strategy-engine.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 544,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/poc-planning-strategy-modeling.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 415,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/poc-planning-strategy-pipeline.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 631,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/poc-planning-strategy-roadmap.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 357,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/poc-planning-templates-ddl.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 2395,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/poc-planning-test-matrix.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 2241,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/poc-planning-validation-plan.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1173,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/references-conclusion.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 930,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/references-config-baselines.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 500,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/references-glossary.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 2681,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/references-pitfalls.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 496,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/references-query-isolation.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 476,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/references-readme.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 2231,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/references-ssot-promotion.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 5545,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/scale-assumptions.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 867,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/scale-cost-ops-governance.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 711,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/scale-environment-release.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 269,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/scale-index-late-data.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 588,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/scale-multi-asset-models.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 2174,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/scale-multi-market-dr.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 456,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/scale-readme.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1203,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/scale-scale-out-strategy.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 245,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/scale-sla-budget-gates.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 2283,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/services-audit-isolation.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 660,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/services-contracts-versioning.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1981,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/services-people-improvement.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 483,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/services-quality-dictionary.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1220,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/services-readme.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1123,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/services-service-interfaces.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 659,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/services-serving-views.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 374,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/services-testing-gates.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 495,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/technical-acceptance-optimizations.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 472,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/technical-baseline-load-test.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 397,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/technical-canary-rollback.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 377,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/technical-capacity-baselines.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 397,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/technical-consistency-quality.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 455,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/technical-execution-checklist.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1025,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/technical-lifecycle-tiers.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 735,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/technical-observability-alerting.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 3573,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/technical-org-raci.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1042,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/technical-readme.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 2379,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/technical-reference-blueprint.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 854,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/technical-reliability-recovery.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 374,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/technical-risk-migration.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1060,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/technical-risks-capacity.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 685,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/technical-schema-script-standards.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1042,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/technical-security-access.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 304,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/technical-tactical-plan.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1052,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/technical-validation-matrix.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 325,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/templates-ddl-cash-corp-actions.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1245,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/templates-ddl-risk-nav.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1147,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/templates-ddl-signals.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 736,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/templates-load-test-skeleton.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 681,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/templates-pipeline-skeleton.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 965,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/templates-query-templates.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 423,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/templates-readme.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1478,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/templates-stream-engine-examples.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1463,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/templates-streaming-ddl-core.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1609,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/templates-streaming-quality.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1174,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/dolphindb/templates-streaming-sql-cep.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 576,
-      "type": "spec"
-    },
-    {
-      "path": "studies/vendors/index.md",
-      "zone": "RESEARCH",
-      "exists": true,
-      "size_bytes": 1198,
-      "type": "spec"
+      "size_bytes": 2140,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": false,
+      "type": "template"
     },
     {
       "path": "zones/README.md",
       "zone": "ROOT",
       "exists": true,
       "size_bytes": 3050,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
       "type": "index"
     }
   ]

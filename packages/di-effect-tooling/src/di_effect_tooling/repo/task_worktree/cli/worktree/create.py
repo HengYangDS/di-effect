@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -25,10 +26,14 @@ from di_effect_tooling.cli.runtime_support.contracts.task_lifecycle import (
 )
 from di_effect_tooling.cli.runtime_support.contracts.task_lifecycle import TASK_BRANCH_ARGUMENT
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.repo.paths.state.tools import resolve_tools_state_subdir
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.repo.task_worktree.bootstrap.control import ensure_task_worktree
 from di_effect_tooling.repo.task_worktree.branches.identity import normalize_task_branch_name
 from di_effect_tooling.repo.task_worktree.post_create.control import run_post_create_actions
+from di_effect_tooling.repo.task_worktree.post_create.control_plane import (
+    control_plane_init_command_text,
+)
 
 # ============================================================================
 # CLI
@@ -45,6 +50,18 @@ _IDE_APPLY_OPTION = typer.Option(
     help='Apply the tracked PyCharm .idea template inside the created worktree.',
 )
 
+_MCP_ENSURE_VENV_OPTION = typer.Option(
+    False,
+    '--mcp-ensure-venv',
+    help='Create and verify the repo-local MCP venv during post-create bootstrap.',
+)
+
+_MCP_SYNC_LOCAL_CLIENTS_OPTION = typer.Option(
+    False,
+    '--mcp-sync-local-clients',
+    help='Sync project-local AI client MCP configs during post-create bootstrap.',
+)
+
 _OPEN_PYCHARM_OPTION = typer.Option(
     False,
     '--open-pycharm',
@@ -57,6 +74,10 @@ _PYCHARM_LAUNCHER_OPTION = typer.Option(
     help='Explicit PyCharm launcher path or command name.',
 )
 
+_MUTATION_DISABLED_MARKER = 'MUTATION_DISABLED.json'
+
+_CONTROL_PLANE_INIT_COMMAND = control_plane_init_command_text()
+
 
 @app.command()
 def run(
@@ -65,6 +86,8 @@ def run(
     path: Optional[str] = TARGET_WORKTREE_PATH_OPTION,
     base_ref: Optional[str] = BASE_REF_OPTION,
     ide_apply: bool = _IDE_APPLY_OPTION,
+    mcp_ensure_venv: bool = _MCP_ENSURE_VENV_OPTION,
+    mcp_sync_local_clients: bool = _MCP_SYNC_LOCAL_CLIENTS_OPTION,
     open_pycharm: bool = _OPEN_PYCHARM_OPTION,
     pycharm_launcher: Optional[str] = _PYCHARM_LAUNCHER_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
@@ -105,10 +128,17 @@ def _run(args: object, *, current_root: Path) -> int:
         post_create_result = run_post_create_actions(
             result.worktree_path,
             ide_apply=bool(getattr(args, 'ide_apply', False)),
+            mcp_sync_local_clients=bool(getattr(args, 'mcp_sync_local_clients', False)),
+            mcp_ensure_venv=bool(getattr(args, 'mcp_ensure_venv', False)),
             open_pycharm=bool(getattr(args, 'open_pycharm', False)),
             pycharm_launcher=getattr(args, 'pycharm_launcher', None),
         )
     except RuntimeError as exc:
+        _write_mutation_disabled_marker(
+            result.worktree_path,
+            task_branch=result.task_branch,
+            reason=str(exc),
+        )
         emit_line(str(exc), file=sys.stderr)
         return 1
 
@@ -123,3 +153,26 @@ def _run(args: object, *, current_root: Path) -> int:
     if post_create_result.pycharm_launched:
         emit_line(f'Opened PyCharm for {result.worktree_path.as_posix()}')
     return 0
+
+
+def _write_mutation_disabled_marker(
+    worktree_path: Path,
+    *,
+    task_branch: str,
+    reason: str,
+) -> None:
+    marker_path = (
+        resolve_tools_state_subdir(worktree_path, 'control_plane') / _MUTATION_DISABLED_MARKER
+    )
+    write_json_mapping(
+        marker_path,
+        {
+            'mutation_disabled': True,
+            'reason': reason,
+            'task_branch': task_branch,
+            'worktree_path': worktree_path.as_posix(),
+            'recovery_command': _CONTROL_PLANE_INIT_COMMAND,
+        },
+        ensure_parent=True,
+        sort_keys=True,
+    )

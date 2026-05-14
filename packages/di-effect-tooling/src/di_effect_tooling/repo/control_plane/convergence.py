@@ -39,6 +39,8 @@ _CONTROL_PLANE_SYNC_COMMAND = build_command_plane_tool_text(
 _FAIL_CLOSED_READINESS_STATES = (
     'stale_peer_head',
     'stale_mcp_server',
+    'current_worktree_mutation_disabled',
+    'peer_dirty_worktree',
     'current_worktree_directive_drift',
 )
 
@@ -183,6 +185,41 @@ def convergence_readiness(payload: Mapping[str, Any]) -> Dict[str, Any]:
                 }
             ],
         }
+    current_mutation_disabled = _current_worktree_mutation_disabled(payload)
+    if current_mutation_disabled:
+        message = _current_worktree_mutation_disabled_message(current_mutation_disabled)
+        recovery_command = (
+            text_token(current_mutation_disabled.get('mutation_disabled_recovery_command'))
+            or _CONTROL_PLANE_SYNC_COMMAND
+        )
+        return {
+            'state': 'current_worktree_mutation_disabled',
+            'blocked': True,
+            'message': message,
+            'remediation': [
+                {
+                    'kind': 'reinitialize-control-plane-runtime',
+                    'severity': 'action',
+                    'tool': 'control_plane_init',
+                    'command': recovery_command,
+                    'message': 'Reinitialize this checkout before mutation.',
+                }
+            ],
+        }
+    peer_dirty_worktrees = _peer_dirty_worktrees(payload)
+    if peer_dirty_worktrees:
+        message = _peer_dirty_worktree_message(peer_dirty_worktrees)
+        return {
+            'state': 'peer_dirty_worktree',
+            'blocked': True,
+            'message': message,
+            'remediation': [
+                {
+                    'tool': 'control_plane_status',
+                    'message': 'Close out, hand off, or explicitly coordinate dirty peer worktrees before mutation.',
+                }
+            ],
+        }
     current_directive_drift = _current_worktree_directive_drift(payload)
     if current_directive_drift:
         message = _current_worktree_directive_drift_message(current_directive_drift)
@@ -265,6 +302,50 @@ def _current_worktree_directive_drift(payload: Mapping[str, Any]) -> Dict[str, A
     if int_token(summary.get('current_directive_drift_worktrees')):
         return {'name': 'current worktree', 'directive_drift': True, 'current': True}
     return {}
+
+
+def _current_worktree_mutation_disabled(payload: Mapping[str, Any]) -> Dict[str, Any]:
+    worktree_intent = _mapping_payload(payload.get('worktree_intent'))
+    for row in mapping_sequence(worktree_intent.get('worktrees')):
+        if bool(row.get('current')) and bool(row.get('mutation_disabled')):
+            return _mapping_payload(row)
+    summary = _mapping_payload(worktree_intent.get('summary'))
+    if int_token(summary.get('current_mutation_disabled_worktrees')):
+        return {'name': 'current worktree', 'mutation_disabled': True, 'current': True}
+    return {}
+
+
+def _current_worktree_mutation_disabled_message(row: Mapping[str, Any]) -> str:
+    label = _worktree_label(row)
+    reason = text_token(row.get('mutation_disabled_reason'))
+    marker = text_token(row.get('mutation_disabled_marker'))
+    detail_parts = []
+    if reason:
+        detail_parts.append(reason)
+    if marker:
+        detail_parts.append(f'marker {marker}')
+    detail = ': {}'.format('; '.join(detail_parts)) if detail_parts else ''
+    return f'Current worktree mutation disabled for {label}{detail}'
+
+
+def _peer_dirty_worktrees(payload: Mapping[str, Any]) -> List[Dict[str, Any]]:
+    worktree_intent = _mapping_payload(payload.get('worktree_intent'))
+    return [
+        _mapping_payload(row)
+        for row in mapping_sequence(worktree_intent.get('worktrees'))
+        if bool(row.get('dirty')) and not bool(row.get('current'))
+    ]
+
+
+def _peer_dirty_worktree_message(rows: List[Dict[str, Any]]) -> str:
+    count = len(rows)
+    labels = [_worktree_label(row) for row in rows[:3]]
+    suffix = ''
+    if count > len(labels):
+        suffix = f', +{count - len(labels)} more'
+    return 'Peer worktree dirty changes detected in {}; refusing mutation until coordination is closed.'.format(
+        ', '.join(labels) + suffix
+    )
 
 
 def _current_worktree_directive_drift_message(row: Mapping[str, Any]) -> str:

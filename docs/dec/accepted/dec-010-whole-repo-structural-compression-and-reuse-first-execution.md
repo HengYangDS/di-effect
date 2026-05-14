@@ -1,9 +1,12 @@
 ---
 id: DEC-010-whole-repo-structural-compression-and-reuse-first-execution
+kind: DEC
 status: accepted
 owner: architecture-committee
 date: 2026-04-18
-updated: 2026-04-18
+decision_version: 1.0
+decision_changed: 2026-04-18
+record_reviewed: 2026-05-13
 summary: Adopt whole-repo structural compression and reuse-first code reduction as an explicit optimization target under semantic-fidelity constraints.
 supersedes:
 superseded_by:
@@ -14,12 +17,14 @@ links:
 
 # DEC-010: Whole-Repo Structural Compression and Reuse-First Execution
 
-- **Last Updated**: 2026-04-18
 - **Decision Makers**: Architecture Committee | Repository Steward
 - **Status**: Accepted
 - **Decision Date**: 2026-04-18
+- **Decision Version**: 1.0
+- **Decision Change Date**: 2026-04-18
+- **Record Review Date**: 2026-05-13
 - **Scope**: Kernel convergence | Tooling policy | Whole-repo execution posture
-- **Reference map**: [DEC Index](../README.md)
+- **Reference map**: [DEC Index](../dec-index.md)
 
 Reference maps:
 
@@ -133,14 +138,14 @@ Indicative planning baseline for the active convergence program:
   ../../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
   ```
 
-- DECs: [DEC Index](../README.md); related file:
+- DECs: [DEC Index](../dec-index.md); related file:
   `../accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md`
 - OpenSpec changes: [OpenSpec change workflow](../../../openspec/changes/README.md)
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change          |
-| ------- | ---------- | --------------- |
-| 1.0     | 2026-04-18 | Initial version |
+| Version | Date       | Change Class | Authority Delta | Impact                                                                | Evidence                                    |
+| ------- | ---------- | ------------ | --------------- | --------------------------------------------------------------------- | ------------------------------------------- |
+| 1.0     | 2026-04-18 | Accepted     | Initial version | Establishes initial tooling/process authority for the declared scope. | [Context](#context) + [Decision](#decision) |

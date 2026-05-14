@@ -157,7 +157,9 @@ Repository proof keeps two MCP evidence layers separate:
   dropping task links and repo references at the MCP boundary.
 - `di-effect repo task-worktree create <task-id>` now syncs neutral and compatibility repo-local
   project configs during post-create bootstrap so a fresh task worktree does not silently fall back
-  to stale home config paths or another checkout's runtime root.
+  to stale home config paths or another checkout's runtime root. This default sync is
+  configuration-only; use `--mcp-ensure-venv` when the task also needs an immediately runnable MCP
+  venv.
 - Repo-local rendering applies tracked target rules after SSOT profile composition: `memory` is
   replaced with the stdio-safe fallback while `desktop-commander` remains present for the
   local-client target family.
@@ -178,6 +180,8 @@ Repository proof keeps two MCP evidence layers separate:
     `di-effect workspace mcp construct-profile --profile agentic-memory --target repo-local --output
     var/artifacts/mcp/agentic-memory.repo-local.mcp.json`
   - sync managed repo-local MCP configs:
+    `di-effect workspace mcp sync-local-clients --profile agentic-memory`
+  - sync configs and prepare the managed MCP venv:
     `di-effect workspace mcp sync-local-clients --profile agentic-memory --ensure-venv`
   - restrict sync to one repo-local compatibility projection: add `--target .ai/mcp/mcp.json` or
     `--target .junie/mcp/mcp.json`

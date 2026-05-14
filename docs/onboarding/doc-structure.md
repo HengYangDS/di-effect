@@ -1,122 +1,142 @@
----
-Status: stable
-Date: 2026-04-14
----
-
 # SSOT Documentation Structure
 
 - **Status**: Active
-- **Last Updated**: 2026-03-01
-- **Reference map**: [SSOT Index](../README.md)
+- **Last Updated**: 2026-05-14
+- **Reference map**: [Docs Index](../README.md)
 
-Complete file tree and structure of SSOT design documentation. Large documents are split into
-section folders that share the base name of the parent file (without `.md`). Use the parent file as
-the entry point and the section index inside it for navigation.
+The docs tree is a governed SSOT surface. Use this page to decide where a documentation fact belongs
+before creating, splitting, moving, or editing a page.
 
-## Directory Tree
+## Placement Test
 
-```mermaid
-%%{init: {"flowchart": {"curve": "basis", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
-flowchart TB
-root["docs"]
-readme["README.md"]
-structure["structure.md"]
-how_to["how-to-read.md"]
-operations["operations/"]
-registry_guide["registry-guide.md"]
-notice["notice.md"]
-index_rst["index.rst"]
-core["core/"]
-adr["adr/"]
-adr_current["current/"]
-adr_archives["archive/"]
-adr_reports["reports/"]
-adr_templates["templates/"]
-guides["guides/"]
-planning["planning/"]
-root --> readme
-root --> structure
-root --> how_to
-root --> operations
-root --> index_rst
-root --> core
-root --> adr
-root --> guides
-root --> planning
-operations --> registry_guide
-operations --> notice
-adr --> adr_current
-adr --> adr_archives
-adr --> adr_reports
-adr --> adr_templates
+Classify the fact before choosing a file:
+
+- Judgment, compression, and boundary belong to [Tao](../../system/tao.md).
+- Live behavior and acceptance semantics belong to OpenSpec specs or active changes.
+- Durable architecture belongs to ADRs; durable tooling and process choices belong to DECs.
+- Accepted how-to guidance belongs under `docs/guides/` or this onboarding surface.
+- CI, release, registry, and operating notices belong under `docs/operations/`.
+- Exploratory material stays under `docs/studies/` until promoted.
+- Machine-enforced policy belongs in `docs/_meta/` or `.config/tooling/repo/`.
+
+If the owner is unclear, resolve ownership first. Do not add a convenience page that restates a fact
+from another authority.
+
+---
+
+## Documentation Planes
+
+- Storage plane: real files under `docs/`, `rules/`, `skills/`, `openspec/`, packages, tools, and
+  adjacent README surfaces.
+- Control plane: registries, taxonomy, contracts, ownership, stable paths, generated catalogs, and
+  validation profiles.
+- Experience plane: Sphinx, portal navigation, collection views, and audience entrypoints.
+
+Logical unification does not require physical centralization. The right file is the owner closest to
+the subject, with generated views rebuilt from control-plane inputs.
+
+---
+
+## Docs Tree
+
+```text
+docs/
+  README.md      kernel-first documentation entry
+  index.rst      Sphinx entrypoint
+  _meta/         DocOS control inputs and generated agent catalog
+  _generated/    generated views only
+  onboarding/    first-session, reading, contribution, and docs-governance entry
+  architecture/  long-lived design and package architecture
+  adr/           architecture decisions
+  dec/           tooling and process decisions
+  guides/        accepted how-to and reference guidance
+  operations/    CI, release, registry, blueprint, and operational notices
+  planning/      plan state before it becomes current behavior
+  portal/        audience navigation and collection presentation
+  studies/       exploratory, non-normative research
+  zones/         zone-level navigation
 ```
 
-Key entries:
+---
 
-- [docs/README.md](../README.md): Quick navigation hub.
-- [docs/onboarding/doc-structure.md](doc-structure.md): This file (detailed structure).
-- [docs/onboarding/how-to-read.md](how-to-read.md): Reading strategies and paths.
-- [docs/operations/](../operations/): Operations guides and generated registry views (start with
-  [notice.md](../operations/notice.md)).
-- [operations/registry-guide.md](../operations/registry-guide.md): Document registry view (canonical
-  generated index).
-- [operations/notice.md](../operations/notice.md): SSOT context and validation tools.
-- [docs/index.rst](../index.rst): Sphinx index.
-- [docs/architecture/](../architecture/): Core design surfaces (see
-  [Architecture README](../architecture/README.md) and the registry for the full list).
-- [adr/README.md](../adr/README.md): Architecture Decision Records hub.
-- [adr/adr-index.md](../adr/adr-index.md): Active ADR index and status.
-- [docs/adr/archive/](../adr/archive/): Superseded ADRs.
-- [docs/adr/reports/](../adr/reports/): ADR audit and supporting analysis.
-- [docs/adr/templates/](../adr/templates/): ADR templates.
-- [guides/README.md](../guides/README.md): Developer guides (see registry).
-- [planning/README.md](../planning/README.md): Roadmap and execution.
+## Owner Roles
+
+- [README.md](../README.md): kernel-first entry and primary reading order.
+- [index.rst](../index.rst): Sphinx navigation.
+- [\_meta/](../_meta/registry.toml): registration, classification, ownership, contracts,
+  collections, redirects, and generated catalog inputs.
+- [\_generated/](../_generated/all_docs.rst): generated views; never hand-edit as source truth.
+- [architecture/](../architecture/README.md): long-lived design and package architecture.
+- [adr/](../adr/README.md): accepted architecture decisions.
+- [dec/](../dec/README.md): tooling and process decisions under accepted architecture.
+- [guides/](../guides/README.md): accepted methods, how-to procedures, and reference guides.
+- [operations/](../operations/notice.md): CI, release, registry, blueprint, and operational notices.
+- [planning/](../planning/README.md): planning state that has not become current behavior.
+- [portal/](../portal/README.md): audience navigation and collection presentation.
+- [studies/](../studies/README.md): exploratory material before promotion.
+- [zones/](../zones/README.md): zone-level navigation.
 
 ---
 
-## Core Design
+## Onboarding Documents
 
-- **00/** Onboarding: STATUS, DOC_AUDIT, QUICK_START (sections in `01_QUICK_START/`), EXAMPLES_FAQ,
-  EXAMPLES_FAQ_APPENDIX (sections in 03_EXAMPLES_FAQ_APPENDIX/).
-- **01/** Architecture: LAYERS_DSL (sections in 01_LAYERS_DSL/), CONCURRENCY_GRAPH.
-- **02/** Types: CORE_TYPES_SPEC (sections in 01_CORE_TYPES_SPEC/), ADVANCED_TYPES.
-- **03/** Implementation: CORE, DI_SYSTEM, UTILITIES, HOOKS_PLUGINS, TESTING,
-  IMPLEMENTATION_APPENDIX.
-- **04/** Advanced: COMPILATION_CACHE, LIFECYCLE_DIAGNOSTICS (sections in
-  02_LIFECYCLE_DIAGNOSTICS/).
-- **05/** Guide: IMPLEMENTATION_GUIDE + PHASE1..PHASE4 (PHASE1/PHASE4 split into section folders).
-- **06/** Policy: OPTIMIZATION_STRATEGY, POLICY_ENGINE.
-
----
-
-## ADRs
-
-- **current/**: Active ADRs; primary file per ADR, with optional section folders for appendices.
-- **archive/**: Superseded ADRs retained for history.
-- **reports/**: Audit report and supporting analysis sections.
-
-See [ADR Index (di-effect-core)](../adr/adr-index.md) for the canonical list and status.
+- [Getting Started](getting-started.md): first checkout, host environment, task worktree, first
+  proof, and finish path.
+- [How to Read SSOT Documentation](how-to-read.md): kernel-first reading protocol by time, role, and
+  subject closure.
+- [SSOT Documentation Structure](doc-structure.md): docs tree, surface roles, and metadata placement
+  mechanics.
+- [Rules Overview](rules-overview.md): Sphinx-friendly rule-system entry without duplicating rule
+  authority.
+- [Guidelines Overview](guidelines-overview.md): Sphinx-friendly engineering guideline map.
+- [Contributing](contributing.md): branch roles, implementation loop, docs edits, checks, commits,
+  and review.
 
 ---
 
-## Guides
+## Control Surfaces
 
-- [**reference/**](../guides/reference/): Quick ref, cheatsheet, glossary, runbooks (large docs
-  split into section folders).
-- [**design/**](../guides/design/): Style guide, organization (style guide split into section
-  folder).
-- [**usage/**](../guides/usage/): Code examples, migration, enterprise (migration + application
-  patterns split into section folders).
-- [**fp/**](../guides/fp/): Functional patterns.
-- [**perf/**](../guides/perf/): Benchmarks, tuning, monitoring (metrics + troubleshooting split into
-  section folders).
-- [**data-platform/**](../guides/data-platform/): DSL, adapters, connectors, PIT/CDC, operations
-  (large guides split into section folders).
+Primary DocOS control owners:
+
+- [registry.toml](../_meta/registry.toml): canonical document list and document IDs.
+- [contracts.toml](../_meta/contracts.toml): quality contracts by path pattern.
+- [taxonomy.toml](../_meta/taxonomy.toml): document domains and default classification.
+- [collections.toml](../_meta/collections.toml): audience and topic groupings.
+- [ownership.toml](../_meta/ownership.toml): owner and review cadence.
+- [redirects.toml](../_meta/redirects.toml): stable redirects for moved documents.
+- [catalog.json](../_meta/catalog.json): generated machine catalog.
+- [agent_manifest.json](../_meta/agent_manifest.json): generated agent-facing index.
+
+Editing an existing registered document usually changes only the owner document plus focused proof.
+Adding, removing, or moving a document changes the control surfaces too; regenerate or check
+generated artifacts through the `di-effect docs ...` command plane.
 
 ---
 
-## Statistics
+## Format Rules
 
-- **Counts**: see [REGISTRY - Document Registry (SSOT)](../operations/registry-guide.md) for
-  canonical doc counts and identifiers.
-- **Metrics**: see `var/artifacts/docs/metrics.json` for size and link stats.
+- Use ATX headings and do not jump heading levels.
+- Keep tables narrow; use lists when prose would create wide cells.
+- Let the repository normalizer place thematic breaks; do not use `---` as metadata punctuation.
+- Use `README.md` for true directory indexes.
+- Use lowercase `kebab-case.md` for ordinary Markdown documents.
+- Keep the required metadata block immediately after H1 with top-level single-line bullets.
+- Keep Markdown native; do not add MyST or Sphinx directives to `.md` source files.
+
+---
+
+## Validation
+
+Use focused checks for onboarding edits:
+
+```bash
+di-effect docs normalize markdown thematic-breaks --check docs/onboarding
+di-effect docs check governance naming docs/onboarding
+di-effect docs check governance registry-validation docs/onboarding
+di-effect docs check quality ssot-metadata docs/onboarding
+di-effect docs check content doc-anchors docs/onboarding
+di-effect docs check fast docs/onboarding
+```
+
+Use `di-effect docs artifacts control --check` when registry or generated DocOS artifacts are in
+scope.

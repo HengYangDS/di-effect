@@ -79,4 +79,5 @@ ignores:
 - dist/**
 - build/**
 - .tox/**
+- .gitlab-ci-local/**
 - docs/_generated/**

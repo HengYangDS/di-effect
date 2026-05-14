@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-031-field-capability-absorption
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-26
+decision_version: 2.0
+decision_changed: 2026-01-26
+record_reviewed: 2026-05-13
+summary: No-Facade Field Capability Absorption
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-031: No-Facade Field Capability Absorption
@@ -8,10 +18,10 @@ Date: 2026-04-14
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P0
 - **Status**: Accepted
-- **Last Updated**: 2026-03-01
 - **Decision Date**: 2026-01-26
-- **Updated**: 2026-01-26
-- **Latest Version**: 2.0
+- **Decision Version**: 2.0
+- **Decision Change Date**: 2026-01-26
+- **Record Review Date**: 2026-05-13
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core / capability
   absorption
 - **Constraints**: See [Constraints](#constraints)
@@ -47,7 +57,7 @@ Date: 2026-04-14
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
-- [Version History](#version-history)
+- [Decision Change Ledger](#decision-change-ledger)
 
 ---
 
@@ -277,12 +287,12 @@ Notes:
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                |
-| ------- | ---------- | ------------------------------------- |
-| 2.0     | 2026-01-26 | Absorb capabilities and remove facade |
-| 1.0     | 2026-01-26 | Field facade integration (superseded) |
+| Version | Date       | Change Class | Authority Delta                       | Impact                                                          | Evidence                                                                     |
+| ------- | ---------- | ------------ | ------------------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| 2.0     | 2026-01-26 | Amended      | Absorb capabilities and remove facade | Changes active ruling while preserving the decision identity.   | [Decision](#decision) + [Rationale](#rationale)                              |
+| 1.0     | 2026-01-26 | Superseded   | Field facade integration (superseded) | Transfers current authority to the superseding decision record. | frontmatter supersession + [Decision Change Ledger](#decision-change-ledger) |
 
 [ref-1]: ../../../packages/di-effect-core/src/di_effect_core/graph/core.py
 [ref-2]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py

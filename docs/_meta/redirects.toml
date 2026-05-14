@@ -6,55 +6,6 @@ updated = "2026-03-27"
 compatibility_window_releases = 1
 
 [[redirects]]
-from = "core/00/"
-to = "core/framework-overview.md"
-match = "prefix"
-remove_after_release = "vNext"
-reason = "core onboarding aggregation"
-
-[[redirects]]
-from = "core/01/"
-to = "core/architecture-layers.md"
-match = "prefix"
-remove_after_release = "vNext"
-reason = "core architecture aggregation"
-
-[[redirects]]
-from = "core/02/"
-to = "core/type-system.md"
-match = "prefix"
-remove_after_release = "vNext"
-reason = "core type-system aggregation"
-
-[[redirects]]
-from = "core/03/"
-to = "core/implementation-reference.md"
-match = "prefix"
-remove_after_release = "vNext"
-reason = "core implementation aggregation"
-
-[[redirects]]
-from = "core/04/"
-to = "core/lifecycle-and-diagnostics.md"
-match = "prefix"
-remove_after_release = "vNext"
-reason = "core lifecycle aggregation"
-
-[[redirects]]
-from = "core/05/"
-to = "core/implementation-roadmap.md"
-match = "prefix"
-remove_after_release = "vNext"
-reason = "core roadmap aggregation"
-
-[[redirects]]
-from = "core/06/"
-to = "core/implementation-roadmap.md"
-match = "prefix"
-remove_after_release = "vNext"
-reason = "optimization and policy sections moved into roadmap aggregation"
-
-[[redirects]]
 from = "guides/data-platform/00_INTRO/"
 to = "guides/data-platform/README.md"
 match = "prefix"
@@ -219,24 +170,6 @@ from = "operations/blueprint/bp-016-p8-final-acceptance-and-baseline-freeze.md"
 to = "operations/blueprint/bp-016-acceptance-closeout-and-baseline-freeze.md"
 remove_after_release = "vNext"
 reason = "semantic naming live-debt retirement blueprint rename"
-
-[[redirects]]
-from = "adr/reports/adr-audit-report/aar-021-target-end-state-final-design.md"
-to = "adr/reports/adr-audit-report/aar-021-target-architecture.md"
-remove_after_release = "vNext"
-reason = "semantic naming live-debt retirement ADR audit rename"
-
-[[redirects]]
-from = "adr/reports/adr-audit-report/aar-028-post-029-adrs-current.md"
-to = "adr/reports/adr-audit-report/aar-028-post-029-adr-snapshot.md"
-remove_after_release = "vNext"
-reason = "semantic naming live-debt retirement ADR audit rename"
-
-[[redirects]]
-from = "adr/reports/adr-audit-report/aar-029-final-adr-shape-current.md"
-to = "adr/reports/adr-audit-report/aar-029-adr-set-shape-snapshot.md"
-remove_after_release = "vNext"
-reason = "semantic naming live-debt retirement ADR audit rename"
 
 [[redirects]]
 from = "adr/current/"

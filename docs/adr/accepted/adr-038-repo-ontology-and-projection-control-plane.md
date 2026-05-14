@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-038-repo-ontology-and-projection-control-plane
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-03-26
+decision_version: 1.0
+decision_changed: 2026-03-26
+record_reviewed: 2026-05-13
+summary: Repo Ontology and Projection Control Plane
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-038: Repo Ontology and Projection Control Plane
@@ -9,11 +19,11 @@ Date: 2026-04-14
 - **Priority**: P0
 - **Status**: Accepted
 - **Decision Date**: 2026-03-26
-- **Updated**: 2026-03-26
-- **Latest Version**: 1.0
+- **Decision Version**: 1.0
+- **Decision Change Date**: 2026-03-26
+- **Record Review Date**: 2026-05-13
 - **Scope**: [di-effect](../../../README.md) / Global / Repository Architecture
 - **Constraints**: See [Constraints](#constraints)
-- **Last Updated**: 2026-03-26
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines repo-wide ontology and control-plane semantics; the
@@ -39,7 +49,7 @@ Date: 2026-04-14
 - [Impact Assessment](#impact-assessment)
 - [Alternatives](#alternatives)
 - [References](#references)
-- [Version History](#version-history)
+- [Decision Change Ledger](#decision-change-ledger)
 
 ---
 
@@ -221,11 +231,11 @@ planes: `Truth`, `Rule`, `Realization`, `Proof`, and `State`.
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                                           |
-| ------- | ---------- | ---------------------------------------------------------------- |
-| 1.0     | 2026-03-26 | Initial repo-wide ontology and projection control-plane decision |
+| Version | Date       | Change Class | Authority Delta                                                  | Impact                                                             | Evidence                                                        |
+| ------- | ---------- | ------------ | ---------------------------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------- |
+| 1.0     | 2026-03-26 | Accepted     | Initial repo-wide ontology and projection control-plane decision | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
 [ref-1]: ../../guides/reference/documentation-operating-model.md
 [ref-2]: ../../guides/reference/documentation-system-adoption.md

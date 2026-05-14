@@ -1,11 +1,11 @@
-# Minimal human-authored config template (TOML)
+# Minimal research config template (TOML)
 schema_version = 1
-name = "example"
+name = "research-dossier"
 
 [owner]
-team = "platform"
-contact = "team@example.com"
+team = "research-maintainers"
+contact = "research@example.com"
 
 [settings]
 enabled = true
-retry_count = 3
+retry_count = 0

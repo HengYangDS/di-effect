@@ -304,7 +304,7 @@ def _render_task_line(
     meta.extend(_task_coordination_meta(coordination))
     files = task.get('files') or []
     if files:
-        meta.append('files: {}'.format(', '.join(files)))
+        meta.append('files: {}'.format(preview_tokens(files, limit=5, overflow='count')))
     line = '- [{}] {}'.format(task['id'], task['title'])
     if meta:
         line += ' ({})'.format(', '.join(meta))

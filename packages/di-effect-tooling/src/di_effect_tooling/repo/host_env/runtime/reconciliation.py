@@ -16,6 +16,8 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_core.runtime.fingerprints.filesystem import file_content_digest
+from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.repo.host_env.contract import HostEnvContract
 from di_effect_tooling.repo.host_env.contract import load_host_env_contract
 from di_effect_tooling.repo.host_env.runtime.interpreter import resolve_host_env_python_state
@@ -25,6 +27,9 @@ from di_effect_tooling.repo.host_env.runtime.requirements_sync import (
     resolve_host_env_requirements_state,
 )
 from di_effect_tooling.repo.host_env.runtime.status import HostEnvStatus
+from di_effect_tooling.repo.runtime.command_plane_registry.model.constants import (
+    COMMAND_PLANE_PUBLIC_ENTRYPOINT,
+)
 
 # ============================================================================
 # Types and Constants
@@ -149,6 +154,12 @@ def _resolve_host_env_status(
         require_requirements_sync=require_requirements_sync,
         python_fingerprint_helper=_python_fingerprint,
     )
+    command_issues: Tuple[str, ...] = ()
+    if requirements_synced and not sync_issues:
+        command_issues = _resolve_host_env_command_issues(
+            contract,
+            ensure_command=sync_requirements,
+        )
     return _build_host_env_status(
         contract=contract,
         manager=manager,
@@ -158,7 +169,7 @@ def _resolve_host_env_status(
         requirements_synced=requirements_synced,
         sync_proof_path=sync_proof_path,
         requirements_hash=requirements_hash,
-        issues=sync_issues,
+        issues=(*sync_issues, *command_issues),
     )
 
 
@@ -174,6 +185,8 @@ def _build_host_env_status(
     requirements_hash: str,
     issues: Tuple[str, ...],
 ) -> HostEnvStatus:
+    command_path = _host_env_command_shim_path(contract)
+    command_ready = _host_env_command_shim_matches(contract, command_path=command_path)
     return HostEnvStatus(
         contract=contract,
         manager=manager,
@@ -185,8 +198,96 @@ def _build_host_env_status(
         requirements_synced=requirements_synced,
         sync_proof_path=sync_proof_path,
         requirements_hash=requirements_hash,
+        command_path=str(command_path),
+        command_ready=command_ready,
         issues=issues,
     )
+
+
+def _resolve_host_env_command_issues(
+    contract: HostEnvContract,
+    *,
+    ensure_command: bool,
+) -> Tuple[str, ...]:
+    command_path = _host_env_command_shim_path(contract)
+    if ensure_command:
+        try:
+            _write_host_env_command_shim(contract, command_path=command_path)
+        except OSError as exc:
+            return (f'Failed to write canonical host env command shim: {command_path}: {exc}',)
+    if _host_env_command_shim_matches(contract, command_path=command_path):
+        return ()
+    return (
+        'Canonical host env command shim is missing or stale: '
+        f'{command_path}. Run `di-effect env apply` to refresh it.',
+    )
+
+
+def _host_env_command_shim_path(contract: HostEnvContract) -> Path:
+    env_root = contract.manifest_path.parent / '.pixi' / 'envs' / contract.env_name
+    if os.name == 'nt':
+        return env_root / 'Scripts' / f'{COMMAND_PLANE_PUBLIC_ENTRYPOINT}.cmd'
+    return env_root / 'bin' / COMMAND_PLANE_PUBLIC_ENTRYPOINT
+
+
+def _host_env_command_shim_matches(
+    contract: HostEnvContract,
+    *,
+    command_path: Path,
+) -> bool:
+    if not _host_env_root_command_path(contract).is_file():
+        return False
+    if not command_path.is_file():
+        return False
+    try:
+        if read_text(command_path) != _render_host_env_command_shim(contract):
+            return False
+        if os.name != 'nt' and command_path.stat().st_mode & 0o111 == 0:
+            return False
+    except OSError:
+        return False
+    return True
+
+
+def _write_host_env_command_shim(
+    contract: HostEnvContract,
+    *,
+    command_path: Path,
+) -> None:
+    expected = _render_host_env_command_shim(contract)
+    if command_path.is_file():
+        try:
+            if read_text(command_path) == expected and (
+                os.name == 'nt' or command_path.stat().st_mode & 0o111 != 0
+            ):
+                return
+        except OSError:
+            pass
+    write_text(command_path, expected, ensure_parent=True)
+    if os.name != 'nt':
+        command_path.chmod(0o755)
+
+
+def _render_host_env_command_shim(contract: HostEnvContract) -> str:
+    if os.name == 'nt':
+        root = str(contract.root)
+        return (
+            '@echo off\r\n'
+            f'set "DI_EFFECT_REPO_ROOT={root}"\r\n'
+            f'"%DI_EFFECT_REPO_ROOT%\\{COMMAND_PLANE_PUBLIC_ENTRYPOINT}" %*\r\n'
+        )
+    root = _quote_posix_shell(str(contract.root))
+    return (
+        '#!/bin/sh\n'
+        'set -eu\n'
+        f'DI_EFFECT_REPO_ROOT={root}\n'
+        'export DI_EFFECT_REPO_ROOT\n'
+        f'exec "${{DI_EFFECT_REPO_ROOT}}/{COMMAND_PLANE_PUBLIC_ENTRYPOINT}" "$@"\n'
+    )
+
+
+def _host_env_root_command_path(contract: HostEnvContract) -> Path:
+    return contract.root / COMMAND_PLANE_PUBLIC_ENTRYPOINT
 
 
 def _resolve_host_env_preconditions(
@@ -277,6 +378,15 @@ def _normalize_manager_identity(value: str) -> str:
     if name.endswith('.exe'):
         return name[:-4]
     return name
+
+
+def _quote_posix_shell(value: str) -> str:
+    if not value:
+        return "''"
+    safe_chars = set('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-/=:')
+    if all(char in safe_chars for char in value):
+        return value
+    return "'" + value.replace("'", "'\\''") + "'"
 
 
 def _hash_file(path: Path) -> str:

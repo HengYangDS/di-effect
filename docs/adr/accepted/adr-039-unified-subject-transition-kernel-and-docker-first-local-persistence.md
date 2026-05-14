@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-039-unified-subject-transition-kernel-and-docker-first-local-persistence
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-04-07
+decision_version: 1.1
+decision_changed: 2026-04-19
+record_reviewed: 2026-05-13
+summary: Unified Subject-Transition Kernel and Docker-First Local Persistence
+supersedes:
+superseded_by:
+links:
 ---
 
 # ADR-039: Unified Subject-Transition Kernel and Docker-First Local Persistence
@@ -9,11 +19,11 @@ Date: 2026-04-14
 - **Priority**: P0
 - **Status**: Accepted
 - **Decision Date**: 2026-04-07
-- **Updated**: 2026-04-19
-- **Latest Version**: 1.1
+- **Decision Version**: 1.1
+- **Decision Change Date**: 2026-04-19
+- **Record Review Date**: 2026-05-13
 - **Scope**: [di-effect](../../../README.md) / Global / Repository Kernel
 - **Constraints**: See [Constraints](#constraints)
-- **Last Updated**: 2026-04-19
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR compresses repo-wide governance, collaboration, and local runtime
@@ -224,12 +234,12 @@ collaborative capability. Removing historical second-authority residue does not.
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                                               |
-| ------- | ---------- | -------------------------------------------------------------------- |
-| 1.1     | 2026-04-19 | Clarify durable execution boundary vs external orchestrator adapters |
-| 1.0     | 2026-04-07 | Initial acceptance of the subject-transition kernel and persistence  |
+| Version | Date       | Change Class | Authority Delta                                                      | Impact                                                             | Evidence                                                        |
+| ------- | ---------- | ------------ | -------------------------------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------- |
+| 1.1     | 2026-04-19 | Clarified    | Clarify durable execution boundary vs external orchestrator adapters | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Rationale](#rationale)                 |
+| 1.0     | 2026-04-07 | Accepted     | Initial acceptance of the subject-transition kernel and persistence  | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
 [ref-1]: ../../operations/blueprint/bp-024-full-mechanism-coverage-and-convergence-map.md
 [ref-2]: ../../guides/reference/docker-first-runtime-governance-roadmap.md

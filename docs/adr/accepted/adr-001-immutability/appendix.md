@@ -149,7 +149,9 @@ class Computation:
     hooks: Tuple[Any, ...] = ()
 ```
 
-#### Simple value objects - [`di_effect_compat.runtime.attrs.frozen`](../../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py)
+#### Simple value objects - di_effect_compat.runtime.attrs.frozen
+
+See [`di_effect_compat.runtime.attrs.frozen`][ref-2].
 
 ```python
 from di_effect_compat.runtime.attrs import frozen
@@ -222,3 +224,4 @@ MapBackend microbench results are defined in [ADR-029](../adr-029-mapbackend-str
 System-level targets remain in "Performance and Stability Targets".
 
 [ref-1]: ../../../../packages/di-effect-compat/src/di_effect_compat/runtime/map_backend.py
+[ref-2]: ../../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py

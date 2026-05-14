@@ -52,42 +52,6 @@ All Docs
    ../adr/adr-dependency-map
    ../adr/adr-index
    ../adr/archive/adr-019-visualization
-   ../adr/reports/adr-audit-report
-   ../adr/reports/adr-audit-report/aar-001-executive-intent
-   ../adr/reports/adr-audit-report/aar-002-first-principles-frame
-   ../adr/reports/adr-audit-report/aar-003-hard-constraints-and-optimization-objectives
-   ../adr/reports/adr-audit-report/aar-004-decision-precedence
-   ../adr/reports/adr-audit-report/aar-005-optimization-model
-   ../adr/reports/adr-audit-report/aar-006-non-goals
-   ../adr/reports/adr-audit-report/aar-007-scope-and-inputs
-   ../adr/reports/adr-audit-report/aar-008-method-overview
-   ../adr/reports/adr-audit-report/aar-009-analysis-trace-evidence-walkthrough
-   ../adr/reports/adr-audit-report/aar-010-archive-adr-delta-analysis-historical-inputs
-   ../adr/reports/adr-audit-report/aar-011-core-invariants-non-negotiables
-   ../adr/reports/adr-audit-report/aar-012-mece-axes
-   ../adr/reports/adr-audit-report/aar-013-mece-and-overlap-diagnostics
-   ../adr/reports/adr-audit-report/aar-014-merge-split-and-new-adr-assessment
-   ../adr/reports/adr-audit-report/aar-015-proof-obligations-and-quality-gates
-   ../adr/reports/adr-audit-report/aar-016-ci-verification-matrix
-   ../adr/reports/adr-audit-report/aar-017-gap-register
-   ../adr/reports/adr-audit-report/aar-018-ssot-drift-scan-core-guides
-   ../adr/reports/adr-audit-report/aar-019-design-corrections
-   ../adr/reports/adr-audit-report/aar-020-field-metaphor-audit
-   ../adr/reports/adr-audit-report/aar-021-target-architecture
-   ../adr/reports/adr-audit-report/aar-022-pipeline-dsl-and-orchestration-alignment-extension-only
-   ../adr/reports/adr-audit-report/aar-023-integration-architecture-pattern-set
-   ../adr/reports/adr-audit-report/aar-024-adapter-template-canonical
-   ../adr/reports/adr-audit-report/aar-025-minimal-app-workflow-and-anti-patterns
-   ../adr/reports/adr-audit-report/aar-026-constraint-to-adr-traceability-matrix
-   ../adr/reports/adr-audit-report/aar-027-optimization-mapping-before-to-after
-   ../adr/reports/adr-audit-report/aar-028-post-029-adr-snapshot
-   ../adr/reports/adr-audit-report/aar-029-adr-set-shape-snapshot
-   ../adr/reports/adr-audit-report/aar-030-adr-ordering-plan
-   ../adr/reports/adr-audit-report/aar-031-future-adr-extension-guide
-   ../adr/reports/adr-audit-report/aar-032-next-step-plan-sustainment-and-expansion
-   ../adr/reports/adr-audit-report/aar-033-conclusion
-   ../adr/reports/adr-audit-report/aar-034-acceptance-summary
-   ../adr/reports/adr-audit-report/aar-035-execution-status
    ../adr/templates/adr-template
    ../api/di_effect_cli
    ../api/di_effect_core
@@ -97,51 +61,26 @@ All Docs
    ../api/index
    ../architecture/README
    ../architecture/architecture-layers
-   ../architecture/architecture-layers/architecture-overview
-   ../architecture/architecture-layers/concurrency-model
-   ../architecture/architecture-layers/core-components
-   ../architecture/architecture-layers/data-flow-and-dsl
-   ../architecture/architecture-layers/five-layer-architecture
-   ../architecture/architecture-layers/module-dependencies-and-extensions
    ../architecture/framework-overview
-   ../architecture/framework-overview-foundations-and-concepts
-   ../architecture/framework-overview-quick-start-and-api-reference
-   ../architecture/framework-overview-quick-start-and-examples
    ../architecture/implementation-reference
-   ../architecture/implementation-reference/core-type-implementation
-   ../architecture/implementation-reference/core-type-implementation-appendix
-   ../architecture/implementation-reference/dependency-injection-system-implementation
-   ../architecture/implementation-reference/hooks-and-plugin-system
-   ../architecture/implementation-reference/testing-and-acceptance-standards
-   ../architecture/implementation-reference/utility-implementations
-   ../architecture/implementation-roadmap
-   ../architecture/implementation-roadmap/observability-implementation-guide
-   ../architecture/implementation-roadmap/phase-1-mvp-implementation
-   ../architecture/implementation-roadmap/phase-2-core-features-implementation
-   ../architecture/implementation-roadmap/phase-3-advanced-features-implementation
-   ../architecture/implementation-roadmap/phase-4-production-ready-implementation
-   ../architecture/implementation-roadmap/policy-engine
-   ../architecture/implementation-roadmap/type-system-implementation-guide
-   ../architecture/implementation-roadmap/unified-optimization-strategy
    ../architecture/lifecycle-and-diagnostics
-   ../architecture/lifecycle-and-diagnostics-health-checks
-   ../architecture/lifecycle-and-diagnostics-runtime
+   ../architecture/planning-boundary
    ../architecture/type-system
-   ../architecture/type-system/computation-injector-and-supporting-types
-   ../architecture/type-system/core-spec-and-generic-constraints
-   ../architecture/type-system/effect-and-monad-laws
    ../dec/README
    ../dec/accepted/dec-001-open-spec-governance
-   ../dec/accepted/dec-002-architecture-tooling-structurizr
    ../dec/accepted/dec-003-architecture-tooling-likec4
    ../dec/accepted/dec-004-architecture-checks-python
-   ../dec/accepted/dec-006-enterprise-agentic-control-plane
-   ../dec/accepted/dec-007-provider-boundary-and-single-master-enforcement
    ../dec/accepted/dec-008-openspec-only-sdd-toolchain
    ../dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection
    ../dec/accepted/dec-010-whole-repo-structural-compression-and-reuse-first-execution
    ../dec/accepted/dec-011-single-command-plane-and-directive-driven-convergence
+   ../dec/archive/dec-002-architecture-tooling-structurizr
    ../dec/archive/dec-005-superseded-sdd-tooling-selection
+   ../dec/archive/dec-006-enterprise-agentic-control-plane
+   ../dec/archive/dec-007-provider-boundary-and-single-master-enforcement
+   ../dec/dec-code-links
+   ../dec/dec-dependency-map
+   ../dec/dec-index
    ../dec/templates/dec-template
    ../guides/README
    ../guides/data-platform/README
@@ -173,6 +112,7 @@ All Docs
    ../guides/reference/archive/control-plane-unified-operating-baseline
    ../guides/reference/autonomous-execution
    ../guides/reference/cli-config-precedence
+   ../guides/reference/decision-record-operating-model
    ../guides/reference/developer-cheatsheet
    ../guides/reference/docker-first-runtime-governance-roadmap
    ../guides/reference/documentation-operating-model
@@ -237,6 +177,8 @@ All Docs
    ../operations/ci-checklist
    ../operations/ci-contract
    ../operations/closeout/kernel-convergence-closeout
+   ../operations/decision-record-closeout-plan
+   ../operations/decision-record-system-audit
    ../operations/deployment-checklist
    ../operations/notice
    ../operations/registry-guide
@@ -302,255 +244,10 @@ All Docs
    ../planning/next-steps-roadmap-appendix
    ../portal/README
    ../studies/README
-   ../studies/archive/control-plane-operating-model-v1
-   ../studies/creative-mode-template
-   ../studies/platform/governance/README
-   ../studies/platform/governance/access-access-masking
-   ../studies/platform/governance/access-audit-report
-   ../studies/platform/governance/access-isolation
-   ../studies/platform/governance/access-job-governance
-   ../studies/platform/governance/access-query-governance
-   ../studies/platform/governance/access-readme
-   ../studies/platform/governance/advanced-backtest-traceability
-   ../studies/platform/governance/advanced-calendar-alignment
-   ../studies/platform/governance/advanced-calendars
-   ../studies/platform/governance/advanced-change-freeze
-   ../studies/platform/governance/advanced-contract-tests
-   ../studies/platform/governance/advanced-cross-region-strategy
-   ../studies/platform/governance/advanced-dependency-drills
-   ../studies/platform/governance/advanced-event-orchestration
-   ../studies/platform/governance/advanced-feature-service
-   ../studies/platform/governance/advanced-incident-response
-   ../studies/platform/governance/advanced-key-lifecycle
-   ../studies/platform/governance/advanced-market-structure
-   ../studies/platform/governance/advanced-platform-value
-   ../studies/platform/governance/advanced-portal-self-service
-   ../studies/platform/governance/advanced-readme
-   ../studies/platform/governance/advanced-readme-alt
-   ../studies/platform/governance/advanced-retention-legal-hold
-   ../studies/platform/governance/advanced-retirement
-   ../studies/platform/governance/advanced-retirement-notice-windows
-   ../studies/platform/governance/audit-accountability-access
-   ../studies/platform/governance/audit-api-version-retention
-   ../studies/platform/governance/audit-data-map-export
-   ../studies/platform/governance/audit-error-budget-lineage
-   ../studies/platform/governance/audit-masking-sampling
-   ../studies/platform/governance/audit-readme
-   ../studies/platform/governance/compliance-backup-restore
-   ../studies/platform/governance/compliance-export-compliance
-   ../studies/platform/governance/compliance-governance-kpis
-   ../studies/platform/governance/compliance-readme
-   ../studies/platform/governance/compliance-reconciliation
-   ../studies/platform/governance/compliance-streaming-ha
-   ../studies/platform/governance/cost-anomaly-alerts
-   ../studies/platform/governance/cost-canary-dual-write
-   ../studies/platform/governance/cost-change-announcements
-   ../studies/platform/governance/cost-readme
-   ../studies/platform/governance/cost-requirements-backlog
-   ../studies/platform/governance/cost-tier-rules
-   ../studies/platform/governance/cost-workload-classification
-   ../studies/platform/governance/delivery-deliverables-closeout
-   ../studies/platform/governance/delivery-metrics-risks-cadence
-   ../studies/platform/governance/delivery-operations-handover
-   ../studies/platform/governance/delivery-pilot-launch
-   ../studies/platform/governance/delivery-readme
-   ../studies/platform/governance/delivery-training-enablement
-   ../studies/platform/governance/executive-summary
-   ../studies/platform/governance/observability-anomaly-self-healing
-   ../studies/platform/governance/observability-caching-nearline
-   ../studies/platform/governance/observability-chaos-drills
-   ../studies/platform/governance/observability-data-map-sync
-   ../studies/platform/governance/observability-feature-model-monitoring
-   ../studies/platform/governance/observability-readme
-   ../studies/platform/governance/observability-schema-registry
-   ../studies/platform/governance/observability-security-baseline
-   ../studies/platform/governance/observability-sla-metrics
-   ../studies/platform/governance/observability-tenant-onboarding
-   ../studies/platform/governance/operations-drill-checklist
-   ../studies/platform/governance/operations-flow-control
-   ../studies/platform/governance/operations-health-alerts
-   ../studies/platform/governance/operations-health-score
-   ../studies/platform/governance/operations-incident-escalation
-   ../studies/platform/governance/operations-metric-definitions
-   ../studies/platform/governance/operations-readme
-   ../studies/platform/governance/operations-risk-monitoring
-   ../studies/platform/governance/operations-runbook-template
-   ../studies/platform/governance/products-batch
-   ../studies/platform/governance/products-consumer-mapping
-   ../studies/platform/governance/products-data-map-entity
-   ../studies/platform/governance/products-e2e-example
-   ../studies/platform/governance/products-hot-path
-   ../studies/platform/governance/products-pit-semantics
-   ../studies/platform/governance/products-readme
-   ../studies/platform/governance/quality-ingest-matrix
-   ../studies/platform/governance/quality-lineage-events
-   ../studies/platform/governance/quality-naming-versioning
-   ../studies/platform/governance/quality-quality-drift
-   ../studies/platform/governance/quality-quality-gates
-   ../studies/platform/governance/quality-readme
-   ../studies/platform/governance/quality-research-prod-consistency
-   ../studies/platform/governance/references-glossary
-   ../studies/platform/governance/references-readme
-   ../studies/platform/governance/release-billing-capacity
-   ../studies/platform/governance/release-cost-attribution
-   ../studies/platform/governance/release-delivery-package
-   ../studies/platform/governance/release-maturity
-   ../studies/platform/governance/release-performance-replay
-   ../studies/platform/governance/release-readme
-   ../studies/platform/governance/release-release-acceptance
-   ../studies/platform/governance/release-replay-orchestration
-   ../studies/platform/governance/sla-change-impact
-   ../studies/platform/governance/sla-data-map-fields
-   ../studies/platform/governance/sla-readme
-   ../studies/platform/governance/sla-sla-baselines
-   ../studies/platform/governance/sla-sla-contracts
-   ../studies/platform/governance/sla-trading-sessions
-   ../studies/platform/governance/sla-vendor-failover
-   ../studies/platform/index
-   ../studies/vendors/dolphindb/README
-   ../studies/vendors/dolphindb/diagnostics-capacity
-   ../studies/vendors/dolphindb/diagnostics-import-throughput
-   ../studies/vendors/dolphindb/diagnostics-multi-model-mapping
-   ../studies/vendors/dolphindb/diagnostics-perf-profiling
-   ../studies/vendors/dolphindb/diagnostics-readme
-   ../studies/vendors/dolphindb/diagnostics-script-versioning
-   ../studies/vendors/dolphindb/diagnostics-streaming-cep
-   ../studies/vendors/dolphindb/executive-summary
-   ../studies/vendors/dolphindb/export-downstream-consumption
-   ../studies/vendors/dolphindb/export-exchange-formats
-   ../studies/vendors/dolphindb/export-governance-templates-note
-   ../studies/vendors/dolphindb/export-readme
-   ../studies/vendors/dolphindb/export-training-data
-   ../studies/vendors/dolphindb/fit-assessment-assessment
-   ../studies/vendors/dolphindb/fit-assessment-capabilities
-   ../studies/vendors/dolphindb/fit-assessment-overview
-   ../studies/vendors/dolphindb/fit-assessment-readme
-   ../studies/vendors/dolphindb/fit-assessment-release-highlights
-   ../studies/vendors/dolphindb/fit-assessment-sdk-plugins
-   ../studies/vendors/dolphindb/fit-assessment-streaming-batch
-   ../studies/vendors/dolphindb/fit-assessment-upgrade-risks
-   ../studies/vendors/dolphindb/fit-assessment-version-facts
-   ../studies/vendors/dolphindb/integration-alignment-di-effect
-   ../studies/vendors/dolphindb/integration-architecture
-   ../studies/vendors/dolphindb/integration-catalog-security
-   ../studies/vendors/dolphindb/integration-data-models
-   ../studies/vendors/dolphindb/integration-decision-matrices
-   ../studies/vendors/dolphindb/integration-ecosystem
-   ../studies/vendors/dolphindb/integration-end-to-end-path
-   ../studies/vendors/dolphindb/integration-integration-map
-   ../studies/vendors/dolphindb/integration-ops-checklists
-   ../studies/vendors/dolphindb/integration-performance-security
-   ../studies/vendors/dolphindb/integration-promotion-checklist
-   ../studies/vendors/dolphindb/integration-readme-03
-   ../studies/vendors/dolphindb/integration-readme-11
-   ../studies/vendors/dolphindb/integration-roadmap-acceptance
-   ../studies/vendors/dolphindb/integration-streaming-patterns
-   ../studies/vendors/dolphindb/monitoring-capacity-estimation
-   ../studies/vendors/dolphindb/monitoring-dashboard
-   ../studies/vendors/dolphindb/monitoring-domain-dictionary
-   ../studies/vendors/dolphindb/monitoring-interface-contracts
-   ../studies/vendors/dolphindb/monitoring-multi-cluster-collab
-   ../studies/vendors/dolphindb/monitoring-ops-scripts
-   ../studies/vendors/dolphindb/monitoring-partition-tuning
-   ../studies/vendors/dolphindb/monitoring-readme
-   ../studies/vendors/dolphindb/monitoring-regression-scenarios
-   ../studies/vendors/dolphindb/monitoring-release-mechanism
-   ../studies/vendors/dolphindb/monitoring-resource-governance
-   ../studies/vendors/dolphindb/operations-delivery-flow
-   ../studies/vendors/dolphindb/operations-ingest-standardization
-   ../studies/vendors/dolphindb/operations-metadata-isolation
-   ../studies/vendors/dolphindb/operations-productization-service
-   ../studies/vendors/dolphindb/operations-readme
-   ../studies/vendors/dolphindb/operations-release-management
-   ../studies/vendors/dolphindb/operations-runbook
-   ../studies/vendors/dolphindb/operations-schema-evolution
-   ../studies/vendors/dolphindb/operations-sli-slo
-   ../studies/vendors/dolphindb/optimization-patch-backfill
-   ../studies/vendors/dolphindb/optimization-performance-tuning
-   ../studies/vendors/dolphindb/optimization-pit-cdc
-   ../studies/vendors/dolphindb/optimization-query-optimization
-   ../studies/vendors/dolphindb/optimization-readme
-   ../studies/vendors/dolphindb/optimization-subscription-fault-tolerance
-   ../studies/vendors/dolphindb/phase-execution-phase0-assess
-   ../studies/vendors/dolphindb/phase-execution-phase1-evidence
-   ../studies/vendors/dolphindb/phase-execution-phase1-execution
-   ../studies/vendors/dolphindb/phase-execution-phase1-poc
-   ../studies/vendors/dolphindb/phase-execution-phase2-pilot
-   ../studies/vendors/dolphindb/phase-execution-phase3-scale
-   ../studies/vendors/dolphindb/phase-execution-phase4-optimize
-   ../studies/vendors/dolphindb/phase-execution-readme
-   ../studies/vendors/dolphindb/phase-execution-roadmap
-   ../studies/vendors/dolphindb/poc-planning-acceptance-metrics
-   ../studies/vendors/dolphindb/poc-planning-batch-stream-script
-   ../studies/vendors/dolphindb/poc-planning-evidence-pack
-   ../studies/vendors/dolphindb/poc-planning-execution-cadence
-   ../studies/vendors/dolphindb/poc-planning-forward-plan
-   ../studies/vendors/dolphindb/poc-planning-l1-checklist
-   ../studies/vendors/dolphindb/poc-planning-learning-path
-   ../studies/vendors/dolphindb/poc-planning-load-test-script
-   ../studies/vendors/dolphindb/poc-planning-readme
-   ../studies/vendors/dolphindb/poc-planning-source-onboarding
-   ../studies/vendors/dolphindb/poc-planning-strategy-batch-stream
-   ../studies/vendors/dolphindb/poc-planning-strategy-ecosystem
-   ../studies/vendors/dolphindb/poc-planning-strategy-engine
-   ../studies/vendors/dolphindb/poc-planning-strategy-modeling
-   ../studies/vendors/dolphindb/poc-planning-strategy-pipeline
-   ../studies/vendors/dolphindb/poc-planning-strategy-roadmap
-   ../studies/vendors/dolphindb/poc-planning-templates-ddl
-   ../studies/vendors/dolphindb/poc-planning-test-matrix
-   ../studies/vendors/dolphindb/poc-planning-validation-plan
-   ../studies/vendors/dolphindb/references-conclusion
-   ../studies/vendors/dolphindb/references-config-baselines
-   ../studies/vendors/dolphindb/references-glossary
-   ../studies/vendors/dolphindb/references-pitfalls
-   ../studies/vendors/dolphindb/references-query-isolation
-   ../studies/vendors/dolphindb/references-readme
-   ../studies/vendors/dolphindb/references-ssot-promotion
-   ../studies/vendors/dolphindb/scale-assumptions
-   ../studies/vendors/dolphindb/scale-cost-ops-governance
-   ../studies/vendors/dolphindb/scale-environment-release
-   ../studies/vendors/dolphindb/scale-index-late-data
-   ../studies/vendors/dolphindb/scale-multi-asset-models
-   ../studies/vendors/dolphindb/scale-multi-market-dr
-   ../studies/vendors/dolphindb/scale-readme
-   ../studies/vendors/dolphindb/scale-scale-out-strategy
-   ../studies/vendors/dolphindb/scale-sla-budget-gates
-   ../studies/vendors/dolphindb/services-audit-isolation
-   ../studies/vendors/dolphindb/services-contracts-versioning
-   ../studies/vendors/dolphindb/services-people-improvement
-   ../studies/vendors/dolphindb/services-quality-dictionary
-   ../studies/vendors/dolphindb/services-readme
-   ../studies/vendors/dolphindb/services-service-interfaces
-   ../studies/vendors/dolphindb/services-serving-views
-   ../studies/vendors/dolphindb/services-testing-gates
-   ../studies/vendors/dolphindb/technical-acceptance-optimizations
-   ../studies/vendors/dolphindb/technical-baseline-load-test
-   ../studies/vendors/dolphindb/technical-canary-rollback
-   ../studies/vendors/dolphindb/technical-capacity-baselines
-   ../studies/vendors/dolphindb/technical-consistency-quality
-   ../studies/vendors/dolphindb/technical-execution-checklist
-   ../studies/vendors/dolphindb/technical-lifecycle-tiers
-   ../studies/vendors/dolphindb/technical-observability-alerting
-   ../studies/vendors/dolphindb/technical-org-raci
-   ../studies/vendors/dolphindb/technical-readme
-   ../studies/vendors/dolphindb/technical-reference-blueprint
-   ../studies/vendors/dolphindb/technical-reliability-recovery
-   ../studies/vendors/dolphindb/technical-risk-migration
-   ../studies/vendors/dolphindb/technical-risks-capacity
-   ../studies/vendors/dolphindb/technical-schema-script-standards
-   ../studies/vendors/dolphindb/technical-security-access
-   ../studies/vendors/dolphindb/technical-tactical-plan
-   ../studies/vendors/dolphindb/technical-validation-matrix
-   ../studies/vendors/dolphindb/templates-ddl-cash-corp-actions
-   ../studies/vendors/dolphindb/templates-ddl-risk-nav
-   ../studies/vendors/dolphindb/templates-ddl-signals
-   ../studies/vendors/dolphindb/templates-load-test-skeleton
-   ../studies/vendors/dolphindb/templates-pipeline-skeleton
-   ../studies/vendors/dolphindb/templates-query-templates
-   ../studies/vendors/dolphindb/templates-readme
-   ../studies/vendors/dolphindb/templates-stream-engine-examples
-   ../studies/vendors/dolphindb/templates-streaming-ddl-core
-   ../studies/vendors/dolphindb/templates-streaming-quality
-   ../studies/vendors/dolphindb/templates-streaming-sql-cep
-   ../studies/vendors/index
+   ../studies/archive/README
+   ../studies/dossiers/README
+   ../studies/dossiers/dolphindb-evaluation
+   ../studies/dossiers/platform-governance-patterns
+   ../studies/research-lifecycle
+   ../studies/templates/research-dossier
    ../zones/README

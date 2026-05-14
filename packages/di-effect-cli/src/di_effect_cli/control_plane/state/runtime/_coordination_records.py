@@ -144,6 +144,7 @@ _ACTION_UPDATE_FIELDS = (
     *projection_fields(_ACTION_LIST_FIELDS, normalizer=sorted_list_tokens, default=[]),
 )
 _OBSERVED_STATUS_FIELDS = projection_fields(_OBSERVED_STATUS_TEXT_FIELDS, normalizer=text_token)
+_REOPENED_CLAIM_CONTINUITY_FIELDS = ('claim_reclaimable_observed_ts',)
 
 # ============================================================================
 # Private Helpers
@@ -264,9 +265,10 @@ def _synced_runtime_payload(
             record = payload
         if not bool(record.get('active')):
             cycle = max(1, positive_int_token(record.get('cycle'), default=1) + 1)
-            records[key] = _opened_runtime_record(
+            records[key] = _reopened_runtime_record(
                 action,
                 key,
+                previous_record=record,
                 seen_ts=seen_ts,
                 cycle=cycle,
                 coordination_policy=coordination_policy,
@@ -318,6 +320,46 @@ def _opened_runtime_record(
         seen_ts=seen_ts,
         coordination_policy=coordination_policy,
     )
+
+
+def _reopened_runtime_record(
+    action: Dict[str, object],
+    key: str,
+    *,
+    previous_record: Dict[str, object],
+    seen_ts: str,
+    cycle: int,
+    coordination_policy: Dict[str, int],
+) -> Dict[str, object]:
+    payload = _opened_runtime_record(
+        action,
+        key,
+        seen_ts=seen_ts,
+        cycle=cycle,
+        coordination_policy=coordination_policy,
+    )
+    if _same_observed_claim(previous_record, payload):
+        _copy_claim_continuity(payload, previous_record)
+    return payload
+
+
+def _same_observed_claim(
+    previous_record: Dict[str, object],
+    next_record: Dict[str, object],
+) -> bool:
+    return text_token(previous_record.get('claimed_by_agent_id')) == text_token(
+        next_record.get('claimed_by_agent_id')
+    ) and text_token(previous_record.get('claimed_ts')) == text_token(next_record.get('claimed_ts'))
+
+
+def _copy_claim_continuity(
+    payload: Dict[str, object],
+    previous_record: Dict[str, object],
+) -> None:
+    for field_name in _REOPENED_CLAIM_CONTINUITY_FIELDS:
+        value = previous_record.get(field_name)
+        if value and not payload.get(field_name):
+            payload[field_name] = value
 
 
 def _matching_runtime_record_key(

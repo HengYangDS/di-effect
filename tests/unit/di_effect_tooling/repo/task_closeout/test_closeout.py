@@ -76,6 +76,28 @@ def test_closeout_task_branch_preserves_landed_dirty_worktree(tmp_path: Path) ->
     assert preserved_ref.returncode == 0
 
 
+def test_closeout_task_branch_rejects_locked_landed_worktree(tmp_path: Path) -> None:
+    repo = init_repo(tmp_path)
+    create_task_branch(repo)
+    task_worktree = add_task_worktree(repo, tmp_path)
+    run_git(repo, 'merge', '--ff-only', 'task/demo')
+    run_git(
+        repo,
+        'worktree',
+        'lock',
+        '--reason',
+        'retained for external validation',
+        str(task_worktree),
+    )
+
+    with pytest.raises(RuntimeError, match='explicitly retained'):
+        closeout_module.closeout_task_branch(repo, branch_name='demo', delete=True)
+
+    assert task_worktree.exists()
+    retained_ref = run_git(repo, 'rev-parse', '--verify', 'refs/heads/task/demo', check=False)
+    assert retained_ref.returncode == 0
+
+
 def test_closeout_task_branch_prunes_stale_worktree_metadata_before_archiving(
     tmp_path: Path,
 ) -> None:
@@ -243,3 +265,60 @@ def test_record_closeout_execution_transition_forwards_resolved_transitions(
     assert calls['record'][1]['binding'].task_branch == 'task/demo'
     assert calls['record'][1]['binding'].checkout_root == str(worktree.resolve())
     assert calls['record'][1]['transitions'] == transitions
+
+
+def test_summarize_decision_closeout_classifies_decision_surfaces(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(
+        closeout_module,
+        '_git_changed_paths',
+        lambda *args, **kwargs: [
+            'docs/dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md',
+            'docs/dec/dec-code-links.md',
+            'docs/_generated/decision-graph.md',
+            'docs/guides/reference/decision-record-operating-model.md',
+            'packages/example.py',
+        ],
+    )
+    monkeypatch.setattr(
+        closeout_module,
+        '_git_show_text',
+        lambda *args, **kwargs: '\n'.join(
+            [
+                '# DEC-009: Worktree-First Local Collaboration and GitLab Projection',
+                '',
+                '## Decision Change Ledger',
+                '',
+                '| Version | Date       | Change Class | Authority Delta                         | Impact                                                         | Evidence |',
+                '| ------- | ---------- | ------------ | --------------------------------------- | -------------------------------------------------------------- | -------- |',
+                '| 1.4     | 2026-05-14 | Mechanized   | Mechanize stale-lease takeover evidence | Binds the ruling to enforcement, generated surfaces, or proof. | tests    |',
+            ]
+        ),
+    )
+
+    summary = closeout_module.summarize_decision_closeout(
+        tmp_path,
+        base_ref='base',
+        head_ref='HEAD',
+    )
+
+    assert summary.primary_record_paths == (
+        'docs/dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md',
+    )
+    assert summary.implementation_link_paths == ('docs/dec/dec-code-links.md',)
+    assert summary.generated_artifact_paths == ('docs/_generated/decision-graph.md',)
+    assert summary.governance_doc_paths == (
+        'docs/guides/reference/decision-record-operating-model.md',
+    )
+    assert summary.ledger_events == (
+        'DEC-009 1.4 2026-05-14 Mechanized: Mechanize stale-lease takeover evidence',
+    )
+    assert summary.risk_labels == (
+        'primary-record-change',
+        'decision-ledger-change',
+        'implementation-link-change',
+        'generated-artifact-change',
+        'decision-governance-doc-change',
+    )

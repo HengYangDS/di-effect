@@ -41,6 +41,9 @@ _SSOT_METADATA_ROOT_FALLBACK_TARGETS = (
     'docs/dec',
     'docs/planning',
 )
+_DECISION_DRIFT_RADAR_REPORT_JSON = 'var/reports/governance/decision-drift-radar.json'
+_DECISION_STALENESS_REPORT_JSON = 'var/reports/governance/decision-staleness-report.json'
+_DECISION_SPOT_CHECK_REPORT_JSON = 'var/reports/governance/decision-spot-check-report.json'
 
 # ============================================================================
 # Public API
@@ -54,6 +57,8 @@ def build_docs_and_reporting_steps(
     ssot_scan_targets_file: Optional[str],
     adr_targets: List[str],
     adr_targets_file: Optional[str],
+    dec_targets: List[str],
+    dec_targets_file: Optional[str],
     markdown_targets_for_checks: List[str],
     markdown_targets_file: Optional[str],
     mermaid_command: List[str],
@@ -131,6 +136,87 @@ def build_docs_and_reporting_steps(
             'Check ADR code links',
             build_docs_quality_check_command('adr-code-links'),
             requires=['docs_ssot_adr', 'packages'],
+        ),
+        build_policy_step(
+            'Check DEC metadata',
+            _with_targets_file(
+                build_docs_quality_check_command('dec-metadata', *dec_targets)
+                if dec_targets
+                else build_docs_quality_check_command('dec-metadata'),
+                dec_targets_file,
+            ),
+            requires=['docs_ssot_dec'],
+        ),
+        build_policy_step(
+            'Check DEC implementation links',
+            build_docs_quality_check_command('dec-code-links'),
+            requires=['docs_ssot_dec', 'packages'],
+        ),
+        build_policy_step(
+            'Check decision integrity',
+            build_docs_quality_check_command('decision-integrity'),
+            requires=['docs_ssot_adr', 'docs_ssot_dec'],
+        ),
+        build_policy_step(
+            'Check decision conflicts',
+            build_docs_quality_check_command('decision-conflicts'),
+            requires=['docs_ssot_adr', 'docs_ssot_dec'],
+        ),
+        build_policy_step(
+            'Check decision version guard',
+            build_docs_quality_check_command('decision-version-guard'),
+            requires=['docs_ssot_adr', 'docs_ssot_dec'],
+        ),
+        build_policy_step(
+            'Check decision artifacts',
+            build_docs_quality_check_command('decision-artifacts'),
+            requires=['docs_ssot_adr', 'docs_ssot_dec'],
+        ),
+        build_policy_step(
+            'Check decision family symmetry',
+            build_docs_quality_check_command('decision-family-symmetry'),
+            requires=['docs_ssot_adr', 'docs_ssot_dec'],
+        ),
+        build_policy_step(
+            'Check decision boundary',
+            build_docs_quality_check_command('decision-boundary'),
+            requires=['docs_ssot_adr', 'docs_ssot_dec'],
+        ),
+        build_policy_step(
+            'Report decision staleness',
+            build_docs_tool_command(
+                'decision',
+                'staleness',
+                '--review-window-days',
+                '90',
+                '--report-json',
+                _DECISION_STALENESS_REPORT_JSON,
+            ),
+            requires=['docs_ssot_adr', 'docs_ssot_dec'],
+        ),
+        build_policy_step(
+            'Report decision drift radar',
+            build_docs_tool_command(
+                'decision',
+                'drift',
+                '--base-ref',
+                'origin/dev',
+                '--head-ref',
+                'HEAD',
+                '--report-json',
+                _DECISION_DRIFT_RADAR_REPORT_JSON,
+            ),
+            requires=['docs_ssot_adr', 'docs_ssot_dec'],
+        ),
+        build_policy_step(
+            'Report decision spot check',
+            build_docs_tool_command(
+                'decision',
+                'spot-check',
+                '--report-json',
+                _DECISION_SPOT_CHECK_REPORT_JSON,
+            ),
+            requires=['docs_ssot_adr', 'docs_ssot_dec'],
         ),
         build_policy_step(
             'Check superseded ADR references',

@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-04-09"
+updated = "2026-05-14"
 
 [root]
 # Explicit root-level files allowed to use non-default config formats.
@@ -96,6 +96,7 @@ disallowed = [
 allowed_files = [
   "docs/_meta/agent_manifest.json",
   "docs/_meta/catalog.json",
+  "docs/_meta/decision_record_manifest.json",
   "var/reports/compliance/format-compliance.json",
   "var/reports/governance/governance-mapping.json",
   ".ai/mcp/mcp.json",

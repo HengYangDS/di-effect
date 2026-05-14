@@ -22,6 +22,12 @@ def _sync_repo_local_mcp_after_checkout(
 ) -> None:
     """Best-effort repo-local MCP convergence after one checkout change."""
     local_clients = _load_repo_local_mcp_clients_module()
+    if not _has_existing_repo_local_mcp_target(
+        local_clients=local_clients,
+        repo_root=repo_root,
+        emit_warning=emit_warning,
+    ):
+        return
     try:
         inspection = local_clients.inspect_repo_local_configs(
             root=repo_root,
@@ -56,3 +62,29 @@ def _sync_repo_local_mcp_after_checkout(
     error = str(result.get('error') or '').strip()
     if error:
         emit_warning(f'Post-checkout repo-local MCP sync failed: {error}')
+
+
+def _has_existing_repo_local_mcp_target(
+    *,
+    local_clients: object,
+    repo_root: Path,
+    emit_warning: Callable[[str], None],
+) -> bool:
+    """Return whether checkout-time MCP repair should inspect and sync configs."""
+    try:
+        targets = tuple(local_clients.repo_local_config_paths(root=repo_root))
+    except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as exc:
+        emit_warning(
+            f'Post-checkout repo-local MCP target discovery failed: '
+            f'{str(exc).strip() or exc.__class__.__name__}'
+        )
+        return False
+    return any(_path_is_file(path) for path in targets)
+
+
+def _path_is_file(path: object) -> bool:
+    """Return whether one candidate path is an existing file."""
+    try:
+        return Path(path).is_file()
+    except (OSError, TypeError, ValueError):
+        return False

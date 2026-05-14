@@ -33,6 +33,8 @@ def _build_base_steps(context: PolicyStepContext) -> List[PolicyStep]:
             ssot_scan_targets_file=context.get('ssot_scan_targets_file'),
             adr_targets=context['adr_targets'],
             adr_targets_file=context.get('adr_targets_file'),
+            dec_targets=context['dec_targets'],
+            dec_targets_file=context.get('dec_targets_file'),
             markdown_targets_for_checks=context['markdown_targets_for_checks'],
             markdown_targets_file=context.get('markdown_targets_file'),
             mermaid_command=context['mermaid_command'],

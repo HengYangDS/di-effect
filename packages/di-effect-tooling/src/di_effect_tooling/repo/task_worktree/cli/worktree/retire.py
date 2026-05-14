@@ -1,4 +1,4 @@
-"""Retire one landed task worktree and archive the local task ref.
+"""Retire one task worktree and archive the local task ref.
 
 Responsibility: expose task-worktree retirement as one package-owned CLI surface.
 Usage: invoke from the unified `di-effect repo ...` command plane or focused package tests.
@@ -33,7 +33,7 @@ from di_effect_tooling.repo.task_worktree.retirement import retire_task_worktree
 # ============================================================================
 
 app = typer.Typer(
-    help='Retire one landed task worktree and archive the backing local task ref.',
+    help='Retire one clean task worktree and archive the backing local task ref.',
     add_completion=False,
 )
 
@@ -43,6 +43,12 @@ _DELETE_OPTION = typer.Option(
     help='Delete the local task ref after archive + bundle verification succeed.',
 )
 
+_PRESERVE_UNLANDED_OPTION = typer.Option(
+    False,
+    '--preserve-unlanded',
+    help='Allow preservation-only cleanup for a clean task branch that is not landed.',
+)
+
 
 @app.command()
 def run(
@@ -50,6 +56,7 @@ def run(
     branch: str = TASK_BRANCH_ARGUMENT,
     archive_root: Optional[str] = ARCHIVE_ROOT_OPTION,
     expected_primary_branch: Optional[str] = EXPECTED_PRIMARY_BRANCH_OPTION,
+    preserve_unlanded: bool = _PRESERVE_UNLANDED_OPTION,
     delete: bool = _DELETE_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
@@ -78,6 +85,7 @@ def _run(args: object, *, current_root: Path) -> int:
             archive_root=resolved_archive_root,
             expected_primary_branch=str(getattr(args, 'expected_primary_branch', '') or '').strip()
             or None,
+            preserve_unlanded=bool(getattr(args, 'preserve_unlanded', False)),
             delete=bool(getattr(args, 'delete', False)),
         )
     except (RuntimeError, ValueError) as exc:

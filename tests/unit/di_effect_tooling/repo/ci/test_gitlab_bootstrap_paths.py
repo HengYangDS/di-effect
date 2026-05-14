@@ -310,3 +310,23 @@ def test_hosted_ci_changed_path_filters_do_not_swallow_git_failures(surface: Pat
         not in content
     )
     assert 'fail-closed' in content
+
+
+@pytest.mark.parametrize('surface', _HOSTED_CI_SURFACES)
+def test_hosted_ci_mcp_smoke_scope_excludes_plain_openspec_docs(surface: Path) -> None:
+    content = _read_surface(surface)
+
+    assert '^(openspec/|' not in content
+    assert 'docs/guides/reference/spec-workflow\\.md' not in content
+    assert (
+        'packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/toolchain_probe\\.py'
+        not in content
+    )
+    assert (
+        'packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/container_mcp_smoke\\.py'
+        in content
+    )
+    assert (
+        'packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native\\.py' in content
+    )
+    assert 'packages/di-effect-tooling/src/di_effect_tooling/mcp/' in content

@@ -34,6 +34,9 @@ def append_json_schema_shape_errors(
         errors.append(f'{path}: schema must be a mapping')
         return
     schema_map = mapping_or_empty(schema)
+    if 'const' in schema_map and payload != schema_map.get('const'):
+        errors.append(f'{path}: expected constant {schema_map.get("const")!r}')
+        return
     schema_type = schema_map.get('type')
     if schema_type == 'object':
         _validate_schema_object(
@@ -94,6 +97,30 @@ def _validate_schema_object(
                 required_property_messages=required_property_messages,
             )
     additional = schema.get('additionalProperties')
+    _validate_schema_additional_properties(
+        payload_mapping,
+        properties,
+        additional,
+        path,
+        errors,
+        required_property_messages=required_property_messages,
+    )
+
+
+def _validate_schema_additional_properties(
+    payload_mapping: Mapping[str, object],
+    properties: Mapping[str, object],
+    additional: object,
+    path: str,
+    errors: List[str],
+    *,
+    required_property_messages: bool,
+) -> None:
+    if additional is False:
+        for key in payload_mapping:
+            if key not in properties:
+                errors.append(f'{path}: unexpected key "{key}"')
+        return
     if not isinstance(additional, MappingABC):
         return
     for key, value in payload_mapping.items():
@@ -125,6 +152,9 @@ def _validate_schema_array(
     if not isinstance(payload, list):
         errors.append(f'{path}: expected array')
         return
+    min_items = schema.get('minItems')
+    if isinstance(min_items, int) and len(payload) < min_items:
+        errors.append(f'{path}: array length below minimum')
     items_schema = schema.get('items')
     if not isinstance(items_schema, MappingABC):
         return

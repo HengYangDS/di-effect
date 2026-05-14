@@ -30,10 +30,8 @@ _SENSITIVE_RULES = (
     {
         'service': 'openspec',
         'prefixes': (
-            'openspec/',
-            'packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/toolchain_probe.py',
+            'packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/container_mcp_smoke.py',
             'packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native.py',
-            'docs/guides/reference/spec-workflow.md',
         ),
     },
     {
@@ -92,6 +90,11 @@ def resolve_configured_required_services(
     if environ is None:
         return required
     return [name for name in required if _service_is_configured_for_environment(name, environ)]
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _string_env_map(environ: Mapping[str, str]) -> Dict[str, str]:

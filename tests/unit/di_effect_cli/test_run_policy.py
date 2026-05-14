@@ -40,6 +40,8 @@ def test_run_policy_list_json() -> None:
     assert payload['steps']
     labels = {step['label'] for step in payload['steps']}
     assert 'Check ADR code links' in labels
+    assert 'Check DEC implementation links' in labels
+    assert 'Check decision integrity' in labels
 
 
 def test_run_policy_list_json_bypasses_implicit_frontloaded_scope_resolution(

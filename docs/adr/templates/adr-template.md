@@ -1,15 +1,29 @@
-# ADR-0000: [English Title]
+---
+id: ADR-000-short-slug
+kind: ADR
+status: Draft
+owner: architecture-committee
+date: YYYY-MM-DD
+decision_version: 1.0
+decision_changed: YYYY-MM-DD
+record_reviewed: YYYY-MM-DD
+summary: '[one-line summary]'
+supersedes:
+superseded_by:
+links:
+---
+
+# ADR-000: [English Title]
 
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P0 | P1 | P2
 - **Status**: Draft
-- **Status Options**: Draft | Accepted | Superseded
 - **Decision Date**: YYYY-MM-DD
-- **Updated**: YYYY-MM-DD
-- **Latest Version**: X.Y
+- **Decision Version**: 1.0
+- **Decision Change Date**: YYYY-MM-DD
+- **Record Review Date**: YYYY-MM-DD
 - **Scope**: [System] / [Core | Module | Global] / [Subsystem]
 - **Constraints**: See [Constraints](#constraints)
-- **Last Updated**: 2026-03-01
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: \[One sentence describing the boundary (avoid duplication with "Scope";
@@ -22,6 +36,11 @@
 >
 > **Usage**: \[Start from invariants and assumptions, then constraints and design; state explicit
 > in/out-of-scope; remove optional sections instead of labeling them; keep SSOT references\]
+>
+> **Operating Model**: Follow [Decision Record Operating Model][ref-2].
+>
+> **Authoring Command**: Prefer
+> `di-effect docs decision create ADR --title "..." --decision-date YYYY-MM-DD` for new records.
 
 ---
 
@@ -71,7 +90,7 @@ Trigger checklist (create an ADR if any apply):
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
-- [Version History](#version-history)
+- [Decision Change Ledger](#decision-change-ledger)
 
 ---
 
@@ -348,7 +367,7 @@ Remove this section if scoring is not needed.
 
 ## References
 
-- **ADR-0000**: [Relation/Dependency note]
+- **ADR-000**: [Relation/Dependency note]
 - **Official documentation**: [Canonical reference link]
 
 ---
@@ -400,15 +419,41 @@ Remove this section if scoring is not needed.
 
 ---
 
-## Version History
+## Author Checklist
 
-Keep 3-5 milestone entries. Use reverse chronological order (newest first). Record minor versions
-only (X.Y); roll patch-level fixes into the minor entry. Use `YYYY-MM-DD` in the Date column.
+- [ ] Refresh generated ADR/DEC indexes and dependency maps with `di-effect docs decision refresh`.
+- [ ] For semantic updates after acceptance, run
+  `di-effect docs decision transaction --from-version ...`, review the planned transition, then
+  rerun with `--apply`.
+- [ ] Run `di-effect docs check quality adr-metadata`.
+- [ ] Run `di-effect docs check quality adr-code-links`.
+- [ ] Run `di-effect docs check quality decision-integrity`.
+- [ ] Run `di-effect docs check quality decision-conflicts`.
+- [ ] Run `di-effect docs check quality decision-family-symmetry`.
+- [ ] Run `di-effect docs check quality decision-boundary`.
 
-| Version | Date       | Change                               |
-| ------- | ---------- | ------------------------------------ |
-| 2.1     | YYYY-MM-DD | Consolidation and consistency rollup |
-| 2.0     | YYYY-MM-DD | Major upgrade/restructure            |
-| 1.0     | YYYY-MM-DD | Initial version                      |
+---
+
+## Decision Change Ledger
+
+This ledger records semantic changes to the ruling, not editorial maintenance. Use reverse
+chronological order. Record minor versions only (`X.Y`); editorial-only changes update
+`Record Review Date` without adding a ledger row.
+
+For semantic updates after acceptance, use `di-effect docs decision transaction --from-version ...`
+first, then rerun with `--apply`. The lower-level `di-effect docs decision update` command remains
+available for scripted update workflows that already provide an explicit `--dry-run` or reviewed
+write path. Evidence must point to a resolvable body section, spec, proof, registry, or review
+artifact. Authority Delta must state the concrete authority change.
+
+Before closeout, run `di-effect docs check quality decision-version-guard` and regenerate derived
+decision artifacts with `di-effect docs check quality decision-artifacts --update-derived`.
+
+| Version | Date       | Change Class | Authority Delta                      | Impact                                                             | Evidence                                                        |
+| ------- | ---------- | ------------ | ------------------------------------ | ------------------------------------------------------------------ | --------------------------------------------------------------- |
+| 2.1     | YYYY-MM-DD | Clarified    | Consolidation and consistency rollup | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Rationale](#rationale)                 |
+| 2.0     | YYYY-MM-DD | Amended      | Major upgrade or restructure         | Changes active ruling while preserving the decision identity.      | repo/path/to/proof.md#heading-anchor                            |
+| 1.0     | YYYY-MM-DD | Accepted     | Initial ruling                       | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
 [ref-1]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-2]: ../../guides/reference/decision-record-operating-model.md

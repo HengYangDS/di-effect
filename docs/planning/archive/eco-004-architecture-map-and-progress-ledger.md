@@ -297,7 +297,6 @@ Path (single runtime truth throughout):
 | 2.16    | 2026-02-08 | Refresh next actions (data-platform gate + artifact hygiene)                                           |
 | 2.15    | 2026-02-08 | Add cross-scenario convergence map and build target policy gate                                        |
 | 2.14    | 2026-02-07 | Refresh policy gate evidence after CSV options SSOT update and doc count update                        |
-| 2.14    | 2026-02-07 | Refresh policy gate evidence after CSV options SSOT update                                             |
 | 2.13    | 2026-02-07 | Expand Tao/contracts/tools/applications narrative with scenario substrate and data-platform reference. |
 | 2.12    | 2026-02-06 | Normalize evidence references to var/evidence                                                          |
 | 2.11    | 2026-02-06 | Reassert var/evidence as canonical evidence root                                                       |

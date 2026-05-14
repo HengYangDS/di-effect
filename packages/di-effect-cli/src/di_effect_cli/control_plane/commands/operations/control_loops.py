@@ -115,7 +115,7 @@ def run_autopilot(args: RuntimeNamespace) -> int:
     if not agent_id:
         return fail(AGENT_ID_REQUIRED_MESSAGE)
     paths = get_paths()
-    session_error = shared_checkout_session_error(paths.root)
+    session_error = shared_checkout_session_error(paths.root, current_agent_id=agent_id)
     if session_error:
         return fail(session_error)
     checkout_error = autopilot_checkout_error(current_root=paths.root)
@@ -148,10 +148,13 @@ def finalize_runtime_event_observation(
     )
 
 
-def shared_checkout_session_error(current_root: object = None) -> str:
+def shared_checkout_session_error(
+    current_root: object = None, current_agent_id: object = None
+) -> str:
     """Return shared-worktree agent-session conflicts for the current checkout."""
     return runtime.shared_checkout_session_error(
         current_root=current_root,
+        current_agent_id=current_agent_id,
         deps=_control_loop_runtime_deps(),
     )
 
@@ -369,7 +372,7 @@ def _pulse_agent(
     """Refresh agent heartbeat and lease timestamps."""
     runtime_paths: DynamicValue = paths if paths is not None else get_paths()
     snapshot = resolve_control_plane_snapshot(paths=runtime_paths)
-    session_error = shared_checkout_session_error(runtime_paths.root)
+    session_error = shared_checkout_session_error(runtime_paths.root, current_agent_id=agent_id)
     _refresh_pulse_presence(agent_id, snapshot=snapshot, progress=progress)
     post_refresh_snapshot = resolve_control_plane_snapshot(paths=runtime_paths)
     convergence_error = convergence_action_error(
@@ -431,7 +434,7 @@ def _touch_agent_lease_files(agent_id: str, *, paths: DynamicValue) -> List[str]
         if lease.get('agent') != agent_id:
             continue
         try:
-            touch_lease_file(lease['path'], paths=paths)
+            touch_lease_file(lease['path'], paths=paths, current_agent_id=agent_id)
         except OSError:
             continue
         touched.append(lease['task_id'])

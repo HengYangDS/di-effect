@@ -145,6 +145,15 @@ def authoritative_repo_local_profile(profile: str = '') -> str:
     return str(DEFAULT_PROFILE or '').strip()
 
 
+def repo_local_config_paths(*, root: Path, raw_targets: object = None) -> Tuple[Path, ...]:
+    """Return repo-local MCP config target paths without rendering MCP payloads."""
+    root_path = Path(root).resolve()
+    return tuple(
+        _path_value(target_spec.get('path'))
+        for target_spec in _resolve_local_target_specs(root_path, raw_targets)
+    )
+
+
 def inspect_repo_local_configs(
     *,
     root: Path,

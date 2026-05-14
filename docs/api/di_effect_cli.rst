@@ -12,9 +12,7 @@ Subpackages
 -----------
 
 .. autosummary::
-   :toctree: _autosummary
-   :recursive:
 
-   di_effect_cli.control_plane
-   di_effect_cli.doctor
-   di_effect_cli.resources
+   control_plane
+   doctor
+   resources

@@ -1,24 +1,28 @@
 ---
 id: DEC-001-open-spec-governance
+kind: DEC
 status: accepted
-owner: unassigned
+owner: architecture-committee
 date: 2026-03-08
-updated: 2026-03-24
+decision_version: 1.1
+decision_changed: 2026-05-12
+record_reviewed: 2026-05-13
 summary: Adopt OpenSpec as the repo-local governance layer with capability specs and folder-per-change workflow.
 supersedes:
 superseded_by:
 links:
-
-  - openspec/specs/change-lifecycle/spec.md
-  - openspec/specs/official-surface-reuse/spec.md
-  - openspec/specs/taxonomy-governance/spec.md
 ---
 
-# OpenSpec Governance
+# DEC-001: OpenSpec Governance
 
-- **Last Updated**: 2026-03-24
+- **Decision Makers**: Architecture Committee | Repository Steward
 - **Status**: Accepted
-- **Reference map**: [DEC Index](../README.md)
+- **Decision Date**: 2026-03-08
+- **Decision Version**: 1.1
+- **Decision Change Date**: 2026-05-12
+- **Record Review Date**: 2026-05-13
+- **Scope**: OpenSpec governance | Change workflow | Capability specs
+- **Reference map**: [DEC Index](../dec-index.md)
 
 ## Summary
 
@@ -38,8 +42,8 @@ links:
 
 ## Context
 
-- The repo has core architecture ADRs (`ADR-001` through `ADR-037`) under the
-  [ADR index](../../adr/adr-index.md), covering framework design decisions.
+- The repo has accepted architecture ADRs under the [ADR index](../../adr/adr-index.md), covering
+  framework, repository-kernel, and package-ontology decisions.
 - A spec-delta gate in [`spec_deltas.py`][ref-1] enforces that code changes include corresponding
   OpenSpec artifacts.
 - OpenSpec provides a lightweight, repo-first governance layer aligned with the official workflow
@@ -78,8 +82,8 @@ links:
 
 ## Alternatives Considered
 
-- SpecKit (GitHub) — rejected; heavyweight, rigid phase gates, Python setup (see DEC-08).
-- SpecFact — rejected; optional DevOps adapter, not needed as core governance (see DEC-08).
+- SpecKit (GitHub) — rejected; heavyweight, rigid phase gates, Python setup (see DEC-008).
+- SpecFact — rejected; optional DevOps adapter, not needed as core governance (see DEC-008).
 
 ---
 
@@ -100,6 +104,15 @@ links:
 - Capability lifecycle: [`openspec/specs/change-lifecycle/spec.md`][ref-4]
 - Official surface reuse: [`openspec/specs/official-surface-reuse/spec.md`][ref-5]
 - Capability topology: [`openspec/specs/taxonomy-governance/spec.md`][ref-6]
+
+---
+
+## Decision Change Ledger
+
+| Version | Date       | Change Class | Authority Delta                              | Impact                                                                | Evidence                                                        |
+| ------- | ---------- | ------------ | -------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------- |
+| 1.1     | 2026-05-12 | Amended      | Normalize DEC metadata and OpenSpec boundary | Changes active ruling while preserving the decision identity.         | frontmatter + [Decision Change Ledger](#decision-change-ledger) |
+| 1.0     | 2026-03-24 | Accepted     | Initial accepted OpenSpec governance record  | Establishes initial tooling/process authority for the declared scope. | [Context](#context) + [Decision](#decision)                     |
 
 [ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/spec_deltas.py
 [ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/spec_deltas.py

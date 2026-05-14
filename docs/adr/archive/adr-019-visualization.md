@@ -1,6 +1,16 @@
 ---
-Status: stable
-Date: 2026-04-14
+id: ADR-019-visualization
+kind: ADR
+status: superseded
+owner: architecture-committee
+date: 2026-01-21
+decision_version: 3.0
+decision_changed: 2026-01-26
+record_reviewed: 2026-05-13
+summary: Dependency Graph Visualization
+supersedes:
+superseded_by: ADR-018
+links:
 ---
 
 # ADR-019: Dependency Graph Visualization
@@ -8,10 +18,11 @@ Date: 2026-04-14
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P2
 - **Status**: Superseded
-- **Last Updated**: 2026-03-01
 - **Decision Date**: 2026-01-21
-- **Updated**: 2026-01-26
-- **Latest Version**: 3.0
+- **Decision Version**: 3.0
+- **Decision Change Date**: 2026-01-26
+- **Record Review Date**: 2026-05-13
+- **Superseded By**: ADR-018
 - **Scope**: di-effect-core / Module / graph tooling
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
@@ -39,7 +50,7 @@ Date: 2026-04-14
 **Continued**:
 
 - [References](#references)
-- [Version History](#version-history)
+- [Decision Change Ledger](#decision-change-ledger)
 
 ---
 
@@ -116,9 +127,9 @@ as a single SSOT in ADR-018. This ADR remains only as a historical pointer.
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                       |
-| ------- | ---------- | -------------------------------------------- |
-| 3.0     | 2026-01-26 | Restore ADR template sections and invariants |
-| 1.0     | 2026-01-21 | Initial visualization interface              |
+| Version | Date       | Change Class | Authority Delta                              | Impact                                                             | Evidence                                                        |
+| ------- | ---------- | ------------ | -------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------- |
+| 3.0     | 2026-01-26 | Superseded   | Restore ADR template sections and invariants | Transfers current authority to the superseding decision record.    | [Decision](#decision) + [Rationale](#rationale)                 |
+| 1.0     | 2026-01-21 | Accepted     | Initial visualization interface              | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |

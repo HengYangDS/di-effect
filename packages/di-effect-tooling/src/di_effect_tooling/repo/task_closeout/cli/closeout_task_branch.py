@@ -29,6 +29,7 @@ from di_effect_tooling.cli.runtime_support.contracts.task_lifecycle import (
 from di_effect_tooling.cli.runtime_support.contracts.task_lifecycle import TASK_BRANCH_ARGUMENT
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
 from di_effect_tooling.repo.runtime.paths.root import repo_root
+from di_effect_tooling.repo.task_closeout.closeout import TaskCloseoutDecisionSummary
 from di_effect_tooling.repo.task_closeout.closeout import closeout_task_branch
 
 # ============================================================================
@@ -150,4 +151,25 @@ def _run(args: object, *, current_root: Path) -> int:
     emit_line(
         f'Primary checkout remains on {result.primary_status.expected_branch}: {result.primary_status.primary_worktree.path.as_posix()}'
     )
+    if result.decision_summary is not None:
+        _emit_decision_summary(result.decision_summary)
     return 0
+
+
+def _emit_decision_summary(summary: TaskCloseoutDecisionSummary) -> None:
+    emit_line(
+        'Decision closeout summary: primary_records={} generated_artifacts={} '
+        'implementation_links={} governance_docs={} metadata={} ledger_events={} risk={}'.format(
+            len(summary.primary_record_paths),
+            len(summary.generated_artifact_paths),
+            len(summary.implementation_link_paths),
+            len(summary.governance_doc_paths),
+            len(summary.metadata_paths),
+            len(summary.ledger_events),
+            ','.join(summary.risk_labels),
+        )
+    )
+    if summary.ledger_events:
+        emit_line('Decision ledger events: {}'.format('; '.join(summary.ledger_events)))
+    if summary.changed_paths:
+        emit_line('Decision surface paths: {}'.format(', '.join(summary.changed_paths[:8])))

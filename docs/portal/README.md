@@ -1,11 +1,11 @@
 ---
 Status: stable
-Date: 2026-04-14
+Date: 2026-05-14
 ---
 
 # di-effect Documentation Portal
 
-- **Last Updated**: 2026-03-24
+- **Last Updated**: 2026-05-14
 - **Status**: Active
 
 > **Start here.** This page is the single entry point for all project documentation, spanning every
@@ -33,16 +33,16 @@ with its own contracts, ownership, and quality gates.
 
 ### Core Documentation (docs)
 
-| Sub-zone                  | Entry point                                                 | Description                                     |
-| ------------------------- | ----------------------------------------------------------- | ----------------------------------------------- |
-| **Architecture** (7 docs) | [Framework Overview](../architecture/framework-overview.md) | Normative design layers, type system, lifecycle |
-| **Guides** (70 docs)      | [Guides Index](../guides/README.md)                         | Data-platform, reference, usage guides          |
-| **ADR** (80 docs)         | [ADR Index](../adr/README.md)                               | Architecture Decision Records                   |
-| **DEC** (9 docs)          | [DEC Index](../dec/README.md)                               | Design & Engineering Conventions                |
-| **Operations** (32 docs)  | [CI Contract](../operations/ci-contract.md)                 | CI, deployment, blueprint, agentic workspace    |
-| **Planning** (54 docs)    | [Planning Index](../planning/README.md)                     | Cutover, ecosystem, IR plans                    |
-| **Research** (257 docs)   | [Research Index](../studies/README.md)                      | Platform studies, vendor evaluations            |
-| **Onboarding** (6 docs)   | [Getting Started](../onboarding/getting-started.md)         | New-user paths and contribution guides          |
+| Sub-zone                  | Entry point                                                 | Description                                                  |
+| ------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------ |
+| **Architecture** (7 docs) | [Framework Overview](../architecture/framework-overview.md) | Derived package architecture, layers, type system, lifecycle |
+| **Guides** (70 docs)      | [Guides Index](../guides/README.md)                         | Data-platform, reference, usage guides                       |
+| **ADR**                   | [ADR Index](../adr/adr-index.md)                            | Architecture Decision Records                                |
+| **DEC**                   | [DEC Index](../dec/dec-index.md)                            | Tooling and process decisions                                |
+| **Operations** (32 docs)  | [CI Contract](../operations/ci-contract.md)                 | CI, deployment, blueprint, agentic workspace                 |
+| **Planning** (54 docs)    | [Planning Index](../planning/README.md)                     | Cutover, ecosystem, IR plans                                 |
+| **Research** (257 docs)   | [Research Index](../studies/README.md)                      | Platform studies, vendor evaluations                         |
+| **Onboarding** (6 docs)   | [Getting Started](../onboarding/getting-started.md)         | New-user paths and contribution guides                       |
 
 ### Governance & Rules (rules)
 
@@ -59,7 +59,9 @@ with its own contracts, ownership, and quality gates.
 | [Skills Index](../../skills/README.md)                                                      | Skill definitions for the agentic team model                                                               |
 | [Skill Interface Example](../../skills/di-effect-ssot-doc-governance/agents/interface.yaml) | Representative machine-consumable skill spec; the full family lives under `skills/*/agents/interface.yaml` |
 
-### Specifications ([`openspec/`](../../openspec/))
+### Specifications (openspec/)
+
+See [`openspec/`](../../openspec/).
 
 | Entry point                                           | Description                                                       |
 | ----------------------------------------------------- | ----------------------------------------------------------------- |
@@ -95,7 +97,7 @@ Collections group related documents that span multiple zones around a topic or a
 | Collection                | Entry point                                                    | Scope                                                                    |
 | ------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | **Getting Started**       | [Onboarding](../onboarding/getting-started.md)                 | New-user path across onboarding + architecture                           |
-| **Architecture**          | [Framework Overview](../architecture/framework-overview.md)    | Core design docs                                                         |
+| **Architecture**          | [Framework Overview](../architecture/framework-overview.md)    | Derived architecture reading surfaces                                    |
 | **Operations**            | [CI Contract](../operations/ci-contract.md)                    | CI, deployment, agentic workspace                                        |
 | **Decisions**             | [ADR Index](../adr/README.md)                                  | ADRs + DECs                                                              |
 | **Agent Operating Model** | [Agent Guide](../../rules/agents/agents.md)                    | Agent protocols across the rules and guides surfaces                     |

@@ -14,6 +14,7 @@ from typing import List
 from typing import Optional
 
 from di_effect_tooling.repo.module_layout.policy_parsing import context_spec
+from di_effect_tooling.repo.module_layout.rules.definitions import _collect_binding_records
 from di_effect_tooling.repo.module_layout.rules.definitions import _public_definition_records
 from di_effect_tooling.repo.module_layout.rules.definitions import _public_reference_binding_records
 from di_effect_tooling.repo.module_layout.rules.definitions import _public_symbol_records
@@ -81,6 +82,43 @@ def symbol_section_violations(
     return issues
 
 
+def private_symbol_section_violations(
+    tree: ast.Module,
+    lines: List[str],
+    context: str,
+    schema: dict,
+    *,
+    targeted: bool = False,
+) -> List[str]:
+    """Return private-symbol violations in public API sections."""
+    if context != 'library' or not targeted:
+        return []
+    resolved_context = context_spec(schema, context) if isinstance(schema, dict) else None
+    if not isinstance(resolved_context, dict):
+        return []
+    order = resolved_context.get('order')
+    if not isinstance(order, list):
+        return []
+    aliases = schema.get('aliases', {}) if isinstance(schema, dict) else {}
+    if not isinstance(aliases, dict):
+        aliases = {}
+
+    issues: List[str] = []
+    for name, line in _collect_binding_records(tree.body):
+        if not _is_private_surface_name(name):
+            continue
+        section = _section_name_for_line(
+            lines,
+            line,
+            context=context,
+            order=order,
+            aliases=aliases,
+        )
+        if section == 'Public API':
+            issues.append(f'Private symbol "{name}" must not live in the Public API section')
+    return issues
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -117,3 +155,7 @@ def _value_symbol_section_issue(name: str, section: str) -> Optional[str]:
     if section in {'Module State', 'Private Helpers', 'Types and Constants'}:
         return None
     return f'Public symbol "{name}" must live in the Types and Constants section'
+
+
+def _is_private_surface_name(name: str) -> bool:
+    return name.startswith('_') and not name.startswith('__')

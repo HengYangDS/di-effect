@@ -42,6 +42,8 @@
 - Keep the project interpreter on the canonical pixi host env (or the path printed by
   `di-effect env python --ensure`). Do not create repo-root `uv` project SDKs; they materialize
   `.venv/` and `uv.lock` beside the real root entry surfaces.
+- Run `di-effect env apply` after creating or repairing the canonical env so the env-local
+  `di-effect` command shim exists for activated shells and IDE terminal PATHs.
 - Do not rely on PyCharm language level for Python 3.6 compatibility. Current PyCharm releases
   support Python 3.9+ syntax in the IDE; use
   `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability` `py36.py`
@@ -196,9 +198,10 @@ For multi-worktree development:
   `di-effect repo task-worktree create <task-id> --ide-apply --open-pycharm`.
 - Open each task worktree in its own PyCharm window. Treat that task-scoped window as the only place
   where branch-local implementation happens.
-- Task-worktree creation now bootstraps the repo-local MCP client set for the new worktree:
-  `var/tools/mcp/agentic/mcp.json`, `.ai/mcp/mcp.json`, and `.junie/mcp/mcp.json`. If an older
-  worktree is missing any of those files, run
+- Task-worktree creation initializes control-plane state by default. Add `--mcp-sync-local-clients`
+  when the worktree needs the repo-local MCP client config set: `var/tools/mcp/agentic/mcp.json`,
+  `.ai/mcp/mcp.json`, and `.junie/mcp/mcp.json`. Add `--mcp-ensure-venv` only when the task also
+  needs a runnable MCP venv. If an older worktree is missing any of those files, run
   `di-effect workspace mcp sync-local-clients --profile agentic-memory` from that worktree before
   trusting AI Chat or Junie there.
 - When multiple local task branches need cleanup, audit the backlog with

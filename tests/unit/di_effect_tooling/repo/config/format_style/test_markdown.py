@@ -4,7 +4,21 @@
 # Imports
 # ============================================================================
 
+from pathlib import Path
+
+import yaml
+
 import di_effect_tooling.repo.config.format_style.engines.markdown as format_style_markdown
+from tests._factories import repository_root
+
+# ============================================================================
+# Test Data
+# ============================================================================
+
+_MARKDOWNLINT_CONFIGS = (
+    Path('.config/lint/markdown/.markdownlint-cli2.yaml'),
+    Path('.config/lint/markdown/strict.markdownlint-cli2.yaml'),
+)
 
 # ============================================================================
 # Tests
@@ -60,6 +74,14 @@ def test_check_markdownlint_style_consistency_reports_marker_mismatch() -> None:
         'markdownlint MD004.style must match .config/lint/toml/format-style.toml '
         '[markdown.unordered_list_style]' in issues
     )
+
+
+def test_markdownlint_configs_ignore_gitlab_local_runtime_root() -> None:
+    root = repository_root()
+    for rel_path in _MARKDOWNLINT_CONFIGS:
+        payload = yaml.safe_load((root / rel_path).read_text(encoding='utf-8'))
+
+        assert '.gitlab-ci-local/**' in payload['ignores']
 
 
 def test_check_yamllint_style_consistency_reports_line_length_mismatch() -> None:

@@ -38,8 +38,7 @@ the architecture itself. For engineering principles and system contracts, use SS
 
 1. Tao: [system/tao.md](../../system/tao.md)
 1. Architecture & Guides: [Docs Index](../../docs/README.md)
-1. ADRs/DECs: [ADR Index](../../docs/adr/adr-index.md) and
-   [Decision Records](../../docs/dec/README.md)
+1. ADRs/DECs: [ADR Index](../../docs/adr/adr-index.md) and [DEC Index](../../docs/dec/dec-index.md)
 1. Rules: [rules/README.md](../README.md) (this file is the agent entrypoint)
 1. Local conventions
 

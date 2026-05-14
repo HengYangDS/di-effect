@@ -1,12 +1,27 @@
+---
+id: ADR-026-serialization-strategy
+kind: ADR
+status: accepted
+owner: architecture-committee
+date: 2026-01-24
+decision_version: 1.5
+decision_changed: 2026-02-19
+record_reviewed: 2026-05-13
+summary: Serde Serialization Strategy
+supersedes:
+superseded_by:
+links:
+---
+
 # ADR-026: Serde Serialization Strategy
 
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P2
 - **Status**: Accepted
-- **Last Updated**: 2026-03-01
 - **Decision Date**: 2026-01-24
-- **Updated**: 2026-02-19
-- **Latest Version**: 1.5
+- **Decision Version**: 1.5
+- **Decision Change Date**: 2026-02-19
+- **Record Review Date**: 2026-05-13
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Module / serde
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
@@ -43,7 +58,7 @@
 - [Alternatives](#alternatives)
 - [References](#references)
 - [Appendix](#appendix)
-- [Version History](#version-history)
+- [Decision Change Ledger](#decision-change-ledger)
 
 ---
 
@@ -405,15 +420,15 @@ Notes:
 
 ---
 
-## Version History
+## Decision Change Ledger
 
-| Version | Date       | Change                                                         |
-| ------- | ---------- | -------------------------------------------------------------- |
-| 1.5     | 2026-02-19 | Shorten Mermaid labels to meet SSOT lint limits                |
-| 1.4     | 2026-02-18 | Align hook and optional import paths with core layout          |
-| 1.3     | 2026-01-29 | Align optional availability checks with `optional_available()` |
-| 1.2     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC                |
-| 1.0     | 2026-01-24 | Initial draft and library evaluation                           |
+| Version | Date       | Change Class | Authority Delta                                                | Impact                                                             | Evidence                                                                |
+| ------- | ---------- | ------------ | -------------------------------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| 1.5     | 2026-02-19 | Amended      | Shorten Mermaid labels to meet SSOT lint limits                | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                         |
+| 1.4     | 2026-02-18 | Clarified    | Align hook and optional import paths with core layout          | Narrows interpretation without expanding decision authority.       | [References](#references) + [Decision](#decision)                       |
+| 1.3     | 2026-01-29 | Clarified    | Align optional availability checks with `optional_available()` | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Rationale](#rationale)                         |
+| 1.2     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC                | Changes active ruling while preserving the decision identity.      | [Performance and Stability Targets](#performance-and-stability-targets) |
+| 1.0     | 2026-01-24 | Accepted     | Initial draft and library evaluation                           | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
 [ref-1]: ../../../packages/di-effect-core/src/di_effect_core/optional/core.py
 [ref-2]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py

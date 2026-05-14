@@ -80,4 +80,5 @@ ignores:
 - build/**
 - .tox/**
 - .codex/**
+- .gitlab-ci-local/**
 - docs/_generated/**

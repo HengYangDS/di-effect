@@ -59,10 +59,16 @@ def test_run_emits_retirement_summary(monkeypatch: pytest.MonkeyPatch, tmp_path:
     primary = tmp_path / 'repo'
     task_root = tmp_path / 'repo-task-demo'
     archive_root = tmp_path / 'archive'
+    calls = {}
+
+    def _fake_retire(*args: object, **kwargs: object) -> TaskWorktreeRetirementResult:
+        calls['retire'] = (args, kwargs)
+        return _result(primary, task_root, archive_root, deleted=True)
+
     monkeypatch.setattr(
         module,
         'retire_task_worktree',
-        lambda *args, **kwargs: _result(primary, task_root, archive_root, deleted=True),
+        _fake_retire,
     )
     messages = capture_emit_lines(monkeypatch, module)
 
@@ -71,6 +77,7 @@ def test_run_emits_retirement_summary(monkeypatch: pytest.MonkeyPatch, tmp_path:
             branch='demo',
             archive_root=None,
             expected_primary_branch=None,
+            preserve_unlanded=True,
             delete=True,
         ),
         current_root=primary,
@@ -78,6 +85,7 @@ def test_run_emits_retirement_summary(monkeypatch: pytest.MonkeyPatch, tmp_path:
 
     assert code == 0
     assert messages[0] == 'Retired task branch: task/demo'
+    assert calls['retire'][1]['preserve_unlanded'] is True
     assert any('Removed worktree:' in message for message in messages)
     assert any('Archive root:' in message for message in messages)
     assert any('Archived task refs: 1' in message for message in messages)
@@ -103,6 +111,7 @@ def test_run_reports_preserved_ref_when_delete_disabled(
             branch='demo',
             archive_root=None,
             expected_primary_branch=None,
+            preserve_unlanded=False,
             delete=False,
         ),
         current_root=primary,
@@ -129,6 +138,7 @@ def test_run_reports_failure(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) ->
             branch='demo',
             archive_root=None,
             expected_primary_branch=None,
+            preserve_unlanded=False,
             delete=False,
         ),
         current_root=primary,
@@ -151,6 +161,7 @@ def test_run_prepares_cli_args_before_dispatch(
             branch=kwargs['branch'],
             archive_root=kwargs['archive_root'],
             expected_primary_branch=kwargs['expected_primary_branch'],
+            preserve_unlanded=kwargs['preserve_unlanded'],
             delete=kwargs['delete'],
         )
 
@@ -168,6 +179,7 @@ def test_run_prepares_cli_args_before_dispatch(
         branch='demo',
         archive_root='archive',
         expected_primary_branch='dev',
+        preserve_unlanded=True,
         delete=True,
         config_path='config.toml',
         config_section='tools.retire',
@@ -177,6 +189,7 @@ def test_run_prepares_cli_args_before_dispatch(
     assert code == 17
     assert calls['ctx'] is ctx
     assert calls['run'][0].branch == 'demo'
+    assert calls['run'][0].preserve_unlanded is True
     assert calls['run'][0].archive_root == 'archive'
     assert calls['run'][0].expected_primary_branch == 'dev'
     assert calls['run'][0].delete is True

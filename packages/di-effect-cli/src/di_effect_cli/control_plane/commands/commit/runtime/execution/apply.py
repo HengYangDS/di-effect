@@ -235,6 +235,17 @@ def _sync_control_plane_if_dirty(
         )
         current_snapshot = deps['resolve_control_plane_snapshot'](paths=context.paths)
     deps['sync_control_plane_views'](snapshot=current_snapshot)
+    if acknowledge:
+        current_snapshot = deps['resolve_control_plane_snapshot'](paths=context.paths)
+        deps['ack_agent_observation'](
+            context.agent_id,
+            current_snapshot,
+            coordination_task_ids=coordination_task_ids(context.task_id),
+        )
+        deps['sync_control_plane_views'](
+            snapshot=deps['resolve_control_plane_snapshot'](paths=context.paths),
+            emit_coordination_events=False,
+        )
     mutation.dirty = False
 
 
