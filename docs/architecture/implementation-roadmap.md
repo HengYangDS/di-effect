@@ -1,32 +1,37 @@
 ---
 Status: stable
-Date: 2026-04-14
+Date: 2026-05-14
 ---
 
 # Implementation Roadmap and Optimization
 
-- **Last Updated**: 2026-03-31
+- **Last Updated**: 2026-05-14
 - **Status**: Active
 - **Reference map**: [Core Documents Index](README.md)
 
-Phased implementation plan (MVP through production), optimization strategy, and policy engine.
+Historical phased implementation plan, optimization strategy, and policy engine reading map.
 
 ## Implementation Guide
 
-- **Version**: 7.0 (Refactored for clarity)
+- **Version**: 8.0 (current-state boundary repair)
 
 ---
 
 ## Overview
 
-This guide provides a **phased implementation roadmap** for the DI+Effect framework, breaking down
-65-71 days of effort into four manageable phases.
+This guide preserves the original phased implementation roadmap as design provenance. The core
+framework packages now exist under [`packages/`](../../packages/), so the phase estimates below are
+not a current delivery schedule and must not be read as proof that implementation has not started.
 
-**Total Effort Estimate**:
+Use this document for three things:
 
-- Code implementation: 38 days
-- Documentation work: 27-33 days
-- **Total**: 65-71 days
+- understanding the intended build order behind the current modules;
+- finding deeper optimization, observability, type-system, and policy-engine notes;
+- checking whether a proposed change preserves the architecture that the phase documents describe.
+
+For current truth, prefer package sources, package READMEs, ADRs, DECs, OpenSpec specs, and command
+outputs. Planning status lives under [Planning Directory](../planning/README.md); release status
+lives under [Release Hub](../operations/release/README.md).
 
 ---
 
@@ -48,13 +53,14 @@ flowchart LR
 
 1. **Incremental Delivery**: Each phase produces working functionality
 1. **Test-First**: TDD with ≥95% line coverage, ≥90% branch coverage
-1. **Documentation Alignment**: Update docs after each phase
+1. **Documentation Alignment**: Update docs with implementation evidence
 
-**Risk Mitigation**: Phased approach enables early validation and course correction.
+**Risk Mitigation**: Phased delivery remains a useful reasoning model for new work, but current
+changes should be planned through OpenSpec and validated against the live package graph.
 
 ---
 
-## Phase Roadmap
+## Historical Phase Roadmap
 
 | Phase       | Duration | Focus                     | Document                                                                                                                 |
 | ----------- | -------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
@@ -63,7 +69,7 @@ flowchart LR
 | **Phase 3** | 8 days   | Advanced Features         | [Phase 3: Advanced Features Implementation - 8 Days](implementation-roadmap/phase-3-advanced-features-implementation.md) |
 | **Phase 4** | 5 days   | Production Ready          | [Phase 4: Production Ready Implementation - 5 Days](implementation-roadmap/phase-4-production-ready-implementation.md)   |
 
-**Total**: 38 days code implementation
+The durations are retained as historical sizing notes only.
 
 **Navigation**:
 
@@ -78,8 +84,8 @@ flowchart LR
 
 ### By Goal
 
-**"I want to start implementation"**: → Begin with
-[Phase 1: MVP](implementation-roadmap/phase-1-mvp-implementation.md) (Basic DI container)
+**"I need to change current implementation"**: → Start from the relevant package source and package
+README, then use the phase document as background.
 
 **"I need to understand the architecture"**: → Read
 [Phase 2: Core Features](implementation-roadmap/phase-2-core-features-implementation.md) (Five-Layer
@@ -95,24 +101,26 @@ resilience)
 
 **New Implementer**:
 
-- Start: Phase 1 scope + implementation tasks
-- Time: 2 hours to understand, 10 days to implement
+- Start: current package README + relevant architecture entry
+- Use phase docs to understand historical build order and expected invariants
 
 **Technical Lead**:
 
 - Review: All phase scopes + deliverables
-- Time: 1 hour overview, reference under the relevant scope
+- Confirm proposed changes against ADRs, package boundaries, and command-plane gates
 
 **Architect**:
 
 - Focus: Phase 2 (architecture) + Phase 3 (optimization)
-- Time: 3 hours deep dive
+- Use phase docs as provenance, not as current project status
 
 ---
 
 ## Coverage Standards
 
-All phases must meet these quality gates ([Guidelines: Context + Rationale (Docs Mirror)][ref-7]):
+Architecture work should preserve the historical quality targets and the current repository gates.
+The targets below describe intended coverage posture rather than a live status report
+([Guidelines: Context + Rationale (Docs Mirror)][ref-7]):
 
 | Metric                    | Target | Description                    |
 | ------------------------- | ------ | ------------------------------ |
@@ -121,12 +129,19 @@ All phases must meet these quality gates ([Guidelines: Context + Rationale (Docs
 | **Mutation Score**        | ≥80%   | Tests catch real bugs          |
 | **Cyclomatic Complexity** | ≤10    | Keep functions simple          |
 
-**Validation**: Run [RUN-10](../guides/reference/runbook-registry.md) (test gate via
-[`packages/di-effect-tooling/src/di_effect_tooling/tests/cli/run.py`][ref-8]) after each phase.
+**Validation**: use current command-plane entries from
+[Runbook Registry](../guides/reference/runbook-registry.md). For architecture-only edits, run:
+
+```sh
+./di-effect docs check fast docs/architecture
+./di-effect repo check governance agent-directives
+```
 
 ---
 
-## Milestone Checkpoints
+## Historical Milestone Checkpoints
+
+These checkpoints explain the original delivery intent. They are not live completion assertions.
 
 ### Phase 1 Complete (Day 10)
 
@@ -156,9 +171,8 @@ All phases must meet these quality gates ([Guidelines: Context + Rationale (Docs
 - ✅ Production runbooks written
 - ✅ Documentation: Operations guide
 
-**Final Validation**: All 24 SSOT policy checks passing
-([RUN-01](../guides/reference/runbook-registry.md) via
-[`packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py`][ref-9]).
+**Final Validation**: current SSOT and governance validation lives in
+[Runbook Registry](../guides/reference/runbook-registry.md) and command-plane output.
 
 ---
 
@@ -187,6 +201,7 @@ All phases must meet these quality gates ([Guidelines: Context + Rationale (Docs
 
 ## Document History
 
+- **v8.0** (2026-05-14): Reframed phase material as historical provenance and current guidance map
 - **v7.0** (2026-02-20): Refactored into modular phase documents for clarity
 - **v6.3** (2026-02-20): Consolidated from 35 ADR decisions
 - **v6.0** (2026-02-18): Added extension contracts and Phase 4 details
@@ -217,5 +232,3 @@ All phases must meet these quality gates ([Guidelines: Context + Rationale (Docs
 [ref-5]: implementation-roadmap/phase-3-advanced-features-implementation.md
 [ref-6]: implementation-roadmap/phase-4-production-ready-implementation.md
 [ref-7]: ../../rules/guidelines/context_rationale.md#quality
-[ref-8]: ../../packages/di-effect-tooling/src/di_effect_tooling/tests/cli/run.py
-[ref-9]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py

@@ -1,12 +1,12 @@
 ---
 Status: stable
-Date: 2026-04-14
+Date: 2026-05-14
 ---
 
 # Lifecycle and Diagnostics - Runtime Health Checks
 
 - **Status**: Active
-- **Last Updated**: 2026-03-31
+- **Last Updated**: 2026-05-14
 - **Reference map**: [Lifecycle and Diagnostics](lifecycle-and-diagnostics-runtime.md)
 - **Parent**: [Lifecycle and Diagnostics](lifecycle-and-diagnostics-runtime.md)
 - **Purpose**: Runtime health-state guidance and appendix navigation extracted from the main
@@ -19,7 +19,7 @@ Date: 2026-04-14
 > **Section Goal**: Provide production health monitoring for DI injectors, supporting K8s probes and
 > Prometheus metrics (optional observability extra).
 
-**Implementation phase**: Phase 4 (production readiness)
+**Roadmap provenance**: historical Phase 4 production-readiness scope
 
 ### Health state transitions
 

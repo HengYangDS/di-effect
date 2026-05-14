@@ -1,12 +1,12 @@
 ---
 Status: stable
-Date: 2026-04-14
+Date: 2026-05-14
 ---
 
 # Core Type Implementation
 
 - **Status**: Active
-- **Last Updated**: 2026-03-24
+- **Last Updated**: 2026-05-14
 - **Reference map**: [Implementation Reference](../implementation-reference.md)
 - **Back**: [Implementation Reference](../implementation-reference.md)
 - **Document Series**: 03 Implementation Guide (Part 1/5)
@@ -104,7 +104,7 @@ subsystems.
 ```mermaid
 %%{init: {"flowchart": {"curve": "basis", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
-  ExBase["exceptions/base.py"] --> ResBase["result/base.py"] --> RtEffect["runtime/effect.py"] --> CompCore["computation/core"] --> InjCore["injector/core.py"]
+  ExBase["exceptions/base.py"] --> ResBase["result/base.py"] --> RtEffect["runtime/effect.py"] --> CompCore["computation/core"] --> InjCore["injector/variants/core.py"]
 ```
 
 ---
@@ -244,7 +244,7 @@ Moved to [Core Type Implementation Appendix](core-type-implementation-appendix.m
 > **Section Goal**: Provide a structured diagnostics payload for errors and validation.
 
 ```python
-from di_effect_core.diagnostics import DiagnosticsReport
+from di_effect_core.diagnostics.core import DiagnosticsReport
 
 report = DiagnosticsReport(
     code="DI-COMP-DEP", message="Marker coverage", payload={"coverage": 0.75}

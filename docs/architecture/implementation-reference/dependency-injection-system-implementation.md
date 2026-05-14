@@ -1,12 +1,12 @@
 ---
 Status: stable
-Date: 2026-04-14
+Date: 2026-05-14
 ---
 
 # Dependency Injection System Implementation
 
 - **Status**: Active
-- **Last Updated**: 2026-03-24
+- **Last Updated**: 2026-05-14
 - **Reference map**: [Implementation Reference](../implementation-reference.md)
 - **Back**: [Implementation Reference](../implementation-reference.md)
 - **Document Series**: 03 Implementation Guide (Part 2/5)
@@ -49,9 +49,9 @@ implementation:
 
 1. [Module structure](#module-structure)
 1. [graph/core.py](#graphcorepy) - dependency graph (ADR-018)
-1. [injector/core.py](#injectorcorepy) - base injector
-1. [injector/threading.py](#injectorthreadingpy) - thread safety (ADR-012)
-1. [injector/asyncio.py](#injectorasynciopy) - async injection (ADR-010)
+1. [injector/variants/core.py](#injectorvariantscorepy) - base injector
+1. [injector/variants/threading.py](#injectorvariantsthreadingpy) - thread safety (ADR-012)
+1. [injector/variants/asyncio.py](#injectorvariantsasynciopy) - async injection (ADR-010)
 
 ---
 
@@ -77,15 +77,18 @@ flowchart TB
   Root --> Exceptions["exceptions/"]
 
   Graph --> GraphCore["core.py graph"]
-  Graph --> GraphModels["models.py stats"]
+  Graph --> GraphStats["stats.py"]
+  Graph --> GraphKernel["kernel/"]
 
-  Registry --> RegStore["registry.py"]
+  Registry --> RegStore["core.py"]
   Registry --> RegBuilder["builder.py"]
   Registry --> RegScope["scope.py"]
+  Registry --> RegRegistration["registration.py"]
 
-  Injector --> InjCore["core.py"]
-  Injector --> InjThread["threading.py"]
-  Injector --> InjAsync["asyncio.py"]
+  Injector --> InjVariants["variants/"]
+  InjVariants --> InjCore["core.py"]
+  InjVariants --> InjThread["threading.py"]
+  InjVariants --> InjAsync["asyncio.py"]
   Injector --> InjResolution["resolution.py"]
   Injector --> InjConfig["config.py"]
   Injector --> InjMetrics["metrics.py"]
@@ -115,11 +118,11 @@ DI system spans graph/registry/injector/compiler/scope/hook modules. See 03.01 f
 ```mermaid
 %%{init: {"flowchart": {"curve": "basis", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
-  Comp["computation/core"] --> InjCore["injector/core.py"]
-  InjCore --> InjThread["injector/threading"]
-  InjCore --> InjAsync["injector/asyncio"]
+  Comp["computation/core"] --> InjCore["injector/variants/core.py"]
+  InjCore --> InjThread["injector/variants/threading.py"]
+  InjCore --> InjAsync["injector/variants/asyncio.py"]
   Graph["graph/core.py"] --> InjCore
-  Registry["registry/registry"] --> InjCore
+  Registry["registry/core.py"] --> InjCore
   ScopeMgr["scope/manager.py"] --> InjCore
 ```
 
@@ -180,7 +183,7 @@ class GraphStatistics:
 
 ---
 
-## injector/core.py
+## injector/variants/core.py
 
 > **Section Goal**: Provide the primary DI facade responsible for resolution orchestration, plan
 > compilation, and hook emission.
@@ -188,8 +191,8 @@ class GraphStatistics:
 ```python
 from typing import Optional
 
-from di_effect_core.graph import DependencyGraph
-from di_effect_core.hooks import HookManager
+from di_effect_core.graph.core import DependencyGraph
+from di_effect_core.hooks.core import HookManager
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.registry.core import Registry
 
@@ -211,15 +214,15 @@ policy/config enforcement centralized.
 
 ---
 
-## injector/threading.py
+## injector/variants/threading.py
 
 > **Section Goal**: Provide a thread-safe injector with scoped locking for cache writes.
 
 ```python
 from typing import Optional
 
-from di_effect_core.graph import DependencyGraph
-from di_effect_core.hooks import HookManager
+from di_effect_core.graph.core import DependencyGraph
+from di_effect_core.hooks.core import HookManager
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.variants.core import Injector
 from di_effect_core.registry.core import Registry
@@ -240,7 +243,7 @@ class ThreadSafeInjector(Injector):
 
 ---
 
-## injector/asyncio.py
+## injector/variants/asyncio.py
 
 > **Section Goal**: Provide an async injector with concurrent resolution and async scopes.
 
@@ -263,7 +266,7 @@ class AsyncInjector:
 Key module entrypoints:
 
 - [`graph/core.py`](../../../packages/di-effect-core/src/di_effect_core/graph/core.py)
-- [`injector/core.py`][ref-1]
+- [`injector/variants/core.py`][ref-1]
 - [`registry/registration.py`][ref-2]
 - [`compiler/core.py`][ref-3]
 - [`scope/manager.py`][ref-4]

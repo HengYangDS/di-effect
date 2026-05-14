@@ -1,12 +1,12 @@
 ---
 Status: stable
-Date: 2026-04-14
+Date: 2026-05-14
 ---
 
 # Framework Overview - Quick Start and API Reference
 
 - **Status**: Active
-- **Last Updated**: 2026-03-27
+- **Last Updated**: 2026-05-14
 - **Reference map**: [Framework Overview](framework-overview.md)
 - **Back**: [Framework Overview](framework-overview.md)
 
@@ -265,7 +265,7 @@ from typing import Any, Callable, Optional, Union
 
 from di_effect_core.computation.core import Computation
 from di_effect_core.injector.config import DIConfig
-from di_effect_core.keys import DepKey
+from di_effect_core.keys.core import DepKey
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
 

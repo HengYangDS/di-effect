@@ -1,12 +1,12 @@
 ---
 Status: stable
-Date: 2026-04-14
+Date: 2026-05-14
 ---
 
 # Core Components
 
 - **Status**: Active
-- **Last Updated**: 2026-03-24
+- **Last Updated**: 2026-05-14
 - **Reference map**: [Architecture Layers and Concurrency](../architecture-layers.md)
 - **Back**: [Architecture Layers and Concurrency](../architecture-layers.md)
 
@@ -73,7 +73,7 @@ def topological_sort(self) -> List[DepKey]:
 ```python
 from typing import List
 from graphlib import TopologicalSorter, CycleError
-from di_effect_core.keys import DepKey
+from di_effect_core.keys.core import DepKey
 
 
 def detect_cycles(self) -> List[List[DepKey]]:
@@ -313,7 +313,7 @@ from typing import Callable, Dict, Optional
 from cachetools import LRUCache
 
 from di_effect_core.computation.core import Computation
-from di_effect_core.compiler import compile_execution_plan
+from di_effect_core.compiler.core import compile_execution_plan
 from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T
 from di_effect_compat.runtime.attrs import frozen

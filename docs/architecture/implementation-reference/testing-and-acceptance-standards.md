@@ -1,12 +1,12 @@
 ---
 Status: stable
-Date: 2026-04-14
+Date: 2026-05-14
 ---
 
 # Testing and Acceptance Standards
 
 - **Status**: Active
-- **Last Updated**: 2026-03-24
+- **Last Updated**: 2026-05-14
 - **Reference map**: [Implementation Reference](../implementation-reference.md)
 - **Back**: [Implementation Reference](../implementation-reference.md)
 - **Document Series**: 03 Implementation Guide (Part 5/5)
@@ -345,12 +345,12 @@ async def test_async_partial_failure_rollback() -> Any:
 | --- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 001 | Immutability                  | di_effect_compat.runtime.attrs.frozen + di_effect_compat.runtime.map_backend (result/, graph/)                                                                                                          |
 | 002 | Five-layer architecture       | result/ + runtime/effect.py + computation/core.py + registry/ + injector/                                                                                                                               |
-| 004 | Injector.run() returns Result | injector/core.py                                                                                                                                                                                        |
-| 005 | Scope abstraction             | scope/manager.py + scope/state.py                                                                                                                                                                       |
+| 004 | Injector.run() returns Result | injector/variants/core.py                                                                                                                                                                               |
+| 005 | Scope abstraction             | scope/manager.py + scope/runtime/                                                                                                                                                                       |
 | 007 | Exception system              | exceptions/ (base.py + subclasses)                                                                                                                                                                      |
-| 008 | Backports integration         | computation/core.py, injector/asyncio.py                                                                                                                                                                |
-| 010 | AsyncInjector                 | injector/asyncio.py (asyncio.gather)                                                                                                                                                                    |
-| 012 | ThreadSafeInjector            | injector/threading.py (Scope writes locked)                                                                                                                                                             |
+| 008 | Backports integration         | computation/core.py, injector/variants/asyncio.py                                                                                                                                                       |
+| 010 | AsyncInjector                 | injector/variants/asyncio.py (asyncio.gather)                                                                                                                                                           |
+| 012 | ThreadSafeInjector            | injector/variants/threading.py (Scope writes locked)                                                                                                                                                    |
 | 013 | Progressive compilation       | compiler/core.py + injector/plan_ops                                                                                                                                                                    |
 | 015 | OpenTelemetry plugin          | hooks/core.py + [packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py](../../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py) |
 | 018 | Graph export + visualization  | graph/core.py (Mermaid/JSON/stats)                                                                                                                                                                      |

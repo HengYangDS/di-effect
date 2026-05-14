@@ -1,12 +1,12 @@
 ---
 Status: stable
-Date: 2026-04-14
+Date: 2026-05-14
 ---
 
 # Utility Implementations
 
 - **Status**: Active
-- **Last Updated**: 2026-03-24
+- **Last Updated**: 2026-05-14
 - **Reference map**: [Implementation Reference](../implementation-reference.md)
 - **Back**: [Implementation Reference](../implementation-reference.md)
 - **Document Series**: 03 Implementation Guide (Part 3/5)
@@ -37,9 +37,10 @@ This document is Part 3 of the 03 series and focuses on **supporting utilities**
 
 1. [scope/manager.py](#scopemanagerpy) - Scope management (ADR-005)
 1. [runtime/lazy.py](#runtimelazypy) - Lazy[T] (B-3)
-1. [registry/registry.py](#registryregistrypy) - registry (ADR-013)
+1. [registry/core.py](#registrycorepy) - registry (ADR-013)
 1. [normalize/\*](#normalize) - canonicalization helpers (SSOT)
-1. [runtime/map_backend.py](#runtimemap_backendpy) - map backend helper (SSOT)
+1. [di_effect_compat/runtime/map_backend.py](#di_effect_compatruntimemap_backendpy) - map backend
+   helper (SSOT)
 
 ---
 
@@ -129,7 +130,7 @@ class Lazy(Generic[T]):
 
 ---
 
-## registry/registry.py
+## registry/core.py
 
 > **Section Goal**: Provide registry storage with version tracking and override control.
 
@@ -137,7 +138,7 @@ class Lazy(Generic[T]):
 from typing import Callable
 from typing import Optional
 
-from di_effect_core.keys import DepKey
+from di_effect_core.keys.core import DepKey
 from di_effect_core.registry.scope import Scope
 
 
@@ -177,7 +178,7 @@ path = normalize_path(["data", "raw"], field="path")
 
 ---
 
-## runtime/map_backend.py
+## di_effect_compat/runtime/map_backend.py
 
 > **Section Goal**: Provide the canonical map backend helper for optional mapping conversion.
 
@@ -195,7 +196,7 @@ empty = map_backend(None)
 Key module entrypoints:
 
 - [`runtime/lazy.py`][ref-2]
-- [`runtime/map_backend.py`][ref-3]
+- [`di_effect_compat/runtime/map_backend.py`][ref-3]
 
 ```text
 Module Path Purpose
@@ -203,7 +204,7 @@ scope/ Scope management (contextvars, session tokens)
 runtime/lazy.py Lazy[T] resolution helpers
 registry/ Registry + versioning (ADR-013)
 normalize/ Canonicalization helpers
-runtime/map_backend.py Canonical persistent map helpers
+di_effect_compat/runtime/map_backend.py Canonical persistent map helpers
 Line counts are tracked via `di-effect docs check quality doc-metrics`.
 ```
 

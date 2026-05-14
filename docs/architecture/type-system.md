@@ -1,11 +1,11 @@
 ---
 Status: stable
-Date: 2026-04-14
+Date: 2026-05-14
 ---
 
 # Type System Specification
 
-- **Last Updated**: 2026-03-31
+- **Last Updated**: 2026-05-14
 - **Status**: Active
 - **Reference map**: [Core Documents Index](README.md)
 
@@ -23,7 +23,8 @@ generics.
 
 ## Document Notes
 
-This document defines the complete DI + Effect type system based on all ADR decisions.
+This document summarizes the DI + Effect type system as a derived reading surface over current
+package code and accepted ADR decisions.
 
 **Key ADRs applied**:
 

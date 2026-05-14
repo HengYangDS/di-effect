@@ -1,12 +1,12 @@
 ---
 Status: stable
-Date: 2026-04-14
+Date: 2026-05-14
 ---
 
 # Framework Overview - Foundations and Concepts
 
 - **Status**: Active
-- **Last Updated**: 2026-03-27
+- **Last Updated**: 2026-05-14
 - **Reference map**: [Framework Overview](framework-overview.md)
 - **Back**: [Framework Overview](framework-overview.md)
 
@@ -30,8 +30,8 @@ entrypoint.
 
 1. [DI+Effect Framework - SSOT Design Documentation](../README.md) - project map and package entry
    points
-1. [DI + Effect Framework - Project Status Report](framework-overview.md) - current implementation
-   status and quality baseline
+1. [DI + Effect Framework Overview](framework-overview.md) - current architecture map status and
+   quality baseline
 1. [Architecture Layers and DSL](architecture-layers.md) - five-layer mental model
 1. [ADR-002](../adr/accepted/adr-002-effect-five-layer.md) - architecture decision anchor
 1. [Testing Strategy](../guides/reference/testing-strategy.md) - test and verification expectations

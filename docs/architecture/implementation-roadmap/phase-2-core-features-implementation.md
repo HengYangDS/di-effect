@@ -1,12 +1,12 @@
 ---
 Status: stable
-Date: 2026-04-14
+Date: 2026-05-14
 ---
 
 # Phase 2: Core Features Implementation - 15 Days
 
-- **Status**: Active
-- **Last Updated**: 2026-03-24
+- **Status**: Active reference (historical roadmap provenance)
+- **Last Updated**: 2026-05-14
 - **Reference map**: [Implementation Roadmap and Optimization](../implementation-roadmap.md)
 - **Back**: [Implementation Roadmap and Optimization](../implementation-roadmap.md)
 
@@ -30,9 +30,10 @@ Date: 2026-04-14
 
 ### Document Purpose
 
-This document details the **Phase 2 Core Features implementation**, covering the five-layer
-architecture with async/threading support and REQUEST/SESSION scopes. This phase takes 15 days and
-completes the core competency of the framework.
+This document preserves the historical **Phase 2 Core Features implementation** plan, covering the
+five-layer architecture with async/threading support and REQUEST/SESSION scopes. The 15-day estimate
+is retained as provenance; current implementation truth lives in package sources and package
+READMEs.
 
 ### Section Goal
 

@@ -1,12 +1,12 @@
 ---
 Status: stable
-Date: 2026-04-14
+Date: 2026-05-14
 ---
 
 # Hooks and Plugin System
 
 - **Status**: Active
-- **Last Updated**: 2026-03-24
+- **Last Updated**: 2026-05-14
 - **Reference map**: [Implementation Reference](../implementation-reference.md)
 - **Back**: [Implementation Reference](../implementation-reference.md)
 - **Document Series**: 03 Implementation Guide (Part 4/5)
@@ -76,7 +76,7 @@ Continued (HookManager):
 ```python
 import pluggy
 from typing import Any, Callable, Optional
-from di_effect_core.hooks import HookSpecs
+from di_effect_core.hooks.core import HookSpecs
 from di_effect_core.events.envelope import EventEnvelope
 
 
@@ -245,7 +245,7 @@ class MyPlugin:
 
 from typing import Any
 
-from di_effect_core.hooks import hookimpl
+from di_effect_core.hooks.core import hookimpl
 
 
 class OpenTelemetryPlugin:
@@ -260,8 +260,8 @@ class OpenTelemetryPlugin:
     ADR-015: Optional plugin, does not affect core runtime.
 
     Usage:
-        from di_effect_core.hooks import get_global_hooks
-        from di_effect_adapters.observability.plugins.opentelemetry import OpenTelemetryPlugin
+        from di_effect_core.hooks.core import get_global_hooks
+        from di_effect_observability.plugins.opentelemetry import OpenTelemetryPlugin
 
         plugin = OpenTelemetryPlugin(service_name='my-service', slow_threshold_ms=100)
         get_global_hooks().register(plugin)
@@ -298,8 +298,8 @@ class OpenTelemetryPlugin:
 Usage:
 
 ```python
-from di_effect_core.hooks import get_global_hooks
-from di_effect_adapters.observability.plugins.opentelemetry import OpenTelemetryPlugin
+from di_effect_core.hooks.core import get_global_hooks
+from di_effect_observability.plugins.opentelemetry import OpenTelemetryPlugin
 
 hooks = get_global_hooks()
 hooks.register(OpenTelemetryPlugin(service_name="my-service", slow_threshold_ms=100))

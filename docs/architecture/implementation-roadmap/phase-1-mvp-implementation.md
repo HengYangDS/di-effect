@@ -1,20 +1,21 @@
 ---
 Status: stable
-Date: 2026-04-14
+Date: 2026-05-14
 ---
 
 # Phase 1: MVP Implementation - 10 Days
 
-- **Status**: Active
-- **Last Updated**: 2026-03-24
+- **Status**: Active reference (historical roadmap provenance)
+- **Last Updated**: 2026-05-14
 - **Reference map**: [Implementation Roadmap and Optimization](../implementation-roadmap.md)
 - **Back**: [Implementation Roadmap and Optimization](../implementation-roadmap.md)
 
 ## Document Purpose
 
-This document details the **Phase 1 MVP implementation**, covering the foundational 5 core modules
-that establish the basic dependency injection framework. This phase takes 10 days and produces a
-demonstrable minimum viable product.
+This document preserves the historical **Phase 1 MVP implementation** plan, covering the
+foundational modules that established the basic dependency injection framework. The 10-day estimate
+is retained as provenance; current implementation truth lives in package sources and package
+READMEs.
 
 ---
 
@@ -28,8 +29,8 @@ flowchart LR
  subgraph P1["P1"]
  direction LR
  E["exceptions/base 1d"] --> R["result/base 1.5d"]
- R --> REG["registry/reg 1d"]
- REG --> I["injector/core 2d"]
+ R --> REG["registry/core 1d"]
+ REG --> I["injector/variants/core 2d"]
  I --> G["graph/core 2.5d"]
  G --> T["Tests+Docs 2d"]
  end
@@ -39,8 +40,8 @@ flowchart LR
 
 ### Diagram Key Points
 
-1. **Dependency chain**: exceptions/base -> result/base -> registry/registry -> injector/core ->
-   graph/core, implemented in order
+1. **Dependency chain**: exceptions/base -> result/base -> registry/core -> injector/variants/core
+   -> graph/core, implemented in order
 1. **Core modules**: 5 foundation modules form the framework base, each taking 1-2.5 days
 1. **Testing throughout**: Test immediately after each module implementation
 1. **MVP goal**: Produce a demonstrable basic DI system in 10 days
@@ -51,14 +52,14 @@ flowchart LR
 
 ## Scope
 
-| Module               | Functionality                      | Effort   |
-| -------------------- | ---------------------------------- | -------- |
-| exceptions/base.py   | Error base class (ADR-007)         | 1 day    |
-| result/base.py       | Result[E, T] Monad                 | 1.5 days |
-| registry/registry.py | Basic registry                     | 1 day    |
-| injector/core.py     | Injector (SINGLETON/TRANSIENT)     | 2 days   |
-| graph/core.py        | Topological sort + cycle detection | 2.5 days |
-| Testing              | Core functionality tests           | 2 days   |
+| Module                    | Functionality                      | Effort   |
+| ------------------------- | ---------------------------------- | -------- |
+| exceptions/base.py        | Error base class (ADR-007)         | 1 day    |
+| result/base.py            | Result[E, T] Monad                 | 1.5 days |
+| registry/core.py          | Basic registry                     | 1 day    |
+| injector/variants/core.py | Injector (SINGLETON/TRANSIENT)     | 2 days   |
+| graph/core.py             | Topological sort + cycle detection | 2.5 days |
+| Testing                   | Core functionality tests           | 2 days   |
 
 **Total**: 10 days
 
@@ -185,7 +186,7 @@ def test_right_identity() -> Any:
 - [OK] unwrap/expect behavior correct; Failure raises UnwrapError carrying Result; fold for explicit
   deconstruction
 
-#### Day 3-4: registry/registry.py + injector/core.py
+#### Day 3-4: registry/core.py + injector/variants/core.py
 
 **Tasks**:
 
@@ -209,7 +210,7 @@ class Registration:
     scope: Scope
 
 
-## registry/registry.py
+## registry/core.py
 class Registry:
     def __init__(self) -> None:
         self._registrations = map_backend()  # ADR-029
@@ -224,7 +225,7 @@ class Registry:
         self._version += 1
 
 
-## injector/core.py
+## injector/variants/core.py
 class Injector:
     def resolve(self, dep_type: Any) -> Any:
         registration = self._registry.get(dep_type)
@@ -317,7 +318,7 @@ class DependencyGraph:
 
 ```python
 from typing import Any
-from di_effect_core.graph import DependencyGraph
+from di_effect_core.graph.core import DependencyGraph
 
 
 def test_topological_sort() -> Any:

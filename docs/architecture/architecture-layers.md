@@ -1,11 +1,11 @@
 ---
 Status: stable
-Date: 2026-04-14
+Date: 2026-05-14
 ---
 
 # Architecture Layers and Concurrency
 
-- **Last Updated**: 2026-03-31
+- **Last Updated**: 2026-05-14
 - **Status**: Active
 - **Reference map**: [Core Documents Index](README.md)
 
@@ -23,7 +23,8 @@ dependencies.
 
 ## Document Notes
 
-This document defines the complete DI + Effect framework architecture based on all ADR decisions.
+This document summarizes the DI + Effect framework architecture as a derived reading surface over
+the current package layout and accepted ADR decisions.
 
 **Key ADRs applied**:
 
