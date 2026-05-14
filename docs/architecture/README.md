@@ -24,6 +24,13 @@ Use the smallest authoritative surface that answers the question:
 1. Package sources and package READMEs for implemented module truth.
 1. This directory for compressed explanation and navigation.
 
+## Authority Trace
+
+This reference map is derived from the repository authority chain, especially
+[`system/tao.md`](../../system/tao.md), [OpenSpec](../../openspec/specs/README.md),
+[ADR](../adr/adr-index.md), [DEC](../dec/dec-index.md), package sources, and package READMEs. It is
+not an independent behavior contract.
+
 ## Corpus
 
 The active architecture corpus is intentionally flat. Top-level files are the canonical entry
@@ -43,9 +50,8 @@ manuals are not part of the architecture contract.
 
 - Keep architecture documents as concise summaries over current authorities; do not paste large code
   listings or generated status evidence into this directory.
-- Keep all active architecture documents at this directory level. Do not recreate
-  `architecture-layers/`, `type-system/`, `implementation-reference/`, or `implementation-roadmap/`
-  section trees.
+- Keep all active architecture documents at this directory level. Do not add same-named section
+  trees, phase folders, generated evidence appendices, or copied API manuals.
 - Use explicit package submodule imports in examples. Package roots export no public API.
 - The only approved Python portability boundary is
   [`packages/di-effect-compat`](../../packages/di-effect-compat/README.md). Do not document removed

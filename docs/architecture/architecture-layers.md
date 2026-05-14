@@ -12,6 +12,14 @@ Date: 2026-05-14
 These layers are a reading model over current authorities and source code. They are not a separate
 module layout and do not override package ownership.
 
+## Authority Trace
+
+This layer model is derived from [`system/tao.md`](../../system/tao.md),
+[ADR-002](../adr/accepted/adr-002-effect-five-layer.md),
+[ADR-040](../adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md),
+[ADR-041](../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md), core package
+source, and package READMEs. Source code and accepted decisions remain authoritative.
+
 ## Layer Model
 
 | Layer                         | Owns                                                                                                       | Current evidence                                                                                                                                                                                                                                                                                                                                                                  |

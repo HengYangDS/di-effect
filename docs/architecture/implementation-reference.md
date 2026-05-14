@@ -12,6 +12,13 @@ Date: 2026-05-14
 This file is a map to concrete modules. It is intentionally not an API manual, copied source
 listing, or phase implementation plan.
 
+## Authority Trace
+
+This implementation map is derived from package source trees and package READMEs, especially
+[`di-effect-core`](../../packages/di-effect-core/README.md) and
+[`di-effect-compat`](../../packages/di-effect-compat/README.md). It points to owners; it does not
+define public API by itself.
+
 ## Core Runtime Modules
 
 | Subject                      | Source                                                                                                                                                                                                                                                                                                                                                                                                                               |

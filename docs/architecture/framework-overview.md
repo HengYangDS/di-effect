@@ -21,9 +21,21 @@ The repository has one conceptual kernel:
 tao -> subject -> contract -> ir -> transition -> inscription -> chronicle -> evolve
 ```
 
+The chain reads as one operating sequence: Tao gives judgment vocabulary; a subject scopes the thing
+being changed; contracts bind what must hold; IR carries the executable shape; transitions record
+state movement; inscriptions write evidence; the chronicle keeps durable memory; evolution feeds the
+next change.
+
 The runtime package family and the self-hosting repository tooling are projections over that kernel.
 They do not create separate truth centers. For behavior changes, start with OpenSpec; for durable
 architecture boundaries, start with ADRs; for command-plane or collaboration rules, start with DECs.
+
+## Authority Trace
+
+This overview is derived from [`system/tao.md`](../../system/tao.md),
+[ADR-040](../adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md),
+[ADR-041](../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md), package READMEs,
+and the current package source tree. It compresses those surfaces; it does not replace them.
 
 ## Package Topology
 

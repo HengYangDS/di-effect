@@ -12,6 +12,16 @@ Date: 2026-05-14
 This document summarizes the current type contracts. The implementation truth is the source under
 `packages/di-effect-core/src/di_effect_core`.
 
+## Authority Trace
+
+This type summary is derived from [ADR-009](../adr/accepted/adr-009-type-variable-management.md),
+[ADR-023](../adr/accepted/adr-023-result-type-definition.md),
+[ADR-029](../adr/accepted/adr-029-mapbackend-strategy.md),
+[ADR-030](../adr/accepted/adr-030-dependency-key-policy.md),
+[ADR-032](../adr/accepted/adr-032-python-portability-boundary.md),
+[ADR-033](../adr/accepted/adr-033-dependency-cycle-policy.md), and the core and compat source
+modules linked below.
+
 ## Core Type Variables
 
 [`di_effect_core/types.py`](../../packages/di-effect-core/src/di_effect_core/types.py) is the shared

@@ -10,7 +10,14 @@ Date: 2026-05-14
 - **Reference map**: [Architecture](README.md)
 
 Architecture no longer owns delivery phase plans. This file exists to define that boundary and keep
-old "implementation roadmap" references from being read as current implementation truth.
+roadmap-like references from being read as current implementation truth.
+
+## Authority Trace
+
+This boundary note is derived from [OpenSpec change guidance](../../openspec/changes/README.md),
+[OpenSpec specs](../../openspec/specs/README.md), [ADR](../adr/adr-index.md),
+[DEC](../dec/dec-index.md), [Planning](../planning/README.md), release operations, and current
+package evidence. It only routes planning authority; it does not carry roadmap content.
 
 ## Current Rule
 
@@ -25,18 +32,11 @@ Use these surfaces instead of architecture phase documents:
 | Implemented module truth                       | Package source and package README                                                                         |
 | Release status                                 | [Release Operations](../operations/release/README.md) and [CHANGELOG](../operations/release/CHANGELOG.md) |
 
-## Removed From Active Architecture
+## Not Architecture-Owned
 
-The previous roadmap tree mixed historical plans, stale implementation listings, optimization notes,
-and plugin guides into the active architecture namespace. That structure made outdated plans look
-normative and created broken diagram and link maintenance work.
-
-Do not recreate:
-
-- `docs/architecture/implementation-roadmap/`
-- phase-numbered delivery files
-- roadmap files that duplicate package source, OpenSpec specs, ADRs, DECs, or planning records
-- long pseudo-implementation listings under architecture
+Architecture does not carry phase-numbered delivery plans, roadmap files that duplicate package
+source, OpenSpec specs, ADRs, DECs, or planning records, optimization notes, plugin guides, or long
+pseudo-implementation listings.
 
 ## Allowed Future Use
 
