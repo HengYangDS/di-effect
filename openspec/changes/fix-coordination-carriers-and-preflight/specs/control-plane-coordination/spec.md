@@ -52,6 +52,13 @@ inspection and archives the original file before rewriting it.
 - THEN the command MUST write an archive copy of the original Chronicle file
 - AND it MUST replace the live Chronicle with compacted rows only after the archive write succeeds
 
+#### Scenario: compaction summary tolerates partial runtime payloads
+
+- GIVEN the compaction runtime returns a non-mapping result or omits optional numeric summary fields
+- WHEN an operator runs `di-effect control-plane compact` in plain terminal mode
+- THEN the command MUST render default status and count values without failing
+- AND JSON mode MUST continue to emit the raw compaction result
+
 ### Requirement: Mutating Coordination Fails Closed On Unsafe Worktree Context
 
 Control-plane mutation readiness MUST fail closed when shared worktree context is unsafe for local

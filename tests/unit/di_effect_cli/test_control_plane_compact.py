@@ -106,3 +106,25 @@ def test_run_compact_dry_run_skips_single_writer_and_view_sync(
     assert not any(call[0] == 'single-writer' for call in calls)
     assert not any(call[0] == 'sync' for call in calls)
     assert calls[0][2]['dry_run'] is True
+
+
+def test_run_compact_plain_summary_tolerates_unexpected_payload(
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    paths = TestNamespace(
+        root=tmp_path,
+        chronicle_file=tmp_path / 'var' / 'system' / 'chronicle.jsonl',
+        base_dir=tmp_path / 'var' / 'tools' / 'control_plane',
+    )
+    monkeypatch.setattr(module, 'get_paths', lambda: paths)
+    monkeypatch.setattr(module, 'compact_chronicle_file', lambda *args, **kwargs: object())
+
+    code = module.run_compact(TestNamespace(dry_run=True, json=False, json_lines=False))
+
+    assert code == 0
+    assert (
+        'Control-plane compact: status=unknown, rows=0, changed=0, bytes-saved=0'
+        in capsys.readouterr().out
+    )

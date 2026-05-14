@@ -10,6 +10,8 @@ Boundary: command orchestration only; row compaction lives in repo.chronicle.
 # ============================================================================
 
 import sys
+from typing import Mapping
+from typing import cast
 
 from di_effect_cli.control_plane.core.worktree import checkout_single_writer_error
 from di_effect_cli.control_plane.io.output import emit_json
@@ -63,15 +65,15 @@ def run_compact(args: RuntimeNamespace) -> int:
 
 
 def _should_sync_views(result: object) -> bool:
-    return isinstance(result, dict) and str(result.get('status') or '') == 'compacted'
+    return str(_compact_payload(result).get('status') or '') == 'compacted'
 
 
 def _emit_compact_summary(result: object) -> None:
-    payload = result if isinstance(result, dict) else {}
+    payload = _compact_payload(result)
     status = str(payload.get('status') or 'unknown')
-    rows = int(payload.get('row_count') or 0)
-    changed = int(payload.get('changed_row_count') or 0)
-    saved = int(payload.get('bytes_saved') or 0)
+    rows = _int_payload_value(payload.get('row_count'))
+    changed = _int_payload_value(payload.get('changed_row_count'))
+    saved = _int_payload_value(payload.get('bytes_saved'))
     archive_path = str(payload.get('archive_path') or '').strip()
     sys.stdout.write(
         'Control-plane compact: status={}, rows={}, changed={}, bytes-saved={}\n'.format(
@@ -83,3 +85,24 @@ def _emit_compact_summary(result: object) -> None:
     )
     if archive_path:
         sys.stdout.write(f'Archive: {archive_path}\n')
+
+
+def _compact_payload(result: object) -> Mapping[str, object]:
+    if isinstance(result, dict):
+        return cast(Mapping[str, object], result)
+    return {}
+
+
+def _int_payload_value(value: object) -> int:
+    if isinstance(value, bool):
+        return int(value)
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str):
+        token = value.strip()
+        if token:
+            try:
+                return int(token)
+            except ValueError:
+                return 0
+    return 0
