@@ -7,7 +7,9 @@
 Multi-agent coordination state, lease isolation, and master-provider rules.
 
 ---
+
 ## Requirements
+
 ### Requirement: Single-Master Provider
 
 The work-tracking control plane MUST enforce exactly one master provider at any time, and the
@@ -851,18 +853,10 @@ completed.
 - AND immediately polling `di-effect control-plane sync-state` MUST NOT report
   `selected-agent-unread` solely from lifecycle rows emitted by the observe command itself
 
-[ref-1]: ../../../.config/tooling/control_plane/profiles/interactive.toml
-[ref-2]: ../../../.config/tooling/control_plane/profiles/unattended.toml
-[ref-3]: ../../../.config/tooling/control_plane/git.unattended.toml
-[ref-4]: ../../../.config/tooling/control_plane/profiles/unattended.toml
-[ref-5]: ../../../.config/tooling/control_plane/git.unattended.toml
-[ref-6]: ../../../.config/tooling/control_plane/profiles/interactive.toml
-[ref-7]: ../../../.config/tooling/control_plane/profiles/unattended.toml
-
 ### Requirement: Locked Task Worktrees Are Retained During Closeout
 
-Task-closeout tooling MUST treat a locked linked `task/*` worktree as explicit local retention
-state and MUST NOT retire that worktree or delete its branch while the lock remains.
+Task-closeout tooling MUST treat a locked linked `task/*` worktree as explicit local retention state
+and MUST NOT retire that worktree or delete its branch while the lock remains.
 
 #### Scenario: audit classifies landed locked task worktree as retained
 
@@ -890,3 +884,11 @@ state and MUST NOT retire that worktree or delete its branch while the lock rema
 - THEN the command MUST fail before removing the worktree
 - AND it MUST preserve the local task branch
 - AND the failure MUST tell the operator to unlock the worktree before retirement
+
+[ref-1]: ../../../.config/tooling/control_plane/profiles/interactive.toml
+[ref-2]: ../../../.config/tooling/control_plane/profiles/unattended.toml
+[ref-3]: ../../../.config/tooling/control_plane/git.unattended.toml
+[ref-4]: ../../../.config/tooling/control_plane/profiles/unattended.toml
+[ref-5]: ../../../.config/tooling/control_plane/git.unattended.toml
+[ref-6]: ../../../.config/tooling/control_plane/profiles/interactive.toml
+[ref-7]: ../../../.config/tooling/control_plane/profiles/unattended.toml
