@@ -93,7 +93,7 @@ def retire_task_worktree(
     if dirty:
         message = (
             f'Task worktree is dirty for {normalized_branch}: {task_worktree.as_posix()}. '
-            'Commit, stash, or hand off the changes before retirement.'
+            'Commit or hand off the changes before retirement.'
         )
         raise RuntimeError(message)
     if not git_ref_is_landed(

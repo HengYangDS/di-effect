@@ -10,6 +10,7 @@ import pytest
 
 import di_effect_tooling.docs.quality.decisions.decision_automation.artifacts as module
 import di_effect_tooling.docs.quality.decisions.decision_automation.projections.coverage as coverage_module
+from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.docs.quality.decisions.decision_automation.models import DecisionRecord
 from tests._decision_registry_support import seed_decision_family_registry
 from tests._docs_reporting_checks_support import assert_check_success
@@ -17,6 +18,7 @@ from tests._docs_reporting_checks_support import assert_failure_metadata
 from tests._docs_reporting_checks_support import capture_lines
 from tests._docs_reporting_checks_support import capture_reports
 from tests._namespace import TestNamespace
+from tests._toml import write_toml_text_file
 
 # ============================================================================
 # Private Helpers
@@ -271,6 +273,61 @@ def test_decision_artifacts_check_reports_stale_generated_blocks(
         'docs/_meta/decision_record_manifest.json: generated decision manifest is out of date'
         in report
     )
+
+
+def test_decision_artifacts_validate_family_registry_schema(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _seed_artifact_tree(tmp_path)
+    registry_path = tmp_path / 'docs' / '_meta' / 'decision_families.toml'
+    registry_text = read_text(registry_path, encoding='utf-8')
+    write_toml_text_file(
+        registry_path,
+        registry_text.replace('schema_version = 1', 'schema_version = 2', 1),
+        encoding='utf-8',
+    )
+    reports = capture_reports(monkeypatch)
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+
+    exit_code = module.run(TestNamespace(update_derived=False))
+
+    assert exit_code == 1
+    report = assert_failure_metadata(reports, 'Decision artifacts')
+    assert (
+        'docs/_meta/decision_families.toml: schema violation: $.schema_version: expected constant 1'
+        in report
+    )
+
+
+def test_decision_artifacts_validate_generated_manifest_schema(tmp_path: Path) -> None:
+    _seed_artifact_tree(tmp_path)
+    _write(
+        tmp_path / 'resources' / 'schema' / 'docos' / 'decision-record-manifest.schema.json',
+        '\n'.join(
+            [
+                '{',
+                '  "properties": {',
+                '    "manifest_path": {',
+                '      "const": "docs/_meta/wrong_manifest.json"',
+                '    }',
+                '  },',
+                '  "required": ["manifest_path"],',
+                '  "type": "object"',
+                '}',
+                '',
+            ]
+        ),
+    )
+
+    _updates, findings = module.plan_decision_artifact_updates(root=tmp_path)
+
+    expected = (
+        'docs/_meta/decision_record_manifest.json: schema violation: $.manifest_path: '
+        "expected constant 'docs/_meta/wrong_manifest.json'"
+    )
+    assert expected in findings
 
 
 def test_decision_coverage_marks_missing_graph_edges_for_review(tmp_path: Path) -> None:

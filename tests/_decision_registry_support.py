@@ -67,6 +67,89 @@ cross_family_reference_roles = ["constrains", "depends-on", "governs", "implemen
 """.strip()
     + '\n'
 )
+_DECISION_FAMILY_REGISTRY_SCHEMA = {
+    '$schema': 'https://json-schema.org/draft/2020-12/schema',
+    'additionalProperties': False,
+    'properties': {
+        'families': {
+            'items': {
+                'additionalProperties': True,
+                'required': [
+                    'id',
+                    'prefix',
+                    'root',
+                    'accepted_root',
+                    'archive_root',
+                    'readme_path',
+                    'index_path',
+                    'dependency_map_path',
+                    'code_links_path',
+                    'template_root',
+                    'template_path',
+                    'authority_surface',
+                    'authority_boundary',
+                    'required_fields',
+                    'metadata_field_order',
+                    'authority_terms',
+                    'cross_family_reference_roles',
+                ],
+                'type': 'object',
+            },
+            'minItems': 2,
+            'type': 'array',
+        },
+        'schema_version': {'const': 1},
+    },
+    'required': ['schema_version', 'families'],
+    'type': 'object',
+}
+_DECISION_RECORD_MANIFEST_SCHEMA = {
+    '$schema': 'https://json-schema.org/draft/2020-12/schema',
+    'additionalProperties': False,
+    'properties': {
+        'families': {
+            'items': {
+                'additionalProperties': True,
+                'required': [
+                    'id',
+                    'prefix',
+                    'root',
+                    'accepted_root',
+                    'archive_root',
+                    'records',
+                    'metadata_field_order',
+                    'authority_terms',
+                ],
+                'type': 'object',
+            },
+            'minItems': 2,
+            'type': 'array',
+        },
+        'manifest_path': {'const': 'docs/_meta/decision_record_manifest.json'},
+        'records': {
+            'items': {
+                'additionalProperties': True,
+                'required': [
+                    'id',
+                    'family',
+                    'prefix',
+                    'title',
+                    'status',
+                    'version',
+                    'decision_changed',
+                    'record_reviewed',
+                    'path',
+                ],
+                'type': 'object',
+            },
+            'type': 'array',
+        },
+        'registry_path': {'const': 'docs/_meta/decision_families.toml'},
+        'schema_version': {'const': 1},
+    },
+    'required': ['schema_version', 'registry_path', 'manifest_path', 'families', 'records'],
+    'type': 'object',
+}
 
 # ============================================================================
 # Public API
@@ -80,11 +163,11 @@ def seed_decision_family_registry(root: Path) -> None:
     schema_dir = root / 'resources' / 'schema' / 'docos'
     write_json_mapping_file(
         schema_dir / 'decision-family-registry.schema.json',
-        {'schema_version': 1},
+        _DECISION_FAMILY_REGISTRY_SCHEMA,
         ensure_parent=True,
     )
     write_json_mapping_file(
         schema_dir / 'decision-record-manifest.schema.json',
-        {'schema_version': 1},
+        _DECISION_RECORD_MANIFEST_SCHEMA,
         ensure_parent=True,
     )

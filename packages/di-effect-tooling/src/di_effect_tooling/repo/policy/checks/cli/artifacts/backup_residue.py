@@ -25,6 +25,7 @@ from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueChe
 from di_effect_tooling.cli.runtime_support.command import build_prepared_command_entrypoint
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
+from di_effect_tooling.process.commands.results.access import command_stdout
 from di_effect_tooling.repo.artifacts.var_runtime import collect_disposable_var_paths
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
@@ -133,6 +134,19 @@ def _collect_disposable_var_residue_dirs(root: Path) -> List[str]:
     )
 
 
+def _collect_git_stash_residue(root: Path) -> List[str]:
+    result = run_command(
+        ['git', 'stash', 'list', '--date=iso'],
+        cwd=root,
+        check=False,
+        capture_output=True,
+        encoding='utf-8',
+    )
+    if int(command_exit_code(result)) != 0:
+        return []
+    return [line.strip() for line in command_stdout(result).splitlines() if line.strip()]
+
+
 def _cleanup_runtime_residue_dirs(root: Path, residue_dirs: Sequence[str]) -> None:
     for label in residue_dirs:
         candidate = root / label
@@ -206,6 +220,10 @@ def _cleanup_current_repo_disposable_var_residue() -> None:
 def _collect_root_issues(root: Path) -> List[str]:
     _register_disposable_var_exit_cleanup(root)
     issues = _collect_issues(_tracked_paths(root))
+    issues.extend(
+        f'git stash residue detected: {stash_entry}'
+        for stash_entry in _collect_git_stash_residue(root)
+    )
     residue_dirs = _collect_runtime_residue_dirs(root)
     if residue_dirs:
         _cleanup_runtime_residue_dirs(root, residue_dirs)

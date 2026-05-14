@@ -1325,7 +1325,7 @@
       "path": "guides/reference/decision-record-operating-model.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 32180,
+      "size_bytes": 32453,
       "knowledge_class": "procedural",
       "authority": "canonical",
       "render": "sphinx",

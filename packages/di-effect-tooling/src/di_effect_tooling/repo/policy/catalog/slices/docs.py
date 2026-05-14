@@ -41,6 +41,7 @@ _SSOT_METADATA_ROOT_FALLBACK_TARGETS = (
     'docs/dec',
     'docs/planning',
 )
+_DECISION_DRIFT_RADAR_REPORT_JSON = 'var/reports/governance/decision-drift-radar.json'
 
 # ============================================================================
 # Public API
@@ -188,6 +189,8 @@ def build_docs_and_reporting_steps(
                 'origin/dev',
                 '--head-ref',
                 'HEAD',
+                '--report-json',
+                _DECISION_DRIFT_RADAR_REPORT_JSON,
             ),
             requires=['docs_ssot_adr', 'docs_ssot_dec'],
         ),

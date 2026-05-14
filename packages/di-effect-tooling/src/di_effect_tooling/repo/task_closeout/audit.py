@@ -13,6 +13,8 @@ from pathlib import Path
 from typing import Any
 from typing import Dict
 from typing import Optional
+from typing import Sequence
+from typing import Set
 from typing import Tuple
 
 from di_effect_compat.runtime.attrs import frozen
@@ -44,6 +46,7 @@ _MAX_AUTO_CLOSEOUT_UNLANDED_COMMITS = 15
 _MAX_AUTO_CLOSEOUT_PRIMARY_DRIFT = 50
 _MAX_AUTO_CLOSEOUT_PRIMARY_DRIFT_BRANCH_COMMITS = 5
 _MAX_AUTO_CLOSEOUT_ACTIVE_CHANGES = 1
+_OPENSPEC_CHANGE_PATH_PARTS = 3
 
 # ============================================================================
 # Public API
@@ -144,7 +147,12 @@ def build_audit_entry(
     branch_exists = git_ref_exists(root, f'refs/heads/{branch_name}')
     branch_head = _branch_head(root, branch_name=branch_name) if branch_exists else None
     has_active_worktree, worktree_dirty = _resolve_worktree_state(worktree_path)
-    active_change_count = _count_active_openspec_changes(worktree_path)
+    active_change_count = _count_changed_active_openspec_changes(
+        root,
+        branch_exists=branch_exists,
+        branch_name=branch_name,
+        primary_branch=primary_branch,
+    )
     landed_in_primary = bool(branch_exists) and git_ref_is_landed(
         root,
         branch_ref=branch_name,
@@ -293,13 +301,58 @@ def _resolve_worktree_state(worktree_path: Optional[Path]) -> Tuple[bool, Option
     return True, git_is_dirty(worktree_path)
 
 
-def _count_active_openspec_changes(worktree_path: Optional[Path]) -> int:
-    if worktree_path is None:
+def _count_changed_active_openspec_changes(
+    root: Path,
+    *,
+    branch_exists: bool,
+    branch_name: str,
+    primary_branch: str,
+) -> int:
+    if not branch_exists:
         return 0
-    changes_root = worktree_path / 'openspec' / 'changes'
-    if not changes_root.is_dir():
-        return 0
-    return sum(1 for child in changes_root.iterdir() if child.is_dir() and child.name != 'archive')
+    merge_base = _merge_base(root, branch_name=branch_name, primary_branch=primary_branch)
+    result = run_command(
+        [
+            'git',
+            'diff',
+            '--name-only',
+            f'{merge_base}..{branch_name}',
+            '--',
+            'openspec/changes',
+        ],
+        cwd=root,
+        capture_output=True,
+        encoding='utf-8',
+    )
+    require_command_ok(result, f'list changed active OpenSpec changes for {branch_name}')
+    return len(_active_openspec_change_names(command_stdout(result).splitlines()))
+
+
+def _merge_base(root: Path, *, branch_name: str, primary_branch: str) -> str:
+    result = run_command(
+        ['git', 'merge-base', primary_branch, branch_name],
+        cwd=root,
+        capture_output=True,
+        encoding='utf-8',
+    )
+    require_command_ok(result, f'resolve merge-base for {primary_branch} and {branch_name}')
+    return command_stdout(result).strip() or primary_branch
+
+
+def _active_openspec_change_names(paths: Sequence[str]) -> Set[str]:
+    names: Set[str] = set()
+    for raw in paths:
+        path = str(raw or '').strip().replace('\\', '/')
+        parts = path.split('/')
+        if len(parts) < _OPENSPEC_CHANGE_PATH_PARTS:
+            continue
+        if parts[0] != 'openspec' or parts[1] != 'changes':
+            continue
+        change_name = parts[2].strip()
+        if not change_name or change_name == 'archive':
+            continue
+        names.add(change_name)
+    return names
 
 
 def _branch_divergence_counts(

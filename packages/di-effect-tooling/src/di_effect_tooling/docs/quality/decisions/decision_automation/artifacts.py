@@ -9,14 +9,18 @@ Boundary: artifact planning and filesystem writes only; concrete renderers live 
 # Imports
 # ============================================================================
 
+import json
 import re
 from pathlib import Path
+from typing import Callable
 from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
+from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.docs.quality.decisions._frontmatter_schema import decision_frontmatter_fields
@@ -59,9 +63,13 @@ from di_effect_tooling.docs.quality.decisions.decision_automation.projections.co
     planned_coverage_matrix_update,
 )
 from di_effect_tooling.docs.quality.decisions.record_family.model import DecisionRecordMetadataSpec
+from di_effect_tooling.docs.quality.decisions.record_family.registry import (
+    DECISION_FAMILY_REGISTRY_PATH,
+)
 from di_effect_tooling.docs.quality.decisions.record_family.registry import decision_record_families
 from di_effect_tooling.docs.quality.scan_runtime import emit_findings
 from di_effect_tooling.repo.runtime.paths.root import repo_root
+from di_effect_tooling.runtime.schema import append_json_schema_shape_errors
 
 # ============================================================================
 # Types and Constants
@@ -72,10 +80,17 @@ _FIELD_RE = re.compile(
     r'^-\s+\*\*(?P<name>[^*]+)\*\*:[ \t]*(?P<value>.*?)[ \t]*$',
     re.MULTILINE,
 )
-_DECISION_SCHEMA_PATHS = (
-    Path('resources/schema/docos/decision-family-registry.schema.json'),
-    Path('resources/schema/docos/decision-record-manifest.schema.json'),
+_DECISION_FAMILY_REGISTRY_SCHEMA_PATH = Path(
+    'resources/schema/docos/decision-family-registry.schema.json'
 )
+_DECISION_RECORD_MANIFEST_SCHEMA_PATH = Path(
+    'resources/schema/docos/decision-record-manifest.schema.json'
+)
+_DECISION_SCHEMA_PATHS = (
+    _DECISION_FAMILY_REGISTRY_SCHEMA_PATH,
+    _DECISION_RECORD_MANIFEST_SCHEMA_PATH,
+)
+_SCHEMA_VALIDATION_ERRORS = (OSError, RuntimeError, TypeError, ValueError)
 
 # ============================================================================
 # Public API
@@ -156,6 +171,7 @@ def plan_decision_artifact_updates(
         families,
         [_manifest_record(record) for record in all_records],
     )
+    findings.extend(_generated_manifest_schema_findings(root, manifest_update.after))
     if manifest_update.after != manifest_update.before:
         updates.append(
             DecisionArtifactUpdate(
@@ -253,7 +269,85 @@ def _schema_artifact_findings(root: Path) -> List[str]:
     for path in _DECISION_SCHEMA_PATHS:
         if not (root / path).is_file():
             findings.append(f'{path.as_posix()}: missing decision machine-schema contract')
+    findings.extend(
+        _loaded_payload_schema_findings(
+            root,
+            payload_path=DECISION_FAMILY_REGISTRY_PATH,
+            schema_path=_DECISION_FAMILY_REGISTRY_SCHEMA_PATH,
+            loader=lambda path: load_toml_mapping(path, encoding='utf-8'),
+            payload_label='decision-family registry',
+        )
+    )
     return findings
+
+
+def _generated_manifest_schema_findings(root: Path, manifest_text: str) -> List[str]:
+    if not (root / _DECISION_RECORD_MANIFEST_SCHEMA_PATH).is_file():
+        return []
+    try:
+        payload = json.loads(manifest_text)
+    except _SCHEMA_VALIDATION_ERRORS as exc:
+        return [
+            '{}: cannot parse generated decision-record manifest: {}'.format(
+                DECISION_RECORD_MANIFEST_PATH.as_posix(),
+                exc,
+            )
+        ]
+    return _schema_payload_findings(
+        root,
+        payload_path=DECISION_RECORD_MANIFEST_PATH,
+        schema_path=_DECISION_RECORD_MANIFEST_SCHEMA_PATH,
+        payload=payload,
+    )
+
+
+def _loaded_payload_schema_findings(
+    root: Path,
+    *,
+    payload_path: Path,
+    schema_path: Path,
+    loader: Callable[[Path], object],
+    payload_label: str,
+) -> List[str]:
+    if not (root / schema_path).is_file():
+        return []
+    full_payload_path = root / payload_path
+    if not full_payload_path.is_file():
+        return [f'{payload_path.as_posix()}: missing {payload_label}']
+    try:
+        payload = loader(full_payload_path)
+    except _SCHEMA_VALIDATION_ERRORS as exc:
+        return [f'{payload_path.as_posix()}: cannot parse {payload_label}: {exc}']
+    return _schema_payload_findings(
+        root,
+        payload_path=payload_path,
+        schema_path=schema_path,
+        payload=payload,
+    )
+
+
+def _schema_payload_findings(
+    root: Path,
+    *,
+    payload_path: Path,
+    schema_path: Path,
+    payload: object,
+) -> List[str]:
+    try:
+        schema = load_json_mapping(root / schema_path, encoding='utf-8')
+    except _SCHEMA_VALIDATION_ERRORS as exc:
+        return [f'{schema_path.as_posix()}: cannot parse decision machine-schema contract: {exc}']
+    errors: List[str] = []
+    append_json_schema_shape_errors(
+        payload,
+        schema,
+        '$',
+        errors,
+        required_property_messages=True,
+    )
+    return [
+        '{}: schema violation: {}'.format(payload_path.as_posix(), message) for message in errors
+    ]
 
 
 def _artifact_precheck_summary(
