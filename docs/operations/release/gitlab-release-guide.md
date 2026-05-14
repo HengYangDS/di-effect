@@ -179,7 +179,7 @@ python -m pip install --index-url <your-package-index-url> "di-effect-core==<sem
 
 Documentation:
 - Getting Started: docs/onboarding/getting-started.md
-- Quick Start: docs/architecture/framework-overview-quick-start-and-examples.md
+- Quick Start: docs/architecture/framework-overview.md#quick-start-guide
 - Release Hub: docs/operations/release/README.md
 - Release Notes: docs/operations/release/release-notes-v<semver>.md
 
@@ -262,4 +262,4 @@ After publishing:
 - [ ] Team notified.
 - [ ] Follow-up release planning started.
 
-[ref-1]: ../../architecture/framework-overview-quick-start-and-examples.md
+[ref-1]: ../../architecture/framework-overview.md#quick-start-guide

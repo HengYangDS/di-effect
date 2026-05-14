@@ -61,39 +61,11 @@ All Docs
    ../api/index
    ../architecture/README
    ../architecture/architecture-layers
-   ../architecture/architecture-layers/architecture-overview
-   ../architecture/architecture-layers/concurrency-model
-   ../architecture/architecture-layers/core-components
-   ../architecture/architecture-layers/data-flow-and-dsl
-   ../architecture/architecture-layers/five-layer-architecture
-   ../architecture/architecture-layers/module-dependencies-and-extensions
    ../architecture/framework-overview
-   ../architecture/framework-overview-foundations-and-concepts
-   ../architecture/framework-overview-quick-start-and-api-reference
-   ../architecture/framework-overview-quick-start-and-examples
    ../architecture/implementation-reference
-   ../architecture/implementation-reference/core-type-implementation
-   ../architecture/implementation-reference/core-type-implementation-appendix
-   ../architecture/implementation-reference/dependency-injection-system-implementation
-   ../architecture/implementation-reference/hooks-and-plugin-system
-   ../architecture/implementation-reference/testing-and-acceptance-standards
-   ../architecture/implementation-reference/utility-implementations
    ../architecture/implementation-roadmap
-   ../architecture/implementation-roadmap/observability-implementation-guide
-   ../architecture/implementation-roadmap/phase-1-mvp-implementation
-   ../architecture/implementation-roadmap/phase-2-core-features-implementation
-   ../architecture/implementation-roadmap/phase-3-advanced-features-implementation
-   ../architecture/implementation-roadmap/phase-4-production-ready-implementation
-   ../architecture/implementation-roadmap/policy-engine
-   ../architecture/implementation-roadmap/type-system-implementation-guide
-   ../architecture/implementation-roadmap/unified-optimization-strategy
    ../architecture/lifecycle-and-diagnostics
-   ../architecture/lifecycle-and-diagnostics-health-checks
-   ../architecture/lifecycle-and-diagnostics-runtime
    ../architecture/type-system
-   ../architecture/type-system/computation-injector-and-supporting-types
-   ../architecture/type-system/core-spec-and-generic-constraints
-   ../architecture/type-system/effect-and-monad-laws
    ../dec/README
    ../dec/accepted/dec-001-open-spec-governance
    ../dec/accepted/dec-003-architecture-tooling-likec4

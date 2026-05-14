@@ -952,178 +952,34 @@ notes = ""
 [[documents]]
 doc_id = "DOC-ARCH-001"
 path = "architecture/README.md"
-title = "Core Documents Index"
+title = "Architecture"
 type = "index"
 domain = "ARCH"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
+source_of_truth = false
+knowledge_class = "descriptive"
+authority = "derived"
 render = "sphinx"
 portal = true
-notes = ""
+notes = "Derived architecture reading surface; canonical truth remains in Tao, OpenSpec, ADR, DEC, package source, and package README surfaces."
 
 [[documents]]
 doc_id = "DOC-ARCH-008"
 path = "architecture/architecture-layers.md"
-title = "Architecture Layers and Concurrency"
+title = "Architecture Layers"
 type = "spec"
 domain = "ARCH"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
+source_of_truth = false
+knowledge_class = "descriptive"
+authority = "derived"
 render = "sphinx"
 portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ARCH-002"
-path = "architecture/architecture-layers/architecture-overview.md"
-title = "Architecture Overview"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ARCH-003"
-path = "architecture/architecture-layers/concurrency-model.md"
-title = "Concurrency Model"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ARCH-004"
-path = "architecture/architecture-layers/core-components.md"
-title = "Core Components"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ARCH-005"
-path = "architecture/architecture-layers/data-flow-and-dsl.md"
-title = "Data Flow and Architecture Layers DSL"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ARCH-006"
-path = "architecture/architecture-layers/five-layer-architecture.md"
-title = "Five-Layer Architecture - User View, Three Segments"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ARCH-007"
-path = "architecture/architecture-layers/module-dependencies-and-extensions.md"
-title = "Module Dependencies and Extensions"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ARCH-009"
-path = "architecture/framework-overview-foundations-and-concepts.md"
-title = "Framework Overview - Foundations and Concepts"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ARCH-010"
-path = "architecture/framework-overview-quick-start-and-api-reference.md"
-title = "Framework Overview - Quick Start and API Reference"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ARCH-011"
-path = "architecture/framework-overview-quick-start-and-examples.md"
-title = "Framework Overview - Quick Start and Examples"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
+notes = "Derived architecture reading surface; canonical truth remains in Tao, OpenSpec, ADR, DEC, package source, and package README surfaces."
 
 [[documents]]
 doc_id = "DOC-ARCH-012"
@@ -1134,12 +990,12 @@ domain = "ARCH"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
+source_of_truth = false
+knowledge_class = "descriptive"
+authority = "derived"
 render = "sphinx"
 portal = true
-notes = ""
+notes = "Derived architecture reading surface; canonical truth remains in Tao, OpenSpec, ADR, DEC, package source, and package README surfaces."
 
 [[documents]]
 doc_id = "DOC-ARCH-019"
@@ -1150,364 +1006,60 @@ domain = "ARCH"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
+source_of_truth = false
+knowledge_class = "descriptive"
+authority = "derived"
 render = "sphinx"
 portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ARCH-013"
-path = "architecture/implementation-reference/core-type-implementation-appendix.md"
-title = "Core Type Implementation Appendix"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ARCH-014"
-path = "architecture/implementation-reference/core-type-implementation.md"
-title = "Core Type Implementation"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ARCH-015"
-path = "architecture/implementation-reference/dependency-injection-system-implementation.md"
-title = "Dependency Injection System Implementation"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ARCH-016"
-path = "architecture/implementation-reference/hooks-and-plugin-system.md"
-title = "Hooks and Plugin System"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ARCH-017"
-path = "architecture/implementation-reference/testing-and-acceptance-standards.md"
-title = "Testing and Acceptance Standards"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ARCH-018"
-path = "architecture/implementation-reference/utility-implementations.md"
-title = "Utility Implementations"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
+notes = "Derived architecture reading surface; canonical truth remains in Tao, OpenSpec, ADR, DEC, package source, and package README surfaces."
 
 [[documents]]
 doc_id = "DOC-ARCH-028"
 path = "architecture/implementation-roadmap.md"
-title = "Implementation Roadmap and Optimization"
+title = "Implementation Roadmap Boundary"
 type = "spec"
 domain = "ARCH"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
+source_of_truth = false
+knowledge_class = "descriptive"
+authority = "derived"
 render = "sphinx"
 portal = true
-notes = ""
+notes = "Boundary note for historical roadmap references; current change intent belongs in OpenSpec and planning surfaces."
 
 [[documents]]
-doc_id = "DOC-ARCH-020"
-path = "architecture/implementation-roadmap/observability-implementation-guide.md"
-title = "Observability Implementation Guide - ADR-011"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ARCH-021"
-path = "architecture/implementation-roadmap/phase-1-mvp-implementation.md"
-title = "Phase 1: MVP Implementation - 10 Days"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ARCH-022"
-path = "architecture/implementation-roadmap/phase-2-core-features-implementation.md"
-title = "Phase 2: Core Features Implementation - 15 Days"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ARCH-023"
-path = "architecture/implementation-roadmap/phase-3-advanced-features-implementation.md"
-title = "Phase 3: Advanced Features Implementation - 8 Days"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ARCH-024"
-path = "architecture/implementation-roadmap/phase-4-production-ready-implementation.md"
-title = "Phase 4: Production Ready Implementation - 5 Days"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ARCH-025"
-path = "architecture/implementation-roadmap/policy-engine.md"
-title = "Policy Engine"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ARCH-026"
-path = "architecture/implementation-roadmap/type-system-implementation-guide.md"
-title = "Type System Implementation Guide"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ARCH-027"
-path = "architecture/implementation-roadmap/unified-optimization-strategy.md"
-title = "Unified Optimization Strategy"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ARCH-029"
-path = "architecture/lifecycle-and-diagnostics-health-checks.md"
-title = "Lifecycle and Diagnostics - Runtime Health Checks"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ARCH-030"
-path = "architecture/lifecycle-and-diagnostics-runtime.md"
+doc_id = "DOC-ARCH-031"
+path = "architecture/lifecycle-and-diagnostics.md"
 title = "Lifecycle and Diagnostics"
 type = "spec"
 domain = "ARCH"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
+source_of_truth = false
+knowledge_class = "descriptive"
+authority = "derived"
 render = "sphinx"
 portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ARCH-031"
-path = "architecture/lifecycle-and-diagnostics.md"
-title = "Lifecycle, Compilation, and Diagnostics"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
+notes = "Derived architecture reading surface; canonical truth remains in Tao, OpenSpec, ADR, DEC, package source, and package README surfaces."
 
 [[documents]]
 doc_id = "DOC-ARCH-035"
 path = "architecture/type-system.md"
-title = "Type System Specification"
+title = "Type System"
 type = "spec"
 domain = "ARCH"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
+source_of_truth = false
+knowledge_class = "descriptive"
+authority = "derived"
 render = "sphinx"
 portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ARCH-032"
-path = "architecture/type-system/computation-injector-and-supporting-types.md"
-title = "Computation, Injector, and Supporting Types"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ARCH-033"
-path = "architecture/type-system/core-spec-and-generic-constraints.md"
-title = "Core Type System Specification and Generic Constraints"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ARCH-034"
-path = "architecture/type-system/effect-and-monad-laws.md"
-title = "Layer 1: Effect and Monad Laws"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
+notes = "Derived architecture reading surface; canonical truth remains in Tao, OpenSpec, ADR, DEC, package source, and package README surfaces."
 
 [[documents]]
 doc_id = "DOC-DEC-001"

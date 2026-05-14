@@ -1,7 +1,7 @@
 [metadata]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-24"
+updated = "2026-05-14"
 description = "Portal navigation collections. Each collection groups documents for a specific audience or topic."
 
 [[collection]]
@@ -18,14 +18,16 @@ entries = [
 [[collection]]
 id = "architecture"
 label = "Architecture"
-description = "Core architecture and design documents"
+description = "Derived architecture reading surfaces"
 entry_point = "docs/architecture/framework-overview.md"
 entries = [
+  "docs/architecture/README.md",
   "docs/architecture/framework-overview.md",
   "docs/architecture/architecture-layers.md",
   "docs/architecture/type-system.md",
   "docs/architecture/implementation-reference.md",
   "docs/architecture/lifecycle-and-diagnostics.md",
+  "docs/architecture/implementation-roadmap.md",
 ]
 
 [[collection]]

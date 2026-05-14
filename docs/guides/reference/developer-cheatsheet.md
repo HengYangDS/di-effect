@@ -1,7 +1,7 @@
 # Developer Cheat Sheet
 
 - **Status**: Active
-- **Last Updated**: 2026-05-09
+- **Last Updated**: 2026-05-14
 - **Reference map**: [Reference Guides Index](README.md)
 
 **Quick reference** | Print this page for day-to-day development
@@ -44,7 +44,7 @@ from di_effect_core.runtime.effect import Effect
 from di_effect_core.injector.variants.core import Injector
 
 
-class Databasee:
+class Database:
     pass
 
 
@@ -67,8 +67,8 @@ effect_message = result.fold(
 
 ## Injector - dependency injection
 injector = Injector()
-injector.register(Databasee, lambda: Databasee())
-db = injector.resolve(Databasee)
+injector.register(Database, lambda: Database())
+db = injector.resolve(Database)
 ```
 
 ---
@@ -258,7 +258,7 @@ from di_effect_core.injector.variants.core import Injector
 from di_effect_core.registry.scope import Scope
 
 
-class Databasee:
+class Database:
     def __init__(self, conn: str) -> None:
         self.conn = conn
 
@@ -279,16 +279,16 @@ class TenantState:
 injector = Injector()
 
 ## SINGLETON (default)
-injector.register(Databasee, lambda: Databasee("conn"))
+injector.register(Database, lambda: Database("conn"))
 
 ## TRANSIENT (new instance each time)
-injector.register(Logger, lambda: Logger(), Scope.TRANSIENT)
+injector.register(Logger, lambda: Logger(), scope=Scope.TRANSIENT)
 
 ## REQUEST (request scope)
-injector.register(RequestContext, lambda: RequestContext(), Scope.REQUEST)
+injector.register(RequestContext, lambda: RequestContext(), scope=Scope.REQUEST)
 
 ## SESSION (session scope)
-injector.register(TenantState, lambda: TenantState(), Scope.SESSION)
+injector.register(TenantState, lambda: TenantState(), scope=Scope.SESSION)
 ```
 
 ### Resolve Dependencies
@@ -298,7 +298,7 @@ from typing import Any
 from di_effect_core.injector.variants.core import Injector
 
 
-class Databasee:
+class Database:
     pass
 
 
@@ -310,10 +310,10 @@ class Cache:
 injector = Injector()
 
 ## Resolve directly
-db = injector.resolve(Databasee)
+db = injector.resolve(Database)
 
 ## Resolve in batch
-resolved_dependencies = injector.resolve_all({"db": Databasee, "cache": Cache})
+resolved_dependencies = injector.resolve_all({"db": Database, "cache": Cache})
 
 ## Resolve with overrides (use run)
 test_config = object()
@@ -445,16 +445,16 @@ from typing import Any
 from di_effect_core.injector.variants.core import Injector
 
 
-class Databasee:
+class Database:
     pass
 
 
 def test_singleton() -> Any:
     injector = Injector()
-    injector.register(Databasee, lambda: Databasee())
+    injector.register(Database, lambda: Database())
 
-    db1 = injector.resolve(Databasee)
-    db2 = injector.resolve(Databasee)
+    db1 = injector.resolve(Database)
+    db2 = injector.resolve(Database)
 
     assert db1 is db2  # Singleton
 ```
@@ -467,26 +467,26 @@ from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject
 
 
-class Databasee:
+class Database:
     pass
 
 
-class MockDatabasee(Databasee):
+class MockDatabase(Database):
     pass
 
 
 class UserService:
-    def __init__(self, db: Inject[Databasee]) -> None:
+    def __init__(self, db: Inject[Database]) -> None:
         self.db = db
 
 
 def test_with_mock() -> Any:
     injector = Injector()
-    injector.register(Databasee, lambda: MockDatabasee())
+    injector.register(Database, lambda: MockDatabase())
     injector.register(UserService)
 
     service = injector.resolve(UserService)
-    assert isinstance(service.db, MockDatabasee)
+    assert isinstance(service.db, MockDatabase)
 ```
 
 ### Exception Test
@@ -522,23 +522,23 @@ def test_not_found() -> Any:
 Integration tests and smoke scripts always run. By default they use deterministic stubs; set
 `DI_EFFECT_IT_REAL=1` and provide env vars to enable real connectors.
 
-| Env var                         | Purpose                                                 | Example                                                                              |
-| ------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| DI_EFFECT_IT_REAL               | Enable real integration connectors (default uses stubs) | 1                                                                                    |
-| DI_EFFECT_IT_POSTGRES_DSN       | PostgreSQL DSN                                          | postgres://admin:SET_ME@localhost:5432/db                                            |
-| DI_EFFECT_IT_MYSQL_HOST         | MySQL host                                              | localhost                                                                            |
-| DI_EFFECT_IT_MYSQL_USER         | MySQL user                                              | admin                                                                                |
-| DI_EFFECT_IT_MYSQL_PASSWORD     | MySQL password                                          | SET_ME                                                                               |
-| DI_EFFECT_IT_MYSQL_DATABASE     | MySQL database                                          | app_db                                                                               |
-| DI_EFFECT_IT_MYSQL_PORT         | MySQL port                                              | 3306                                                                                 |
-| DI_EFFECT_IT_MSSQL_DSN          | MSSQL DSN                                               | Driver=ODBC Driver 17 for SQL Server;Server=localhost;Databasee=db;UID=sa;PWD=SET_ME |
-| DI_EFFECT_IT_DUCKDB_PATH        | DuckDB file path                                        | ./var/data/duckdb/warehouse.duckdb                                                   |
-| DI_EFFECT_IT_REDIS_URL          | Redis URL                                               | redis://localhost:6379/0                                                             |
-| DI_EFFECT_IT_KAFKA_BOOTSTRAP    | Kafka bootstrap                                         | localhost:9092                                                                       |
-| DI_EFFECT_IT_RABBITMQ_URL       | RabbitMQ URL                                            | amqp://admin:SET_ME@localhost:5672                                                   |
-| DI_EFFECT_IT_DOLPHINDB_URL      | DolphinDB URL                                           | localhost:8848                                                                       |
-| DI_EFFECT_IT_DOLPHINDB_USER     | DolphinDB user                                          | admin                                                                                |
-| DI_EFFECT_IT_DOLPHINDB_PASSWORD | DolphinDB password                                      | SET_ME                                                                               |
+| Env var                         | Purpose                                                 | Example                                                                             |
+| ------------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| DI_EFFECT_IT_REAL               | Enable real integration connectors (default uses stubs) | 1                                                                                   |
+| DI_EFFECT_IT_POSTGRES_DSN       | PostgreSQL DSN                                          | postgres://admin:SET_ME@localhost:5432/db                                           |
+| DI_EFFECT_IT_MYSQL_HOST         | MySQL host                                              | localhost                                                                           |
+| DI_EFFECT_IT_MYSQL_USER         | MySQL user                                              | admin                                                                               |
+| DI_EFFECT_IT_MYSQL_PASSWORD     | MySQL password                                          | SET_ME                                                                              |
+| DI_EFFECT_IT_MYSQL_DATABASE     | MySQL database                                          | app_db                                                                              |
+| DI_EFFECT_IT_MYSQL_PORT         | MySQL port                                              | 3306                                                                                |
+| DI_EFFECT_IT_MSSQL_DSN          | MSSQL DSN                                               | Driver=ODBC Driver 17 for SQL Server;Server=localhost;Database=db;UID=sa;PWD=SET_ME |
+| DI_EFFECT_IT_DUCKDB_PATH        | DuckDB file path                                        | ./var/data/duckdb/warehouse.duckdb                                                  |
+| DI_EFFECT_IT_REDIS_URL          | Redis URL                                               | redis://localhost:6379/0                                                            |
+| DI_EFFECT_IT_KAFKA_BOOTSTRAP    | Kafka bootstrap                                         | localhost:9092                                                                      |
+| DI_EFFECT_IT_RABBITMQ_URL       | RabbitMQ URL                                            | amqp://admin:SET_ME@localhost:5672                                                  |
+| DI_EFFECT_IT_DOLPHINDB_URL      | DolphinDB URL                                           | localhost:8848                                                                      |
+| DI_EFFECT_IT_DOLPHINDB_USER     | DolphinDB user                                          | admin                                                                               |
+| DI_EFFECT_IT_DOLPHINDB_PASSWORD | DolphinDB password                                      | SET_ME                                                                              |
 
 Notes:
 
@@ -599,7 +599,7 @@ from di_effect_core.injector.variants.core import Injector
 from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
 
 
-class Databasee:
+class DatabaseService:
     pass
 
 
@@ -609,13 +609,14 @@ class Database:
 
 ## Create an Injector
 injector = Injector()
+injector.register(DatabaseService, lambda: DatabaseService())
 
 try:
-    injector.resolve(Database)  # typo
+    injector.resolve(Database)  # missing registration with a close registered key
 except DependencyNotFoundError as e:
     error_message = e.message
-    suggestions = e.suggestions
-    # Output: Did you mean: ['Databasee']
+    suggestions = e.context.get("suggestions", [])
+    # Output: Did you mean: ['DatabaseService']
 ```
 
 ---
@@ -637,7 +638,7 @@ import inspect
 from di_effect_compat.runtime.cache import cache, cached_property
 
 
-@cache  # target: see BENCHMARK_SPEC
+@cache  # target: see Benchmark Guide
 def expensive_analysis(fn: Any) -> Any:
     return inspect.signature(fn)
 
@@ -656,10 +657,11 @@ class Computation:
 
 ```python
 from typing import Any
+from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.variants.core import Injector
 
-## ADR-013: progressive compilation targets (see BENCHMARK_SPEC)
-injector = Injector(auto_compile=True)
+## ADR-013: progressive compilation targets (see Benchmark Guide)
+injector = Injector(config=DIConfig(auto_compile=True))
 
 
 def handler() -> Any:
@@ -684,7 +686,7 @@ from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
 
 
-class Databasee:
+class Database:
     pass
 
 
@@ -694,14 +696,12 @@ class Cache:
 
 ## ADR-010: asyncio.gather for concurrent resolution
 async_injector = AsyncInjector()
-async_injector.register(Databasee, lambda: Databasee(), scope=Scope.SINGLETON)
+async_injector.register(Database, lambda: Database(), scope=Scope.SINGLETON)
 async_injector.register(Cache, lambda: Cache(), scope=Scope.SINGLETON)
 
 
 @di.injectable
-async def handler(
-    db: Inject[Databasee], cache: Inject[Cache]
-) -> Result[Exception, str]:
+async def handler(db: Inject[Database], cache: Inject[Cache]) -> Result[Exception, str]:
     _ = cache
     return Result.success(f"ready:{db.__class__.__name__}")
 
@@ -739,18 +739,18 @@ from di_effect_core.registry.scope import Scope
 import threading
 
 
-class Databasee:
+class Database:
     pass
 
 
 ## ADR-012: lock-free reads + scope write locks
 injector = ThreadSafeInjector()
 
-injector.register(Databasee, lambda: Databasee(), scope=Scope.SINGLETON)
+injector.register(Database, lambda: Database(), scope=Scope.SINGLETON)
 
 
 def worker() -> Any:
-    db = injector.resolve(Databasee)
+    db = injector.resolve(Database)
     _ = db
 
 
@@ -867,7 +867,7 @@ def analyze_uncached(fn: Any) -> Any:
 ## Correct: cached
 @cache
 def analyze(fn: Any) -> Any:
-    return inspect.signature(fn)  # cached (see BENCHMARK_SPEC)
+    return inspect.signature(fn)  # cached (see Benchmark Guide)
 ```
 
 ### REQUEST Dependency Leakage
@@ -1000,4 +1000,4 @@ Rules of thumb:
 [ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py
 [ref-6]: ../usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot
 [ref-7]: ../../../.config/env/integration/.env.integration.example
-[ref-8]: ../../architecture/framework-overview-quick-start-and-examples.md#quick-start-guide
+[ref-8]: ../../architecture/framework-overview.md#quick-start-guide

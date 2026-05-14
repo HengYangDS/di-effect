@@ -3,39 +3,75 @@ Status: stable
 Date: 2026-05-14
 ---
 
-# Core Documents Index
+# Architecture
 
 - **Last Updated**: 2026-05-14
-- **Scope**: architecture reading surfaces for the current repository
+- **Scope**: derived architecture reading surfaces for the current repository
 - **Status**: Active
 - **Reference map**: This document
 
-Architecture is a derived reading surface under the Tao system. It explains the current repository
-shape, compresses design intent, and points to the canonical source for each contract. It is not a
-second truth center.
+`docs/architecture` is a governed reading surface, not a second source of truth. It explains the
+current package and runtime shape after the binding authorities have already spoken.
 
-When a question is about judgment, subject ownership, package ontology, or change lifecycle, start
-with [Tao Source Text](../../system/tao.md), [ADR Index](../adr/adr-index.md),
-[DEC Index](../dec/README.md), and [OpenSpec change guidance](../../openspec/changes/README.md). Use
-this index after that authority chain is clear.
+Use the smallest authoritative surface that answers the question:
 
-Current implementation truth lives in package sources and package READMEs. Historical roadmap
-documents remain useful as design provenance, but they do not override current code, ADRs, DECs, or
-OpenSpec specs.
+1. [Tao Source Text](../../system/tao.md) for judgment, boundaries, compression, and evidence.
+1. [OpenSpec specs](../../openspec/specs/README.md) and
+   [OpenSpec change guidance](../../openspec/changes/README.md) for live behavior and change
+   lifecycle.
+1. [ADR Index](../adr/adr-index.md) for architecture decisions.
+1. [DEC Index](../dec/dec-index.md) for tooling, collaboration, and operating-process decisions.
+1. Package sources and package READMEs for implemented module truth.
+1. This directory for compressed explanation and navigation.
 
-## Documents
+## Corpus
 
-Large architecture references may use same-named section folders. Always use the parent Markdown
-file as the canonical entry point.
+The active architecture corpus is intentionally flat. Top-level files are the canonical entry
+points; same-named section directories, phase folders, generated evidence appendices, and copied API
+manuals are not part of the architecture contract.
 
-| Document                                                                | Description                                                             |
-| ----------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| [Framework Overview](framework-overview.md)                             | Current architecture map, authority order, package topology, entry path |
-| [Architecture Layers](architecture-layers.md)                           | Five-layer architecture, DSL, concurrency, data flow                    |
-| [Type System](type-system.md)                                           | Core types, advanced types, constraints, generics                       |
-| [Implementation Reference](implementation-reference.md)                 | Concrete module references for DI, utilities, hooks, testing standards  |
-| [Lifecycle, Compilation, and Diagnostics](lifecycle-and-diagnostics.md) | Compilation/cache entrypoint and diagnostics routing                    |
-| [Lifecycle and Diagnostics](lifecycle-and-diagnostics-runtime.md)       | Constructor injection, `Lazy[T]`, lifecycle, error diagnostics          |
-| [Implementation Roadmap](implementation-roadmap.md)                     | Historical phase plan plus current optimization and policy guide map    |
+| Document                                                     | Owns                                                                                      |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| [Framework Overview](framework-overview.md)                  | Authority order, package topology, runtime map, and first reading path                    |
+| [Architecture Layers](architecture-layers.md)                | Derived layers, data flow, dependency direction, and concurrency posture                  |
+| [Type System](type-system.md)                                | Type variables, Result/Effect/Computation contracts, dependency markers, and key identity |
+| [Implementation Reference](implementation-reference.md)      | Concrete module map and implementation boundaries                                         |
+| [Lifecycle and Diagnostics](lifecycle-and-diagnostics.md)    | Registration, execution, scopes, plan cache, diagnostics, and observability routing       |
+| [Implementation Roadmap Boundary](implementation-roadmap.md) | Boundary for historical roadmap links and future planning placement                       |
+
+## Governance Rules
+
+- Keep architecture documents as concise summaries over current authorities; do not paste large code
+  listings or generated status evidence into this directory.
+- Keep all active architecture documents at this directory level. Do not recreate
+  `architecture-layers/`, `type-system/`, `implementation-reference/`, or `implementation-roadmap/`
+  section trees.
+- Use explicit package submodule imports in examples. Package roots export no public API.
+- The only approved Python portability boundary is
+  [`packages/di-effect-compat`](../../packages/di-effect-compat/README.md). Do not document removed
+  persistent-map aliases or package-root forwarding imports.
+- Do not place delivery phase plans in architecture. Current change intent belongs in OpenSpec;
+  execution plans belong under planning or operations surfaces.
+- Mermaid diagrams are not used in this corpus. If a future architecture change truly requires one,
+  add the smallest diagram possible and validate it with the docs Mermaid command before closeout.
+
+## Update Flow
+
+When implementation behavior changes, update the authority first:
+
+1. OpenSpec for live behavior or acceptance semantics.
+1. ADR for architecture boundary or package ontology changes.
+1. DEC for tooling or process rules under stable architecture.
+1. Package source and package README for implemented module truth.
+1. This architecture corpus for derived explanation.
+
+Before closeout, run the focused architecture and governance checks:
+
+```sh
+./di-effect docs sync registry docs/architecture
+./di-effect docs toctree
+./di-effect docs check fast docs/architecture
+./di-effect repo check governance agent-directives
+```
 
 Back: [SSOT Design Documentation](../README.md)

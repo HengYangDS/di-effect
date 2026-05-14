@@ -1,7 +1,7 @@
 # DI+Effect Framework - Quick Reference
 
 - **Status**: Active
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-05-14
 - **Reference map**: [Reference Guides Index](README.md)
 
 **5-minute overview** | [Full document](../../architecture/framework-overview.md)
@@ -20,7 +20,7 @@ This document is split into focused sections:
 - [Performance Notes](#performance-notes)
 - [Policy Gates (SSOT)](#policy-gates-ssot)
 - [Format Selection](#format-selection)
-- [Implementation Timeline](#implementation-timeline)
+- [Implementation Planning Boundary](#implementation-planning-boundary)
 - [Quick Navigation](#quick-navigation)
 
 For cross-links and navigation, use the section index above.
@@ -95,7 +95,7 @@ from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject, Param
 
 
-class Databasee:
+class Database:
     def get_user(self, user_id: int) -> "User":
         return User(user_id)
 
@@ -119,22 +119,23 @@ effect_message = effect_result.fold(
 
 ## Layer 2: Computation[R, E, T] - policy wrapper over Effect + metadata/hooks
 @di.injectable
-def handler(db: Inject[Databasee], user_id: Param[int]) -> Result[Exception, User]:
+def handler(db: Inject[Database], user_id: Param[int]) -> Result[Exception, User]:
     return Result.success(db.get_user(user_id))
 
 
 ## Layer 3: Dependency management (Registry/Scope) - inside Injector
 registry = Registry()
-db_key = TypeKey(Databasee)
-registry.register(db_key, lambda: Databasee(), scope=Scope.SINGLETON)
+db_key = TypeKey(Database)
+registry.register(db_key, lambda: Database(), scope=Scope.SINGLETON)
 reg = registry.get(db_key)
 if reg is None:
     raise RuntimeError("Registration missing")
 scope = ScopeManager(registry.get_global_version())
-db = scope.get_instance(db_key, reg)
+db = scope.get_instance(db_key, reg, reg.factory)
 
 ## Layer 4: Injector - orchestration
 injector = Injector()
+injector.register(Database, lambda: Database(), scope=Scope.SINGLETON)
 result = injector.run(handler, user_id=123)
 user_message = result.fold(
     lambda error: f"Error: {error}",
@@ -190,7 +191,7 @@ from di_effect_core.registry.scope import Scope
 from di_effect_core.runtime.di import di
 
 
-class Databasee:
+class Database:
     def __init__(self, dsn: str) -> None:
         self.dsn = dsn
 
@@ -213,17 +214,17 @@ class Order:
 injector = Injector()
 
 ## Register
-injector.register(Databasee, lambda: Databasee("conn"), Scope.SINGLETON)
-injector.register(Cache, lambda: Cache(), Scope.TRANSIENT)
+injector.register(Database, lambda: Database("conn"), scope=Scope.SINGLETON)
+injector.register(Cache, lambda: Cache(), scope=Scope.TRANSIENT)
 
 ## Resolve
-db = injector.resolve(Databasee)
+db = injector.resolve(Database)
 
 
 ## Auto-inject
 @di.injectable
 def create_order(
-    db: Inject[Databasee],
+    db: Inject[Database],
     cache: Inject[Cache],
     data: Param[dict],
 ) -> Result[Exception, Order]:
@@ -314,10 +315,10 @@ class Database:
 injector = Injector()
 
 try:
-    injector.resolve(Database)  # typo
+    injector.resolve(Database)  # missing registration
 except DependencyNotFoundError as e:
     assert isinstance(e, Error)
-    suggestions = e.suggestions  # ['Databasee']
+    suggestions = e.context.get("suggestions", [])
 ```
 
 ### Performance Optimization
@@ -329,7 +330,7 @@ import inspect
 from di_effect_compat.runtime.cache import cache, cached_property
 
 
-@cache  # target: see BENCHMARK_SPEC
+@cache  # target: see Benchmark Guide
 def _cached_signature(fn: Any) -> Any:
     return inspect.signature(fn)
 
@@ -352,7 +353,7 @@ from di_effect_core.registry.builder import RegistryBuilder
 from di_effect_core.registry.scope import Scope
 
 builder = RegistryBuilder()
-builder.register(TypeKey(Databasee), lambda: Databasee(), scope=Scope.SINGLETON)
+builder.register(TypeKey(Database), lambda: Database(), scope=Scope.SINGLETON)
 registry = builder.freeze()  # prevent further mutation
 ```
 
@@ -447,7 +448,7 @@ def create_connection(*_args: Any, **_kwargs: Any) -> Any:
     return _Conn()
 
 
-class Databasee:
+class Database:
     def __post_init__(self) -> Any:
         """Called after injection."""
         self.conn = create_connection("postgres://")
@@ -534,7 +535,7 @@ from di_effect_core.result.base import Result
 from di_effect_core.registry.scope import Scope
 
 
-class Databasee:
+class Database:
     pass
 
 
@@ -543,14 +544,12 @@ class Cache:
 
 
 async_injector = AsyncInjector()  # ADR-010
-async_injector.register(Databasee, lambda: Databasee(), scope=Scope.SINGLETON)
+async_injector.register(Database, lambda: Database(), scope=Scope.SINGLETON)
 async_injector.register(Cache, lambda: Cache(), scope=Scope.SINGLETON)
 
 
 @di.injectable
-async def handler(
-    db: Inject[Databasee], cache: Inject[Cache]
-) -> Result[Exception, str]:
+async def handler(db: Inject[Database], cache: Inject[Cache]) -> Result[Exception, str]:
     _ = cache
     return Result.success(f"ready:{db.__class__.__name__}")
 
@@ -573,12 +572,12 @@ async def run_async() -> Any:
 - **Last Updated**: 2026-03-01
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
 
-| Optimization            | Notes                                         |
-| ----------------------- | --------------------------------------------- |
-| Signature cache         | Cached signature analysis (ADR-006)           |
-| Progressive compilation | Plan reuse (ADR-013)                          |
-| GlobalCache (optional)  | Cross-injector reuse (ADR-016)                |
-| Async concurrency       | I/O-bound overlap via AsyncInjector (ADR-010) |
+| Optimization            | Notes                                                                         |
+| ----------------------- | ----------------------------------------------------------------------------- |
+| Signature cache         | Cached signature analysis (ADR-006; [Benchmark Guide](../perf/benchmarks.md)) |
+| Progressive compilation | Plan reuse (ADR-013; [Benchmark Guide](../perf/benchmarks.md))                |
+| GlobalCache (optional)  | Cross-injector reuse (ADR-016)                                                |
+| Async concurrency       | I/O-bound overlap via AsyncInjector (ADR-010)                                 |
 
 ---
 
@@ -640,20 +639,16 @@ Sample policy file: [mermaid.json](../../../.config/lint/markdown/mermaid.json).
 
 ---
 
-## Implementation Timeline
+## Implementation Planning Boundary
 
 - **Status**: Active
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-05-14
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
 
-```text
-Week 1-2: Phase 1 (MVP) 10 days ################
-Week 3-5: Phase 2 (Core) 15 days ##########################
-Week 6-7: Phase 3 (Advanced) 8 days ############
-Week 8: Phase 4 (Production) 5 days ########
-
-Total: 38 days (code) + 27-33 days (docs) = 65-71 days
-```
+Architecture no longer owns phase delivery plans. Use
+[Implementation Roadmap Boundary](../../architecture/implementation-roadmap.md) to choose the right
+current surface: OpenSpec for behavior changes, ADR/DEC for durable decisions, planning docs for
+execution plans, and package sources for implemented truth.
 
 ---
 
@@ -663,17 +658,17 @@ Total: 38 days (code) + 27-33 days (docs) = 65-71 days
 - **Last Updated**: 2026-03-01
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
 
-| Need                | Document                                                                                  |
-| ------------------- | ----------------------------------------------------------------------------------------- |
-| Quick start         | [Quick Start Guide](../../architecture/framework-overview.md#quick-start-guide)           |
-| Architecture        | [Architecture Layers and DSL](../../architecture/architecture-layers.md)                  |
-| Type system         | [Core Type System Specification](../../architecture/type-system.md)                       |
-| Implementation      | [Core Type Implementation](../../architecture/implementation-reference.md)                |
-| Advanced features   | [Compilation Optimization and Caching](../../architecture/lifecycle-and-diagnostics.md)   |
-| Implementation plan | [Implementation Guide](../../architecture/implementation-roadmap.md)                      |
-| Package metadata    | [Package Metadata Policy (pyproject.toml)](package-metadata-policy.md)                    |
-| ADR decisions       | [Architecture Decision Records (ADR)](../../adr/README.md)                                |
-| Project status      | [DI + Effect Framework - Project Status Report](../../architecture/framework-overview.md) |
+| Need              | Document                                                                                  |
+| ----------------- | ----------------------------------------------------------------------------------------- |
+| Quick start       | [Quick Start Guide](../../architecture/framework-overview.md#quick-start-guide)           |
+| Architecture      | [Architecture Layers and DSL](../../architecture/architecture-layers.md)                  |
+| Type system       | [Core Type System Specification](../../architecture/type-system.md)                       |
+| Implementation    | [Core Type Implementation](../../architecture/implementation-reference.md)                |
+| Advanced features | [Compilation Optimization and Caching](../../architecture/lifecycle-and-diagnostics.md)   |
+| Planning boundary | [Implementation Roadmap Boundary](../../architecture/implementation-roadmap.md)           |
+| Package metadata  | [Package Metadata Policy (pyproject.toml)](package-metadata-policy.md)                    |
+| ADR decisions     | [Architecture Decision Records (ADR)](../../adr/README.md)                                |
+| Project status    | [DI + Effect Framework - Project Status Report](../../architecture/framework-overview.md) |
 
 - **App-layer minimization**: see [Application-Layer Minimization Patterns - SSOT][ref-19] and
   [Core Code Examples - Application Patterns](../usage/application-patterns.md).

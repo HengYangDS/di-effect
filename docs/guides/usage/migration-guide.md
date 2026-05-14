@@ -4,7 +4,7 @@
 - **Target readers**: Developers using dependency-injector, injector, or other Python DI frameworks
 - **Estimated reading time**: 15 minutes
 - **Status**: Active
-- **Last Updated**: 2026-04-02
+- **Last Updated**: 2026-05-14
 - **Reference map**: [Usage Guides Index](README.md)
 
 ## Section Index
@@ -53,7 +53,7 @@ popular frameworks:
 - **Effect system**: Functional programming support
 - **Progressive concurrency**: Injector -> ThreadSafeInjector -> AsyncInjector
 - **Observability**: OpenTelemetry integration (extension-only)
-- **Performance**: Progressive compilation targets (see BENCHMARK_SPEC)
+- **Performance**: Progressive compilation targets (see [Benchmark Guide](../perf/benchmarks.md))
 
 **Large codebases**: Prefer SystemSpec + spec packs to minimize boilerplate while keeping
 registration explicit. See [Application-Layer Minimization Patterns - SSOT][ref-1] and
@@ -1063,7 +1063,7 @@ Complete section: [DI+Effect Migration Guide - Best Practices and Troubleshootin
 After migration, explore advanced features:
 
 1. **Progressive compilation** ([ADR-013](../../adr/accepted/adr-013-progressive-compilation.md)):
-   performance targets in BENCHMARK_SPEC
+   performance targets in [Benchmark Guide](../perf/benchmarks.md)
 1. **Async DI** ([ADR-010](../../adr/accepted/adr-010-async-processing.md)): AsyncInjector support
 1. **Observability** ([ADR-015](../../adr/accepted/adr-015-opentelemetry.md)): OpenTelemetry
    integration (extension-only)
@@ -1073,7 +1073,7 @@ After migration, explore advanced features:
 See:
 
 - [Lifecycle and Diagnostics](../../architecture/lifecycle-and-diagnostics.md)
-- [Implementation Roadmap](../../architecture/implementation-roadmap.md)
+- [Implementation Roadmap Boundary](../../architecture/implementation-roadmap.md)
 
 ---
 
