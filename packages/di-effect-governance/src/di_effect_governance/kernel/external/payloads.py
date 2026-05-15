@@ -1,0 +1,139 @@
+"""External governance runtime payload projection helpers.
+
+Responsibility: project observe/advise transition outcomes into stable CLI payloads.
+Usage: import from external governance CLI, tests, and future MCP projection surfaces.
+Boundary: serialization-friendly projection only; no profile loading, IO, mutation, or adapters.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from typing import Mapping
+from typing import Tuple
+
+from di_effect_contracts.repo.transitions.runtime.outcomes import TransitionOutcome
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+GATE_A_SCHEMA_VERSION = 'transition-runtime.gate-a.v1'
+SUPPORTED_GATE_A_MODES = ('observe', 'advise')
+UNSUPPORTED_GATE_A_MODES = ('block', 'auto', 'mutation', 'rollback')
+
+_ADAPTER_METADATA_KEYS = (
+    ('scanner', 'scanner.refs'),
+    ('proof', 'proof.refs'),
+    ('evidence', 'evidence.refs'),
+    ('chronicle', 'chronicle.refs'),
+    ('projection', 'projection.refs'),
+)
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def external_governance_outcome_payload(outcome: TransitionOutcome) -> Mapping[str, object]:
+    """Return the stable Gate A payload for one external governance outcome."""
+    evidence = outcome.evidence_bundle
+    run_metadata = outcome.run.metadata.to_dict()
+    adapter_refs = _adapter_refs(outcome.metadata.to_dict())
+    evidence_refs = list(evidence.evidence_refs) if evidence is not None else []
+    return {
+        'schema_version': GATE_A_SCHEMA_VERSION,
+        'status': outcome.status,
+        'notes': outcome.notes,
+        'run_id': outcome.run.run_id,
+        'plan_id': outcome.run.plan.plan_id,
+        'mode': outcome.run.plan.mode,
+        'profile_id': outcome.run.plan.profile_id,
+        'pack_id': outcome.run.plan.pack_id,
+        'subject_ids': outcome.run.plan.transition_contract.to_dict().get('subject_ids', []),
+        'proof_set_ids': list(evidence.proof_set_ids) if evidence is not None else [],
+        'evidence_refs': evidence_refs,
+        'backend_refs': list(outcome.run.backend_refs),
+        'adapter_refs': adapter_refs,
+        'evidence': _evidence_payload(evidence),
+        'runtime': _runtime_payload(run_metadata),
+        'chronicle_event': outcome.chronicle_event.to_dict(),
+        'metadata': outcome.metadata.to_dict(),
+    }
+
+
+def external_governance_summary_lines(payload: Mapping[str, object]) -> Tuple[str, ...]:
+    """Return compact human-readable Gate A summary lines."""
+    runtime = _mapping(payload.get('runtime'))
+    evidence_refs = _tokens(payload.get('evidence_refs'))
+    lines = [
+        'schema: {}'.format(payload.get('schema_version') or GATE_A_SCHEMA_VERSION),
+        'status: {}'.format(payload.get('status') or 'unknown'),
+        'profile: {} mode: {}'.format(
+            payload.get('profile_id') or 'profile.default',
+            payload.get('mode') or 'observe',
+        ),
+        'subjects: {}'.format(', '.join(_tokens(payload.get('subject_ids'))) or '(none)'),
+        'evidence_refs: {}'.format(len(evidence_refs)),
+        'mutation: supported={} executed={}'.format(
+            bool(runtime.get('mutation_supported')),
+            bool(runtime.get('mutation_executed')),
+        ),
+        'proof: executed={}'.format(bool(runtime.get('proof_executed'))),
+    ]
+    if evidence_refs:
+        lines.append('first_evidence_ref: {}'.format(evidence_refs[0]))
+    return tuple(lines)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _runtime_payload(run_metadata: Mapping[str, object]) -> Mapping[str, object]:
+    return {
+        'scope': str(run_metadata.get('runtime.scope') or 'planning'),
+        'supported_modes': list(SUPPORTED_GATE_A_MODES),
+        'unsupported_modes': list(UNSUPPORTED_GATE_A_MODES),
+        'mutation_supported': False,
+        'mutation_executed': bool(run_metadata.get('mutation.executed')),
+        'block_supported': False,
+        'auto_supported': False,
+        'rollback_supported': False,
+        'proof_executed': bool(run_metadata.get('proof.executed')),
+    }
+
+
+def _evidence_payload(evidence: object) -> Mapping[str, object]:
+    if evidence is None:
+        return {}
+    return {
+        'bundle_id': evidence.bundle_id,
+        'transition_id': evidence.transition_id,
+        'status': evidence.status,
+        'proof_set_ids': list(evidence.proof_set_ids),
+        'artifact_refs': list(evidence.artifact_refs),
+        'evidence_refs': list(evidence.evidence_refs),
+        'replay_commands': list(evidence.replay_commands),
+        'summary': evidence.summary,
+        'metadata': evidence.metadata.to_dict(),
+    }
+
+
+def _adapter_refs(metadata: Mapping[str, object]) -> Mapping[str, object]:
+    return {label: _tokens(metadata.get(key)) for label, key in _ADAPTER_METADATA_KEYS}
+
+
+def _tokens(value: object) -> Tuple[str, ...]:
+    if value in (None, ''):
+        return ()
+    if isinstance(value, (list, tuple)):
+        return tuple(str(item) for item in value if str(item or '').strip())
+    return (str(value),)
+
+
+def _mapping(value: object) -> Mapping[str, object]:
+    if isinstance(value, Mapping):
+        return value
+    return {}

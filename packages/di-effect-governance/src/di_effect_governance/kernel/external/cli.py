@@ -32,6 +32,8 @@ from di_effect_governance.kernel.adapters.filesystem.projection import Filesyste
 from di_effect_governance.kernel.adapters.filesystem.proof import CommandProofRunner
 from di_effect_governance.kernel.adapters.filesystem.state import FilesystemStateScanner
 from di_effect_governance.kernel.adapters.runtime import GovernanceRuntimeAdapters
+from di_effect_governance.kernel.external.payloads import external_governance_outcome_payload
+from di_effect_governance.kernel.external.payloads import external_governance_summary_lines
 from di_effect_governance.kernel.external.runtime import run_external_governance_profile
 
 # ============================================================================
@@ -72,8 +74,13 @@ def main(
     if result.is_failure():
         _emit_governance_error(result.error)
         return 1
-    sys.stdout.write(json.dumps(_outcome_payload(result.unwrap()), indent=2, sort_keys=True))
-    sys.stdout.write('\n')
+    payload = external_governance_outcome_payload(result.unwrap())
+    if namespace.output == 'summary':
+        sys.stdout.write('\n'.join(external_governance_summary_lines(payload)))
+        sys.stdout.write('\n')
+    else:
+        sys.stdout.write(json.dumps(payload, indent=2, sort_keys=True))
+        sys.stdout.write('\n')
     return 0
 
 
@@ -110,6 +117,12 @@ def _parser(command_name: str) -> argparse.ArgumentParser:
         '--filesystem-runtime',
         action='store_true',
         help='Run explicit local filesystem adapters for refs and evidence.',
+    )
+    parser.add_argument(
+        '--output',
+        default='json',
+        choices=('json', 'summary'),
+        help='Output format.',
     )
     return parser
 
@@ -194,25 +207,6 @@ def _runtime_root(profile: object, profile_path: Path) -> Path:
     if root_ref:
         return Path(root_ref)
     return profile_path.parent
-
-
-def _outcome_payload(outcome: object) -> Mapping[str, object]:
-    evidence = outcome.evidence_bundle
-    return {
-        'status': outcome.status,
-        'notes': outcome.notes,
-        'run_id': outcome.run.run_id,
-        'plan_id': outcome.run.plan.plan_id,
-        'mode': outcome.run.plan.mode,
-        'profile_id': outcome.run.plan.profile_id,
-        'pack_id': outcome.run.plan.pack_id,
-        'subject_ids': outcome.run.plan.transition_contract.to_dict().get('subject_ids', []),
-        'proof_set_ids': list(evidence.proof_set_ids) if evidence is not None else [],
-        'evidence_refs': list(evidence.evidence_refs) if evidence is not None else [],
-        'backend_refs': list(outcome.run.backend_refs),
-        'chronicle_event': outcome.chronicle_event.to_dict(),
-        'metadata': outcome.metadata.to_dict(),
-    }
 
 
 def _emit_error(reason: str, exc: BaseException) -> None:

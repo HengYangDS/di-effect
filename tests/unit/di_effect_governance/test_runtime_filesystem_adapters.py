@@ -48,6 +48,7 @@ def test_filesystem_state_scanner_writes_bounded_snapshot(tmp_path: Path) -> Non
 
     payload = json.loads(Path(ref).read_text(encoding='utf-8'))
     assert Path(ref).parent == tmp_path / 'state'
+    assert payload['schema_version'] == 'di-effect.governance.filesystem.state.v1'
     assert payload['plan_id'] == 'plan.demo'
     assert payload['source_refs'] == ['src']
     assert payload['file_count'] == 1
@@ -75,6 +76,7 @@ def test_command_proof_runner_writes_command_result(tmp_path: Path) -> None:
     ref = Path(result.unwrap()[0])
     payload = json.loads(ref.read_text(encoding='utf-8'))
     assert ref.parent == tmp_path / 'proofs'
+    assert payload['schema_version'] == 'di-effect.governance.filesystem.proof-command.v1'
     assert payload['command'] == command
     assert payload['returncode'] == 0
     assert payload['stdout'] == '123'
@@ -113,6 +115,7 @@ def test_filesystem_evidence_publisher_writes_evidence_bundle_json(tmp_path: Pat
 
     payload = json.loads(Path(ref).read_text(encoding='utf-8'))
     assert Path(ref).parent == tmp_path / 'evidence'
+    assert payload['schema_version'] == 'di-effect.governance.filesystem.evidence-bundle.v1'
     assert payload['bundle_id'] == evidence.bundle_id
     assert payload['transition_id'] == 'transition.demo'
     assert payload['proof_set_ids'] == ['unit']
@@ -133,6 +136,7 @@ def test_filesystem_chronicle_publisher_writes_event_json(tmp_path: Path) -> Non
 
     payload = json.loads(Path(ref).read_text(encoding='utf-8'))
     assert Path(ref).parent == tmp_path / 'chronicle'
+    assert payload['schema_version'] == 'di-effect.governance.filesystem.chronicle-event.v1'
     assert payload['event'] == 'governance.transition.observed'
     assert payload['transition_id'] == 'transition.demo'
 
@@ -163,6 +167,7 @@ def test_filesystem_projection_publisher_writes_outcome_projection(tmp_path: Pat
 
     payload = json.loads(Path(ref).read_text(encoding='utf-8'))
     assert Path(ref).parent == tmp_path / 'projections'
+    assert payload['schema_version'] == ('di-effect.governance.filesystem.outcome-projection.v1')
     assert payload['plan_id'] == 'plan.demo'
     assert payload['proof_set_ids'] == ['unit']
     assert payload['backend_refs'] == ['runtime.demo']

@@ -1,0 +1,50 @@
+{
+  "evidence_sink": {
+    "kind": "local",
+    "refs": [
+      "var/evidence/external-runtime-profile"
+    ],
+    "sink_id": "external-runtime-profile-local"
+  },
+  "metadata": {
+    "fixture": "gate-a-external-runtime",
+    "support_level": "observe-advise"
+  },
+  "policy": {
+    "allowed_interventions": [
+      "observe",
+      "advise"
+    ],
+    "mode": "observe"
+  },
+  "project": {
+    "command_surfaces": [
+      "python -c \"print('external-runtime-profile')\""
+    ],
+    "language_constraints": [
+      "py36+"
+    ],
+    "profile_id": "quant-external-runtime",
+    "repo_kind": "python",
+    "root_refs": [
+      "."
+    ]
+  },
+  "proof": {
+    "changed_scope_strategy": "profile-roots",
+    "commands": [
+      "python -c \"print('external-runtime-profile')\""
+    ],
+    "proof_set_ids": [
+      "external-runtime-smoke"
+    ]
+  },
+  "subjects": {
+    "owner_surfaces": [
+      "src"
+    ],
+    "subject_ids": [
+      "project.quant.factor_model"
+    ]
+  }
+}

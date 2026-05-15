@@ -22,6 +22,12 @@ from .io import target_dir
 from .io import write_json
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+CHRONICLE_EVENT_SCHEMA_VERSION = 'di-effect.governance.filesystem.chronicle-event.v1'
+
+# ============================================================================
 # Public API
 # ============================================================================
 
@@ -38,7 +44,9 @@ class FilesystemChroniclePublisher:
         output_dir = target_dir(self.root, self.sink_ref)
         output_dir.mkdir(parents=True, exist_ok=True)
         output_path = output_dir / chronicle_filename(chronicle_event)
-        write_json(output_path, dict(chronicle_event))
+        payload = dict(chronicle_event)
+        payload.setdefault('schema_version', CHRONICLE_EVENT_SCHEMA_VERSION)
+        write_json(output_path, payload)
         return str(output_path)
 
 

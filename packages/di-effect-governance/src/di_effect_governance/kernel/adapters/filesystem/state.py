@@ -33,6 +33,7 @@ from .io import write_json
 # ============================================================================
 
 DEFAULT_SCAN_MAX_FILES = 64
+STATE_SNAPSHOT_SCHEMA_VERSION = 'di-effect.governance.filesystem.state.v1'
 
 # ============================================================================
 # Public API
@@ -84,6 +85,7 @@ def state_snapshot_payload(
                 break
             files.append(file_state(root, candidate))
     return {
+        'schema_version': STATE_SNAPSHOT_SCHEMA_VERSION,
         'plan_id': plan.plan_id,
         'mode': plan.mode,
         'profile_id': plan.profile_id,

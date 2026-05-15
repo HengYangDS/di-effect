@@ -34,6 +34,7 @@ from .io import write_json
 # ============================================================================
 
 DEFAULT_CAPTURE_CHARS = 20000
+COMMAND_PROOF_SCHEMA_VERSION = 'di-effect.governance.filesystem.proof-command.v1'
 
 # ============================================================================
 # Public API
@@ -113,6 +114,7 @@ def run_command(
             check=False,
         )
         return {
+            'schema_version': COMMAND_PROOF_SCHEMA_VERSION,
             'command': command,
             'returncode': completed.returncode,
             'stdout': truncate(completed.stdout, capture_chars),
@@ -120,6 +122,7 @@ def run_command(
         }
     except subprocess.TimeoutExpired as exc:
         return {
+            'schema_version': COMMAND_PROOF_SCHEMA_VERSION,
             'command': command,
             'returncode': 124,
             'stdout': truncate(exc.stdout, capture_chars),

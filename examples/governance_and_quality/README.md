@@ -68,6 +68,25 @@ pip install acryl-datahub        # For DataHub catalog emission
 
 ## Examples in This Directory
 
+### external_runtime_profile/
+
+**Time**: 5 minutes | **Level**: 🟡 Intermediate
+
+**Description**: Minimal non-`di-effect` project fixture for the Gate A external governance runtime.
+
+**Run**:
+
+```bash
+di-effect repo governance external-run \
+  --profile examples/governance_and_quality/external_runtime_profile/governance-profile.json \
+  --filesystem-runtime \
+  --output summary
+```
+
+This fixture proves the current observe/advise boundary: it can scan, run an explicit proof command,
+write evidence, publish a Chronicle-ready event file, and emit a projection without mutation,
+block, auto, or rollback behavior.
+
 ### quality_lineage.py
 
 **Time**: 40 minutes | **Level**: 🔴 Advanced | **Lines**: 217

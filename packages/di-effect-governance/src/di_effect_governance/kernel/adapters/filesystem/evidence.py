@@ -23,6 +23,12 @@ from .io import target_dir
 from .io import write_json
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+EVIDENCE_BUNDLE_SCHEMA_VERSION = 'di-effect.governance.filesystem.evidence-bundle.v1'
+
+# ============================================================================
 # Public API
 # ============================================================================
 
@@ -52,6 +58,7 @@ def evidence_filename(bundle_id: str) -> str:
 def evidence_payload(evidence_bundle: EvidenceBundle) -> Mapping[str, object]:
     """Return one serializable evidence-bundle payload."""
     return {
+        'schema_version': EVIDENCE_BUNDLE_SCHEMA_VERSION,
         'bundle_id': evidence_bundle.bundle_id,
         'transition_id': evidence_bundle.transition_id,
         'status': evidence_bundle.status,

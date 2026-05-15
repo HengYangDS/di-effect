@@ -20,6 +20,12 @@ from .io import target_dir
 from .io import write_json
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+OUTCOME_PROJECTION_SCHEMA_VERSION = 'di-effect.governance.filesystem.outcome-projection.v1'
+
+# ============================================================================
 # Public API
 # ============================================================================
 
@@ -44,6 +50,7 @@ def outcome_projection_payload(outcome: TransitionOutcome) -> Mapping[str, objec
     """Return one serializable compact outcome projection."""
     evidence = outcome.evidence_bundle
     return {
+        'schema_version': OUTCOME_PROJECTION_SCHEMA_VERSION,
         'run_id': outcome.run.run_id,
         'plan_id': outcome.run.plan.plan_id,
         'status': outcome.status,
