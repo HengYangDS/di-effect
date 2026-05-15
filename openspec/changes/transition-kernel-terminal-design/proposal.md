@@ -50,6 +50,8 @@ In scope:
   and Chronicle-ready outcomes;
 - add a governance planning-to-runtime bridge that lowers `GovernancePlan` into the shared
   `TransitionPlan` contract for future observe/advise runtime work;
+- add a capability planning-to-runtime bridge that lowers compiled `PipelinePlan` objects and their
+  IR/CAS artifacts into the shared `TransitionPlan` contract;
 - add delta requirements for kernel, agent surfaces, control-plane coordination, data-platform, and
   pipeline IR.
 
@@ -118,7 +120,9 @@ None. The terminal design extends existing kernel, agent, coordination, data, an
   - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/outcomes.py`
   - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/plans.py`
   - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/runs.py`
+  - `packages/di-effect-data/src/di_effect_data/pipeline/plan/runtime_plans.py`
   - `packages/di-effect-governance/src/di_effect_governance/kernel/runtime_plans.py`
+  - `tests/unit/di_effect_data/pipeline/plan/test_pipeline_runtime_plans.py`
   - `tests/unit/di_effect_contracts/test_transition_runtime_contracts.py`
   - `tests/unit/di_effect_governance/test_kernel_runtime_plans.py`
 

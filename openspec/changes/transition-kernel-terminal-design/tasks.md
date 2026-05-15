@@ -5,7 +5,7 @@
 ## Status
 
 - State: active
-- Progress: 30/36 completed
+- Progress: 32/38 completed
 - Last Updated: 2026-05-15
 
 ---
@@ -59,6 +59,8 @@
   artifact coercion, evidence defaults, and Chronicle-ready outcome construction.
 - [x] 3.4 Add a governance planning-to-runtime bridge that lowers `GovernancePlan` into the shared
   `TransitionPlan` contract for observe/advise runtime work.
+- [x] 3.5 Add a capability planning-to-runtime bridge that lowers `PipelinePlan` plus IR/CAS
+  artifacts into the shared `TransitionPlan` contract.
 
 ---
 
@@ -75,6 +77,7 @@
 - [x] 4.9 Review the final diff for root `scripts/`, forwarding shells, and non-LTS implementation
   claims.
 - [x] 4.10 Run targeted governance runtime-plan bridge tests.
+- [x] 4.11 Run targeted pipeline runtime-plan bridge tests.
 
 ---
 
