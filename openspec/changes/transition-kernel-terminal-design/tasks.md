@@ -1,0 +1,88 @@
+# Tasks: transition-kernel-terminal-design
+
+---
+
+## Status
+
+- State: active
+- Progress: 28/34 completed
+- Last Updated: 2026-05-15
+
+---
+
+## Change Preparation
+
+- [x] 0.1 Confirm current `dev` status, HEAD, retained worktrees, and dirty peer state.
+- [x] 0.2 Confirm the canonical command entrypoint is the repo-local `./di-effect` launcher when
+  `di-effect` is not in PATH.
+- [x] 0.3 Create a linked `task/*` worktree from clean `dev` for tracked design changes.
+- [x] 0.4 Read current Tao, kernel, package ontology, py36 portability, dual-rail design, and
+  coordination-preflight design.
+- [x] 0.5 Read current core, governance, data, orchestration, and contract code evidence.
+- [x] 0.6 Read selected `design-prep` target-design artifacts and classify absorbable vs non-current
+  material.
+
+---
+
+## Design Landing
+
+- [x] 1.1 Add the terminal design proposal.
+- [x] 1.2 Add the terminal design and landing route with fact boundary, object model, epoch plan,
+  agentic coordination model, capability path, package route, proof model, and work estimates.
+- [x] 1.3 Review the design for overclaiming current runtime support.
+- [x] 1.4 Review the design for accidental P312-current-fact leakage.
+- [x] 1.5 Review the design for governance-only bias and missing capability rail obligations.
+
+---
+
+## Spec Deltas
+
+- [x] 2.1 Add `kernel` delta requirements for the universal transition kernel and epoch boundary.
+- [x] 2.2 Add `agent-surface-contracts` delta requirements for agentic transition coordination and
+  token-economical capsules.
+- [x] 2.3 Add `control-plane-coordination` delta requirements for one coordinator, dirty-peer
+  preflight, and bounded handoff/capsule carriers.
+- [x] 2.4 Add `data-platform` delta requirements for quant/ML capability subjects over the shared
+  transition kernel.
+- [x] 2.5 Add `pipeline-ir` delta requirements for declaration lowering, backend membranes, and
+  proof/evidence binding.
+
+---
+
+## Implementation
+
+- [x] 3.1 Add LTS-compatible transition runtime contract objects for artifacts, plans, runs,
+  evidence bundles, and Chronicle-ready outcomes.
+- [x] 3.2 Keep the implementation under current `di-effect-contracts` ownership rather than moving
+  packages or using terminal P312 package names.
+- [x] 3.3 Add focused unit coverage for normalization, id derivation, mode/status validation,
+  artifact coercion, evidence defaults, and Chronicle-ready outcome construction.
+
+---
+
+## Validation
+
+- [x] 4.1 Run `./di-effect repo openspec check change-completeness`.
+- [x] 4.2 Run `./di-effect repo openspec official validate --changes`.
+- [x] 4.3 Run `./di-effect repo check portability py36 --changed-only`.
+- [x] 4.4 Run targeted transition runtime contract tests.
+- [x] 4.5 Run `git diff --check`.
+- [x] 4.6 Run targeted `ruff check` and `ruff format --check` for changed contract/test files.
+- [x] 4.7 Run changed-only governed Python and module layout checks.
+- [x] 4.8 Rerun OpenSpec validation after adding the implementation slice.
+- [x] 4.9 Review the final diff for root `scripts/`, forwarding shells, and non-LTS implementation
+  claims.
+
+---
+
+## Follow-up Implementation Slices
+
+- [ ] 5.1 Close or explicitly retain existing clean task worktrees by operator decision; keep
+  `design-prep` as quarry until extracted material is fully judged.
+- [ ] 5.2 Land coordination carrier/preflight closeout before mutation-capable governance.
+- [ ] 5.3 Connect the new transition runtime contracts to `GovernanceTransitionRuntime` in
+  observe/advise mode.
+- [ ] 5.4 Implement capability pack manifests and profile resolution over the current
+  data/orchestration lowering path.
+- [ ] 5.5 Implement external project governance profiles and evidence sinks.
+- [ ] 5.6 Open post-LTS P312 bridge branch only after Gate A freeze criteria are met.
