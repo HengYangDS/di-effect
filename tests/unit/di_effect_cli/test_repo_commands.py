@@ -188,6 +188,13 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
             ),
         ),
         (
+            ['repo', 'transition', 'packs', '--help'],
+            (
+                'List current governance and capability transition packs.',
+                '--rail',
+            ),
+        ),
+        (
             ['repo', 'changed-scope', 'materialize-governance-facts', '--help'],
             (
                 '--path',

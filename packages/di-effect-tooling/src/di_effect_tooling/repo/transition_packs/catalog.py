@@ -1,0 +1,199 @@
+"""Transition pack catalog projection.
+
+Responsibility: expose current LTS governance and capability pack manifests as one discovery
+catalog for command-plane, agent, and future MCP surfaces.
+Usage: import from transition pack CLI or tests that need the current pack list.
+Boundary: discovery and projection only; no pack execution, proof IO, provider execution, or
+mutation.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from typing import Iterable
+from typing import Mapping
+from typing import Tuple
+
+from di_effect_compat.runtime.attrs import field
+from di_effect_compat.runtime.attrs import frozen
+from di_effect_contracts.repo.transitions.runtime.context.profiles import TransitionPackManifest
+from di_effect_data.pipeline.plan.runtime_plans import build_pipeline_pack_manifest
+from di_effect_governance.kernel.runtime_plans import build_governance_pack_manifest
+from di_effect_orchestration.runtime.compiled.runtime_plans import build_orchestration_pack_manifest
+from di_effect_orchestration.runtime.projections.runtime_plans import (
+    build_projection_bundle_pack_manifest,
+)
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+TRANSITION_PACK_CATALOG_SCHEMA_VERSION = 'di-effect.transition-packs.catalog.v1'
+TRANSITION_PACK_MENTAL_MODEL = 'Declare -> Compile -> Run -> Prove -> Evolve'
+TRANSITION_PACK_CATALOG_SCOPE = 'discovery-only'
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+@frozen
+class TransitionPackCatalogEntry:
+    """Catalog row for one current LTS transition pack."""
+
+    manifest: TransitionPackManifest
+    summary: str
+    support_level: str = 'current-lts'
+    limitations: Tuple[str, ...] = field(factory=tuple)
+
+    def to_dict(self) -> dict:
+        """Return a JSON-friendly catalog row."""
+        payload = self.manifest.to_dict()
+        payload.update(
+            {
+                'summary': self.summary,
+                'support_level': self.support_level,
+                'limitations': list(self.limitations),
+            }
+        )
+        return payload
+
+
+def iter_transition_pack_entries(
+    *,
+    rail: str = '',
+    pack_id: str = '',
+) -> Tuple[TransitionPackCatalogEntry, ...]:
+    """Return current LTS transition pack catalog entries."""
+    selected_rail = _normalize_filter(rail)
+    selected_pack_id = _normalize_filter(pack_id)
+    rows = []
+    for entry in _current_pack_entries():
+        manifest = entry.manifest
+        if selected_rail and manifest.rail != selected_rail:
+            continue
+        if selected_pack_id and manifest.pack_id != selected_pack_id:
+            continue
+        rows.append(entry)
+    return tuple(rows)
+
+
+def transition_pack_catalog_payload(
+    *,
+    rail: str = '',
+    pack_id: str = '',
+) -> Mapping[str, object]:
+    """Return the stable transition pack catalog payload."""
+    entries = iter_transition_pack_entries(rail=rail, pack_id=pack_id)
+    return {
+        'schema_version': TRANSITION_PACK_CATALOG_SCHEMA_VERSION,
+        'mental_model': TRANSITION_PACK_MENTAL_MODEL,
+        'scope': TRANSITION_PACK_CATALOG_SCOPE,
+        'filters': {
+            'rail': _normalize_filter(rail),
+            'pack_id': _normalize_filter(pack_id),
+        },
+        'count': len(entries),
+        'packs': [entry.to_dict() for entry in entries],
+    }
+
+
+def transition_pack_summary_lines(payload: Mapping[str, object]) -> Tuple[str, ...]:
+    """Return compact human-readable transition pack catalog lines."""
+    packs = _packs_from_payload(payload)
+    lines = [
+        'schema: {}'.format(
+            payload.get('schema_version') or TRANSITION_PACK_CATALOG_SCHEMA_VERSION
+        ),
+        'model: {}'.format(payload.get('mental_model') or TRANSITION_PACK_MENTAL_MODEL),
+        'scope: {}'.format(payload.get('scope') or TRANSITION_PACK_CATALOG_SCOPE),
+        'packs: {}'.format(len(packs)),
+    ]
+    for pack in packs:
+        lines.append(
+            '- {pack_id} [{rail}] mode={mode} subjects={subjects} contracts={contracts}'.format(
+                pack_id=pack.get('pack_id') or 'pack.default',
+                rail=pack.get('rail') or 'rail.unspecified',
+                mode=pack.get('default_mode') or 'observe',
+                subjects=_summary_tokens(pack.get('subject_kinds')),
+                contracts=_summary_tokens(pack.get('contract_ids')),
+            )
+        )
+    return tuple(lines)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _current_pack_entries() -> Tuple[TransitionPackCatalogEntry, ...]:
+    return (
+        TransitionPackCatalogEntry(
+            manifest=build_governance_pack_manifest(),
+            summary='Governance observe/advise transition planning pack.',
+            limitations=(
+                'observe/advise only',
+                'mutation unsupported',
+                'rollback unsupported',
+            ),
+        ),
+        TransitionPackCatalogEntry(
+            manifest=build_pipeline_pack_manifest(),
+            summary='Data pipeline capability pack over PipelineSpec, IR/CAS, and TransitionPlan.',
+            limitations=(
+                'compile/planning support only',
+                'provider execution not implied',
+            ),
+        ),
+        TransitionPackCatalogEntry(
+            manifest=build_orchestration_pack_manifest(),
+            summary='Compiled orchestration capability pack over CompiledOrchestrationSource.',
+            limitations=(
+                'compiled-source planning support only',
+                'scheduler execution not implied',
+            ),
+        ),
+        TransitionPackCatalogEntry(
+            manifest=build_projection_bundle_pack_manifest(),
+            summary='Orchestration projection capability pack over provider projection bundles.',
+            limitations=(
+                'projection planning support only',
+                'provider persistence not implied',
+            ),
+        ),
+    )
+
+
+def _normalize_filter(value: object) -> str:
+    return str(value or '').strip().lower()
+
+
+def _packs_from_payload(payload: Mapping[str, object]) -> Tuple[Mapping[str, object], ...]:
+    packs = payload.get('packs')
+    if not isinstance(packs, list):
+        return ()
+    rows = []
+    for pack in packs:
+        if isinstance(pack, Mapping):
+            rows.append(pack)
+    return tuple(rows)
+
+
+def _summary_tokens(value: object) -> str:
+    tokens = tuple(_iter_text(value))
+    if not tokens:
+        return '-'
+    return ','.join(tokens)
+
+
+def _iter_text(value: object) -> Iterable[str]:
+    if value in (None, ''):
+        return ()
+    if isinstance(value, (list, tuple)):
+        return tuple(str(item).strip() for item in value if str(item).strip())
+    token = str(value).strip()
+    if not token:
+        return ()
+    return (token,)

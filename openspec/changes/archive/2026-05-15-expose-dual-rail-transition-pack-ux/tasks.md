@@ -1,0 +1,43 @@
+# Tasks: expose-dual-rail-transition-pack-ux
+
+---
+
+## Status
+
+- State: in-progress
+- Progress: 14/14 completed
+- Last Updated: 2026-05-15
+
+---
+
+## Change Preparation
+
+- [x] 0.1 Create a linked `task/*` worktree from current local `dev`.
+- [x] 0.2 Confirm current profile/pack contracts and pack-builder code owners.
+- [x] 0.3 Scaffold the OpenSpec change and delta spec coverage.
+
+---
+
+## Design And Specs
+
+- [x] 1.1 Add proposal, design, and tasks for the pack UX slice.
+- [x] 1.2 Add kernel and data-platform delta specs.
+
+---
+
+## Implementation
+
+- [x] 2.1 Add the transition pack catalog projection.
+- [x] 2.2 Add the `di-effect repo transition packs` callable CLI.
+- [x] 2.3 Register the command-plane group and command.
+- [x] 2.4 Add focused catalog, CLI, and command-plane tests.
+
+---
+
+## Validation
+
+- [x] 3.1 Run targeted transition pack and command-plane tests.
+- [x] 3.2 Run Ruff lint and format checks on changed Python surfaces.
+- [x] 3.3 Run OpenSpec completeness and official validation.
+- [x] 3.4 Run changed-only py36 portability, governed Python, and module-layout checks.
+- [x] 3.5 Archive the change after validation.

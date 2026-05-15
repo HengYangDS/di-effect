@@ -351,6 +351,13 @@
     {
       "path": [
         "repo",
+        "transition"
+      ],
+      "help": "Repository transition pack workflows."
+    },
+    {
+      "path": [
+        "repo",
         "integration"
       ],
       "help": "Repository integration workflows."
@@ -2701,6 +2708,17 @@
       "module": "di_effect_governance.kernel.external.cli",
       "help": "Run external project governance observe/advise runtime.",
       "example": "di-effect repo governance external-run --profile profile.json --filesystem-runtime"
+    },
+    {
+      "path": [
+        "repo",
+        "transition",
+        "packs"
+      ],
+      "kind": "callable",
+      "module": "di_effect_tooling.repo.transition_packs.cli",
+      "help": "List current governance and capability transition packs.",
+      "example": "di-effect repo transition packs --rail capability"
     },
     {
       "path": [

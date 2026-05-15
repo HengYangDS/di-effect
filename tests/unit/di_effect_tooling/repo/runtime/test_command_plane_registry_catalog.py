@@ -217,6 +217,10 @@ def test_command_plane_tool_text_projects_registered_public_command() -> None:
         )
         == 'di-effect repo check mcp render --profile default'
     )
+    assert (
+        build_command_plane_tool_text('repo.transition.packs', '--rail', 'capability')
+        == 'di-effect repo transition packs --rail capability'
+    )
     with pytest.raises(RuntimeError, match='tool is not registered on the command plane'):
         build_command_plane_tool_text('missing.tool')
 
@@ -244,6 +248,14 @@ def test_command_plane_manifest_defaults_apply_to_catalog_and_extensions() -> No
     assert extension_spec.app_attr == 'app'
     assert extension_spec.callable_attr == 'main'
     assert extension_spec.tool_id == 'resources.resolve'
+
+    transition_pack_spec = _tool_spec(
+        'repo.transition.packs',
+        path=('repo', 'transition', 'packs'),
+        module='di_effect_tooling.repo.transition_packs.cli',
+        importable=True,
+    )
+    assert transition_pack_spec.kind == 'callable'
 
 
 def test_command_plane_manifest_loader_reuses_payload_cache(
