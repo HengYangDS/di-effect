@@ -61,6 +61,7 @@ def build_transition_workcell(
         'proof_set_ids': list(plan.proof_set_ids),
         'evidence_refs': list(evidence.evidence_refs) if evidence is not None else [],
         'chronicle_event': outcome.chronicle_event.to_dict() if outcome is not None else {},
+        'provider_membrane': _mapping(execution.get('provider_membrane')),
         'semantics': {
             'provider_execution_supported': bool(side_effects.get('will_provider')),
             'provider_execution_did_run': bool(run_metadata.get('provider.executed')),
@@ -81,6 +82,49 @@ def build_transition_workcell(
             'mutation_did_run': bool(run_metadata.get('mutation.executed')),
         },
     }
+
+
+def transition_workcell_summary_lines(workcell: Mapping[str, object]) -> tuple:
+    """Return compact human-readable workcell lines."""
+    semantics = _mapping(workcell.get('semantics'))
+    membrane = _mapping(workcell.get('provider_membrane'))
+    return (
+        'schema: {}'.format(workcell.get('schema_version') or TRANSITION_WORKCELL_SCHEMA_VERSION),
+        'model: {}'.format(workcell.get('model') or TRANSITION_WORKCELL_MODEL),
+        'status: {}'.format(workcell.get('status') or 'unknown'),
+        'profile: {} rail={} pack={} mode={}'.format(
+            workcell.get('profile_id') or 'profile.default',
+            workcell.get('rail') or '-',
+            workcell.get('pack_id') or '-',
+            workcell.get('mode') or 'observe',
+        ),
+        'effect: {} closure={}'.format(
+            workcell.get('effect_level') or '',
+            workcell.get('runtime_closure') or '',
+        ),
+        'plan: {} run: {}'.format(
+            workcell.get('plan_id') or '-',
+            workcell.get('run_id') or '-',
+        ),
+        'subjects: {}'.format(_summary_tokens(workcell.get('subject_refs'))),
+        'contracts: {}'.format(_summary_tokens(workcell.get('contract_refs'))),
+        'proofs: {}'.format(_summary_tokens(workcell.get('proof_set_ids'))),
+        'evidence_refs: {}'.format(len(_tokens(workcell.get('evidence_refs')))),
+        'provider_membrane: status={} provider={} persistence={} mutation={}'.format(
+            membrane.get('status') or 'provider-blocked',
+            bool(membrane.get('provider_execution_supported')),
+            bool(membrane.get('provider_persistence_supported')),
+            bool(membrane.get('mutation_supported')),
+        ),
+        'side_effects: proof={} provider={} evidence={} chronicle={} projection={} mutation={}'.format(
+            str(bool(semantics.get('proof_did_run'))).lower(),
+            str(bool(semantics.get('provider_execution_did_run'))).lower(),
+            str(bool(semantics.get('evidence_did_write'))).lower(),
+            str(bool(semantics.get('chronicle_did_write'))).lower(),
+            str(bool(semantics.get('projection_did_publish'))).lower(),
+            str(bool(semantics.get('mutation_did_run'))).lower(),
+        ),
+    )
 
 
 # ============================================================================
@@ -109,3 +153,21 @@ def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
         return value
     return {}
+
+
+def _summary_tokens(value: object) -> str:
+    tokens = _tokens(value)
+    if not tokens:
+        return '-'
+    return ','.join(tokens)
+
+
+def _tokens(value: object) -> tuple:
+    if value in (None, ''):
+        return ()
+    if isinstance(value, (list, tuple)):
+        return tuple(str(item).strip() for item in value if str(item).strip())
+    token = str(value).strip()
+    if not token:
+        return ()
+    return (token,)

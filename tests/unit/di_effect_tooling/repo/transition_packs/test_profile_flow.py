@@ -15,11 +15,16 @@ from di_effect_tooling.repo.transition_packs.profile_flow import run_cli
 from di_effect_tooling.repo.transition_packs.profile_flow.execution import (
     build_transition_execution_envelope,
 )
+from di_effect_tooling.repo.transition_packs.profile_flow.mutation import cli as preflight_cli
+from di_effect_tooling.repo.transition_packs.profile_flow.mutation.preflight import (
+    build_transition_mutation_preflight_path,
+)
 from di_effect_tooling.repo.transition_packs.profile_flow.planning import (
     build_transition_plan_result,
 )
 from di_effect_tooling.repo.transition_packs.profile_flow.running import run_transition_profile_path
 from di_effect_tooling.repo.transition_packs.profile_flow.selection import select_transition_pack
+from di_effect_tooling.repo.transition_packs.profile_flow.workcell import cli as workcell_cli
 from di_effect_tooling.repo.transition_packs.templates import build_transition_profile_template
 
 # ============================================================================
@@ -210,6 +215,9 @@ def test_controlled_transition_run_payload_is_side_effect_free(tmp_path: Path) -
     assert payload['runtime_posture']['did_execute_proofs'] is False
     assert payload['runtime_posture']['did_execute_provider'] is False
     assert payload['runtime_posture']['did_mutate'] is False
+    assert payload['provider_membrane']['status'] == 'provider-blocked'
+    assert payload['provider_membrane']['mutation_supported'] is False
+    assert payload['mutation_preflight']['status'] == 'blocked'
 
 
 def test_transition_execution_envelope_blocks_apply_without_explicit_runtime(
@@ -254,6 +262,7 @@ def test_controlled_transition_run_local_filesystem_apply_writes_evidence(
     assert payload['runtime_closure'] == 'local-filesystem'
     assert payload['transition_workcell']['rail'] == 'capability'
     assert payload['transition_workcell']['runtime_closure'] == 'local-filesystem'
+    assert payload['transition_workcell']['provider_membrane']['status'] == ('local-closure-only')
     assert payload['transition_workcell']['semantics']['proof_did_run'] is True
     assert payload['transition_workcell']['semantics']['mutation_did_run'] is False
     assert payload['execution']['side_effects']['will_proof'] is True
@@ -264,6 +273,9 @@ def test_controlled_transition_run_local_filesystem_apply_writes_evidence(
     assert payload['runtime_posture']['did_write_chronicle'] is True
     assert payload['runtime_posture']['did_publish_projection'] is True
     assert payload['runtime_posture']['did_mutate'] is False
+    assert payload['provider_membrane']['proof_execution_supported'] is True
+    assert payload['provider_membrane']['provider_execution_supported'] is False
+    assert payload['mutation_preflight']['status'] == 'blocked'
     evidence_refs = payload['outcome']['evidence_bundle']['evidence_refs']
     assert len(evidence_refs) == 4
     for ref in evidence_refs:
@@ -304,7 +316,85 @@ def test_controlled_transition_run_cli_emits_summary(
     assert 'status: succeeded' in output
     assert 'effect_level: dry-run' in output
     assert 'transaction: succeeded' in output
+    assert 'mutation_preflight: blocked' in output
     assert 'side_effects: proof=false provider=false' in output
+
+
+def test_transition_workcell_cli_emits_compact_json(
+    tmp_path: Path,
+    capsys: object,
+) -> None:
+    exit_code = workcell_cli.main(
+        ['--profile', str(_write_ready_profile(tmp_path)), '--output', 'json']
+    )
+
+    assert exit_code == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload['schema_version'] == 'di-effect.transition-workcell.v1'
+    assert payload['profile_id'] == 'quant-pipeline'
+    assert payload['provider_membrane']['status'] == 'provider-blocked'
+    assert payload['provider_membrane']['mutation_supported'] is False
+    assert payload['semantics']['mutation_did_run'] is False
+
+
+def test_transition_workcell_cli_can_emit_apply_summary(
+    tmp_path: Path,
+    capsys: object,
+) -> None:
+    exit_code = workcell_cli.main(
+        [
+            '--profile',
+            str(_write_local_apply_profile(tmp_path)),
+            '--effect-level',
+            'apply',
+            '--filesystem-runtime',
+        ]
+    )
+
+    assert exit_code == 0
+    output = capsys.readouterr().out
+    assert 'schema: di-effect.transition-workcell.v1' in output
+    assert 'provider_membrane: status=local-closure-only' in output
+    assert 'side_effects: proof=true provider=false evidence=true' in output
+
+
+def test_transition_mutation_preflight_is_fail_closed(
+    tmp_path: Path,
+) -> None:
+    payload = build_transition_mutation_preflight_path(
+        _write_local_apply_profile(tmp_path),
+        filesystem_runtime=True,
+    )
+
+    assert payload['schema_version'] == 'di-effect.transition-mutation-preflight.v1'
+    assert payload['status'] == 'blocked'
+    assert payload['effect_level'] == 'apply'
+    assert payload['runtime_closure'] == 'local-filesystem'
+    assert payload['mutation_supported'] is False
+    assert payload['mutation_executed'] is False
+    assert payload['provider_execution_supported'] is False
+    assert payload['provider_membrane']['status'] == 'local-closure-only'
+    assert 'mutation unsupported by selected provider membrane' in payload['blockers']
+    assert 'rollback evidence gate' in payload['blockers']
+
+
+def test_transition_mutation_preflight_cli_allows_blocked_summary(
+    tmp_path: Path,
+    capsys: object,
+) -> None:
+    exit_code = preflight_cli.main(
+        [
+            '--profile',
+            str(_write_ready_profile(tmp_path)),
+            '--allow-blocked',
+        ]
+    )
+
+    assert exit_code == 0
+    output = capsys.readouterr().out
+    assert 'schema: di-effect.transition-mutation-preflight.v1' in output
+    assert 'status: blocked' in output
+    assert 'mutation: supported=False executed=False' in output
 
 
 def test_controlled_transition_run_cli_returns_nonzero_for_blocked_apply(

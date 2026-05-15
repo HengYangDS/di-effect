@@ -13,6 +13,10 @@ from typing import Iterable
 from typing import Mapping
 from typing import Tuple
 
+from di_effect_contracts.repo.transitions.runtime.context.providers import (
+    build_transition_provider_membrane,
+)
+
 # ============================================================================
 # Types and Constants
 # ============================================================================
@@ -109,6 +113,11 @@ def build_transition_execution_envelope(
             effect_level=selected_level,
             runtime_closure=selected_closure,
             blocked=bool(blocked_reasons),
+        ),
+        'provider_membrane': _provider_membrane(
+            pack=pack,
+            effect_level=selected_level,
+            runtime_closure=selected_closure,
         ),
         'diagnostics': {
             'blocked_reasons': blocked_reasons,
@@ -238,6 +247,23 @@ def _side_effects(
         )
         payload['did_{}'.format(field_name)] = False
     return payload
+
+
+def _provider_membrane(
+    *,
+    pack: Mapping[str, object],
+    effect_level: str,
+    runtime_closure: str,
+) -> Mapping[str, object]:
+    return build_transition_provider_membrane(
+        pack_id=str(pack.get('pack_id') or ''),
+        rail=str(pack.get('rail') or ''),
+        effect_level=effect_level,
+        runtime_closure=runtime_closure,
+        unsupported_actions=pack.get('unsupported_actions'),
+        boundary_refs=pack.get('entrypoint_refs'),
+        metadata={'source': 'transition-execution-envelope'},
+    ).to_dict()
 
 
 def _will_side_effect(

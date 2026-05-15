@@ -43,6 +43,9 @@ def test_transition_pack_catalog_payload_is_stable_and_discovery_only() -> None:
         assert pack['owner_surfaces']
         assert pack['entrypoint_refs']
         assert pack['limitations']
+        assert pack['provider_membrane']['status'] == 'provider-blocked'
+        assert pack['provider_membrane']['provider_execution_supported'] is False
+        assert pack['provider_membrane']['mutation_supported'] is False
 
 
 def test_transition_pack_catalog_filters_capability_rail() -> None:

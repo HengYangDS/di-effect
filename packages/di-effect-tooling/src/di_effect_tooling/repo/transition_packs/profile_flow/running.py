@@ -30,6 +30,9 @@ from di_effect_tooling.repo.transition_packs.profile_flow.execution import (
 from di_effect_tooling.repo.transition_packs.profile_flow.execution import (
     build_transition_execution_envelope,
 )
+from di_effect_tooling.repo.transition_packs.profile_flow.mutation.preflight import (
+    build_transition_mutation_preflight_payload,
+)
 from di_effect_tooling.repo.transition_packs.profile_flow.planning import (
     build_transition_plan_result,
 )
@@ -147,6 +150,9 @@ def transition_run_summary_lines(payload: Mapping[str, object]) -> Tuple[str, ..
         'run: {}'.format(run.get('run_id') or '-'),
         'outcome: {}'.format(outcome.get('status') or '-'),
         'transaction: {}'.format(_transaction_status(payload)),
+        'mutation_preflight: {}'.format(
+            _mapping(payload.get('mutation_preflight')).get('status') or 'blocked'
+        ),
         'side_effects: {}'.format(_side_effect_summary(payload)),
     ]
     return tuple(lines)
@@ -178,6 +184,7 @@ def _run_payload(
         'selected': selected,
         'plan': _mapping(plan_payload.get('plan')),
         'execution': execution,
+        'provider_membrane': _mapping(execution.get('provider_membrane')),
         'run': _run_record(run),
         'outcome': _outcome_record(outcome),
         'transition_workcell': _transition_workcell_record(
@@ -186,6 +193,10 @@ def _run_payload(
             outcome=outcome,
         ),
         'runtime_posture': posture,
+        'mutation_preflight': build_transition_mutation_preflight_payload(
+            plan_payload=plan_payload,
+            execution=execution,
+        ),
         'local_runtime': _local_runtime_payload(runtime_result),
         'diagnostics': plan_payload.get('diagnostics') or {},
         'plan_payload': plan_payload,

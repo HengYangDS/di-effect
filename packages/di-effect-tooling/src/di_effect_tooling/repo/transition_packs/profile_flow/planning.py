@@ -22,6 +22,9 @@ from di_effect_contracts.repo.transitions.runtime.context.profiles import (
     coerce_transition_pack_manifest,
 )
 from di_effect_contracts.repo.transitions.runtime.context.profiles import coerce_transition_profile
+from di_effect_contracts.repo.transitions.runtime.context.providers import (
+    build_transition_provider_membrane,
+)
 from di_effect_contracts.repo.transitions.runtime.normalization import (
     normalize_transition_runtime_mode,
 )
@@ -196,6 +199,7 @@ def _planning_payload(
         },
         'profile': profile.to_dict(),
         'pack': pack.to_dict() if pack is not None else {},
+        'provider_membrane': _provider_membrane_payload(pack),
         'plan': _plan_payload(plan) if plan is not None else {},
         'runtime_posture': {
             'supported_modes': list(pack.supported_modes) if pack is not None else [],
@@ -228,6 +232,18 @@ def _plan_payload(plan: TransitionPlan) -> Mapping[str, object]:
         'proof_set_ids': list(plan.proof_set_ids),
         'metadata': plan.metadata.to_dict(),
     }
+
+
+def _provider_membrane_payload(pack: Optional[TransitionPackManifest]) -> Mapping[str, object]:
+    if pack is None:
+        return {}
+    return build_transition_provider_membrane(
+        pack_id=pack.pack_id,
+        rail=pack.rail,
+        unsupported_actions=pack.unsupported_actions,
+        boundary_refs=pack.entrypoint_refs,
+        metadata={'source': 'transition-planning'},
+    ).to_dict()
 
 
 def _stage_for_pack(pack: TransitionPackManifest) -> str:

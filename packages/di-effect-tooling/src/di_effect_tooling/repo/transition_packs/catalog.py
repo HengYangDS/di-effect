@@ -18,6 +18,9 @@ from typing import Tuple
 from di_effect_compat.runtime.attrs import field
 from di_effect_compat.runtime.attrs import frozen
 from di_effect_contracts.repo.transitions.runtime.context.profiles import TransitionPackManifest
+from di_effect_contracts.repo.transitions.runtime.context.providers import (
+    build_transition_provider_membrane,
+)
 from di_effect_data.pipeline.plan.runtime_plans import build_pipeline_pack_manifest
 from di_effect_governance.kernel.runtime_plans import build_governance_pack_manifest
 from di_effect_orchestration.runtime.compiled.runtime_plans import build_orchestration_pack_manifest
@@ -50,6 +53,7 @@ class TransitionPackCatalogEntry:
     def to_dict(self) -> dict:
         """Return a JSON-friendly catalog row."""
         payload = self.manifest.to_dict()
+        payload['provider_membrane'] = _provider_membrane_payload(self.manifest)
         payload.update(
             {
                 'summary': self.summary,
@@ -177,6 +181,16 @@ def _current_pack_entries() -> Tuple[TransitionPackCatalogEntry, ...]:
 
 def _normalize_filter(value: object) -> str:
     return str(value or '').strip().lower()
+
+
+def _provider_membrane_payload(manifest: TransitionPackManifest) -> Mapping[str, object]:
+    return build_transition_provider_membrane(
+        pack_id=manifest.pack_id,
+        rail=manifest.rail,
+        unsupported_actions=manifest.unsupported_actions,
+        boundary_refs=manifest.entrypoint_refs,
+        metadata={'source': 'transition-pack-catalog'},
+    ).to_dict()
 
 
 def _packs_from_payload(payload: Mapping[str, object]) -> Tuple[Mapping[str, object], ...]:

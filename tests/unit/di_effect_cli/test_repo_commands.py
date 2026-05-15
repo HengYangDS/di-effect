@@ -188,6 +188,13 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
             ),
         ),
         (
+            ['repo', 'governance', 'external-template', '--help'],
+            (
+                'Render a starter external governance profile JSON payload.',
+                '--profile-id',
+            ),
+        ),
+        (
             ['repo', 'transition', 'packs', '--help'],
             (
                 'List current governance and capability transition packs.',
@@ -227,6 +234,20 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
             (
                 'Run a controlled transition transaction; apply requires explicit local filesystem',
                 '--profile',
+            ),
+        ),
+        (
+            ['repo', 'transition', 'workcell', '--help'],
+            (
+                'Emit the compact transition workcell for agent and human handoff.',
+                '--profile',
+            ),
+        ),
+        (
+            ['repo', 'transition', 'mutation-preflight', '--help'],
+            (
+                'Report fail-closed mutation readiness for one transition profile.',
+                '--allow-blocked',
             ),
         ),
         (

@@ -2712,6 +2712,17 @@
     {
       "path": [
         "repo",
+        "governance",
+        "external-template"
+      ],
+      "kind": "callable",
+      "module": "di_effect_governance.kernel.external.template_cli",
+      "help": "Render a starter external governance profile JSON payload.",
+      "example": "di-effect repo governance external-template --profile-id external-quant"
+    },
+    {
+      "path": [
+        "repo",
         "transition",
         "packs"
       ],
@@ -2774,6 +2785,28 @@
       "module": "di_effect_tooling.repo.transition_packs.profile_flow.run_cli",
       "help": "Run a controlled transition transaction; apply uses explicit local filesystem proof and evidence only.",
       "example": "di-effect repo transition run --profile profile.json --mode observe --effect-level apply --filesystem-runtime"
+    },
+    {
+      "path": [
+        "repo",
+        "transition",
+        "workcell"
+      ],
+      "kind": "callable",
+      "module": "di_effect_tooling.repo.transition_packs.profile_flow.workcell.cli",
+      "help": "Emit the compact transition workcell for agent and human handoff.",
+      "example": "di-effect repo transition workcell --profile profile.json"
+    },
+    {
+      "path": [
+        "repo",
+        "transition",
+        "mutation-preflight"
+      ],
+      "kind": "callable",
+      "module": "di_effect_tooling.repo.transition_packs.profile_flow.mutation.cli",
+      "help": "Report fail-closed mutation readiness for one transition profile.",
+      "example": "di-effect repo transition mutation-preflight --profile profile.json --allow-blocked"
     },
     {
       "path": [

@@ -121,6 +121,23 @@ def test_transition_profile_template_quant_data_platform_scenario() -> None:
     )
 
 
+def test_transition_profile_template_quant_specific_scenario() -> None:
+    payload = build_transition_profile_template(scenario='quant-minute-bars')
+
+    assert payload['profile_id'] == 'profile.quant-minute-bars'
+    assert payload['rail'] == 'capability'
+    assert payload['pack_id'] == 'data-pipeline'
+    assert payload['subject_refs'] == ['pipeline.a_share_minute_bars']
+    assert payload['proof_set_ids'] == ['quant-minute-bars-example']
+    assert payload['command_refs'] == ['python -m examples.quant_scenarios.minute_bars']
+    assert payload['evidence_sink_refs'] == ['var/evidence/quant-minute-bars']
+    assert payload['metadata']['scenario.id'] == 'quant-minute-bars'
+    assert payload['metadata']['scenario.target_domain'] == 'quant-data-platform'
+    assert (
+        'target data engines remain downstream' in (payload['metadata']['scenario.current_support'])
+    )
+
+
 def test_transition_profile_template_external_project_scenario() -> None:
     payload = build_transition_profile_template(scenario='external-project')
 
