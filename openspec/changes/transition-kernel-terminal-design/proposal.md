@@ -76,6 +76,9 @@ In scope:
 - extend transition pack manifests and current capability pack builders so data pipeline,
   compiled-orchestration, and orchestration-projection plans preserve evidence sink refs as pack
   context without implying provider execution or evidence writing;
+- connect external project governance runtime to the command-plane CLI through
+  `repo governance external-run`, including explicit filesystem runtime adapters for local
+  non-`di-effect` project fixtures;
 - add delta requirements for kernel, agent surfaces, control-plane coordination, data-platform, and
   pipeline IR.
 
@@ -153,6 +156,7 @@ None. The terminal design extends existing kernel, agent, coordination, data, an
   - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/outcomes.py`
   - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/plans.py`
   - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/runs.py`
+  - `packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/catalog.json`
   - `packages/di-effect-data/src/di_effect_data/pipeline/plan/runtime_plans.py`
   - `packages/di-effect-governance/src/di_effect_governance/kernel/adapters/__init__.py`
   - `packages/di-effect-governance/src/di_effect_governance/kernel/adapters/filesystem/__init__.py`
@@ -164,6 +168,7 @@ None. The terminal design extends existing kernel, agent, coordination, data, an
   - `packages/di-effect-governance/src/di_effect_governance/kernel/adapters/filesystem/state.py`
   - `packages/di-effect-governance/src/di_effect_governance/kernel/adapters/runtime.py`
   - `packages/di-effect-governance/src/di_effect_governance/kernel/external/__init__.py`
+  - `packages/di-effect-governance/src/di_effect_governance/kernel/external/cli.py`
   - `packages/di-effect-governance/src/di_effect_governance/kernel/external/runtime.py`
   - `packages/di-effect-governance/src/di_effect_governance/kernel/runtime.py`
   - `packages/di-effect-governance/src/di_effect_governance/kernel/runtime_plans.py`
@@ -176,7 +181,9 @@ None. The terminal design extends existing kernel, agent, coordination, data, an
   - `tests/unit/di_effect_governance/test_kernel_runtime_plans.py`
   - `tests/unit/di_effect_orchestration/test_compiled_runtime_plans.py`
   - `tests/unit/di_effect_governance/test_external_runtime.py`
+  - `tests/unit/di_effect_governance/test_external_cli.py`
   - `tests/unit/di_effect_governance/test_runtime_filesystem_adapters.py`
+  - `tests/unit/di_effect_cli/test_repo_commands.py`
   - `tests/unit/di_effect_orchestration/test_projection_runtime_plans.py`
 
 - Current documentation evidence used:

@@ -181,6 +181,13 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
             ),
         ),
         (
+            ['repo', 'governance', 'external-run', '--help'],
+            (
+                'Run external project governance observe/advise runtime.',
+                '--profile',
+            ),
+        ),
+        (
             ['repo', 'changed-scope', 'materialize-governance-facts', '--help'],
             (
                 '--path',

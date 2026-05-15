@@ -70,6 +70,15 @@ and pack context without requiring users to understand package topology or backe
 - AND scanner, proof, evidence, Chronicle, and projection execution MUST remain not executed unless
   explicit observe/advise runtime adapters are injected and return refs
 
+#### Scenario: external project governance has a command-plane entrypoint
+
+- GIVEN an external governance profile is stored as a local JSON document
+- WHEN `repo governance external-run` is invoked in observe or advise mode
+- THEN the command MUST load the external profile, run the external governance runtime, and emit a
+  structured outcome summary
+- AND filesystem-backed scanner, proof, evidence, Chronicle, and projection adapters MUST run only
+  when explicitly requested by the operator
+
 ### Requirement: Current Epoch Keeps LTS Topology Separate From Terminal Topology
 
 The kernel MUST keep py36+ LTS implementation truth separate from P312 terminal target design until

@@ -5,7 +5,7 @@
 ## Status
 
 - State: active
-- Progress: 55/59 completed
+- Progress: 56/60 completed
 - Last Updated: 2026-05-15
 
 ---
@@ -138,6 +138,8 @@
   governance runtime adapter boundary.
 - [x] 5.4 Extend capability pack manifests and profile resolution from the current data pipeline,
   compiled orchestration source, and projection bundle lowering path through evidence sinks.
-- [ ] 5.5 Connect external project governance runtime to CLI/MCP surfaces and a filesystem-backed
-  non-`di-effect` project fixture.
+- [x] 5.5 Connect external project governance runtime to the command-plane CLI surface and a
+  filesystem-backed non-`di-effect` project fixture.
 - [ ] 5.6 Open post-LTS P312 bridge branch only after Gate A freeze criteria are met.
+- [ ] 5.7 Add MCP projection for external governance runtime after the MCP resource/tool owner
+  surface is selected.

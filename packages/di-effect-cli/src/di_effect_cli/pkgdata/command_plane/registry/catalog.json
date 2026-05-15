@@ -2695,6 +2695,17 @@
       "path": [
         "repo",
         "governance",
+        "external-run"
+      ],
+      "kind": "callable",
+      "module": "di_effect_governance.kernel.external.cli",
+      "help": "Run external project governance observe/advise runtime.",
+      "example": "di-effect repo governance external-run --profile profile.json --filesystem-runtime"
+    },
+    {
+      "path": [
+        "repo",
+        "governance",
         "report",
         "compliance"
       ],
