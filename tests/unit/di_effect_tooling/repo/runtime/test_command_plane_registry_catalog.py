@@ -237,6 +237,28 @@ def test_command_plane_tool_text_projects_registered_public_command() -> None:
         )
         == 'di-effect repo transition profile-template --pack data-pipeline'
     )
+    assert (
+        build_command_plane_tool_text(
+            'repo.transition.profile-check',
+            '--profile',
+            'profile.json',
+        )
+        == 'di-effect repo transition profile-check --profile profile.json'
+    )
+    assert (
+        build_command_plane_tool_text('repo.transition.plan', '--profile', 'profile.json')
+        == 'di-effect repo transition plan --profile profile.json'
+    )
+    assert (
+        build_command_plane_tool_text(
+            'repo.transition.run',
+            '--profile',
+            'profile.json',
+            '--mode',
+            'observe',
+        )
+        == 'di-effect repo transition run --profile profile.json --mode observe'
+    )
     with pytest.raises(RuntimeError, match='tool is not registered on the command plane'):
         build_command_plane_tool_text('missing.tool')
 
@@ -288,6 +310,30 @@ def test_command_plane_manifest_defaults_apply_to_catalog_and_extensions() -> No
         importable=True,
     )
     assert profile_template_spec.kind == 'callable'
+
+    profile_check_spec = _tool_spec(
+        'repo.transition.profile-check',
+        path=('repo', 'transition', 'profile-check'),
+        module='di_effect_tooling.repo.transition_packs.profile_flow.check_cli',
+        importable=True,
+    )
+    assert profile_check_spec.kind == 'callable'
+
+    plan_spec = _tool_spec(
+        'repo.transition.plan',
+        path=('repo', 'transition', 'plan'),
+        module='di_effect_tooling.repo.transition_packs.profile_flow.plan_cli',
+        importable=True,
+    )
+    assert plan_spec.kind == 'callable'
+
+    run_spec = _tool_spec(
+        'repo.transition.run',
+        path=('repo', 'transition', 'run'),
+        module='di_effect_tooling.repo.transition_packs.profile_flow.run_cli',
+        importable=True,
+    )
+    assert run_spec.kind == 'callable'
 
 
 def test_command_plane_manifest_loader_reuses_payload_cache(

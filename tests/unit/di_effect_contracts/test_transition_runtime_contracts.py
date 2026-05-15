@@ -149,6 +149,7 @@ def test_transition_profile_and_pack_manifest_apply_runtime_context() -> None:
     profile = build_transition_profile(
         profile_id='local.quant',
         rail='Capability',
+        pack_id='data-pipeline',
         mode='advise',
         root_refs=['/repo'],
         subject_refs=['pipeline.pipe'],
@@ -177,10 +178,12 @@ def test_transition_profile_and_pack_manifest_apply_runtime_context() -> None:
     assert resolved.proof_set_ids == ('unit', 'profile-proof', 'pack-proof')
     assert resolved.metadata.to_dict()['source'] == 'base'
     assert resolved.metadata.to_dict()['profile.rail'] == 'capability'
+    assert resolved.metadata.to_dict()['profile.pack_id'] == 'data-pipeline'
     assert resolved.metadata.to_dict()['profile.allowed_interventions'] == ('advise',)
     assert resolved.metadata.to_dict()['pack.contract_ids'] == ('pipeline-ir',)
     assert resolved.metadata.to_dict()['pack.evidence_sink_refs'] == ('pack-evidence',)
     assert pack.to_dict()['evidence_sink_refs'] == ['pack-evidence']
+    assert pack.to_dict()['supported_modes'] == []
 
 
 def test_transition_profile_coercion_accepts_mapping_rows() -> None:
@@ -188,6 +191,7 @@ def test_transition_profile_coercion_accepts_mapping_rows() -> None:
         {
             'id': 'repo.default',
             'rail': 'governance',
+            'pack_id': 'governance',
             'mode': 'observe',
             'allowed_interventions': 'observe, advise',
             'metadata': {'owner': 'unit'},
@@ -195,5 +199,18 @@ def test_transition_profile_coercion_accepts_mapping_rows() -> None:
     )
 
     assert profile.profile_id == 'repo.default'
+    assert profile.pack_id == 'governance'
     assert profile.allowed_interventions == ('observe', 'advise')
     assert profile.metadata.to_dict() == {'owner': 'unit'}
+
+
+def test_transition_profile_coercion_accepts_metadata_pack_id() -> None:
+    profile = coerce_transition_profile(
+        {
+            'id': 'repo.default',
+            'rail': 'governance',
+            'metadata': {'pack.id': 'governance'},
+        }
+    )
+
+    assert profile.pack_id == 'governance'

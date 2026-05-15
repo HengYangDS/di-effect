@@ -27,7 +27,8 @@ from di_effect_governance.kernel.external.profiles import external_governance_pr
 from di_effect_governance.kernel.external.profiles import load_external_governance_profile
 from di_effect_governance.kernel.runtime_plans import build_governance_pack_manifest
 from di_effect_tooling.repo.transition_packs.catalog import TRANSITION_PACK_MENTAL_MODEL
-from di_effect_tooling.repo.transition_packs.catalog import iter_transition_pack_entries
+from di_effect_tooling.repo.transition_packs.profile_flow.selection import pack_selection_warnings
+from di_effect_tooling.repo.transition_packs.profile_flow.selection import select_transition_pack
 
 # ============================================================================
 # Types and Constants
@@ -167,6 +168,16 @@ def _profile_explanation_payload(
     diagnostics: Mapping[str, object],
 ) -> Mapping[str, object]:
     pack_id = pack.pack_id if pack is not None else ''
+    supported_modes = (
+        pack.supported_modes
+        if pack is not None and pack.supported_modes
+        else (_SUPPORTED_GATE_A_MODES)
+    )
+    unsupported_actions = (
+        pack.unsupported_actions
+        if pack is not None and pack.unsupported_actions
+        else (_UNSUPPORTED_ACTIONS)
+    )
     return {
         'schema_version': TRANSITION_PROFILE_EXPLAIN_SCHEMA_VERSION,
         'mental_model': TRANSITION_PACK_MENTAL_MODEL,
@@ -184,8 +195,8 @@ def _profile_explanation_payload(
         'profile': transition_profile.to_dict(),
         'pack': pack.to_dict() if pack is not None else {},
         'runtime_posture': {
-            'supported_modes': list(_SUPPORTED_GATE_A_MODES),
-            'unsupported_actions': list(_UNSUPPORTED_ACTIONS),
+            'supported_modes': list(supported_modes),
+            'unsupported_actions': list(unsupported_actions),
             'will_scan': False,
             'will_execute_proofs': False,
             'will_write_evidence': False,
@@ -194,6 +205,12 @@ def _profile_explanation_payload(
             'will_mutate': False,
         },
         'diagnostics': diagnostics,
+        'next_actions': _next_actions(
+            profile_path=profile_path,
+            transition_profile=transition_profile,
+            pack=pack,
+            diagnostics=diagnostics,
+        ),
     }
 
 
@@ -228,7 +245,7 @@ def _transition_profile_diagnostics(
     *,
     selection: Mapping[str, object],
 ) -> Mapping[str, object]:
-    warnings = list(_tokens(selection.get('warnings')))
+    warnings = list(pack_selection_warnings(selection))
     if not profile.rail:
         warnings.append('profile has no rail')
     if not profile.root_refs:
@@ -261,46 +278,33 @@ def _select_pack_manifest(
     *,
     pack_id: str,
 ) -> Mapping[str, object]:
-    requested_pack_id = _requested_pack_id(profile, pack_id=pack_id)
-    entries = iter_transition_pack_entries(rail=profile.rail, pack_id=requested_pack_id)
-    matched_pack_ids = tuple(entry.manifest.pack_id for entry in entries)
-    selection = {
-        'requested_pack_id': requested_pack_id,
-        'matched_pack_ids': list(matched_pack_ids),
-        'ambiguous': False,
-    }
-    if len(entries) == 1:
-        return {'pack': entries[0].manifest, 'warnings': (), 'pack_selection': selection}
-    if len(entries) > 1:
-        selection['ambiguous'] = True
-        return {
-            'pack': None,
-            'warnings': (
-                'multiple packs match rail {}: {}; pass --pack'.format(
-                    profile.rail or '-', ','.join(matched_pack_ids)
-                ),
-            ),
-            'pack_selection': selection,
-        }
-    if requested_pack_id:
-        warning = 'no current pack matches rail {} and pack {}'.format(
-            profile.rail or '-', requested_pack_id
-        )
-    else:
-        warning = 'no current pack matches rail {}'.format(profile.rail or '-')
-    return {'pack': None, 'warnings': (warning,), 'pack_selection': selection}
+    return select_transition_pack(profile=profile, pack_id=pack_id)
 
 
-def _requested_pack_id(profile: TransitionProfile, *, pack_id: str) -> str:
-    explicit_pack_id = _text(pack_id).lower()
-    if explicit_pack_id:
-        return explicit_pack_id
-    metadata = profile.metadata.to_dict()
-    return (
-        _text(metadata.get('pack.id')).lower()
-        or _text(metadata.get('pack_id')).lower()
-        or _text(metadata.get('pack')).lower()
+def _next_actions(
+    *,
+    profile_path: Path,
+    transition_profile: TransitionProfile,
+    pack: Optional[TransitionPackManifest],
+    diagnostics: Mapping[str, object],
+) -> Tuple[str, ...]:
+    warnings = _tokens(diagnostics.get('warnings'))
+    if warnings:
+        actions = ['resolve diagnostics before planning']
+        pack_selection = _mapping(diagnostics.get('pack_selection'))
+        if pack_selection.get('ambiguous'):
+            matched = _summary_tokens(pack_selection.get('matched_pack_ids'))
+            actions.append('choose one pack with --pack from {}'.format(matched))
+        return tuple(actions)
+    pack_id = pack.pack_id if pack is not None else transition_profile.pack_id
+    plan_command = 'di-effect repo transition plan --profile {}'.format(profile_path)
+    run_command = 'di-effect repo transition run --profile {} --mode {}'.format(
+        profile_path, transition_profile.mode
     )
+    if pack_id and not transition_profile.pack_id:
+        plan_command = '{} --pack {}'.format(plan_command, pack_id)
+        run_command = '{} --pack {}'.format(run_command, pack_id)
+    return (plan_command, run_command)
 
 
 def _load_profile_mapping(path: Path) -> Mapping[str, object]:

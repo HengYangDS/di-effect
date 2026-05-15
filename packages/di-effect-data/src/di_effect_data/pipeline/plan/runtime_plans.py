@@ -36,6 +36,23 @@ _DEFAULT_PIPELINE_PACK_ID = 'data-pipeline'
 _DEFAULT_PIPELINE_MODE = 'observe'
 _PIPELINE_CONTRACT_ID = 'pipeline-ir'
 _PIPELINE_OWNER_SURFACE = 'packages/di-effect-data/src/di_effect_data/pipeline/spec/core.py'
+_SUPPORTED_GATE_MODES = ('observe', 'advise')
+_UNSUPPORTED_GATE_ACTIONS = (
+    'block',
+    'auto',
+    'mutation',
+    'rollback',
+    'provider_execution',
+    'provider_persistence',
+)
+_REQUIRED_PROFILE_FIELDS = ('profile_id', 'rail', 'pack_id', 'subject_refs')
+_OPTIONAL_PROFILE_FIELDS = (
+    'root_refs',
+    'proof_set_ids',
+    'command_refs',
+    'evidence_sink_refs',
+    'allowed_interventions',
+)
 
 # ============================================================================
 # Public API
@@ -150,6 +167,10 @@ def build_pipeline_pack_manifest(
             'di_effect_data.pipeline.plan.runtime_plans.build_pipeline_runtime_plan',
         ],
         default_mode=default_mode,
+        supported_modes=_SUPPORTED_GATE_MODES,
+        unsupported_actions=_UNSUPPORTED_GATE_ACTIONS,
+        required_profile_fields=_REQUIRED_PROFILE_FIELDS,
+        optional_profile_fields=_OPTIONAL_PROFILE_FIELDS,
         proof_set_ids=proof_set_ids or (),
         evidence_sink_refs=evidence_sink_refs or (),
         metadata=merged_metadata,

@@ -42,6 +42,7 @@ def main(
     try:
         payload = build_transition_profile_template(
             pack_id=namespace.pack,
+            rail=namespace.rail,
             profile_id=namespace.profile_id,
             mode=namespace.mode,
             root_refs=namespace.root,
@@ -73,7 +74,13 @@ def _parser(command_name: str) -> argparse.ArgumentParser:
         prog=command_name,
         description='Render a shared transition profile template from a current pack.',
     )
-    parser.add_argument('--pack', required=True, help='Current transition pack id.')
+    parser.add_argument('--pack', default='', help='Current transition pack id.')
+    parser.add_argument(
+        '--rail',
+        default='',
+        choices=('', 'governance', 'capability'),
+        help='Current transition rail; selects a pack when only one pack matches.',
+    )
     parser.add_argument('--profile-id', default='', help='Profile id to render.')
     parser.add_argument(
         '--mode',

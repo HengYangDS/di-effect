@@ -1,0 +1,149 @@
+"""Tests for transition profile check, planning, and controlled run flow."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import json
+from pathlib import Path
+
+from di_effect_contracts.repo.transitions.runtime.context.profiles import coerce_transition_profile
+from di_effect_tooling.repo.transition_packs.profile_flow import check_cli
+from di_effect_tooling.repo.transition_packs.profile_flow import plan_cli
+from di_effect_tooling.repo.transition_packs.profile_flow import run_cli
+from di_effect_tooling.repo.transition_packs.profile_flow.planning import (
+    build_transition_plan_result,
+)
+from di_effect_tooling.repo.transition_packs.profile_flow.running import run_transition_profile_path
+from di_effect_tooling.repo.transition_packs.profile_flow.selection import select_transition_pack
+from di_effect_tooling.repo.transition_packs.templates import build_transition_profile_template
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _write_ready_profile(tmp_path: Path) -> Path:
+    profile_path = tmp_path / 'profile.json'
+    profile_path.write_text(
+        json.dumps(
+            build_transition_profile_template(
+                pack_id='data-pipeline',
+                profile_id='quant-pipeline',
+                subject_refs=['pipeline.quant.factor_model'],
+                proof_set_ids=['pipeline-unit'],
+                command_refs=['pytest tests/pipeline'],
+                evidence_sink_refs=['var/evidence/pipeline'],
+            ),
+            indent=2,
+            sort_keys=True,
+        ),
+        encoding='utf-8',
+    )
+    return profile_path
+
+
+def _write_ambiguous_profile(tmp_path: Path) -> Path:
+    profile_path = tmp_path / 'ambiguous.json'
+    profile_path.write_text(
+        json.dumps(
+            {
+                'profile_id': 'quant-pipeline',
+                'rail': 'capability',
+                'mode': 'observe',
+                'root_refs': ['.'],
+                'subject_refs': ['pipeline.quant.factor_model'],
+                'proof_set_ids': ['pipeline-unit'],
+                'command_refs': ['pytest tests/pipeline'],
+                'allowed_interventions': ['observe'],
+            },
+            indent=2,
+            sort_keys=True,
+        ),
+        encoding='utf-8',
+    )
+    return profile_path
+
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_select_transition_pack_uses_profile_pack_id(tmp_path: Path) -> None:
+    profile_path = _write_ready_profile(tmp_path)
+    payload = json.loads(profile_path.read_text(encoding='utf-8'))
+
+    selection = select_transition_pack(profile=coerce_transition_profile(payload))
+
+    assert selection['pack'].pack_id == 'data-pipeline'
+    assert selection['pack_selection']['requested_pack_id'] == 'data-pipeline'
+
+
+def test_profile_check_cli_returns_zero_for_ready_profile(
+    tmp_path: Path,
+    capsys: object,
+) -> None:
+    exit_code = check_cli.main(['--profile', str(_write_ready_profile(tmp_path))])
+
+    assert exit_code == 0
+    output = capsys.readouterr().out
+    assert 'status: ready' in output
+    assert 'pack=data-pipeline' in output
+
+
+def test_profile_check_cli_returns_nonzero_for_ambiguous_profile(
+    tmp_path: Path,
+    capsys: object,
+) -> None:
+    exit_code = check_cli.main(['--profile', str(_write_ambiguous_profile(tmp_path))])
+
+    assert exit_code == 1
+    assert 'multiple packs match rail capability' in capsys.readouterr().out
+
+
+def test_transition_plan_payload_builds_provider_neutral_plan(tmp_path: Path) -> None:
+    payload, plan = build_transition_plan_result(_write_ready_profile(tmp_path))
+
+    assert plan is not None
+    assert payload['status'] == 'ready'
+    assert payload['selected']['pack_id'] == 'data-pipeline'
+    assert payload['plan']['pack_id'] == 'data-pipeline'
+    assert payload['plan']['transition_contract']['stage'] == 'compile'
+    assert payload['plan']['transition_contract']['contract_ids'] == ['pipeline-ir']
+    assert payload['runtime_posture']['will_execute_proofs'] is False
+    assert payload['runtime_posture']['will_execute_provider'] is False
+
+
+def test_transition_plan_cli_emits_json(tmp_path: Path, capsys: object) -> None:
+    exit_code = plan_cli.main(
+        ['--profile', str(_write_ready_profile(tmp_path)), '--output', 'json']
+    )
+
+    assert exit_code == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload['plan']['pack_id'] == 'data-pipeline'
+
+
+def test_controlled_transition_run_payload_is_side_effect_free(tmp_path: Path) -> None:
+    payload = run_transition_profile_path(_write_ready_profile(tmp_path), mode='advise')
+
+    assert payload['status'] == 'succeeded'
+    assert payload['selected']['mode'] == 'advise'
+    assert payload['run']['status'] == 'succeeded'
+    assert payload['outcome']['status'] == 'succeeded'
+    assert payload['runtime_posture']['did_execute_proofs'] is False
+    assert payload['runtime_posture']['did_execute_provider'] is False
+    assert payload['runtime_posture']['did_mutate'] is False
+
+
+def test_controlled_transition_run_cli_emits_summary(
+    tmp_path: Path,
+    capsys: object,
+) -> None:
+    exit_code = run_cli.main(['--profile', str(_write_ready_profile(tmp_path))])
+
+    assert exit_code == 0
+    output = capsys.readouterr().out
+    assert 'status: succeeded' in output
+    assert 'side_effects: proof=false provider=false' in output

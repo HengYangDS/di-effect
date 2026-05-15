@@ -209,6 +209,27 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
             ),
         ),
         (
+            ['repo', 'transition', 'profile-check', '--help'],
+            (
+                'Check a transition profile without running it.',
+                '--profile',
+            ),
+        ),
+        (
+            ['repo', 'transition', 'plan', '--help'],
+            (
+                'Build a provider-neutral transition plan without running it.',
+                '--profile',
+            ),
+        ),
+        (
+            ['repo', 'transition', 'run', '--help'],
+            (
+                'Run a controlled observe/advise transition without side effects.',
+                '--profile',
+            ),
+        ),
+        (
             ['repo', 'changed-scope', 'materialize-governance-facts', '--help'],
             (
                 '--path',

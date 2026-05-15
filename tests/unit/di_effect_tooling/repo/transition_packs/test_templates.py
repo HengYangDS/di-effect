@@ -36,6 +36,7 @@ def test_build_transition_profile_template_uses_pack_manifest() -> None:
 
     assert payload['profile_id'] == 'quant-pipeline'
     assert payload['rail'] == 'capability'
+    assert payload['pack_id'] == 'data-pipeline'
     assert payload['mode'] == 'observe'
     assert payload['root_refs'] == ['.']
     assert payload['subject_refs'] == ['pipeline.quant.factor_model']
@@ -79,6 +80,13 @@ def test_transition_profile_template_summary_is_compact() -> None:
     assert lines[0] == 'schema: {}'.format(TRANSITION_PROFILE_TEMPLATE_SCHEMA_VERSION)
     assert 'pack: governance' in lines
     assert 'profile: profile.governance rail=governance mode=observe' in lines
+
+
+def test_transition_profile_template_can_select_unique_rail_pack() -> None:
+    payload = build_transition_profile_template(rail='governance')
+
+    assert payload['pack_id'] == 'governance'
+    assert payload['metadata']['pack.id'] == 'governance'
 
 
 def test_build_transition_profile_template_rejects_unknown_pack() -> None:

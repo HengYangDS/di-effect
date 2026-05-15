@@ -15,7 +15,7 @@ from typing import Tuple
 
 from di_effect_contracts.repo.transitions.runtime.context.profiles import TransitionPackManifest
 from di_effect_contracts.repo.transitions.runtime.context.profiles import build_transition_profile
-from di_effect_tooling.repo.transition_packs.catalog import iter_transition_pack_entries
+from di_effect_tooling.repo.transition_packs.profile_flow.selection import selected_pack_or_raise
 
 # ============================================================================
 # Types and Constants
@@ -32,7 +32,8 @@ _DEFAULT_ALLOWED_INTERVENTIONS = ('observe',)
 
 def build_transition_profile_template(
     *,
-    pack_id: str,
+    pack_id: str = '',
+    rail: str = '',
     profile_id: str = '',
     mode: str = '',
     root_refs: object = None,
@@ -43,10 +44,11 @@ def build_transition_profile_template(
     allowed_interventions: object = None,
 ) -> Mapping[str, object]:
     """Return one shared TransitionProfile JSON template for a current pack."""
-    pack = _pack_manifest(pack_id)
+    pack = selected_pack_or_raise(rail=rail, pack_id=pack_id)
     profile = build_transition_profile(
         profile_id=profile_id or 'profile.{}'.format(pack.pack_id),
         rail=pack.rail,
+        pack_id=pack.pack_id,
         mode=mode or pack.default_mode,
         root_refs=root_refs or _DEFAULT_ROOT_REFS,
         subject_refs=subject_refs or _default_subject_refs(pack),
@@ -89,17 +91,6 @@ def transition_profile_template_summary_lines(
 # ============================================================================
 # Private Helpers
 # ============================================================================
-
-
-def _pack_manifest(pack_id: str) -> TransitionPackManifest:
-    selected_pack_id = str(pack_id or '').strip().lower()
-    if not selected_pack_id:
-        raise ValueError('pack id is required')
-    entries = iter_transition_pack_entries(pack_id=selected_pack_id)
-    if len(entries) != 1:
-        message = 'unknown transition pack: {}'.format(selected_pack_id)
-        raise ValueError(message)
-    return entries[0].manifest
 
 
 def _default_subject_refs(pack: TransitionPackManifest) -> Tuple[str, ...]:

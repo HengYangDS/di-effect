@@ -39,6 +39,23 @@ _ORCHESTRATION_CONTRACT_ID = 'compiled-orchestration-source'
 _ORCHESTRATION_OWNER_SURFACE = (
     'packages/di-effect-orchestration/src/di_effect_orchestration/runtime/compilation.py'
 )
+_SUPPORTED_GATE_MODES = ('observe', 'advise')
+_UNSUPPORTED_GATE_ACTIONS = (
+    'block',
+    'auto',
+    'mutation',
+    'rollback',
+    'provider_execution',
+    'provider_persistence',
+)
+_REQUIRED_PROFILE_FIELDS = ('profile_id', 'rail', 'pack_id', 'subject_refs')
+_OPTIONAL_PROFILE_FIELDS = (
+    'root_refs',
+    'proof_set_ids',
+    'command_refs',
+    'evidence_sink_refs',
+    'allowed_interventions',
+)
 
 # ============================================================================
 # Public API
@@ -145,6 +162,10 @@ def build_orchestration_pack_manifest(
             'build_orchestration_runtime_plan',
         ],
         default_mode=default_mode,
+        supported_modes=_SUPPORTED_GATE_MODES,
+        unsupported_actions=_UNSUPPORTED_GATE_ACTIONS,
+        required_profile_fields=_REQUIRED_PROFILE_FIELDS,
+        optional_profile_fields=_OPTIONAL_PROFILE_FIELDS,
         proof_set_ids=proof_set_ids or (),
         evidence_sink_refs=evidence_sink_refs or (),
         metadata=merged_metadata,
