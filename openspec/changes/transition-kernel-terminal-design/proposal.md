@@ -66,7 +66,8 @@ In scope:
 - add external project governance profile contracts for project shape, subject maps, policy, proof,
   evidence sinks, and transition-profile projection without scanning or mutating other projects;
 - add an external project governance observe/advise runtime bridge that turns external profiles into
-  governance intents, subject resolution, runtime profiles, and planning outcomes;
+  governance intents, subject resolution, runtime profiles, optional runtime adapters, and planning
+  outcomes;
 - add an orchestration projection-bundle bridge so adapter projections remain transition artifacts
   after compiled-source lowering and before provider execution;
 - add delta requirements for kernel, agent surfaces, control-plane coordination, data-platform, and

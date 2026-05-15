@@ -5,7 +5,7 @@
 ## Status
 
 - State: active
-- Progress: 49/55 completed
+- Progress: 51/57 completed
 - Last Updated: 2026-05-15
 
 ---
@@ -80,6 +80,9 @@
 - [x] 3.13 Add optional governance observe/advise runtime adapters for state scanning, proof
   running, evidence publishing, Chronicle publishing, and projection publishing as injected
   ref-emitting boundaries after planning outcome construction.
+- [x] 3.14 Pass optional governance runtime adapters through the external project governance runtime
+  builder and runner so non-`di-effect` project profiles can use the same observe/advise adapter
+  boundary.
 
 ---
 
@@ -115,6 +118,8 @@
   module-layout checks for the orchestration projection bridge.
 - [x] 4.20 Run targeted governance runtime adapter tests plus ruff, py36, governed Python,
   module-layout, OpenSpec validation, and diff hygiene checks.
+- [x] 4.21 Run targeted external governance adapter passthrough tests plus ruff, py36, governed
+  Python, module-layout, OpenSpec validation, and diff hygiene checks.
 
 ---
 

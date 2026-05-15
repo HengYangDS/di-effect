@@ -1,9 +1,10 @@
 """External project governance runtime composition.
 
-Responsibility: connect external governance profiles to observe/advise transition planning.
+Responsibility: connect external governance profiles to observe/advise transition planning and
+optional runtime adapters.
 Usage: import from CLI, MCP, or agent surfaces that govern non-di-effect projects by profile.
-Boundary: profile-to-runtime composition only; no project scanning, mutation, proof execution, or
-evidence persistence.
+Boundary: profile-to-runtime composition only; no built-in project scanning, mutation, proof
+execution, evidence persistence, or rollback behavior.
 """
 
 # ============================================================================
@@ -31,6 +32,7 @@ from di_effect_contracts.repo.transitions.runtime.normalization import (
 )
 from di_effect_contracts.repo.transitions.runtime.outcomes import TransitionOutcome
 from di_effect_core.result.base import Result
+from di_effect_governance.kernel.adapters.runtime import GovernanceRuntimeAdapters
 from di_effect_governance.kernel.effects import GovernanceEffectEnv
 from di_effect_governance.kernel.runtime import GovernanceTransitionRuntime
 from di_effect_governance.kernel.runtime_plans import build_governance_pack_manifest
@@ -126,6 +128,7 @@ def build_external_governance_runtime(
     profile: ExternalGovernanceProfile,
     *,
     contract_ids: object = None,
+    runtime_adapters: Optional[GovernanceRuntimeAdapters] = None,
     replay_commands: object = None,
 ) -> GovernanceTransitionRuntime:
     """Build an observe/advise runtime for one external governance profile."""
@@ -137,6 +140,7 @@ def build_external_governance_runtime(
             proof_set_ids=profile.proof.proof_set_ids,
             metadata={'external.profile_id': profile.project.profile_id},
         ),
+        runtime_adapters=runtime_adapters,
         replay_commands=replay_commands or profile.proof.commands,
     )
 
@@ -148,6 +152,7 @@ def run_external_governance_profile(
     stage: str = _DEFAULT_EXTERNAL_STAGE,
     subject_ids: object = None,
     contract_ids: object = None,
+    runtime_adapters: Optional[GovernanceRuntimeAdapters] = None,
     replay_commands: object = None,
     metadata: Optional[Mapping[str, object]] = None,
 ) -> Result[GovernanceError, TransitionOutcome]:
@@ -161,6 +166,7 @@ def run_external_governance_profile(
     runtime = build_external_governance_runtime(
         profile,
         contract_ids=contract_ids,
+        runtime_adapters=runtime_adapters,
         replay_commands=replay_commands,
     )
     return runtime.run_intent(intent, mode=mode, metadata=metadata)

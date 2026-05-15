@@ -12,6 +12,7 @@ from di_effect_contracts.repo.governance.external.policy import build_policy_pro
 from di_effect_contracts.repo.governance.external.project import build_project_profile
 from di_effect_contracts.repo.governance.external.proof import build_proof_profile
 from di_effect_contracts.repo.governance.external.subjects import build_subject_map
+from di_effect_governance.kernel.adapters.runtime import GovernanceRuntimeAdapters
 from di_effect_governance.kernel.external.runtime import build_external_governance_intent
 from di_effect_governance.kernel.external.runtime import run_external_governance_profile
 
@@ -40,6 +41,16 @@ def _external_profile() -> object:
         ),
         evidence_sink=build_evidence_sink(sink_id='local-json', refs=['var/evidence']),
     )
+
+
+class _ExternalStateScanner:
+    def scan_state(self, plan):
+        return {'refs': ['scan://quant-repo/changed-scope']}
+
+
+class _ExternalEvidencePublisher:
+    def publish_evidence(self, evidence_bundle):
+        return 'evidence://quant-repo/governance'
 
 
 # ============================================================================
@@ -100,3 +111,30 @@ def test_run_external_governance_profile_supports_subject_filter() -> None:
     outcome = result.unwrap()
     assert outcome.run.plan.transition_contract.to_dict()['subject_ids'] == ['project.quant.model']
     assert outcome.run.plan.transition_contract.to_dict()['owner_surfaces'] == ['src/quant/model']
+
+
+def test_run_external_governance_profile_accepts_optional_runtime_adapters() -> None:
+    profile = _external_profile()
+
+    result = run_external_governance_profile(
+        profile,
+        mode='observe',
+        runtime_adapters=GovernanceRuntimeAdapters(
+            state_scanner=_ExternalStateScanner(),
+            evidence_publisher=_ExternalEvidencePublisher(),
+        ),
+    )
+
+    assert result.is_success()
+    outcome = result.unwrap()
+    assert outcome.evidence_bundle.evidence_refs == (
+        'scan://quant-repo/changed-scope',
+        'evidence://quant-repo/governance',
+    )
+    assert outcome.run.backend_refs == (
+        'governance.runtime.planning',
+        'mode.observe',
+        'governance.adapter.scanner',
+        'governance.adapter.evidence',
+    )
+    assert outcome.run.metadata.to_dict()['mutation.executed'] is False
