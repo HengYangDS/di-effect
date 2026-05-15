@@ -12,6 +12,7 @@ from di_effect_tooling.repo.transition_packs.explain import (
     TRANSITION_PROFILE_EXPLAIN_SCHEMA_VERSION,
 )
 from di_effect_tooling.repo.transition_packs.explain import explain_external_governance_profile_path
+from di_effect_tooling.repo.transition_packs.explain import explain_profile_path
 from di_effect_tooling.repo.transition_packs.explain import transition_profile_explain_summary_lines
 
 # ============================================================================
@@ -47,6 +48,29 @@ def _write_profile(tmp_path: Path, *, intervention: str = 'observe') -> Path:
                     'kind': 'local',
                     'refs': ['var/evidence'],
                 },
+            },
+            indent=2,
+            sort_keys=True,
+        ),
+        encoding='utf-8',
+    )
+    return profile_path
+
+
+def _write_transition_profile(tmp_path: Path) -> Path:
+    profile_path = tmp_path / 'transition-profile.json'
+    profile_path.write_text(
+        json.dumps(
+            {
+                'profile_id': 'quant-pipeline',
+                'rail': 'capability',
+                'mode': 'observe',
+                'root_refs': ['.'],
+                'subject_refs': ['pipeline.quant.factor_model'],
+                'proof_set_ids': ['pipeline-unit'],
+                'command_refs': ['pytest tests/pipeline'],
+                'evidence_sink_refs': ['var/evidence/pipeline'],
+                'allowed_interventions': ['observe'],
             },
             indent=2,
             sort_keys=True,
@@ -130,3 +154,74 @@ def test_profile_explain_cli_strict_fails_on_warnings(
 
     assert exit_code == 1
     assert 'status: warning' in capsys.readouterr().out
+
+
+def test_explain_shared_capability_transition_profile_selects_pack(tmp_path: Path) -> None:
+    payload = explain_profile_path(_write_transition_profile(tmp_path), pack_id='data-pipeline')
+
+    assert payload['profile_kind'] == 'transition-profile'
+    assert payload['status'] == 'ready'
+    assert payload['selected'] == {
+        'rail': 'capability',
+        'pack_id': 'data-pipeline',
+        'mode': 'observe',
+        'profile_id': 'quant-pipeline',
+        'subject_refs': ['pipeline.quant.factor_model'],
+    }
+    assert payload['pack']['rail'] == 'capability'
+    assert payload['pack']['contract_ids'] == ['pipeline-ir']
+    assert payload['runtime_posture']['will_execute_proofs'] is False
+    assert payload['runtime_posture']['will_mutate'] is False
+
+
+def test_explain_shared_capability_transition_profile_reports_ambiguous_pack(
+    tmp_path: Path,
+) -> None:
+    payload = explain_profile_path(_write_transition_profile(tmp_path))
+
+    assert payload['status'] == 'warning'
+    assert payload['selected']['pack_id'] == ''
+    assert payload['pack'] == {}
+    assert payload['diagnostics']['pack_selection']['ambiguous'] is True
+    assert 'pass --pack' in payload['diagnostics']['warnings'][0]
+
+
+def test_profile_explain_cli_handles_shared_transition_profile(
+    tmp_path: Path,
+    capsys: object,
+) -> None:
+    exit_code = profile_cli.main(
+        [
+            '--profile',
+            str(_write_transition_profile(tmp_path)),
+            '--kind',
+            'transition-profile',
+            '--pack',
+            'data-pipeline',
+            '--output',
+            'json',
+        ]
+    )
+
+    assert exit_code == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload['profile_kind'] == 'transition-profile'
+    assert payload['selected']['pack_id'] == 'data-pipeline'
+
+
+def test_profile_explain_cli_strict_fails_on_ambiguous_shared_profile(
+    tmp_path: Path,
+    capsys: object,
+) -> None:
+    exit_code = profile_cli.main(
+        [
+            '--profile',
+            str(_write_transition_profile(tmp_path)),
+            '--kind',
+            'transition-profile',
+            '--strict',
+        ]
+    )
+
+    assert exit_code == 1
+    assert 'multiple packs match rail capability' in capsys.readouterr().out

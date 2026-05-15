@@ -17,7 +17,8 @@ from pathlib import Path
 from typing import Optional
 from typing import Sequence
 
-from di_effect_tooling.repo.transition_packs.explain import explain_external_governance_profile_path
+from di_effect_tooling.repo.transition_packs.explain import TRANSITION_PROFILE_KIND_AUTO
+from di_effect_tooling.repo.transition_packs.explain import explain_profile_path
 from di_effect_tooling.repo.transition_packs.explain import transition_profile_explain_summary_lines
 
 # ============================================================================
@@ -39,7 +40,11 @@ def main(
     """Run the transition profile explanation command."""
     namespace = _parser(command_name).parse_args(list(args or ()))
     try:
-        payload = explain_external_governance_profile_path(Path(namespace.profile))
+        payload = explain_profile_path(
+            Path(namespace.profile),
+            kind=namespace.kind,
+            pack_id=namespace.pack,
+        )
     except (OSError, TypeError, ValueError) as exc:
         _emit_error('transition profile invalid', exc)
         return 2
@@ -62,9 +67,24 @@ def main(
 def _parser(command_name: str) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog=command_name,
-        description='Explain an external governance transition profile without running it.',
+        description='Explain a governance or capability transition profile without running it.',
     )
-    parser.add_argument('--profile', required=True, help='Path to an external governance profile.')
+    parser.add_argument(
+        '--profile',
+        required=True,
+        help='Path to an external governance or shared transition profile.',
+    )
+    parser.add_argument(
+        '--kind',
+        default=TRANSITION_PROFILE_KIND_AUTO,
+        choices=(TRANSITION_PROFILE_KIND_AUTO, 'external-governance', 'transition-profile'),
+        help='Profile file kind.',
+    )
+    parser.add_argument(
+        '--pack',
+        default='',
+        help='Current transition pack id for shared capability profiles.',
+    )
     parser.add_argument(
         '--output',
         default='summary',

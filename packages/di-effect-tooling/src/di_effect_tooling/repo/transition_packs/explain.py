@@ -10,17 +10,24 @@ writing, provider execution, or mutation.
 # Imports
 # ============================================================================
 
+import json
 from pathlib import Path
 from typing import Mapping
+from typing import Optional
 from typing import Tuple
 
 from di_effect_contracts.repo.governance.external.composition import ExternalGovernanceProfile
 from di_effect_contracts.repo.governance.external.composition import (
     build_external_transition_profile,
 )
+from di_effect_contracts.repo.transitions.runtime.context.profiles import TransitionPackManifest
+from di_effect_contracts.repo.transitions.runtime.context.profiles import TransitionProfile
+from di_effect_contracts.repo.transitions.runtime.context.profiles import coerce_transition_profile
+from di_effect_governance.kernel.external.profiles import external_governance_profile_from_mapping
 from di_effect_governance.kernel.external.profiles import load_external_governance_profile
 from di_effect_governance.kernel.runtime_plans import build_governance_pack_manifest
 from di_effect_tooling.repo.transition_packs.catalog import TRANSITION_PACK_MENTAL_MODEL
+from di_effect_tooling.repo.transition_packs.catalog import iter_transition_pack_entries
 
 # ============================================================================
 # Types and Constants
@@ -28,7 +35,14 @@ from di_effect_tooling.repo.transition_packs.catalog import TRANSITION_PACK_MENT
 
 TRANSITION_PROFILE_EXPLAIN_SCHEMA_VERSION = 'di-effect.transition-profile.explain.v1'
 TRANSITION_PROFILE_EXPLAIN_SCOPE = 'static-analysis-only'
+TRANSITION_PROFILE_KIND_AUTO = 'auto'
 _EXTERNAL_GOVERNANCE_PROFILE_KIND = 'external-governance'
+_SHARED_TRANSITION_PROFILE_KIND = 'transition-profile'
+_PROFILE_KINDS = (
+    TRANSITION_PROFILE_KIND_AUTO,
+    _EXTERNAL_GOVERNANCE_PROFILE_KIND,
+    _SHARED_TRANSITION_PROFILE_KIND,
+)
 _SUPPORTED_GATE_A_MODES = ('observe', 'advise')
 _SUPPORTED_GATE_A_INTERVENTIONS = ('observe', 'advise')
 _UNSUPPORTED_ACTIONS = (
@@ -43,6 +57,22 @@ _UNSUPPORTED_ACTIONS = (
 # ============================================================================
 # Public API
 # ============================================================================
+
+
+def explain_profile_path(
+    path: Path,
+    *,
+    kind: str = TRANSITION_PROFILE_KIND_AUTO,
+    pack_id: str = '',
+) -> Mapping[str, object]:
+    """Return a static Gate A explanation for one supported transition profile file."""
+    payload = _load_profile_mapping(path)
+    selected_kind = _resolve_profile_kind(payload, kind)
+    if selected_kind == _EXTERNAL_GOVERNANCE_PROFILE_KIND:
+        profile = external_governance_profile_from_mapping(payload, base_dir=path.parent)
+        return explain_external_governance_profile(profile, profile_path=path)
+    profile = coerce_transition_profile(payload)
+    return explain_transition_profile(profile, profile_path=path, pack_id=pack_id)
 
 
 def explain_external_governance_profile_path(path: Path) -> Mapping[str, object]:
@@ -63,34 +93,31 @@ def explain_external_governance_profile(
         metadata={'external.profile_id': profile.project.profile_id},
     )
     diagnostics = _diagnostics(profile)
-    return {
-        'schema_version': TRANSITION_PROFILE_EXPLAIN_SCHEMA_VERSION,
-        'mental_model': TRANSITION_PACK_MENTAL_MODEL,
-        'scope': TRANSITION_PROFILE_EXPLAIN_SCOPE,
-        'profile_kind': _EXTERNAL_GOVERNANCE_PROFILE_KIND,
-        'profile_path': str(profile_path),
-        'status': diagnostics['status'],
-        'selected': {
-            'rail': transition_profile.rail,
-            'pack_id': pack.pack_id,
-            'mode': transition_profile.mode,
-            'profile_id': transition_profile.profile_id,
-            'subject_refs': list(transition_profile.subject_refs),
-        },
-        'profile': transition_profile.to_dict(),
-        'pack': pack.to_dict(),
-        'runtime_posture': {
-            'supported_modes': list(_SUPPORTED_GATE_A_MODES),
-            'unsupported_actions': list(_UNSUPPORTED_ACTIONS),
-            'will_scan': False,
-            'will_execute_proofs': False,
-            'will_write_evidence': False,
-            'will_write_chronicle': False,
-            'will_publish_projection': False,
-            'will_mutate': False,
-        },
-        'diagnostics': diagnostics,
-    }
+    return _profile_explanation_payload(
+        profile_kind=_EXTERNAL_GOVERNANCE_PROFILE_KIND,
+        profile_path=profile_path,
+        transition_profile=transition_profile,
+        pack=pack,
+        diagnostics=diagnostics,
+    )
+
+
+def explain_transition_profile(
+    profile: TransitionProfile,
+    *,
+    profile_path: Path,
+    pack_id: str = '',
+) -> Mapping[str, object]:
+    """Return a static Gate A explanation for one shared transition profile."""
+    selection = _select_pack_manifest(profile, pack_id=pack_id)
+    diagnostics = _transition_profile_diagnostics(profile, selection=selection)
+    return _profile_explanation_payload(
+        profile_kind=_SHARED_TRANSITION_PROFILE_KIND,
+        profile_path=profile_path,
+        transition_profile=profile,
+        pack=selection.get('pack'),
+        diagnostics=diagnostics,
+    )
 
 
 def transition_profile_explain_summary_lines(
@@ -111,10 +138,10 @@ def transition_profile_explain_summary_lines(
         'status: {}'.format(payload.get('status') or diagnostics.get('status') or 'unknown'),
         'profile: {} rail={} mode={}'.format(
             selected.get('profile_id') or profile.get('profile_id') or 'profile.default',
-            selected.get('rail') or profile.get('rail') or 'governance',
+            selected.get('rail') or profile.get('rail') or '-',
             selected.get('mode') or profile.get('mode') or 'observe',
         ),
-        'pack: {}'.format(selected.get('pack_id') or 'governance'),
+        'pack: {}'.format(selected.get('pack_id') or '-'),
         'subjects: {}'.format(_summary_tokens(selected.get('subject_refs'))),
         'proofs: {}'.format(_summary_tokens(profile.get('proof_set_ids'))),
         'commands: {}'.format(_summary_tokens(profile.get('command_refs'))),
@@ -129,6 +156,45 @@ def transition_profile_explain_summary_lines(
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _profile_explanation_payload(
+    *,
+    profile_kind: str,
+    profile_path: Path,
+    transition_profile: TransitionProfile,
+    pack: Optional[TransitionPackManifest],
+    diagnostics: Mapping[str, object],
+) -> Mapping[str, object]:
+    pack_id = pack.pack_id if pack is not None else ''
+    return {
+        'schema_version': TRANSITION_PROFILE_EXPLAIN_SCHEMA_VERSION,
+        'mental_model': TRANSITION_PACK_MENTAL_MODEL,
+        'scope': TRANSITION_PROFILE_EXPLAIN_SCOPE,
+        'profile_kind': profile_kind,
+        'profile_path': str(profile_path),
+        'status': diagnostics['status'],
+        'selected': {
+            'rail': transition_profile.rail,
+            'pack_id': pack_id,
+            'mode': transition_profile.mode,
+            'profile_id': transition_profile.profile_id,
+            'subject_refs': list(transition_profile.subject_refs),
+        },
+        'profile': transition_profile.to_dict(),
+        'pack': pack.to_dict() if pack is not None else {},
+        'runtime_posture': {
+            'supported_modes': list(_SUPPORTED_GATE_A_MODES),
+            'unsupported_actions': list(_UNSUPPORTED_ACTIONS),
+            'will_scan': False,
+            'will_execute_proofs': False,
+            'will_write_evidence': False,
+            'will_write_chronicle': False,
+            'will_publish_projection': False,
+            'will_mutate': False,
+        },
+        'diagnostics': diagnostics,
+    }
 
 
 def _diagnostics(profile: ExternalGovernanceProfile) -> Mapping[str, object]:
@@ -157,6 +223,109 @@ def _diagnostics(profile: ExternalGovernanceProfile) -> Mapping[str, object]:
     }
 
 
+def _transition_profile_diagnostics(
+    profile: TransitionProfile,
+    *,
+    selection: Mapping[str, object],
+) -> Mapping[str, object]:
+    warnings = list(_tokens(selection.get('warnings')))
+    if not profile.rail:
+        warnings.append('profile has no rail')
+    if not profile.root_refs:
+        warnings.append('profile has no root refs')
+    if not profile.subject_refs:
+        warnings.append('profile has no subject refs')
+    if not profile.proof_set_ids:
+        warnings.append('profile has no proof set ids')
+    if not profile.command_refs:
+        warnings.append('profile has no command refs')
+    unsupported_interventions = tuple(
+        token
+        for token in profile.allowed_interventions
+        if token not in _SUPPORTED_GATE_A_INTERVENTIONS
+    )
+    if unsupported_interventions:
+        warnings.append(
+            'unsupported interventions declared: {}'.format(','.join(unsupported_interventions))
+        )
+    return {
+        'status': 'warning' if warnings else 'ready',
+        'warnings': warnings,
+        'unsupported_interventions': list(unsupported_interventions),
+        'pack_selection': _mapping(selection.get('pack_selection')),
+    }
+
+
+def _select_pack_manifest(
+    profile: TransitionProfile,
+    *,
+    pack_id: str,
+) -> Mapping[str, object]:
+    requested_pack_id = _requested_pack_id(profile, pack_id=pack_id)
+    entries = iter_transition_pack_entries(rail=profile.rail, pack_id=requested_pack_id)
+    matched_pack_ids = tuple(entry.manifest.pack_id for entry in entries)
+    selection = {
+        'requested_pack_id': requested_pack_id,
+        'matched_pack_ids': list(matched_pack_ids),
+        'ambiguous': False,
+    }
+    if len(entries) == 1:
+        return {'pack': entries[0].manifest, 'warnings': (), 'pack_selection': selection}
+    if len(entries) > 1:
+        selection['ambiguous'] = True
+        return {
+            'pack': None,
+            'warnings': (
+                'multiple packs match rail {}: {}; pass --pack'.format(
+                    profile.rail or '-', ','.join(matched_pack_ids)
+                ),
+            ),
+            'pack_selection': selection,
+        }
+    if requested_pack_id:
+        warning = 'no current pack matches rail {} and pack {}'.format(
+            profile.rail or '-', requested_pack_id
+        )
+    else:
+        warning = 'no current pack matches rail {}'.format(profile.rail or '-')
+    return {'pack': None, 'warnings': (warning,), 'pack_selection': selection}
+
+
+def _requested_pack_id(profile: TransitionProfile, *, pack_id: str) -> str:
+    explicit_pack_id = _text(pack_id).lower()
+    if explicit_pack_id:
+        return explicit_pack_id
+    metadata = profile.metadata.to_dict()
+    return (
+        _text(metadata.get('pack.id')).lower()
+        or _text(metadata.get('pack_id')).lower()
+        or _text(metadata.get('pack')).lower()
+    )
+
+
+def _load_profile_mapping(path: Path) -> Mapping[str, object]:
+    payload = json.loads(path.read_text(encoding='utf-8'))
+    if not isinstance(payload, Mapping):
+        raise TypeError('profile payload must be a JSON object')
+    return payload
+
+
+def _resolve_profile_kind(payload: Mapping[str, object], kind: str) -> str:
+    selected_kind = _text(kind).lower() or TRANSITION_PROFILE_KIND_AUTO
+    if selected_kind not in _PROFILE_KINDS:
+        message = 'unsupported transition profile kind: {}'.format(selected_kind)
+        raise ValueError(message)
+    if selected_kind != TRANSITION_PROFILE_KIND_AUTO:
+        return selected_kind
+    if _looks_like_external_governance_profile(payload):
+        return _EXTERNAL_GOVERNANCE_PROFILE_KIND
+    return _SHARED_TRANSITION_PROFILE_KIND
+
+
+def _looks_like_external_governance_profile(payload: Mapping[str, object]) -> bool:
+    return any(key in payload for key in ('project', 'subjects', 'policy', 'proof'))
+
+
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
         return value
@@ -179,3 +348,7 @@ def _tokens(value: object) -> Tuple[str, ...]:
     if not token:
         return ()
     return (token,)
+
+
+def _text(value: object) -> str:
+    return str(value or '').strip()
