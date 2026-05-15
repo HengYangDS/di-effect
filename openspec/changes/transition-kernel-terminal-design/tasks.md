@@ -5,7 +5,7 @@
 ## Status
 
 - State: active
-- Progress: 56/60 completed
+- Progress: 58/60 completed
 - Last Updated: 2026-05-15
 
 ---
@@ -130,9 +130,9 @@
 
 ## Follow-up Implementation Slices
 
-- [ ] 5.1 Close or explicitly retain existing clean task worktrees by operator decision; keep
+- [x] 5.1 Close or explicitly retain existing clean task worktrees by operator decision; keep
   `design-prep` as quarry until extracted material is fully judged.
-- [ ] 5.2 Land coordination carrier/preflight closeout before mutation-capable governance.
+- [x] 5.2 Land coordination carrier/preflight closeout before mutation-capable governance.
 - [x] 5.3 Implement concrete repository and external-project scanner, proof-runner,
   evidence-publisher, Chronicle-publisher, and projection-publisher adapters behind the optional
   governance runtime adapter boundary.
