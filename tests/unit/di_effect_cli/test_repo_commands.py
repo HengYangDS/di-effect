@@ -195,6 +195,13 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
             ),
         ),
         (
+            ['repo', 'transition', 'explain-profile', '--help'],
+            (
+                'Explain an external governance transition profile without running it.',
+                '--profile',
+            ),
+        ),
+        (
             ['repo', 'changed-scope', 'materialize-governance-facts', '--help'],
             (
                 '--path',

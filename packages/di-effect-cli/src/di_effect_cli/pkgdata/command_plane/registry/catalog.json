@@ -2723,6 +2723,17 @@
     {
       "path": [
         "repo",
+        "transition",
+        "explain-profile"
+      ],
+      "kind": "callable",
+      "module": "di_effect_tooling.repo.transition_packs.profile_cli",
+      "help": "Explain an external governance transition profile without running it.",
+      "example": "di-effect repo transition explain-profile --profile profile.json"
+    },
+    {
+      "path": [
+        "repo",
         "governance",
         "report",
         "compliance"
