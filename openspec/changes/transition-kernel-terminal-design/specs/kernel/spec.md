@@ -49,6 +49,16 @@ and pack context without requiring users to understand package topology or backe
 - AND provider-specific engines or portals MUST remain downstream bindings rather than profile or
   pack truth
 
+#### Scenario: external project governance compiles into transition profile context
+
+- GIVEN an external project has a project profile, subject map, policy profile, proof profile, and
+  evidence sink
+- WHEN the project is prepared for governance runtime planning
+- THEN those rows MUST project into the shared transition profile contract with profile id, roots,
+  subject refs, mode, allowed interventions, proof ids, proof commands, evidence sink refs, and
+  metadata
+- AND the projection MUST NOT scan, mutate, execute commands, or write evidence by itself
+
 ### Requirement: Current Epoch Keeps LTS Topology Separate From Terminal Topology
 
 The kernel MUST keep py36+ LTS implementation truth separate from P312 terminal target design until

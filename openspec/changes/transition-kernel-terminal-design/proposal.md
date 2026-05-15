@@ -60,6 +60,8 @@ In scope:
   and Chronicle-ready outcomes without claiming mutation, proof execution, or persistence;
 - extend governance and data runtime-plan bridges so profiles and pack manifests can resolve mode,
   proof, pack, profile, and metadata context;
+- add external project governance profile contracts for project shape, subject maps, policy, proof,
+  evidence sinks, and transition-profile projection without scanning or mutating other projects;
 - add delta requirements for kernel, agent surfaces, control-plane coordination, data-platform, and
   pipeline IR.
 
@@ -124,6 +126,13 @@ None. The terminal design extends existing kernel, agent, coordination, data, an
   - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/artifacts.py`
   - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/context/__init__.py`
   - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/context/profiles.py`
+  - `packages/di-effect-contracts/src/di_effect_contracts/repo/governance/external/__init__.py`
+  - `packages/di-effect-contracts/src/di_effect_contracts/repo/governance/external/composition.py`
+  - `packages/di-effect-contracts/src/di_effect_contracts/repo/governance/external/evidence.py`
+  - `packages/di-effect-contracts/src/di_effect_contracts/repo/governance/external/policy.py`
+  - `packages/di-effect-contracts/src/di_effect_contracts/repo/governance/external/project.py`
+  - `packages/di-effect-contracts/src/di_effect_contracts/repo/governance/external/proof.py`
+  - `packages/di-effect-contracts/src/di_effect_contracts/repo/governance/external/subjects.py`
   - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/evidence.py`
   - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/fields.py`
   - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/normalization.py`
@@ -134,6 +143,7 @@ None. The terminal design extends existing kernel, agent, coordination, data, an
   - `packages/di-effect-governance/src/di_effect_governance/kernel/runtime.py`
   - `packages/di-effect-governance/src/di_effect_governance/kernel/runtime_plans.py`
   - `packages/di-effect-orchestration/src/di_effect_orchestration/runtime/compiled/runtime_plans.py`
+  - `tests/unit/di_effect_contracts/test_external_governance_profiles.py`
   - `tests/unit/di_effect_data/pipeline/plan/test_pipeline_runtime_plans.py`
   - `tests/unit/di_effect_contracts/test_transition_runtime_contracts.py`
   - `tests/unit/di_effect_governance/test_kernel_runtime_plans.py`

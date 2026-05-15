@@ -5,7 +5,7 @@
 ## Status
 
 - State: active
-- Progress: 41/47 completed
+- Progress: 43/49 completed
 - Last Updated: 2026-05-15
 
 ---
@@ -71,6 +71,8 @@
 - [x] 3.9 Add a compiled-orchestration-source planning-to-runtime bridge that lowers
   `CompiledOrchestrationSource` into `TransitionPlan` plus artifact and pack-manifest context before
   provider adapter projection.
+- [x] 3.10 Add external project governance profile contracts for project shape, subject maps,
+  policy, proof, evidence sinks, and transition-profile projection.
 
 ---
 
@@ -98,6 +100,8 @@
   contracts into a semantic subpackage.
 - [x] 4.16 Run targeted compiled-orchestration runtime-plan tests plus ruff, py36, governed Python,
   and module-layout checks for the orchestration capability bridge.
+- [x] 4.17 Run targeted external governance profile tests plus ruff, py36, governed Python, and
+  module-layout checks for the external profile contracts.
 
 ---
 
@@ -111,5 +115,6 @@
   adapters.
 - [ ] 5.4 Extend capability pack manifests and profile resolution from the current data pipeline and
   compiled orchestration source lowering path through adapter projections and evidence sinks.
-- [ ] 5.5 Implement external project governance profiles and evidence sinks.
+- [ ] 5.5 Connect external project governance profiles to subject resolution, CLI/MCP surfaces, and
+  observe-mode runtime on one non-`di-effect` project fixture.
 - [ ] 5.6 Open post-LTS P312 bridge branch only after Gate A freeze criteria are met.
