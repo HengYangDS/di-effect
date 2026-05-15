@@ -20,6 +20,9 @@ from di_effect_contracts.repo.governance.external.composition import ExternalGov
 from di_effect_contracts.repo.governance.external.composition import (
     build_external_transition_profile,
 )
+from di_effect_contracts.repo.transitions.runtime.context.capability_packs import (
+    build_capability_pack_contract,
+)
 from di_effect_contracts.repo.transitions.runtime.context.profiles import TransitionPackManifest
 from di_effect_contracts.repo.transitions.runtime.context.profiles import TransitionProfile
 from di_effect_contracts.repo.transitions.runtime.context.profiles import coerce_transition_profile
@@ -179,6 +182,7 @@ def _profile_explanation_payload(
         else (_UNSUPPORTED_ACTIONS)
     )
     effect_levels = pack.effect_levels if pack is not None and pack.effect_levels else ()
+    capability_contract = _capability_contract_payload(pack)
     return {
         'schema_version': TRANSITION_PROFILE_EXPLAIN_SCHEMA_VERSION,
         'mental_model': TRANSITION_PACK_MENTAL_MODEL,
@@ -195,6 +199,7 @@ def _profile_explanation_payload(
         },
         'profile': transition_profile.to_dict(),
         'pack': pack.to_dict() if pack is not None else {},
+        'capability_contract': capability_contract,
         'runtime_posture': {
             'supported_modes': list(supported_modes),
             'supported_effect_levels': list(effect_levels),
@@ -248,16 +253,20 @@ def _transition_profile_diagnostics(
     selection: Mapping[str, object],
 ) -> Mapping[str, object]:
     warnings = list(pack_selection_warnings(selection))
-    if not profile.rail:
-        warnings.append('profile has no rail')
-    if not profile.root_refs:
-        warnings.append('profile has no root refs')
-    if not profile.subject_refs:
-        warnings.append('profile has no subject refs')
-    if not profile.proof_set_ids:
-        warnings.append('profile has no proof set ids')
-    if not profile.command_refs:
-        warnings.append('profile has no command refs')
+    pack = selection.get('pack')
+    if isinstance(pack, TransitionPackManifest) and pack.rail == 'capability':
+        warnings.extend(_capability_contract_warnings(profile, pack))
+    else:
+        if not profile.rail:
+            warnings.append('profile has no rail')
+        if not profile.root_refs:
+            warnings.append('profile has no root refs')
+        if not profile.subject_refs:
+            warnings.append('profile has no subject refs')
+        if not profile.proof_set_ids:
+            warnings.append('profile has no proof set ids')
+        if not profile.command_refs:
+            warnings.append('profile has no command refs')
     unsupported_interventions = tuple(
         token
         for token in profile.allowed_interventions
@@ -272,6 +281,7 @@ def _transition_profile_diagnostics(
         'warnings': warnings,
         'unsupported_interventions': list(unsupported_interventions),
         'pack_selection': _mapping(selection.get('pack_selection')),
+        'capability_contract': _capability_contract_diagnostics(pack),
     }
 
 
@@ -281,6 +291,59 @@ def _select_pack_manifest(
     pack_id: str,
 ) -> Mapping[str, object]:
     return select_transition_pack(profile=profile, pack_id=pack_id)
+
+
+def _capability_contract_warnings(
+    profile: TransitionProfile,
+    pack: TransitionPackManifest,
+) -> Tuple[str, ...]:
+    contract = _capability_contract_payload(pack)
+    required_fields = _tokens(
+        _mapping(contract.get('authoring_contract')).get('required_profile_fields')
+    )
+    warnings = []
+    for field_name in required_fields:
+        if _profile_field_present(profile, pack, field_name):
+            continue
+        warnings.append('profile missing required capability field: {}'.format(field_name))
+    return tuple(warnings)
+
+
+def _capability_contract_diagnostics(pack: object) -> Mapping[str, object]:
+    contract = _capability_contract_payload(pack)
+    if not contract:
+        return {}
+    return {
+        'contract_id': contract.get('contract_id') or '',
+        'runtime_plan_boundary': contract.get('runtime_plan_boundary') or '',
+        'required_profile_fields': list(
+            _tokens(_mapping(contract.get('authoring_contract')).get('required_profile_fields'))
+        ),
+    }
+
+
+def _capability_contract_payload(pack: object) -> Mapping[str, object]:
+    if not isinstance(pack, TransitionPackManifest) or pack.rail != 'capability':
+        return {}
+    return build_capability_pack_contract(
+        pack,
+        metadata={'source': 'transition-profile-explain'},
+    ).to_dict()
+
+
+def _profile_field_present(
+    profile: TransitionProfile,
+    pack: TransitionPackManifest,
+    field_name: str,
+) -> bool:
+    if field_name == 'rail':
+        return bool(profile.rail or pack.rail)
+    if field_name == 'pack_id':
+        return bool(profile.pack_id or pack.pack_id)
+    value = getattr(profile, field_name, None)
+    if isinstance(value, (list, tuple)):
+        return bool(value)
+    return bool(value)
 
 
 def _next_actions(

@@ -66,6 +66,10 @@ def profile_check_payload(explanation: Mapping[str, object]) -> Mapping[str, obj
     """Return a compact check payload from one static profile explanation."""
     selected = _mapping(explanation.get('selected'))
     diagnostics = _mapping(explanation.get('diagnostics'))
+    capability_contract = _capability_contract_ref(
+        _mapping(explanation.get('capability_contract'))
+        or _mapping(diagnostics.get('capability_contract'))
+    )
     return {
         'schema_version': TRANSITION_PROFILE_CHECK_SCHEMA_VERSION,
         'status': explanation.get('status') or diagnostics.get('status') or 'unknown',
@@ -78,6 +82,7 @@ def profile_check_payload(explanation: Mapping[str, object]) -> Mapping[str, obj
             'mode': selected.get('mode') or '',
             'subject_refs': selected.get('subject_refs') or [],
         },
+        'capability_contract': capability_contract,
         'diagnostics': diagnostics,
         'next_actions': list(_tokens(explanation.get('next_actions'))),
     }
@@ -102,6 +107,9 @@ def profile_check_summary_lines(payload: Mapping[str, object]) -> Tuple[str, ...
     ]
     if warnings:
         lines.append('warnings: {}'.format('; '.join(warnings)))
+    contract = _mapping(payload.get('capability_contract'))
+    if contract:
+        lines.append('contract: {}'.format(contract.get('contract_id') or '-'))
     actions = _tokens(payload.get('next_actions'))
     if actions:
         lines.append('next: {}'.format(actions[0]))
@@ -159,6 +167,22 @@ def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
         return value
     return {}
+
+
+def _capability_contract_ref(contract: Mapping[str, object]) -> Mapping[str, object]:
+    if not contract:
+        return {}
+    authoring_contract = _mapping(contract.get('authoring_contract'))
+    return {
+        'contract_id': contract.get('contract_id') or '',
+        'runtime_plan_boundary': contract.get('runtime_plan_boundary') or '',
+        'required_profile_fields': list(
+            _tokens(
+                contract.get('required_profile_fields')
+                or authoring_contract.get('required_profile_fields')
+            )
+        ),
+    }
 
 
 def _tokens(value: object) -> Tuple[str, ...]:

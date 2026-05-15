@@ -14,6 +14,7 @@ from di_effect_tooling.repo.transition_packs.explain import (
 from di_effect_tooling.repo.transition_packs.explain import explain_external_governance_profile_path
 from di_effect_tooling.repo.transition_packs.explain import explain_profile_path
 from di_effect_tooling.repo.transition_packs.explain import transition_profile_explain_summary_lines
+from di_effect_tooling.repo.transition_packs.profile_flow.check_cli import profile_check_payload
 
 # ============================================================================
 # Private Helpers
@@ -71,6 +72,43 @@ def _write_transition_profile(tmp_path: Path) -> Path:
                 'command_refs': ['pytest tests/pipeline'],
                 'evidence_sink_refs': ['var/evidence/pipeline'],
                 'allowed_interventions': ['observe'],
+            },
+            indent=2,
+            sort_keys=True,
+        ),
+        encoding='utf-8',
+    )
+    return profile_path
+
+
+def _write_minimal_capability_profile(tmp_path: Path) -> Path:
+    profile_path = tmp_path / 'minimal-capability-profile.json'
+    profile_path.write_text(
+        json.dumps(
+            {
+                'profile_id': 'minimal-pipeline',
+                'rail': 'capability',
+                'pack_id': 'data-pipeline',
+                'mode': 'observe',
+                'subject_refs': ['pipeline.minimal'],
+            },
+            indent=2,
+            sort_keys=True,
+        ),
+        encoding='utf-8',
+    )
+    return profile_path
+
+
+def _write_subjectless_capability_profile(tmp_path: Path) -> Path:
+    profile_path = tmp_path / 'subjectless-capability-profile.json'
+    profile_path.write_text(
+        json.dumps(
+            {
+                'profile_id': 'subjectless-pipeline',
+                'rail': 'capability',
+                'pack_id': 'data-pipeline',
+                'mode': 'observe',
             },
             indent=2,
             sort_keys=True,
@@ -173,6 +211,40 @@ def test_explain_shared_capability_transition_profile_selects_pack(tmp_path: Pat
     assert payload['pack']['contract_ids'] == ['pipeline-ir']
     assert payload['runtime_posture']['will_execute_proofs'] is False
     assert payload['runtime_posture']['will_mutate'] is False
+    assert payload['capability_contract']['contract_id'] == (
+        'capability-pack-contract.data-pipeline'
+    )
+
+
+def test_explain_shared_capability_profile_uses_contract_required_fields(
+    tmp_path: Path,
+) -> None:
+    payload = explain_profile_path(_write_minimal_capability_profile(tmp_path))
+
+    assert payload['status'] == 'ready'
+    assert payload['diagnostics']['warnings'] == []
+    assert payload['diagnostics']['capability_contract'] == {
+        'contract_id': 'capability-pack-contract.data-pipeline',
+        'runtime_plan_boundary': 'provider-neutral-transition-plan',
+        'required_profile_fields': ['profile_id', 'rail', 'pack_id', 'subject_refs'],
+    }
+    check_payload = profile_check_payload(payload)
+    assert check_payload['status'] == 'ready'
+    assert check_payload['capability_contract']['contract_id'] == (
+        'capability-pack-contract.data-pipeline'
+    )
+
+
+def test_explain_shared_capability_profile_reports_missing_contract_field(
+    tmp_path: Path,
+) -> None:
+    payload = explain_profile_path(_write_subjectless_capability_profile(tmp_path))
+
+    assert payload['status'] == 'warning'
+    warnings = payload['diagnostics']['warnings']
+    assert warnings == ['profile missing required capability field: subject_refs']
+    assert 'profile has no proof set ids' not in warnings
+    assert 'profile has no command refs' not in warnings
 
 
 def test_explain_shared_capability_transition_profile_reports_ambiguous_pack(

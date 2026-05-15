@@ -265,6 +265,16 @@ pack catalog before target backend or provider-platform claims are treated as cu
 - AND the contract MUST NOT claim those downstream systems as current support without tracked
   adapters and proof lanes
 
+#### Scenario: profile checks follow capability contract required fields
+
+- GIVEN a shared transition profile selects a current capability pack
+- WHEN the profile is explained or checked
+- THEN diagnostics MUST use the selected capability pack contract's required profile fields as the
+  readiness boundary
+- AND optional contract fields such as root refs, proof ids, command refs, and evidence sink refs
+  MUST NOT create warning status by themselves
+- AND missing contract-required fields MUST still produce warning status
+
 ### Requirement: Quant Data-Platform Profile Preset Stays On Current LTS Semantics
 
 The profile template surface MUST offer a quant data-platform scenario that lowers through the
