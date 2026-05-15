@@ -2734,6 +2734,17 @@
     {
       "path": [
         "repo",
+        "transition",
+        "profile-template"
+      ],
+      "kind": "callable",
+      "module": "di_effect_tooling.repo.transition_packs.template_cli",
+      "help": "Render a shared transition profile template from a current pack.",
+      "example": "di-effect repo transition profile-template --pack data-pipeline"
+    },
+    {
+      "path": [
+        "repo",
         "governance",
         "report",
         "compliance"

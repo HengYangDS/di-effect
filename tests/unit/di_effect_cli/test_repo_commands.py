@@ -202,6 +202,13 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
             ),
         ),
         (
+            ['repo', 'transition', 'profile-template', '--help'],
+            (
+                'Render a shared transition profile template from a current pack.',
+                '--pack',
+            ),
+        ),
+        (
             ['repo', 'changed-scope', 'materialize-governance-facts', '--help'],
             (
                 '--path',

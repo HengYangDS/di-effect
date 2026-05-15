@@ -1,0 +1,117 @@
+"""Tests for transition profile template rendering."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import json
+from pathlib import Path
+
+import pytest
+
+from di_effect_tooling.repo.transition_packs import template_cli
+from di_effect_tooling.repo.transition_packs.explain import explain_profile_path
+from di_effect_tooling.repo.transition_packs.templates import (
+    TRANSITION_PROFILE_TEMPLATE_SCHEMA_VERSION,
+)
+from di_effect_tooling.repo.transition_packs.templates import build_transition_profile_template
+from di_effect_tooling.repo.transition_packs.templates import (
+    transition_profile_template_summary_lines,
+)
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_build_transition_profile_template_uses_pack_manifest() -> None:
+    payload = build_transition_profile_template(
+        pack_id='data-pipeline',
+        profile_id='quant-pipeline',
+        subject_refs=['pipeline.quant.factor_model'],
+        proof_set_ids=['pipeline-unit'],
+        command_refs=['pytest tests/pipeline'],
+        evidence_sink_refs=['var/evidence/pipeline'],
+    )
+
+    assert payload['profile_id'] == 'quant-pipeline'
+    assert payload['rail'] == 'capability'
+    assert payload['mode'] == 'observe'
+    assert payload['root_refs'] == ['.']
+    assert payload['subject_refs'] == ['pipeline.quant.factor_model']
+    assert payload['proof_set_ids'] == ['pipeline-unit']
+    assert payload['command_refs'] == ['pytest tests/pipeline']
+    assert payload['evidence_sink_refs'] == ['var/evidence/pipeline']
+    assert payload['metadata']['pack.id'] == 'data-pipeline'
+    assert payload['metadata']['template.schema_version'] == (
+        TRANSITION_PROFILE_TEMPLATE_SCHEMA_VERSION
+    )
+
+
+def test_transition_profile_template_is_explainable(tmp_path: Path) -> None:
+    profile_path = tmp_path / 'profile.json'
+    profile_path.write_text(
+        json.dumps(
+            build_transition_profile_template(
+                pack_id='data-pipeline',
+                subject_refs=['pipeline.quant.factor_model'],
+                proof_set_ids=['pipeline-unit'],
+                command_refs=['pytest tests/pipeline'],
+            ),
+            indent=2,
+            sort_keys=True,
+        ),
+        encoding='utf-8',
+    )
+
+    payload = explain_profile_path(profile_path)
+
+    assert payload['status'] == 'ready'
+    assert payload['profile_kind'] == 'transition-profile'
+    assert payload['selected']['pack_id'] == 'data-pipeline'
+
+
+def test_transition_profile_template_summary_is_compact() -> None:
+    lines = transition_profile_template_summary_lines(
+        build_transition_profile_template(pack_id='governance')
+    )
+
+    assert lines[0] == 'schema: {}'.format(TRANSITION_PROFILE_TEMPLATE_SCHEMA_VERSION)
+    assert 'pack: governance' in lines
+    assert 'profile: profile.governance rail=governance mode=observe' in lines
+
+
+def test_build_transition_profile_template_rejects_unknown_pack() -> None:
+    with pytest.raises(ValueError, match='unknown transition pack'):
+        build_transition_profile_template(pack_id='missing')
+
+
+def test_transition_profile_template_cli_emits_json(capsys: object) -> None:
+    exit_code = template_cli.main(
+        [
+            '--pack',
+            'data-pipeline',
+            '--profile-id',
+            'quant-pipeline',
+            '--subject',
+            'pipeline.quant.factor_model',
+            '--proof',
+            'pipeline-unit',
+            '--command',
+            'pytest tests/pipeline',
+        ]
+    )
+
+    assert exit_code == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload['profile_id'] == 'quant-pipeline'
+    assert payload['metadata']['pack.id'] == 'data-pipeline'
+
+
+def test_transition_profile_template_cli_reports_missing_pack(capsys: object) -> None:
+    exit_code = template_cli.main(['--pack', 'missing'])
+
+    captured = capsys.readouterr()
+    assert exit_code == 2
+    assert captured.out == ''
+    assert 'unknown transition pack: missing' in captured.err

@@ -229,6 +229,14 @@ def test_command_plane_tool_text_projects_registered_public_command() -> None:
         )
         == 'di-effect repo transition explain-profile --profile profile.json'
     )
+    assert (
+        build_command_plane_tool_text(
+            'repo.transition.profile-template',
+            '--pack',
+            'data-pipeline',
+        )
+        == 'di-effect repo transition profile-template --pack data-pipeline'
+    )
     with pytest.raises(RuntimeError, match='tool is not registered on the command plane'):
         build_command_plane_tool_text('missing.tool')
 
@@ -272,6 +280,14 @@ def test_command_plane_manifest_defaults_apply_to_catalog_and_extensions() -> No
         importable=True,
     )
     assert profile_explain_spec.kind == 'callable'
+
+    profile_template_spec = _tool_spec(
+        'repo.transition.profile-template',
+        path=('repo', 'transition', 'profile-template'),
+        module='di_effect_tooling.repo.transition_packs.template_cli',
+        importable=True,
+    )
+    assert profile_template_spec.kind == 'callable'
 
 
 def test_command_plane_manifest_loader_reuses_payload_cache(
