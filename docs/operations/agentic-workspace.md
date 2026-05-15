@@ -95,6 +95,46 @@ Bootstrap verification performs:
 1. Reopen instead of silently editing done items.
 1. Review blocked items with explicit unblock condition and owner.
 
+---
+
+## Long-Run AI Chat Execution
+
+Use the autonomy long-run checkpoint when a PyCharm AI Chat or similar host must execute several
+phases without repeatedly stopping for human interaction. The chat remains the executor; the
+checkpoint is the compact state carrier.
+
+```bash
+di-effect repo autonomy longrun \
+  --goal current-task \
+  --phase openspec:OpenSpec:completed \
+  --phase implementation:Implementation:in_progress \
+  --evidence-ref openspec/changes/mechanize-agentic-longrun-execution/proposal.md
+```
+
+The command writes:
+
+1. `var/artifacts/autonomy/longrun/latest_checkpoint.json`
+1. `var/artifacts/autonomy/longrun/events.jsonl`
+
+The checkpoint records schema, goal, phase rows, completed phase count, active phase, evidence refs,
+next action, and resume command. It references workcells and evidence by path instead of embedding
+full chat transcripts or large logs. It does not execute proof commands, providers, subprocesses,
+mutations, rollback, branch operations, block mode, or auto mode.
+
+Operational pattern:
+
+1. After each completed phase, run `di-effect repo autonomy longrun` with the completed phase and
+   evidence refs.
+1. At resume time, run
+   `di-effect repo autonomy longrun --resume-from var/artifacts/autonomy/longrun/latest_checkpoint.json`
+   to emit the compact active-phase card without writing a new checkpoint.
+1. Read `next_action` from the checkpoint and continue automatically when no human judgment boundary
+   is present.
+1. Use `--no-autocontinue` only when the next step crosses authority, destructive, security, public
+   API, or incompatible-owner boundaries.
+1. Put transition workcell refs in `--workcell-ref` when a phase is driven by
+   `di-effect repo transition workcell`.
+
 [ref-1]: ../../.config/tooling/repo/work_tracking.toml
 [ref-2]: ../../.config/tooling/control_plane/team/README.md
 [ref-3]: ../../.config/tooling/control_plane/team/role-matrix.template.json

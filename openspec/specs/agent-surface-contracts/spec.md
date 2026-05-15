@@ -131,6 +131,35 @@ through hidden provider memory, long prompt transcripts, or chat-local state.
   separate objects
 - AND narration from one role MUST NOT silently satisfy another role's proof obligation
 
+#### Scenario: long-running agent batches persist bounded checkpoint state
+
+- GIVEN an agent is executing a multi-phase repository task
+- WHEN one or more phases complete and the next phase can be planned without human judgment
+- THEN the agentic surface MUST persist a compact long-run checkpoint with schema identity, goal,
+  phase rows, completed phase count, active phase, evidence refs, next action, and resume command
+- AND the checkpoint MUST reference transition workcells, proof evidence, or artifact paths rather
+  than embedding full chat transcripts or large logs
+- AND the checkpoint MUST let a later agent resume without reading the full provider chat history
+
+#### Scenario: long-run checkpoint does not imply hidden execution authority
+
+- GIVEN `di-effect repo autonomy longrun` materializes a checkpoint
+- WHEN it writes the latest checkpoint and JSONL event row
+- THEN it MUST NOT execute proof commands, providers, subprocesses, mutations, rollback, branch
+  operations, block mode, or auto mode
+- AND any next action it emits MUST be advisory execution context for the acting agent rather than
+  an implicit scheduler
+
+#### Scenario: long-running agent batches can be resumed from checkpoint
+
+- GIVEN a long-run checkpoint exists on disk
+- WHEN an agent invokes `di-effect repo autonomy longrun --resume-from <checkpoint.json>`
+- THEN the command MUST emit the checkpoint summary or JSON without writing a new checkpoint or
+  event row
+- AND the output MUST expose the active phase, next action, evidence refs, and resume command
+- AND the agent MUST be able to continue from that output without reading the full provider chat
+  transcript
+
 ### Requirement: Agent Context Uses Bounded Capsule Layers
 
 Agent-facing context MUST be generated as bounded capsule layers so token cost stays proportional
