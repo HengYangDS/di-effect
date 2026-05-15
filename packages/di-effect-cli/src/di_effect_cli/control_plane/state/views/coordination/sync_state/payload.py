@@ -19,6 +19,9 @@ from di_effect_cli.control_plane.state.storage.events import control_plane_event
 from di_effect_cli.control_plane.state.views.coordination.awareness.views import (
     normalized_agent_views,
 )
+from di_effect_cli.control_plane.state.views.coordination.sync_state.brief import (
+    coordination_brief_payload,
+)
 from di_effect_cli.control_plane.state.views.coordination.sync_state.facts import _agent_facts
 from di_effect_cli.control_plane.state.views.coordination.sync_state.facts import (
     _changed_scope_payload,
@@ -74,6 +77,7 @@ def sync_state_payload(
     selected_view = mapping_payload(agent_views.get(selected_token))
     base_selected_view = mapping_payload(base_agent_views.get(selected_token))
     selected_agent = _selected_agent_payload(selected_view)
+    coordination_brief = coordination_brief_payload(awareness)
     guidance = sync_state_guidance_payload(
         convergence,
         selected_agent=selected_view,
@@ -97,6 +101,7 @@ def sync_state_payload(
         'agents_with_unread': int_token(summary.get('agents_with_unread')),
         'agents': agent_facts,
         'selected_agent': selected_agent,
+        'coordination_brief': coordination_brief,
         **guidance,
     }
     payload['event_stream'] = control_plane_event_stream_descriptor(
@@ -109,6 +114,7 @@ def sync_state_payload(
         agents=agent_facts,
         base_agents=base_agent_facts,
         peer_heads=_peer_head_facts(convergence),
+        coordination_brief=coordination_brief,
     )
     return payload
 
@@ -172,6 +178,7 @@ def _sync_token(
     agents: object,
     base_agents: object,
     peer_heads: object,
+    coordination_brief: object,
 ) -> str:
     source = {
         'latest_event': latest_event,
@@ -180,6 +187,7 @@ def _sync_token(
         'agents': agents,
         'base_agents': base_agents,
         'peer_heads': peer_heads,
+        'coordination_brief': coordination_brief,
     }
     return hashlib.sha256(
         json.dumps(source, sort_keys=True, separators=(',', ':'), ensure_ascii=True).encode('utf-8')

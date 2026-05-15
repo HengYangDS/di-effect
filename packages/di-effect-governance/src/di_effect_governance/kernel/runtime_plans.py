@@ -32,6 +32,7 @@ from di_effect_contracts.repo.transitions.runtime.plans import build_transition_
 _DEFAULT_GOVERNANCE_PACK_ID = 'governance'
 _DEFAULT_GOVERNANCE_MODE = 'observe'
 _SUPPORTED_GATE_MODES = ('observe', 'advise')
+_SUPPORTED_EFFECT_LEVELS = ('dry-run', 'advise')
 _UNSUPPORTED_GATE_ACTIONS = (
     'block',
     'auto',
@@ -122,6 +123,7 @@ def build_governance_pack_manifest(
         default_mode=default_mode,
         supported_modes=_SUPPORTED_GATE_MODES,
         unsupported_actions=_UNSUPPORTED_GATE_ACTIONS,
+        effect_levels=_SUPPORTED_EFFECT_LEVELS,
         required_profile_fields=_REQUIRED_PROFILE_FIELDS,
         optional_profile_fields=_OPTIONAL_PROFILE_FIELDS,
         proof_set_ids=proof_set_ids or (),

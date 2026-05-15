@@ -225,7 +225,7 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
         (
             ['repo', 'transition', 'run', '--help'],
             (
-                'Run a controlled observe/advise transition without side effects.',
+                'Run a controlled transition transaction without side effects.',
                 '--profile',
             ),
         ),

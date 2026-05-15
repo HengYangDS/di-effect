@@ -11,6 +11,9 @@ from di_effect_contracts.repo.transitions.runtime.context.profiles import coerce
 from di_effect_tooling.repo.transition_packs.profile_flow import check_cli
 from di_effect_tooling.repo.transition_packs.profile_flow import plan_cli
 from di_effect_tooling.repo.transition_packs.profile_flow import run_cli
+from di_effect_tooling.repo.transition_packs.profile_flow.execution import (
+    build_transition_execution_envelope,
+)
 from di_effect_tooling.repo.transition_packs.profile_flow.planning import (
     build_transition_plan_result,
 )
@@ -113,6 +116,7 @@ def test_transition_plan_payload_builds_provider_neutral_plan(tmp_path: Path) ->
     assert payload['plan']['transition_contract']['contract_ids'] == ['pipeline-ir']
     assert payload['runtime_posture']['will_execute_proofs'] is False
     assert payload['runtime_posture']['will_execute_provider'] is False
+    assert payload['runtime_posture']['supported_effect_levels'] == ['dry-run', 'advise']
 
 
 def test_transition_plan_cli_emits_json(tmp_path: Path, capsys: object) -> None:
@@ -126,15 +130,51 @@ def test_transition_plan_cli_emits_json(tmp_path: Path, capsys: object) -> None:
 
 
 def test_controlled_transition_run_payload_is_side_effect_free(tmp_path: Path) -> None:
-    payload = run_transition_profile_path(_write_ready_profile(tmp_path), mode='advise')
+    payload = run_transition_profile_path(
+        _write_ready_profile(tmp_path),
+        mode='advise',
+        effect_level='advise',
+    )
 
     assert payload['status'] == 'succeeded'
     assert payload['selected']['mode'] == 'advise'
+    assert payload['effect_level'] == 'advise'
+    assert payload['execution']['status'] == 'succeeded'
     assert payload['run']['status'] == 'succeeded'
     assert payload['outcome']['status'] == 'succeeded'
+    assert payload['runtime_posture']['supported_effect_levels'] == ['dry-run', 'advise']
     assert payload['runtime_posture']['did_execute_proofs'] is False
     assert payload['runtime_posture']['did_execute_provider'] is False
     assert payload['runtime_posture']['did_mutate'] is False
+
+
+def test_transition_execution_envelope_blocks_apply_without_effect_support(
+    tmp_path: Path,
+) -> None:
+    plan_payload, _plan = build_transition_plan_result(_write_ready_profile(tmp_path))
+
+    envelope = build_transition_execution_envelope(plan_payload, effect_level='apply')
+
+    assert envelope['status'] == 'blocked'
+    assert envelope['effect_level'] == 'apply'
+    assert envelope['transaction']['status'] == 'blocked'
+    assert envelope['side_effects']['will_proof'] is False
+    assert envelope['side_effects']['did_proof'] is False
+    assert envelope['diagnostics']['blocked_reasons'] == [
+        'effect level apply is not supported by data-pipeline'
+    ]
+
+
+def test_controlled_transition_run_blocks_apply_by_default(tmp_path: Path) -> None:
+    payload = run_transition_profile_path(
+        _write_ready_profile(tmp_path),
+        effect_level='apply',
+    )
+
+    assert payload['status'] == 'blocked'
+    assert payload['run']['status'] == 'blocked'
+    assert payload['outcome']['status'] == 'blocked'
+    assert payload['execution']['transaction']['status'] == 'blocked'
 
 
 def test_controlled_transition_run_cli_emits_summary(
@@ -146,4 +186,36 @@ def test_controlled_transition_run_cli_emits_summary(
     assert exit_code == 0
     output = capsys.readouterr().out
     assert 'status: succeeded' in output
+    assert 'effect_level: dry-run' in output
+    assert 'transaction: succeeded' in output
     assert 'side_effects: proof=false provider=false' in output
+
+
+def test_controlled_transition_run_cli_returns_nonzero_for_blocked_apply(
+    tmp_path: Path,
+    capsys: object,
+) -> None:
+    exit_code = run_cli.main(
+        ['--profile', str(_write_ready_profile(tmp_path)), '--effect-level', 'apply']
+    )
+
+    assert exit_code == 1
+    assert 'status: blocked' in capsys.readouterr().out
+
+
+def test_controlled_transition_run_cli_can_allow_blocked_apply(
+    tmp_path: Path,
+    capsys: object,
+) -> None:
+    exit_code = run_cli.main(
+        [
+            '--profile',
+            str(_write_ready_profile(tmp_path)),
+            '--effect-level',
+            'apply',
+            '--allow-blocked',
+        ]
+    )
+
+    assert exit_code == 0
+    assert 'status: blocked' in capsys.readouterr().out

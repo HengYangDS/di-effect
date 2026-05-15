@@ -130,6 +130,10 @@ class TransitionPackManifest:
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
+    effect_levels: Tuple[str, ...] = field(
+        factory=tuple,
+        converter=normalize_transition_runtime_tokens,
+    )
     required_profile_fields: Tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
@@ -171,6 +175,7 @@ class TransitionPackManifest:
             'default_mode': self.default_mode,
             'supported_modes': list(self.supported_modes),
             'unsupported_actions': list(self.unsupported_actions),
+            'effect_levels': list(self.effect_levels),
             'required_profile_fields': list(self.required_profile_fields),
             'optional_profile_fields': list(self.optional_profile_fields),
             'proof_set_ids': list(self.proof_set_ids),
@@ -220,6 +225,7 @@ def build_transition_pack_manifest(  # noqa: PLR0913
     default_mode: str = DEFAULT_PLAN_MODE,
     supported_modes: object = None,
     unsupported_actions: object = None,
+    effect_levels: object = None,
     required_profile_fields: object = None,
     optional_profile_fields: object = None,
     proof_set_ids: object = None,
@@ -237,6 +243,7 @@ def build_transition_pack_manifest(  # noqa: PLR0913
         default_mode=default_mode,
         supported_modes=supported_modes or (),
         unsupported_actions=unsupported_actions or (),
+        effect_levels=effect_levels or (),
         required_profile_fields=required_profile_fields or (),
         optional_profile_fields=optional_profile_fields or (),
         proof_set_ids=proof_set_ids or (),
@@ -282,6 +289,7 @@ def coerce_transition_pack_manifest(value: object) -> TransitionPackManifest:
         default_mode=str(value.get('default_mode') or DEFAULT_PLAN_MODE),
         supported_modes=value.get('supported_modes'),
         unsupported_actions=value.get('unsupported_actions'),
+        effect_levels=value.get('effect_levels'),
         required_profile_fields=value.get('required_profile_fields'),
         optional_profile_fields=value.get('optional_profile_fields'),
         proof_set_ids=value.get('proof_set_ids'),
@@ -401,6 +409,7 @@ def _context_metadata(
                 'pack.contract_ids': pack_manifest.contract_ids,
                 'pack.owner_surfaces': pack_manifest.owner_surfaces,
                 'pack.entrypoint_refs': pack_manifest.entrypoint_refs,
+                'pack.effect_levels': pack_manifest.effect_levels,
                 'pack.evidence_sink_refs': pack_manifest.evidence_sink_refs,
             }
         )

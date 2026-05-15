@@ -16,6 +16,7 @@ import sys
 from typing import Optional
 from typing import Sequence
 
+from di_effect_tooling.repo.transition_packs.scenarios import TRANSITION_PROFILE_SCENARIOS
 from di_effect_tooling.repo.transition_packs.templates import build_transition_profile_template
 from di_effect_tooling.repo.transition_packs.templates import (
     transition_profile_template_summary_lines,
@@ -43,6 +44,7 @@ def main(
         payload = build_transition_profile_template(
             pack_id=namespace.pack,
             rail=namespace.rail,
+            scenario=namespace.scenario,
             profile_id=namespace.profile_id,
             mode=namespace.mode,
             root_refs=namespace.root,
@@ -82,6 +84,12 @@ def _parser(command_name: str) -> argparse.ArgumentParser:
         help='Current transition rail; selects a pack when only one pack matches.',
     )
     parser.add_argument('--profile-id', default='', help='Profile id to render.')
+    parser.add_argument(
+        '--scenario',
+        default='',
+        choices=('', *TRANSITION_PROFILE_SCENARIOS),
+        help='Current-LTS scenario preset.',
+    )
     parser.add_argument(
         '--mode',
         default='',

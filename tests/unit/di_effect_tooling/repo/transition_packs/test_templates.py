@@ -44,6 +44,7 @@ def test_build_transition_profile_template_uses_pack_manifest() -> None:
     assert payload['command_refs'] == ['pytest tests/pipeline']
     assert payload['evidence_sink_refs'] == ['var/evidence/pipeline']
     assert payload['metadata']['pack.id'] == 'data-pipeline'
+    assert payload['metadata']['scenario.id'] == 'generic'
     assert payload['metadata']['template.schema_version'] == (
         TRANSITION_PROFILE_TEMPLATE_SCHEMA_VERSION
     )
@@ -78,6 +79,7 @@ def test_transition_profile_template_summary_is_compact() -> None:
     )
 
     assert lines[0] == 'schema: {}'.format(TRANSITION_PROFILE_TEMPLATE_SCHEMA_VERSION)
+    assert 'scenario: generic' in lines
     assert 'pack: governance' in lines
     assert 'profile: profile.governance rail=governance mode=observe' in lines
 
@@ -92,6 +94,30 @@ def test_transition_profile_template_can_select_unique_rail_pack() -> None:
 def test_build_transition_profile_template_rejects_unknown_pack() -> None:
     with pytest.raises(ValueError, match='unknown transition pack'):
         build_transition_profile_template(pack_id='missing')
+
+
+def test_transition_profile_template_quant_data_platform_scenario() -> None:
+    payload = build_transition_profile_template(scenario='quant-data-platform')
+
+    assert payload['profile_id'] == 'profile.quant-data-platform'
+    assert payload['rail'] == 'capability'
+    assert payload['pack_id'] == 'data-pipeline'
+    assert payload['subject_refs'] == ['pipeline.quant.factor_model']
+    assert payload['proof_set_ids'] == ['pipeline-contract-smoke']
+    assert payload['evidence_sink_refs'] == ['var/evidence/quant-data-platform']
+    assert payload['metadata']['scenario.id'] == 'quant-data-platform'
+    assert 'target backends remain downstream' in payload['metadata']['scenario.current_support']
+
+
+def test_transition_profile_template_external_project_scenario() -> None:
+    payload = build_transition_profile_template(scenario='external-project')
+
+    assert payload['profile_id'] == 'profile.external-project'
+    assert payload['rail'] == 'governance'
+    assert payload['pack_id'] == 'governance'
+    assert payload['subject_refs'] == ['project.external']
+    assert payload['proof_set_ids'] == ['external-runtime-smoke']
+    assert payload['metadata']['scenario.id'] == 'external-project'
 
 
 def test_transition_profile_template_cli_emits_json(capsys: object) -> None:
@@ -114,6 +140,15 @@ def test_transition_profile_template_cli_emits_json(capsys: object) -> None:
     payload = json.loads(capsys.readouterr().out)
     assert payload['profile_id'] == 'quant-pipeline'
     assert payload['metadata']['pack.id'] == 'data-pipeline'
+
+
+def test_transition_profile_template_cli_accepts_scenario(capsys: object) -> None:
+    exit_code = template_cli.main(['--scenario', 'quant-data-platform'])
+
+    assert exit_code == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload['pack_id'] == 'data-pipeline'
+    assert payload['metadata']['scenario.id'] == 'quant-data-platform'
 
 
 def test_transition_profile_template_cli_reports_missing_pack(capsys: object) -> None:

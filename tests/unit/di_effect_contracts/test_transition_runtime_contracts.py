@@ -165,6 +165,7 @@ def test_transition_profile_and_pack_manifest_apply_runtime_context() -> None:
         contract_ids=['pipeline-ir'],
         owner_surfaces=['packages/di-effect-data/src/di_effect_data/pipeline/spec/core.py'],
         entrypoint_refs=['di_effect_data.pipeline.plan.compiler.compile_pipeline'],
+        effect_levels=['dry-run', 'advise'],
         proof_set_ids=['pack-proof'],
         evidence_sink_refs=['pack-evidence'],
     )
@@ -181,9 +182,11 @@ def test_transition_profile_and_pack_manifest_apply_runtime_context() -> None:
     assert resolved.metadata.to_dict()['profile.pack_id'] == 'data-pipeline'
     assert resolved.metadata.to_dict()['profile.allowed_interventions'] == ('advise',)
     assert resolved.metadata.to_dict()['pack.contract_ids'] == ('pipeline-ir',)
+    assert resolved.metadata.to_dict()['pack.effect_levels'] == ('dry-run', 'advise')
     assert resolved.metadata.to_dict()['pack.evidence_sink_refs'] == ('pack-evidence',)
     assert pack.to_dict()['evidence_sink_refs'] == ['pack-evidence']
     assert pack.to_dict()['supported_modes'] == []
+    assert pack.to_dict()['effect_levels'] == ['dry-run', 'advise']
 
 
 def test_transition_profile_coercion_accepts_mapping_rows() -> None:

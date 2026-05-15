@@ -16,6 +16,7 @@ from typing import Tuple
 from di_effect_contracts.repo.transitions.runtime.context.profiles import TransitionPackManifest
 from di_effect_contracts.repo.transitions.runtime.context.profiles import build_transition_profile
 from di_effect_tooling.repo.transition_packs.profile_flow.selection import selected_pack_or_raise
+from di_effect_tooling.repo.transition_packs.scenarios import transition_profile_scenario_defaults
 
 # ============================================================================
 # Types and Constants
@@ -30,10 +31,11 @@ _DEFAULT_ALLOWED_INTERVENTIONS = ('observe',)
 # ============================================================================
 
 
-def build_transition_profile_template(
+def build_transition_profile_template(  # noqa: PLR0913
     *,
     pack_id: str = '',
     rail: str = '',
+    scenario: str = '',
     profile_id: str = '',
     mode: str = '',
     root_refs: object = None,
@@ -44,20 +46,34 @@ def build_transition_profile_template(
     allowed_interventions: object = None,
 ) -> Mapping[str, object]:
     """Return one shared TransitionProfile JSON template for a current pack."""
-    pack = selected_pack_or_raise(rail=rail, pack_id=pack_id)
+    scenario_defaults = transition_profile_scenario_defaults(scenario)
+    selected_pack_id = pack_id or _text(scenario_defaults.get('pack_id'))
+    selected_rail = rail or _text(scenario_defaults.get('rail'))
+    pack = selected_pack_or_raise(rail=selected_rail, pack_id=selected_pack_id)
     profile = build_transition_profile(
-        profile_id=profile_id or 'profile.{}'.format(pack.pack_id),
+        profile_id=profile_id
+        or _text(scenario_defaults.get('profile_id'))
+        or 'profile.{}'.format(pack.pack_id),
         rail=pack.rail,
         pack_id=pack.pack_id,
         mode=mode or pack.default_mode,
-        root_refs=root_refs or _DEFAULT_ROOT_REFS,
-        subject_refs=subject_refs or _default_subject_refs(pack),
-        proof_set_ids=proof_set_ids or pack.proof_set_ids,
-        command_refs=command_refs or (),
-        evidence_sink_refs=evidence_sink_refs or pack.evidence_sink_refs,
-        allowed_interventions=allowed_interventions or _DEFAULT_ALLOWED_INTERVENTIONS,
+        root_refs=root_refs or scenario_defaults.get('root_refs') or _DEFAULT_ROOT_REFS,
+        subject_refs=subject_refs
+        or scenario_defaults.get('subject_refs')
+        or _default_subject_refs(pack),
+        proof_set_ids=proof_set_ids or scenario_defaults.get('proof_set_ids') or pack.proof_set_ids,
+        command_refs=command_refs or scenario_defaults.get('command_refs') or (),
+        evidence_sink_refs=evidence_sink_refs
+        or scenario_defaults.get('evidence_sink_refs')
+        or pack.evidence_sink_refs,
+        allowed_interventions=allowed_interventions
+        or scenario_defaults.get('allowed_interventions')
+        or _DEFAULT_ALLOWED_INTERVENTIONS,
         metadata={
             'pack.id': pack.pack_id,
+            'scenario.id': scenario_defaults.get('scenario_id') or 'generic',
+            'scenario.summary': scenario_defaults.get('scenario_summary') or '',
+            'scenario.current_support': scenario_defaults.get('current_support') or '',
             'template.schema_version': TRANSITION_PROFILE_TEMPLATE_SCHEMA_VERSION,
             'template.source': 'di-effect repo transition profile-template',
         },
@@ -74,6 +90,7 @@ def transition_profile_template_summary_lines(
         'schema: {}'.format(
             metadata.get('template.schema_version') or TRANSITION_PROFILE_TEMPLATE_SCHEMA_VERSION
         ),
+        'scenario: {}'.format(metadata.get('scenario.id') or 'generic'),
         'profile: {} rail={} mode={}'.format(
             profile.get('profile_id') or 'profile.default',
             profile.get('rail') or '-',
@@ -120,3 +137,7 @@ def _tokens(value: object) -> Tuple[str, ...]:
     if not token:
         return ()
     return (token,)
+
+
+def _text(value: object) -> str:
+    return str(value or '').strip()

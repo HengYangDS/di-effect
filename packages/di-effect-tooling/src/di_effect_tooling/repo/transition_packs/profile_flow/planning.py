@@ -163,6 +163,7 @@ def _build_plan(
             'pack.rail': pack.rail,
             'pack.supported_modes': pack.supported_modes,
             'pack.unsupported_actions': pack.unsupported_actions,
+            'pack.effect_levels': pack.effect_levels,
         },
     )
 
@@ -198,6 +199,7 @@ def _planning_payload(
         'plan': _plan_payload(plan) if plan is not None else {},
         'runtime_posture': {
             'supported_modes': list(pack.supported_modes) if pack is not None else [],
+            'supported_effect_levels': list(pack.effect_levels) if pack is not None else [],
             'unsupported_actions': (
                 list(pack.unsupported_actions) if pack is not None else list(_UNSUPPORTED_ACTIONS)
             ),

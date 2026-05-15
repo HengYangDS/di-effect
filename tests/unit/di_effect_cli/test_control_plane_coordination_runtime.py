@@ -10,6 +10,9 @@ from di_effect_cli.control_plane.state.runtime._coordination_projection import (
     _coordination_lifecycle_events,
 )
 from di_effect_cli.control_plane.state.runtime._coordination_records import _synced_runtime_payload
+from di_effect_cli.control_plane.state.views.coordination.sync_state.brief import (
+    coordination_brief_payload,
+)
 
 # ============================================================================
 # Private Helpers
@@ -105,3 +108,57 @@ def test_reopened_same_claim_preserves_reclaimable_observation_marker() -> None:
     assert reopened['active'] is True
     assert reopened['cycle'] == 2
     assert reopened['claim_reclaimable_observed_ts'] == '2026-05-14T00:05:00Z'
+
+
+def test_coordination_brief_projects_bounded_active_hotset() -> None:
+    brief = coordination_brief_payload(
+        {
+            'summary': {
+                'coordination_actions': 3,
+                'claimed_coordination_actions': 1,
+                'reclaimable_coordination_actions': 1,
+            },
+            'coordination_actions': [
+                {
+                    'kind': 'handoff-sync',
+                    'severity': 'action',
+                    'agent_ids': ['agent-a', 'agent-b'],
+                    'task_ids': ['task-1'],
+                    'claimed': True,
+                    'claimed_by_agent_id': 'agent-a',
+                    'claim_state': 'stuck-owner',
+                    'claimed_reclaimable': True,
+                },
+                {
+                    'kind': 'peer-review',
+                    'severity': 'info',
+                    'agent_ids': ['agent-c'],
+                    'task_ids': ['task-2'],
+                },
+            ],
+        },
+        max_actions=1,
+    )
+
+    assert brief['scope'] == 'active-coordination-hotset'
+    assert brief['context_budget']['max_actions'] == 1
+    assert brief['context_budget']['total_action_count'] == 2
+    assert brief['context_budget']['omitted_action_count'] == 1
+    assert brief['summary']['coordination_actions'] == 3
+    assert brief['summary']['claimed_coordination_actions'] == 1
+    assert brief['actions'] == [
+        {
+            'kind': 'handoff-sync',
+            'severity': 'action',
+            'agent_ids': ['agent-a', 'agent-b'],
+            'task_ids': ['task-1'],
+            'subject_ids': [],
+            'context_refs': [],
+            'acked': False,
+            'claimed': True,
+            'claimed_by_agent_id': 'agent-a',
+            'claim_state': 'stuck-owner',
+            'claimed_reclaimable': True,
+            'escalated': False,
+        }
+    ]

@@ -178,6 +178,7 @@ def _profile_explanation_payload(
         if pack is not None and pack.unsupported_actions
         else (_UNSUPPORTED_ACTIONS)
     )
+    effect_levels = pack.effect_levels if pack is not None and pack.effect_levels else ()
     return {
         'schema_version': TRANSITION_PROFILE_EXPLAIN_SCHEMA_VERSION,
         'mental_model': TRANSITION_PACK_MENTAL_MODEL,
@@ -196,6 +197,7 @@ def _profile_explanation_payload(
         'pack': pack.to_dict() if pack is not None else {},
         'runtime_posture': {
             'supported_modes': list(supported_modes),
+            'supported_effect_levels': list(effect_levels),
             'unsupported_actions': list(unsupported_actions),
             'will_scan': False,
             'will_execute_proofs': False,

@@ -1,6 +1,6 @@
 """Controlled transition run CLI.
 
-Responsibility: expose observe/advise transition run projections.
+Responsibility: expose controlled transition transaction projections.
 Usage: invoke through ``di-effect repo transition run --profile profile.json``.
 Boundary: controlled run presentation only; no proof execution, provider execution, persistence,
 Chronicle writing, projection publishing, or mutation.
@@ -18,6 +18,9 @@ from typing import Optional
 from typing import Sequence
 
 from di_effect_tooling.repo.transition_packs.explain import TRANSITION_PROFILE_KIND_AUTO
+from di_effect_tooling.repo.transition_packs.profile_flow.execution import (
+    TRANSITION_EXECUTION_LEVELS,
+)
 from di_effect_tooling.repo.transition_packs.profile_flow.running import run_transition_profile_path
 from di_effect_tooling.repo.transition_packs.profile_flow.running import (
     transition_run_summary_lines,
@@ -47,6 +50,7 @@ def main(
             kind=namespace.kind,
             pack_id=namespace.pack,
             mode=namespace.mode,
+            effect_level=namespace.effect_level,
         )
     except (OSError, TypeError, ValueError) as exc:
         _emit_error('transition run invalid', exc)
@@ -57,6 +61,10 @@ def main(
     else:
         sys.stdout.write(json.dumps(payload, indent=2, sort_keys=True))
         sys.stdout.write('\n')
+    if payload.get('status') == 'blocked':
+        if namespace.allow_blocked:
+            return 0
+        return 1
     if payload.get('status') != 'succeeded' and not namespace.allow_warnings:
         return 1
     return 0
@@ -70,7 +78,7 @@ def main(
 def _parser(command_name: str) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog=command_name,
-        description='Run a controlled observe/advise transition without side effects.',
+        description='Run a controlled transition transaction without side effects.',
     )
     parser.add_argument(
         '--profile',
@@ -91,6 +99,12 @@ def _parser(command_name: str) -> argparse.ArgumentParser:
         help='Controlled run mode override.',
     )
     parser.add_argument(
+        '--effect-level',
+        default='',
+        choices=('', *TRANSITION_EXECUTION_LEVELS),
+        help='Controlled transaction effect level.',
+    )
+    parser.add_argument(
         '--output',
         default='summary',
         choices=('summary', 'json'),
@@ -100,6 +114,11 @@ def _parser(command_name: str) -> argparse.ArgumentParser:
         '--allow-warnings',
         action='store_true',
         help='Return zero even when diagnostics prevent run construction.',
+    )
+    parser.add_argument(
+        '--allow-blocked',
+        action='store_true',
+        help='Return zero when the controlled transaction blocks before side effects.',
     )
     return parser
 

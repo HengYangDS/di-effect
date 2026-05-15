@@ -40,6 +40,7 @@ _ORCHESTRATION_OWNER_SURFACE = (
     'packages/di-effect-orchestration/src/di_effect_orchestration/runtime/compilation.py'
 )
 _SUPPORTED_GATE_MODES = ('observe', 'advise')
+_SUPPORTED_EFFECT_LEVELS = ('dry-run', 'advise')
 _UNSUPPORTED_GATE_ACTIONS = (
     'block',
     'auto',
@@ -164,6 +165,7 @@ def build_orchestration_pack_manifest(
         default_mode=default_mode,
         supported_modes=_SUPPORTED_GATE_MODES,
         unsupported_actions=_UNSUPPORTED_GATE_ACTIONS,
+        effect_levels=_SUPPORTED_EFFECT_LEVELS,
         required_profile_fields=_REQUIRED_PROFILE_FIELDS,
         optional_profile_fields=_OPTIONAL_PROFILE_FIELDS,
         proof_set_ids=proof_set_ids or (),

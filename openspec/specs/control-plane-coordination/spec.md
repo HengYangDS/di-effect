@@ -275,6 +275,19 @@ different checkout.
 - THEN the control-plane MUST reject the workflow
 - AND it MUST require the lease to be refreshed or released first
 
+### Requirement: Sync-State Carries A Bounded Coordination Brief
+
+Machine-first coordination polling MUST include a bounded active hotset so agents can resume from a
+small current-state card rather than loading the full board, full carrier, or stale chat history.
+
+#### Scenario: sync-state projects active coordination hotset
+
+- GIVEN awareness contains multiple coordination actions
+- WHEN `di-effect control-plane sync-state` builds its payload
+- THEN the payload MUST include a `coordination_brief`
+- AND that brief MUST cap visible actions to the configured hotset size
+- AND it MUST report omitted action count and archive policy for stale or resolved context
+
 ### Requirement: Durable Task Handoffs Preserve Cross-Chat Context
 
 Task handoffs MUST persist durable capsules so a new chat can resume work without relying on

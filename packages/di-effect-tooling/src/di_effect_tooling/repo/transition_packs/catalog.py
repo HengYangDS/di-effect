@@ -112,10 +112,14 @@ def transition_pack_summary_lines(payload: Mapping[str, object]) -> Tuple[str, .
     ]
     for pack in packs:
         lines.append(
-            '- {pack_id} [{rail}] mode={mode} subjects={subjects} contracts={contracts}'.format(
+            (
+                '- {pack_id} [{rail}] mode={mode} effects={effects} '
+                'subjects={subjects} contracts={contracts}'
+            ).format(
                 pack_id=pack.get('pack_id') or 'pack.default',
                 rail=pack.get('rail') or 'rail.unspecified',
                 mode=pack.get('default_mode') or 'observe',
+                effects=_summary_tokens(pack.get('effect_levels')),
                 subjects=_summary_tokens(pack.get('subject_kinds')),
                 contracts=_summary_tokens(pack.get('contract_ids')),
             )
