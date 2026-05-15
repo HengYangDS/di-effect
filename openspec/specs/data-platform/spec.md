@@ -234,6 +234,17 @@ pack catalog before target backend or provider-platform claims are treated as cu
 - THEN those target roles MUST NOT appear as current-active pack support unless tracked code and
   proof lanes implement them on the current line
 
+#### Scenario: capability readiness keeps target engines behind the gate
+
+- GIVEN current data-pipeline, compiled-orchestration, and orchestration-projection pack manifests
+  are available
+- WHEN `di-effect repo transition readiness --rail capability` is invoked
+- THEN the readiness payload MUST classify those repo-owned packs as current LTS capability support
+- AND it MUST classify target engines, target platform centers, provider execution, and provider
+  persistence as not current support unless tracked code and proof lanes implement them
+- AND quant/data-platform scenarios MUST remain capability-pack support claims before vendor or
+  target-backend execution claims
+
 ### Requirement: Quant Data-Platform Profile Preset Stays On Current LTS Semantics
 
 The profile template surface MUST offer a quant data-platform scenario that lowers through the

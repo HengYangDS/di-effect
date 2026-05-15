@@ -1,0 +1,348 @@
+"""Dual-rail transition readiness projection.
+
+Responsibility: project current governance and capability pack manifests into one read-only
+readiness view for humans, agents, and future MCP surfaces.
+Usage: import from the transition readiness CLI or tests that need current support boundaries.
+Boundary: projection only; no profile execution, proof IO, provider IO, branch operations, or
+mutation.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from typing import Iterable
+from typing import Mapping
+from typing import Tuple
+
+from di_effect_contracts.repo.transitions.runtime.context.providers import (
+    build_transition_provider_membrane,
+)
+from di_effect_tooling.repo.transition_packs.catalog import TRANSITION_PACK_MENTAL_MODEL
+from di_effect_tooling.repo.transition_packs.catalog import iter_transition_pack_entries
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+TRANSITION_READINESS_SCHEMA_VERSION = 'di-effect.transition-readiness.v1'
+TRANSITION_READINESS_SCOPE = 'dual-rail-current-lts-readiness'
+
+_UNSUPPORTED_RUNTIME_ACTIONS = (
+    'provider_execution',
+    'provider_persistence',
+    'mutation',
+    'rollback',
+    'block',
+    'auto',
+)
+_TARGET_ONLY_BOUNDARIES = (
+    'python>=3.12-topology',
+    'target-package-repartition',
+    'pants',
+    'dagger',
+    'seattunnel',
+    'dolphindb',
+    'openmetadata',
+    'openlineage-provider-execution',
+    'scheduler-provider-execution',
+)
+_CURRENT_SHARED_SURFACES = (
+    'transition-pack-catalog',
+    'transition-profile-template',
+    'transition-profile-check',
+    'provider-neutral-transition-plan',
+    'controlled-transition-run',
+    'transition-workcell',
+    'transition-context-capsule',
+)
+_NEXT_SLICES = (
+    {
+        'slice_id': 'adapter-backed-observe-advise',
+        'rail': 'governance',
+        'summary': 'inject scanner, proof-runner, evidence, Chronicle, and projection adapters',
+        'promotes': ['observe', 'advise'],
+        'requires': [
+            'bounded adapter refs',
+            'replayable evidence bundle refs',
+            'workcell/capsule continuity',
+        ],
+    },
+    {
+        'slice_id': 'capability-pack-generalization',
+        'rail': 'capability',
+        'summary': 'extend from the current data/orchestration gold path before adding new packs',
+        'promotes': ['capability authoring', 'capability projection'],
+        'requires': [
+            'repo-owned contract',
+            'IR or artifact envelope',
+            'runtime-plan lowering',
+            'proof and evidence refs',
+        ],
+    },
+    {
+        'slice_id': 'mutation-gate-promotion',
+        'rail': 'governance',
+        'summary': 'promote mutation only after coordination, rollback, and evidence gates close',
+        'promotes': ['block', 'auto'],
+        'requires': [
+            'safe coordination state',
+            'rollback evidence gate',
+            'mutation preflight closure',
+        ],
+    },
+    {
+        'slice_id': 'target-topology-activation',
+        'rail': 'capability',
+        'summary': 'activate P312 and target backends only through a governed floor/topology gate',
+        'promotes': ['target engines', 'provider execution'],
+        'requires': [
+            'python-floor activation',
+            'tracked adapters',
+            'proof lanes',
+        ],
+    },
+)
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def transition_readiness_payload(
+    *,
+    rail: str = '',
+    pack_id: str = '',
+) -> Mapping[str, object]:
+    """Return one read-only dual-rail readiness payload."""
+    selected_rail = _normalize_filter(rail)
+    selected_pack_id = _normalize_filter(pack_id)
+    entries = iter_transition_pack_entries(rail=selected_rail, pack_id=selected_pack_id)
+    packs = tuple(_pack_readiness(entry) for entry in entries)
+    return {
+        'schema_version': TRANSITION_READINESS_SCHEMA_VERSION,
+        'mental_model': TRANSITION_PACK_MENTAL_MODEL,
+        'scope': TRANSITION_READINESS_SCOPE,
+        'read_only': True,
+        'filters': {
+            'rail': selected_rail,
+            'pack_id': selected_pack_id,
+        },
+        'summary': _summary_payload(packs),
+        'support_boundaries': {
+            'current_epoch': 'py36+ LTS',
+            'current_support_claim': (
+                'profile-driven planning plus explicit local proof/evidence closure'
+            ),
+            'target_only': list(_TARGET_ONLY_BOUNDARIES),
+            'unsupported_runtime_actions': list(_UNSUPPORTED_RUNTIME_ACTIONS),
+            'does_not_execute': [
+                'profiles',
+                'proofs',
+                'providers',
+                'filesystem adapters',
+                'branch operations',
+                'mutations',
+            ],
+        },
+        'packs': list(packs),
+        'next_slices': list(_NEXT_SLICES),
+    }
+
+
+def transition_readiness_summary_lines(payload: Mapping[str, object]) -> Tuple[str, ...]:
+    """Return compact human-readable transition readiness lines."""
+    summary = _mapping(payload.get('summary'))
+    boundaries = _mapping(payload.get('support_boundaries'))
+    packs = _packs_from_payload(payload)
+    lines = [
+        'schema: {}'.format(payload.get('schema_version') or TRANSITION_READINESS_SCHEMA_VERSION),
+        'model: {}'.format(payload.get('mental_model') or TRANSITION_PACK_MENTAL_MODEL),
+        'scope: {}'.format(payload.get('scope') or TRANSITION_READINESS_SCOPE),
+        'read_only: {}'.format(str(bool(payload.get('read_only'))).lower()),
+        'packs: {} governance={} capability={}'.format(
+            summary.get('pack_count') or 0,
+            summary.get('governance_pack_count') or 0,
+            summary.get('capability_pack_count') or 0,
+        ),
+        'current_epoch: {}'.format(boundaries.get('current_epoch') or 'py36+ LTS'),
+        'current_support: {}'.format(boundaries.get('current_support_claim') or '-'),
+        'unsupported_runtime: {}'.format(
+            _summary_tokens(boundaries.get('unsupported_runtime_actions'))
+        ),
+        'target_only: {}'.format(_summary_tokens(boundaries.get('target_only'))),
+    ]
+    for pack in packs:
+        current = _mapping(pack.get('current_support'))
+        lines.append(
+            (
+                '- {pack_id} [{rail}] local_apply={local_apply} provider={provider} '
+                'mutation={mutation} next={next_slice}'
+            ).format(
+                pack_id=pack.get('pack_id') or 'pack.default',
+                rail=pack.get('rail') or '-',
+                local_apply=str(bool(current.get('local_filesystem_apply'))).lower(),
+                provider=str(bool(current.get('provider_execution'))).lower(),
+                mutation=str(bool(current.get('mutation'))).lower(),
+                next_slice=pack.get('next_slice_id') or '-',
+            )
+        )
+    return tuple(lines)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _pack_readiness(entry: object) -> Mapping[str, object]:
+    manifest = entry.manifest
+    membrane = build_transition_provider_membrane(
+        pack_id=manifest.pack_id,
+        rail=manifest.rail,
+        effect_level='apply' if 'apply' in manifest.effect_levels else '',
+        runtime_closure='local-filesystem' if 'apply' in manifest.effect_levels else '',
+        unsupported_actions=manifest.unsupported_actions,
+        boundary_refs=manifest.entrypoint_refs,
+        metadata={'source': 'transition-readiness'},
+    )
+    membrane_payload = membrane.to_dict()
+    local_apply = membrane_payload.get('status') == 'local-closure-only'
+    current_support = {
+        'discoverable': True,
+        'profile_template': True,
+        'profile_check': True,
+        'provider_neutral_plan': True,
+        'controlled_run': True,
+        'transition_workcell': True,
+        'transition_context_capsule': True,
+        'local_filesystem_apply': bool(local_apply),
+        'proof_execution': bool(membrane_payload.get('proof_execution_supported')),
+        'evidence_write': bool(membrane_payload.get('evidence_write_supported')),
+        'chronicle_write': bool(membrane_payload.get('chronicle_write_supported')),
+        'projection_publish': bool(membrane_payload.get('projection_publish_supported')),
+        'provider_execution': False,
+        'provider_persistence': False,
+        'mutation': False,
+        'rollback': False,
+        'block': False,
+        'auto': False,
+    }
+    return {
+        'pack_id': manifest.pack_id,
+        'rail': manifest.rail,
+        'support_level': getattr(entry, 'support_level', 'current-lts'),
+        'owner_surfaces': list(manifest.owner_surfaces),
+        'entrypoint_refs': list(manifest.entrypoint_refs),
+        'subject_kinds': list(manifest.subject_kinds),
+        'contract_ids': list(manifest.contract_ids),
+        'effect_levels': list(manifest.effect_levels),
+        'supported_modes': list(manifest.supported_modes),
+        'current_support': current_support,
+        'provider_membrane': membrane_payload,
+        'unsupported_actions': _sorted_tokens(
+            _UNSUPPORTED_RUNTIME_ACTIONS,
+            manifest.unsupported_actions,
+            membrane_payload.get('unsupported_actions'),
+        ),
+        'target_boundary': _target_boundary(manifest.rail),
+        'next_slice_id': _next_slice_id(manifest.rail),
+        'limitations': list(getattr(entry, 'limitations', ())),
+    }
+
+
+def _summary_payload(packs: Tuple[Mapping[str, object], ...]) -> Mapping[str, object]:
+    governance_count = len([pack for pack in packs if pack.get('rail') == 'governance'])
+    capability_count = len([pack for pack in packs if pack.get('rail') == 'capability'])
+    return {
+        'pack_count': len(packs),
+        'governance_pack_count': governance_count,
+        'capability_pack_count': capability_count,
+        'current_shared_surfaces': list(_CURRENT_SHARED_SURFACES),
+        'provider_execution_supported': False,
+        'provider_persistence_supported': False,
+        'mutation_supported': False,
+        'rollback_supported': False,
+        'block_auto_supported': False,
+    }
+
+
+def _target_boundary(rail: str) -> Mapping[str, object]:
+    if rail == 'capability':
+        return {
+            'status': 'target-design-not-current-support',
+            'not_current_support': [
+                'target data engines',
+                'target schedulers',
+                'metadata portals',
+                'lineage systems',
+                'model registries',
+                'python>=3.12 topology',
+            ],
+        }
+    return {
+        'status': 'mutation-capable-governance-not-current-support',
+        'not_current_support': [
+            'block mode',
+            'auto mode',
+            'repository mutation',
+            'rollback automation',
+            'provider persistence',
+        ],
+    }
+
+
+def _next_slice_id(rail: str) -> str:
+    if rail == 'capability':
+        return 'capability-pack-generalization'
+    return 'adapter-backed-observe-advise'
+
+
+def _normalize_filter(value: object) -> str:
+    return str(value or '').strip().lower()
+
+
+def _mapping(value: object) -> Mapping[str, object]:
+    if isinstance(value, Mapping):
+        return value
+    return {}
+
+
+def _packs_from_payload(payload: Mapping[str, object]) -> Tuple[Mapping[str, object], ...]:
+    packs = payload.get('packs')
+    if not isinstance(packs, list):
+        return ()
+    rows = []
+    for pack in packs:
+        if isinstance(pack, Mapping):
+            rows.append(pack)
+    return tuple(rows)
+
+
+def _summary_tokens(value: object) -> str:
+    tokens = tuple(_iter_text(value))
+    if not tokens:
+        return '-'
+    return ','.join(tokens)
+
+
+def _sorted_tokens(*rows: object) -> list:
+    return sorted(set(_iter_many(rows)))
+
+
+def _iter_many(rows: Iterable[object]) -> Tuple[str, ...]:
+    values = []
+    for row in rows:
+        values.extend(_iter_text(row))
+    return tuple(values)
+
+
+def _iter_text(value: object) -> Tuple[str, ...]:
+    if value in (None, ''):
+        return ()
+    if isinstance(value, (list, tuple)):
+        return tuple(str(item).strip() for item in value if str(item).strip())
+    token = str(value).strip()
+    if not token:
+        return ()
+    return (token,)

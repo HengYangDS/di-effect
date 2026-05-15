@@ -202,6 +202,13 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
             ),
         ),
         (
+            ['repo', 'transition', 'readiness', '--help'],
+            (
+                'Report current dual-rail transition runtime readiness without executing it.',
+                '--rail',
+            ),
+        ),
+        (
             ['repo', 'transition', 'explain-profile', '--help'],
             (
                 'Explain a governance or capability transition profile without running it.',

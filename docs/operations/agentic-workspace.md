@@ -155,6 +155,18 @@ di-effect repo autonomy coordination-status --output json
 That status projection is read-only. It summarizes current branch/head, bounded worktree state,
 active OpenSpec change ids, latest long-run checkpoint state, and the immediate attention category.
 
+Before choosing the next dual-rail implementation slice, inspect the current runtime readiness:
+
+```bash
+di-effect repo transition readiness --output summary
+di-effect repo transition readiness --rail capability --output json
+```
+
+That readiness projection is also read-only. It derives current LTS support from governance and
+capability pack manifests, marks provider execution, provider persistence, mutation, rollback,
+block, and auto as unsupported until governed slices implement them, and keeps P312 or target
+backend selections behind the activation gate.
+
 Operational pattern:
 
 1. After each completed phase, run `di-effect repo autonomy longrun` with the completed phase and

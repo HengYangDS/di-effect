@@ -2735,6 +2735,17 @@
       "path": [
         "repo",
         "transition",
+        "readiness"
+      ],
+      "kind": "callable",
+      "module": "di_effect_tooling.repo.transition_packs.readiness.cli",
+      "help": "Report current dual-rail transition runtime readiness without executing it.",
+      "example": "di-effect repo transition readiness --rail capability"
+    },
+    {
+      "path": [
+        "repo",
+        "transition",
         "explain-profile"
       ],
       "kind": "callable",
