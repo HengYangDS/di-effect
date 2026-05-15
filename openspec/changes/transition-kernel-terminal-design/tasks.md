@@ -5,7 +5,7 @@
 ## Status
 
 - State: active
-- Progress: 28/34 completed
+- Progress: 30/36 completed
 - Last Updated: 2026-05-15
 
 ---
@@ -57,6 +57,8 @@
   packages or using terminal P312 package names.
 - [x] 3.3 Add focused unit coverage for normalization, id derivation, mode/status validation,
   artifact coercion, evidence defaults, and Chronicle-ready outcome construction.
+- [x] 3.4 Add a governance planning-to-runtime bridge that lowers `GovernancePlan` into the shared
+  `TransitionPlan` contract for observe/advise runtime work.
 
 ---
 
@@ -72,6 +74,7 @@
 - [x] 4.8 Rerun OpenSpec validation after adding the implementation slice.
 - [x] 4.9 Review the final diff for root `scripts/`, forwarding shells, and non-LTS implementation
   claims.
+- [x] 4.10 Run targeted governance runtime-plan bridge tests.
 
 ---
 

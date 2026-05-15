@@ -48,6 +48,8 @@ In scope:
 - define a landing route with gates, proof obligations, worktree handling, and expected work size;
 - add provider-neutral LTS contract objects for transition artifacts, plans, runs, evidence bundles,
   and Chronicle-ready outcomes;
+- add a governance planning-to-runtime bridge that lowers `GovernancePlan` into the shared
+  `TransitionPlan` contract for future observe/advise runtime work;
 - add delta requirements for kernel, agent surfaces, control-plane coordination, data-platform, and
   pipeline IR.
 
@@ -116,7 +118,9 @@ None. The terminal design extends existing kernel, agent, coordination, data, an
   - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/outcomes.py`
   - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/plans.py`
   - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/runs.py`
+  - `packages/di-effect-governance/src/di_effect_governance/kernel/runtime_plans.py`
   - `tests/unit/di_effect_contracts/test_transition_runtime_contracts.py`
+  - `tests/unit/di_effect_governance/test_kernel_runtime_plans.py`
 
 - Current documentation evidence used:
 
