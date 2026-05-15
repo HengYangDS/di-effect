@@ -100,6 +100,46 @@ def test_autonomy_coordination_status_cli_emits_json(
     assert payload['longrun']['status'] == 'missing'
 
 
+def test_autonomy_coordination_status_monitors_retained_design_prep_without_blocking(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    design_prep_path = tmp_path / 'design-prep'
+    design_prep_path.mkdir()
+
+    def _git_command(root: Path, args: object) -> str:
+        tokens = tuple(args)
+        if tokens == ('worktree', 'list', '--porcelain'):
+            return (
+                'worktree {}\n'
+                'HEAD ff00c937c1d6\n'
+                'branch refs/heads/dev\n'
+                '\n'
+                'worktree {}\n'
+                'HEAD 718312bd75e6\n'
+                'branch refs/heads/task/kernel-convergence-design-prep\n'
+                '\n'
+            ).format(tmp_path.as_posix(), design_prep_path.as_posix())
+        if tokens == ('status', '--short') and root == design_prep_path:
+            return ' M .config/README.md\n'
+        if tokens == ('status', '--short'):
+            return ''
+        if tokens == ('rev-parse', '--abbrev-ref', 'HEAD'):
+            return 'dev\n'
+        if tokens == ('rev-parse', '--short', 'HEAD'):
+            return 'ff00c93\n'
+        return ''
+
+    monkeypatch.setattr(module, '_git_command', _git_command)
+
+    payload = module.build_autonomy_coordination_status(root=tmp_path)
+
+    assert payload['worktrees']['rows'][1]['role'] == 'design-prep'
+    assert payload['worktrees']['rows'][1]['dirty'] is True
+    assert payload['attention']['state'] == 'monitor'
+    assert payload['attention']['reason'] == 'retained-design-prep-worktree'
+
+
 def test_autonomy_coordination_status_command_is_registered() -> None:
     spec = resolve_command_plane_command_spec_for_tool('repo.autonomy.coordination-status')
 

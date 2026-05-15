@@ -307,7 +307,10 @@ def _attention_payload(
     dirty_peers = [
         row
         for row in worktrees
-        if row.get('dirty') and row.get('role') not in ('primary-current', 'current')
+        if row.get('dirty') and row.get('role') not in ('primary-current', 'current', 'design-prep')
+    ]
+    dirty_design_prep = [
+        row for row in worktrees if row.get('dirty') and row.get('role') == 'design-prep'
     ]
     if dirty_peers:
         return {
@@ -326,6 +329,12 @@ def _attention_payload(
             'state': 'monitor',
             'next_action': 'keep active OpenSpec changes aligned with implementation',
             'reason': 'active-openspec-change',
+        }
+    if dirty_design_prep:
+        return {
+            'state': 'monitor',
+            'next_action': 'retain design-prep worktree as future-planning quarry',
+            'reason': 'retained-design-prep-worktree',
         }
     return {'state': 'clear', 'next_action': '', 'reason': ''}
 

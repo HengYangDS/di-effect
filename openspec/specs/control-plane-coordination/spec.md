@@ -1184,6 +1184,23 @@ artifact references for deep recovery.
 - AND the command MUST NOT mutate control-plane state, worktrees, checkpoints, branches, providers,
   or OpenSpec files
 
+#### Scenario: retained design-prep worktree is monitored without blocking
+
+- GIVEN a repository has an intentionally retained dirty design-prep worktree
+- AND no ordinary dirty peer task or integration worktree requires intervention
+- WHEN an agent invokes `di-effect repo autonomy coordination-status`
+- THEN `attention.state` MUST report `monitor`
+- AND `attention.reason` MUST report `retained-design-prep-worktree`
+- AND the command MUST continue to expose the dirty design-prep worktree in the bounded worktree
+  summary
+
+#### Scenario: ordinary dirty peer worktree still requires attention
+
+- GIVEN a repository has a dirty non-current task or integration worktree that is not design-prep
+- WHEN an agent invokes `di-effect repo autonomy coordination-status`
+- THEN `attention.state` MUST report `attention-required`
+- AND `attention.reason` MUST report `dirty-peer-worktree`
+
 ### Requirement: Agent Handoff Uses Compact Workcell Context
 
 Agentic transition work MUST prefer compact workcell context over full run payloads when continuing
