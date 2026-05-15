@@ -20,6 +20,12 @@ from typing import Tuple
 TRANSITION_EXECUTION_ENVELOPE_SCHEMA_VERSION = 'di-effect.transition-execution-envelope.v1'
 TRANSITION_EXECUTION_LEVELS = ('dry-run', 'advise', 'apply')
 DEFAULT_TRANSITION_EFFECT_LEVEL = 'dry-run'
+TRANSITION_RUNTIME_CLOSURE_PROJECTION_ONLY = 'projection-only'
+TRANSITION_RUNTIME_CLOSURE_LOCAL_FILESYSTEM = 'local-filesystem'
+TRANSITION_RUNTIME_CLOSURES = (
+    TRANSITION_RUNTIME_CLOSURE_PROJECTION_ONLY,
+    TRANSITION_RUNTIME_CLOSURE_LOCAL_FILESYSTEM,
+)
 _SIDE_EFFECT_FIELDS = (
     'proof',
     'provider',
@@ -43,23 +49,44 @@ def normalize_transition_effect_level(value: object) -> str:
     return level
 
 
+def normalize_transition_runtime_closure(value: object) -> str:
+    """Return one normalized transition runtime closure."""
+    closure = str(value or '').strip().lower() or TRANSITION_RUNTIME_CLOSURE_PROJECTION_ONLY
+    if closure not in TRANSITION_RUNTIME_CLOSURES:
+        message = 'unsupported transition runtime closure: {}'.format(closure)
+        raise ValueError(message)
+    return closure
+
+
 def build_transition_execution_envelope(
     plan_payload: Mapping[str, object],
     *,
     effect_level: str = '',
+    runtime_closure: str = '',
 ) -> Mapping[str, object]:
     """Return one fail-closed execution transaction envelope for a plan payload."""
     selected = _mapping(plan_payload.get('selected'))
     plan = _mapping(plan_payload.get('plan'))
     pack = _mapping(plan_payload.get('pack'))
     selected_level = normalize_transition_effect_level(effect_level)
+    selected_closure = normalize_transition_runtime_closure(runtime_closure)
     supported_levels = _supported_effect_levels(pack)
-    blocked_reasons = list(_blocked_reasons(plan, pack, selected_level, supported_levels))
+    blocked_reasons = list(
+        _blocked_reasons(
+            selected,
+            plan,
+            pack,
+            selected_level,
+            selected_closure,
+            supported_levels,
+        )
+    )
     status = 'blocked' if blocked_reasons else 'succeeded'
     return {
         'schema_version': TRANSITION_EXECUTION_ENVELOPE_SCHEMA_VERSION,
         'scope': 'controlled-transaction-boundary',
         'effect_level': selected_level,
+        'runtime_closure': selected_closure,
         'status': status,
         'profile_id': selected.get('profile_id') or '',
         'pack_id': selected.get('pack_id') or pack.get('pack_id') or '',
@@ -74,13 +101,18 @@ def build_transition_execution_envelope(
             'commit_required': selected_level == 'apply',
             'steps': _transaction_steps(
                 effect_level=selected_level,
+                runtime_closure=selected_closure,
                 blocked=bool(blocked_reasons),
             ),
         },
-        'side_effects': _side_effects(effect_level=selected_level, blocked=bool(blocked_reasons)),
+        'side_effects': _side_effects(
+            effect_level=selected_level,
+            runtime_closure=selected_closure,
+            blocked=bool(blocked_reasons),
+        ),
         'diagnostics': {
             'blocked_reasons': blocked_reasons,
-            'message': _diagnostic_message(blocked_reasons, selected_level),
+            'message': _diagnostic_message(blocked_reasons, selected_level, selected_closure),
         },
     }
 
@@ -98,9 +130,11 @@ def _supported_effect_levels(pack: Mapping[str, object]) -> Tuple[str, ...]:
 
 
 def _blocked_reasons(
+    selected: Mapping[str, object],
     plan: Mapping[str, object],
     pack: Mapping[str, object],
     effect_level: str,
+    runtime_closure: str,
     supported_levels: Tuple[str, ...],
 ) -> Tuple[str, ...]:
     reasons = []
@@ -110,17 +144,30 @@ def _blocked_reasons(
         pack_id = str(pack.get('pack_id') or 'selected pack').strip()
         reasons.append('effect level {} is not supported by {}'.format(effect_level, pack_id))
     if effect_level == 'apply' and effect_level in supported_levels:
+        if runtime_closure != TRANSITION_RUNTIME_CLOSURE_LOCAL_FILESYSTEM:
+            reasons.append('apply requires explicit local filesystem runtime')
+        if runtime_closure == TRANSITION_RUNTIME_CLOSURE_LOCAL_FILESYSTEM and not _tokens(
+            selected.get('command_refs')
+        ):
+            reasons.append('local filesystem apply requires profile command refs')
         unsupported_actions = set(_tokens(pack.get('unsupported_actions')))
-        if 'provider_execution' in unsupported_actions:
-            reasons.append('provider execution remains unsupported for this pack')
-        if 'provider_persistence' in unsupported_actions:
-            reasons.append('provider persistence remains unsupported for this pack')
-        if 'mutation' in unsupported_actions:
-            reasons.append('mutation remains unsupported for this pack')
+        for action in (
+            'proof_execution',
+            'evidence_write',
+            'chronicle_write',
+            'projection_write',
+        ):
+            if action in unsupported_actions:
+                reasons.append('{} remains unsupported for this pack'.format(action))
     return tuple(reasons)
 
 
-def _transaction_steps(*, effect_level: str, blocked: bool) -> Tuple[Mapping[str, object], ...]:
+def _transaction_steps(
+    *,
+    effect_level: str,
+    runtime_closure: str,
+    blocked: bool,
+) -> Tuple[Mapping[str, object], ...]:
     if blocked:
         return (
             _step('resolve-plan', 'succeeded'),
@@ -128,6 +175,8 @@ def _transaction_steps(*, effect_level: str, blocked: bool) -> Tuple[Mapping[str
             _step('proof-execution', 'blocked'),
             _step('evidence-write', 'blocked'),
             _step('chronicle-write', 'blocked'),
+            _step('projection-write', 'blocked'),
+            _step('provider-execution', 'blocked'),
             _step('mutation', 'blocked'),
         )
     if effect_level == 'dry-run':
@@ -136,6 +185,8 @@ def _transaction_steps(*, effect_level: str, blocked: bool) -> Tuple[Mapping[str
             _step('proof-execution', 'skipped'),
             _step('evidence-write', 'skipped'),
             _step('chronicle-write', 'skipped'),
+            _step('projection-write', 'skipped'),
+            _step('provider-execution', 'skipped'),
             _step('mutation', 'skipped'),
         )
     if effect_level == 'advise':
@@ -145,6 +196,19 @@ def _transaction_steps(*, effect_level: str, blocked: bool) -> Tuple[Mapping[str
             _step('proof-execution', 'skipped'),
             _step('evidence-write', 'skipped'),
             _step('chronicle-write', 'skipped'),
+            _step('projection-write', 'skipped'),
+            _step('provider-execution', 'skipped'),
+            _step('mutation', 'skipped'),
+        )
+    if runtime_closure == TRANSITION_RUNTIME_CLOSURE_LOCAL_FILESYSTEM:
+        return (
+            _step('resolve-plan', 'succeeded'),
+            _step('effect-level-gate', 'succeeded'),
+            _step('proof-execution', 'pending'),
+            _step('evidence-write', 'pending'),
+            _step('chronicle-write', 'pending'),
+            _step('projection-write', 'pending'),
+            _step('provider-execution', 'skipped'),
             _step('mutation', 'skipped'),
         )
     return (
@@ -152,17 +216,41 @@ def _transaction_steps(*, effect_level: str, blocked: bool) -> Tuple[Mapping[str
         _step('proof-execution', 'pending'),
         _step('evidence-write', 'pending'),
         _step('chronicle-write', 'pending'),
+        _step('projection-write', 'pending'),
+        _step('provider-execution', 'pending'),
         _step('mutation', 'pending'),
     )
 
 
-def _side_effects(*, effect_level: str, blocked: bool) -> Mapping[str, object]:
+def _side_effects(
+    *,
+    effect_level: str,
+    runtime_closure: str,
+    blocked: bool,
+) -> Mapping[str, object]:
     planned = effect_level == 'apply' and not blocked
     payload = {}
     for field_name in _SIDE_EFFECT_FIELDS:
-        payload['will_{}'.format(field_name)] = planned
+        payload['will_{}'.format(field_name)] = _will_side_effect(
+            field_name,
+            planned=planned,
+            runtime_closure=runtime_closure,
+        )
         payload['did_{}'.format(field_name)] = False
     return payload
+
+
+def _will_side_effect(
+    field_name: str,
+    *,
+    planned: bool,
+    runtime_closure: str,
+) -> bool:
+    if not planned:
+        return False
+    if runtime_closure == TRANSITION_RUNTIME_CLOSURE_LOCAL_FILESYSTEM:
+        return field_name in ('proof', 'evidence', 'chronicle', 'projection')
+    return True
 
 
 def _step(name: str, status: str) -> Mapping[str, object]:
@@ -174,7 +262,11 @@ def _transaction_id(plan: Mapping[str, object], effect_level: str) -> str:
     return 'tx.{}.{}'.format(plan_id, effect_level)
 
 
-def _diagnostic_message(blocked_reasons: Iterable[str], effect_level: str) -> str:
+def _diagnostic_message(
+    blocked_reasons: Iterable[str],
+    effect_level: str,
+    runtime_closure: str,
+) -> str:
     reasons = tuple(blocked_reasons)
     if reasons:
         return '; '.join(reasons)
@@ -182,6 +274,8 @@ def _diagnostic_message(blocked_reasons: Iterable[str], effect_level: str) -> st
         return 'dry-run transaction completed without runtime side effects'
     if effect_level == 'advise':
         return 'advise transaction completed without runtime side effects'
+    if runtime_closure == TRANSITION_RUNTIME_CLOSURE_LOCAL_FILESYSTEM:
+        return 'apply transaction passed the local filesystem execution boundary'
     return 'apply transaction passed the static execution boundary'
 
 

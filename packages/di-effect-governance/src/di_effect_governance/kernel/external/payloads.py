@@ -56,7 +56,7 @@ def external_governance_outcome_payload(outcome: TransitionOutcome) -> Mapping[s
         'backend_refs': list(outcome.run.backend_refs),
         'adapter_refs': adapter_refs,
         'evidence': _evidence_payload(evidence),
-        'runtime': _runtime_payload(run_metadata),
+        'runtime': _runtime_payload(run_metadata, adapter_refs=adapter_refs),
         'chronicle_event': outcome.chronicle_event.to_dict(),
         'metadata': outcome.metadata.to_dict(),
     }
@@ -80,6 +80,12 @@ def external_governance_summary_lines(payload: Mapping[str, object]) -> Tuple[st
             bool(runtime.get('mutation_executed')),
         ),
         'proof: executed={}'.format(bool(runtime.get('proof_executed'))),
+        'local_runtime: filesystem={} evidence={} chronicle={} projection={}'.format(
+            bool(runtime.get('local_filesystem_runtime')),
+            bool(runtime.get('evidence_written')),
+            bool(runtime.get('chronicle_written')),
+            bool(runtime.get('projection_published')),
+        ),
     ]
     if evidence_refs:
         lines.append('first_evidence_ref: {}'.format(evidence_refs[0]))
@@ -91,17 +97,25 @@ def external_governance_summary_lines(payload: Mapping[str, object]) -> Tuple[st
 # ============================================================================
 
 
-def _runtime_payload(run_metadata: Mapping[str, object]) -> Mapping[str, object]:
+def _runtime_payload(
+    run_metadata: Mapping[str, object],
+    *,
+    adapter_refs: Mapping[str, object],
+) -> Mapping[str, object]:
     return {
         'scope': str(run_metadata.get('runtime.scope') or 'planning'),
         'supported_modes': list(SUPPORTED_GATE_A_MODES),
         'unsupported_modes': list(UNSUPPORTED_GATE_A_MODES),
+        'local_filesystem_runtime': any(_tokens(value) for value in adapter_refs.values()),
         'mutation_supported': False,
         'mutation_executed': bool(run_metadata.get('mutation.executed')),
         'block_supported': False,
         'auto_supported': False,
         'rollback_supported': False,
         'proof_executed': bool(run_metadata.get('proof.executed')),
+        'evidence_written': bool(_tokens(adapter_refs.get('evidence'))),
+        'chronicle_written': bool(_tokens(adapter_refs.get('chronicle'))),
+        'projection_published': bool(_tokens(adapter_refs.get('projection'))),
     }
 
 

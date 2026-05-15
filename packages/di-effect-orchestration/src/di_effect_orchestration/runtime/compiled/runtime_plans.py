@@ -40,7 +40,7 @@ _ORCHESTRATION_OWNER_SURFACE = (
     'packages/di-effect-orchestration/src/di_effect_orchestration/runtime/compilation.py'
 )
 _SUPPORTED_GATE_MODES = ('observe', 'advise')
-_SUPPORTED_EFFECT_LEVELS = ('dry-run', 'advise')
+_SUPPORTED_EFFECT_LEVELS = ('dry-run', 'advise', 'apply')
 _UNSUPPORTED_GATE_ACTIONS = (
     'block',
     'auto',
@@ -148,6 +148,7 @@ def build_orchestration_pack_manifest(
     merged_metadata = {
         'capability.kind': 'orchestration',
         'runtime.scope': 'compile',
+        'runtime.apply_closures': ('local-filesystem',),
     }
     if metadata:
         merged_metadata.update(metadata)

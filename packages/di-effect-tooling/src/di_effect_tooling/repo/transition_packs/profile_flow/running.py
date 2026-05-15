@@ -2,8 +2,8 @@
 
 Responsibility: create side-effect-constrained run/outcome projections from transition profiles.
 Usage: import from transition run CLI and focused tests.
-Boundary: controlled run records and execution envelopes only; no proof execution, provider
-execution, provider persistence, Chronicle writing, projection publishing, or mutation.
+Boundary: controlled run records and explicit local filesystem runtime closure only; no provider
+execution, provider persistence, rollback, or mutation.
 """
 
 # ============================================================================
@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Mapping
 from typing import Tuple
 
+from di_effect_contracts.repo.transitions.runtime.context.workcells import build_transition_workcell
 from di_effect_contracts.repo.transitions.runtime.outcomes import build_transition_outcome
 from di_effect_contracts.repo.transitions.runtime.runs import build_transition_run
 from di_effect_tooling.repo.transition_packs.explain import TRANSITION_PROFILE_KIND_AUTO
@@ -21,10 +22,19 @@ from di_effect_tooling.repo.transition_packs.profile_flow.execution import (
     DEFAULT_TRANSITION_EFFECT_LEVEL,
 )
 from di_effect_tooling.repo.transition_packs.profile_flow.execution import (
+    TRANSITION_RUNTIME_CLOSURE_LOCAL_FILESYSTEM,
+)
+from di_effect_tooling.repo.transition_packs.profile_flow.execution import (
+    TRANSITION_RUNTIME_CLOSURE_PROJECTION_ONLY,
+)
+from di_effect_tooling.repo.transition_packs.profile_flow.execution import (
     build_transition_execution_envelope,
 )
 from di_effect_tooling.repo.transition_packs.profile_flow.planning import (
     build_transition_plan_result,
+)
+from di_effect_tooling.repo.transition_packs.profile_flow.runtime.local_filesystem import (
+    run_local_transition_filesystem_runtime,
 )
 
 # ============================================================================
@@ -47,6 +57,7 @@ def run_transition_profile_path(
     pack_id: str = '',
     mode: str = '',
     effect_level: str = '',
+    filesystem_runtime: bool = False,
 ) -> Mapping[str, object]:
     """Return a controlled transition run payload for one profile."""
     selected_mode = str(mode or '').strip().lower()
@@ -59,9 +70,15 @@ def run_transition_profile_path(
         pack_id=pack_id,
         mode=selected_mode,
     )
+    runtime_closure = (
+        TRANSITION_RUNTIME_CLOSURE_LOCAL_FILESYSTEM
+        if filesystem_runtime
+        else TRANSITION_RUNTIME_CLOSURE_PROJECTION_ONLY
+    )
     execution = build_transition_execution_envelope(
         plan_payload,
         effect_level=effect_level or DEFAULT_TRANSITION_EFFECT_LEVEL,
+        runtime_closure=runtime_closure,
     )
     if plan is None:
         return _run_payload(
@@ -70,27 +87,41 @@ def run_transition_profile_path(
             run=None,
             outcome=None,
             status='warning',
+            runtime_result={},
         )
     run_status = 'blocked' if execution.get('status') == 'blocked' else 'succeeded'
-    metadata = _side_effect_metadata(execution=execution)
-    run = build_transition_run(
-        plan=plan,
-        status=run_status,
-        backend_refs=(),
-        metadata=metadata,
-    )
-    outcome = build_transition_outcome(
-        run=run,
-        status=run_status,
-        notes=_outcome_notes(execution),
-        metadata=metadata,
-    )
+    runtime_result = {}
+    if _should_run_local_filesystem_runtime(execution):
+        runtime_result = run_local_transition_filesystem_runtime(
+            profile_path=path,
+            plan_payload=plan_payload,
+            plan=plan,
+            execution=execution,
+        )
+        outcome = runtime_result.get('outcome')
+        run = getattr(outcome, 'run', None)
+        run_status = str(runtime_result.get('status') or getattr(outcome, 'status', '') or 'failed')
+    else:
+        metadata = _side_effect_metadata(execution=execution)
+        run = build_transition_run(
+            plan=plan,
+            status=run_status,
+            backend_refs=(),
+            metadata=metadata,
+        )
+        outcome = build_transition_outcome(
+            run=run,
+            status=run_status,
+            notes=_outcome_notes(execution),
+            metadata=metadata,
+        )
     return _run_payload(
         plan_payload=plan_payload,
         execution=execution,
         run=run,
         outcome=outcome,
         status=run_status,
+        runtime_result=runtime_result,
     )
 
 
@@ -104,6 +135,9 @@ def transition_run_summary_lines(payload: Mapping[str, object]) -> Tuple[str, ..
         'scope: {}'.format(payload.get('scope') or TRANSITION_RUN_SCOPE),
         'status: {}'.format(payload.get('status') or 'unknown'),
         'effect_level: {}'.format(payload.get('effect_level') or DEFAULT_TRANSITION_EFFECT_LEVEL),
+        'runtime_closure: {}'.format(
+            payload.get('runtime_closure') or TRANSITION_RUNTIME_CLOSURE_PROJECTION_ONLY
+        ),
         'profile: {} rail={} pack={} mode={}'.format(
             selected.get('profile_id') or 'profile.default',
             selected.get('rail') or '-',
@@ -113,7 +147,7 @@ def transition_run_summary_lines(payload: Mapping[str, object]) -> Tuple[str, ..
         'run: {}'.format(run.get('run_id') or '-'),
         'outcome: {}'.format(outcome.get('status') or '-'),
         'transaction: {}'.format(_transaction_status(payload)),
-        'side_effects: proof=false provider=false evidence=false chronicle=false mutation=false',
+        'side_effects: {}'.format(_side_effect_summary(payload)),
     ]
     return tuple(lines)
 
@@ -130,37 +164,29 @@ def _run_payload(
     run: object,
     outcome: object,
     status: str,
+    runtime_result: Mapping[str, object],
 ) -> Mapping[str, object]:
     selected = _mapping(plan_payload.get('selected'))
+    posture = _runtime_posture(execution=execution, run=run, outcome=outcome)
     return {
         'schema_version': TRANSITION_RUN_SCHEMA_VERSION,
         'scope': TRANSITION_RUN_SCOPE,
         'status': status,
         'effect_level': execution.get('effect_level') or DEFAULT_TRANSITION_EFFECT_LEVEL,
+        'runtime_closure': execution.get('runtime_closure')
+        or TRANSITION_RUNTIME_CLOSURE_PROJECTION_ONLY,
         'selected': selected,
         'plan': _mapping(plan_payload.get('plan')),
         'execution': execution,
         'run': _run_record(run),
         'outcome': _outcome_record(outcome),
-        'runtime_posture': {
-            'supported_modes': list(_SUPPORTED_RUN_MODES),
-            'supported_effect_levels': list(execution.get('supported_effect_levels') or ()),
-            'unsupported_effect_levels': list(execution.get('unsupported_effect_levels') or ()),
-            'unsupported_actions': [
-                'block',
-                'auto',
-                'mutation',
-                'rollback',
-                'provider_execution',
-                'provider_persistence',
-            ],
-            'did_execute_proofs': False,
-            'did_execute_provider': False,
-            'did_write_evidence': False,
-            'did_write_chronicle': False,
-            'did_publish_projection': False,
-            'did_mutate': False,
-        },
+        'transition_workcell': _transition_workcell_record(
+            execution=execution,
+            run=run,
+            outcome=outcome,
+        ),
+        'runtime_posture': posture,
+        'local_runtime': _local_runtime_payload(runtime_result),
         'diagnostics': plan_payload.get('diagnostics') or {},
         'plan_payload': plan_payload,
     }
@@ -174,6 +200,7 @@ def _run_record(run: object) -> Mapping[str, object]:
         'status': run.status,
         'plan_id': run.plan.plan_id,
         'backend_refs': list(run.backend_refs),
+        'evidence_bundle': _evidence_record(run.evidence_bundle),
         'started_at': run.started_at,
         'finished_at': run.finished_at,
         'metadata': run.metadata.to_dict(),
@@ -186,9 +213,27 @@ def _outcome_record(outcome: object) -> Mapping[str, object]:
     return {
         'status': outcome.status,
         'notes': outcome.notes,
+        'evidence_bundle': _evidence_record(outcome.evidence_bundle),
         'chronicle_event': outcome.chronicle_event.to_dict(),
         'metadata': outcome.metadata.to_dict(),
     }
+
+
+def _transition_workcell_record(
+    *,
+    execution: Mapping[str, object],
+    run: object,
+    outcome: object,
+) -> Mapping[str, object]:
+    plan = getattr(run, 'plan', None)
+    if plan is None:
+        return {}
+    return build_transition_workcell(
+        plan=plan,
+        execution=execution,
+        run=run,
+        outcome=outcome,
+    )
 
 
 def _side_effect_metadata(*, execution: Mapping[str, object]) -> Mapping[str, object]:
@@ -205,6 +250,115 @@ def _side_effect_metadata(*, execution: Mapping[str, object]) -> Mapping[str, ob
         'projection.published': False,
         'mutation.executed': False,
     }
+
+
+def _runtime_posture(
+    *,
+    execution: Mapping[str, object],
+    run: object,
+    outcome: object,
+) -> Mapping[str, object]:
+    flags = _actual_side_effects(run=run, outcome=outcome)
+    return {
+        'supported_modes': list(_SUPPORTED_RUN_MODES),
+        'supported_effect_levels': list(execution.get('supported_effect_levels') or ()),
+        'unsupported_effect_levels': list(execution.get('unsupported_effect_levels') or ()),
+        'unsupported_actions': [
+            'block',
+            'auto',
+            'mutation',
+            'rollback',
+            'provider_execution',
+            'provider_persistence',
+        ],
+        'did_execute_proofs': flags.get('proof') is True,
+        'did_execute_provider': flags.get('provider') is True,
+        'did_write_evidence': flags.get('evidence') is True,
+        'did_write_chronicle': flags.get('chronicle') is True,
+        'did_publish_projection': flags.get('projection') is True,
+        'did_mutate': flags.get('mutation') is True,
+    }
+
+
+def _actual_side_effects(*, run: object, outcome: object) -> Mapping[str, bool]:
+    run_metadata = _object_metadata(run)
+    outcome_metadata = _object_metadata(outcome)
+    return {
+        'proof': bool(run_metadata.get('proof.executed')),
+        'provider': bool(run_metadata.get('provider.executed')),
+        'evidence': bool(
+            outcome_metadata.get('evidence.refs')
+            or run_metadata.get('evidence_publisher.executed')
+            or run_metadata.get('evidence.written')
+        ),
+        'chronicle': bool(
+            outcome_metadata.get('chronicle.refs')
+            or run_metadata.get('chronicle_publisher.executed')
+            or run_metadata.get('chronicle.written')
+        ),
+        'projection': bool(
+            outcome_metadata.get('projection.refs')
+            or run_metadata.get('projection_publisher.executed')
+            or run_metadata.get('projection.published')
+        ),
+        'mutation': bool(run_metadata.get('mutation.executed')),
+    }
+
+
+def _side_effect_summary(payload: Mapping[str, object]) -> str:
+    posture = _mapping(payload.get('runtime_posture'))
+    values = (
+        ('proof', bool(posture.get('did_execute_proofs'))),
+        ('provider', bool(posture.get('did_execute_provider'))),
+        ('evidence', bool(posture.get('did_write_evidence'))),
+        ('chronicle', bool(posture.get('did_write_chronicle'))),
+        ('projection', bool(posture.get('did_publish_projection'))),
+        ('mutation', bool(posture.get('did_mutate'))),
+    )
+    return ' '.join('{}={}'.format(name, str(value).lower()) for name, value in values)
+
+
+def _local_runtime_payload(runtime_result: Mapping[str, object]) -> Mapping[str, object]:
+    if not runtime_result:
+        return {}
+    return {
+        'status': runtime_result.get('status') or 'unknown',
+        'root': runtime_result.get('root') or '',
+        'sink_ref': runtime_result.get('sink_ref') or '',
+        'error': runtime_result.get('error') or {},
+    }
+
+
+def _evidence_record(evidence: object) -> Mapping[str, object]:
+    if evidence is None:
+        return {}
+    return {
+        'bundle_id': evidence.bundle_id,
+        'transition_id': evidence.transition_id,
+        'status': evidence.status,
+        'proof_set_ids': list(evidence.proof_set_ids),
+        'artifact_refs': list(evidence.artifact_refs),
+        'evidence_refs': list(evidence.evidence_refs),
+        'replay_commands': list(evidence.replay_commands),
+        'summary': evidence.summary,
+        'metadata': evidence.metadata.to_dict(),
+    }
+
+
+def _should_run_local_filesystem_runtime(execution: Mapping[str, object]) -> bool:
+    return (
+        execution.get('status') == 'succeeded'
+        and execution.get('effect_level') == 'apply'
+        and execution.get('runtime_closure') == TRANSITION_RUNTIME_CLOSURE_LOCAL_FILESYSTEM
+    )
+
+
+def _object_metadata(value: object) -> Mapping[str, object]:
+    metadata = getattr(value, 'metadata', None)
+    to_dict = getattr(metadata, 'to_dict', None)
+    if callable(to_dict):
+        return to_dict()
+    return {}
 
 
 def _outcome_notes(execution: Mapping[str, object]) -> str:

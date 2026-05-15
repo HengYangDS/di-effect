@@ -103,10 +103,22 @@ def test_transition_profile_template_quant_data_platform_scenario() -> None:
     assert payload['rail'] == 'capability'
     assert payload['pack_id'] == 'data-pipeline'
     assert payload['subject_refs'] == ['pipeline.quant.factor_model']
-    assert payload['proof_set_ids'] == ['pipeline-contract-smoke']
+    assert payload['proof_set_ids'] == [
+        'pipeline-contract-smoke',
+        'pipeline-runtime-plan-smoke',
+    ]
+    assert payload['command_refs'] == [
+        './di-effect test run --fast '
+        'tests/unit/di_effect_data/pipeline/plan/test_pipeline_runtime_plans.py '
+        'tests/unit/di_effect_orchestration/test_compiled_runtime_plans.py'
+    ]
     assert payload['evidence_sink_refs'] == ['var/evidence/quant-data-platform']
     assert payload['metadata']['scenario.id'] == 'quant-data-platform'
-    assert 'target backends remain downstream' in payload['metadata']['scenario.current_support']
+    assert payload['metadata']['scenario.runtime_closure'] == 'local-filesystem'
+    assert payload['metadata']['scenario.target_domain'] == 'quant-data-platform'
+    assert (
+        'target data engines remain downstream' in payload['metadata']['scenario.current_support']
+    )
 
 
 def test_transition_profile_template_external_project_scenario() -> None:

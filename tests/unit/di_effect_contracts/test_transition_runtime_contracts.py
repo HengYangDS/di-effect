@@ -16,6 +16,7 @@ from di_effect_contracts.repo.transitions.runtime.context.profiles import (
 )
 from di_effect_contracts.repo.transitions.runtime.context.profiles import build_transition_profile
 from di_effect_contracts.repo.transitions.runtime.context.profiles import coerce_transition_profile
+from di_effect_contracts.repo.transitions.runtime.context.workcells import build_transition_workcell
 from di_effect_contracts.repo.transitions.runtime.evidence import build_evidence_bundle
 from di_effect_contracts.repo.transitions.runtime.normalization import (
     normalize_transition_runtime_mode,
@@ -217,3 +218,51 @@ def test_transition_profile_coercion_accepts_metadata_pack_id() -> None:
     )
 
     assert profile.pack_id == 'governance'
+
+
+def test_transition_workcell_projects_plan_run_outcome_semantics() -> None:
+    plan = build_transition_plan(
+        transition_contract={
+            'stage': 'compile',
+            'subject_ids': ['pipeline.quant'],
+            'contract_ids': ['pipeline-ir'],
+        },
+        mode='advise',
+        profile_id='quant.local',
+        pack_id='data-pipeline',
+        proof_set_ids=['unit'],
+        metadata={'profile.rail': 'capability'},
+    )
+    run = build_transition_run(
+        plan=plan,
+        status='succeeded',
+        metadata={'proof.executed': True, 'mutation.executed': False},
+    )
+    outcome = build_transition_outcome(
+        run=run,
+        status='succeeded',
+        chronicle_event={'event': 'transition.local.apply'},
+        metadata={'evidence.refs': ('evidence://bundle',)},
+    )
+
+    workcell = build_transition_workcell(
+        plan=plan,
+        run=run,
+        outcome=outcome,
+        execution={
+            'effect_level': 'apply',
+            'runtime_closure': 'local-filesystem',
+            'side_effects': {'will_provider': False},
+        },
+    )
+
+    assert workcell['schema_version'] == 'di-effect.transition-workcell.v1'
+    assert workcell['rail'] == 'capability'
+    assert workcell['pack_id'] == 'data-pipeline'
+    assert workcell['profile_id'] == 'quant.local'
+    assert workcell['subject_refs'] == ['pipeline.quant']
+    assert workcell['contract_refs'] == ['pipeline-ir']
+    assert workcell['semantics']['proof_did_run'] is True
+    assert workcell['semantics']['evidence_did_write'] is True
+    assert workcell['semantics']['provider_execution_supported'] is False
+    assert workcell['semantics']['mutation_did_run'] is False

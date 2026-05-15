@@ -146,6 +146,10 @@ def test_coordination_brief_projects_bounded_active_hotset() -> None:
     assert brief['context_budget']['omitted_action_count'] == 1
     assert brief['summary']['coordination_actions'] == 3
     assert brief['summary']['claimed_coordination_actions'] == 1
+    assert brief['attention']['state'] == 'attention-required'
+    assert brief['attention']['next_action'] == (
+        'reclaim or acknowledge stale claimed coordination action'
+    )
     assert brief['actions'] == [
         {
             'kind': 'handoff-sync',
@@ -162,3 +166,30 @@ def test_coordination_brief_projects_bounded_active_hotset() -> None:
             'escalated': False,
         }
     ]
+
+
+def test_coordination_brief_prioritizes_escalated_actions_within_budget() -> None:
+    brief = coordination_brief_payload(
+        {
+            'coordination_actions': [
+                {
+                    'kind': 'peer-review',
+                    'severity': 'info',
+                    'agent_ids': ['agent-c'],
+                    'task_ids': ['task-2'],
+                },
+                {
+                    'kind': 'handoff-sync',
+                    'severity': 'action',
+                    'agent_ids': ['agent-a'],
+                    'task_ids': ['task-1'],
+                    'escalated': True,
+                },
+            ],
+        },
+        max_actions=1,
+    )
+
+    assert brief['context_budget']['omitted_action_count'] == 1
+    assert brief['attention']['next_action'] == 'resolve escalated coordination action'
+    assert brief['actions'][0]['task_ids'] == ['task-1']

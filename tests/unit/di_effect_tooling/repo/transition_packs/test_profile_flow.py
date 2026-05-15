@@ -5,6 +5,7 @@
 # ============================================================================
 
 import json
+import sys
 from pathlib import Path
 
 from di_effect_contracts.repo.transitions.runtime.context.profiles import coerce_transition_profile
@@ -38,6 +39,68 @@ def _write_ready_profile(tmp_path: Path) -> Path:
                 command_refs=['pytest tests/pipeline'],
                 evidence_sink_refs=['var/evidence/pipeline'],
             ),
+            indent=2,
+            sort_keys=True,
+        ),
+        encoding='utf-8',
+    )
+    return profile_path
+
+
+def _write_local_apply_profile(tmp_path: Path) -> Path:
+    profile_path = tmp_path / 'local-apply-profile.json'
+    profile_path.write_text(
+        json.dumps(
+            build_transition_profile_template(
+                pack_id='data-pipeline',
+                profile_id='quant-pipeline',
+                root_refs=['.'],
+                subject_refs=['pipeline.quant.factor_model'],
+                proof_set_ids=['pipeline-unit'],
+                command_refs=['{} -c "print(123)"'.format(sys.executable)],
+                evidence_sink_refs=['var/evidence/local-transition'],
+            ),
+            indent=2,
+            sort_keys=True,
+        ),
+        encoding='utf-8',
+    )
+    return profile_path
+
+
+def _write_external_governance_profile(tmp_path: Path) -> Path:
+    project_root = tmp_path / 'external_project'
+    source_dir = project_root / 'src'
+    source_dir.mkdir(parents=True)
+    (source_dir / 'model.py').write_text('VALUE = 1\n', encoding='utf-8')
+    profile_path = project_root / 'governance-profile.json'
+    profile_path.write_text(
+        json.dumps(
+            {
+                'project': {
+                    'profile_id': 'external-quant',
+                    'repo_kind': 'python',
+                    'root_refs': ['.'],
+                    'command_surfaces': ['{} -c "print(123)"'.format(sys.executable)],
+                },
+                'subjects': {
+                    'subject_ids': ['project.quant.model'],
+                    'owner_surfaces': ['src'],
+                },
+                'policy': {
+                    'mode': 'observe',
+                    'allowed_interventions': ['observe', 'advise'],
+                },
+                'proof': {
+                    'proof_set_ids': ['unit'],
+                    'commands': ['{} -c "print(123)"'.format(sys.executable)],
+                },
+                'evidence_sink': {
+                    'sink_id': 'local-json',
+                    'kind': 'local',
+                    'refs': ['var/evidence/external-transition'],
+                },
+            },
             indent=2,
             sort_keys=True,
         ),
@@ -116,7 +179,8 @@ def test_transition_plan_payload_builds_provider_neutral_plan(tmp_path: Path) ->
     assert payload['plan']['transition_contract']['contract_ids'] == ['pipeline-ir']
     assert payload['runtime_posture']['will_execute_proofs'] is False
     assert payload['runtime_posture']['will_execute_provider'] is False
-    assert payload['runtime_posture']['supported_effect_levels'] == ['dry-run', 'advise']
+    assert payload['runtime_posture']['supported_effect_levels'] == ['dry-run', 'advise', 'apply']
+    assert payload['next_actions'][-1].endswith('--effect-level apply --filesystem-runtime')
 
 
 def test_transition_plan_cli_emits_json(tmp_path: Path, capsys: object) -> None:
@@ -142,13 +206,13 @@ def test_controlled_transition_run_payload_is_side_effect_free(tmp_path: Path) -
     assert payload['execution']['status'] == 'succeeded'
     assert payload['run']['status'] == 'succeeded'
     assert payload['outcome']['status'] == 'succeeded'
-    assert payload['runtime_posture']['supported_effect_levels'] == ['dry-run', 'advise']
+    assert payload['runtime_posture']['supported_effect_levels'] == ['dry-run', 'advise', 'apply']
     assert payload['runtime_posture']['did_execute_proofs'] is False
     assert payload['runtime_posture']['did_execute_provider'] is False
     assert payload['runtime_posture']['did_mutate'] is False
 
 
-def test_transition_execution_envelope_blocks_apply_without_effect_support(
+def test_transition_execution_envelope_blocks_apply_without_explicit_runtime(
     tmp_path: Path,
 ) -> None:
     plan_payload, _plan = build_transition_plan_result(_write_ready_profile(tmp_path))
@@ -161,7 +225,7 @@ def test_transition_execution_envelope_blocks_apply_without_effect_support(
     assert envelope['side_effects']['will_proof'] is False
     assert envelope['side_effects']['did_proof'] is False
     assert envelope['diagnostics']['blocked_reasons'] == [
-        'effect level apply is not supported by data-pipeline'
+        'apply requires explicit local filesystem runtime'
     ]
 
 
@@ -175,6 +239,58 @@ def test_controlled_transition_run_blocks_apply_by_default(tmp_path: Path) -> No
     assert payload['run']['status'] == 'blocked'
     assert payload['outcome']['status'] == 'blocked'
     assert payload['execution']['transaction']['status'] == 'blocked'
+
+
+def test_controlled_transition_run_local_filesystem_apply_writes_evidence(
+    tmp_path: Path,
+) -> None:
+    payload = run_transition_profile_path(
+        _write_local_apply_profile(tmp_path),
+        effect_level='apply',
+        filesystem_runtime=True,
+    )
+
+    assert payload['status'] == 'succeeded'
+    assert payload['runtime_closure'] == 'local-filesystem'
+    assert payload['transition_workcell']['rail'] == 'capability'
+    assert payload['transition_workcell']['runtime_closure'] == 'local-filesystem'
+    assert payload['transition_workcell']['semantics']['proof_did_run'] is True
+    assert payload['transition_workcell']['semantics']['mutation_did_run'] is False
+    assert payload['execution']['side_effects']['will_proof'] is True
+    assert payload['execution']['side_effects']['will_provider'] is False
+    assert payload['runtime_posture']['did_execute_proofs'] is True
+    assert payload['runtime_posture']['did_execute_provider'] is False
+    assert payload['runtime_posture']['did_write_evidence'] is True
+    assert payload['runtime_posture']['did_write_chronicle'] is True
+    assert payload['runtime_posture']['did_publish_projection'] is True
+    assert payload['runtime_posture']['did_mutate'] is False
+    evidence_refs = payload['outcome']['evidence_bundle']['evidence_refs']
+    assert len(evidence_refs) == 4
+    for ref in evidence_refs:
+        assert Path(ref).exists()
+
+
+def test_external_governance_profile_transition_run_can_apply_local_runtime(
+    tmp_path: Path,
+) -> None:
+    payload = run_transition_profile_path(
+        _write_external_governance_profile(tmp_path),
+        kind='external-governance',
+        effect_level='apply',
+        filesystem_runtime=True,
+    )
+
+    assert payload['status'] == 'succeeded'
+    assert payload['selected']['rail'] == 'governance'
+    assert payload['selected']['pack_id'] == 'governance'
+    assert payload['selected']['profile_id'] == 'external-quant'
+    assert payload['runtime_posture']['did_execute_proofs'] is True
+    assert payload['runtime_posture']['did_write_evidence'] is True
+    assert payload['runtime_posture']['did_write_chronicle'] is True
+    assert payload['runtime_posture']['did_publish_projection'] is True
+    assert payload['runtime_posture']['did_mutate'] is False
+    for ref in payload['outcome']['evidence_bundle']['evidence_refs']:
+        assert Path(ref).exists()
 
 
 def test_controlled_transition_run_cli_emits_summary(
@@ -219,3 +335,24 @@ def test_controlled_transition_run_cli_can_allow_blocked_apply(
 
     assert exit_code == 0
     assert 'status: blocked' in capsys.readouterr().out
+
+
+def test_controlled_transition_run_cli_can_apply_with_filesystem_runtime(
+    tmp_path: Path,
+    capsys: object,
+) -> None:
+    exit_code = run_cli.main(
+        [
+            '--profile',
+            str(_write_local_apply_profile(tmp_path)),
+            '--effect-level',
+            'apply',
+            '--filesystem-runtime',
+        ]
+    )
+
+    assert exit_code == 0
+    output = capsys.readouterr().out
+    assert 'status: succeeded' in output
+    assert 'runtime_closure: local-filesystem' in output
+    assert 'side_effects: proof=true provider=false evidence=true chronicle=true' in output

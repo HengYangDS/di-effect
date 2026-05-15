@@ -43,9 +43,10 @@ def coordination_brief_payload(
 ) -> Dict[str, object]:
     """Return a bounded active coordination brief for low-token consumers."""
     awareness = mapping_or_empty(awareness)
-    actions = _action_rows(awareness.get('coordination_actions'))
+    actions = _ranked_actions(_action_rows(awareness.get('coordination_actions')))
     action_limit = max(0, int_token(max_actions))
     visible_actions = actions[:action_limit]
+    omitted_action_count = max(0, len(actions) - len(visible_actions))
     return {
         'schema_version': COORDINATION_BRIEF_SCHEMA_VERSION,
         'scope': 'active-coordination-hotset',
@@ -57,9 +58,10 @@ def coordination_brief_payload(
         'context_budget': {
             'max_actions': action_limit,
             'total_action_count': len(actions),
-            'omitted_action_count': max(0, len(actions) - len(visible_actions)),
+            'omitted_action_count': omitted_action_count,
         },
         'summary': _summary_payload(mapping_or_empty(awareness.get('summary')), len(actions)),
+        'attention': _attention_payload(visible_actions, omitted_action_count),
         'actions': visible_actions,
     }
 
@@ -87,6 +89,54 @@ def _action_rows(value: object) -> List[Dict[str, object]]:
             continue
         rows.append(_action_row(item))
     return rows
+
+
+def _ranked_actions(actions: List[Dict[str, object]]) -> List[Dict[str, object]]:
+    return sorted(actions, key=_action_rank)
+
+
+def _action_rank(action: Dict[str, object]) -> object:
+    severity = text_token(action.get('severity'))
+    severity_rank = {
+        'action': 0,
+        'warning': 1,
+        'info': 2,
+    }.get(severity, 3)
+    return (
+        0 if action.get('escalated') else 1,
+        0 if action.get('claimed_reclaimable') else 1,
+        severity_rank,
+        0 if action.get('claimed') else 1,
+        ','.join(list_tokens(action.get('task_ids'))),
+        ','.join(list_tokens(action.get('agent_ids'))),
+        text_token(action.get('kind')),
+    )
+
+
+def _attention_payload(
+    visible_actions: List[Dict[str, object]],
+    omitted_action_count: int,
+) -> Dict[str, object]:
+    if not visible_actions:
+        return {
+            'state': 'clear',
+            'next_action': '',
+            'omitted_action_count': omitted_action_count,
+        }
+    first = visible_actions[0]
+    if first.get('escalated'):
+        next_action = 'resolve escalated coordination action'
+    elif first.get('claimed_reclaimable'):
+        next_action = 'reclaim or acknowledge stale claimed coordination action'
+    elif first.get('severity') == 'action':
+        next_action = 'handle active coordination action'
+    else:
+        next_action = 'monitor coordination context'
+    return {
+        'state': 'attention-required',
+        'next_action': next_action,
+        'omitted_action_count': omitted_action_count,
+    }
 
 
 def _action_row(action: Dict[str, object]) -> Dict[str, object]:

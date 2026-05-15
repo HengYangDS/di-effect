@@ -2772,8 +2772,8 @@
       ],
       "kind": "callable",
       "module": "di_effect_tooling.repo.transition_packs.profile_flow.run_cli",
-      "help": "Run a controlled transition transaction without side effects.",
-      "example": "di-effect repo transition run --profile profile.json --mode observe --effect-level dry-run"
+      "help": "Run a controlled transition transaction; apply uses explicit local filesystem proof and evidence only.",
+      "example": "di-effect repo transition run --profile profile.json --mode observe --effect-level apply --filesystem-runtime"
     },
     {
       "path": [

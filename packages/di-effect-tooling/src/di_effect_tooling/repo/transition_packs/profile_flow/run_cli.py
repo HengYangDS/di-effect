@@ -2,8 +2,8 @@
 
 Responsibility: expose controlled transition transaction projections.
 Usage: invoke through ``di-effect repo transition run --profile profile.json``.
-Boundary: controlled run presentation only; no proof execution, provider execution, persistence,
-Chronicle writing, projection publishing, or mutation.
+Boundary: controlled run presentation plus explicit local filesystem runtime only; no provider
+execution, provider persistence, rollback, or mutation.
 """
 
 # ============================================================================
@@ -51,6 +51,7 @@ def main(
             pack_id=namespace.pack,
             mode=namespace.mode,
             effect_level=namespace.effect_level,
+            filesystem_runtime=namespace.filesystem_runtime,
         )
     except (OSError, TypeError, ValueError) as exc:
         _emit_error('transition run invalid', exc)
@@ -78,7 +79,10 @@ def main(
 def _parser(command_name: str) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog=command_name,
-        description='Run a controlled transition transaction without side effects.',
+        description=(
+            'Run a controlled transition transaction; apply requires explicit local filesystem '
+            'runtime and never executes providers or mutation.'
+        ),
     )
     parser.add_argument(
         '--profile',
@@ -109,6 +113,14 @@ def _parser(command_name: str) -> argparse.ArgumentParser:
         default='summary',
         choices=('summary', 'json'),
         help='Output format.',
+    )
+    parser.add_argument(
+        '--filesystem-runtime',
+        action='store_true',
+        help=(
+            'For --effect-level apply, run explicit local proof commands and write local '
+            'evidence/chronicle/projection JSON.'
+        ),
     )
     parser.add_argument(
         '--allow-warnings',

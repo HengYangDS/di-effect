@@ -138,7 +138,9 @@ def _current_pack_entries() -> Tuple[TransitionPackCatalogEntry, ...]:
             manifest=build_governance_pack_manifest(),
             summary='Governance observe/advise transition planning pack.',
             limitations=(
-                'observe/advise only',
+                'apply limited to explicit local filesystem proof/evidence/chronicle closure',
+                'provider execution unsupported',
+                'provider persistence unsupported',
                 'mutation unsupported',
                 'rollback unsupported',
             ),
@@ -147,24 +149,27 @@ def _current_pack_entries() -> Tuple[TransitionPackCatalogEntry, ...]:
             manifest=build_pipeline_pack_manifest(),
             summary='Data pipeline capability pack over PipelineSpec, IR/CAS, and TransitionPlan.',
             limitations=(
-                'compile/planning support only',
+                'compile/planning support plus local apply evidence closure',
                 'provider execution not implied',
+                'mutation unsupported',
             ),
         ),
         TransitionPackCatalogEntry(
             manifest=build_orchestration_pack_manifest(),
             summary='Compiled orchestration capability pack over CompiledOrchestrationSource.',
             limitations=(
-                'compiled-source planning support only',
+                'compiled-source planning plus local apply evidence closure',
                 'scheduler execution not implied',
+                'mutation unsupported',
             ),
         ),
         TransitionPackCatalogEntry(
             manifest=build_projection_bundle_pack_manifest(),
             summary='Orchestration projection capability pack over provider projection bundles.',
             limitations=(
-                'projection planning support only',
+                'projection planning plus local apply evidence closure',
                 'provider persistence not implied',
+                'mutation unsupported',
             ),
         ),
     )

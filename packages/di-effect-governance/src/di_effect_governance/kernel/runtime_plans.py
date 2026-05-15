@@ -32,7 +32,7 @@ from di_effect_contracts.repo.transitions.runtime.plans import build_transition_
 _DEFAULT_GOVERNANCE_PACK_ID = 'governance'
 _DEFAULT_GOVERNANCE_MODE = 'observe'
 _SUPPORTED_GATE_MODES = ('observe', 'advise')
-_SUPPORTED_EFFECT_LEVELS = ('dry-run', 'advise')
+_SUPPORTED_EFFECT_LEVELS = ('dry-run', 'advise', 'apply')
 _UNSUPPORTED_GATE_ACTIONS = (
     'block',
     'auto',
@@ -107,6 +107,7 @@ def build_governance_pack_manifest(
     """Build the current LTS governance transition pack manifest."""
     merged_metadata = {
         'runtime.scope': 'planning',
+        'runtime.apply_closures': ('local-filesystem',),
         'runtime.mutation_modes': (),
     }
     if metadata:

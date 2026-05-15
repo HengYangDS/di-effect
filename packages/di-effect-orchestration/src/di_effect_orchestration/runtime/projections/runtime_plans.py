@@ -40,7 +40,7 @@ _PROJECTION_OWNER_SURFACE = (
     'packages/di-effect-orchestration/src/di_effect_orchestration/runtime/projection_bundle.py'
 )
 _SUPPORTED_GATE_MODES = ('observe', 'advise')
-_SUPPORTED_EFFECT_LEVELS = ('dry-run', 'advise')
+_SUPPORTED_EFFECT_LEVELS = ('dry-run', 'advise', 'apply')
 _UNSUPPORTED_GATE_ACTIONS = (
     'block',
     'auto',
@@ -151,6 +151,7 @@ def build_projection_bundle_pack_manifest(
     merged_metadata = {
         'capability.kind': 'orchestration-projection',
         'runtime.scope': 'projection',
+        'runtime.apply_closures': ('local-filesystem',),
     }
     if metadata:
         merged_metadata.update(metadata)

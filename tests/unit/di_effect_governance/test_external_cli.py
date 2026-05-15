@@ -85,7 +85,11 @@ def test_external_governance_cli_runs_profile_with_filesystem_runtime(
     assert output['runtime']['supported_modes'] == ['observe', 'advise']
     assert output['runtime']['mutation_supported'] is False
     assert output['runtime']['mutation_executed'] is False
+    assert output['runtime']['local_filesystem_runtime'] is True
     assert output['runtime']['proof_executed'] is True
+    assert output['runtime']['evidence_written'] is True
+    assert output['runtime']['chronicle_written'] is True
+    assert output['runtime']['projection_published'] is True
     assert output['adapter_refs']['proof']
     assert output['backend_refs'] == [
         'governance.runtime.planning',
@@ -124,6 +128,7 @@ def test_external_governance_cli_can_emit_compact_summary(
     assert 'subjects: project.quant.model' in output
     assert 'mutation: supported=False executed=False' in output
     assert 'proof: executed=True' in output
+    assert 'local_runtime: filesystem=True evidence=True chronicle=True projection=True' in output
 
 
 def test_external_governance_cli_runs_tracked_example_profile(

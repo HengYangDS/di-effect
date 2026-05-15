@@ -306,7 +306,11 @@ def _next_actions(
     if pack_id and not transition_profile.pack_id:
         plan_command = '{} --pack {}'.format(plan_command, pack_id)
         run_command = '{} --pack {}'.format(run_command, pack_id)
-    return (plan_command, run_command)
+    actions = [plan_command, run_command]
+    effect_levels = pack.effect_levels if pack is not None else ()
+    if 'apply' in _tokens(effect_levels) and transition_profile.command_refs:
+        actions.append('{} --effect-level apply --filesystem-runtime'.format(run_command))
+    return tuple(actions)
 
 
 def _load_profile_mapping(path: Path) -> Mapping[str, object]:

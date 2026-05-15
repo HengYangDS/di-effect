@@ -63,16 +63,27 @@ def transition_profile_scenario_defaults(value: object) -> Mapping[str, object]:
             'scenario_id': scenario_id,
             'scenario_summary': 'quant data-platform capability profile over current pipeline pack',
             'current_support': (
-                'profile-driven pipeline capability planning; target backends remain downstream'
+                'profile-driven pipeline and orchestration planning with local proof/evidence '
+                'apply closure; target data engines remain downstream'
             ),
             'pack_id': 'data-pipeline',
             'rail': 'capability',
             'profile_id': 'profile.quant-data-platform',
             'subject_refs': ('pipeline.quant.factor_model',),
-            'proof_set_ids': ('pipeline-contract-smoke',),
-            'command_refs': ('di-effect repo transition run --profile profile.json --mode advise',),
+            'proof_set_ids': (
+                'pipeline-contract-smoke',
+                'pipeline-runtime-plan-smoke',
+            ),
+            'command_refs': (
+                './di-effect test run --fast '
+                'tests/unit/di_effect_data/pipeline/plan/test_pipeline_runtime_plans.py '
+                'tests/unit/di_effect_orchestration/test_compiled_runtime_plans.py',
+            ),
             'evidence_sink_refs': ('var/evidence/quant-data-platform',),
             'allowed_interventions': ('observe', 'advise'),
+            'runtime_closure': 'local-filesystem',
+            'target_domain': 'quant-data-platform',
+            'provider_boundary': 'local proof/evidence closure only; no target engine execution',
         }
     return {
         'scenario_id': scenario_id,

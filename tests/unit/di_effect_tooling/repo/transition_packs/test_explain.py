@@ -107,6 +107,7 @@ def test_explain_external_governance_profile_path_is_static_gate_a_payload(
     assert payload['runtime_posture']['will_write_evidence'] is False
     assert payload['runtime_posture']['will_mutate'] is False
     assert 'mutation' in payload['runtime_posture']['unsupported_actions']
+    assert payload['next_actions'][-1].endswith('--effect-level apply --filesystem-runtime')
     assert payload['profile']['command_refs'] == ['pytest']
     assert payload['profile']['evidence_sink_refs'] == ['var/evidence']
 

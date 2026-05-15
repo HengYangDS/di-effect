@@ -37,7 +37,7 @@ _DEFAULT_PIPELINE_MODE = 'observe'
 _PIPELINE_CONTRACT_ID = 'pipeline-ir'
 _PIPELINE_OWNER_SURFACE = 'packages/di-effect-data/src/di_effect_data/pipeline/spec/core.py'
 _SUPPORTED_GATE_MODES = ('observe', 'advise')
-_SUPPORTED_EFFECT_LEVELS = ('dry-run', 'advise')
+_SUPPORTED_EFFECT_LEVELS = ('dry-run', 'advise', 'apply')
 _UNSUPPORTED_GATE_ACTIONS = (
     'block',
     'auto',
@@ -153,6 +153,7 @@ def build_pipeline_pack_manifest(
     merged_metadata = {
         'capability.kind': 'data-pipeline',
         'runtime.scope': 'compile',
+        'runtime.apply_closures': ('local-filesystem',),
     }
     if metadata:
         merged_metadata.update(metadata)

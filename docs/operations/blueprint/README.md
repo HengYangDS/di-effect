@@ -31,6 +31,7 @@ This directory provides four things:
    Map
 1. [`bp-025-kernel-convergence-and-residue-erasure.md`][ref-9]
 1. [`bp-026-tao-system-full-landing-plan.md`](bp-026-tao-system-full-landing-plan.md)
+1. [`bp-027-dual-rail-transition-runtime-closure.md`](bp-027-dual-rail-transition-runtime-closure.md)
 1. [`bp-032-convergence-velocity-and-close-first-execution-protocol.md`][ref-10]
 1. [`bp-008-execution-wave-status-and-next-batch.md`][ref-11]
 1. [`bp-016-acceptance-closeout-and-baseline-freeze.md`][ref-12]
