@@ -27,6 +27,15 @@ to backend-specific payloads or provider projections.
 - AND adapter export surfaces MUST consume the compiled source rather than replacing the transition
   artifact as semantic truth
 
+#### Scenario: adapter projections remain artifact refs
+
+- GIVEN one compiled source has been projected into provider-specific adapter payloads
+- WHEN the projection bundle is included in transition runtime planning
+- THEN projection names MUST be recorded as projection refs on a transition artifact tied to the
+  source IR/CAS hash
+- AND provider-native payloads MUST remain replaceable projections rather than durable semantic
+  ownership
+
 #### Scenario: evidence links to artifact hashes
 
 - GIVEN a capability run emits proof, lineage, telemetry, quality, or execution evidence

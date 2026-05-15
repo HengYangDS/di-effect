@@ -5,7 +5,7 @@
 ## Status
 
 - State: active
-- Progress: 43/49 completed
+- Progress: 47/53 completed
 - Last Updated: 2026-05-15
 
 ---
@@ -73,6 +73,10 @@
   provider adapter projection.
 - [x] 3.10 Add external project governance profile contracts for project shape, subject maps,
   policy, proof, evidence sinks, and transition-profile projection.
+- [x] 3.11 Add an external project governance observe/advise runtime bridge that turns an external
+  profile into governance intent, subject resolution, runtime profile, and planning outcome.
+- [x] 3.12 Add an orchestration projection-bundle planning-to-runtime bridge that lowers provider
+  projection bundles into transition plans and artifacts before provider execution.
 
 ---
 
@@ -102,6 +106,10 @@
   and module-layout checks for the orchestration capability bridge.
 - [x] 4.17 Run targeted external governance profile tests plus ruff, py36, governed Python, and
   module-layout checks for the external profile contracts.
+- [x] 4.18 Run targeted external governance runtime tests plus ruff, py36, governed Python, and
+  module-layout checks for the external runtime bridge.
+- [x] 4.19 Run targeted projection-bundle runtime-plan tests plus ruff, py36, governed Python, and
+  module-layout checks for the orchestration projection bridge.
 
 ---
 
@@ -113,8 +121,8 @@
 - [ ] 5.3 Extend `GovernanceTransitionRuntime` from the current observe/advise planning envelope
   to scanner, proof-runner, evidence-publisher, Chronicle-publisher, and projection-publisher
   adapters.
-- [ ] 5.4 Extend capability pack manifests and profile resolution from the current data pipeline and
-  compiled orchestration source lowering path through adapter projections and evidence sinks.
-- [ ] 5.5 Connect external project governance profiles to subject resolution, CLI/MCP surfaces, and
-  observe-mode runtime on one non-`di-effect` project fixture.
+- [ ] 5.4 Extend capability pack manifests and profile resolution from the current data pipeline,
+  compiled orchestration source, and projection bundle lowering path through evidence sinks.
+- [ ] 5.5 Connect external project governance runtime to CLI/MCP surfaces and a filesystem-backed
+  non-`di-effect` project fixture.
 - [ ] 5.6 Open post-LTS P312 bridge branch only after Gate A freeze criteria are met.

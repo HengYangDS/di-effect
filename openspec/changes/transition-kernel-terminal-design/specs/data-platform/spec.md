@@ -49,6 +49,15 @@ envelope, plan compilation, orchestration source compilation, and adapter projec
 - AND Airflow, Dagster, Prefect, DolphinScheduler, or other provider payloads MUST remain adapter
   projections after that compiled-source transition boundary
 
+#### Scenario: adapter projection bundle lowers before provider execution
+
+- GIVEN a compiled orchestration source has been projected into one or more adapter payloads
+- WHEN the projection bundle is normalized for runtime planning
+- THEN it MUST lower into a transition plan with projection subject refs, projection contract ids,
+  owner surfaces, artifact hashes, projection refs, proof ids, profile context, and pack metadata
+- AND provider scheduler execution MUST remain out of scope until a later runtime adapter, evidence
+  sink, and rollback proof are implemented
+
 #### Scenario: capability pack manifest describes current LTS support
 
 - GIVEN the current data pipeline capability pack is exposed through runtime planning

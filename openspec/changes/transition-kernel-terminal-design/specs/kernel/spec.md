@@ -59,6 +59,16 @@ and pack context without requiring users to understand package topology or backe
   metadata
 - AND the projection MUST NOT scan, mutate, execute commands, or write evidence by itself
 
+#### Scenario: external project governance reaches observe planning runtime
+
+- GIVEN an external governance profile has roots, subject ids, owner surfaces, proof commands, and
+  evidence sink refs
+- WHEN the profile is run in observe or advise mode
+- THEN the runtime MUST build a governance intent, resolve profile-backed subjects, apply the
+  transition profile, select replay commands, and return a transition outcome
+- AND the runtime MUST continue to mark scanning, mutation, proof execution, evidence writing, and
+  Chronicle persistence as not executed until adapters are implemented and proven
+
 ### Requirement: Current Epoch Keeps LTS Topology Separate From Terminal Topology
 
 The kernel MUST keep py36+ LTS implementation truth separate from P312 terminal target design until
