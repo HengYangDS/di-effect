@@ -592,6 +592,16 @@ and evidence rather than package topology.
 - AND the capsule MUST NOT execute profiles, proofs, providers, filesystem adapters, branch
   operations, or mutations
 
+#### Scenario: catalog and readiness project capability contracts without executing runtime
+
+- GIVEN current capability pack manifests are available
+- WHEN `di-effect repo transition packs --rail capability --output json` or
+  `di-effect repo transition readiness --rail capability --output json` is invoked
+- THEN the payload MUST include capability-pack contract projections derived from the manifests
+- AND the projection MUST remain read-only
+- AND the command MUST NOT execute profiles, proofs, providers, filesystem adapters, branch
+  operations, or mutations
+
 ### Requirement: Gate A Profiles Are Statically Explainable
 
 The kernel command plane MUST provide a static explanation surface for Gate A transition profiles so

@@ -215,6 +215,14 @@ to the current subject and proof closure.
 - AND it MUST reference validation commands and blocked runtime actions explicitly
 - AND deeper readiness details MUST remain available through the full readiness command
 
+#### Scenario: readiness capsule carries capability contract refs
+
+- GIVEN an agent continues the capability-pack-generalization slice from a readiness capsule
+- WHEN it invokes `di-effect repo transition readiness --capsule --rail capability --output json`
+- THEN each capability pack ref MUST include the capability-pack contract id
+- AND it MUST include the runtime-plan boundary and required authoring fields
+- AND deeper manifest details MUST remain available through the full catalog and readiness commands
+
 ### Requirement: Human Gates Are Explicit And Sparse
 
 Agentic surfaces MUST ask humans only at judgment, authority, destructive, security, public API,

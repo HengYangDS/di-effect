@@ -8,6 +8,12 @@ import pytest
 
 from di_effect_contracts.repo.transitions.runtime.artifacts import build_transition_artifact
 from di_effect_contracts.repo.transitions.runtime.artifacts import coerce_transition_artifacts
+from di_effect_contracts.repo.transitions.runtime.context.capability_packs import (
+    CAPABILITY_PACK_CONTRACT_SCHEMA_VERSION,
+)
+from di_effect_contracts.repo.transitions.runtime.context.capability_packs import (
+    build_capability_pack_contract,
+)
 from di_effect_contracts.repo.transitions.runtime.context.profiles import (
     apply_transition_runtime_context,
 )
@@ -188,6 +194,55 @@ def test_transition_profile_and_pack_manifest_apply_runtime_context() -> None:
     assert pack.to_dict()['evidence_sink_refs'] == ['pack-evidence']
     assert pack.to_dict()['supported_modes'] == []
     assert pack.to_dict()['effect_levels'] == ['dry-run', 'advise']
+
+
+def test_capability_pack_contract_projects_authoring_boundary() -> None:
+    pack = build_transition_pack_manifest(
+        pack_id='data-pipeline',
+        rail='capability',
+        subject_kinds=['pipeline'],
+        contract_ids=['pipeline-ir'],
+        owner_surfaces=['packages/di-effect-data/src/di_effect_data/pipeline/spec/core.py'],
+        entrypoint_refs=['di_effect_data.pipeline.plan.compiler.compile_pipeline'],
+        supported_modes=['observe', 'advise'],
+        unsupported_actions=['provider_execution', 'mutation'],
+        effect_levels=['dry-run', 'advise', 'apply'],
+        required_profile_fields=['profile_id', 'subject_refs'],
+        optional_profile_fields=['proof_set_ids', 'evidence_sink_refs'],
+        proof_set_ids=['pipeline-proof'],
+        evidence_sink_refs=['var/evidence/pipeline'],
+        metadata={'capability.kind': 'data-pipeline'},
+    )
+
+    contract = build_capability_pack_contract(pack)
+    payload = contract.to_dict()
+
+    assert payload['schema_version'] == CAPABILITY_PACK_CONTRACT_SCHEMA_VERSION
+    assert payload['scope'] == 'current-lts-capability-authoring-contract'
+    assert payload['contract_id'] == 'capability-pack-contract.data-pipeline'
+    assert payload['status'] == 'current-lts-local-closure'
+    assert payload['runtime_plan_boundary'] == 'provider-neutral-transition-plan'
+    assert payload['authoring_contract']['required_profile_fields'] == [
+        'profile_id',
+        'subject_refs',
+    ]
+    assert payload['owned_semantics']['entrypoint_refs'] == [
+        'di_effect_data.pipeline.plan.compiler.compile_pipeline'
+    ]
+    assert payload['unsupported_actions'] == ['provider_execution', 'mutation']
+    assert 'target-data-engine' in payload['downstream_boundaries']
+    assert payload['metadata']['support.epoch'] == 'py36+ LTS'
+    assert payload['metadata']['capability.kind'] == 'data-pipeline'
+
+
+def test_capability_pack_contract_rejects_governance_pack() -> None:
+    pack = build_transition_pack_manifest(
+        pack_id='governance',
+        rail='governance',
+    )
+
+    with pytest.raises(ValueError, match='requires capability rail'):
+        build_capability_pack_contract(pack)
 
 
 def test_transition_profile_coercion_accepts_mapping_rows() -> None:

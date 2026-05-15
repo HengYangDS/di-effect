@@ -46,6 +46,15 @@ def test_transition_pack_catalog_payload_is_stable_and_discovery_only() -> None:
         assert pack['provider_membrane']['status'] == 'provider-blocked'
         assert pack['provider_membrane']['provider_execution_supported'] is False
         assert pack['provider_membrane']['mutation_supported'] is False
+        if pack['rail'] == 'capability':
+            assert pack['capability_contract']['contract_id'].startswith(
+                'capability-pack-contract.'
+            )
+            assert pack['capability_contract']['runtime_plan_boundary'] == (
+                'provider-neutral-transition-plan'
+            )
+        else:
+            assert pack['capability_contract'] == {}
 
 
 def test_transition_pack_catalog_filters_capability_rail() -> None:
@@ -57,6 +66,9 @@ def test_transition_pack_catalog_filters_capability_rail() -> None:
         'data-pipeline',
         'orchestration-compiled-source',
         'orchestration-projection',
+    }
+    assert {pack['capability_contract']['status'] for pack in payload['packs']} == {
+        'current-lts-local-closure'
     }
 
 

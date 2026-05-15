@@ -59,6 +59,13 @@ def test_transition_readiness_pack_rows_are_honest_about_unsupported_actions() -
     assert pack['current_support']['provider_execution'] is False
     assert pack['current_support']['mutation'] is False
     assert pack['provider_membrane']['status'] == 'local-closure-only'
+    assert pack['capability_contract']['contract_id'] == ('capability-pack-contract.data-pipeline')
+    assert pack['capability_contract']['authoring_contract']['required_profile_fields'] == [
+        'profile_id',
+        'rail',
+        'pack_id',
+        'subject_refs',
+    ]
     assert 'provider_execution' in pack['unsupported_actions']
     assert pack['target_boundary']['status'] == 'target-design-not-current-support'
 
@@ -106,6 +113,17 @@ def test_transition_readiness_capsule_selects_capability_slice() -> None:
     assert capsule['current_state']['governance_pack_count'] == 0
     assert capsule['current_state']['capability_pack_count'] == 3
     assert {row['rail'] for row in capsule['pack_refs']} == {'capability'}
+    assert {row['runtime_plan_boundary'] for row in capsule['pack_refs']} == {
+        'provider-neutral-transition-plan'
+    }
+    assert {row['capability_contract_id'] for row in capsule['pack_refs']} == {
+        'capability-pack-contract.data-pipeline',
+        'capability-pack-contract.orchestration-compiled-source',
+        'capability-pack-contract.orchestration-projection',
+    }
+    assert {tuple(row['authoring_required']) for row in capsule['pack_refs']} == {
+        ('profile_id', 'rail', 'pack_id', 'subject_refs')
+    }
 
 
 def test_transition_readiness_capsule_summary_is_bounded() -> None:

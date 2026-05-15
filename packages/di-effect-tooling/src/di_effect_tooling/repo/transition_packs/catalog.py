@@ -17,6 +17,9 @@ from typing import Tuple
 
 from di_effect_compat.runtime.attrs import field
 from di_effect_compat.runtime.attrs import frozen
+from di_effect_contracts.repo.transitions.runtime.context.capability_packs import (
+    build_capability_pack_contract,
+)
 from di_effect_contracts.repo.transitions.runtime.context.profiles import TransitionPackManifest
 from di_effect_contracts.repo.transitions.runtime.context.providers import (
     build_transition_provider_membrane,
@@ -54,6 +57,7 @@ class TransitionPackCatalogEntry:
         """Return a JSON-friendly catalog row."""
         payload = self.manifest.to_dict()
         payload['provider_membrane'] = _provider_membrane_payload(self.manifest)
+        payload['capability_contract'] = _capability_contract_payload(self.manifest)
         payload.update(
             {
                 'summary': self.summary,
@@ -189,6 +193,15 @@ def _provider_membrane_payload(manifest: TransitionPackManifest) -> Mapping[str,
         rail=manifest.rail,
         unsupported_actions=manifest.unsupported_actions,
         boundary_refs=manifest.entrypoint_refs,
+        metadata={'source': 'transition-pack-catalog'},
+    ).to_dict()
+
+
+def _capability_contract_payload(manifest: TransitionPackManifest) -> Mapping[str, object]:
+    if manifest.rail != 'capability':
+        return {}
+    return build_capability_pack_contract(
+        manifest,
         metadata={'source': 'transition-pack-catalog'},
     ).to_dict()
 

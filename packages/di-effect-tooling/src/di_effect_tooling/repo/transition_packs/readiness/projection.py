@@ -15,6 +15,9 @@ from typing import Iterable
 from typing import Mapping
 from typing import Tuple
 
+from di_effect_contracts.repo.transitions.runtime.context.capability_packs import (
+    build_capability_pack_contract,
+)
 from di_effect_contracts.repo.transitions.runtime.context.providers import (
     build_transition_provider_membrane,
 )
@@ -311,6 +314,7 @@ def _pack_readiness(entry: object) -> Mapping[str, object]:
         'effect_levels': list(manifest.effect_levels),
         'supported_modes': list(manifest.supported_modes),
         'current_support': current_support,
+        'capability_contract': _capability_contract_payload(manifest),
         'provider_membrane': membrane_payload,
         'unsupported_actions': _sorted_tokens(
             _UNSUPPORTED_RUNTIME_ACTIONS,
@@ -396,6 +400,7 @@ def _capsule_pack_refs(packs: Tuple[Mapping[str, object], ...]) -> list:
     rows = []
     for pack in packs:
         current = _mapping(pack.get('current_support'))
+        contract = _mapping(pack.get('capability_contract'))
         rows.append(
             {
                 'pack_id': pack.get('pack_id') or '',
@@ -405,6 +410,12 @@ def _capsule_pack_refs(packs: Tuple[Mapping[str, object], ...]) -> list:
                 'provider_execution': bool(current.get('provider_execution')),
                 'mutation': bool(current.get('mutation')),
                 'next_slice_id': pack.get('next_slice_id') or '',
+                'capability_contract_id': contract.get('contract_id') or '',
+                'runtime_plan_boundary': contract.get('runtime_plan_boundary') or '',
+                'authoring_required': list(
+                    _mapping(contract.get('authoring_contract')).get('required_profile_fields')
+                    or []
+                ),
             }
         )
     return rows
@@ -419,6 +430,15 @@ def _capsule_validation_commands() -> list:
         './di-effect repo check portability py36 '
         'packages/di-effect-tooling/src/di_effect_tooling/repo/transition_packs/readiness',
     ]
+
+
+def _capability_contract_payload(manifest: object) -> Mapping[str, object]:
+    if getattr(manifest, 'rail', '') != 'capability':
+        return {}
+    return build_capability_pack_contract(
+        manifest,
+        metadata={'source': 'transition-readiness'},
+    ).to_dict()
 
 
 def _capsule_next_action(
