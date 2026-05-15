@@ -5,7 +5,7 @@
 ## Status
 
 - State: active
-- Progress: 51/57 completed
+- Progress: 53/59 completed
 - Last Updated: 2026-05-15
 
 ---
@@ -83,6 +83,8 @@
 - [x] 3.14 Pass optional governance runtime adapters through the external project governance runtime
   builder and runner so non-`di-effect` project profiles can use the same observe/advise adapter
   boundary.
+- [x] 3.15 Add a local filesystem evidence-publisher adapter that writes `EvidenceBundle` JSON only
+  when explicitly injected into the observe/advise governance runtime.
 
 ---
 
@@ -119,6 +121,8 @@
 - [x] 4.20 Run targeted governance runtime adapter tests plus ruff, py36, governed Python,
   module-layout, OpenSpec validation, and diff hygiene checks.
 - [x] 4.21 Run targeted external governance adapter passthrough tests plus ruff, py36, governed
+  Python, module-layout, OpenSpec validation, and diff hygiene checks.
+- [x] 4.22 Run targeted filesystem evidence-publisher adapter tests plus ruff, py36, governed
   Python, module-layout, OpenSpec validation, and diff hygiene checks.
 
 ---

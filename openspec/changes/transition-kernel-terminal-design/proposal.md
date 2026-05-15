@@ -61,6 +61,8 @@ In scope:
 - add an optional governance observe/advise runtime adapter boundary for injected scanner,
   proof-runner, evidence-publisher, Chronicle-publisher, and projection-publisher implementations
   that return refs without adding built-in mutation, rollback, or provider persistence;
+- add a local filesystem evidence-publisher adapter that persists `EvidenceBundle` JSON only when
+  explicitly injected into the observe/advise runtime;
 - extend governance and data runtime-plan bridges so profiles and pack manifests can resolve mode,
   proof, pack, profile, and metadata context;
 - add external project governance profile contracts for project shape, subject maps, policy, proof,
@@ -149,6 +151,7 @@ None. The terminal design extends existing kernel, agent, coordination, data, an
   - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/runs.py`
   - `packages/di-effect-data/src/di_effect_data/pipeline/plan/runtime_plans.py`
   - `packages/di-effect-governance/src/di_effect_governance/kernel/adapters/__init__.py`
+  - `packages/di-effect-governance/src/di_effect_governance/kernel/adapters/filesystem.py`
   - `packages/di-effect-governance/src/di_effect_governance/kernel/adapters/runtime.py`
   - `packages/di-effect-governance/src/di_effect_governance/kernel/external/__init__.py`
   - `packages/di-effect-governance/src/di_effect_governance/kernel/external/runtime.py`
@@ -163,6 +166,7 @@ None. The terminal design extends existing kernel, agent, coordination, data, an
   - `tests/unit/di_effect_governance/test_kernel_runtime_plans.py`
   - `tests/unit/di_effect_orchestration/test_compiled_runtime_plans.py`
   - `tests/unit/di_effect_governance/test_external_runtime.py`
+  - `tests/unit/di_effect_governance/test_runtime_filesystem_adapters.py`
   - `tests/unit/di_effect_orchestration/test_projection_runtime_plans.py`
 
 - Current documentation evidence used:
@@ -190,8 +194,8 @@ None. The terminal design extends existing kernel, agent, coordination, data, an
 - Interfaces, migrations, or operational risks:
 
   - This change raises the bar for evidence-backed design and implements only the planning runtime
-    plus an explicit optional ref adapter boundary, not concrete repository scanners, proof runners,
-    Chronicle writers, or projection publishers.
+    plus an explicit optional ref adapter boundary and one local filesystem evidence publisher, not
+    concrete repository scanners, proof runners, Chronicle writers, or projection publishers.
   - Current governance support must continue to be described as planning-first until execution,
     proof, Chronicle persistence, and projection have default governed implementations rather than
     injected adapters.
