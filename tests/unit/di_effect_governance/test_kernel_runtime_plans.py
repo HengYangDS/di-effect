@@ -4,14 +4,79 @@
 # Imports
 # ============================================================================
 
+from di_effect_contracts.repo.governance.kernel.errors import build_governance_error
 from di_effect_contracts.repo.governance.kernel.intents import build_governance_intent
 from di_effect_contracts.repo.governance.kernel.plans import build_governance_plan
 from di_effect_contracts.repo.governance.kernel.subjects import build_governance_subject
 from di_effect_contracts.repo.transitions.runtime.context.profiles import build_transition_profile
+from di_effect_core.result.base import Result
+from di_effect_governance.kernel.adapters.runtime import GovernanceRuntimeAdapters
 from di_effect_governance.kernel.effects import GovernanceEffectEnv
 from di_effect_governance.kernel.runtime import GovernanceTransitionRuntime
 from di_effect_governance.kernel.runtime_plans import build_governance_pack_manifest
 from di_effect_governance.kernel.runtime_plans import build_governance_runtime_plan
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+class _StateScanner:
+    def scan_state(self, plan):
+        return {'refs': ['scan://repo.kernel/changed-state']}
+
+
+class _ProofRunner:
+    def run_proofs(self, plan, evidence_bundle):
+        return Result.success(['proof://repo.kernel/layout'])
+
+
+class _EvidencePublisher:
+    def publish_evidence(self, evidence_bundle):
+        return 'evidence://repo.kernel/bundle'
+
+
+class _ChroniclePublisher:
+    def publish_chronicle(self, chronicle_event):
+        return ('chronicle://repo.kernel/event',)
+
+
+class _ProjectionPublisher:
+    def publish_projection(self, outcome):
+        return {'ref': 'projection://repo.kernel/view'}
+
+
+class _ExplodingProofRunner:
+    def run_proofs(self, plan, evidence_bundle):
+        raise RuntimeError('proof runner unavailable')
+
+
+class _FailingEvidencePublisher:
+    def publish_evidence(self, evidence_bundle):
+        return Result.failure(
+            build_governance_error(
+                'adapter.evidence_denied',
+                'evidence sink rejected the bundle',
+                stage='evidence',
+            )
+        )
+
+
+def _repo_kernel_subject():
+    return build_governance_subject(
+        subject_id='repo.kernel',
+        owner_surface='system/tao.md',
+        proof_set_ids=['kernel-governance'],
+    )
+
+
+def _repo_kernel_intent():
+    return build_governance_intent(
+        stage='commit',
+        subject_ids=['repo.kernel'],
+        reuse_decision='extend',
+    )
+
 
 # ============================================================================
 # Tests
@@ -96,16 +161,8 @@ def test_build_governance_runtime_plan_applies_profile_and_pack_manifest() -> No
 
 
 def test_governance_transition_runtime_builds_observe_advise_outcome() -> None:
-    subject = build_governance_subject(
-        subject_id='repo.kernel',
-        owner_surface='system/tao.md',
-        proof_set_ids=['kernel-governance'],
-    )
-    intent = build_governance_intent(
-        stage='commit',
-        subject_ids=['repo.kernel'],
-        reuse_decision='extend',
-    )
+    subject = _repo_kernel_subject()
+    intent = _repo_kernel_intent()
     runtime = GovernanceTransitionRuntime(
         GovernanceEffectEnv(subject_resolver=lambda _intent: [subject]),
         replay_commands=['./di-effect repo check layout module-layout --changed-only'],
@@ -121,8 +178,79 @@ def test_governance_transition_runtime_builds_observe_advise_outcome() -> None:
     assert outcome.evidence_bundle.replay_commands == (
         './di-effect repo check layout module-layout --changed-only',
     )
+    assert outcome.evidence_bundle.evidence_refs == ()
+    assert outcome.run.metadata.to_dict()['proof.executed'] is False
     assert outcome.chronicle_event.to_dict()['event'] == 'governance.transition.advised'
     assert outcome.notes == 'planning runtime completed without mutation or proof execution'
+
+
+def test_governance_transition_runtime_invokes_optional_runtime_adapters() -> None:
+    subject = _repo_kernel_subject()
+    runtime = GovernanceTransitionRuntime(
+        GovernanceEffectEnv(subject_resolver=lambda _intent: [subject]),
+        runtime_adapters=GovernanceRuntimeAdapters(
+            state_scanner=_StateScanner(),
+            proof_runner=_ProofRunner(),
+            evidence_publisher=_EvidencePublisher(),
+            chronicle_publisher=_ChroniclePublisher(),
+            projection_publisher=_ProjectionPublisher(),
+        ),
+    )
+
+    result = runtime.run_intent(_repo_kernel_intent(), mode='observe')
+
+    assert result.is_success()
+    outcome = result.unwrap()
+    assert outcome.evidence_bundle.evidence_refs == (
+        'scan://repo.kernel/changed-state',
+        'proof://repo.kernel/layout',
+        'evidence://repo.kernel/bundle',
+        'chronicle://repo.kernel/event',
+        'projection://repo.kernel/view',
+    )
+    assert outcome.run.backend_refs == (
+        'governance.runtime.planning',
+        'mode.observe',
+        'governance.adapter.scanner',
+        'governance.adapter.proof',
+        'governance.adapter.evidence',
+        'governance.adapter.chronicle',
+        'governance.adapter.projection',
+    )
+    assert outcome.run.metadata.to_dict()['scanner.executed'] is True
+    assert outcome.run.metadata.to_dict()['proof.executed'] is True
+    assert outcome.metadata.to_dict()['projection.refs'] == ('projection://repo.kernel/view',)
+
+
+def test_governance_transition_runtime_adapter_exception_returns_governance_error() -> None:
+    subject = _repo_kernel_subject()
+    runtime = GovernanceTransitionRuntime(
+        GovernanceEffectEnv(subject_resolver=lambda _intent: [subject]),
+        runtime_adapters=GovernanceRuntimeAdapters(proof_runner=_ExplodingProofRunner()),
+    )
+
+    result = runtime.run_intent(_repo_kernel_intent(), mode='observe')
+
+    assert result.is_failure()
+    assert result.error.code == 'governance.runtime_adapter_exception'
+    assert result.error.stage == 'prove'
+    assert result.error.details.to_dict()['exception_type'] == 'RuntimeError'
+
+
+def test_governance_transition_runtime_adapter_failure_returns_governance_error() -> None:
+    subject = _repo_kernel_subject()
+    runtime = GovernanceTransitionRuntime(
+        GovernanceEffectEnv(subject_resolver=lambda _intent: [subject]),
+        runtime_adapters=GovernanceRuntimeAdapters(
+            evidence_publisher=_FailingEvidencePublisher(),
+        ),
+    )
+
+    result = runtime.run_intent(_repo_kernel_intent(), mode='observe')
+
+    assert result.is_failure()
+    assert result.error.code == 'adapter.evidence_denied'
+    assert result.error.stage == 'evidence'
 
 
 def test_governance_transition_runtime_rejects_mutation_modes_for_now() -> None:

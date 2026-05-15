@@ -5,7 +5,7 @@
 ## Status
 
 - State: active
-- Progress: 47/53 completed
+- Progress: 49/55 completed
 - Last Updated: 2026-05-15
 
 ---
@@ -77,6 +77,9 @@
   profile into governance intent, subject resolution, runtime profile, and planning outcome.
 - [x] 3.12 Add an orchestration projection-bundle planning-to-runtime bridge that lowers provider
   projection bundles into transition plans and artifacts before provider execution.
+- [x] 3.13 Add optional governance observe/advise runtime adapters for state scanning, proof
+  running, evidence publishing, Chronicle publishing, and projection publishing as injected
+  ref-emitting boundaries after planning outcome construction.
 
 ---
 
@@ -110,6 +113,8 @@
   module-layout checks for the external runtime bridge.
 - [x] 4.19 Run targeted projection-bundle runtime-plan tests plus ruff, py36, governed Python, and
   module-layout checks for the orchestration projection bridge.
+- [x] 4.20 Run targeted governance runtime adapter tests plus ruff, py36, governed Python,
+  module-layout, OpenSpec validation, and diff hygiene checks.
 
 ---
 
@@ -118,9 +123,9 @@
 - [ ] 5.1 Close or explicitly retain existing clean task worktrees by operator decision; keep
   `design-prep` as quarry until extracted material is fully judged.
 - [ ] 5.2 Land coordination carrier/preflight closeout before mutation-capable governance.
-- [ ] 5.3 Extend `GovernanceTransitionRuntime` from the current observe/advise planning envelope
-  to scanner, proof-runner, evidence-publisher, Chronicle-publisher, and projection-publisher
-  adapters.
+- [ ] 5.3 Implement concrete repository and external-project scanner, proof-runner,
+  evidence-publisher, Chronicle-publisher, and projection-publisher adapters behind the optional
+  governance runtime adapter boundary.
 - [ ] 5.4 Extend capability pack manifests and profile resolution from the current data pipeline,
   compiled orchestration source, and projection bundle lowering path through evidence sinks.
 - [ ] 5.5 Connect external project governance runtime to CLI/MCP surfaces and a filesystem-backed

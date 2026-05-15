@@ -504,7 +504,7 @@ The next runtime object is:
 GovernanceTransitionRuntime
 ```
 
-It composes:
+The current LTS implementation composes the safe observe/advise envelope:
 
 ```text
 intent
@@ -512,6 +512,18 @@ intent
   -> decide reuse
   -> select proof
   -> build plan
+  -> build TransitionPlan
+  -> build TransitionRun
+  -> build EvidenceBundle
+  -> build Chronicle-ready TransitionOutcome
+  -> optionally invoke injected runtime adapters
+  -> merge adapter refs into outcome evidence and metadata
+```
+
+The terminal mutation-capable path extends that envelope:
+
+```text
+planned outcome
   -> scan current state
   -> mutate or advise
   -> run proof
@@ -533,6 +545,11 @@ Runtime adapters:
 | `EvidencePublisher` | emit replayable evidence bundle |
 | `ChroniclePublisher` | record judged fact |
 | `ProjectionPublisher` | update disposable views |
+
+Current LTS code only provides the optional ref-emitting adapter invocation boundary for
+`StateScanner`, `ProofRunner`, `EvidencePublisher`, `ChroniclePublisher`, and
+`ProjectionPublisher`. It does not provide concrete repository scanners, proof runners, Chronicle
+writers, projection publishers, mutation adapters, rollback, block mode, or auto mode.
 
 Modes:
 
@@ -776,11 +793,12 @@ Expected effort:
 
 Actions:
 
-1. implement `GovernanceTransitionRuntime`;
-1. compose existing planning Effect;
-1. add scanner, proof selector, proof runner, evidence publisher, Chronicle publisher interfaces;
-1. implement observe and advise modes;
-1. keep block and auto behind preflight closeout.
+1. keep `GovernanceTransitionRuntime` as the observe/advise runtime envelope;
+1. compose existing planning Effect before any adapter invocation;
+1. use the optional adapter boundary for scanner, proof-runner, evidence-publisher,
+   Chronicle-publisher, and projection-publisher implementations;
+1. implement concrete repo and external-project adapters behind that boundary;
+1. keep mutation adapters, block mode, and auto mode behind preflight closeout and rollback proof.
 
 Expected effort:
 

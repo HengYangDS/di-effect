@@ -66,8 +66,9 @@ and pack context without requiring users to understand package topology or backe
 - WHEN the profile is run in observe or advise mode
 - THEN the runtime MUST build a governance intent, resolve profile-backed subjects, apply the
   transition profile, select replay commands, and return a transition outcome
-- AND the runtime MUST continue to mark scanning, mutation, proof execution, evidence writing, and
-  Chronicle persistence as not executed until adapters are implemented and proven
+- AND the runtime MUST continue to mark mutation as not executed
+- AND scanner, proof, evidence, Chronicle, and projection execution MUST remain not executed unless
+  explicit observe/advise runtime adapters are injected and return refs
 
 ### Requirement: Current Epoch Keeps LTS Topology Separate From Terminal Topology
 
@@ -123,9 +124,21 @@ The kernel MUST distinguish planning support from full governance runtime suppor
 
 - GIVEN a governance runtime can lower a `GovernancePlan` into `TransitionPlan`,
   `TransitionRun`, `EvidenceBundle`, and `TransitionOutcome` records
-- WHEN that runtime does not execute scanners, mutation adapters, proof runners, Chronicle writers,
-  or projection publishers
+- WHEN that runtime has no explicit scanner, proof-runner, Chronicle-writer, or
+  projection-publisher adapters injected
 - THEN its output MUST record the runtime scope as planning
 - AND it MUST explicitly mark mutation and proof execution as not executed
 - AND block or auto behavior MUST remain unsupported until coordination preflight and rollback
   evidence are closed
+
+#### Scenario: optional observe and advise adapters remain explicit and ref-based
+
+- GIVEN a governance runtime has explicit scanner, proof-runner, evidence-publisher,
+  Chronicle-publisher, or projection-publisher adapters injected
+- WHEN observe or advise planning succeeds
+- THEN adapter invocation MUST happen only after the planning outcome exists
+- AND adapter outputs MUST be represented as refs merged into the evidence bundle, run backend refs,
+  and outcome metadata
+- AND missing adapters MUST preserve planning-only behavior
+- AND injected adapters MUST NOT enable mutation, block mode, auto mode, rollback, or provider
+  persistence as default runtime behavior

@@ -1,11 +1,11 @@
 """Governance transition runtime composition.
 
-Responsibility: compose governance planning with transition runtime records for observe/advise
-execution envelopes.
+Responsibility: compose governance planning with transition runtime records and optional
+observe/advise adapter invocation.
 Usage: import from CLI, MCP, CI, or agent surfaces that need a provider-neutral governance runtime
 boundary.
-Boundary: observe/advise planning closure only; no mutation, proof execution, Chronicle write, or
-projection publishing.
+Boundary: observe/advise runtime envelope only; no built-in mutation, scanner, proof runner,
+Chronicle writer, projection publisher, or rollback behavior.
 """
 
 # ============================================================================
@@ -40,6 +40,10 @@ from di_effect_contracts.repo.transitions.runtime.outcomes import build_transiti
 from di_effect_contracts.repo.transitions.runtime.runs import build_transition_run
 from di_effect_core.result.base import Result
 
+from .adapters.runtime import GovernanceRuntimeAdapterResult
+from .adapters.runtime import GovernanceRuntimeAdapters
+from .adapters.runtime import apply_governance_runtime_adapter_result
+from .adapters.runtime import run_governance_runtime_adapters
 from .effects import GovernanceEffectEnv
 from .effects import plan_governance_transition
 from .runtime_plans import build_governance_pack_manifest
@@ -59,11 +63,12 @@ _UNSUPPORTED_MODE_CODE = 'governance.runtime_mode_unsupported'
 
 @frozen
 class GovernanceTransitionRuntime:
-    """Observe/advise runtime envelope for governed transition planning."""
+    """Observe/advise runtime envelope for governed transition planning and optional adapters."""
 
     env: GovernanceEffectEnv
     profile: Optional[TransitionProfile] = None
     pack_manifest: Optional[TransitionPackManifest] = None
+    runtime_adapters: Optional[GovernanceRuntimeAdapters] = None
     replay_commands: Tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
@@ -76,6 +81,7 @@ class GovernanceTransitionRuntime:
         mode: str = 'observe',
         profile: Optional[TransitionProfile] = None,
         pack_manifest: Optional[TransitionPackManifest] = None,
+        runtime_adapters: Optional[GovernanceRuntimeAdapters] = None,
         replay_commands: object = None,
         metadata: Optional[Mapping[str, object]] = None,
     ) -> Result[GovernanceError, TransitionOutcome]:
@@ -93,6 +99,7 @@ class GovernanceTransitionRuntime:
             )
         selected_profile = profile or self.profile
         selected_pack = pack_manifest or self.pack_manifest or build_governance_pack_manifest()
+        selected_adapters = runtime_adapters or self.runtime_adapters
         selected_replay_commands = _merge_runtime_tokens(self.replay_commands, replay_commands)
         return (
             plan_governance_transition(intent)
@@ -105,6 +112,12 @@ class GovernanceTransitionRuntime:
                     pack_manifest=selected_pack,
                     replay_commands=selected_replay_commands,
                     metadata=metadata,
+                )
+            )
+            .flat_map(
+                lambda outcome: _runtime_adapters_outcome_result(
+                    outcome,
+                    adapters=selected_adapters,
                 )
             )
         )
@@ -142,6 +155,45 @@ def _runtime_outcome_result(
                 str(exc),
                 stage='run',
                 subject_ids=plan.transition_contract.get('subject_ids', []),
+                details={'exception_type': type(exc).__name__},
+            )
+        )
+
+
+def _runtime_adapters_outcome_result(
+    outcome: TransitionOutcome,
+    *,
+    adapters: Optional[GovernanceRuntimeAdapters],
+) -> Result[GovernanceError, TransitionOutcome]:
+    if adapters is None:
+        return Result.success(outcome)
+    return run_governance_runtime_adapters(outcome, adapters).flat_map(
+        lambda adapter_result: _apply_runtime_adapter_result(
+            outcome,
+            adapter_result=adapter_result,
+        )
+    )
+
+
+def _apply_runtime_adapter_result(
+    outcome: TransitionOutcome,
+    *,
+    adapter_result: GovernanceRuntimeAdapterResult,
+) -> Result[GovernanceError, TransitionOutcome]:
+    try:
+        return Result.success(
+            apply_governance_runtime_adapter_result(
+                outcome,
+                adapter_result,
+            )
+        )
+    except Exception as exc:  # noqa: BLE001
+        return Result.failure(
+            build_governance_error(
+                'governance.runtime_adapter_result_invalid',
+                str(exc),
+                stage='run',
+                subject_ids=outcome.run.plan.transition_contract.to_dict().get('subject_ids', []),
                 details={'exception_type': type(exc).__name__},
             )
         )

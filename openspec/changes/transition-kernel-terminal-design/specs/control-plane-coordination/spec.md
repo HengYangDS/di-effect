@@ -39,6 +39,16 @@ state unsafe.
   governed
 - AND observe or advise behavior MAY continue when it does not mutate shared state
 
+#### Scenario: optional observe and advise adapters do not bypass mutation safety
+
+- GIVEN observe or advise runtime adapters can scan, run proofs, publish evidence refs, publish
+  Chronicle refs, or publish projection refs
+- WHEN dirty peer worktrees or mutation-disabled markers are present
+- THEN those adapters MUST NOT promote the transition to block, auto, rollback, or mutation-capable
+  behavior
+- AND any shared-state writes still require the same safe coordination state as other
+  mutation-capable governance paths
+
 #### Scenario: real Chronicle compaction waits for safe workspace state
 
 - GIVEN Chronicle or control-plane carrier compaction would rewrite shared local runtime state

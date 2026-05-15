@@ -58,6 +58,9 @@ In scope:
   through the current orchestration compilation path before adapter projection;
 - add a governance observe/advise planning runtime envelope that returns transition runs, evidence,
   and Chronicle-ready outcomes without claiming mutation, proof execution, or persistence;
+- add an optional governance observe/advise runtime adapter boundary for injected scanner,
+  proof-runner, evidence-publisher, Chronicle-publisher, and projection-publisher implementations
+  that return refs without adding built-in mutation, rollback, or provider persistence;
 - extend governance and data runtime-plan bridges so profiles and pack manifests can resolve mode,
   proof, pack, profile, and metadata context;
 - add external project governance profile contracts for project shape, subject maps, policy, proof,
@@ -144,6 +147,8 @@ None. The terminal design extends existing kernel, agent, coordination, data, an
   - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/plans.py`
   - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/runs.py`
   - `packages/di-effect-data/src/di_effect_data/pipeline/plan/runtime_plans.py`
+  - `packages/di-effect-governance/src/di_effect_governance/kernel/adapters/__init__.py`
+  - `packages/di-effect-governance/src/di_effect_governance/kernel/adapters/runtime.py`
   - `packages/di-effect-governance/src/di_effect_governance/kernel/external/__init__.py`
   - `packages/di-effect-governance/src/di_effect_governance/kernel/external/runtime.py`
   - `packages/di-effect-governance/src/di_effect_governance/kernel/runtime.py`
@@ -183,8 +188,11 @@ None. The terminal design extends existing kernel, agent, coordination, data, an
 
 - Interfaces, migrations, or operational risks:
 
-  - This change raises the bar for evidence-backed design but does not itself implement the runtime.
+  - This change raises the bar for evidence-backed design and implements only the planning runtime
+    plus an explicit optional ref adapter boundary, not concrete repository scanners, proof runners,
+    Chronicle writers, or projection publishers.
   - Current governance support must continue to be described as planning-first until execution,
-    proof, Chronicle persistence, and projection have a governed path.
+    proof, Chronicle persistence, and projection have default governed implementations rather than
+    injected adapters.
   - The destructive terminal package topology must not be implemented on the py36+ LTS branch.
   - Dirty peer worktrees remain a hard operational constraint for real shared-state mutation.
