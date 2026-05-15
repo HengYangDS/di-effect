@@ -17,6 +17,9 @@ from di_effect_tooling.repo.autonomy.artifacts.longrun import (
 from di_effect_tooling.repo.autonomy.longrun import cli
 from di_effect_tooling.repo.autonomy.longrun.checkpoint import build_longrun_checkpoint
 from di_effect_tooling.repo.autonomy.longrun.checkpoint import build_longrun_event
+from di_effect_tooling.repo.autonomy.longrun.views import longrun_context_capsule
+from di_effect_tooling.repo.autonomy.longrun.views import longrun_next_action_card
+from di_effect_tooling.repo.autonomy.longrun.views import longrun_status_payload
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
@@ -51,6 +54,7 @@ def test_longrun_checkpoint_selects_next_phase_after_completion() -> None:
     assert payload['schema_version'] == 'di-effect.autonomy-longrun-checkpoint.v1'
     assert payload['status'] == 'running'
     assert payload['profile'] == 'pycharm-ai-chat'
+    assert payload['role'] == 'executor'
     assert payload['completed_phase_count'] == 1
     assert payload['phase_count'] == 2
     assert payload['active_phase_id'] == 'phase-2'
@@ -59,6 +63,63 @@ def test_longrun_checkpoint_selects_next_phase_after_completion() -> None:
     assert payload['next_action']['summary'] == 'write code and tests'
     assert payload['policy']['executes_processes'] is False
     assert payload['policy']['mutates_repository'] is False
+
+
+def test_longrun_checkpoint_builds_status_next_and_capsule_views() -> None:
+    payload = build_longrun_checkpoint(
+        goal='finish governed execution batch',
+        profile='pycharm',
+        role='coordinator',
+        owner_surface='packages/di-effect-tooling',
+        phase_specs=('phase-1:Implement:in_progress:finish patch',),
+        evidence_refs=('var/evidence/phase-1.json',),
+        workcell_refs=('var/artifacts/transition/workcell.json',),
+        required_evidence_refs=('var/evidence/phase-1.json',),
+        touched_paths=('packages/di-effect-tooling/src/example.py',),
+        allowed_paths=('packages/di-effect-tooling/src',),
+        validation_commands=('./di-effect test run tests/unit/example.py',),
+        proof_commands=('./di-effect repo openspec official validate --changes',),
+        closeout_commands=('di-effect repo task-branch closeout task/demo',),
+        assumptions=('local pattern is authoritative',),
+        branch_ref='task/demo',
+        commit_ref='abc1234',
+        worktree_ref='/tmp/task-demo',
+        generated_at='2026-05-15T00:00:00Z',
+    )
+
+    status = longrun_status_payload(payload)
+    card = longrun_next_action_card(payload)
+    capsule = longrun_context_capsule(payload)
+
+    assert status['schema_version'] == 'di-effect.autonomy-longrun-status.v1'
+    assert status['role'] == 'coordinator'
+    assert status['evidence_gate_status'] == 'satisfied'
+    assert card['schema_version'] == 'di-effect.autonomy-longrun-next-action.v1'
+    assert card['autocontinue_allowed'] is True
+    assert card['proof_commands'] == ['./di-effect repo openspec official validate --changes']
+    assert capsule['schema_version'] == 'di-effect.autonomy-longrun-capsule.v1'
+    assert capsule['scope'] == 'agentic-longrun-context-capsule'
+    assert capsule['proof']['evidence_gate']['status'] == 'satisfied'
+    assert capsule['work']['allowed_paths'] == ['packages/di-effect-tooling/src']
+    assert capsule['closeout']['closeout_commands'] == [
+        'di-effect repo task-branch closeout task/demo'
+    ]
+
+
+def test_longrun_evidence_gate_blocks_missing_required_evidence() -> None:
+    payload = build_longrun_checkpoint(
+        goal='finish governed execution batch',
+        phase_specs=('phase-1:Implement:in_progress',),
+        required_evidence_refs=('var/evidence/missing.json',),
+        generated_at='2026-05-15T00:00:00Z',
+    )
+
+    card = longrun_next_action_card(payload)
+
+    assert payload['evidence_gate']['status'] == 'missing'
+    assert card['kind'] == 'blocked'
+    assert card['autocontinue_allowed'] is False
+    assert card['missing_evidence_refs'] == ['var/evidence/missing.json']
 
 
 def test_longrun_event_is_compact() -> None:
@@ -73,6 +134,8 @@ def test_longrun_event_is_compact() -> None:
 
     assert event['schema_version'] == 'di-effect.autonomy-longrun-event.v1'
     assert event['status'] == 'completed'
+    assert event['role'] == 'executor'
+    assert event['evidence_gate_status'] == 'not-required'
     assert event['phase_count'] == 1
     assert event['transition_workcell_refs'] == ['var/artifacts/autonomy/workcell.json']
     assert 'phases' not in event
@@ -146,6 +209,41 @@ def test_longrun_cli_resume_from_checkpoint_is_read_only(
     assert 'events:' not in output
     assert not (tmp_path / AUTONOMY_LONGRUN_EVENTS_JSONL).exists()
     assert not (tmp_path / AUTONOMY_LONGRUN_LATEST_CHECKPOINT_JSON).exists()
+
+
+def test_longrun_cli_can_emit_capsule_json(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: object,
+) -> None:
+    monkeypatch.setattr(cli, 'repo_root', lambda: tmp_path)
+
+    exit_code = cli.main(
+        [
+            '--goal',
+            'finish current task',
+            '--role',
+            'coordinator',
+            '--phase',
+            'proof:Proof:in_progress',
+            '--evidence-ref',
+            'var/evidence/proof.json',
+            '--required-evidence-ref',
+            'var/evidence/proof.json',
+            '--proof-command',
+            './di-effect test run tests/unit/example.py',
+            '--capsule',
+            '--output',
+            'json',
+        ]
+    )
+
+    assert exit_code == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload['schema_version'] == 'di-effect.autonomy-longrun-capsule.v1'
+    assert payload['role'] == 'coordinator'
+    assert payload['proof']['evidence_gate']['status'] == 'satisfied'
+    assert (tmp_path / AUTONOMY_LONGRUN_LATEST_CHECKPOINT_JSON).exists()
 
 
 def test_longrun_command_plane_registration_is_importable() -> None:

@@ -9,6 +9,9 @@ import json
 from di_effect_governance.kernel.external import template_cli
 from di_effect_governance.kernel.external.profiles import external_governance_profile_from_mapping
 from di_effect_governance.kernel.external.templates import (
+    EXTERNAL_GOVERNANCE_AGENTIC_CONTEXT_SCHEMA_VERSION,
+)
+from di_effect_governance.kernel.external.templates import (
     EXTERNAL_GOVERNANCE_TEMPLATE_SCHEMA_VERSION,
 )
 from di_effect_governance.kernel.external.templates import (
@@ -37,6 +40,12 @@ def test_external_governance_profile_template_is_loadable(tmp_path) -> None:
     assert profile.subjects.subject_ids == ('project.quant.model',)
     assert profile.proof.commands == ('pytest tests',)
     assert profile.evidence_sink.refs == ('var/evidence/external-governance',)
+    assert payload['agentic_context']['schema_version'] == (
+        EXTERNAL_GOVERNANCE_AGENTIC_CONTEXT_SCHEMA_VERSION
+    )
+    assert payload['agentic_context']['surface'] == 'transition-workcell-capsule'
+    assert '--kind external-governance' in payload['agentic_context']['recommended_command']
+    assert '--capsule' in payload['agentic_context']['recommended_command']
 
 
 def test_external_governance_template_cli_emits_json(capsys) -> None:
@@ -56,6 +65,7 @@ def test_external_governance_template_cli_emits_json(capsys) -> None:
     assert payload['project']['profile_id'] == 'external-quant'
     assert payload['subjects']['subject_ids'] == ['project.quant.model']
     assert payload['proof']['commands'] == ['pytest tests']
+    assert payload['agentic_context']['subject_refs'] == ['project.quant.model']
 
 
 def test_external_governance_template_cli_emits_summary(capsys) -> None:
@@ -65,4 +75,5 @@ def test_external_governance_template_cli_emits_summary(capsys) -> None:
     output = capsys.readouterr().out
     assert 'schema: {}'.format(EXTERNAL_GOVERNANCE_TEMPLATE_SCHEMA_VERSION) in output
     assert 'profile: external-project repo_kind=python mode=observe' in output
+    assert 'agentic_context: transition-workcell-capsule' in output
     assert 'unsupported: provider_execution,provider_persistence,mutation' in output

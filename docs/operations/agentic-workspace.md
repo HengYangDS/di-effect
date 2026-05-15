@@ -121,6 +121,40 @@ next action, and resume command. It references workcells and evidence by path in
 full chat transcripts or large logs. It does not execute proof commands, providers, subprocesses,
 mutations, rollback, branch operations, block mode, or auto mode.
 
+For production long-running batches, include the role, owner, proof, closeout, and evidence gate
+fields so the next actor can continue without reading the provider transcript:
+
+```bash
+di-effect repo autonomy longrun \
+  --goal current-task \
+  --role coordinator \
+  --owner-surface packages/di-effect-tooling \
+  --phase implementation:Implementation:in_progress \
+  --proof-command "./di-effect test run tests/unit/di_effect_tooling/repo/autonomy/test_longrun.py" \
+  --validation-command "./di-effect repo openspec official validate --changes" \
+  --required-evidence-ref var/evidence/current-task/proof.json \
+  --evidence-ref var/evidence/current-task/proof.json \
+  --closeout-command "di-effect repo task-branch closeout task/current-task" \
+  --capsule
+```
+
+Use the read-only views when the host needs the next step but should not load the full checkpoint:
+
+```bash
+di-effect repo autonomy longrun --resume-from var/artifacts/autonomy/longrun/latest_checkpoint.json --status
+di-effect repo autonomy longrun --resume-from var/artifacts/autonomy/longrun/latest_checkpoint.json --next
+di-effect repo autonomy longrun --resume-from var/artifacts/autonomy/longrun/latest_checkpoint.json --capsule --output json
+```
+
+Before continuing a multi-worktree batch, inspect the bounded coordination status:
+
+```bash
+di-effect repo autonomy coordination-status --output json
+```
+
+That status projection is read-only. It summarizes current branch/head, bounded worktree state,
+active OpenSpec change ids, latest long-run checkpoint state, and the immediate attention category.
+
 Operational pattern:
 
 1. After each completed phase, run `di-effect repo autonomy longrun` with the completed phase and
@@ -134,6 +168,34 @@ Operational pattern:
    API, or incompatible-owner boundaries.
 1. Put transition workcell refs in `--workcell-ref` when a phase is driven by
    `di-effect repo transition workcell`.
+1. Use `--required-evidence-ref` for proof gates that must be present before automatic
+   continuation.
+1. Use `--blocker` when continuation is unsafe; the next-action card will report that
+   autocontinue is not allowed.
+
+## Transition Capsules
+
+Governance and capability rails both lower into transition workcells. For agentic handoff, prefer
+the capsule view before loading the full run payload:
+
+```bash
+di-effect repo transition workcell --profile profile.json --capsule --output json
+```
+
+For external project governance:
+
+```bash
+di-effect repo transition workcell \
+  --kind external-governance \
+  --profile governance-profile.json \
+  --effect-level apply \
+  --filesystem-runtime \
+  --capsule
+```
+
+The capsule records rail, pack, profile, subject refs, contract refs, proof ids, evidence refs,
+provider membrane status, mutation gate status, and next action. It does not grant provider
+execution, persistence, rollback, block mode, auto mode, or mutation authority.
 
 [ref-1]: ../../.config/tooling/repo/work_tracking.toml
 [ref-2]: ../../.config/tooling/control_plane/team/README.md

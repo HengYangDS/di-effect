@@ -654,6 +654,16 @@ refs, Chronicle event, and side-effect semantics for agent and human consumption
 - THEN `transition_workcell` MUST still identify the selected plan and run context
 - AND its semantics MUST keep all actual side-effect flags false
 
+#### Scenario: transition run emits agent context capsule
+
+- GIVEN a controlled transition run has produced a workcell
+- WHEN the caller requests the capsule view
+- THEN the runtime MUST emit a smaller transition context capsule with rail, pack, profile, mode,
+  effect level, runtime closure, subjects, contracts, proof set ids, evidence refs, provider
+  membrane status, mutation status, and next action
+- AND the capsule MUST NOT change run authority or imply provider execution, mutation, rollback,
+  block mode, or auto mode
+
 ### Requirement: Transition Runtime Provides Workcell-First Context
 
 The transition runtime MUST provide a compact workcell projection as a first-class consumption

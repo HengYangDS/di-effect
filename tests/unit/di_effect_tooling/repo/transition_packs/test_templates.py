@@ -116,6 +116,11 @@ def test_transition_profile_template_quant_data_platform_scenario() -> None:
     assert payload['metadata']['scenario.id'] == 'quant-data-platform'
     assert payload['metadata']['scenario.runtime_closure'] == 'local-filesystem'
     assert payload['metadata']['scenario.target_domain'] == 'quant-data-platform'
+    assert payload['metadata']['scenario.capability_domain'] == 'quant-data-platform'
+    assert payload['metadata']['scenario.data_temporality'] == 'mixed-planning'
+    assert payload['metadata']['scenario.adapter_gate'] == 'future-provider-adapter-required'
+    assert payload['metadata']['scenario.agentic_context_surface'] == 'transition-workcell-capsule'
+    assert payload['metadata']['scenario.target_engine_execution'] == 'unsupported-current-lts'
     assert (
         'target data engines remain downstream' in payload['metadata']['scenario.current_support']
     )
@@ -133,6 +138,8 @@ def test_transition_profile_template_quant_specific_scenario() -> None:
     assert payload['evidence_sink_refs'] == ['var/evidence/quant-minute-bars']
     assert payload['metadata']['scenario.id'] == 'quant-minute-bars'
     assert payload['metadata']['scenario.target_domain'] == 'quant-data-platform'
+    assert payload['metadata']['scenario.data_temporality'] == 'minute'
+    assert payload['metadata']['scenario.agentic_context_surface'] == 'transition-workcell-capsule'
     assert (
         'target data engines remain downstream' in (payload['metadata']['scenario.current_support'])
     )

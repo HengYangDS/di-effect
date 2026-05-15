@@ -76,6 +76,18 @@ def build_transition_profile_template(  # noqa: PLR0913
             'scenario.current_support': scenario_defaults.get('current_support') or '',
             'scenario.runtime_closure': scenario_defaults.get('runtime_closure') or '',
             'scenario.target_domain': scenario_defaults.get('target_domain') or '',
+            'scenario.capability_domain': scenario_defaults.get('capability_domain') or '',
+            'scenario.data_temporality': scenario_defaults.get('data_temporality') or '',
+            'scenario.adapter_gate': scenario_defaults.get('adapter_gate') or '',
+            'scenario.agentic_context_surface': (
+                scenario_defaults.get('agentic_context_surface') or ''
+            ),
+            'scenario.current_lts_execution': (
+                scenario_defaults.get('current_lts_execution') or ''
+            ),
+            'scenario.target_engine_execution': (
+                scenario_defaults.get('target_engine_execution') or ''
+            ),
             'scenario.provider_boundary': scenario_defaults.get('provider_boundary') or '',
             'template.schema_version': TRANSITION_PROFILE_TEMPLATE_SCHEMA_VERSION,
             'template.source': 'di-effect repo transition profile-template',
@@ -105,6 +117,7 @@ def transition_profile_template_summary_lines(
         'proofs: {}'.format(_summary_tokens(profile.get('proof_set_ids'))),
         'commands: {}'.format(_summary_tokens(profile.get('command_refs'))),
         'evidence: {}'.format(_summary_tokens(profile.get('evidence_sink_refs'))),
+        'agentic_context: {}'.format(metadata.get('scenario.agentic_context_surface') or '-'),
     )
 
 

@@ -28,6 +28,12 @@ from di_effect_tooling.repo.autonomy.artifacts.longrun import (
 from di_effect_tooling.repo.autonomy.longrun.checkpoint import build_longrun_checkpoint
 from di_effect_tooling.repo.autonomy.longrun.checkpoint import build_longrun_event
 from di_effect_tooling.repo.autonomy.longrun.checkpoint import longrun_checkpoint_summary_lines
+from di_effect_tooling.repo.autonomy.longrun.views import longrun_capsule_summary_lines
+from di_effect_tooling.repo.autonomy.longrun.views import longrun_context_capsule
+from di_effect_tooling.repo.autonomy.longrun.views import longrun_next_action_card
+from di_effect_tooling.repo.autonomy.longrun.views import longrun_next_action_summary_lines
+from di_effect_tooling.repo.autonomy.longrun.views import longrun_status_payload
+from di_effect_tooling.repo.autonomy.longrun.views import longrun_status_summary_lines
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 # ============================================================================
@@ -56,16 +62,35 @@ def main(
         except (OSError, TypeError, ValueError) as exc:
             _emit_error('longrun resume invalid', exc)
             return 2
-        _emit_payload(payload, output=namespace.output, checkpoint_path=checkpoint_path)
+        _emit_payload(
+            payload,
+            output=namespace.output,
+            checkpoint_path=checkpoint_path,
+            view=_view_from_namespace(namespace),
+        )
         return 0
     payload = build_longrun_checkpoint(
         goal=namespace.goal,
         profile=namespace.profile,
+        role=namespace.role,
+        owner_surface=namespace.owner_surface,
         phase_specs=tuple(namespace.phase or ()),
         completed_phase_ids=tuple(namespace.complete_phase or ()),
         active_phase_id=namespace.active_phase,
         evidence_refs=tuple(namespace.evidence_ref or ()),
         workcell_refs=tuple(namespace.workcell_ref or ()),
+        required_evidence_refs=tuple(namespace.required_evidence_ref or ()),
+        touched_paths=tuple(namespace.touched_path or ()),
+        allowed_paths=tuple(namespace.allowed_path or ()),
+        validation_commands=tuple(namespace.validation_command or ()),
+        proof_commands=tuple(namespace.proof_command or ()),
+        closeout_commands=tuple(namespace.closeout_command or ()),
+        blockers=tuple(namespace.blocker or ()),
+        assumptions=tuple(namespace.assumption or ()),
+        rollback_notes=tuple(namespace.rollback_note or ()),
+        branch_ref=namespace.branch_ref,
+        commit_ref=namespace.commit_ref,
+        worktree_ref=namespace.worktree_ref,
         next_action=namespace.next_action,
         allow_autocontinue=not bool(namespace.no_autocontinue),
     )
@@ -78,6 +103,7 @@ def main(
         output=namespace.output,
         checkpoint_path=checkpoint_path,
         events_path=events_path,
+        view=_view_from_namespace(namespace),
     )
     return 0
 
@@ -98,6 +124,8 @@ def _parser(command_name: str) -> argparse.ArgumentParser:
         default='pycharm-ai-chat',
         help='Agentic execution profile token.',
     )
+    parser.add_argument('--role', default='', help='Current agent role token.')
+    parser.add_argument('--owner-surface', default='', help='Current owner surface.')
     parser.add_argument(
         '--phase',
         action='append',
@@ -123,6 +151,63 @@ def _parser(command_name: str) -> argparse.ArgumentParser:
         default=[],
         help='Transition workcell artifact reference. May be repeated.',
     )
+    parser.add_argument(
+        '--required-evidence-ref',
+        action='append',
+        default=[],
+        help='Evidence ref required before safe continuation. May be repeated.',
+    )
+    parser.add_argument(
+        '--touched-path',
+        action='append',
+        default=[],
+        help='Changed path touched by this long-running batch. May be repeated.',
+    )
+    parser.add_argument(
+        '--allowed-path',
+        action='append',
+        default=[],
+        help='Path boundary allowed for the next action. May be repeated.',
+    )
+    parser.add_argument(
+        '--validation-command',
+        action='append',
+        default=[],
+        help='Validation command for the current batch. May be repeated.',
+    )
+    parser.add_argument(
+        '--proof-command',
+        action='append',
+        default=[],
+        help='Proof command tied to the current role or phase. May be repeated.',
+    )
+    parser.add_argument(
+        '--closeout-command',
+        action='append',
+        default=[],
+        help='Closeout command to run before task closure. May be repeated.',
+    )
+    parser.add_argument(
+        '--blocker',
+        action='append',
+        default=[],
+        help='Current blocker that prevents automatic continuation. May be repeated.',
+    )
+    parser.add_argument(
+        '--assumption',
+        action='append',
+        default=[],
+        help='Bounded assumption made by the agent. May be repeated.',
+    )
+    parser.add_argument(
+        '--rollback-note',
+        action='append',
+        default=[],
+        help='Rollback or recovery note. May be repeated.',
+    )
+    parser.add_argument('--branch-ref', default='', help='Current branch ref.')
+    parser.add_argument('--commit-ref', default='', help='Current commit ref.')
+    parser.add_argument('--worktree-ref', default='', help='Current worktree path or ref.')
     parser.add_argument('--next-action', default='', help='Explicit next action summary.')
     parser.add_argument(
         '--resume-from',
@@ -133,6 +218,21 @@ def _parser(command_name: str) -> argparse.ArgumentParser:
         '--no-autocontinue',
         action='store_true',
         help='Record that the next action should not auto-continue.',
+    )
+    parser.add_argument(
+        '--status',
+        action='store_true',
+        help='Emit the bounded status view instead of the full checkpoint view.',
+    )
+    parser.add_argument(
+        '--next',
+        action='store_true',
+        help='Emit the bounded next-action card instead of the full checkpoint view.',
+    )
+    parser.add_argument(
+        '--capsule',
+        action='store_true',
+        help='Emit the bounded agent context capsule instead of the full checkpoint view.',
     )
     parser.add_argument(
         '--report-path',
@@ -163,17 +263,49 @@ def _emit_payload(
     output: str,
     checkpoint_path: Path,
     events_path: Optional[Path] = None,
+    view: str = 'checkpoint',
 ) -> None:
+    selected_payload = _selected_payload(payload, view)
     if output == 'json':
-        sys.stdout.write(json.dumps(payload, indent=2, sort_keys=True))
+        sys.stdout.write(json.dumps(selected_payload, indent=2, sort_keys=True))
         sys.stdout.write('\n')
         return
-    for line in longrun_checkpoint_summary_lines(payload):
+    for line in _summary_lines(payload, view):
         sys.stdout.write(line)
         sys.stdout.write('\n')
     sys.stdout.write('checkpoint: {}\n'.format(checkpoint_path))
     if events_path is not None:
         sys.stdout.write('events: {}\n'.format(events_path))
+
+
+def _view_from_namespace(namespace: argparse.Namespace) -> str:
+    if namespace.capsule:
+        return 'capsule'
+    if namespace.next:
+        return 'next'
+    if namespace.status:
+        return 'status'
+    return 'checkpoint'
+
+
+def _selected_payload(payload: Mapping[str, object], view: str) -> Mapping[str, object]:
+    if view == 'capsule':
+        return longrun_context_capsule(payload)
+    if view == 'next':
+        return longrun_next_action_card(payload)
+    if view == 'status':
+        return longrun_status_payload(payload)
+    return payload
+
+
+def _summary_lines(payload: Mapping[str, object], view: str) -> Sequence[str]:
+    if view == 'capsule':
+        return longrun_capsule_summary_lines(payload)
+    if view == 'next':
+        return longrun_next_action_summary_lines(payload)
+    if view == 'status':
+        return longrun_status_summary_lines(payload)
+    return longrun_checkpoint_summary_lines(payload)
 
 
 def _repo_path(root: Path, value: str) -> Path:

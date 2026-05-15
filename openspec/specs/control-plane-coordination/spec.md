@@ -1175,6 +1175,15 @@ artifact references for deep recovery.
   changed paths, blockers, assumptions, and rollback notes when applicable
 - AND missing required closeout fields MUST keep the task visibly not closeout-ready
 
+#### Scenario: autonomy coordination status is read-only and bounded
+
+- GIVEN a repository has task worktrees, active OpenSpec changes, or a long-run checkpoint
+- WHEN an agent invokes `di-effect repo autonomy coordination-status`
+- THEN the command MUST emit a bounded status projection with counts, current branch/head, dirty
+  worktree summaries, active OpenSpec change ids, and the latest long-run checkpoint summary
+- AND the command MUST NOT mutate control-plane state, worktrees, checkpoints, branches, providers,
+  or OpenSpec files
+
 ### Requirement: Agent Handoff Uses Compact Workcell Context
 
 Agentic transition work MUST prefer compact workcell context over full run payloads when continuing

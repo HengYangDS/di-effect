@@ -27,27 +27,45 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 
 LONGRUN_CHECKPOINT_SCHEMA_VERSION = 'di-effect.autonomy-longrun-checkpoint.v1'
 LONGRUN_EVENT_SCHEMA_VERSION = 'di-effect.autonomy-longrun-event.v1'
+LONGRUN_STATUS_SCHEMA_VERSION = 'di-effect.autonomy-longrun-status.v1'
+LONGRUN_NEXT_ACTION_SCHEMA_VERSION = 'di-effect.autonomy-longrun-next-action.v1'
+LONGRUN_CAPSULE_SCHEMA_VERSION = 'di-effect.autonomy-longrun-capsule.v1'
 
 LONGRUN_PHASE_STATUSES = ('pending', 'in_progress', 'completed', 'blocked', 'skipped')
 _TERMINAL_PHASE_STATUSES = frozenset({'completed', 'skipped'})
 _TITLE_PART_INDEX = 1
 _STATUS_PART_INDEX = 2
 _NEXT_ACTION_PART_INDEX = 3
+_DEFAULT_ROLE = 'executor'
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def build_longrun_checkpoint(
+def build_longrun_checkpoint(  # noqa: PLR0913
     *,
     goal: str,
     profile: str = 'pycharm-ai-chat',
+    role: str = '',
+    owner_surface: str = '',
     phase_specs: Sequence[str] = (),
     completed_phase_ids: Sequence[str] = (),
     active_phase_id: str = '',
     evidence_refs: Sequence[str] = (),
     workcell_refs: Sequence[str] = (),
+    required_evidence_refs: Sequence[str] = (),
+    touched_paths: Sequence[str] = (),
+    allowed_paths: Sequence[str] = (),
+    validation_commands: Sequence[str] = (),
+    proof_commands: Sequence[str] = (),
+    closeout_commands: Sequence[str] = (),
+    blockers: Sequence[str] = (),
+    assumptions: Sequence[str] = (),
+    rollback_notes: Sequence[str] = (),
+    branch_ref: str = '',
+    commit_ref: str = '',
+    worktree_ref: str = '',
     next_action: str = '',
     allow_autocontinue: bool = True,
     generated_at: str = '',
@@ -64,19 +82,32 @@ def build_longrun_checkpoint(
     phase_count = len(phases)
     status = _checkpoint_status(phases, active)
     normalized_profile = _normalize_token(profile, default='pycharm-ai-chat')
+    normalized_role = _normalize_token(role, default=_DEFAULT_ROLE)
     normalized_goal = str(goal or '').strip() or 'continue governed repository progress'
     checkpoint_id = _checkpoint_id(normalized_profile, resolved_generated_at)
+    evidence = _unique_strings(evidence_refs)
+    required_evidence = _unique_strings(required_evidence_refs)
+    blocker_rows = _unique_strings(blockers)
+    evidence_gate = _evidence_gate_payload(
+        required_evidence_refs=required_evidence,
+        evidence_refs=evidence,
+        blockers=blocker_rows,
+    )
     action = _next_action_payload(
         phases=phases,
         active=active,
         next_action=next_action,
         allow_autocontinue=allow_autocontinue,
+        blockers=blocker_rows,
+        evidence_gate=evidence_gate,
     )
     return {
         'schema_version': LONGRUN_CHECKPOINT_SCHEMA_VERSION,
         'checkpoint_id': checkpoint_id,
         'status': status,
         'profile': normalized_profile,
+        'role': normalized_role,
+        'owner_surface': str(owner_surface or '').strip(),
         'goal': normalized_goal,
         'generated_at': resolved_generated_at,
         'command': build_command_plane_tool_text('repo.autonomy.longrun'),
@@ -84,8 +115,21 @@ def build_longrun_checkpoint(
         'completed_phase_count': completed_count,
         'phase_count': phase_count,
         'phases': phases,
-        'evidence_refs': _unique_strings(evidence_refs),
+        'evidence_refs': evidence,
         'transition_workcell_refs': _unique_strings(workcell_refs),
+        'required_evidence_refs': required_evidence,
+        'evidence_gate': evidence_gate,
+        'touched_paths': _unique_strings(touched_paths),
+        'allowed_paths': _unique_strings(allowed_paths),
+        'validation_commands': _unique_strings(validation_commands),
+        'proof_commands': _unique_strings(proof_commands),
+        'closeout_commands': _unique_strings(closeout_commands),
+        'blockers': blocker_rows,
+        'assumptions': _unique_strings(assumptions),
+        'rollback_notes': _unique_strings(rollback_notes),
+        'branch_ref': str(branch_ref or '').strip(),
+        'commit_ref': str(commit_ref or '').strip(),
+        'worktree_ref': str(worktree_ref or '').strip(),
         'next_action': action,
         'resume_command': build_command_plane_tool_text(
             'repo.autonomy.longrun',
@@ -109,18 +153,22 @@ def build_longrun_checkpoint(
 def build_longrun_event(payload: Mapping[str, object]) -> Mapping[str, object]:
     """Build a compact JSONL event row from a checkpoint payload."""
     next_action = _mapping(payload.get('next_action'))
+    evidence_gate = _mapping(payload.get('evidence_gate'))
     return {
         'schema_version': LONGRUN_EVENT_SCHEMA_VERSION,
         'event': 'autonomy.longrun.checkpoint',
         'checkpoint_id': payload.get('checkpoint_id') or '',
         'status': payload.get('status') or 'unknown',
         'profile': payload.get('profile') or '',
+        'role': payload.get('role') or '',
         'goal': payload.get('goal') or '',
         'generated_at': payload.get('generated_at') or '',
         'active_phase_id': payload.get('active_phase_id') or '',
         'completed_phase_count': payload.get('completed_phase_count') or 0,
         'phase_count': payload.get('phase_count') or 0,
         'next_action_summary': next_action.get('summary') or '',
+        'evidence_gate_status': evidence_gate.get('status') or 'unknown',
+        'blocker_count': len(_sequence(payload.get('blockers'))),
         'evidence_refs': list(_sequence(payload.get('evidence_refs'))),
         'transition_workcell_refs': list(_sequence(payload.get('transition_workcell_refs'))),
     }
@@ -129,16 +177,20 @@ def build_longrun_event(payload: Mapping[str, object]) -> Mapping[str, object]:
 def longrun_checkpoint_summary_lines(payload: Mapping[str, object]) -> Tuple[str, ...]:
     """Return compact human-readable checkpoint summary lines."""
     next_action = _mapping(payload.get('next_action'))
+    evidence_gate = _mapping(payload.get('evidence_gate'))
     return (
         'schema: {}'.format(payload.get('schema_version') or LONGRUN_CHECKPOINT_SCHEMA_VERSION),
         'status: {}'.format(payload.get('status') or 'unknown'),
         'profile: {}'.format(payload.get('profile') or '-'),
+        'role: {}'.format(payload.get('role') or _DEFAULT_ROLE),
         'goal: {}'.format(payload.get('goal') or '-'),
         'progress: {}/{}'.format(
             payload.get('completed_phase_count') or 0,
             payload.get('phase_count') or 0,
         ),
         'active_phase: {}'.format(payload.get('active_phase_id') or '-'),
+        'evidence_gate: {}'.format(evidence_gate.get('status') or 'unknown'),
+        'blockers: {}'.format(len(_sequence(payload.get('blockers')))),
         'next_action: {}'.format(next_action.get('summary') or '-'),
         'resume: {}'.format(payload.get('resume_command') or '-'),
     )
@@ -273,10 +325,19 @@ def _next_action_payload(
     active: Mapping[str, object],
     next_action: str,
     allow_autocontinue: bool,
+    blockers: Sequence[str],
+    evidence_gate: Mapping[str, object],
 ) -> Mapping[str, object]:
     explicit = str(next_action or '').strip()
     if explicit:
         summary = explicit
+    elif blockers:
+        summary = 'resolve blocker before continuing: {}'.format(blockers[0])
+    elif evidence_gate.get('status') == 'missing':
+        missing = _sequence(evidence_gate.get('missing_refs'))
+        summary = 'collect required evidence before continuing: {}'.format(
+            ','.join(str(item) for item in missing) or 'required evidence'
+        )
     elif active:
         summary = str(active.get('next_action') or '').strip()
         if not summary:
@@ -288,12 +349,39 @@ def _next_action_payload(
         summary = 'all phases complete; run validation and close out the task branch'
     else:
         summary = 'create the first bounded phase and continue'
+    gate_allows = evidence_gate.get('status') in ('not-required', 'satisfied')
+    blocked = bool(blockers) or not gate_allows
     return {
-        'kind': 'continue' if active else 'closeout',
+        'kind': 'blocked' if blocked else ('continue' if active else 'closeout'),
         'phase_id': active.get('id') if active else '',
         'summary': summary,
-        'requires_human': False,
-        'autocontinue_allowed': bool(allow_autocontinue),
+        'requires_human': bool(blockers),
+        'autocontinue_allowed': bool(allow_autocontinue and not blocked),
+    }
+
+
+def _evidence_gate_payload(
+    *,
+    required_evidence_refs: Sequence[str],
+    evidence_refs: Sequence[str],
+    blockers: Sequence[str],
+) -> Mapping[str, object]:
+    required = _unique_strings(required_evidence_refs)
+    evidence = set(_unique_strings(evidence_refs))
+    missing = [ref for ref in required if ref not in evidence]
+    if blockers:
+        status = 'blocked'
+    elif missing:
+        status = 'missing'
+    elif required:
+        status = 'satisfied'
+    else:
+        status = 'not-required'
+    return {
+        'status': status,
+        'required_refs': required,
+        'missing_refs': missing,
+        'satisfied_refs': [ref for ref in required if ref in evidence],
     }
 
 

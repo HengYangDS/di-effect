@@ -23,6 +23,7 @@ from di_effect_tooling.repo.transition_packs.profile_flow.planning import (
     build_transition_plan_result,
 )
 from di_effect_tooling.repo.transition_packs.profile_flow.running import run_transition_profile_path
+from di_effect_tooling.repo.transition_packs.profile_flow.running import transition_context_capsule
 from di_effect_tooling.repo.transition_packs.profile_flow.selection import select_transition_pack
 from di_effect_tooling.repo.transition_packs.profile_flow.workcell import cli as workcell_cli
 from di_effect_tooling.repo.transition_packs.templates import build_transition_profile_template
@@ -335,6 +336,52 @@ def test_transition_workcell_cli_emits_compact_json(
     assert payload['provider_membrane']['status'] == 'provider-blocked'
     assert payload['provider_membrane']['mutation_supported'] is False
     assert payload['semantics']['mutation_did_run'] is False
+
+
+def test_transition_context_capsule_projects_workcell_for_agent_handoff(
+    tmp_path: Path,
+) -> None:
+    run_payload = run_transition_profile_path(
+        _write_ready_profile(tmp_path),
+        mode='advise',
+        effect_level='advise',
+    )
+
+    capsule = transition_context_capsule(run_payload)
+
+    assert capsule['schema_version'] == 'di-effect.transition-context-capsule.v1'
+    assert capsule['scope'] == 'transition-agent-context-capsule'
+    assert capsule['rail'] == 'capability'
+    assert capsule['pack_id'] == 'data-pipeline'
+    assert capsule['profile_id'] == 'quant-pipeline'
+    assert capsule['subject_refs'] == ['pipeline.quant.factor_model']
+    assert capsule['contract_refs'] == ['pipeline-ir']
+    assert capsule['provider_membrane']['status'] == 'provider-blocked'
+    assert capsule['provider_membrane']['mutation_supported'] is False
+    assert capsule['semantics']['mutation_did_run'] is False
+    assert capsule['mutation_gate']['status'] == 'blocked'
+    assert capsule['next_action']['kind'] == 'continue'
+
+
+def test_transition_workcell_cli_can_emit_capsule_json(
+    tmp_path: Path,
+    capsys: object,
+) -> None:
+    exit_code = workcell_cli.main(
+        [
+            '--profile',
+            str(_write_ready_profile(tmp_path)),
+            '--capsule',
+            '--output',
+            'json',
+        ]
+    )
+
+    assert exit_code == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload['schema_version'] == 'di-effect.transition-context-capsule.v1'
+    assert payload['profile_id'] == 'quant-pipeline'
+    assert payload['provider_membrane']['status'] == 'provider-blocked'
 
 
 def test_transition_workcell_cli_can_emit_apply_summary(

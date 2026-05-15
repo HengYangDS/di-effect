@@ -24,6 +24,10 @@ from di_effect_tooling.repo.transition_packs.profile_flow.execution import (
     TRANSITION_EXECUTION_LEVELS,
 )
 from di_effect_tooling.repo.transition_packs.profile_flow.running import run_transition_profile_path
+from di_effect_tooling.repo.transition_packs.profile_flow.running import transition_context_capsule
+from di_effect_tooling.repo.transition_packs.profile_flow.running import (
+    transition_context_capsule_summary_lines,
+)
 
 # ============================================================================
 # Types and Constants
@@ -55,12 +59,21 @@ def main(
     except (OSError, TypeError, ValueError) as exc:
         _emit_error('transition workcell invalid', exc)
         return 2
-    workcell = payload.get('transition_workcell') or {}
+    output_payload = (
+        transition_context_capsule(payload)
+        if namespace.capsule
+        else payload.get('transition_workcell') or {}
+    )
     if namespace.output == 'summary':
-        sys.stdout.write('\n'.join(transition_workcell_summary_lines(workcell)))
+        lines = (
+            transition_context_capsule_summary_lines(payload)
+            if namespace.capsule
+            else transition_workcell_summary_lines(output_payload)
+        )
+        sys.stdout.write('\n'.join(lines))
         sys.stdout.write('\n')
     else:
-        sys.stdout.write(json.dumps(workcell, indent=2, sort_keys=True))
+        sys.stdout.write(json.dumps(output_payload, indent=2, sort_keys=True))
         sys.stdout.write('\n')
     if payload.get('status') == 'blocked':
         if namespace.allow_blocked:
@@ -111,6 +124,11 @@ def _parser(command_name: str) -> argparse.ArgumentParser:
         default='summary',
         choices=('summary', 'json'),
         help='Output format.',
+    )
+    parser.add_argument(
+        '--capsule',
+        action='store_true',
+        help='Emit the smaller agent-facing transition context capsule.',
     )
     parser.add_argument(
         '--allow-warnings',

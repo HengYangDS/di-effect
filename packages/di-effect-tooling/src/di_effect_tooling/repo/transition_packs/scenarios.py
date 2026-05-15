@@ -70,6 +70,7 @@ def transition_profile_scenario_defaults(value: object) -> Mapping[str, object]:
         return _quant_scenario(
             scenario_id=scenario_id,
             summary='quant data-platform capability profile over current pipeline pack',
+            data_temporality='mixed-planning',
             profile_id='profile.quant-data-platform',
             subject_refs=('pipeline.quant.factor_model',),
             proof_set_ids=('pipeline-contract-smoke', 'pipeline-runtime-plan-smoke'),
@@ -84,6 +85,7 @@ def transition_profile_scenario_defaults(value: object) -> Mapping[str, object]:
         return _quant_scenario(
             scenario_id=scenario_id,
             summary='daily factor pipeline capability profile over the current example',
+            data_temporality='daily',
             profile_id='profile.quant-daily-factor',
             subject_refs=('pipeline.a_share_daily_factor',),
             proof_set_ids=('quant-daily-factor-example',),
@@ -94,6 +96,7 @@ def transition_profile_scenario_defaults(value: object) -> Mapping[str, object]:
         return _quant_scenario(
             scenario_id=scenario_id,
             summary='fundamental PIT capability profile over the current example',
+            data_temporality='point-in-time',
             profile_id='profile.quant-fundamental-pit',
             subject_refs=('pipeline.a_share_fundamental_pit',),
             proof_set_ids=('quant-fundamental-pit-example',),
@@ -104,6 +107,7 @@ def transition_profile_scenario_defaults(value: object) -> Mapping[str, object]:
         return _quant_scenario(
             scenario_id=scenario_id,
             summary='minute bars capability profile over the current example',
+            data_temporality='minute',
             profile_id='profile.quant-minute-bars',
             subject_refs=('pipeline.a_share_minute_bars',),
             proof_set_ids=('quant-minute-bars-example',),
@@ -114,6 +118,7 @@ def transition_profile_scenario_defaults(value: object) -> Mapping[str, object]:
         return _quant_scenario(
             scenario_id=scenario_id,
             summary='tick snapshot capability profile over the current example',
+            data_temporality='tick-snapshot',
             profile_id='profile.quant-tick-snapshot',
             subject_refs=('pipeline.a_share_tick_snapshot',),
             proof_set_ids=('quant-tick-snapshot-example',),
@@ -136,6 +141,7 @@ def _quant_scenario(
     *,
     scenario_id: str,
     summary: str,
+    data_temporality: str,
     profile_id: str,
     subject_refs: object,
     proof_set_ids: object,
@@ -159,5 +165,11 @@ def _quant_scenario(
         'allowed_interventions': ('observe', 'advise'),
         'runtime_closure': 'local-filesystem',
         'target_domain': 'quant-data-platform',
+        'capability_domain': 'quant-data-platform',
+        'data_temporality': data_temporality,
+        'adapter_gate': 'future-provider-adapter-required',
+        'agentic_context_surface': 'transition-workcell-capsule',
+        'current_lts_execution': 'local proof/evidence closure only',
+        'target_engine_execution': 'unsupported-current-lts',
         'provider_boundary': 'local proof/evidence closure only; no target engine execution',
     }

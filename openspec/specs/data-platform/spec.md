@@ -295,3 +295,11 @@ clearly separating current local proof/evidence support from P312 target-engine 
 - WHEN the profile is rendered
 - THEN target-domain metadata MUST remain descriptive
 - AND provider or target engine execution MUST remain downstream of current-LTS transition planning
+
+#### Scenario: quant scenarios expose agentic capsule metadata
+
+- GIVEN an operator renders a quant transition profile scenario
+- WHEN the generated profile is inspected by an agent
+- THEN metadata MUST expose the capability domain, data temporality when known, current adapter
+  gate, and agentic context surface
+- AND the metadata MUST not claim target data-engine execution in current LTS

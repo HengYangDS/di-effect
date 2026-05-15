@@ -45,6 +45,7 @@ from di_effect_tooling.repo.transition_packs.profile_flow.runtime.local_filesyst
 # ============================================================================
 
 TRANSITION_RUN_SCHEMA_VERSION = 'di-effect.transition-run.v1'
+TRANSITION_CONTEXT_CAPSULE_SCHEMA_VERSION = 'di-effect.transition-context-capsule.v1'
 TRANSITION_RUN_SCOPE = 'controlled-transaction-run'
 _SUPPORTED_RUN_MODES = ('observe', 'advise')
 
@@ -156,6 +157,108 @@ def transition_run_summary_lines(payload: Mapping[str, object]) -> Tuple[str, ..
         'side_effects: {}'.format(_side_effect_summary(payload)),
     ]
     return tuple(lines)
+
+
+def transition_context_capsule(payload: Mapping[str, object]) -> Mapping[str, object]:
+    """Return one compact agent-facing transition context capsule."""
+    workcell = _mapping(payload.get('transition_workcell'))
+    selected = _mapping(payload.get('selected'))
+    execution = _mapping(payload.get('execution'))
+    diagnostics = _mapping(execution.get('diagnostics'))
+    mutation_preflight = _mapping(payload.get('mutation_preflight'))
+    provider_membrane = _mapping(payload.get('provider_membrane'))
+    semantics = _mapping(workcell.get('semantics'))
+    return {
+        'schema_version': TRANSITION_CONTEXT_CAPSULE_SCHEMA_VERSION,
+        'scope': 'transition-agent-context-capsule',
+        'status': payload.get('status') or 'unknown',
+        'rail': workcell.get('rail') or selected.get('rail') or '',
+        'pack_id': workcell.get('pack_id') or selected.get('pack_id') or '',
+        'profile_id': workcell.get('profile_id') or selected.get('profile_id') or '',
+        'mode': workcell.get('mode') or selected.get('mode') or '',
+        'effect_level': payload.get('effect_level') or '',
+        'runtime_closure': payload.get('runtime_closure') or '',
+        'plan_id': workcell.get('plan_id') or _mapping(payload.get('plan')).get('plan_id') or '',
+        'run_id': workcell.get('run_id') or _mapping(payload.get('run')).get('run_id') or '',
+        'subject_refs': list(_sequence(workcell.get('subject_refs'))),
+        'contract_refs': list(_sequence(workcell.get('contract_refs'))),
+        'proof_set_ids': list(_sequence(workcell.get('proof_set_ids'))),
+        'evidence_refs': list(_sequence(workcell.get('evidence_refs'))),
+        'provider_membrane': {
+            'status': provider_membrane.get('status') or 'provider-blocked',
+            'provider_execution_supported': bool(
+                provider_membrane.get('provider_execution_supported')
+            ),
+            'provider_persistence_supported': bool(
+                provider_membrane.get('provider_persistence_supported')
+            ),
+            'mutation_supported': bool(provider_membrane.get('mutation_supported')),
+        },
+        'semantics': {
+            'proof_did_run': bool(semantics.get('proof_did_run')),
+            'provider_execution_did_run': bool(semantics.get('provider_execution_did_run')),
+            'evidence_did_write': bool(semantics.get('evidence_did_write')),
+            'chronicle_did_write': bool(semantics.get('chronicle_did_write')),
+            'projection_did_publish': bool(semantics.get('projection_did_publish')),
+            'mutation_did_run': bool(semantics.get('mutation_did_run')),
+        },
+        'mutation_gate': {
+            'status': mutation_preflight.get('status') or 'blocked',
+            'blockers': list(_sequence(mutation_preflight.get('blockers'))),
+            'mutation_executed': bool(mutation_preflight.get('mutation_executed')),
+        },
+        'next_action': _transition_capsule_next_action(
+            status=str(payload.get('status') or ''),
+            diagnostics=diagnostics,
+            mutation_preflight=mutation_preflight,
+        ),
+        'deep_context_refs': {
+            'profile_path': _mapping(payload.get('plan_payload')).get('profile_path') or '',
+            'workcell_schema': workcell.get('schema_version') or '',
+            'chronicle_event': workcell.get('chronicle_event') or {},
+        },
+    }
+
+
+def transition_context_capsule_summary_lines(
+    payload: Mapping[str, object],
+) -> Tuple[str, ...]:
+    """Return compact human-readable transition capsule lines."""
+    capsule = transition_context_capsule(payload)
+    provider_membrane = _mapping(capsule.get('provider_membrane'))
+    semantics = _mapping(capsule.get('semantics'))
+    next_action = _mapping(capsule.get('next_action'))
+    return (
+        'schema: {}'.format(
+            capsule.get('schema_version') or TRANSITION_CONTEXT_CAPSULE_SCHEMA_VERSION
+        ),
+        'scope: {}'.format(capsule.get('scope') or 'transition-agent-context-capsule'),
+        'status: {}'.format(capsule.get('status') or 'unknown'),
+        'profile: {} rail={} pack={} mode={}'.format(
+            capsule.get('profile_id') or 'profile.default',
+            capsule.get('rail') or '-',
+            capsule.get('pack_id') or '-',
+            capsule.get('mode') or 'observe',
+        ),
+        'effect: {} closure={}'.format(
+            capsule.get('effect_level') or '',
+            capsule.get('runtime_closure') or '',
+        ),
+        'subjects: {}'.format(_summary_tokens(capsule.get('subject_refs'))),
+        'proofs: {}'.format(_summary_tokens(capsule.get('proof_set_ids'))),
+        'evidence_refs: {}'.format(len(_sequence(capsule.get('evidence_refs')))),
+        'provider_membrane: status={} provider={} mutation={}'.format(
+            provider_membrane.get('status') or 'provider-blocked',
+            bool(provider_membrane.get('provider_execution_supported')),
+            bool(provider_membrane.get('mutation_supported')),
+        ),
+        'semantics: proof={} evidence={} mutation={}'.format(
+            str(bool(semantics.get('proof_did_run'))).lower(),
+            str(bool(semantics.get('evidence_did_write'))).lower(),
+            str(bool(semantics.get('mutation_did_run'))).lower(),
+        ),
+        'next_action: {}'.format(next_action.get('summary') or '-'),
+    )
 
 
 # ============================================================================
@@ -395,7 +498,45 @@ def _transaction_id(execution: Mapping[str, object]) -> str:
     return str(transaction.get('transaction_id') or '').strip()
 
 
+def _transition_capsule_next_action(
+    *,
+    status: str,
+    diagnostics: Mapping[str, object],
+    mutation_preflight: Mapping[str, object],
+) -> Mapping[str, object]:
+    blockers = _sequence(mutation_preflight.get('blockers'))
+    diagnostic_message = str(diagnostics.get('message') or '').strip()
+    if status == 'blocked':
+        summary = diagnostic_message or 'resolve transition execution blocker'
+        kind = 'blocked'
+    elif blockers:
+        summary = 'continue with observe/advise only; mutation remains blocked'
+        kind = 'continue'
+    else:
+        summary = 'use workcell evidence refs for the next governed step'
+        kind = 'continue'
+    return {
+        'kind': kind,
+        'summary': summary,
+        'requires_human': status == 'blocked',
+        'mutation_blocker_count': len(blockers),
+    }
+
+
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
         return value
     return {}
+
+
+def _sequence(value: object) -> Tuple[object, ...]:
+    if isinstance(value, (list, tuple)):
+        return tuple(value)
+    return ()
+
+
+def _summary_tokens(value: object) -> str:
+    tokens = [str(item).strip() for item in _sequence(value) if str(item).strip()]
+    if not tokens:
+        return '-'
+    return ','.join(tokens)
