@@ -14,6 +14,14 @@ from typing import Mapping
 from typing import Optional
 
 from di_effect_contracts.repo.governance.kernel.plans import GovernancePlan
+from di_effect_contracts.repo.transitions.runtime.context.profiles import TransitionPackManifest
+from di_effect_contracts.repo.transitions.runtime.context.profiles import TransitionProfile
+from di_effect_contracts.repo.transitions.runtime.context.profiles import (
+    apply_transition_runtime_context,
+)
+from di_effect_contracts.repo.transitions.runtime.context.profiles import (
+    build_transition_pack_manifest,
+)
 from di_effect_contracts.repo.transitions.runtime.plans import TransitionPlan
 from di_effect_contracts.repo.transitions.runtime.plans import build_transition_plan
 
@@ -23,6 +31,12 @@ from di_effect_contracts.repo.transitions.runtime.plans import build_transition_
 
 _DEFAULT_GOVERNANCE_PACK_ID = 'governance'
 _DEFAULT_GOVERNANCE_MODE = 'observe'
+_GOVERNANCE_OWNER_SURFACE = (
+    'packages/di-effect-governance/src/di_effect_governance/kernel/effects.py'
+)
+_GOVERNANCE_RUNTIME_OWNER_SURFACE = (
+    'packages/di-effect-governance/src/di_effect_governance/kernel/runtime.py'
+)
 
 # ============================================================================
 # Public API
@@ -32,9 +46,11 @@ _DEFAULT_GOVERNANCE_MODE = 'observe'
 def build_governance_runtime_plan(
     plan: GovernancePlan,
     *,
-    mode: str = _DEFAULT_GOVERNANCE_MODE,
+    mode: str = '',
     profile_id: str = '',
     pack_id: str = _DEFAULT_GOVERNANCE_PACK_ID,
+    profile: Optional[TransitionProfile] = None,
+    pack_manifest: Optional[TransitionPackManifest] = None,
     artifacts: object = None,
     metadata: Optional[Mapping[str, object]] = None,
 ) -> TransitionPlan:
@@ -46,12 +62,47 @@ def build_governance_runtime_plan(
     merged_metadata.update(plan.metadata.to_dict())
     if metadata:
         merged_metadata.update(metadata)
-    return build_transition_plan(
+    runtime_plan = build_transition_plan(
         transition_contract=plan.transition_contract.to_dict(),
-        mode=mode,
+        mode=mode or _DEFAULT_GOVERNANCE_MODE,
         profile_id=profile_id,
         pack_id=pack_id,
         artifacts=artifacts or (),
         proof_set_ids=plan.proof_set_ids,
+        metadata=merged_metadata,
+    )
+    return apply_transition_runtime_context(
+        runtime_plan,
+        profile=profile,
+        pack_manifest=pack_manifest,
+        mode=mode,
+    )
+
+
+def build_governance_pack_manifest(
+    *,
+    pack_id: str = _DEFAULT_GOVERNANCE_PACK_ID,
+    default_mode: str = _DEFAULT_GOVERNANCE_MODE,
+    proof_set_ids: object = None,
+    metadata: Optional[Mapping[str, object]] = None,
+) -> TransitionPackManifest:
+    """Build the current LTS governance transition pack manifest."""
+    merged_metadata = {
+        'runtime.scope': 'planning',
+        'runtime.mutation_modes': (),
+    }
+    if metadata:
+        merged_metadata.update(metadata)
+    return build_transition_pack_manifest(
+        pack_id=pack_id,
+        rail='governance',
+        subject_kinds=['governance-subject', 'repo-subject', 'project-subject'],
+        owner_surfaces=[_GOVERNANCE_OWNER_SURFACE, _GOVERNANCE_RUNTIME_OWNER_SURFACE],
+        entrypoint_refs=[
+            'di_effect_governance.kernel.effects.plan_governance_transition',
+            'di_effect_governance.kernel.runtime_plans.build_governance_runtime_plan',
+        ],
+        default_mode=default_mode,
+        proof_set_ids=proof_set_ids or (),
         metadata=merged_metadata,
     )

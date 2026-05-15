@@ -16,6 +16,14 @@ from typing import Tuple
 from di_effect_contracts.repo.transitions.contract.build import build_transition_contract
 from di_effect_contracts.repo.transitions.runtime.artifacts import TransitionArtifact
 from di_effect_contracts.repo.transitions.runtime.artifacts import build_transition_artifact
+from di_effect_contracts.repo.transitions.runtime.context.profiles import TransitionPackManifest
+from di_effect_contracts.repo.transitions.runtime.context.profiles import TransitionProfile
+from di_effect_contracts.repo.transitions.runtime.context.profiles import (
+    apply_transition_runtime_context,
+)
+from di_effect_contracts.repo.transitions.runtime.context.profiles import (
+    build_transition_pack_manifest,
+)
 from di_effect_contracts.repo.transitions.runtime.plans import TransitionPlan
 from di_effect_contracts.repo.transitions.runtime.plans import build_transition_plan
 from di_effect_data.pipeline.plan.compiled import PipelinePlan
@@ -37,9 +45,11 @@ _PIPELINE_OWNER_SURFACE = 'packages/di-effect-data/src/di_effect_data/pipeline/s
 def build_pipeline_runtime_plan(
     plan: PipelinePlan,
     *,
-    mode: str = _DEFAULT_PIPELINE_MODE,
+    mode: str = '',
     profile_id: str = '',
     pack_id: str = _DEFAULT_PIPELINE_PACK_ID,
+    profile: Optional[TransitionProfile] = None,
+    pack_manifest: Optional[TransitionPackManifest] = None,
     proof_set_ids: object = None,
     metadata: Optional[Mapping[str, object]] = None,
 ) -> TransitionPlan:
@@ -64,14 +74,20 @@ def build_pipeline_runtime_plan(
     }
     if metadata:
         merged_metadata.update(metadata)
-    return build_transition_plan(
+    runtime_plan = build_transition_plan(
         transition_contract=transition_contract,
-        mode=mode,
+        mode=mode or _DEFAULT_PIPELINE_MODE,
         profile_id=profile_id,
         pack_id=pack_id,
         artifacts=artifacts,
         proof_set_ids=proof_set_ids or (),
         metadata=merged_metadata,
+    )
+    return apply_transition_runtime_context(
+        runtime_plan,
+        profile=profile,
+        pack_manifest=pack_manifest,
+        mode=mode,
     )
 
 
@@ -105,6 +121,37 @@ def pipeline_transition_artifacts(plan: PipelinePlan) -> Tuple[TransitionArtifac
             )
         )
     return tuple(artifacts)
+
+
+def build_pipeline_pack_manifest(
+    *,
+    pack_id: str = _DEFAULT_PIPELINE_PACK_ID,
+    default_mode: str = _DEFAULT_PIPELINE_MODE,
+    proof_set_ids: object = None,
+    metadata: Optional[Mapping[str, object]] = None,
+) -> TransitionPackManifest:
+    """Build the current LTS data pipeline capability pack manifest."""
+    merged_metadata = {
+        'capability.kind': 'data-pipeline',
+        'runtime.scope': 'compile',
+    }
+    if metadata:
+        merged_metadata.update(metadata)
+    return build_transition_pack_manifest(
+        pack_id=pack_id,
+        rail='capability',
+        subject_kinds=['pipeline'],
+        contract_ids=[_PIPELINE_CONTRACT_ID],
+        owner_surfaces=[_PIPELINE_OWNER_SURFACE],
+        entrypoint_refs=[
+            'di_effect_data.pipeline.spec.core.PipelineSpec',
+            'di_effect_data.pipeline.plan.compiler.compile_pipeline',
+            'di_effect_data.pipeline.plan.runtime_plans.build_pipeline_runtime_plan',
+        ],
+        default_mode=default_mode,
+        proof_set_ids=proof_set_ids or (),
+        metadata=merged_metadata,
+    )
 
 
 # ============================================================================

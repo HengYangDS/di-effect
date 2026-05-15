@@ -48,10 +48,16 @@ In scope:
 - define a landing route with gates, proof obligations, worktree handling, and expected work size;
 - add provider-neutral LTS contract objects for transition artifacts, plans, runs, evidence bundles,
   and Chronicle-ready outcomes;
+- add provider-neutral profile and pack manifest contracts as the low-cognitive-load runtime
+  context boundary;
 - add a governance planning-to-runtime bridge that lowers `GovernancePlan` into the shared
   `TransitionPlan` contract for future observe/advise runtime work;
 - add a capability planning-to-runtime bridge that lowers compiled `PipelinePlan` objects and their
   IR/CAS artifacts into the shared `TransitionPlan` contract;
+- add a governance observe/advise planning runtime envelope that returns transition runs, evidence,
+  and Chronicle-ready outcomes without claiming mutation, proof execution, or persistence;
+- extend governance and data runtime-plan bridges so profiles and pack manifests can resolve mode,
+  proof, pack, profile, and metadata context;
 - add delta requirements for kernel, agent surfaces, control-plane coordination, data-platform, and
   pipeline IR.
 
@@ -114,6 +120,8 @@ None. The terminal design extends existing kernel, agent, coordination, data, an
 
   - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/__init__.py`
   - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/artifacts.py`
+  - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/context/__init__.py`
+  - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/context/profiles.py`
   - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/evidence.py`
   - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/fields.py`
   - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/normalization.py`
@@ -121,6 +129,7 @@ None. The terminal design extends existing kernel, agent, coordination, data, an
   - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/plans.py`
   - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/runs.py`
   - `packages/di-effect-data/src/di_effect_data/pipeline/plan/runtime_plans.py`
+  - `packages/di-effect-governance/src/di_effect_governance/kernel/runtime.py`
   - `packages/di-effect-governance/src/di_effect_governance/kernel/runtime_plans.py`
   - `tests/unit/di_effect_data/pipeline/plan/test_pipeline_runtime_plans.py`
   - `tests/unit/di_effect_contracts/test_transition_runtime_contracts.py`

@@ -40,6 +40,15 @@ envelope, plan compilation, orchestration source compilation, and adapter projec
   CAS envelope emission, `PipelinePlan`, and `CompiledOrchestrationSource` where applicable
 - AND provider-specific runtime payloads MUST remain downstream projections or adapter bindings
 
+#### Scenario: capability pack manifest describes current LTS support
+
+- GIVEN the current data pipeline capability pack is exposed through runtime planning
+- WHEN a profile or pack manifest is applied
+- THEN the manifest MUST describe the capability rail, pipeline subject kind, pipeline IR contract,
+  current owner surfaces, entrypoint refs, default mode, proof ids, and metadata
+- AND it MUST NOT claim quant/ML engine, orchestration adapter, lineage portal, or model registry
+  support that has not been implemented and proven on the LTS line
+
 #### Scenario: quant contracts extend rather than bypass pipeline lowering
 
 - GIVEN quant/ML contracts need dataset, feature, label, model, backtest, signal, or service

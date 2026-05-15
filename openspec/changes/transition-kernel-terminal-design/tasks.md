@@ -5,7 +5,7 @@
 ## Status
 
 - State: active
-- Progress: 32/38 completed
+- Progress: 39/45 completed
 - Last Updated: 2026-05-15
 
 ---
@@ -61,6 +61,13 @@
   `TransitionPlan` contract for observe/advise runtime work.
 - [x] 3.5 Add a capability planning-to-runtime bridge that lowers `PipelinePlan` plus IR/CAS
   artifacts into the shared `TransitionPlan` contract.
+- [x] 3.6 Add LTS-compatible transition profile and pack manifest contracts under a semantic
+  runtime context subpackage rather than flattening the runtime root.
+- [x] 3.7 Apply profile and pack manifest resolution to the governance and data runtime-plan
+  bridges.
+- [x] 3.8 Add a `GovernanceTransitionRuntime` observe/advise planning envelope that returns
+  `TransitionOutcome` records with evidence and Chronicle-ready event payloads while explicitly
+  recording that mutation and proof execution did not run.
 
 ---
 
@@ -78,6 +85,14 @@
   claims.
 - [x] 4.10 Run targeted governance runtime-plan bridge tests.
 - [x] 4.11 Run targeted pipeline runtime-plan bridge tests.
+- [x] 4.12 Run targeted combined tests for transition profiles, governance runtime, and pipeline
+  pack-manifest resolution.
+- [x] 4.13 Run targeted `ruff check` and `ruff format --check` for the new runtime context,
+  governance runtime, bridge, and test files.
+- [x] 4.14 Rerun `./di-effect repo check portability py36 --changed-only` after profile/runtime
+  implementation.
+- [x] 4.15 Rerun changed-only governed Python and module-layout checks after moving profile
+  contracts into a semantic subpackage.
 
 ---
 
@@ -86,9 +101,10 @@
 - [ ] 5.1 Close or explicitly retain existing clean task worktrees by operator decision; keep
   `design-prep` as quarry until extracted material is fully judged.
 - [ ] 5.2 Land coordination carrier/preflight closeout before mutation-capable governance.
-- [ ] 5.3 Connect the new transition runtime contracts to `GovernanceTransitionRuntime` in
-  observe/advise mode.
-- [ ] 5.4 Implement capability pack manifests and profile resolution over the current
-  data/orchestration lowering path.
+- [ ] 5.3 Extend `GovernanceTransitionRuntime` from the current observe/advise planning envelope
+  to scanner, proof-runner, evidence-publisher, Chronicle-publisher, and projection-publisher
+  adapters.
+- [ ] 5.4 Extend capability pack manifests and profile resolution from the current data pipeline
+  lowering path through orchestration compiled sources and adapter projections.
 - [ ] 5.5 Implement external project governance profiles and evidence sinks.
 - [ ] 5.6 Open post-LTS P312 bridge branch only after Gate A freeze criteria are met.

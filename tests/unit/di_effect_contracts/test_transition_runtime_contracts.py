@@ -8,6 +8,14 @@ import pytest
 
 from di_effect_contracts.repo.transitions.runtime.artifacts import build_transition_artifact
 from di_effect_contracts.repo.transitions.runtime.artifacts import coerce_transition_artifacts
+from di_effect_contracts.repo.transitions.runtime.context.profiles import (
+    apply_transition_runtime_context,
+)
+from di_effect_contracts.repo.transitions.runtime.context.profiles import (
+    build_transition_pack_manifest,
+)
+from di_effect_contracts.repo.transitions.runtime.context.profiles import build_transition_profile
+from di_effect_contracts.repo.transitions.runtime.context.profiles import coerce_transition_profile
 from di_effect_contracts.repo.transitions.runtime.evidence import build_evidence_bundle
 from di_effect_contracts.repo.transitions.runtime.normalization import (
     normalize_transition_runtime_mode,
@@ -127,3 +135,62 @@ def test_coerce_transition_artifacts_requires_sequence_or_artifact() -> None:
 
     with pytest.raises(TypeError, match='transition artifacts must be a sequence'):
         coerce_transition_artifacts({'kind': 'contract'})
+
+
+def test_transition_profile_and_pack_manifest_apply_runtime_context() -> None:
+    plan = build_transition_plan(
+        transition_contract={
+            'stage': 'compile',
+            'subject_ids': ['pipeline.pipe'],
+        },
+        proof_set_ids=['unit'],
+        metadata={'source': 'base'},
+    )
+    profile = build_transition_profile(
+        profile_id='local.quant',
+        rail='Capability',
+        mode='advise',
+        root_refs=['/repo'],
+        subject_refs=['pipeline.pipe'],
+        proof_set_ids=['profile-proof'],
+        command_refs=['di-effect data run'],
+        evidence_sink_refs=['local'],
+        allowed_interventions=['Advise'],
+    )
+    pack = build_transition_pack_manifest(
+        pack_id='data-pipeline',
+        rail='capability',
+        subject_kinds=['pipeline'],
+        contract_ids=['pipeline-ir'],
+        owner_surfaces=['packages/di-effect-data/src/di_effect_data/pipeline/spec/core.py'],
+        entrypoint_refs=['di_effect_data.pipeline.plan.compiler.compile_pipeline'],
+        proof_set_ids=['pack-proof'],
+    )
+
+    resolved = apply_transition_runtime_context(plan, profile=profile, pack_manifest=pack)
+
+    assert resolved.plan_id == 'plan.transition.compile.pipeline.pipe.advise'
+    assert resolved.mode == 'advise'
+    assert resolved.profile_id == 'local.quant'
+    assert resolved.pack_id == 'data-pipeline'
+    assert resolved.proof_set_ids == ('unit', 'profile-proof', 'pack-proof')
+    assert resolved.metadata.to_dict()['source'] == 'base'
+    assert resolved.metadata.to_dict()['profile.rail'] == 'capability'
+    assert resolved.metadata.to_dict()['profile.allowed_interventions'] == ('advise',)
+    assert resolved.metadata.to_dict()['pack.contract_ids'] == ('pipeline-ir',)
+
+
+def test_transition_profile_coercion_accepts_mapping_rows() -> None:
+    profile = coerce_transition_profile(
+        {
+            'id': 'repo.default',
+            'rail': 'governance',
+            'mode': 'observe',
+            'allowed_interventions': 'observe, advise',
+            'metadata': {'owner': 'unit'},
+        }
+    )
+
+    assert profile.profile_id == 'repo.default'
+    assert profile.allowed_interventions == ('observe', 'advise')
+    assert profile.metadata.to_dict() == {'owner': 'unit'}

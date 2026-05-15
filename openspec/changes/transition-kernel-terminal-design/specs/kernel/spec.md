@@ -26,6 +26,29 @@ substrate rather than as separate semantic kernels.
 - AND package topology, carrier files, and backend-specific payloads MUST remain advanced
   inspection surfaces rather than first-contact concepts
 
+### Requirement: Profiles And Packs Are The Runtime Context Boundary
+
+The repository kernel MUST let governance and capability transitions resolve human-facing profile
+and pack context without requiring users to understand package topology or backend ownership.
+
+#### Scenario: runtime context resolves without changing transition semantics
+
+- GIVEN a transition plan has already been built from a governance or capability declaration
+- WHEN a profile or pack manifest is applied
+- THEN the runtime context MAY resolve mode, profile id, pack id, proof ids, command refs,
+  evidence sink refs, owner surfaces, and metadata
+- AND it MUST NOT replace the underlying transition contract, artifact hashes, or semantic subject
+  ownership
+
+#### Scenario: profile and pack contracts stay provider-neutral
+
+- GIVEN a governance pack or capability pack is presented to a user, CLI, MCP, or agent surface
+- WHEN the pack is normalized for runtime planning
+- THEN its manifest MUST name repository-owned subject kinds, contract ids, owner surfaces,
+  entrypoint refs, default mode, proof ids, and metadata
+- AND provider-specific engines or portals MUST remain downstream bindings rather than profile or
+  pack truth
+
 ### Requirement: Current Epoch Keeps LTS Topology Separate From Terminal Topology
 
 The kernel MUST keep py36+ LTS implementation truth separate from P312 terminal target design until
@@ -75,3 +98,14 @@ The kernel MUST distinguish planning support from full governance runtime suppor
   execution, evidence publication, Chronicle persistence, and projection publication have a
   governed path
 - AND observe, advise, block, and auto modes MUST be described separately
+
+#### Scenario: observe and advise planning envelope is labeled as incomplete runtime
+
+- GIVEN a governance runtime can lower a `GovernancePlan` into `TransitionPlan`,
+  `TransitionRun`, `EvidenceBundle`, and `TransitionOutcome` records
+- WHEN that runtime does not execute scanners, mutation adapters, proof runners, Chronicle writers,
+  or projection publishers
+- THEN its output MUST record the runtime scope as planning
+- AND it MUST explicitly mark mutation and proof execution as not executed
+- AND block or auto behavior MUST remain unsupported until coordination preflight and rollback
+  evidence are closed
