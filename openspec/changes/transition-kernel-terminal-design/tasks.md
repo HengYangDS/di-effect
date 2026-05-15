@@ -5,7 +5,7 @@
 ## Status
 
 - State: active
-- Progress: 53/59 completed
+- Progress: 54/59 completed
 - Last Updated: 2026-05-15
 
 ---
@@ -83,8 +83,9 @@
 - [x] 3.14 Pass optional governance runtime adapters through the external project governance runtime
   builder and runner so non-`di-effect` project profiles can use the same observe/advise adapter
   boundary.
-- [x] 3.15 Add a local filesystem evidence-publisher adapter that writes `EvidenceBundle` JSON only
-  when explicitly injected into the observe/advise governance runtime.
+- [x] 3.15 Add a local filesystem adapter family for bounded state snapshots, explicit proof command
+  results, `EvidenceBundle` JSON, Chronicle-ready event JSON, and compact projection JSON only when
+  explicitly injected into the observe/advise governance runtime.
 
 ---
 
@@ -122,7 +123,7 @@
   module-layout, OpenSpec validation, and diff hygiene checks.
 - [x] 4.21 Run targeted external governance adapter passthrough tests plus ruff, py36, governed
   Python, module-layout, OpenSpec validation, and diff hygiene checks.
-- [x] 4.22 Run targeted filesystem evidence-publisher adapter tests plus ruff, py36, governed
+- [x] 4.22 Run targeted filesystem runtime adapter tests plus ruff, py36, governed
   Python, module-layout, OpenSpec validation, and diff hygiene checks.
 
 ---
@@ -132,7 +133,7 @@
 - [ ] 5.1 Close or explicitly retain existing clean task worktrees by operator decision; keep
   `design-prep` as quarry until extracted material is fully judged.
 - [ ] 5.2 Land coordination carrier/preflight closeout before mutation-capable governance.
-- [ ] 5.3 Implement concrete repository and external-project scanner, proof-runner,
+- [x] 5.3 Implement concrete repository and external-project scanner, proof-runner,
   evidence-publisher, Chronicle-publisher, and projection-publisher adapters behind the optional
   governance runtime adapter boundary.
 - [ ] 5.4 Extend capability pack manifests and profile resolution from the current data pipeline,

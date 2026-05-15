@@ -548,9 +548,10 @@ Runtime adapters:
 
 Current LTS code only provides the optional ref-emitting adapter invocation boundary for
 `StateScanner`, `ProofRunner`, `EvidencePublisher`, `ChroniclePublisher`, and
-`ProjectionPublisher`, plus a local filesystem evidence publisher that writes `EvidenceBundle` JSON
-only when explicitly injected. It does not provide concrete repository scanners, proof runners,
-Chronicle writers, projection publishers, mutation adapters, rollback, block mode, or auto mode.
+`ProjectionPublisher`, plus local filesystem-backed observe/advise adapters for bounded state
+snapshots, explicit proof command result JSON, `EvidenceBundle` JSON, Chronicle-ready event JSON,
+and compact projection JSON. These adapters run only when explicitly injected. The LTS line still
+does not provide mutation adapters, rollback, block mode, or auto mode.
 
 Modes:
 

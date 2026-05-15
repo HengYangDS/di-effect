@@ -142,5 +142,7 @@ The kernel MUST distinguish planning support from full governance runtime suppor
 - AND missing adapters MUST preserve planning-only behavior
 - AND concrete IO adapters MUST run only when explicitly injected and MUST return replayable refs to
   the produced evidence
+- AND filesystem-backed adapters MUST stay bounded to state snapshots, explicit proof command
+  results, evidence bundle JSON, Chronicle-ready event JSON, and projection JSON
 - AND injected adapters MUST NOT enable mutation, block mode, auto mode, rollback, or provider
   persistence as default runtime behavior

@@ -61,7 +61,8 @@ In scope:
 - add an optional governance observe/advise runtime adapter boundary for injected scanner,
   proof-runner, evidence-publisher, Chronicle-publisher, and projection-publisher implementations
   that return refs without adding built-in mutation, rollback, or provider persistence;
-- add a local filesystem evidence-publisher adapter that persists `EvidenceBundle` JSON only when
+- add a local filesystem adapter family for bounded state snapshots, explicit proof command
+  results, `EvidenceBundle` JSON, Chronicle-ready event JSON, and compact projection JSON only when
   explicitly injected into the observe/advise runtime;
 - extend governance and data runtime-plan bridges so profiles and pack manifests can resolve mode,
   proof, pack, profile, and metadata context;
@@ -151,7 +152,13 @@ None. The terminal design extends existing kernel, agent, coordination, data, an
   - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/runs.py`
   - `packages/di-effect-data/src/di_effect_data/pipeline/plan/runtime_plans.py`
   - `packages/di-effect-governance/src/di_effect_governance/kernel/adapters/__init__.py`
-  - `packages/di-effect-governance/src/di_effect_governance/kernel/adapters/filesystem.py`
+  - `packages/di-effect-governance/src/di_effect_governance/kernel/adapters/filesystem/__init__.py`
+  - `packages/di-effect-governance/src/di_effect_governance/kernel/adapters/filesystem/chronicle.py`
+  - `packages/di-effect-governance/src/di_effect_governance/kernel/adapters/filesystem/evidence.py`
+  - `packages/di-effect-governance/src/di_effect_governance/kernel/adapters/filesystem/io.py`
+  - `packages/di-effect-governance/src/di_effect_governance/kernel/adapters/filesystem/projection.py`
+  - `packages/di-effect-governance/src/di_effect_governance/kernel/adapters/filesystem/proof.py`
+  - `packages/di-effect-governance/src/di_effect_governance/kernel/adapters/filesystem/state.py`
   - `packages/di-effect-governance/src/di_effect_governance/kernel/adapters/runtime.py`
   - `packages/di-effect-governance/src/di_effect_governance/kernel/external/__init__.py`
   - `packages/di-effect-governance/src/di_effect_governance/kernel/external/runtime.py`
@@ -194,8 +201,8 @@ None. The terminal design extends existing kernel, agent, coordination, data, an
 - Interfaces, migrations, or operational risks:
 
   - This change raises the bar for evidence-backed design and implements only the planning runtime
-    plus an explicit optional ref adapter boundary and one local filesystem evidence publisher, not
-    concrete repository scanners, proof runners, Chronicle writers, or projection publishers.
+    plus an explicit optional ref adapter boundary and local filesystem-backed observe/advise
+    adapters; it still does not include mutation adapters, rollback, block mode, or auto mode.
   - Current governance support must continue to be described as planning-first until execution,
     proof, Chronicle persistence, and projection have default governed implementations rather than
     injected adapters.
