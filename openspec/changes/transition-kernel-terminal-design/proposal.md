@@ -73,6 +73,9 @@ In scope:
   outcomes;
 - add an orchestration projection-bundle bridge so adapter projections remain transition artifacts
   after compiled-source lowering and before provider execution;
+- extend transition pack manifests and current capability pack builders so data pipeline,
+  compiled-orchestration, and orchestration-projection plans preserve evidence sink refs as pack
+  context without implying provider execution or evidence writing;
 - add delta requirements for kernel, agent surfaces, control-plane coordination, data-platform, and
   pipeline IR.
 

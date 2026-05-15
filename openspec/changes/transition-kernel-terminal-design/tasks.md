@@ -5,7 +5,7 @@
 ## Status
 
 - State: active
-- Progress: 54/59 completed
+- Progress: 55/59 completed
 - Last Updated: 2026-05-15
 
 ---
@@ -136,7 +136,7 @@
 - [x] 5.3 Implement concrete repository and external-project scanner, proof-runner,
   evidence-publisher, Chronicle-publisher, and projection-publisher adapters behind the optional
   governance runtime adapter boundary.
-- [ ] 5.4 Extend capability pack manifests and profile resolution from the current data pipeline,
+- [x] 5.4 Extend capability pack manifests and profile resolution from the current data pipeline,
   compiled orchestration source, and projection bundle lowering path through evidence sinks.
 - [ ] 5.5 Connect external project governance runtime to CLI/MCP surfaces and a filesystem-backed
   non-`di-effect` project fixture.

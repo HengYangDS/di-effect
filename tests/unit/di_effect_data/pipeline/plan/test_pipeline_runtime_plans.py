@@ -80,7 +80,10 @@ def test_pipeline_runtime_plan_applies_capability_profile_and_pack_manifest(
         mode='advise',
         proof_set_ids=['profile-proof'],
     )
-    pack = build_pipeline_pack_manifest(proof_set_ids=['pack-proof'])
+    pack = build_pipeline_pack_manifest(
+        proof_set_ids=['pack-proof'],
+        evidence_sink_refs=['var/evidence/pipeline'],
+    )
 
     runtime_plan = build_pipeline_runtime_plan(
         pipeline_plan,
@@ -94,3 +97,4 @@ def test_pipeline_runtime_plan_applies_capability_profile_and_pack_manifest(
     assert runtime_plan.proof_set_ids == ('profile-proof', 'pack-proof')
     assert runtime_plan.metadata.to_dict()['pack.rail'] == 'capability'
     assert runtime_plan.metadata.to_dict()['pack.contract_ids'] == ('pipeline-ir',)
+    assert runtime_plan.metadata.to_dict()['pack.evidence_sink_refs'] == ('var/evidence/pipeline',)

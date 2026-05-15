@@ -58,6 +58,15 @@ envelope, plan compilation, orchestration source compilation, and adapter projec
 - AND provider scheduler execution MUST remain out of scope until a later runtime adapter, evidence
   sink, and rollback proof are implemented
 
+#### Scenario: capability packs carry evidence sink refs
+
+- GIVEN a data pipeline, compiled orchestration source, or orchestration projection capability pack
+  is normalized for transition runtime planning
+- WHEN the pack manifest declares evidence sink refs
+- THEN the resolved runtime plan metadata MUST preserve those refs as pack evidence-sink context
+- AND those refs MUST NOT imply provider execution, proof execution, or evidence writing unless a
+  runtime adapter is explicitly invoked
+
 #### Scenario: capability pack manifest describes current LTS support
 
 - GIVEN the current data pipeline capability pack is exposed through runtime planning

@@ -126,6 +126,7 @@ def build_projection_bundle_pack_manifest(
     pack_id: str = _DEFAULT_PROJECTION_PACK_ID,
     default_mode: str = _DEFAULT_PROJECTION_MODE,
     proof_set_ids: object = None,
+    evidence_sink_refs: object = None,
     metadata: Optional[Mapping[str, object]] = None,
 ) -> TransitionPackManifest:
     """Build the current LTS orchestration projection capability pack manifest."""
@@ -148,6 +149,7 @@ def build_projection_bundle_pack_manifest(
         ],
         default_mode=default_mode,
         proof_set_ids=proof_set_ids or (),
+        evidence_sink_refs=evidence_sink_refs or (),
         metadata=merged_metadata,
     )
 

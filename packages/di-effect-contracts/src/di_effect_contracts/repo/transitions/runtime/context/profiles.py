@@ -123,6 +123,10 @@ class TransitionPackManifest:
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
+    evidence_sink_refs: Tuple[str, ...] = field(
+        factory=tuple,
+        converter=normalize_transition_runtime_tokens,
+    )
     metadata: 'MapBackend' = field(factory=map_backend, converter=map_backend)
 
     def __attrs_post_init__(self) -> None:
@@ -147,6 +151,7 @@ class TransitionPackManifest:
             'entrypoint_refs': list(self.entrypoint_refs),
             'default_mode': self.default_mode,
             'proof_set_ids': list(self.proof_set_ids),
+            'evidence_sink_refs': list(self.evidence_sink_refs),
             'metadata': self.metadata.to_dict(),
         }
 
@@ -189,6 +194,7 @@ def build_transition_pack_manifest(
     entrypoint_refs: object = None,
     default_mode: str = DEFAULT_PLAN_MODE,
     proof_set_ids: object = None,
+    evidence_sink_refs: object = None,
     metadata: Optional[Mapping[str, object]] = None,
 ) -> TransitionPackManifest:
     """Build one normalized transition pack manifest."""
@@ -201,6 +207,7 @@ def build_transition_pack_manifest(
         entrypoint_refs=entrypoint_refs or (),
         default_mode=default_mode,
         proof_set_ids=proof_set_ids or (),
+        evidence_sink_refs=evidence_sink_refs or (),
         metadata=metadata or {},
     )
 
@@ -240,6 +247,7 @@ def coerce_transition_pack_manifest(value: object) -> TransitionPackManifest:
         entrypoint_refs=value.get('entrypoint_refs'),
         default_mode=str(value.get('default_mode') or DEFAULT_PLAN_MODE),
         proof_set_ids=value.get('proof_set_ids'),
+        evidence_sink_refs=value.get('evidence_sink_refs'),
         metadata=_metadata_mapping(value),
     )
 
@@ -348,6 +356,7 @@ def _context_metadata(
                 'pack.contract_ids': pack_manifest.contract_ids,
                 'pack.owner_surfaces': pack_manifest.owner_surfaces,
                 'pack.entrypoint_refs': pack_manifest.entrypoint_refs,
+                'pack.evidence_sink_refs': pack_manifest.evidence_sink_refs,
             }
         )
     return payload
