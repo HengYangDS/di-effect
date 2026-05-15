@@ -54,6 +54,8 @@ In scope:
   `TransitionPlan` contract for future observe/advise runtime work;
 - add a capability planning-to-runtime bridge that lowers compiled `PipelinePlan` objects and their
   IR/CAS artifacts into the shared `TransitionPlan` contract;
+- add a compiled-orchestration-source planning-to-runtime bridge so capability lowering can continue
+  through the current orchestration compilation path before adapter projection;
 - add a governance observe/advise planning runtime envelope that returns transition runs, evidence,
   and Chronicle-ready outcomes without claiming mutation, proof execution, or persistence;
 - extend governance and data runtime-plan bridges so profiles and pack manifests can resolve mode,
@@ -131,9 +133,11 @@ None. The terminal design extends existing kernel, agent, coordination, data, an
   - `packages/di-effect-data/src/di_effect_data/pipeline/plan/runtime_plans.py`
   - `packages/di-effect-governance/src/di_effect_governance/kernel/runtime.py`
   - `packages/di-effect-governance/src/di_effect_governance/kernel/runtime_plans.py`
+  - `packages/di-effect-orchestration/src/di_effect_orchestration/runtime/compiled/runtime_plans.py`
   - `tests/unit/di_effect_data/pipeline/plan/test_pipeline_runtime_plans.py`
   - `tests/unit/di_effect_contracts/test_transition_runtime_contracts.py`
   - `tests/unit/di_effect_governance/test_kernel_runtime_plans.py`
+  - `tests/unit/di_effect_orchestration/test_compiled_runtime_plans.py`
 
 - Current documentation evidence used:
 

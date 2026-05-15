@@ -18,6 +18,15 @@ to backend-specific payloads or provider projections.
 - AND backend-native payloads MUST be generated from that compiled source rather than becoming the
   semantic source
 
+#### Scenario: compiled orchestration source remains a transition artifact
+
+- GIVEN a `PipelineSpec` has been compiled into a `CompiledOrchestrationSource`
+- WHEN adapter-facing orchestration work is normalized for transition runtime planning
+- THEN the compiled source MUST be represented as a transition artifact tied to the IR/CAS hash
+  that produced it
+- AND adapter export surfaces MUST consume the compiled source rather than replacing the transition
+  artifact as semantic truth
+
 #### Scenario: evidence links to artifact hashes
 
 - GIVEN a capability run emits proof, lineage, telemetry, quality, or execution evidence

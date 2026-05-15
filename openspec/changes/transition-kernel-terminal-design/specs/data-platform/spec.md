@@ -40,6 +40,15 @@ envelope, plan compilation, orchestration source compilation, and adapter projec
   CAS envelope emission, `PipelinePlan`, and `CompiledOrchestrationSource` where applicable
 - AND provider-specific runtime payloads MUST remain downstream projections or adapter bindings
 
+#### Scenario: orchestration compilation lowers before adapter projection
+
+- GIVEN a pipeline capability spec has been compiled into a `CompiledOrchestrationSource`
+- WHEN the capability pack prepares it for runtime planning
+- THEN the compiled source MUST lower into a transition plan with repository-owned subject refs,
+  contract ids, owner surfaces, artifact hashes, proof ids, profile context, and pack metadata
+- AND Airflow, Dagster, Prefect, DolphinScheduler, or other provider payloads MUST remain adapter
+  projections after that compiled-source transition boundary
+
 #### Scenario: capability pack manifest describes current LTS support
 
 - GIVEN the current data pipeline capability pack is exposed through runtime planning
