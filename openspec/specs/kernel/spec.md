@@ -581,6 +581,17 @@ and evidence rather than package topology.
 - AND it MUST NOT imply provider execution, provider persistence, rollback, block, or auto support
   until later governed changes implement those runtime paths
 
+#### Scenario: readiness can emit a next-slice capsule
+
+- GIVEN `di-effect repo transition readiness` can emit the full readiness payload
+- WHEN the caller passes `--capsule`
+- THEN the command MUST emit a compact read-only next-slice capsule
+- AND the capsule MUST include selected slice id, rail, summary, required closure, current pack
+  counts, unsupported runtime actions, target-only boundaries, validation commands, and a next
+  action
+- AND the capsule MUST NOT execute profiles, proofs, providers, filesystem adapters, branch
+  operations, or mutations
+
 ### Requirement: Gate A Profiles Are Statically Explainable
 
 The kernel command plane MUST provide a static explanation surface for Gate A transition profiles so

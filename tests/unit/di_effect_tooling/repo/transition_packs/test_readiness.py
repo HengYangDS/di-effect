@@ -4,8 +4,20 @@
 # Imports
 # ============================================================================
 
+import json
+
+from di_effect_tooling.repo.transition_packs.readiness import cli as readiness_cli
+from di_effect_tooling.repo.transition_packs.readiness.projection import (
+    TRANSITION_READINESS_CAPSULE_SCHEMA_VERSION,
+)
 from di_effect_tooling.repo.transition_packs.readiness.projection import (
     TRANSITION_READINESS_SCHEMA_VERSION,
+)
+from di_effect_tooling.repo.transition_packs.readiness.projection import (
+    transition_readiness_capsule_payload,
+)
+from di_effect_tooling.repo.transition_packs.readiness.projection import (
+    transition_readiness_capsule_summary_lines,
 )
 from di_effect_tooling.repo.transition_packs.readiness.projection import (
     transition_readiness_payload,
@@ -69,3 +81,64 @@ def test_transition_readiness_summary_is_compact() -> None:
     assert lines[4] == 'packs: 1 governance=1 capability=0'
     assert 'unsupported_runtime:' in lines[7]
     assert lines[-1].startswith('- governance [governance] local_apply=true')
+
+
+def test_transition_readiness_capsule_selects_default_next_slice() -> None:
+    capsule = transition_readiness_capsule_payload()
+
+    assert capsule['schema_version'] == TRANSITION_READINESS_CAPSULE_SCHEMA_VERSION
+    assert capsule['scope'] == 'dual-rail-next-slice-capsule'
+    assert capsule['status'] == 'ready'
+    assert capsule['read_only'] is True
+    assert capsule['selected_slice']['slice_id'] == 'adapter-backed-observe-advise'
+    assert capsule['current_state']['pack_count'] == 4
+    assert capsule['next_action']['kind'] == 'implement-next-slice'
+    assert capsule['next_action']['autocontinue_allowed'] is True
+    assert len(capsule['pack_refs']) == 4
+    assert 'provider_execution' in capsule['blocked_runtime_actions']
+
+
+def test_transition_readiness_capsule_selects_capability_slice() -> None:
+    capsule = transition_readiness_capsule_payload(rail='capability')
+
+    assert capsule['status'] == 'ready'
+    assert capsule['selected_slice']['slice_id'] == 'capability-pack-generalization'
+    assert capsule['current_state']['governance_pack_count'] == 0
+    assert capsule['current_state']['capability_pack_count'] == 3
+    assert {row['rail'] for row in capsule['pack_refs']} == {'capability'}
+
+
+def test_transition_readiness_capsule_summary_is_bounded() -> None:
+    lines = transition_readiness_capsule_summary_lines(
+        transition_readiness_capsule_payload(slice_id='mutation-gate-promotion')
+    )
+
+    assert lines[0] == 'schema: {}'.format(TRANSITION_READINESS_CAPSULE_SCHEMA_VERSION)
+    assert lines[1] == 'scope: dual-rail-next-slice-capsule'
+    assert lines[3] == 'slice: mutation-gate-promotion rail=governance'
+    assert 'unsupported_runtime:' in lines[5]
+    assert lines[-1].startswith('next_action: promote mutation only after coordination')
+
+
+def test_transition_readiness_cli_emits_capsule_json(
+    capsys: object,
+) -> None:
+    exit_code = readiness_cli.main(
+        ['--capsule', '--slice', 'capability-pack-generalization', '--output', 'json']
+    )
+
+    assert exit_code == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload['schema_version'] == TRANSITION_READINESS_CAPSULE_SCHEMA_VERSION
+    assert payload['selected_slice']['slice_id'] == 'capability-pack-generalization'
+
+
+def test_transition_readiness_cli_returns_nonzero_for_unknown_slice(
+    capsys: object,
+) -> None:
+    exit_code = readiness_cli.main(['--capsule', '--slice', 'missing', '--output', 'json'])
+
+    assert exit_code == 1
+    payload = json.loads(capsys.readouterr().out)
+    assert payload['status'] == 'warning'
+    assert payload['selected_slice'] == {}

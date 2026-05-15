@@ -26,7 +26,9 @@ from di_effect_tooling.repo.transition_packs.catalog import iter_transition_pack
 # ============================================================================
 
 TRANSITION_READINESS_SCHEMA_VERSION = 'di-effect.transition-readiness.v1'
+TRANSITION_READINESS_CAPSULE_SCHEMA_VERSION = 'di-effect.transition-readiness-capsule.v1'
 TRANSITION_READINESS_SCOPE = 'dual-rail-current-lts-readiness'
+TRANSITION_READINESS_CAPSULE_SCOPE = 'dual-rail-next-slice-capsule'
 
 _UNSUPPORTED_RUNTIME_ACTIONS = (
     'provider_execution',
@@ -190,6 +192,76 @@ def transition_readiness_summary_lines(payload: Mapping[str, object]) -> Tuple[s
     return tuple(lines)
 
 
+def transition_readiness_capsule_payload(
+    *,
+    rail: str = '',
+    pack_id: str = '',
+    slice_id: str = '',
+) -> Mapping[str, object]:
+    """Return one compact next-slice capsule over the readiness payload."""
+    readiness = transition_readiness_payload(rail=rail, pack_id=pack_id)
+    selected_slice = _selected_next_slice(
+        readiness,
+        rail=_normalize_filter(rail),
+        slice_id=_normalize_filter(slice_id),
+    )
+    packs = _packs_from_payload(readiness)
+    status = 'ready' if selected_slice and packs else 'warning'
+    return {
+        'schema_version': TRANSITION_READINESS_CAPSULE_SCHEMA_VERSION,
+        'scope': TRANSITION_READINESS_CAPSULE_SCOPE,
+        'read_only': True,
+        'status': status,
+        'filters': readiness.get('filters') or {},
+        'selected_slice': selected_slice,
+        'available_slice_ids': _available_slice_ids(readiness),
+        'current_state': _capsule_current_state(readiness),
+        'pack_refs': _capsule_pack_refs(packs),
+        'blocked_runtime_actions': list(
+            _mapping(readiness.get('support_boundaries')).get('unsupported_runtime_actions') or []
+        ),
+        'target_only': list(_mapping(readiness.get('support_boundaries')).get('target_only') or []),
+        'validation_commands': _capsule_validation_commands(),
+        'next_action': _capsule_next_action(
+            selected_slice=selected_slice,
+            status=status,
+        ),
+        'deep_context_refs': {
+            'readiness_command': 'di-effect repo transition readiness --output json',
+            'readiness_schema': readiness.get('schema_version')
+            or TRANSITION_READINESS_SCHEMA_VERSION,
+        },
+    }
+
+
+def transition_readiness_capsule_summary_lines(
+    capsule: Mapping[str, object],
+) -> Tuple[str, ...]:
+    """Return compact human-readable readiness capsule lines."""
+    current_state = _mapping(capsule.get('current_state'))
+    selected_slice = _mapping(capsule.get('selected_slice'))
+    next_action = _mapping(capsule.get('next_action'))
+    return (
+        'schema: {}'.format(
+            capsule.get('schema_version') or TRANSITION_READINESS_CAPSULE_SCHEMA_VERSION
+        ),
+        'scope: {}'.format(capsule.get('scope') or TRANSITION_READINESS_CAPSULE_SCOPE),
+        'status: {}'.format(capsule.get('status') or 'unknown'),
+        'slice: {} rail={}'.format(
+            selected_slice.get('slice_id') or '-',
+            selected_slice.get('rail') or '-',
+        ),
+        'packs: {} governance={} capability={}'.format(
+            current_state.get('pack_count') or 0,
+            current_state.get('governance_pack_count') or 0,
+            current_state.get('capability_pack_count') or 0,
+        ),
+        'unsupported_runtime: {}'.format(_summary_tokens(capsule.get('blocked_runtime_actions'))),
+        'target_only: {}'.format(_summary_tokens(capsule.get('target_only'))),
+        'next_action: {}'.format(next_action.get('summary') or '-'),
+    )
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -264,6 +336,115 @@ def _summary_payload(packs: Tuple[Mapping[str, object], ...]) -> Mapping[str, ob
         'mutation_supported': False,
         'rollback_supported': False,
         'block_auto_supported': False,
+    }
+
+
+def _selected_next_slice(
+    readiness: Mapping[str, object],
+    *,
+    rail: str,
+    slice_id: str,
+) -> Mapping[str, object]:
+    slices = _next_slices_from_payload(readiness)
+    if slice_id:
+        for row in slices:
+            if row.get('slice_id') == slice_id:
+                return row
+        return {}
+    if rail:
+        for row in slices:
+            if row.get('rail') == rail:
+                return row
+    if slices:
+        return slices[0]
+    return {}
+
+
+def _next_slices_from_payload(readiness: Mapping[str, object]) -> Tuple[Mapping[str, object], ...]:
+    rows = readiness.get('next_slices')
+    if not isinstance(rows, list):
+        return ()
+    slices = []
+    for row in rows:
+        if isinstance(row, Mapping):
+            slices.append(row)
+    return tuple(slices)
+
+
+def _available_slice_ids(readiness: Mapping[str, object]) -> list:
+    return [
+        row.get('slice_id') for row in _next_slices_from_payload(readiness) if row.get('slice_id')
+    ]
+
+
+def _capsule_current_state(readiness: Mapping[str, object]) -> Mapping[str, object]:
+    summary = _mapping(readiness.get('summary'))
+    boundaries = _mapping(readiness.get('support_boundaries'))
+    return {
+        'pack_count': summary.get('pack_count') or 0,
+        'governance_pack_count': summary.get('governance_pack_count') or 0,
+        'capability_pack_count': summary.get('capability_pack_count') or 0,
+        'current_epoch': boundaries.get('current_epoch') or 'py36+ LTS',
+        'current_support_claim': boundaries.get('current_support_claim') or '',
+        'provider_execution_supported': bool(summary.get('provider_execution_supported')),
+        'mutation_supported': bool(summary.get('mutation_supported')),
+        'block_auto_supported': bool(summary.get('block_auto_supported')),
+    }
+
+
+def _capsule_pack_refs(packs: Tuple[Mapping[str, object], ...]) -> list:
+    rows = []
+    for pack in packs:
+        current = _mapping(pack.get('current_support'))
+        rows.append(
+            {
+                'pack_id': pack.get('pack_id') or '',
+                'rail': pack.get('rail') or '',
+                'support_level': pack.get('support_level') or '',
+                'local_filesystem_apply': bool(current.get('local_filesystem_apply')),
+                'provider_execution': bool(current.get('provider_execution')),
+                'mutation': bool(current.get('mutation')),
+                'next_slice_id': pack.get('next_slice_id') or '',
+            }
+        )
+    return rows
+
+
+def _capsule_validation_commands() -> list:
+    return [
+        './di-effect repo transition readiness --output summary',
+        './di-effect test run --skip-registry-sync --no-coverage '
+        '--pytest-args tests/unit/di_effect_tooling/repo/transition_packs/test_readiness.py '
+        '--pytest-args -q',
+        './di-effect repo check portability py36 '
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/transition_packs/readiness',
+    ]
+
+
+def _capsule_next_action(
+    *,
+    selected_slice: Mapping[str, object],
+    status: str,
+) -> Mapping[str, object]:
+    if status == 'ready' and selected_slice:
+        slice_id = selected_slice.get('slice_id') or ''
+        return {
+            'kind': 'implement-next-slice',
+            'summary': selected_slice.get('summary') or '',
+            'autocontinue_allowed': True,
+            'authority': 'advisory-readiness-context',
+            'command': (
+                'di-effect repo transition readiness --capsule --slice {} --output json'.format(
+                    slice_id
+                )
+            ),
+        }
+    return {
+        'kind': 'inspect-readiness',
+        'summary': 'select a known transition readiness next slice',
+        'autocontinue_allowed': False,
+        'authority': 'advisory-readiness-context',
+        'command': 'di-effect repo transition readiness --output json',
     }
 
 

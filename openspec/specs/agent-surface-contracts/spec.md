@@ -206,6 +206,15 @@ to the current subject and proof closure.
   validation commands, blockers, assumptions, and artifact references
 - AND deeper context MUST remain referenced by path rather than embedded by default
 
+#### Scenario: transition readiness capsule carries the next implementation slice
+
+- GIVEN a long-running agent needs to continue dual-rail implementation work
+- WHEN it invokes `di-effect repo transition readiness --capsule --output json`
+- THEN the payload MUST expose the next implementation slice without embedding the full readiness
+  payload
+- AND it MUST reference validation commands and blocked runtime actions explicitly
+- AND deeper readiness details MUST remain available through the full readiness command
+
 ### Requirement: Human Gates Are Explicit And Sparse
 
 Agentic surfaces MUST ask humans only at judgment, authority, destructive, security, public API,
