@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from di_effect_tooling.repo.task_branch import design_prep_ledger as module
+import di_effect_tooling.repo.task_branch.design_prep_ledger as module
 from tests._factories import write_text_fixture
 
 # ============================================================================

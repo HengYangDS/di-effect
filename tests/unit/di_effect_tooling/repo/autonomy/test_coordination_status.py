@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from di_effect_tooling.repo.autonomy import coordination_status as module
+import di_effect_tooling.repo.autonomy.coordination_status as module
 from di_effect_tooling.repo.autonomy.artifacts.longrun import (
     AUTONOMY_LONGRUN_LATEST_CHECKPOINT_JSON,
 )

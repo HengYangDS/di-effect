@@ -7,14 +7,15 @@
 import sys
 from pathlib import Path
 
+import di_effect_tooling.repo.transition_packs.profile_flow.check_cli as check_cli
+import di_effect_tooling.repo.transition_packs.profile_flow.mutation.cli as preflight_cli
+import di_effect_tooling.repo.transition_packs.profile_flow.plan_cli as plan_cli
+import di_effect_tooling.repo.transition_packs.profile_flow.run_cli as run_cli
+import di_effect_tooling.repo.transition_packs.profile_flow.workcell.cli as workcell_cli
 from di_effect_contracts.repo.transitions.runtime.context.profiles import coerce_transition_profile
-from di_effect_tooling.repo.transition_packs.profile_flow import check_cli
-from di_effect_tooling.repo.transition_packs.profile_flow import plan_cli
-from di_effect_tooling.repo.transition_packs.profile_flow import run_cli
 from di_effect_tooling.repo.transition_packs.profile_flow.execution import (
     build_transition_execution_envelope,
 )
-from di_effect_tooling.repo.transition_packs.profile_flow.mutation import cli as preflight_cli
 from di_effect_tooling.repo.transition_packs.profile_flow.mutation.preflight import (
     build_transition_mutation_preflight_path,
 )
@@ -24,7 +25,6 @@ from di_effect_tooling.repo.transition_packs.profile_flow.planning import (
 from di_effect_tooling.repo.transition_packs.profile_flow.running import run_transition_profile_path
 from di_effect_tooling.repo.transition_packs.profile_flow.running import transition_context_capsule
 from di_effect_tooling.repo.transition_packs.profile_flow.selection import select_transition_pack
-from di_effect_tooling.repo.transition_packs.profile_flow.workcell import cli as workcell_cli
 from di_effect_tooling.repo.transition_packs.templates import build_transition_profile_template
 from tests._json import load_json_mapping_file
 from tests._json import parse_json_mapping_text

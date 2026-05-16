@@ -2034,3 +2034,17 @@ command execution helpers instead of direct process primitives.
 - WHEN strict branch publication evaluates process lifecycle governance
 - THEN the probe MUST execute through the canonical process command boundary
 - AND unsuccessful probes MUST preserve the caller's existing failure semantics
+
+### Requirement: Strict Push Import Style Uses Direct Module Namespace Imports
+
+Strict push proof lanes MUST bind module namespaces with direct full-module imports when a local
+alias represents a module namespace, while reserving `from ... import ...` forms for symbols or
+allowed relative same-package imports.
+
+#### Scenario: strict push import-style repair preserves aliases
+
+- GIVEN a changed test or repo surface imports a module namespace for monkeypatching or CLI
+  invocation
+- WHEN strict branch publication evaluates import-style governance
+- THEN the module namespace MUST be imported with its full module path
+- AND any existing local alias MAY be preserved when callers depend on that alias

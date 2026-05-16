@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from di_effect_tooling.repo.transition_packs import template_cli
+import di_effect_tooling.repo.transition_packs.template_cli as template_cli
 from di_effect_tooling.repo.transition_packs.explain import explain_profile_path
 from di_effect_tooling.repo.transition_packs.templates import (
     TRANSITION_PROFILE_TEMPLATE_SCHEMA_VERSION,

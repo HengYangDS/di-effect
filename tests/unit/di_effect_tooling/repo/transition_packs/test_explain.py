@@ -6,7 +6,7 @@
 
 from pathlib import Path
 
-from di_effect_tooling.repo.transition_packs import profile_cli
+import di_effect_tooling.repo.transition_packs.profile_cli as profile_cli
 from di_effect_tooling.repo.transition_packs.explain import (
     TRANSITION_PROFILE_EXPLAIN_SCHEMA_VERSION,
 )

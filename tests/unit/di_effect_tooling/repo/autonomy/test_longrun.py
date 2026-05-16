@@ -8,12 +8,12 @@ from pathlib import Path
 
 import pytest
 
+import di_effect_tooling.repo.autonomy.longrun.cli as cli
 from di_effect_tooling.repo.autonomy.artifacts.longrun import AUTONOMY_LONGRUN_DIR
 from di_effect_tooling.repo.autonomy.artifacts.longrun import AUTONOMY_LONGRUN_EVENTS_JSONL
 from di_effect_tooling.repo.autonomy.artifacts.longrun import (
     AUTONOMY_LONGRUN_LATEST_CHECKPOINT_JSON,
 )
-from di_effect_tooling.repo.autonomy.longrun import cli
 from di_effect_tooling.repo.autonomy.longrun.checkpoint import build_longrun_checkpoint
 from di_effect_tooling.repo.autonomy.longrun.checkpoint import build_longrun_event
 from di_effect_tooling.repo.autonomy.longrun.views import longrun_context_capsule
