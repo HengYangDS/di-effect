@@ -32,6 +32,9 @@ from di_effect_tooling.process.commands.results.access import command_stdout
 from di_effect_tooling.repo.autonomy.artifacts.longrun import (
     AUTONOMY_LONGRUN_LATEST_CHECKPOINT_JSON,
 )
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.repo.runtime.paths.root import resolve_primary_checkout_root
 from di_effect_tooling.repo.task_branch.preservation import default_preservation_root
@@ -43,7 +46,7 @@ from di_effect_tooling.repo.task_branch.preservation import inspect_preservation
 # ============================================================================
 
 AUTONOMY_COORDINATION_STATUS_SCHEMA_VERSION = 'di-effect.autonomy-coordination-status.v1'
-_DEFAULT_COMMAND_NAME = 'di-effect repo autonomy coordination-status'
+_DEFAULT_COMMAND_NAME = build_command_plane_tool_text('repo.autonomy.coordination-status')
 _DEFAULT_WORKTREE_LIMIT = 8
 _DEFAULT_CHANGE_LIMIT = 12
 _DEFAULT_PATH_PREVIEW_LIMIT = 8
