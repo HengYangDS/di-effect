@@ -4,8 +4,8 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 8/8 completed
+- State: archived
+- Progress: 9/9 completed
 - Last Updated: 2026-05-14
 
 ---

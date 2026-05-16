@@ -1,6 +1,6 @@
 """OpenSpec archive-layout normalization check.
 
-Responsibility: validate canonical OpenSpec archive directories after legacy flat archive retirement.
+Responsibility: validate canonical OpenSpec archive directories and archived task state.
 Usage: invoke through ``di-effect repo openspec archive-layout``.
 Boundary: archive-layout inspection only; artifact path validation remains in OpenSpec check modules.
 """
@@ -24,6 +24,7 @@ from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.runtime_support.contracts.surface import check_option
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
 from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.repo.openspec_change.model.tasks_status import read_openspec_tasks_status
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 # ============================================================================
@@ -85,6 +86,9 @@ def collect_archive_layout_issues(root: Optional[Path] = None) -> List[str]:  # 
         for required in ('proposal.md', 'tasks.md', '.openspec.yaml'):
             if not (child / required).is_file():
                 issues.append(f'archive change missing {required}: {_rel(base, child)}')
+        tasks_path = child / 'tasks.md'
+        if tasks_path.is_file():
+            issues.extend(_archive_tasks_issues(base, tasks_path))
     return issues
 
 
@@ -130,6 +134,29 @@ def _remove_empty_legacy_buckets(root: Path) -> List[str]:
             continue
         removed.append(_rel(root, child))
     return removed
+
+
+def _archive_tasks_issues(root: Path, tasks_path: Path) -> List[str]:
+    status = read_openspec_tasks_status(tasks_path)
+    rel = _rel(root, tasks_path)
+    issues: List[str] = []
+    if not status.has_status_section:
+        issues.append(f'archive tasks missing Status section: {rel}')
+    if status.state_normalized != 'archived':
+        issues.append(f'archive tasks must declare State: archived: {rel}')
+    if not status.has_checklist:
+        issues.append(f'archive tasks contain no checklist items: {rel}')
+    if not status.has_progress:
+        issues.append(f'archive tasks missing Progress status line: {rel}')
+    elif not status.progress_matches_checklist:
+        issues.append(
+            'archive tasks progress does not match checklist '
+            f'{status.progress_done}/{status.progress_total} vs '
+            f'{status.checked_count}/{status.total_count}: {rel}'
+        )
+    if status.has_checklist and not status.checklist_is_complete:
+        issues.append(f'archive tasks checklist is incomplete: {rel}')
+    return issues
 
 
 def _rel(root: Path, path: Path) -> str:

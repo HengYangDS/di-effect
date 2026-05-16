@@ -4,9 +4,9 @@
 
 ## Status
 
-- State: active
-- Progress: 24/30 completed
-- Last Updated: 2026-05-13
+- State: archived
+- Progress: 24/24 completed
+- Last Updated: 2026-05-16
 
 ---
 
@@ -68,16 +68,19 @@
 
 ---
 
-## Follow-up Implementation Slices
+## Follow-up Ledger
 
-- [ ] 4.1 Open a follow-up change for `GovernanceTransitionRuntime`: plan -> scan -> mutate -> prove
-  -> persist -> project.
-- [ ] 4.2 Open a follow-up change for capability pack manifests and the data-platform current-vs-
-  target gap register in active docs.
-- [ ] 4.3 Open a follow-up change for external project governance profiles and evidence sinks.
-- [ ] 4.4 Open a follow-up change for core computation variant alignment with ADR-003.
-- [ ] 4.5 Close out `task/fix-coordination-carriers-and-preflight` after the peer worktree state is
-  resolved, explicitly paused, or otherwise accounted for, then rerun compact dry-run and decide
-  whether real Chronicle compaction is safe.
-- [ ] 4.6 Open a follow-up change for a guided CLI/API experience over profiles, packs, run modes,
-  proof, and evidence.
+The archived implementation checklist above is complete. The original downstream follow-up queue is
+kept here as historical context rather than unfinished archive tasks:
+
+- `GovernanceTransitionRuntime` follow-up landed through later transition runtime slices.
+- Capability pack manifests and data-platform current-vs-target support landed through later
+  capability contract and readiness slices.
+- External project governance profiles and evidence sinks landed through later governance runtime
+  slices.
+- Core computation variant alignment remains governed by ADR-003 evidence and is not an open task in
+  this archived change.
+- The coordination-carrier closeout blocker is resolved by the current worktree audit: no dirty CI
+  task worktree is registered, and `design-prep` remains an explicit retained worktree.
+- Guided profile, pack, run-mode, proof, and evidence UX landed through later profile-template,
+  profile-check, readiness, and capability-contract slices.

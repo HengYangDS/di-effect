@@ -4,7 +4,7 @@
 
 ## Status
 
-- State: implemented
+- State: archived
 - Progress: 13/13 completed
 - Last Updated: 2026-05-12
 

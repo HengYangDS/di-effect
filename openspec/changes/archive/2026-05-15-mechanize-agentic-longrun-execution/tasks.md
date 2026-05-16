@@ -4,7 +4,7 @@
 
 ## Status
 
-- State: complete
+- State: archived
 - Progress: 20/20 completed
 - Last Updated: 2026-05-15
 

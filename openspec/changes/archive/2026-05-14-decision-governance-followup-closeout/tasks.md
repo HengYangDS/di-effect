@@ -2,6 +2,14 @@
 
 ---
 
+## Status
+
+- State: archived
+- Progress: 8/8 completed
+- Last Updated: 2026-05-16
+
+---
+
 - [x] Add non-destructive stale-lease takeover validation and evidence capture.
 - [x] Add `decision-version-guard` AUTO base resolution and tests.
 - [x] Generate ADR/DEC README family-summary tables without moving primary-record tables.

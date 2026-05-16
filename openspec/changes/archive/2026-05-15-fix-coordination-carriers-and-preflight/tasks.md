@@ -4,9 +4,9 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 16/17 completed
-- Last Updated: 2026-05-14
+- State: archived
+- Progress: 17/17 completed
+- Last Updated: 2026-05-16
 
 ---
 
@@ -45,4 +45,4 @@
 
 ## Closeout
 
-- [ ] 3.1 Keep closeout pending until the dirty CI task worktree is resolved.
+- [x] 3.1 Keep closeout pending until the dirty CI task worktree is resolved.

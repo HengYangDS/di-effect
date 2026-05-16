@@ -4,7 +4,7 @@
 
 ## Status
 
-- State: ready-for-archive
+- State: archived
 - Progress: 4/4 completed
 - Last Updated: 2026-05-15
 

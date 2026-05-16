@@ -60,6 +60,14 @@ change state actually transitioned to canonical archive state.
 - AND repo-local cleanup MAY remove only the fileless shell directories
 - AND file-backed active changes MUST remain untouched
 
+#### Scenario: Archived task state is validated after archive
+
+- GIVEN a change directory exists under `openspec/changes/archive/`
+- WHEN `di-effect repo openspec archive-layout --check` evaluates that archive
+- THEN the archived `tasks.md` MUST declare `State: archived`
+- AND it MUST include complete `Progress` that matches checked and total checklist counts
+- AND deferred downstream work MUST NOT appear as unchecked archived checklist items
+
 ### Requirement: Archive Closeout Preserves Archived Markdown Link Validity
 
 Repo-local OpenSpec archive closeout MUST preserve valid repo-relative Markdown links after an

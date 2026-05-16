@@ -4,9 +4,9 @@
 
 ## Status
 
-- State: active
-- Progress: 58/60 completed
-- Last Updated: 2026-05-15
+- State: archived
+- Progress: 58/58 completed
+- Last Updated: 2026-05-16
 
 ---
 
@@ -140,6 +140,10 @@
   compiled orchestration source, and projection bundle lowering path through evidence sinks.
 - [x] 5.5 Connect external project governance runtime to the command-plane CLI surface and a
   filesystem-backed non-`di-effect` project fixture.
-- [ ] 5.6 Open post-LTS P312 bridge branch only after Gate A freeze criteria are met.
-- [ ] 5.7 Add MCP projection for external governance runtime after the MCP resource/tool owner
-  surface is selected.
+
+## Deferred Follow-up Ledger
+
+- The post-LTS P312 bridge branch remains intentionally deferred until Gate A freeze criteria are
+  met; it is not part of this archived py36+ LTS closeout.
+- The MCP projection for external governance runtime remains deferred until the MCP resource/tool
+  owner surface is selected; it is not part of this archived terminal-design closeout.
