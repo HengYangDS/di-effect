@@ -173,6 +173,7 @@ All Docs
    ../operations/blueprint/bp-024-full-mechanism-coverage-and-convergence-map
    ../operations/blueprint/bp-025-kernel-convergence-and-residue-erasure
    ../operations/blueprint/bp-026-tao-system-full-landing-plan
+   ../operations/blueprint/bp-027-dual-rail-transition-runtime-closure
    ../operations/blueprint/bp-032-convergence-velocity-and-close-first-execution-protocol
    ../operations/ci-checklist
    ../operations/ci-contract
