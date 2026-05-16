@@ -13,6 +13,7 @@ Chronicle writing, projection publishing, or mutation.
 from pathlib import Path
 from typing import Mapping
 from typing import Sequence
+from typing import cast
 
 from di_effect_contracts.repo.governance.external.composition import ExternalGovernanceProfile
 from di_effect_contracts.repo.governance.external.composition import (
@@ -121,7 +122,7 @@ def _resolve_root_refs(value: object, base_dir: Path) -> object:
 
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
-        return value
+        return cast(Mapping[str, object], value)
     return {}
 
 

@@ -11,6 +11,7 @@ Boundary: helper functions only; no runtime adapter invocation.
 
 from pathlib import Path
 from typing import Mapping
+from typing import Union
 
 from di_effect_contracts.repo.transitions.runtime.normalization import (
     normalize_transition_runtime_text,
@@ -18,11 +19,17 @@ from di_effect_contracts.repo.transitions.runtime.normalization import (
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+_PathRef = Union[str, Path]
+
+# ============================================================================
 # Public API
 # ============================================================================
 
 
-def target_dir(root: object, sink_ref: str) -> Path:
+def target_dir(root: _PathRef, sink_ref: str) -> Path:
     """Return an absolute target directory for a root plus sink ref."""
     sink_path = Path(normalize_transition_runtime_text(sink_ref) or 'var/evidence')
     if sink_path.is_absolute():
@@ -30,7 +37,7 @@ def target_dir(root: object, sink_ref: str) -> Path:
     return Path(root) / sink_path
 
 
-def resolve_path(root: object, ref: str) -> Path:
+def resolve_path(root: _PathRef, ref: str) -> Path:
     """Return one filesystem path from a root plus possibly-relative ref."""
     path = Path(ref)
     if path.is_absolute():
@@ -38,7 +45,7 @@ def resolve_path(root: object, ref: str) -> Path:
     return Path(root) / path
 
 
-def path_ref(root: object, path: Path) -> str:
+def path_ref(root: _PathRef, path: Path) -> str:
     """Return a readable path ref relative to root when possible."""
     try:
         return str(path.relative_to(Path(root)))

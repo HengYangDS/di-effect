@@ -10,7 +10,9 @@ Boundary: CLI parsing, report writing, and summary rendering only.
 # ============================================================================
 
 from pathlib import Path
+from typing import Mapping
 from typing import Optional
+from typing import cast
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -91,16 +93,14 @@ def _run(args: object, *, current_root: Path) -> int:
         status='pass',
         exit_code=0,
     )
-    summary = payload.get('summary') if isinstance(payload.get('summary'), dict) else {}
-    classification_counts = (
-        summary.get('classification_counts') if isinstance(summary, dict) else {}
-    )
+    summary = _mapping(payload.get('summary'))
+    classification_counts = _mapping(summary.get('classification_counts'))
     emit_line(
         'Design-prep ledger: present={} entries={} visible={} omitted={} classifications={} report={}'.format(
             str(bool(payload.get('present'))).lower(),
-            int(payload.get('entry_count') or 0),
-            int(payload.get('visible_entry_count') or 0),
-            int(payload.get('omitted_entry_count') or 0),
+            _int_token(payload.get('entry_count')),
+            _int_token(payload.get('visible_entry_count')),
+            _int_token(payload.get('omitted_entry_count')),
             _compact_counts(classification_counts),
             report.output_path,
         )
@@ -108,7 +108,31 @@ def _run(args: object, *, current_root: Path) -> int:
     return 0
 
 
-def _compact_counts(value: object) -> str:
-    if not isinstance(value, dict):
+def _compact_counts(value: Mapping[str, object]) -> str:
+    if not value:
         return '-'
     return ','.join('{}:{}'.format(key, value[key]) for key in sorted(value))
+
+
+def _mapping(value: object) -> Mapping[str, object]:
+    if isinstance(value, Mapping):
+        return cast(Mapping[str, object], value)
+    return {}
+
+
+def _int_token(value: object) -> int:
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value)
+    if isinstance(value, str):
+        try:
+            return int(value)
+        except ValueError:
+            return 0
+    if isinstance(value, bytes):
+        try:
+            return int(value)
+        except ValueError:
+            return 0
+    return 0

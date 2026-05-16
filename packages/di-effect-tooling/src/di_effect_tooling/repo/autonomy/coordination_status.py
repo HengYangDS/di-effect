@@ -23,6 +23,8 @@ from typing import Mapping
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
+from typing import TypeVar
+from typing import cast
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_optional_json_mapping
 from di_effect_tooling.process.commands.results.access import command_exit_code
@@ -45,6 +47,7 @@ _DEFAULT_WORKTREE_LIMIT = 8
 _DEFAULT_CHANGE_LIMIT = 12
 _DEFAULT_PATH_PREVIEW_LIMIT = 8
 _GIT_STATUS_PATH_OFFSET = 3
+_T = TypeVar('_T')
 
 # ============================================================================
 # Public API
@@ -449,10 +452,37 @@ def _bytes_to_mb(value: int) -> int:
 
 
 def _int_token(value: object) -> int:
-    try:
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
         return int(value)
-    except (TypeError, ValueError):
-        return 0
+    if isinstance(value, str):
+        try:
+            return int(value)
+        except ValueError:
+            return 0
+    if isinstance(value, bytes):
+        try:
+            return int(value)
+        except ValueError:
+            return 0
+    return 0
+
+
+def _bounded(values: Sequence[_T], limit: int) -> List[_T]:
+    return list(values[: max(0, int(limit))])
+
+
+def _mapping(value: object) -> Mapping[str, object]:
+    if isinstance(value, Mapping):
+        return cast(Mapping[str, object], value)
+    return {}
+
+
+def _sequence(value: object) -> Sequence[object]:
+    if isinstance(value, (list, tuple)):
+        return value
+    return ()
 
 
 def _git_command(root: Path, args: Sequence[str]) -> str:
@@ -479,19 +509,3 @@ def _first_line(value: str) -> str:
         if text:
             return text
     return ''
-
-
-def _bounded(values: Sequence[object], limit: int) -> List[object]:
-    return list(values[: max(0, int(limit))])
-
-
-def _mapping(value: object) -> Mapping[str, object]:
-    if isinstance(value, Mapping):
-        return value
-    return {}
-
-
-def _sequence(value: object) -> Sequence[object]:
-    if isinstance(value, (list, tuple)):
-        return value
-    return ()
