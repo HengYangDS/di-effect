@@ -7,7 +7,9 @@
 Multi-agent coordination state, lease isolation, and master-provider rules.
 
 ---
+
 ## Requirements
+
 ### Requirement: Single-Master Provider
 
 The work-tracking control plane MUST enforce exactly one master provider at any time, and the
@@ -1002,14 +1004,6 @@ checkout.
 - WHEN the post-checkout hook runs
 - THEN it MAY sync the existing target as best-effort repair
 
-[ref-1]: ../../../.config/tooling/control_plane/profiles/interactive.toml
-[ref-2]: ../../../.config/tooling/control_plane/profiles/unattended.toml
-[ref-3]: ../../../.config/tooling/control_plane/git.unattended.toml
-[ref-4]: ../../../.config/tooling/control_plane/profiles/unattended.toml
-[ref-5]: ../../../.config/tooling/control_plane/git.unattended.toml
-[ref-6]: ../../../.config/tooling/control_plane/profiles/interactive.toml
-[ref-7]: ../../../.config/tooling/control_plane/profiles/unattended.toml
-
 ### Requirement: Coordination Carriers Stay Context-Bounded
 
 Control-plane coordination carriers MUST bound high-cardinality projections while preserving enough
@@ -1124,8 +1118,8 @@ live coordination awareness is computed.
 
 ### Requirement: Collaboration Session Has One Coordinator
 
-Each active collaboration session MUST have exactly one coordinator responsible for ordering,
-scope splitting, role assignment, handoff quality, proof closure, and closeout readiness.
+Each active collaboration session MUST have exactly one coordinator responsible for ordering, scope
+splitting, role assignment, handoff quality, proof closure, and closeout readiness.
 
 #### Scenario: session ordering has one owner
 
@@ -1247,3 +1241,11 @@ across chats or workers.
 - THEN the agent SHOULD hand off the workcell projection plus validation evidence
 - AND the workcell MUST include enough subject, contract, proof, provider membrane, and side-effect
   semantics to avoid rereading the full run payload unless deeper inspection is needed
+
+[ref-1]: ../../../.config/tooling/control_plane/profiles/interactive.toml
+[ref-2]: ../../../.config/tooling/control_plane/profiles/unattended.toml
+[ref-3]: ../../../.config/tooling/control_plane/git.unattended.toml
+[ref-4]: ../../../.config/tooling/control_plane/profiles/unattended.toml
+[ref-5]: ../../../.config/tooling/control_plane/git.unattended.toml
+[ref-6]: ../../../.config/tooling/control_plane/profiles/interactive.toml
+[ref-7]: ../../../.config/tooling/control_plane/profiles/unattended.toml

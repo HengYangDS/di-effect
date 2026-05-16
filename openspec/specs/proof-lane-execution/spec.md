@@ -7,7 +7,9 @@
 How proof lanes execute safely, batch work, and verify end-to-end operational flows.
 
 ---
+
 ## Requirements
+
 ### Requirement: Pre-commit Uses a Safe File-Scoped Fast Path
 
 The repository pre-commit hook MUST prefer explicit file-scoped execution only when staged files do
@@ -1964,28 +1966,6 @@ lint repository-authored Markdown surfaces.
 - AND generated Docker build copies, cache archives, and third-party package README files under that
   root MUST NOT produce repository documentation findings
 
-[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/imports/contracts.py
-[ref-10]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/integration/runtime/suite.py
-[ref-11]: ../../../tests/unit/di_effect_tooling/repo/integration/runtime/test_suite.py
-[ref-12]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/collaboration_hardening.py
-[ref-13]: ../../../tests/unit/di_effect_tooling/repo/opportunity/test_command.py
-[ref-14]: ../../../.config/tooling/control_plane/profiles/interactive.toml
-[ref-15]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/control_plane_lock.py
-[ref-16]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/checks/runtime/handoff_recovery.py
-[ref-17]: ../../../.config/tooling/control_plane/profiles/interactive.toml
-[ref-18]: ../../../.config/tooling/control_plane/profiles/unattended.toml
-[ref-19]: ../../../.config/tooling/control_plane/git.unattended.toml
-[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/py36.py
-[ref-20]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
-[ref-21]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance/cli/sections.py
-[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/imports/portability.py
-[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/imports/portability.py
-[ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/operations/render_contract.py
-[ref-6]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py
-[ref-7]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/changed/cli/run.py
-[ref-8]: ../../../tests/unit/di_effect_tooling/tests/changed/entrypoints/test_command_kernel.py
-[ref-9]: ../../../tests/unit/di_effect_tooling/
-
 ### Requirement: Strict Push Proof Uses Canonical Governance Surfaces
 
 Strict push proof lanes MUST keep package-owned command result access behind canonical accessors,
@@ -2006,8 +1986,8 @@ enforce canonical text, JSON, and external decode boundaries before branch synch
 - GIVEN a strict branch-publication proof runs before synchronizing `dev`
 - WHEN governed runtime or test surfaces read JSON, write JSON, read text, open text handles, or
   decode external bytes
-- THEN those surfaces MUST use the canonical stdlib, process-result, or test helper boundary
-  instead of direct `json`, `Path.read_text`, `Path.open`, or best-effort `bytes.decode` calls
+- THEN those surfaces MUST use the canonical stdlib, process-result, or test helper boundary instead
+  of direct `json`, `Path.read_text`, `Path.open`, or best-effort `bytes.decode` calls
 - AND the text-boundary proof MUST pass before task closeout
 
 ### Requirement: Strict Push Type Proof Narrows Boundary Payloads
@@ -2048,3 +2028,25 @@ allowed relative same-package imports.
 - WHEN strict branch publication evaluates import-style governance
 - THEN the module namespace MUST be imported with its full module path
 - AND any existing local alias MAY be preserved when callers depend on that alias
+
+[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/imports/contracts.py
+[ref-10]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/integration/runtime/suite.py
+[ref-11]: ../../../tests/unit/di_effect_tooling/repo/integration/runtime/test_suite.py
+[ref-12]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/collaboration_hardening.py
+[ref-13]: ../../../tests/unit/di_effect_tooling/repo/opportunity/test_command.py
+[ref-14]: ../../../.config/tooling/control_plane/profiles/interactive.toml
+[ref-15]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/control_plane_lock.py
+[ref-16]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/checks/runtime/handoff_recovery.py
+[ref-17]: ../../../.config/tooling/control_plane/profiles/interactive.toml
+[ref-18]: ../../../.config/tooling/control_plane/profiles/unattended.toml
+[ref-19]: ../../../.config/tooling/control_plane/git.unattended.toml
+[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/py36.py
+[ref-20]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
+[ref-21]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance/cli/sections.py
+[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/imports/portability.py
+[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/imports/portability.py
+[ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/operations/render_contract.py
+[ref-6]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py
+[ref-7]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/changed/cli/run.py
+[ref-8]: ../../../tests/unit/di_effect_tooling/tests/changed/entrypoints/test_command_kernel.py
+[ref-9]: ../../../tests/unit/di_effect_tooling/
