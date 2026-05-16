@@ -25,6 +25,7 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_optional_json_mapping
+from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.repo.autonomy.artifacts.longrun import (
     AUTONOMY_LONGRUN_LATEST_CHECKPOINT_JSON,
 )
@@ -467,7 +468,7 @@ def _git_command(root: Path, args: Sequence[str]) -> str:
         stdout, _stderr = process.communicate()
     except OSError:
         return ''
-    if process.returncode != 0:
+    if command_exit_code(process) != 0:
         return ''
     return stdout
 

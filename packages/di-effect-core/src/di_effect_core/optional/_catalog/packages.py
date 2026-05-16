@@ -110,9 +110,9 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
         _package(
             ids.ECOSYSTEM_PACKAGE_DI_EFFECT_STDLIB,
             'di_effect_stdlib',
-            '0.3.1',
+            '0.4.0',
             min_python='3.6',
-            requirement='di-effect-stdlib[logging]>=0.3.1',
+            requirement='di-effect-stdlib[logging]>=0.4.0',
         ),
         _package(ids.ECOSYSTEM_PACKAGE_DELTALAKE, 'deltalake', '1.5.1'),
         _package(

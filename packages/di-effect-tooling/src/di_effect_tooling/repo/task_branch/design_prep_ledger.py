@@ -20,6 +20,8 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_tooling.process.commands.results.access import command_exit_code
+
 # ============================================================================
 # Types and Constants
 # ============================================================================
@@ -354,6 +356,6 @@ def _git_command(root: Path, args: Sequence[str]) -> str:
         stdout, _stderr = process.communicate(timeout=10)
     except (OSError, subprocess.TimeoutExpired):
         return ''
-    if process.returncode != 0:
+    if command_exit_code(process) != 0:
         return ''
     return stdout.decode('utf-8', errors='replace')

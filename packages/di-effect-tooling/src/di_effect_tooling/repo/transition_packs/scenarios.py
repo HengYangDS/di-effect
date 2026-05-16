@@ -89,7 +89,10 @@ def transition_profile_scenario_defaults(value: object) -> Mapping[str, object]:
             profile_id='profile.quant-daily-factor',
             subject_refs=('pipeline.a_share_daily_factor',),
             proof_set_ids=('quant-daily-factor-example',),
-            command_refs=('python -m examples.quant_scenarios.daily_factor_pipeline',),
+            command_refs=(
+                'di-effect repo workflow examples '
+                '--example examples/quant_scenarios/daily_factor_pipeline.py',
+            ),
             evidence_sink='var/evidence/quant-daily-factor',
         )
     if scenario_id == TRANSITION_PROFILE_SCENARIO_QUANT_FUNDAMENTAL_PIT:
@@ -100,7 +103,10 @@ def transition_profile_scenario_defaults(value: object) -> Mapping[str, object]:
             profile_id='profile.quant-fundamental-pit',
             subject_refs=('pipeline.a_share_fundamental_pit',),
             proof_set_ids=('quant-fundamental-pit-example',),
-            command_refs=('python -m examples.quant_scenarios.fundamental_pit',),
+            command_refs=(
+                'di-effect repo workflow examples '
+                '--example examples/quant_scenarios/fundamental_pit.py',
+            ),
             evidence_sink='var/evidence/quant-fundamental-pit',
         )
     if scenario_id == TRANSITION_PROFILE_SCENARIO_QUANT_MINUTE_BARS:
@@ -111,7 +117,10 @@ def transition_profile_scenario_defaults(value: object) -> Mapping[str, object]:
             profile_id='profile.quant-minute-bars',
             subject_refs=('pipeline.a_share_minute_bars',),
             proof_set_ids=('quant-minute-bars-example',),
-            command_refs=('python -m examples.quant_scenarios.minute_bars',),
+            command_refs=(
+                'di-effect repo workflow examples '
+                '--example examples/quant_scenarios/minute_bars.py',
+            ),
             evidence_sink='var/evidence/quant-minute-bars',
         )
     if scenario_id == TRANSITION_PROFILE_SCENARIO_QUANT_TICK_SNAPSHOT:
@@ -122,7 +131,10 @@ def transition_profile_scenario_defaults(value: object) -> Mapping[str, object]:
             profile_id='profile.quant-tick-snapshot',
             subject_refs=('pipeline.a_share_tick_snapshot',),
             proof_set_ids=('quant-tick-snapshot-example',),
-            command_refs=('python -m examples.quant_scenarios.tick_snapshot',),
+            command_refs=(
+                'di-effect repo workflow examples '
+                '--example examples/quant_scenarios/tick_snapshot.py',
+            ),
             evidence_sink='var/evidence/quant-tick-snapshot',
         )
     return {

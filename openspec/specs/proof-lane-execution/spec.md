@@ -7,9 +7,7 @@
 How proof lanes execute safely, batch work, and verify end-to-end operational flows.
 
 ---
-
 ## Requirements
-
 ### Requirement: Pre-commit Uses a Safe File-Scoped Fast Path
 
 The repository pre-commit hook MUST prefer explicit file-scoped execution only when staged files do
@@ -1987,3 +1985,18 @@ lint repository-authored Markdown surfaces.
 [ref-7]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/changed/cli/run.py
 [ref-8]: ../../../tests/unit/di_effect_tooling/tests/changed/entrypoints/test_command_kernel.py
 [ref-9]: ../../../tests/unit/di_effect_tooling/
+
+### Requirement: Strict Push Proof Uses Canonical Governance Surfaces
+
+Strict push proof lanes MUST keep package-owned command result access behind canonical accessors,
+MUST publish repo-owned example proof references through the public `di-effect` command plane, and
+MUST keep optional dependency catalog metadata aligned with tracked package release metadata before
+branch synchronization proceeds.
+
+#### Scenario: push proof repair clears governed drift
+
+- GIVEN a strict branch-publication proof runs before synchronizing `dev`
+- WHEN command-result, transition profile, or optional dependency metadata drift is present
+- THEN the proof lane MUST fail with focused governance diagnostics
+- AND the repair MUST update the canonical source of truth rather than bypassing the diagnostic
+- AND the full fast pytest lane MUST pass before task closeout
