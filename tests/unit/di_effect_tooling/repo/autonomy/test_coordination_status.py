@@ -19,6 +19,24 @@ from di_effect_tooling.repo.runtime.command_plane_registry.resolution.lookup imp
 )
 
 # ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _write_preservation_entry(
+    preservation_root: Path,
+    *,
+    batch: str,
+    task: str,
+    head: str,
+) -> None:
+    task_dir = preservation_root / batch / task
+    task_dir.mkdir(parents=True)
+    (task_dir / 'branch-head.txt').write_text(head + '\n', encoding='utf-8')
+    (task_dir / '{}.bundle'.format(task)).write_text('bundle\n', encoding='utf-8')
+
+
+# ============================================================================
 # Tests
 # ============================================================================
 
@@ -29,6 +47,8 @@ def test_autonomy_coordination_status_summarizes_worktrees_openspec_and_longrun(
 ) -> None:
     worktree_path = tmp_path / 'task-worktree'
     worktree_path.mkdir()
+    residue_path = tmp_path.parent / '{}-old-task'.format(tmp_path.name)
+    residue_path.mkdir()
     change_path = tmp_path / 'openspec' / 'changes' / 'demo-change'
     change_path.mkdir(parents=True)
     checkpoint_path = tmp_path / AUTONOMY_LONGRUN_LATEST_CHECKPOINT_JSON
@@ -80,6 +100,9 @@ def test_autonomy_coordination_status_summarizes_worktrees_openspec_and_longrun(
     assert payload['worktrees']['rows'][1]['changed_path_preview'] == ['packages/example.py']
     assert payload['openspec']['active_change_count'] == 1
     assert payload['longrun']['active_phase_id'] == 'implementation'
+    assert payload['storage']['preservation_present'] is False
+    assert payload['storage']['sibling_residue_count'] == 1
+    assert payload['storage']['sibling_residue_preview'] == [residue_path.resolve().as_posix()]
     assert payload['attention']['reason'] == 'dirty-peer-worktree'
     assert payload['policy']['mutates_repository'] is False
 
@@ -138,6 +161,60 @@ def test_autonomy_coordination_status_monitors_retained_design_prep_without_bloc
     assert payload['worktrees']['rows'][1]['dirty'] is True
     assert payload['attention']['state'] == 'monitor'
     assert payload['attention']['reason'] == 'retained-design-prep-worktree'
+
+
+def test_autonomy_coordination_status_uses_primary_root_for_storage_health(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    primary_root = tmp_path / 'primary'
+    task_root = tmp_path / 'primary-task-demo'
+    primary_root.mkdir()
+    task_root.mkdir()
+    (primary_root / '.git' / 'worktrees' / 'task-demo').mkdir(parents=True)
+    (task_root / '.git').write_text(
+        'gitdir: {}/.git/worktrees/task-demo\n'.format(primary_root.as_posix()),
+        encoding='utf-8',
+    )
+    preservation_root = tmp_path / 'preservation-primary'
+    _write_preservation_entry(
+        preservation_root,
+        batch='branch-cleanup-20260516_010101',
+        task='task-demo',
+        head='abc123',
+    )
+    residue_path = tmp_path / 'primary-old-task'
+    residue_path.mkdir()
+
+    def _git_command(root: Path, args: object) -> str:
+        tokens = tuple(args)
+        if tokens == ('worktree', 'list', '--porcelain'):
+            return (
+                'worktree {}\n'
+                'HEAD 820cbddaa111\n'
+                'branch refs/heads/dev\n'
+                '\n'
+                'worktree {}\n'
+                'HEAD 123456789abc\n'
+                'branch refs/heads/task/demo\n'
+                '\n'
+            ).format(primary_root.as_posix(), task_root.as_posix())
+        if tokens == ('status', '--short'):
+            return ''
+        if tokens == ('rev-parse', '--abbrev-ref', 'HEAD'):
+            return 'task/demo\n'
+        if tokens == ('rev-parse', '--short', 'HEAD'):
+            return '1234567\n'
+        return ''
+
+    monkeypatch.setattr(module, '_git_command', _git_command)
+
+    payload = module.build_autonomy_coordination_status(root=task_root)
+
+    assert payload['storage']['primary_root'] == primary_root.resolve().as_posix()
+    assert payload['storage']['preservation_present'] is True
+    assert payload['storage']['preservation_root'] == preservation_root.resolve().as_posix()
+    assert payload['storage']['sibling_residue_preview'] == [residue_path.resolve().as_posix()]
 
 
 def test_autonomy_coordination_status_command_is_registered() -> None:

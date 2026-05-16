@@ -125,6 +125,13 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
             ),
         ),
         (
+            ['repo', 'task-branch', 'preservation-gc', '--help'],
+            (
+                'Inspect or clean duplicate task-branch preservation entries.',
+                '--apply',
+            ),
+        ),
+        (
             ['repo', 'task-worktree', 'create', '--help'],
             (
                 'Create one task worktree.',

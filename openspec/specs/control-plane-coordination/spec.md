@@ -506,7 +506,8 @@ hosted collaboration cannot drift.
 ### Requirement: Explicit Task Ref Archive Cleanup Preserves Recovery
 
 The repository MUST provide one explicit local-first task-ref archive cleanup surface that preserves
-recoverable history before optional local ref deletion.
+recoverable history before optional local ref deletion. Task-branch closeout preservation MUST also
+provide bounded maintenance for duplicate evidence.
 
 #### Scenario: default archive roots stay unique across repeated local cleanup runs
 
@@ -517,6 +518,15 @@ recoverable history before optional local ref deletion.
 - THEN the runtime MUST allocate a distinct off-repo preservation batch root for the later run
 - AND it MUST preserve the earlier archive payload instead of failing because the first batch root
   already exists
+
+#### Scenario: preservation GC removes only duplicate task-head evidence
+
+- GIVEN multiple preservation batches contain the same task archive directory and the same
+  `branch-head.txt` value
+- WHEN `di-effect repo task-branch preservation-gc --apply` runs
+- THEN it MUST keep the newest matching task/head preservation entry
+- AND it MAY remove older duplicate task directories and any now-empty batch directories
+- AND it MUST NOT remove unique task/head preservation evidence
 
 ### Requirement: Local-First Authority Projection Uses One Explicit Dry-Run Surface
 
@@ -1003,7 +1013,8 @@ checkout.
 ### Requirement: Coordination Carriers Stay Context-Bounded
 
 Control-plane coordination carriers MUST bound high-cardinality projections while preserving enough
-metadata for operators to see when data was truncated.
+metadata for operators to see when data was truncated. Agent-facing coordination projections MUST
+also separate active work, retained evidence, and disposable runtime residue.
 
 #### Scenario: new Chronicle rows preview high-cardinality references
 
@@ -1027,6 +1038,16 @@ metadata for operators to see when data was truncated.
 - WHEN generated board task views render the task
 - THEN the board MUST render a bounded file preview
 - AND it MUST NOT inline the full high-cardinality file list into the board carrier
+
+#### Scenario: coordination status reports lifecycle storage health
+
+- GIVEN an agent asks for autonomy coordination status before continuing a long-running batch
+- WHEN the status payload is emitted
+- THEN it MUST include a read-only storage health summary for preservation bundles, repo-local
+  runtime storage, and sibling `di-effect*` directory residue
+- AND it MUST report duplicate preservation evidence as reclaimable storage rather than active work
+- AND it MUST keep retained `design-prep` worktree state as monitor-only unless another dirty task
+  worktree is present
 
 ### Requirement: Chronicle Physical Compaction Is Explicit And Recoverable
 

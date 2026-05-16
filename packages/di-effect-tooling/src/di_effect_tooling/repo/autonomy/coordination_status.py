@@ -29,6 +29,10 @@ from di_effect_tooling.repo.autonomy.artifacts.longrun import (
     AUTONOMY_LONGRUN_LATEST_CHECKPOINT_JSON,
 )
 from di_effect_tooling.repo.runtime.paths.root import repo_root
+from di_effect_tooling.repo.runtime.paths.root import resolve_primary_checkout_root
+from di_effect_tooling.repo.task_branch.preservation import default_preservation_root
+from di_effect_tooling.repo.task_branch.preservation import directory_size_bytes
+from di_effect_tooling.repo.task_branch.preservation import inspect_preservation_gc
 
 # ============================================================================
 # Types and Constants
@@ -54,8 +58,9 @@ def build_autonomy_coordination_status(
 ) -> Mapping[str, object]:
     """Return one bounded read-only coordination status payload."""
     effective_root = root or repo_root()
+    all_worktrees = _worktree_rows(effective_root)
     worktrees = _bounded(
-        _worktree_rows(effective_root),
+        all_worktrees,
         max(0, int(max_worktrees)),
     )
     active_changes = _active_openspec_changes(effective_root)
@@ -67,9 +72,9 @@ def build_autonomy_coordination_status(
         'root': effective_root.as_posix(),
         'current': _current_git_payload(effective_root),
         'worktrees': {
-            'count': len(_worktree_rows(effective_root)),
+            'count': len(all_worktrees),
             'visible_count': len(worktrees),
-            'omitted_count': max(0, len(_worktree_rows(effective_root)) - len(worktrees)),
+            'omitted_count': max(0, len(all_worktrees) - len(worktrees)),
             'rows': worktrees,
         },
         'openspec': {
@@ -78,6 +83,7 @@ def build_autonomy_coordination_status(
             'omitted_change_count': max(0, len(active_changes) - _DEFAULT_CHANGE_LIMIT),
         },
         'longrun': longrun,
+        'storage': _storage_health_payload(effective_root, all_worktrees),
         'attention': attention,
         'policy': {
             'read_only': True,
@@ -96,6 +102,7 @@ def autonomy_coordination_status_summary_lines(payload: Mapping[str, object]) ->
     worktrees = _mapping(payload.get('worktrees'))
     openspec = _mapping(payload.get('openspec'))
     longrun = _mapping(payload.get('longrun'))
+    storage = _mapping(payload.get('storage'))
     attention = _mapping(payload.get('attention'))
     return (
         'schema: {}'.format(
@@ -115,6 +122,11 @@ def autonomy_coordination_status_summary_lines(payload: Mapping[str, object]) ->
         'longrun: status={} active_phase={}'.format(
             longrun.get('status') or 'missing',
             longrun.get('active_phase_id') or '-',
+        ),
+        'storage: preservation={}MB var={}MB residue_dirs={}'.format(
+            _bytes_to_mb(_int_token(storage.get('preservation_size_bytes'))),
+            _bytes_to_mb(_int_token(storage.get('var_size_bytes'))),
+            storage.get('sibling_residue_count') or 0,
         ),
         'attention: {} next_action={}'.format(
             attention.get('state') or 'clear',
@@ -299,6 +311,49 @@ def _longrun_checkpoint_summary(path: Path) -> Mapping[str, object]:
     }
 
 
+def _storage_health_payload(
+    root: Path,
+    worktrees: Sequence[Mapping[str, object]],
+) -> Mapping[str, object]:
+    primary_root = _storage_primary_root(root)
+    registered_paths = {
+        _safe_resolve(Path(str(row.get('path') or ''))).as_posix()
+        for row in worktrees
+        if str(row.get('path') or '').strip()
+    }
+    preservation = inspect_preservation_gc(primary_root)
+    sibling_residue = _sibling_di_effect_residue(primary_root, registered_paths=registered_paths)
+    var_path = primary_root / 'var'
+    cache_path = var_path / 'cache'
+    return {
+        'primary_root': primary_root.as_posix(),
+        'var_size_bytes': directory_size_bytes(var_path),
+        'cache_size_bytes': directory_size_bytes(cache_path),
+        'preservation_root': preservation.preservation_root.as_posix(),
+        'preservation_present': bool(preservation.present),
+        'preservation_size_bytes': int(preservation.total_size_bytes),
+        'preservation_batch_count': int(preservation.batch_count),
+        'preservation_task_entry_count': int(preservation.task_entry_count),
+        'preservation_duplicate_entry_count': int(preservation.duplicate_task_entry_count),
+        'preservation_reclaimable_duplicate_bytes': int(preservation.reclaimable_duplicate_bytes),
+        'sibling_residue_count': len(sibling_residue),
+        'sibling_residue_preview': _bounded(sibling_residue, _DEFAULT_PATH_PREVIEW_LIMIT),
+        'disposable_cache_refs': (
+            'var/cache/pycache',
+            '.gitlab-ci-local/artifacts',
+            '.gitlab-ci-local/builds',
+            '.gitlab-ci-local/cache',
+            '.gitlab-ci-local/output',
+        ),
+    }
+
+
+def _storage_primary_root(root: Path) -> Path:
+    if (root / '.git').exists():
+        return resolve_primary_checkout_root(root)
+    return root.resolve()
+
+
 def _attention_payload(
     worktrees: Sequence[Mapping[str, object]],
     active_changes: Sequence[str],
@@ -359,6 +414,44 @@ def _worktree_role(path: Path, branch: str, root: Path) -> str:
 def _short_branch(value: str) -> str:
     prefix = 'refs/heads/'
     return value[len(prefix) :] if value.startswith(prefix) else value
+
+
+def _sibling_di_effect_residue(
+    root: Path,
+    *,
+    registered_paths: Iterable[str],
+) -> List[str]:
+    parent = root.resolve().parent
+    registered = {str(item or '').strip() for item in registered_paths if str(item or '').strip()}
+    rows = []
+    for child in sorted(parent.glob('{}*'.format(root.name)), key=lambda item: item.name):
+        if not child.is_dir():
+            continue
+        resolved = _safe_resolve(child).as_posix()
+        if resolved in registered:
+            continue
+        if child.name == default_preservation_root(root).name:
+            continue
+        rows.append(resolved)
+    return rows
+
+
+def _safe_resolve(path: Path) -> Path:
+    try:
+        return path.resolve()
+    except OSError:
+        return path
+
+
+def _bytes_to_mb(value: int) -> int:
+    return round(float(value) / 1024.0 / 1024.0)
+
+
+def _int_token(value: object) -> int:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return 0
 
 
 def _git_command(root: Path, args: Sequence[str]) -> str:

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "authority": "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/extensions/task_branch_preservation.json",
+  "commands": [
+    {
+      "path": [
+        "repo",
+        "task-branch",
+        "preservation-gc"
+      ],
+      "module": "di_effect_tooling.repo.task_branch.cli.preservation_gc",
+      "help": "Inspect or clean duplicate local task-branch preservation bundles.",
+      "example": "di-effect repo task-branch preservation-gc --apply"
+    }
+  ]
+}
