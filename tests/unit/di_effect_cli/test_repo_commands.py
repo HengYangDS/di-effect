@@ -132,6 +132,13 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
             ),
         ),
         (
+            ['repo', 'task-branch', 'design-prep-ledger', '--help'],
+            (
+                'Build a read-only design-prep extraction ledger.',
+                '--design-prep-root',
+            ),
+        ),
+        (
             ['repo', 'task-worktree', 'create', '--help'],
             (
                 'Create one task worktree.',

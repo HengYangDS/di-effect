@@ -1,0 +1,114 @@
+"""Design-prep extraction ledger CLI.
+
+Responsibility: expose retained design-prep classification as a read-only report.
+Usage: invoke as ``di-effect repo task-branch design-prep-ledger``.
+Boundary: CLI parsing, report writing, and summary rendering only.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+from typing import Optional
+
+from di_effect_tooling.cli.reporting.output import emit_line
+from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
+from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
+from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime_support.config import resolve_cli_path
+from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.repo.runtime.paths.root import repo_root
+from di_effect_tooling.repo.runtime.paths.root import resolve_primary_checkout_root
+from di_effect_tooling.repo.runtime.process.json_report import write_json_report
+from di_effect_tooling.repo.task_branch.design_prep_ledger import (
+    build_design_prep_extraction_ledger,
+)
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_DEFAULT_OUTPUT_JSON_PATH = 'var/artifacts/coordination/design_prep_extraction.json'
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(
+    help='Build a read-only extraction ledger for the retained design-prep worktree.',
+    add_completion=False,
+)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    design_prep_root: Optional[str] = typer.Option(
+        None,
+        '--design-prep-root',
+        help='Explicit design-prep worktree root override.',
+    ),
+    output_json_path: str = typer.Option(
+        _DEFAULT_OUTPUT_JSON_PATH,
+        '--output-json-path',
+        help='JSON report path.',
+    ),
+    max_entries: Optional[int] = typer.Option(
+        None,
+        '--max-entries',
+        help='Maximum entry rows to include in the report; negative keeps all rows.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    """Build a read-only design-prep extraction ledger."""
+    return run_local_prepared_command(
+        locals(),
+        runner_kwargs={'current_root': repo_root()},
+        runner=_run,
+    )
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _run(args: object, *, current_root: Path) -> int:
+    primary_root = resolve_primary_checkout_root(current_root)
+    payload = build_design_prep_extraction_ledger(
+        primary_root,
+        design_prep_root=resolve_cli_path(getattr(args, 'design_prep_root', None)),
+        max_entries=getattr(args, 'max_entries', None),
+    )
+    report = write_json_report(
+        root=primary_root,
+        output_json=str(getattr(args, 'output_json_path', '') or _DEFAULT_OUTPUT_JSON_PATH),
+        payload=payload,
+        status='pass',
+        exit_code=0,
+    )
+    summary = payload.get('summary') if isinstance(payload.get('summary'), dict) else {}
+    classification_counts = (
+        summary.get('classification_counts') if isinstance(summary, dict) else {}
+    )
+    emit_line(
+        'Design-prep ledger: present={} entries={} visible={} omitted={} classifications={} report={}'.format(
+            str(bool(payload.get('present'))).lower(),
+            int(payload.get('entry_count') or 0),
+            int(payload.get('visible_entry_count') or 0),
+            int(payload.get('omitted_entry_count') or 0),
+            _compact_counts(classification_counts),
+            report.output_path,
+        )
+    )
+    return 0
+
+
+def _compact_counts(value: object) -> str:
+    if not isinstance(value, dict):
+        return '-'
+    return ','.join('{}:{}'.format(key, value[key]) for key in sorted(value))

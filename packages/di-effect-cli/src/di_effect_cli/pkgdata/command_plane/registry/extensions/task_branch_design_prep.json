@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "authority": "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/extensions/task_branch_design_prep.json",
+  "commands": [
+    {
+      "path": [
+        "repo",
+        "task-branch",
+        "design-prep-ledger"
+      ],
+      "module": "di_effect_tooling.repo.task_branch.cli.design_prep_ledger",
+      "help": "Build a read-only extraction ledger for the retained design-prep worktree.",
+      "example": "di-effect repo task-branch design-prep-ledger --max-entries 200"
+    }
+  ]
+}
