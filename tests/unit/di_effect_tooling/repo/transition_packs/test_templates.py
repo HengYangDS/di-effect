@@ -44,6 +44,18 @@ def test_build_transition_profile_template_uses_pack_manifest() -> None:
     assert payload['command_refs'] == ['pytest tests/pipeline']
     assert payload['evidence_sink_refs'] == ['var/evidence/pipeline']
     assert payload['metadata']['pack.id'] == 'data-pipeline'
+    assert payload['metadata']['capability.contract_id'] == (
+        'capability-pack-contract.data-pipeline'
+    )
+    assert payload['metadata']['capability.runtime_plan_boundary'] == (
+        'provider-neutral-transition-plan'
+    )
+    assert payload['metadata']['capability.required_profile_fields'] == [
+        'profile_id',
+        'rail',
+        'pack_id',
+        'subject_refs',
+    ]
     assert payload['metadata']['scenario.id'] == 'generic'
     assert payload['metadata']['template.schema_version'] == (
         TRANSITION_PROFILE_TEMPLATE_SCHEMA_VERSION
@@ -81,7 +93,16 @@ def test_transition_profile_template_summary_is_compact() -> None:
     assert lines[0] == 'schema: {}'.format(TRANSITION_PROFILE_TEMPLATE_SCHEMA_VERSION)
     assert 'scenario: generic' in lines
     assert 'pack: governance' in lines
+    assert 'contract: -' in lines
     assert 'profile: profile.governance rail=governance mode=observe' in lines
+
+
+def test_transition_profile_template_summary_names_capability_contract() -> None:
+    lines = transition_profile_template_summary_lines(
+        build_transition_profile_template(pack_id='data-pipeline')
+    )
+
+    assert 'contract: capability-pack-contract.data-pipeline' in lines
 
 
 def test_transition_profile_template_can_select_unique_rail_pack() -> None:

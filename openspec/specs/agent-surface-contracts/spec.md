@@ -232,6 +232,13 @@ to the current subject and proof closure.
 - AND deeper contract details MUST remain available through catalog, readiness, or profile
   explanation payloads
 
+#### Scenario: profile-template summary names selected capability contract
+
+- GIVEN an agent renders or inspects a shared capability profile template
+- WHEN the summary output is emitted
+- THEN it MUST include the selected capability contract id as a compact continuation ref
+- AND deeper contract details MUST remain in JSON metadata rather than expanded into summary text
+
 ### Requirement: Human Gates Are Explicit And Sparse
 
 Agentic surfaces MUST ask humans only at judgment, authority, destructive, security, public API,

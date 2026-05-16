@@ -13,6 +13,9 @@ execution, Chronicle writing, projection publishing, or mutation.
 from typing import Mapping
 from typing import Tuple
 
+from di_effect_contracts.repo.transitions.runtime.context.capability_packs import (
+    build_capability_pack_contract,
+)
 from di_effect_contracts.repo.transitions.runtime.context.profiles import TransitionPackManifest
 from di_effect_contracts.repo.transitions.runtime.context.profiles import build_transition_profile
 from di_effect_tooling.repo.transition_packs.profile_flow.selection import selected_pack_or_raise
@@ -50,6 +53,26 @@ def build_transition_profile_template(  # noqa: PLR0913
     selected_pack_id = pack_id or _text(scenario_defaults.get('pack_id'))
     selected_rail = rail or _text(scenario_defaults.get('rail'))
     pack = selected_pack_or_raise(rail=selected_rail, pack_id=selected_pack_id)
+    metadata = {
+        'pack.id': pack.pack_id,
+        'scenario.id': scenario_defaults.get('scenario_id') or 'generic',
+        'scenario.summary': scenario_defaults.get('scenario_summary') or '',
+        'scenario.current_support': scenario_defaults.get('current_support') or '',
+        'scenario.runtime_closure': scenario_defaults.get('runtime_closure') or '',
+        'scenario.target_domain': scenario_defaults.get('target_domain') or '',
+        'scenario.capability_domain': scenario_defaults.get('capability_domain') or '',
+        'scenario.data_temporality': scenario_defaults.get('data_temporality') or '',
+        'scenario.adapter_gate': scenario_defaults.get('adapter_gate') or '',
+        'scenario.agentic_context_surface': scenario_defaults.get('agentic_context_surface') or '',
+        'scenario.current_lts_execution': scenario_defaults.get('current_lts_execution') or '',
+        'scenario.target_engine_execution': (
+            scenario_defaults.get('target_engine_execution') or ''
+        ),
+        'scenario.provider_boundary': scenario_defaults.get('provider_boundary') or '',
+        'template.schema_version': TRANSITION_PROFILE_TEMPLATE_SCHEMA_VERSION,
+        'template.source': 'di-effect repo transition profile-template',
+    }
+    metadata.update(_capability_contract_metadata(pack))
     profile = build_transition_profile(
         profile_id=profile_id
         or _text(scenario_defaults.get('profile_id'))
@@ -69,29 +92,7 @@ def build_transition_profile_template(  # noqa: PLR0913
         allowed_interventions=allowed_interventions
         or scenario_defaults.get('allowed_interventions')
         or _DEFAULT_ALLOWED_INTERVENTIONS,
-        metadata={
-            'pack.id': pack.pack_id,
-            'scenario.id': scenario_defaults.get('scenario_id') or 'generic',
-            'scenario.summary': scenario_defaults.get('scenario_summary') or '',
-            'scenario.current_support': scenario_defaults.get('current_support') or '',
-            'scenario.runtime_closure': scenario_defaults.get('runtime_closure') or '',
-            'scenario.target_domain': scenario_defaults.get('target_domain') or '',
-            'scenario.capability_domain': scenario_defaults.get('capability_domain') or '',
-            'scenario.data_temporality': scenario_defaults.get('data_temporality') or '',
-            'scenario.adapter_gate': scenario_defaults.get('adapter_gate') or '',
-            'scenario.agentic_context_surface': (
-                scenario_defaults.get('agentic_context_surface') or ''
-            ),
-            'scenario.current_lts_execution': (
-                scenario_defaults.get('current_lts_execution') or ''
-            ),
-            'scenario.target_engine_execution': (
-                scenario_defaults.get('target_engine_execution') or ''
-            ),
-            'scenario.provider_boundary': scenario_defaults.get('provider_boundary') or '',
-            'template.schema_version': TRANSITION_PROFILE_TEMPLATE_SCHEMA_VERSION,
-            'template.source': 'di-effect repo transition profile-template',
-        },
+        metadata=metadata,
     )
     return profile.to_dict()
 
@@ -117,6 +118,7 @@ def transition_profile_template_summary_lines(
         'proofs: {}'.format(_summary_tokens(profile.get('proof_set_ids'))),
         'commands: {}'.format(_summary_tokens(profile.get('command_refs'))),
         'evidence: {}'.format(_summary_tokens(profile.get('evidence_sink_refs'))),
+        'contract: {}'.format(metadata.get('capability.contract_id') or '-'),
         'agentic_context: {}'.format(metadata.get('scenario.agentic_context_surface') or '-'),
     )
 
@@ -129,6 +131,28 @@ def transition_profile_template_summary_lines(
 def _default_subject_refs(pack: TransitionPackManifest) -> Tuple[str, ...]:
     subject_kind = pack.subject_kinds[0] if pack.subject_kinds else 'subject'
     return ('{}.example'.format(subject_kind),)
+
+
+def _capability_contract_metadata(pack: TransitionPackManifest) -> Mapping[str, object]:
+    if pack.rail != 'capability':
+        return {}
+    contract = build_capability_pack_contract(
+        pack,
+        metadata={'source': 'transition-profile-template'},
+    ).to_dict()
+    authoring = _mapping(contract.get('authoring_contract'))
+    return {
+        'capability.contract_id': contract.get('contract_id') or '',
+        'capability.runtime_plan_boundary': contract.get('runtime_plan_boundary') or '',
+        'capability.required_profile_fields': list(
+            _tokens(authoring.get('required_profile_fields'))
+        ),
+        'capability.optional_profile_fields': list(
+            _tokens(authoring.get('optional_profile_fields'))
+        ),
+        'capability.current_lts_closure': contract.get('current_lts_closure') or '',
+        'capability.downstream_boundaries': list(_tokens(contract.get('downstream_boundaries'))),
+    }
 
 
 def _mapping(value: object) -> Mapping[str, object]:

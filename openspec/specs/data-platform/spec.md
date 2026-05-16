@@ -289,6 +289,16 @@ current data-pipeline capability pack without claiming unimplemented target back
 - AND it MUST seed a quant-like pipeline subject, proof id, and evidence sink
 - AND the metadata MUST state that target backends remain downstream rather than current support
 
+#### Scenario: generated capability profiles carry contract metadata
+
+- GIVEN an operator renders a shared transition profile for a current capability pack
+- WHEN the generated profile metadata is inspected
+- THEN it MUST include the selected capability contract id
+- AND it MUST include the runtime-plan boundary, required profile fields, optional profile fields,
+  current LTS closure, and downstream boundaries
+- AND this metadata MUST NOT imply provider execution, provider persistence, mutation, or target
+  backend support
+
 ### Requirement: Quant Data-Platform Profile Proves Current Runtime Plans
 
 The quant data-platform profile preset MUST bind current LTS support to repository-owned data and
