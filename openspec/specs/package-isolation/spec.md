@@ -34,6 +34,14 @@ MUST stay aligned with declared package metadata and canonical assembly dependen
 - AND dependency membership and version floors MUST remain unchanged unless the task explicitly
   owns a dependency contract change
 
+#### Scenario: strict push package imports match assembly contracts
+
+- GIVEN a package declares and imports an internal runtime dependency
+- WHEN strict publication proof evaluates assembly dependency and package import contracts
+- THEN the assembly contract MUST allow that internal dependency or the package metadata/imports
+  MUST be changed together
+- AND the package import contract MUST pass without relying on publication bypass flags
+
 ### Requirement: Runtime Dependency Metadata Uses One Canonical Entry Per Requirement Name
 
 Package runtime dependency metadata MUST keep exactly one canonical dependency entry for each

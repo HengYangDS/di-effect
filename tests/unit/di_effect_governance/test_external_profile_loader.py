@@ -4,12 +4,12 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 
 from di_effect_governance.kernel.external.profiles import first_profile_text
 from di_effect_governance.kernel.external.profiles import load_external_governance_profile
 from di_effect_governance.kernel.external.profiles import resolve_external_profile_runtime_root
+from tests._json import write_json_mapping_file
 
 # ============================================================================
 # Tests
@@ -18,37 +18,33 @@ from di_effect_governance.kernel.external.profiles import resolve_external_profi
 
 def test_load_external_governance_profile_resolves_relative_roots(tmp_path: Path) -> None:
     profile_path = tmp_path / 'governance-profile.json'
-    profile_path.write_text(
-        json.dumps(
-            {
-                'project': {
-                    'profile_id': 'quant-fixture',
-                    'repo_kind': 'python',
-                    'root_refs': ['.'],
-                    'command_surfaces': ['pytest'],
-                },
-                'subjects': {
-                    'subject_ids': ['project.quant.model'],
-                    'owner_surfaces': ['src/model.py'],
-                },
-                'policy': {
-                    'mode': 'observe',
-                    'allowed_interventions': ['observe'],
-                },
-                'proof': {
-                    'proof_set_ids': ['unit'],
-                    'commands': ['pytest'],
-                },
-                'evidence_sink': {
-                    'sink_id': 'local-json',
-                    'kind': 'local',
-                    'refs': ['var/evidence'],
-                },
+    write_json_mapping_file(
+        profile_path,
+        {
+            'project': {
+                'profile_id': 'quant-fixture',
+                'repo_kind': 'python',
+                'root_refs': ['.'],
+                'command_surfaces': ['pytest'],
             },
-            indent=2,
-            sort_keys=True,
-        ),
-        encoding='utf-8',
+            'subjects': {
+                'subject_ids': ['project.quant.model'],
+                'owner_surfaces': ['src/model.py'],
+            },
+            'policy': {
+                'mode': 'observe',
+                'allowed_interventions': ['observe'],
+            },
+            'proof': {
+                'proof_set_ids': ['unit'],
+                'commands': ['pytest'],
+            },
+            'evidence_sink': {
+                'sink_id': 'local-json',
+                'kind': 'local',
+                'refs': ['var/evidence'],
+            },
+        },
     )
 
     profile = load_external_governance_profile(profile_path)

@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 
 import pytest
@@ -26,6 +25,10 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 from di_effect_tooling.repo.runtime.command_plane_registry.resolution.lookup import (
     resolve_command_plane_command_spec_for_tool,
 )
+from tests._json import load_json_mapping_file
+from tests._json import load_jsonl_documents
+from tests._json import parse_json_mapping_text
+from tests._json import write_json_mapping_file
 
 # ============================================================================
 # Tests
@@ -164,12 +167,8 @@ def test_longrun_cli_writes_checkpoint_and_event(
     assert exit_code == 0
     checkpoint_path = tmp_path / AUTONOMY_LONGRUN_LATEST_CHECKPOINT_JSON
     events_path = tmp_path / AUTONOMY_LONGRUN_EVENTS_JSONL
-    checkpoint = json.loads(checkpoint_path.read_text(encoding='utf-8'))
-    events = [
-        json.loads(line)
-        for line in events_path.read_text(encoding='utf-8').splitlines()
-        if line.strip()
-    ]
+    checkpoint = load_json_mapping_file(checkpoint_path)
+    events = load_jsonl_documents(events_path)
     output = capsys.readouterr().out
 
     assert checkpoint['active_phase_id'] == 'implementation'
@@ -187,17 +186,13 @@ def test_longrun_cli_resume_from_checkpoint_is_read_only(
 ) -> None:
     monkeypatch.setattr(cli, 'repo_root', lambda: tmp_path)
     checkpoint_path = tmp_path / 'checkpoint.json'
-    checkpoint_path.write_text(
-        json.dumps(
-            build_longrun_checkpoint(
-                goal='resume current task',
-                phase_specs=('implementation:Implementation:in_progress:keep coding',),
-                generated_at='2026-05-15T00:00:00Z',
-            ),
-            indent=2,
-            sort_keys=True,
+    write_json_mapping_file(
+        checkpoint_path,
+        build_longrun_checkpoint(
+            goal='resume current task',
+            phase_specs=('implementation:Implementation:in_progress:keep coding',),
+            generated_at='2026-05-15T00:00:00Z',
         ),
-        encoding='utf-8',
     )
 
     exit_code = cli.main(['--resume-from', str(checkpoint_path)])
@@ -239,7 +234,7 @@ def test_longrun_cli_can_emit_capsule_json(
     )
 
     assert exit_code == 0
-    payload = json.loads(capsys.readouterr().out)
+    payload = parse_json_mapping_text(capsys.readouterr().out)
     assert payload['schema_version'] == 'di-effect.autonomy-longrun-capsule.v1'
     assert payload['role'] == 'coordinator'
     assert payload['proof']['evidence_gate']['status'] == 'satisfied'

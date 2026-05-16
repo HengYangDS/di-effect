@@ -10,7 +10,6 @@ Chronicle writing, projection publishing, or mutation.
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from typing import Mapping
 from typing import Sequence
@@ -24,6 +23,7 @@ from di_effect_contracts.repo.governance.external.policy import build_policy_pro
 from di_effect_contracts.repo.governance.external.project import build_project_profile
 from di_effect_contracts.repo.governance.external.proof import build_proof_profile
 from di_effect_contracts.repo.governance.external.subjects import build_subject_map
+from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 
 # ============================================================================
 # Public API
@@ -32,9 +32,7 @@ from di_effect_contracts.repo.governance.external.subjects import build_subject_
 
 def load_external_governance_profile(path: Path) -> ExternalGovernanceProfile:
     """Load one external governance profile JSON file."""
-    payload = json.loads(path.read_text(encoding='utf-8'))
-    if not isinstance(payload, Mapping):
-        raise TypeError('profile payload must be a JSON object')
+    payload = load_json_mapping(path, encoding='utf-8')
     return external_governance_profile_from_mapping(payload, base_dir=path.parent)
 
 

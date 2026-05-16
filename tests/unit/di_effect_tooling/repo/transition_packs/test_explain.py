@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 
 from di_effect_tooling.repo.transition_packs import profile_cli
@@ -15,6 +14,8 @@ from di_effect_tooling.repo.transition_packs.explain import explain_external_gov
 from di_effect_tooling.repo.transition_packs.explain import explain_profile_path
 from di_effect_tooling.repo.transition_packs.explain import transition_profile_explain_summary_lines
 from di_effect_tooling.repo.transition_packs.profile_flow.check_cli import profile_check_payload
+from tests._json import parse_json_mapping_text
+from tests._json import write_json_mapping_file
 
 # ============================================================================
 # Private Helpers
@@ -23,97 +24,81 @@ from di_effect_tooling.repo.transition_packs.profile_flow.check_cli import profi
 
 def _write_profile(tmp_path: Path, *, intervention: str = 'observe') -> Path:
     profile_path = tmp_path / 'governance-profile.json'
-    profile_path.write_text(
-        json.dumps(
-            {
-                'project': {
-                    'profile_id': 'quant-fixture',
-                    'repo_kind': 'python',
-                    'root_refs': ['.'],
-                    'command_surfaces': ['pytest'],
-                },
-                'subjects': {
-                    'subject_ids': ['project.quant.model'],
-                    'owner_surfaces': ['src/model.py'],
-                },
-                'policy': {
-                    'mode': 'observe',
-                    'allowed_interventions': [intervention],
-                },
-                'proof': {
-                    'proof_set_ids': ['unit'],
-                    'commands': ['pytest'],
-                },
-                'evidence_sink': {
-                    'sink_id': 'local-json',
-                    'kind': 'local',
-                    'refs': ['var/evidence'],
-                },
+    write_json_mapping_file(
+        profile_path,
+        {
+            'project': {
+                'profile_id': 'quant-fixture',
+                'repo_kind': 'python',
+                'root_refs': ['.'],
+                'command_surfaces': ['pytest'],
             },
-            indent=2,
-            sort_keys=True,
-        ),
-        encoding='utf-8',
+            'subjects': {
+                'subject_ids': ['project.quant.model'],
+                'owner_surfaces': ['src/model.py'],
+            },
+            'policy': {
+                'mode': 'observe',
+                'allowed_interventions': [intervention],
+            },
+            'proof': {
+                'proof_set_ids': ['unit'],
+                'commands': ['pytest'],
+            },
+            'evidence_sink': {
+                'sink_id': 'local-json',
+                'kind': 'local',
+                'refs': ['var/evidence'],
+            },
+        },
     )
     return profile_path
 
 
 def _write_transition_profile(tmp_path: Path) -> Path:
     profile_path = tmp_path / 'transition-profile.json'
-    profile_path.write_text(
-        json.dumps(
-            {
-                'profile_id': 'quant-pipeline',
-                'rail': 'capability',
-                'mode': 'observe',
-                'root_refs': ['.'],
-                'subject_refs': ['pipeline.quant.factor_model'],
-                'proof_set_ids': ['pipeline-unit'],
-                'command_refs': ['pytest tests/pipeline'],
-                'evidence_sink_refs': ['var/evidence/pipeline'],
-                'allowed_interventions': ['observe'],
-            },
-            indent=2,
-            sort_keys=True,
-        ),
-        encoding='utf-8',
+    write_json_mapping_file(
+        profile_path,
+        {
+            'profile_id': 'quant-pipeline',
+            'rail': 'capability',
+            'mode': 'observe',
+            'root_refs': ['.'],
+            'subject_refs': ['pipeline.quant.factor_model'],
+            'proof_set_ids': ['pipeline-unit'],
+            'command_refs': ['pytest tests/pipeline'],
+            'evidence_sink_refs': ['var/evidence/pipeline'],
+            'allowed_interventions': ['observe'],
+        },
     )
     return profile_path
 
 
 def _write_minimal_capability_profile(tmp_path: Path) -> Path:
     profile_path = tmp_path / 'minimal-capability-profile.json'
-    profile_path.write_text(
-        json.dumps(
-            {
-                'profile_id': 'minimal-pipeline',
-                'rail': 'capability',
-                'pack_id': 'data-pipeline',
-                'mode': 'observe',
-                'subject_refs': ['pipeline.minimal'],
-            },
-            indent=2,
-            sort_keys=True,
-        ),
-        encoding='utf-8',
+    write_json_mapping_file(
+        profile_path,
+        {
+            'profile_id': 'minimal-pipeline',
+            'rail': 'capability',
+            'pack_id': 'data-pipeline',
+            'mode': 'observe',
+            'subject_refs': ['pipeline.minimal'],
+        },
     )
     return profile_path
 
 
 def _write_subjectless_capability_profile(tmp_path: Path) -> Path:
     profile_path = tmp_path / 'subjectless-capability-profile.json'
-    profile_path.write_text(
-        json.dumps(
-            {
-                'profile_id': 'subjectless-pipeline',
-                'rail': 'capability',
-                'pack_id': 'data-pipeline',
-                'mode': 'observe',
-            },
-            indent=2,
-            sort_keys=True,
-        ),
-        encoding='utf-8',
+    write_json_mapping_file(
+        profile_path,
+        {
+            'profile_id': 'subjectless-pipeline',
+            'rail': 'capability',
+            'pack_id': 'data-pipeline',
+            'mode': 'observe',
+        },
     )
     return profile_path
 
@@ -178,7 +163,7 @@ def test_profile_explain_cli_emits_json(tmp_path: Path, capsys: object) -> None:
     exit_code = profile_cli.main(['--profile', str(_write_profile(tmp_path)), '--output', 'json'])
 
     assert exit_code == 0
-    payload = json.loads(capsys.readouterr().out)
+    payload = parse_json_mapping_text(capsys.readouterr().out)
     assert payload['schema_version'] == TRANSITION_PROFILE_EXPLAIN_SCHEMA_VERSION
     assert payload['selected']['pack_id'] == 'governance'
 
@@ -277,7 +262,7 @@ def test_profile_explain_cli_handles_shared_transition_profile(
     )
 
     assert exit_code == 0
-    payload = json.loads(capsys.readouterr().out)
+    payload = parse_json_mapping_text(capsys.readouterr().out)
     assert payload['profile_kind'] == 'transition-profile'
     assert payload['selected']['pack_id'] == 'data-pipeline'
 

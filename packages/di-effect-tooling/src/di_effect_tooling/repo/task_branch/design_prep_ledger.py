@@ -21,6 +21,7 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_tooling.process.commands.results.access import command_exit_code
+from di_effect_tooling.process.commands.results.access import decode_external_text
 
 # ============================================================================
 # Types and Constants
@@ -358,4 +359,4 @@ def _git_command(root: Path, args: Sequence[str]) -> str:
         return ''
     if command_exit_code(process) != 0:
         return ''
-    return stdout.decode('utf-8', errors='replace')
+    return decode_external_text(stdout)

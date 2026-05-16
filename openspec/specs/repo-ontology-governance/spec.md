@@ -157,6 +157,14 @@ owning `Assembly` IDs so intra-assembly structure stays typed when paths or pack
 - AND the module dependency contract check MUST pass without undefined same-assembly target scopes
   for those MCP surfaces
 
+#### Scenario: strict push module scopes include concrete helper modules
+
+- GIVEN a strict publication proof evaluates module dependency contracts
+- WHEN a coordination surface imports a concrete task-branch helper module
+- THEN that helper module MUST be owned by a declared typed module scope
+- AND the source module scope MUST declare an allowed dependency edge to that target scope
+- AND module dependency validation MUST pass without undefined same-assembly target scopes
+
 ### Requirement: Semantic Identifier Review Rejects Generic Compatibility Surfaces
 
 The repository MUST not model non-`py36+` compatibility shims as semantic naming exceptions.

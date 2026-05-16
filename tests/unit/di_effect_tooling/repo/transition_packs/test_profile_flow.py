@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 import sys
 from pathlib import Path
 
@@ -27,6 +26,9 @@ from di_effect_tooling.repo.transition_packs.profile_flow.running import transit
 from di_effect_tooling.repo.transition_packs.profile_flow.selection import select_transition_pack
 from di_effect_tooling.repo.transition_packs.profile_flow.workcell import cli as workcell_cli
 from di_effect_tooling.repo.transition_packs.templates import build_transition_profile_template
+from tests._json import load_json_mapping_file
+from tests._json import parse_json_mapping_text
+from tests._json import write_json_mapping_file
 
 # ============================================================================
 # Private Helpers
@@ -35,41 +37,33 @@ from di_effect_tooling.repo.transition_packs.templates import build_transition_p
 
 def _write_ready_profile(tmp_path: Path) -> Path:
     profile_path = tmp_path / 'profile.json'
-    profile_path.write_text(
-        json.dumps(
-            build_transition_profile_template(
-                pack_id='data-pipeline',
-                profile_id='quant-pipeline',
-                subject_refs=['pipeline.quant.factor_model'],
-                proof_set_ids=['pipeline-unit'],
-                command_refs=['pytest tests/pipeline'],
-                evidence_sink_refs=['var/evidence/pipeline'],
-            ),
-            indent=2,
-            sort_keys=True,
+    write_json_mapping_file(
+        profile_path,
+        build_transition_profile_template(
+            pack_id='data-pipeline',
+            profile_id='quant-pipeline',
+            subject_refs=['pipeline.quant.factor_model'],
+            proof_set_ids=['pipeline-unit'],
+            command_refs=['pytest tests/pipeline'],
+            evidence_sink_refs=['var/evidence/pipeline'],
         ),
-        encoding='utf-8',
     )
     return profile_path
 
 
 def _write_local_apply_profile(tmp_path: Path) -> Path:
     profile_path = tmp_path / 'local-apply-profile.json'
-    profile_path.write_text(
-        json.dumps(
-            build_transition_profile_template(
-                pack_id='data-pipeline',
-                profile_id='quant-pipeline',
-                root_refs=['.'],
-                subject_refs=['pipeline.quant.factor_model'],
-                proof_set_ids=['pipeline-unit'],
-                command_refs=['{} -c "print(123)"'.format(sys.executable)],
-                evidence_sink_refs=['var/evidence/local-transition'],
-            ),
-            indent=2,
-            sort_keys=True,
+    write_json_mapping_file(
+        profile_path,
+        build_transition_profile_template(
+            pack_id='data-pipeline',
+            profile_id='quant-pipeline',
+            root_refs=['.'],
+            subject_refs=['pipeline.quant.factor_model'],
+            proof_set_ids=['pipeline-unit'],
+            command_refs=['{} -c "print(123)"'.format(sys.executable)],
+            evidence_sink_refs=['var/evidence/local-transition'],
         ),
-        encoding='utf-8',
     )
     return profile_path
 
@@ -80,59 +74,51 @@ def _write_external_governance_profile(tmp_path: Path) -> Path:
     source_dir.mkdir(parents=True)
     (source_dir / 'model.py').write_text('VALUE = 1\n', encoding='utf-8')
     profile_path = project_root / 'governance-profile.json'
-    profile_path.write_text(
-        json.dumps(
-            {
-                'project': {
-                    'profile_id': 'external-quant',
-                    'repo_kind': 'python',
-                    'root_refs': ['.'],
-                    'command_surfaces': ['{} -c "print(123)"'.format(sys.executable)],
-                },
-                'subjects': {
-                    'subject_ids': ['project.quant.model'],
-                    'owner_surfaces': ['src'],
-                },
-                'policy': {
-                    'mode': 'observe',
-                    'allowed_interventions': ['observe', 'advise'],
-                },
-                'proof': {
-                    'proof_set_ids': ['unit'],
-                    'commands': ['{} -c "print(123)"'.format(sys.executable)],
-                },
-                'evidence_sink': {
-                    'sink_id': 'local-json',
-                    'kind': 'local',
-                    'refs': ['var/evidence/external-transition'],
-                },
+    write_json_mapping_file(
+        profile_path,
+        {
+            'project': {
+                'profile_id': 'external-quant',
+                'repo_kind': 'python',
+                'root_refs': ['.'],
+                'command_surfaces': ['{} -c "print(123)"'.format(sys.executable)],
             },
-            indent=2,
-            sort_keys=True,
-        ),
-        encoding='utf-8',
+            'subjects': {
+                'subject_ids': ['project.quant.model'],
+                'owner_surfaces': ['src'],
+            },
+            'policy': {
+                'mode': 'observe',
+                'allowed_interventions': ['observe', 'advise'],
+            },
+            'proof': {
+                'proof_set_ids': ['unit'],
+                'commands': ['{} -c "print(123)"'.format(sys.executable)],
+            },
+            'evidence_sink': {
+                'sink_id': 'local-json',
+                'kind': 'local',
+                'refs': ['var/evidence/external-transition'],
+            },
+        },
     )
     return profile_path
 
 
 def _write_ambiguous_profile(tmp_path: Path) -> Path:
     profile_path = tmp_path / 'ambiguous.json'
-    profile_path.write_text(
-        json.dumps(
-            {
-                'profile_id': 'quant-pipeline',
-                'rail': 'capability',
-                'mode': 'observe',
-                'root_refs': ['.'],
-                'subject_refs': ['pipeline.quant.factor_model'],
-                'proof_set_ids': ['pipeline-unit'],
-                'command_refs': ['pytest tests/pipeline'],
-                'allowed_interventions': ['observe'],
-            },
-            indent=2,
-            sort_keys=True,
-        ),
-        encoding='utf-8',
+    write_json_mapping_file(
+        profile_path,
+        {
+            'profile_id': 'quant-pipeline',
+            'rail': 'capability',
+            'mode': 'observe',
+            'root_refs': ['.'],
+            'subject_refs': ['pipeline.quant.factor_model'],
+            'proof_set_ids': ['pipeline-unit'],
+            'command_refs': ['pytest tests/pipeline'],
+            'allowed_interventions': ['observe'],
+        },
     )
     return profile_path
 
@@ -144,7 +130,7 @@ def _write_ambiguous_profile(tmp_path: Path) -> Path:
 
 def test_select_transition_pack_uses_profile_pack_id(tmp_path: Path) -> None:
     profile_path = _write_ready_profile(tmp_path)
-    payload = json.loads(profile_path.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(profile_path)
 
     selection = select_transition_pack(profile=coerce_transition_profile(payload))
 
@@ -195,7 +181,7 @@ def test_transition_plan_cli_emits_json(tmp_path: Path, capsys: object) -> None:
     )
 
     assert exit_code == 0
-    payload = json.loads(capsys.readouterr().out)
+    payload = parse_json_mapping_text(capsys.readouterr().out)
     assert payload['plan']['pack_id'] == 'data-pipeline'
 
 
@@ -330,7 +316,7 @@ def test_transition_workcell_cli_emits_compact_json(
     )
 
     assert exit_code == 0
-    payload = json.loads(capsys.readouterr().out)
+    payload = parse_json_mapping_text(capsys.readouterr().out)
     assert payload['schema_version'] == 'di-effect.transition-workcell.v1'
     assert payload['profile_id'] == 'quant-pipeline'
     assert payload['provider_membrane']['status'] == 'provider-blocked'
@@ -378,7 +364,7 @@ def test_transition_workcell_cli_can_emit_capsule_json(
     )
 
     assert exit_code == 0
-    payload = json.loads(capsys.readouterr().out)
+    payload = parse_json_mapping_text(capsys.readouterr().out)
     assert payload['schema_version'] == 'di-effect.transition-context-capsule.v1'
     assert payload['profile_id'] == 'quant-pipeline'
     assert payload['provider_membrane']['status'] == 'provider-blocked'

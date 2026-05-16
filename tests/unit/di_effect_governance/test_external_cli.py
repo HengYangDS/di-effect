@@ -4,12 +4,14 @@
 # Imports
 # ============================================================================
 
-import json
 import shutil
 import sys
 from pathlib import Path
 
 from di_effect_governance.kernel.external.cli import main
+from tests._json import load_json_mapping_file
+from tests._json import parse_json_mapping_text
+from tests._json import write_json_mapping_file
 
 # ============================================================================
 # Private Helpers
@@ -22,37 +24,33 @@ def _write_profile(tmp_path: Path) -> Path:
     source_dir.mkdir(parents=True)
     (source_dir / 'model.py').write_text('VALUE = 1\n', encoding='utf-8')
     profile_path = project_root / 'governance-profile.json'
-    profile_path.write_text(
-        json.dumps(
-            {
-                'project': {
-                    'profile_id': 'quant-fixture',
-                    'repo_kind': 'python',
-                    'root_refs': ['.'],
-                    'command_surfaces': ['pytest'],
-                },
-                'subjects': {
-                    'subject_ids': ['project.quant.model'],
-                    'owner_surfaces': ['src'],
-                },
-                'policy': {
-                    'mode': 'observe',
-                    'allowed_interventions': ['observe'],
-                },
-                'proof': {
-                    'proof_set_ids': ['unit'],
-                    'commands': ['{} -c "print(123)"'.format(sys.executable)],
-                },
-                'evidence_sink': {
-                    'sink_id': 'local-json',
-                    'kind': 'local',
-                    'refs': ['var/evidence'],
-                },
+    write_json_mapping_file(
+        profile_path,
+        {
+            'project': {
+                'profile_id': 'quant-fixture',
+                'repo_kind': 'python',
+                'root_refs': ['.'],
+                'command_surfaces': ['pytest'],
             },
-            indent=2,
-            sort_keys=True,
-        ),
-        encoding='utf-8',
+            'subjects': {
+                'subject_ids': ['project.quant.model'],
+                'owner_surfaces': ['src'],
+            },
+            'policy': {
+                'mode': 'observe',
+                'allowed_interventions': ['observe'],
+            },
+            'proof': {
+                'proof_set_ids': ['unit'],
+                'commands': ['{} -c "print(123)"'.format(sys.executable)],
+            },
+            'evidence_sink': {
+                'sink_id': 'local-json',
+                'kind': 'local',
+                'refs': ['var/evidence'],
+            },
+        },
     )
     return profile_path
 
@@ -76,7 +74,7 @@ def test_external_governance_cli_runs_profile_with_filesystem_runtime(
         ]
     )
 
-    output = json.loads(capsys.readouterr().out)
+    output = parse_json_mapping_text(capsys.readouterr().out)
     assert exit_code == 0
     assert output['schema_version'] == 'transition-runtime.gate-a.v1'
     assert output['status'] == 'succeeded'
@@ -144,11 +142,11 @@ def test_external_governance_cli_runs_tracked_example_profile(
     project_root = tmp_path / 'external_runtime_profile'
     shutil.copytree(str(fixture_root), str(project_root))
     profile_path = project_root / 'governance-profile.json'
-    payload = json.loads(profile_path.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(profile_path)
     command = '{} -c "print(123)"'.format(sys.executable)
     payload['project']['command_surfaces'] = [command]
     payload['proof']['commands'] = [command]
-    profile_path.write_text(json.dumps(payload, indent=2, sort_keys=True), encoding='utf-8')
+    write_json_mapping_file(profile_path, payload)
 
     exit_code = main(
         [
@@ -158,7 +156,7 @@ def test_external_governance_cli_runs_tracked_example_profile(
         ]
     )
 
-    output = json.loads(capsys.readouterr().out)
+    output = parse_json_mapping_text(capsys.readouterr().out)
     assert exit_code == 0
     assert output['schema_version'] == 'transition-runtime.gate-a.v1'
     assert output['profile_id'] == 'quant-external-runtime'

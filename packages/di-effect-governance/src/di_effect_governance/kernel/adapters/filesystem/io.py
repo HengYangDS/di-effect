@@ -9,13 +9,13 @@ Boundary: helper functions only; no runtime adapter invocation.
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from typing import Mapping
 
 from di_effect_contracts.repo.transitions.runtime.normalization import (
     normalize_transition_runtime_text,
 )
+from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
 
 # ============================================================================
 # Public API
@@ -59,9 +59,7 @@ def safe_filename_token(value: str) -> str:
 
 def write_json(path: Path, payload: Mapping[str, object]) -> None:
     """Write one deterministic JSON payload."""
-    with path.open('w', encoding='utf-8') as handle:
-        json.dump(payload, handle, indent=2, sort_keys=True)
-        handle.write('\n')
+    write_json_mapping(path, payload, indent=2, sort_keys=True)
 
 
 def truncate(value: object, limit: int) -> str:

@@ -67,6 +67,7 @@ assembly = "di-effect-data"
 allowed_dependency_ids = [
   "pkg:di-effect-adapters",
   "pkg:di-effect-compat",
+  "pkg:di-effect-contracts",
   "pkg:di-effect-core",
   "pkg:di-effect-stdlib",
 ]

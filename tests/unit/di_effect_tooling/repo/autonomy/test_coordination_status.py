@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 
 import pytest
@@ -17,6 +16,8 @@ from di_effect_tooling.repo.autonomy.longrun.checkpoint import build_longrun_che
 from di_effect_tooling.repo.runtime.command_plane_registry.resolution.lookup import (
     resolve_command_plane_command_spec_for_tool,
 )
+from tests._json import parse_json_mapping_text
+from tests._json import write_json_mapping_file
 
 # ============================================================================
 # Private Helpers
@@ -53,17 +54,13 @@ def test_autonomy_coordination_status_summarizes_worktrees_openspec_and_longrun(
     change_path.mkdir(parents=True)
     checkpoint_path = tmp_path / AUTONOMY_LONGRUN_LATEST_CHECKPOINT_JSON
     checkpoint_path.parent.mkdir(parents=True)
-    checkpoint_path.write_text(
-        json.dumps(
-            build_longrun_checkpoint(
-                goal='finish batch',
-                phase_specs=('implementation:Implementation:in_progress:continue coding',),
-                generated_at='2026-05-15T00:00:00Z',
-            ),
-            indent=2,
-            sort_keys=True,
+    write_json_mapping_file(
+        checkpoint_path,
+        build_longrun_checkpoint(
+            goal='finish batch',
+            phase_specs=('implementation:Implementation:in_progress:continue coding',),
+            generated_at='2026-05-15T00:00:00Z',
         ),
-        encoding='utf-8',
     )
 
     def _git_command(root: Path, args: object) -> str:
@@ -118,7 +115,7 @@ def test_autonomy_coordination_status_cli_emits_json(
     exit_code = module.main(['--output', 'json'])
 
     assert exit_code == 0
-    payload = json.loads(capsys.readouterr().out)
+    payload = parse_json_mapping_text(capsys.readouterr().out)
     assert payload['scope'] == 'agentic-coordination-readonly-status'
     assert payload['longrun']['status'] == 'missing'
 

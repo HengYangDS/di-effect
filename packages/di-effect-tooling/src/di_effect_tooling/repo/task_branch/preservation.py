@@ -20,6 +20,7 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_compat.runtime.attrs import frozen
+from di_effect_stdlib.io.text import read_text
 
 # ============================================================================
 # Types and Constants
@@ -235,7 +236,7 @@ def _read_branch_head(task_dir: Path) -> str:
     if not path.is_file():
         return ''
     try:
-        return path.read_text(encoding='utf-8').strip()
+        return read_text(path, encoding='utf-8').strip()
     except OSError:
         return ''
 

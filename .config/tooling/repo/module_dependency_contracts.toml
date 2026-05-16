@@ -323,7 +323,9 @@ owned_paths = [
   "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/handoff.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/identity.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/integration/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/design_prep_ledger.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/materialization.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/preservation.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/replay_probe.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/support/",
 ]
@@ -1340,6 +1342,7 @@ allowed_dependency_ids = [
   "mod:di-effect-tooling.repo.opportunity",
   "mod:di-effect-tooling.repo.policy",
   "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.task_branch",
   "mod:di-effect-tooling.repo.tool_stack",
   "mod:di-effect-tooling.repo.tool_stack.defaults",
   "mod:di-effect-tooling.repo.work_tracking",

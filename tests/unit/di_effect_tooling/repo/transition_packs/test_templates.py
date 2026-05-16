@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 
 import pytest
@@ -18,6 +17,8 @@ from di_effect_tooling.repo.transition_packs.templates import build_transition_p
 from di_effect_tooling.repo.transition_packs.templates import (
     transition_profile_template_summary_lines,
 )
+from tests._json import parse_json_mapping_text
+from tests._json import write_json_mapping_file
 
 # ============================================================================
 # Tests
@@ -64,18 +65,14 @@ def test_build_transition_profile_template_uses_pack_manifest() -> None:
 
 def test_transition_profile_template_is_explainable(tmp_path: Path) -> None:
     profile_path = tmp_path / 'profile.json'
-    profile_path.write_text(
-        json.dumps(
-            build_transition_profile_template(
-                pack_id='data-pipeline',
-                subject_refs=['pipeline.quant.factor_model'],
-                proof_set_ids=['pipeline-unit'],
-                command_refs=['pytest tests/pipeline'],
-            ),
-            indent=2,
-            sort_keys=True,
+    write_json_mapping_file(
+        profile_path,
+        build_transition_profile_template(
+            pack_id='data-pipeline',
+            subject_refs=['pipeline.quant.factor_model'],
+            proof_set_ids=['pipeline-unit'],
+            command_refs=['pytest tests/pipeline'],
         ),
-        encoding='utf-8',
     )
 
     payload = explain_profile_path(profile_path)
@@ -196,7 +193,7 @@ def test_transition_profile_template_cli_emits_json(capsys: object) -> None:
     )
 
     assert exit_code == 0
-    payload = json.loads(capsys.readouterr().out)
+    payload = parse_json_mapping_text(capsys.readouterr().out)
     assert payload['profile_id'] == 'quant-pipeline'
     assert payload['metadata']['pack.id'] == 'data-pipeline'
 
@@ -205,7 +202,7 @@ def test_transition_profile_template_cli_accepts_scenario(capsys: object) -> Non
     exit_code = template_cli.main(['--scenario', 'quant-data-platform'])
 
     assert exit_code == 0
-    payload = json.loads(capsys.readouterr().out)
+    payload = parse_json_mapping_text(capsys.readouterr().out)
     assert payload['pack_id'] == 'data-pipeline'
     assert payload['metadata']['scenario.id'] == 'quant-data-platform'
 

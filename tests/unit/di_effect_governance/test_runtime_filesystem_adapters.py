@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 import sys
 from pathlib import Path
 
@@ -22,6 +21,7 @@ from di_effect_governance.kernel.adapters.filesystem.state import FilesystemStat
 from di_effect_governance.kernel.adapters.runtime import GovernanceRuntimeAdapters
 from di_effect_governance.kernel.effects import GovernanceEffectEnv
 from di_effect_governance.kernel.runtime import GovernanceTransitionRuntime
+from tests._json import load_json_mapping_file
 
 # ============================================================================
 # Tests
@@ -46,7 +46,7 @@ def test_filesystem_state_scanner_writes_bounded_snapshot(tmp_path: Path) -> Non
 
     ref = scanner.scan_state(plan)
 
-    payload = json.loads(Path(ref).read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(Path(ref))
     assert Path(ref).parent == tmp_path / 'state'
     assert payload['schema_version'] == 'di-effect.governance.filesystem.state.v1'
     assert payload['plan_id'] == 'plan.demo'
@@ -74,7 +74,7 @@ def test_command_proof_runner_writes_command_result(tmp_path: Path) -> None:
 
     assert result.is_success()
     ref = Path(result.unwrap()[0])
-    payload = json.loads(ref.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(ref)
     assert ref.parent == tmp_path / 'proofs'
     assert payload['schema_version'] == 'di-effect.governance.filesystem.proof-command.v1'
     assert payload['command'] == command
@@ -113,7 +113,7 @@ def test_filesystem_evidence_publisher_writes_evidence_bundle_json(tmp_path: Pat
 
     ref = publisher.publish_evidence(evidence)
 
-    payload = json.loads(Path(ref).read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(Path(ref))
     assert Path(ref).parent == tmp_path / 'evidence'
     assert payload['schema_version'] == 'di-effect.governance.filesystem.evidence-bundle.v1'
     assert payload['bundle_id'] == evidence.bundle_id
@@ -134,7 +134,7 @@ def test_filesystem_chronicle_publisher_writes_event_json(tmp_path: Path) -> Non
         }
     )
 
-    payload = json.loads(Path(ref).read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(Path(ref))
     assert Path(ref).parent == tmp_path / 'chronicle'
     assert payload['schema_version'] == 'di-effect.governance.filesystem.chronicle-event.v1'
     assert payload['event'] == 'governance.transition.observed'
@@ -165,7 +165,7 @@ def test_filesystem_projection_publisher_writes_outcome_projection(tmp_path: Pat
 
     ref = publisher.publish_projection(outcome)
 
-    payload = json.loads(Path(ref).read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(Path(ref))
     assert Path(ref).parent == tmp_path / 'projections'
     assert payload['schema_version'] == ('di-effect.governance.filesystem.outcome-projection.v1')
     assert payload['plan_id'] == 'plan.demo'
@@ -206,7 +206,7 @@ def test_governance_runtime_can_publish_evidence_bundle_to_filesystem(
     assert evidence_ref.exists()
     assert evidence_ref.parent == tmp_path / 'runtime-evidence'
     assert 'governance.adapter.evidence' in outcome.run.backend_refs
-    assert json.loads(evidence_ref.read_text(encoding='utf-8'))['transition_id'] == (
+    assert load_json_mapping_file(evidence_ref)['transition_id'] == (
         outcome.evidence_bundle.transition_id
     )
 

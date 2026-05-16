@@ -10,7 +10,6 @@ writing, provider execution, or mutation.
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from typing import Mapping
 from typing import Optional
@@ -29,6 +28,7 @@ from di_effect_contracts.repo.transitions.runtime.context.profiles import coerce
 from di_effect_governance.kernel.external.profiles import external_governance_profile_from_mapping
 from di_effect_governance.kernel.external.profiles import load_external_governance_profile
 from di_effect_governance.kernel.runtime_plans import build_governance_pack_manifest
+from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_tooling.repo.transition_packs.catalog import TRANSITION_PACK_MENTAL_MODEL
 from di_effect_tooling.repo.transition_packs.profile_flow.selection import pack_selection_warnings
 from di_effect_tooling.repo.transition_packs.profile_flow.selection import select_transition_pack
@@ -377,10 +377,7 @@ def _next_actions(
 
 
 def _load_profile_mapping(path: Path) -> Mapping[str, object]:
-    payload = json.loads(path.read_text(encoding='utf-8'))
-    if not isinstance(payload, Mapping):
-        raise TypeError('profile payload must be a JSON object')
-    return payload
+    return load_json_mapping(path, encoding='utf-8')
 
 
 def _resolve_profile_kind(payload: Mapping[str, object], kind: str) -> str:
