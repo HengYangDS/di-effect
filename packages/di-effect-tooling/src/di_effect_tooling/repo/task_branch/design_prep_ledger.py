@@ -10,7 +10,6 @@ Boundary: read-only path classification only; no worktree, branch, or file mutat
 # ============================================================================
 
 import os
-import subprocess
 from pathlib import Path
 from typing import Dict
 from typing import Iterable
@@ -20,8 +19,7 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.process.commands.results.access import command_exit_code
-from di_effect_tooling.process.commands.results.access import decode_external_text
+from di_effect_tooling.process.commands.execution.timed import run_timed_command
 
 # ============================================================================
 # Types and Constants
@@ -348,15 +346,7 @@ def _short_branch(value: str) -> str:
 def _git_command(root: Path, args: Sequence[str]) -> str:
     command = ['git', '-C', root.as_posix()]
     command.extend(args)
-    try:
-        process = subprocess.Popen(  # noqa: S603
-            command,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-        )
-        stdout, _stderr = process.communicate(timeout=10)
-    except (OSError, subprocess.TimeoutExpired):
+    result = run_timed_command(command, timeout=10, encoding='utf-8')
+    if result.returncode != 0 or result.timed_out:
         return ''
-    if command_exit_code(process) != 0:
-        return ''
-    return decode_external_text(stdout)
+    return result.stdout

@@ -13,7 +13,6 @@ other than reading local files and git status.
 
 import argparse
 import json
-import subprocess
 import sys
 from pathlib import Path
 from typing import Dict
@@ -27,7 +26,9 @@ from typing import TypeVar
 from typing import cast
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_optional_json_mapping
+from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
+from di_effect_tooling.process.commands.results.access import command_stdout
 from di_effect_tooling.repo.autonomy.artifacts.longrun import (
     AUTONOMY_LONGRUN_LATEST_CHECKPOINT_JSON,
 )
@@ -489,18 +490,16 @@ def _git_command(root: Path, args: Sequence[str]) -> str:
     command = ['git', '-C', root.as_posix()]
     command.extend(args)
     try:
-        process = subprocess.Popen(  # noqa: S603
+        result = run_command(
             command,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            universal_newlines=True,
+            capture_output=True,
+            encoding='utf-8',
         )
-        stdout, _stderr = process.communicate()
     except OSError:
         return ''
-    if command_exit_code(process) != 0:
+    if command_exit_code(result) != 0:
         return ''
-    return stdout
+    return command_stdout(result)
 
 
 def _first_line(value: str) -> str:
