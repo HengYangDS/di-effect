@@ -2053,6 +2053,18 @@ tracked command-plane registry rather than hard-coded command strings.
 - THEN that command text MUST be built from the registered semantic tool id
 - AND the public command path MUST remain synchronized with the command-plane registry
 
+### Requirement: Strict Push Changed Tests Preserve Result And Parser Boundaries
+
+Strict push changed-tests lanes MUST keep process result inspection behind canonical accessors and
+MUST keep tests that replace cached temporal parser dependencies isolated from later tests.
+
+#### Scenario: changed-tests repair keeps boundaries deterministic
+
+- GIVEN a strict branch publication reaches the changed-tests fast lane
+- WHEN tests exercise timed command probes or temporal parser replacement
+- THEN command result fields MUST be read through canonical accessors
+- AND parser replacement tests MUST clear cached parser state before later temporal casts execute
+
 [ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/imports/contracts.py
 [ref-10]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/integration/runtime/suite.py
 [ref-11]: ../../../tests/unit/di_effect_tooling/repo/integration/runtime/test_suite.py

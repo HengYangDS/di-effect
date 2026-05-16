@@ -88,6 +88,7 @@ def test_cast_temporal_paths(monkeypatch: pytest.MonkeyPatch) -> None:
     assert isinstance(date_value, datetime.date)
 
     time_value = cast('01:02:03.4', datetime.time)
+    assert isinstance(time_value, datetime.time)
     assert time_value.hour == 1
     assert time_value.minute == 2
     assert time_value.second == 3
@@ -142,7 +143,7 @@ def test_custom_strategies_and_result_helpers() -> None:
                 return 'nope'
 
         class UpperStrategy(CastStrategyBase):
-            def can_cast(self, value: object, target: object) -> object:
+            def can_cast(self, value: object, target: type) -> bool:
                 return target is str and value == 'upper'
 
             def cast(self, value: object, target: object) -> str:
@@ -213,8 +214,11 @@ def test_get_isoparse_prefers_dateutil(monkeypatch: pytest.MonkeyPatch) -> None:
         '_DATEUTIL',
         TestNamespace(require=lambda _reason: DummyParser),
     )
-    parser = converters_module._get_isoparse()
-    assert parser('value') == 'parsed:value'
+    try:
+        parser = converters_module._get_isoparse()
+        assert parser('value') == 'parsed:value'
+    finally:
+        converters_module._get_isoparse.cache_clear()
 
 
 def test_parse_bool_invalid() -> None:

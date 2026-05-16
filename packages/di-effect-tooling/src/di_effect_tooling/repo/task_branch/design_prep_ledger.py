@@ -20,6 +20,8 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_tooling.process.commands.execution.timed import run_timed_command
+from di_effect_tooling.process.commands.results.access import command_exit_code
+from di_effect_tooling.process.commands.results.access import command_stdout
 
 # ============================================================================
 # Types and Constants
@@ -347,6 +349,6 @@ def _git_command(root: Path, args: Sequence[str]) -> str:
     command = ['git', '-C', root.as_posix()]
     command.extend(args)
     result = run_timed_command(command, timeout=10, encoding='utf-8')
-    if result.returncode != 0 or result.timed_out:
+    if command_exit_code(result) != 0 or result.timed_out:
         return ''
-    return result.stdout
+    return command_stdout(result)
