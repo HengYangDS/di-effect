@@ -54,6 +54,15 @@ for tools, runtimes, package topology, or platform centers.
   support
 - AND it MUST preserve the current py36+ LTS constraint until a gate changes it
 
+#### Scenario: quant platform target material remains deferred evidence
+
+- GIVEN design-prep material names P312, SeaTunnel, OpenMetadata, Pants, Dagger, or other target
+  data-platform roles
+- WHEN the terminal absorption account is built under current py36+ LTS
+- THEN those paths MUST be counted in the post-LTS deferred pack
+- AND current data-platform guides or runtime commands MUST NOT present those roles as active LTS
+  support
+
 ### Requirement: Quant Platform Capability Lowers Through Repo-Owned Semantics First
 
 The quant platform capability rail MUST lower through repo-owned contracts, IR, pipeline specs,

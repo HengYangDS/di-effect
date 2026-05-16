@@ -732,3 +732,11 @@ implementation.
   closure
 - AND it MUST NOT claim SeaTunnel, DolphinDB, Temporal, OpenMetadata, OpenLineage, Pants, Dagger, or
   Python 3.12+ execution support unless a current implementation and proof exist
+
+#### Scenario: design-prep terminal account does not activate P312 material
+
+- GIVEN design-prep terminal accounting finds post-LTS or P312 material
+- WHEN the account is written under the current py36+ LTS epoch
+- THEN the material MUST be marked deferred
+- AND the current LTS runtime MUST NOT depend on Python 3.12-only syntax, package topology, or tool
+  selections from that material

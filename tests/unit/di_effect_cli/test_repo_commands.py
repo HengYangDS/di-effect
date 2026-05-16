@@ -125,6 +125,13 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
             ),
         ),
         (
+            ['repo', 'cleanup', 'worktree-residue', '--help'],
+            (
+                'Inspect or clean conservative local worktree residue.',
+                '--apply',
+            ),
+        ),
+        (
             ['repo', 'task-branch', 'preservation-gc', '--help'],
             (
                 'Inspect or clean duplicate task-branch preservation entries.',
@@ -135,6 +142,13 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
             ['repo', 'task-branch', 'design-prep-ledger', '--help'],
             (
                 'Build a read-only design-prep extraction ledger.',
+                '--design-prep-root',
+            ),
+        ),
+        (
+            ['repo', 'task-branch', 'design-prep-terminal', '--help'],
+            (
+                'Build a read-only design-prep terminal account.',
                 '--design-prep-root',
             ),
         ),
