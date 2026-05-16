@@ -26,6 +26,14 @@ MUST stay aligned with declared package metadata and canonical assembly dependen
 - AND `di-effect-stdlib` MUST declare the absorbed dependencies as optional capability extras.
 - AND internal dependency contracts MUST be updated to remove the erased assemblies.
 
+#### Scenario: package pyproject metadata follows canonical formatter order
+
+- GIVEN a package `pyproject.toml` declares internal package dependencies
+- WHEN maintainers update package metadata or prepare a strict push proof
+- THEN the package pyproject file MUST match the canonical package pyproject formatter output
+- AND dependency membership and version floors MUST remain unchanged unless the task explicitly
+  owns a dependency contract change
+
 ### Requirement: Runtime Dependency Metadata Uses One Canonical Entry Per Requirement Name
 
 Package runtime dependency metadata MUST keep exactly one canonical dependency entry for each
