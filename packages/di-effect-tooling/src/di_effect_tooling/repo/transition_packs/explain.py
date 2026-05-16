@@ -114,7 +114,7 @@ def explain_transition_profile(
     pack_id: str = '',
 ) -> Mapping[str, object]:
     """Return a static Gate A explanation for one shared transition profile."""
-    selection = _select_pack_manifest(profile, pack_id=pack_id)
+    selection = select_transition_pack(profile=profile, pack_id=pack_id)
     diagnostics = _transition_profile_diagnostics(profile, selection=selection)
     selected_pack = selection.get('pack')
     pack = selected_pack if isinstance(selected_pack, TransitionPackManifest) else None
@@ -286,14 +286,6 @@ def _transition_profile_diagnostics(
         'pack_selection': _mapping(selection.get('pack_selection')),
         'capability_contract': _capability_contract_diagnostics(pack),
     }
-
-
-def _select_pack_manifest(
-    profile: TransitionProfile,
-    *,
-    pack_id: str,
-) -> Mapping[str, object]:
-    return select_transition_pack(profile=profile, pack_id=pack_id)
 
 
 def _capability_contract_warnings(

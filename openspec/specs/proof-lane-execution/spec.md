@@ -2029,6 +2029,18 @@ allowed relative same-package imports.
 - THEN the module namespace MUST be imported with its full module path
 - AND any existing local alias MAY be preserved when callers depend on that alias
 
+### Requirement: Strict Push Convergence Shape Avoids Private Passthrough Helpers
+
+Strict push proof lanes MUST keep changed convergence-sensitive surfaces free of private helpers
+that only forward to canonical callables without adding policy, validation, or payload behavior.
+
+#### Scenario: strict push convergence repair calls canonical selector directly
+
+- GIVEN a changed repo surface needs transition-pack selection
+- WHEN strict branch publication evaluates convergence-shape governance
+- THEN the surface MUST call the canonical transition-pack selector directly
+- AND local private helpers MUST add behavior before they are retained
+
 [ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/imports/contracts.py
 [ref-10]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/integration/runtime/suite.py
 [ref-11]: ../../../tests/unit/di_effect_tooling/repo/integration/runtime/test_suite.py
