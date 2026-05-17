@@ -52,6 +52,11 @@ def run(
         '--design-prep-root',
         help='Explicit design-prep worktree root override.',
     ),
+    resolution_policy_path: Optional[str] = typer.Option(
+        None,
+        '--resolution-policy-path',
+        help='Explicit design-prep resolutions policy path.',
+    ),
     output_json_path: str = typer.Option(
         _DEFAULT_OUTPUT_JSON_PATH,
         '--output-json-path',
@@ -84,6 +89,7 @@ def _run(args: object, *, current_root: Path) -> int:
     payload = build_design_prep_terminal_account(
         primary_root,
         design_prep_root=resolve_cli_path(getattr(args, 'design_prep_root', None)),
+        resolution_policy_path=resolve_cli_path(getattr(args, 'resolution_policy_path', None)),
         max_entries=getattr(args, 'max_entries', 200),
     )
     report = write_json_report(

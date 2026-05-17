@@ -1,0 +1,115 @@
+"""Tests for design-prep resolution ledger."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+
+import pytest
+
+from di_effect_tooling.repo.task_branch.design_prep import resolutions as module
+from tests._toml import write_toml_mapping_text_file
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_design_prep_resolutions_apply_valid_tracked_decisions(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    policy_path = tmp_path / '.config' / 'tooling' / 'repo' / 'design_prep_resolutions.toml'
+    write_toml_mapping_text_file(
+        policy_path,
+        """
+        [[resolution]]
+        path = ".aiassistant/rules/repo-baseline.md"
+        decision = "rejected"
+        reason = "stale entrypoint guidance"
+        evidence = ["AGENTS.md"]
+        resolved_by = "test"
+        date = "2026-05-17"
+
+        [[resolution]]
+        path = "docs/missing.md"
+        decision = "manual_review"
+        reason = "needs follow-up"
+        evidence = ["docs/planning/design-prep/terminal-absorption.md"]
+        resolved_by = "test"
+        date = "2026-05-17"
+        """,
+        ensure_parent=True,
+    )
+    monkeypatch.setattr(
+        module,
+        'build_design_prep_extraction_ledger',
+        lambda _primary_root, **_kwargs: _ledger(
+            tmp_path,
+            entries=(
+                {'path': '.aiassistant/rules/repo-baseline.md'},
+                {'path': 'examples/README.md'},
+            ),
+        ),
+    )
+
+    payload = module.build_design_prep_resolution_ledger(tmp_path)
+
+    assert payload['resolution_count'] == 2
+    assert payload['applied_resolution_count'] == 1
+    assert payload['stale_resolution_count'] == 1
+    assert payload['error_count'] == 0
+    assert payload['decision_counts']['rejected'] == 1
+    assert payload['decision_counts']['manual_review'] == 1
+    assert payload['entries'][0]['disposition'] == 'closed_rejected'
+    assert payload['entries'][0]['applied_to_terminal'] is True
+    assert payload['entries'][1]['stale_resolution'] is True
+
+
+def test_design_prep_resolutions_report_duplicate_and_invalid_entries(
+    tmp_path: Path,
+) -> None:
+    policy_path = tmp_path / '.config' / 'tooling' / 'repo' / 'design_prep_resolutions.toml'
+    write_toml_mapping_text_file(
+        policy_path,
+        """
+        [[resolution]]
+        path = "docs/a.md"
+        decision = "rejected"
+        reason = "first"
+        evidence = ["docs/a.md"]
+        resolved_by = "test"
+        date = "2026-05-17"
+
+        [[resolution]]
+        path = "docs/a.md"
+        decision = "unknown"
+        reason = ""
+        evidence = []
+        resolved_by = ""
+        date = ""
+        """,
+        ensure_parent=True,
+    )
+
+    payload = module.build_design_prep_resolution_ledger(tmp_path)
+
+    assert payload['resolution_count'] == 2
+    assert payload['applied_resolution_count'] == 0
+    assert payload['error_count'] >= 2
+    assert any('duplicate resolution path' in error for error in payload['errors'])
+    assert any('unsupported resolution decision' in error for error in payload['errors'])
+
+
+def _ledger(tmp_path: Path, *, entries: object = ()) -> object:
+    return {
+        'schema_version': 'di-effect.design-prep-extraction-ledger.v1',
+        'primary_root': tmp_path.as_posix(),
+        'design_prep_root': (tmp_path / 'design-prep').as_posix(),
+        'design_prep_branch': 'task/kernel-convergence-design-prep',
+        'present': True,
+        'entry_count': len(entries),
+        'entries': entries,
+        'summary': {'classification_counts': {}},
+    }

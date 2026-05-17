@@ -1,0 +1,31 @@
+# ============================================================================
+# Design-Prep Resolution Ledger
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-05-17"
+
+[[resolution]]
+path = ".aiassistant/rules/repo-baseline.md"
+decision = "rejected"
+reason = "Retained design-prep copy points to retired script entrypoints; current dev already carries canonical di-effect command-plane guidance."
+evidence = [
+  ".aiassistant/rules/repo-baseline.md",
+  "AGENTS.md",
+  "rules/agents/agents.md",
+]
+resolved_by = "agentic-design-prep-resolution-ledger"
+date = "2026-05-17"
+
+[[resolution]]
+path = "examples/README.md"
+decision = "rejected"
+reason = "Retained design-prep copy reverts examples guidance to stale flat module paths and direct python invocations; current dev keeps command-plane aligned examples documentation."
+evidence = [
+  "examples/README.md",
+  "docs/planning/design-prep/terminal-absorption.md",
+]
+resolved_by = "agentic-design-prep-resolution-ledger"
+date = "2026-05-17"

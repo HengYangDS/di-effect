@@ -118,6 +118,51 @@ def test_design_prep_terminal_reports_absent_worktree_without_mutation(
     assert payload['policy']['read_only'] is True
 
 
+def test_design_prep_terminal_applies_tracked_resolution_overrides(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    primary_root = tmp_path / 'repo'
+    design_root = tmp_path / 'design-prep'
+    primary_root.mkdir()
+    design_root.mkdir()
+    monkeypatch.setattr(
+        module,
+        'build_design_prep_extraction_ledger',
+        lambda _primary_root, **_kwargs: {
+            'schema_version': 'di-effect.design-prep-extraction-ledger.v1',
+            'primary_root': primary_root.as_posix(),
+            'design_prep_root': design_root.as_posix(),
+            'design_prep_branch': 'task/kernel-convergence-design-prep',
+            'present': True,
+            'entry_count': 1,
+            'summary': {'classification_counts': {'useful_design_fact': 1}},
+            'entries': (_entry('docs/fact.md', 'useful_design_fact', True),),
+        },
+    )
+    monkeypatch.setattr(module, '_git_command', lambda _root, _args: '')
+    monkeypatch.setattr(
+        module,
+        'load_design_prep_resolution_overrides',
+        lambda _root, **_kwargs: {
+            'docs/fact.md': {
+                'decision': 'rejected',
+                'reason': 'superseded',
+                'evidence': ('docs/fact.md',),
+                'resolved_by': 'test',
+                'date': '2026-05-17',
+            }
+        },
+    )
+
+    payload = module.build_design_prep_terminal_account(primary_root)
+
+    assert payload['disposition_counts']['closed_rejected'] == 1
+    assert 'queued_design_fact' not in payload['disposition_counts']
+    assert payload['resolution_counts']['rejected'] == 1
+    assert payload['entries'][0]['resolution_decision'] == 'rejected'
+
+
 def _entry(path: str, classification: str, requires_openspec: bool) -> object:
     return {
         'path': path,

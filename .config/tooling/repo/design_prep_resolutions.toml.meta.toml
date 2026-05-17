@@ -1,0 +1,6 @@
+# Sidecar metadata for design_prep_resolutions.toml
+owner = "architecture-committee"
+description = "Tracked resolution decisions for retained design-prep terminal queue paths."
+doc_type = "machine-policy"
+last_validated = "2026-05-17"
+schema_ref = "resources/schema/docos/policy-toml.schema.json"

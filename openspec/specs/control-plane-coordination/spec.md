@@ -1260,6 +1260,18 @@ worktree.
   material
 - AND it MUST NOT mutate worktrees, branches, OpenSpec files, or design-prep files
 
+#### Scenario: design-prep resolutions close queued paths without mutating the quarry
+
+- GIVEN a design-prep terminal account has queued paths
+- AND tracked resolution decisions exist for some paths
+- WHEN an agent invokes `di-effect repo task-branch design-prep-resolutions`
+- THEN the command MUST write a read-only resolution report with decision counts, applied counts,
+  stale decision counts, and blocking validation errors
+- AND `di-effect repo task-branch design-prep-terminal` MUST apply valid resolution decisions to
+  terminal dispositions
+- AND `di-effect repo task-branch design-prep-slices` MUST reflect those terminal dispositions
+- AND none of those commands MUST mutate worktrees, branches, OpenSpec files, or design-prep files
+
 ### Requirement: Agent Handoff Uses Compact Workcell Context
 
 Agentic transition work MUST prefer compact workcell context over full run payloads when continuing

@@ -65,6 +65,22 @@ epoch evidence, and `manual_review_before_slice` must be reviewed before it beco
 
 ---
 
+## Resolution Ledger
+
+Use `di-effect repo task-branch design-prep-resolutions` to inspect tracked per-path decisions from
+`.config/tooling/repo/design_prep_resolutions.toml`.
+
+Resolution decisions let the active queue shrink without mutating the retained design-prep
+worktree. Supported decisions are `absorbed`, `rejected`, `deferred_post_lts`, and
+`manual_review`. Each decision must include a reason and evidence. `design-prep-terminal` applies
+valid decisions after extraction-ledger classification; `design-prep-slices` then reflects the
+updated terminal dispositions.
+
+Initial rejected decisions cover stale `.aiassistant` and `examples/README.md` design-prep facts
+that would regress current command-plane guidance if copied back into `dev`.
+
+---
+
 ## P312 Deferred Pack
 
 `deferred_post_lts` covers target material such as Python 3.12+, Pants, Dagger, SeaTunnel,

@@ -23,6 +23,10 @@ from typing import cast
 from di_effect_tooling.process.commands.execution.timed import run_timed_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.process.commands.results.access import command_stdout
+from di_effect_tooling.repo.task_branch.design_prep.resolutions import disposition_for_resolution
+from di_effect_tooling.repo.task_branch.design_prep.resolutions import (
+    load_design_prep_resolution_overrides,
+)
 from di_effect_tooling.repo.task_branch.design_prep_ledger import (
     build_design_prep_extraction_ledger,
 )
@@ -53,6 +57,7 @@ def build_design_prep_terminal_account(
     primary_root: Path,
     *,
     design_prep_root: Optional[Path] = None,
+    resolution_policy_path: Optional[Path] = None,
     max_entries: Optional[int] = _VISIBLE_ENTRY_DEFAULT,
 ) -> Mapping[str, object]:
     """Build a read-only terminal account for the retained design-prep quarry."""
@@ -63,7 +68,13 @@ def build_design_prep_terminal_account(
         max_entries=-1,
     )
     all_entries = [_mapping(entry) for entry in _sequence(ledger.get('entries'))]
-    terminal_entries = [_terminal_entry(entry) for entry in all_entries]
+    resolution_overrides = load_design_prep_resolution_overrides(
+        root,
+        policy_path=resolution_policy_path,
+    )
+    terminal_entries = [
+        _terminal_entry(entry, resolution_overrides=resolution_overrides) for entry in all_entries
+    ]
     limit = _entry_limit(max_entries)
     visible_entries = terminal_entries if limit is None else terminal_entries[:limit]
     design_root_text = str(ledger.get('design_prep_root') or '').strip()
@@ -91,6 +102,7 @@ def build_design_prep_terminal_account(
         'visible_entry_count': len(visible_entries),
         'omitted_entry_count': max(0, len(terminal_entries) - len(visible_entries)),
         'classification_counts': _classification_counts(ledger),
+        'resolution_counts': _resolution_counts(terminal_entries),
         'disposition_counts': disposition_counts,
         'bucket_summaries': bucket_summaries,
         'worktree_state': worktree_state,
@@ -119,13 +131,27 @@ def build_design_prep_terminal_account(
 # ============================================================================
 
 
-def _terminal_entry(entry: Mapping[str, object]) -> Mapping[str, object]:
+def _terminal_entry(
+    entry: Mapping[str, object],
+    *,
+    resolution_overrides: Mapping[str, Mapping[str, object]],
+) -> Mapping[str, object]:
     classification = str(entry.get('classification') or 'requires_review')
     disposition = _DISPOSITION_BY_CLASSIFICATION.get(classification, 'manual_review_required')
+    path = str(entry.get('path') or '')
+    resolution = _mapping(resolution_overrides.get(path))
+    resolution_disposition = disposition_for_resolution(resolution) if resolution else ''
+    if resolution_disposition:
+        disposition = resolution_disposition
     return {
-        'path': entry.get('path') or '',
+        'path': path,
         'classification': classification,
         'disposition': disposition,
+        'resolution_decision': resolution.get('decision') or '',
+        'resolution_reason': resolution.get('reason') or '',
+        'resolution_evidence': tuple(_strings(_sequence(resolution.get('evidence')))),
+        'resolution_resolved_by': resolution.get('resolved_by') or '',
+        'resolution_date': resolution.get('date') or '',
         'status_kind': entry.get('status_kind') or '',
         'top_level': entry.get('top_level') or '',
         'extension': entry.get('extension') or '',
@@ -253,6 +279,14 @@ def _classification_counts(ledger: Mapping[str, object]) -> Mapping[str, int]:
     return {str(key): _int_token(value) for key, value in raw.items()}
 
 
+def _resolution_counts(entries: Sequence[Mapping[str, object]]) -> Mapping[str, int]:
+    return _counts(
+        str(entry.get('resolution_decision') or '')
+        for entry in entries
+        if str(entry.get('resolution_decision') or '')
+    )
+
+
 def _status_rows(root: Path) -> Tuple[str, ...]:
     output = _git_command(root, ('status', '--short'))
     return tuple(line for line in output.splitlines() if line.strip())
@@ -316,6 +350,10 @@ def _sequence(value: object) -> Sequence[object]:
     if isinstance(value, (list, tuple)):
         return value
     return ()
+
+
+def _strings(values: Sequence[object]) -> Tuple[str, ...]:
+    return tuple(str(value).strip() for value in values if str(value).strip())
 
 
 def _int_token(value: object) -> int:

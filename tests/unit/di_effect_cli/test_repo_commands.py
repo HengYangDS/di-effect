@@ -149,14 +149,21 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
             ['repo', 'task-branch', 'design-prep-terminal', '--help'],
             (
                 'Build a read-only design-prep terminal account.',
-                '--design-prep-root',
+                '--resolution-policy-path',
+            ),
+        ),
+        (
+            ['repo', 'task-branch', 'design-prep-resolutions', '--help'],
+            (
+                'Build a read-only design-prep resolution ledger.',
+                '--policy-path',
             ),
         ),
         (
             ['repo', 'task-branch', 'design-prep-slices', '--help'],
             (
                 'Build a bounded design-prep terminal slice queue.',
-                '--include-closed',
+                '--resolution-policy-path',
             ),
         ),
         (

@@ -26,6 +26,16 @@
       "path": [
         "repo",
         "task-branch",
+        "design-prep-resolutions"
+      ],
+      "module": "di_effect_tooling.repo.task_branch.cli.design_prep.resolutions",
+      "help": "Build a read-only design-prep resolution ledger report.",
+      "example": "di-effect repo task-branch design-prep-resolutions"
+    },
+    {
+      "path": [
+        "repo",
+        "task-branch",
         "design-prep-slices"
       ],
       "module": "di_effect_tooling.repo.task_branch.cli.design_prep.slices",

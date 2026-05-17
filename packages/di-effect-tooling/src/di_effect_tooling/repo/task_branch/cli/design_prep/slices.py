@@ -52,6 +52,11 @@ def run(
         '--design-prep-root',
         help='Explicit design-prep worktree root override.',
     ),
+    resolution_policy_path: Optional[str] = typer.Option(
+        None,
+        '--resolution-policy-path',
+        help='Explicit design-prep resolutions policy path.',
+    ),
     output_json_path: str = typer.Option(
         _DEFAULT_OUTPUT_JSON_PATH,
         '--output-json-path',
@@ -104,6 +109,7 @@ def _run(args: object, *, current_root: Path) -> int:
     payload = build_design_prep_terminal_slice_queue(
         primary_root,
         design_prep_root=resolve_cli_path(getattr(args, 'design_prep_root', None)),
+        resolution_policy_path=resolve_cli_path(getattr(args, 'resolution_policy_path', None)),
         disposition=str(getattr(args, 'disposition', '') or ''),
         top_level=str(getattr(args, 'top_level', '') or ''),
         include_closed=bool(getattr(args, 'include_closed', False)),

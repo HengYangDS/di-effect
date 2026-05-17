@@ -58,6 +58,7 @@ def build_design_prep_terminal_slice_queue(
     primary_root: Path,
     *,
     design_prep_root: Optional[Path] = None,
+    resolution_policy_path: Optional[Path] = None,
     disposition: str = '',
     top_level: str = '',
     include_closed: bool = False,
@@ -68,6 +69,7 @@ def build_design_prep_terminal_slice_queue(
     terminal = build_design_prep_terminal_account(
         primary_root,
         design_prep_root=design_prep_root,
+        resolution_policy_path=resolution_policy_path,
         max_entries=-1,
     )
     entries = [
