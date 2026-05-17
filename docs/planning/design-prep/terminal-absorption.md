@@ -53,6 +53,18 @@ Bulk import from the design-prep worktree is not an allowed path.
 
 ---
 
+## Slice Queue
+
+Use `di-effect repo task-branch design-prep-slices` as the bounded entry point for future work.
+The report groups terminal entries by disposition, top-level path, and OpenSpec requirement.
+
+Default output excludes `closed_absorbed` and `closed_rejected`; add `--include-closed` only for
+audit. Current-LTS implementation should start from slices whose action is
+`open_design_fact_slice` or `open_py36_candidate_slice`. `defer_to_post_lts_pack` remains future
+epoch evidence, and `manual_review_before_slice` must be reviewed before it becomes work.
+
+---
+
 ## P312 Deferred Pack
 
 `deferred_post_lts` covers target material such as Python 3.12+, Pants, Dagger, SeaTunnel,

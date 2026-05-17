@@ -1248,6 +1248,18 @@ worktree.
 - AND it MUST report whether the retained dirty worktree is ready for deletion
 - AND it MUST NOT mutate worktrees, branches, OpenSpec files, or design-prep files
 
+#### Scenario: design-prep terminal slices bound future absorption work
+
+- GIVEN a design-prep terminal account has queued, deferred, closed, or review-required
+  dispositions
+- WHEN an agent invokes `di-effect repo task-branch design-prep-slices`
+- THEN the command MUST write a read-only slice report grouped by disposition, top-level path, and
+  OpenSpec requirement
+- AND the default report MUST exclude closed dispositions from the active queue
+- AND it MUST distinguish current-LTS actionable slices from post-LTS deferred or review-required
+  material
+- AND it MUST NOT mutate worktrees, branches, OpenSpec files, or design-prep files
+
 ### Requirement: Agent Handoff Uses Compact Workcell Context
 
 Agentic transition work MUST prefer compact workcell context over full run payloads when continuing

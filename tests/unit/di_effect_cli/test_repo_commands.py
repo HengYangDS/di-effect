@@ -153,6 +153,13 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
             ),
         ),
         (
+            ['repo', 'task-branch', 'design-prep-slices', '--help'],
+            (
+                'Build a bounded design-prep terminal slice queue.',
+                '--include-closed',
+            ),
+        ),
+        (
             ['repo', 'task-worktree', 'create', '--help'],
             (
                 'Create one task worktree.',
