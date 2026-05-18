@@ -12,7 +12,7 @@ from typing import cast
 
 import pytest
 
-from di_effect_tooling.repo.transition_packs.readiness import cli as readiness_cli
+import di_effect_tooling.repo.transition_packs.readiness.cli as readiness_cli
 from di_effect_tooling.repo.transition_packs.readiness.projection import (
     TRANSITION_READINESS_CAPSULE_SCHEMA_VERSION,
 )

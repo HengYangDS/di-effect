@@ -2029,6 +2029,16 @@ allowed relative same-package imports.
 - THEN the module namespace MUST be imported with its full module path
 - AND any existing local alias MAY be preserved when callers depend on that alias
 
+#### Scenario: transition readiness test binds CLI module namespace
+
+- GIVEN a changed transition-readiness test imports the readiness CLI module namespace for direct
+  invocation or monkeypatching
+- WHEN strict branch publication evaluates import-style governance
+- THEN the test MUST bind that namespace with
+  `import di_effect_tooling.repo.transition_packs.readiness.cli as readiness_cli`
+- AND it MUST NOT bind that namespace through
+  `from di_effect_tooling.repo.transition_packs.readiness import cli as readiness_cli`
+
 ### Requirement: Strict Push Convergence Shape Avoids Private Passthrough Helpers
 
 Strict push proof lanes MUST keep changed convergence-sensitive surfaces free of private helpers
