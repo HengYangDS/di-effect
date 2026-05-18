@@ -7,9 +7,9 @@
 ### Requirement: Gate A Runtime Payloads Are Stable And Honest
 
 Gate A transition runtime outputs MUST expose stable schema identity, compact summary support, and
-explicit unsupported-mode posture with bounded evidence/advice refs so humans and agents can
-consume observe/advise runs without treating local artifacts as provider state or implying mutation,
-block, auto, or rollback support.
+explicit unsupported-mode posture with bounded evidence/advice refs so humans and agents can consume
+observe/advise runs without treating local artifacts as provider state or implying mutation, block,
+auto, or rollback support.
 
 #### Scenario: external governance JSON carries Gate A posture
 

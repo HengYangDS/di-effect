@@ -8,9 +8,9 @@
 transition filesystem runtimes. It writes a bounded JSON artifact from the transition plan and
 evidence bundle, and the runtime projects only the artifact ref.
 
-The current artifact has the right safety posture but weak action ergonomics: one row says to
-review before provider action, without tying that advice to the evidence ref, replay command, risk,
-or explicit confirmation requirement that a continuation agent should carry forward.
+The current artifact has the right safety posture but weak action ergonomics: one row says to review
+before provider action, without tying that advice to the evidence ref, replay command, risk, or
+explicit confirmation requirement that a continuation agent should carry forward.
 
 ## Decisions
 

@@ -45,11 +45,11 @@ None.
 
 - `provider-boundaries`: subject=filesystem-governance-advice-action-rows; reuse=extend;
   change=filesystem governance advice artifacts MUST expose bounded actionable recommendation rows
-  while preserving provider and mutation isolation; facet:surface=schema; facet:consumer=agent,human;
-  facet:authority=repo-local
+  while preserving provider and mutation isolation; facet:surface=schema;
+  facet:consumer=agent,human; facet:authority=repo-local
 - `kernel`: subject=transition-filesystem-advice-schema; reuse=extend; change=filesystem adapter
-  advice payloads MUST expose stable schema identity plus bounded evidence-anchored next-action
-  rows for observe/advise continuation; facet:surface=schema,cli; facet:consumer=agent,human;
+  advice payloads MUST expose stable schema identity plus bounded evidence-anchored next-action rows
+  for observe/advise continuation; facet:surface=schema,cli; facet:consumer=agent,human;
   facet:authority=repo-local
 
 ---
