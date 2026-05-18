@@ -4,9 +4,9 @@
 
 ## Fact Boundary
 
-This design was written from the linked worktree
-`/Users/yheng/projects/di-effect-task-transition-kernel-terminal-design` on 2026-05-15. The starting
-branch is `task/transition-kernel-terminal-design`, created from current `dev`.
+This design was written from the repo-local linked worktree for
+`task/transition-kernel-terminal-design` on 2026-05-15. The starting branch is
+`task/transition-kernel-terminal-design`, created from current `dev`.
 
 Current `dev` fact:
 
@@ -17,9 +17,8 @@ Current `dev` fact:
 
 Visible worktree fact:
 
-- primary checkout: `/Users/yheng/projects/di-effect`, branch `dev`, clean;
-- integration checkout: `/Users/yheng/projects/di-effect-integration-dev`, branch `integration/dev`,
-  clean;
+- primary checkout: repo root, branch `dev`, clean;
+- integration checkout: linked integration worktree, branch `integration/dev`, clean;
 - retained clean task worktree: `task/dual-rail-governance-capability-final-design`;
 - retained clean task worktree: `task/fix-coordination-carriers-and-preflight`;
 - dirty target-design quarry: `task/kernel-convergence-design-prep`;
