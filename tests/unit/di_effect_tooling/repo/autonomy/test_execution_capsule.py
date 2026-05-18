@@ -1,0 +1,202 @@
+"""Tests for the global autonomy execution capsule."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+
+import pytest
+
+import di_effect_tooling.repo.autonomy.execution_capsule as module
+from di_effect_tooling.repo.runtime.command_plane_registry.resolution.lookup import (
+    resolve_command_plane_command_spec_for_tool,
+)
+from tests._json import parse_json_mapping_text
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _coordination_payload(*, state: str = 'clear') -> object:
+    return {
+        'schema_version': 'di-effect.autonomy-coordination-status.v1',
+        'current': {
+            'branch': 'dev',
+            'head': 'abc1234',
+            'dirty': False,
+        },
+        'worktrees': {
+            'count': 3,
+            'visible_count': 3,
+        },
+        'openspec': {
+            'active_change_count': 0,
+        },
+        'longrun': {
+            'status': 'missing',
+            'active_phase_id': '',
+        },
+        'attention': {
+            'state': state,
+            'reason': 'dirty-peer-worktree' if state == 'attention-required' else '',
+            'next_action': (
+                'resolve dirty peer worktree before shared-state mutation'
+                if state == 'attention-required'
+                else ''
+            ),
+        },
+    }
+
+
+def _readiness_payload(*, rail: str, slice_id: str) -> object:
+    return {
+        'schema_version': 'di-effect.transition-readiness-capsule.v1',
+        'status': 'ready',
+        'selected_slice': {
+            'slice_id': slice_id,
+            'rail': rail,
+            'summary': 'continue {}'.format(slice_id),
+            'requires': ['proof'],
+            'promotes': ['runtime'],
+        },
+        'current_state': {
+            'pack_count': 1,
+            'mutation_supported': False,
+            'provider_execution_supported': False,
+        },
+        'next_action': {
+            'summary': 'implement {}'.format(slice_id),
+        },
+        'blocked_runtime_actions': ['mutation'],
+        'target_only': ['python>=3.12-topology'],
+    }
+
+
+def _design_prep_payload() -> object:
+    return {
+        'schema_version': 'di-effect.design-prep-terminal-slices.v1',
+        'design_prep_branch': 'task/kernel-convergence-design-prep',
+        'terminal_accounted_entry_count': 1389,
+        'entry_count': 744,
+        'slice_count': 12,
+        'visible_slice_count': 2,
+        'omitted_slice_count': 10,
+        'current_lts_actionable_count': 2,
+        'recommended_slice_ids': ['design-prep/queued-design-fact/docs/no-openspec'],
+        'slices': [
+            {
+                'slice_id': 'design-prep/queued-design-fact/docs/no-openspec',
+                'disposition': 'queued_design_fact',
+                'top_level': 'docs',
+                'requires_openspec': False,
+                'count': 249,
+                'action': 'open_design_fact_slice',
+                'current_lts_actionable': True,
+                'path_preview': ['docs/adr/accepted/adr-001-immutability.md'],
+                'omitted_path_count': 248,
+            }
+        ],
+        'policy': {
+            'read_only': True,
+        },
+    }
+
+
+def _patch_sources(monkeypatch: pytest.MonkeyPatch, *, coordination_state: str = 'clear') -> None:
+    monkeypatch.setattr(
+        module,
+        'build_autonomy_coordination_status',
+        lambda **_kwargs: _coordination_payload(state=coordination_state),
+    )
+    monkeypatch.setattr(
+        module,
+        'build_design_prep_terminal_slice_queue',
+        lambda *_args, **_kwargs: _design_prep_payload(),
+    )
+
+    def _readiness(*, rail: str = '', pack_id: str = '', slice_id: str = '') -> object:
+        del pack_id
+        if rail == 'capability':
+            return _readiness_payload(
+                rail='capability',
+                slice_id='capability-pack-generalization',
+            )
+        return _readiness_payload(
+            rail='governance',
+            slice_id=slice_id or 'mutation-gate-promotion',
+        )
+
+    monkeypatch.setattr(module, 'transition_readiness_capsule_payload', _readiness)
+
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_execution_capsule_combines_coordination_readiness_and_design_prep(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _patch_sources(monkeypatch)
+    monkeypatch.setattr(module, 'resolve_primary_checkout_root', lambda root: root)
+
+    payload = module.build_autonomy_execution_capsule(
+        root=tmp_path,
+        generated_at='2026-05-18T00:00:00Z',
+    )
+
+    assert payload['schema_version'] == 'di-effect.autonomy-execution-capsule.v1'
+    assert payload['scope'] == 'agentic-global-execution-capsule'
+    assert payload['coordination']['attention_state'] == 'clear'
+    assert payload['readiness']['governance']['slice_id'] == 'mutation-gate-promotion'
+    assert payload['readiness']['capability']['slice_id'] == 'capability-pack-generalization'
+    assert payload['design_prep']['current_lts_actionable_count'] == 2
+    assert payload['design_prep']['visible_slices'][0]['path_preview'] == [
+        'docs/adr/accepted/adr-001-immutability.md'
+    ]
+    assert payload['next_action']['kind'] == 'implement-governance-readiness-slice'
+    assert payload['next_action']['autocontinue_allowed'] is True
+    assert payload['policy']['mutates_worktrees'] is False
+
+
+def test_execution_capsule_blocks_autocontinue_on_coordination_attention(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _patch_sources(monkeypatch, coordination_state='attention-required')
+    monkeypatch.setattr(module, 'resolve_primary_checkout_root', lambda root: root)
+
+    payload = module.build_autonomy_execution_capsule(root=tmp_path)
+
+    assert payload['next_action']['kind'] == 'resolve-coordination-preflight'
+    assert payload['next_action']['autocontinue_allowed'] is False
+    assert payload['next_action']['requires_human'] is True
+
+
+def test_execution_capsule_cli_emits_json(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: object,
+) -> None:
+    _patch_sources(monkeypatch)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'resolve_primary_checkout_root', lambda root: root)
+
+    exit_code = module.main(['--output', 'json'])
+
+    assert exit_code == 0
+    payload = parse_json_mapping_text(capsys.readouterr().out)
+    assert payload['schema_version'] == 'di-effect.autonomy-execution-capsule.v1'
+    assert payload['next_action']['selected_slice_id'] == 'mutation-gate-promotion'
+
+
+def test_execution_capsule_command_plane_registration_is_importable() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.autonomy.execution-capsule')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'autonomy', 'execution-capsule')
+    assert spec.kind == 'callable'
+    assert spec.module == 'di_effect_tooling.repo.autonomy.execution_capsule'

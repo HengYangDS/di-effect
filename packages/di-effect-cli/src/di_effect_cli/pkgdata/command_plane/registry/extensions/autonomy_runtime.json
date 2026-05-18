@@ -48,6 +48,17 @@
       "path": [
         "repo",
         "autonomy",
+        "execution-capsule"
+      ],
+      "kind": "callable",
+      "module": "di_effect_tooling.repo.autonomy.execution_capsule",
+      "help": "Emit a bounded global execution capsule for agentic continuation.",
+      "example": "di-effect repo autonomy execution-capsule --output json"
+    },
+    {
+      "path": [
+        "repo",
+        "autonomy",
         "container",
         "bootstrap"
       ],

@@ -1,0 +1,398 @@
+"""Global agentic execution capsule.
+
+Responsibility: combine coordination, transition readiness, and design-prep queue facts into one
+bounded continuation payload.
+Usage: invoke through ``di-effect repo autonomy execution-capsule`` before long-running work.
+Boundary: read-only projection only; no branch, worktree, OpenSpec, proof, provider, or mutation
+side effects.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Mapping
+from typing import Optional
+from typing import Sequence
+from typing import Tuple
+from typing import cast
+
+from di_effect_stdlib.runtime.time import utc_now_iso
+from di_effect_tooling.repo.autonomy.coordination_status import build_autonomy_coordination_status
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
+from di_effect_tooling.repo.runtime.paths.root import repo_root
+from di_effect_tooling.repo.runtime.paths.root import resolve_primary_checkout_root
+from di_effect_tooling.repo.task_branch.design_prep.slices import (
+    build_design_prep_terminal_slice_queue,
+)
+from di_effect_tooling.repo.transition_packs.readiness.projection import (
+    transition_readiness_capsule_payload,
+)
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+AUTONOMY_EXECUTION_CAPSULE_SCHEMA_VERSION = 'di-effect.autonomy-execution-capsule.v1'
+_DEFAULT_COMMAND_NAME = build_command_plane_tool_text('repo.autonomy.execution-capsule')
+_DEFAULT_MAX_DESIGN_PREP_SLICES = 6
+_DEFAULT_MAX_DESIGN_PREP_PATHS = 6
+_DEFAULT_MAX_WORKTREES = 8
+_CAPABILITY_NEXT_SLICE_ID = 'capability-pack-generalization'
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def build_autonomy_execution_capsule(
+    *,
+    root: Optional[Path] = None,
+    readiness_slice: str = '',
+    max_design_prep_slices: int = _DEFAULT_MAX_DESIGN_PREP_SLICES,
+    max_worktrees: int = _DEFAULT_MAX_WORKTREES,
+    generated_at: str = '',
+) -> Mapping[str, object]:
+    """Return one bounded global execution capsule for agentic continuation."""
+    effective_root = root or repo_root()
+    primary_root = resolve_primary_checkout_root(effective_root)
+    coordination = build_autonomy_coordination_status(
+        root=effective_root,
+        max_worktrees=max_worktrees,
+    )
+    governance_readiness = transition_readiness_capsule_payload(slice_id=readiness_slice)
+    capability_readiness = transition_readiness_capsule_payload(
+        rail='capability',
+        slice_id=_CAPABILITY_NEXT_SLICE_ID,
+    )
+    design_prep_queue = build_design_prep_terminal_slice_queue(
+        primary_root,
+        max_paths_per_slice=_DEFAULT_MAX_DESIGN_PREP_PATHS,
+        max_slices=max_design_prep_slices,
+    )
+    next_action = _next_action(
+        coordination=coordination,
+        governance_readiness=governance_readiness,
+        capability_readiness=capability_readiness,
+        design_prep_queue=design_prep_queue,
+    )
+    return {
+        'schema_version': AUTONOMY_EXECUTION_CAPSULE_SCHEMA_VERSION,
+        'scope': 'agentic-global-execution-capsule',
+        'generated_at': generated_at or utc_now_iso(),
+        'root': effective_root.resolve().as_posix(),
+        'primary_root': primary_root.as_posix(),
+        'command': build_command_plane_tool_text('repo.autonomy.execution-capsule'),
+        'coordination': _coordination_ref(coordination),
+        'readiness': {
+            'governance': _readiness_ref(governance_readiness),
+            'capability': _readiness_ref(capability_readiness),
+            'blocked_runtime_actions': list(
+                _sequence(governance_readiness.get('blocked_runtime_actions'))
+            ),
+            'target_only': list(_sequence(governance_readiness.get('target_only'))),
+        },
+        'design_prep': _design_prep_ref(design_prep_queue),
+        'next_action': next_action,
+        'validation_commands': _validation_commands(),
+        'deep_context_refs': {
+            'coordination_status_command': build_command_plane_tool_text(
+                'repo.autonomy.coordination-status',
+                '--output',
+                'json',
+            ),
+            'governance_readiness_command': build_command_plane_tool_text(
+                'repo.transition.readiness',
+                '--capsule',
+                '--output',
+                'json',
+            ),
+            'capability_readiness_command': build_command_plane_tool_text(
+                'repo.transition.readiness',
+                '--capsule',
+                '--rail',
+                'capability',
+                '--output',
+                'json',
+            ),
+            'design_prep_slices_command': build_command_plane_tool_text(
+                'repo.task-branch.design-prep-slices',
+                '--max-slices',
+                str(max_design_prep_slices),
+            ),
+        },
+        'policy': {
+            'read_only': True,
+            'writes_artifacts': False,
+            'mutates_worktrees': False,
+            'mutates_branches': False,
+            'mutates_openspec': False,
+            'mutates_design_prep': False,
+            'executes_proofs': False,
+            'executes_providers': False,
+            'persists_provider_state': False,
+            'performs_rollback': False,
+        },
+    }
+
+
+def autonomy_execution_capsule_summary_lines(payload: Mapping[str, object]) -> Tuple[str, ...]:
+    """Return compact human-readable execution-capsule summary lines."""
+    coordination = _mapping(payload.get('coordination'))
+    readiness = _mapping(payload.get('readiness'))
+    design_prep = _mapping(payload.get('design_prep'))
+    next_action = _mapping(payload.get('next_action'))
+    governance = _mapping(readiness.get('governance'))
+    capability = _mapping(readiness.get('capability'))
+    return (
+        'schema: {}'.format(
+            payload.get('schema_version') or AUTONOMY_EXECUTION_CAPSULE_SCHEMA_VERSION
+        ),
+        'scope: {}'.format(payload.get('scope') or 'agentic-global-execution-capsule'),
+        'coordination: {} reason={}'.format(
+            coordination.get('attention_state') or 'clear',
+            coordination.get('attention_reason') or '-',
+        ),
+        'governance_slice: {}'.format(governance.get('slice_id') or '-'),
+        'capability_slice: {}'.format(capability.get('slice_id') or '-'),
+        'design_prep: actionable={} visible_slices={} ready_for_deletion={}'.format(
+            design_prep.get('current_lts_actionable_count') or 0,
+            design_prep.get('visible_slice_count') or 0,
+            str(bool(design_prep.get('ready_for_deletion'))).lower(),
+        ),
+        'next_action: {}'.format(next_action.get('summary') or '-'),
+        'autocontinue: {}'.format(str(bool(next_action.get('autocontinue_allowed'))).lower()),
+        'deep_refs: coordination readiness capability design-prep',
+    )
+
+
+def main(
+    args: Optional[Sequence[str]] = None,
+    *,
+    command_name: str = _DEFAULT_COMMAND_NAME,
+) -> int:
+    """Run the global execution capsule command."""
+    namespace = _parser(command_name).parse_args(list(args or ()))
+    payload = build_autonomy_execution_capsule(
+        readiness_slice=namespace.readiness_slice,
+        max_design_prep_slices=namespace.max_design_prep_slices,
+        max_worktrees=namespace.max_worktrees,
+    )
+    if namespace.output == 'json':
+        sys.stdout.write(json.dumps(payload, indent=2, sort_keys=True))
+        sys.stdout.write('\n')
+    else:
+        sys.stdout.write('\n'.join(autonomy_execution_capsule_summary_lines(payload)))
+        sys.stdout.write('\n')
+    return 0
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _parser(command_name: str) -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog=command_name,
+        description='Emit a bounded global execution capsule for agentic continuation.',
+    )
+    parser.add_argument(
+        '--readiness-slice',
+        default='',
+        help='Preferred transition-readiness slice id for the governance rail.',
+    )
+    parser.add_argument(
+        '--max-design-prep-slices',
+        type=int,
+        default=_DEFAULT_MAX_DESIGN_PREP_SLICES,
+        help='Maximum design-prep slice rows to include.',
+    )
+    parser.add_argument(
+        '--max-worktrees',
+        type=int,
+        default=_DEFAULT_MAX_WORKTREES,
+        help='Maximum coordination worktree rows to include.',
+    )
+    parser.add_argument(
+        '--output',
+        default='summary',
+        choices=('summary', 'json'),
+        help='Output format.',
+    )
+    return parser
+
+
+def _coordination_ref(payload: Mapping[str, object]) -> Mapping[str, object]:
+    attention = _mapping(payload.get('attention'))
+    current = _mapping(payload.get('current'))
+    worktrees = _mapping(payload.get('worktrees'))
+    openspec = _mapping(payload.get('openspec'))
+    longrun = _mapping(payload.get('longrun'))
+    return {
+        'status_schema': payload.get('schema_version') or '',
+        'branch': current.get('branch') or '',
+        'head': current.get('head') or '',
+        'dirty': bool(current.get('dirty')),
+        'worktree_count': worktrees.get('count') or 0,
+        'visible_worktree_count': worktrees.get('visible_count') or 0,
+        'active_openspec_change_count': openspec.get('active_change_count') or 0,
+        'longrun_status': longrun.get('status') or 'missing',
+        'longrun_active_phase_id': longrun.get('active_phase_id') or '',
+        'attention_state': attention.get('state') or 'clear',
+        'attention_reason': attention.get('reason') or '',
+        'attention_next_action': attention.get('next_action') or '',
+    }
+
+
+def _readiness_ref(payload: Mapping[str, object]) -> Mapping[str, object]:
+    selected = _mapping(payload.get('selected_slice'))
+    current_state = _mapping(payload.get('current_state'))
+    next_action = _mapping(payload.get('next_action'))
+    return {
+        'schema_version': payload.get('schema_version') or '',
+        'status': payload.get('status') or 'unknown',
+        'slice_id': selected.get('slice_id') or '',
+        'rail': selected.get('rail') or '',
+        'summary': selected.get('summary') or '',
+        'requires': list(_sequence(selected.get('requires'))),
+        'promotes': list(_sequence(selected.get('promotes'))),
+        'pack_count': current_state.get('pack_count') or 0,
+        'mutation_supported': bool(current_state.get('mutation_supported')),
+        'provider_execution_supported': bool(current_state.get('provider_execution_supported')),
+        'next_action': next_action.get('summary') or '',
+    }
+
+
+def _design_prep_ref(payload: Mapping[str, object]) -> Mapping[str, object]:
+    return {
+        'schema_version': payload.get('schema_version') or '',
+        'design_prep_branch': payload.get('design_prep_branch') or '',
+        'terminal_accounted_entry_count': payload.get('terminal_accounted_entry_count') or 0,
+        'entry_count': payload.get('entry_count') or 0,
+        'slice_count': payload.get('slice_count') or 0,
+        'visible_slice_count': payload.get('visible_slice_count') or 0,
+        'omitted_slice_count': payload.get('omitted_slice_count') or 0,
+        'current_lts_actionable_count': payload.get('current_lts_actionable_count') or 0,
+        'recommended_slice_ids': list(_sequence(payload.get('recommended_slice_ids'))),
+        'visible_slices': [_slice_ref(row) for row in _sequence(payload.get('slices'))],
+        'ready_for_deletion': False,
+        'policy': dict(_mapping(payload.get('policy'))),
+    }
+
+
+def _slice_ref(value: object) -> Mapping[str, object]:
+    row = _mapping(value)
+    return {
+        'slice_id': row.get('slice_id') or '',
+        'disposition': row.get('disposition') or '',
+        'top_level': row.get('top_level') or '',
+        'requires_openspec': bool(row.get('requires_openspec')),
+        'count': row.get('count') or 0,
+        'action': row.get('action') or '',
+        'current_lts_actionable': bool(row.get('current_lts_actionable')),
+        'path_preview': list(_sequence(row.get('path_preview'))),
+        'omitted_path_count': row.get('omitted_path_count') or 0,
+    }
+
+
+def _next_action(
+    *,
+    coordination: Mapping[str, object],
+    governance_readiness: Mapping[str, object],
+    capability_readiness: Mapping[str, object],
+    design_prep_queue: Mapping[str, object],
+) -> Mapping[str, object]:
+    coordination_ref = _coordination_ref(coordination)
+    if coordination_ref.get('attention_state') == 'attention-required':
+        return {
+            'kind': 'resolve-coordination-preflight',
+            'summary': coordination_ref.get('attention_next_action') or 'resolve coordination',
+            'authority': 'coordination-status',
+            'autocontinue_allowed': False,
+            'requires_human': True,
+            'selected_slice_id': '',
+        }
+    governance_ref = _readiness_ref(governance_readiness)
+    if governance_ref.get('status') == 'ready' and governance_ref.get('slice_id'):
+        return {
+            'kind': 'implement-governance-readiness-slice',
+            'summary': governance_ref.get('next_action')
+            or governance_ref.get('summary')
+            or 'implement governance readiness slice',
+            'authority': 'transition-readiness',
+            'autocontinue_allowed': True,
+            'requires_human': False,
+            'selected_slice_id': governance_ref.get('slice_id') or '',
+        }
+    capability_ref = _readiness_ref(capability_readiness)
+    if capability_ref.get('status') == 'ready' and capability_ref.get('slice_id'):
+        return {
+            'kind': 'implement-capability-readiness-slice',
+            'summary': capability_ref.get('next_action')
+            or capability_ref.get('summary')
+            or 'implement capability readiness slice',
+            'authority': 'transition-readiness',
+            'autocontinue_allowed': True,
+            'requires_human': False,
+            'selected_slice_id': capability_ref.get('slice_id') or '',
+        }
+    if _int_token(design_prep_queue.get('current_lts_actionable_count')) > 0:
+        recommended = _sequence(design_prep_queue.get('recommended_slice_ids'))
+        return {
+            'kind': 'open-design-prep-slice',
+            'summary': 'open bounded design-prep slice {}'.format(
+                recommended[0] if recommended else 'from queue'
+            ),
+            'authority': 'design-prep-terminal-slices',
+            'autocontinue_allowed': True,
+            'requires_human': False,
+            'selected_slice_id': recommended[0] if recommended else '',
+        }
+    return {
+        'kind': 'inspect-global-state',
+        'summary': 'inspect coordination, readiness, and design-prep queue',
+        'authority': 'execution-capsule',
+        'autocontinue_allowed': False,
+        'requires_human': True,
+        'selected_slice_id': '',
+    }
+
+
+def _validation_commands() -> Tuple[str, ...]:
+    return (
+        './di-effect repo autonomy execution-capsule --output summary',
+        './di-effect repo autonomy execution-capsule --output json',
+        './di-effect test run --fast tests/unit/di_effect_tooling/repo/autonomy/test_execution_capsule.py',
+    )
+
+
+def _mapping(value: object) -> Mapping[str, object]:
+    if isinstance(value, Mapping):
+        return cast(Mapping[str, object], value)
+    return {}
+
+
+def _sequence(value: object) -> Sequence[object]:
+    if isinstance(value, (list, tuple)):
+        return value
+    return ()
+
+
+def _int_token(value: object) -> int:
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value)
+    if isinstance(value, str):
+        try:
+            return int(value)
+        except ValueError:
+            return 0
+    return 0
