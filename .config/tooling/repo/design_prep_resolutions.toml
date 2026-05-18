@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-05-17"
+updated = "2026-05-18"
 
 [[resolution]]
 path = ".aiassistant/rules/repo-baseline.md"
@@ -18,6 +18,84 @@ evidence = [
 ]
 resolved_by = "agentic-design-prep-resolution-ledger"
 date = "2026-05-17"
+
+[[resolution]]
+path = "tools/README.md"
+decision = "rejected"
+reason = "Retained design-prep copy rolls tool-stack guidance back toward direct python/script entrypoints and a removed YouTrack tooling section; current dev keeps canonical di-effect tool command-plane guidance."
+evidence = [
+  "tools/README.md",
+  "AGENTS.md",
+  "docs/planning/design-prep/terminal-absorption.md",
+]
+resolved_by = "agentic-stale-small-slice-resolution"
+date = "2026-05-18"
+
+[[resolution]]
+path = "tools/autonomy/README.md"
+decision = "rejected"
+reason = "Retained design-prep copy predates current autonomy command-plane and Temporal runtime guidance; copying it would reintroduce retired manage_autonomy_runtime and just-wrapper instructions."
+evidence = [
+  "tools/autonomy/README.md",
+  "docs/planning/design-prep/terminal-absorption.md",
+]
+resolved_by = "agentic-stale-small-slice-resolution"
+date = "2026-05-18"
+
+[[resolution]]
+path = "tools/likec4/README.md"
+decision = "rejected"
+reason = "Retained design-prep copy belongs to the same stale tool-doc batch and should not override current dev tool-stack command-plane documentation."
+evidence = [
+  "tools/likec4/README.md",
+  "tools/README.md",
+]
+resolved_by = "agentic-stale-small-slice-resolution"
+date = "2026-05-18"
+
+[[resolution]]
+path = "tools/mcp/README.md"
+decision = "rejected"
+reason = "Retained design-prep copy reverts MCP guidance to older home-client and python-module flows; current dev carries kernel-convergence aware di-effect workspace mcp guidance."
+evidence = [
+  "tools/mcp/README.md",
+  "docs/planning/design-prep/terminal-absorption.md",
+]
+resolved_by = "agentic-stale-small-slice-resolution"
+date = "2026-05-18"
+
+[[resolution]]
+path = "tools/youtrack/README.md"
+decision = "rejected"
+reason = "Retained design-prep copy introduces a removed YouTrack compatibility stack document without the current governed tool-stack surface; current provider policy keeps YouTrack non-primary adapter residue only."
+evidence = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/language/work_tracking_convergence.py",
+  "docs/planning/design-prep/terminal-absorption.md",
+]
+resolved_by = "agentic-stale-small-slice-resolution"
+date = "2026-05-18"
+
+[[resolution]]
+path = "conftest.py"
+decision = "rejected"
+reason = "Retained design-prep copy removes the current repo_path_bootstrap cleanup helper and changes benchmark storage semantics; keep the current tested root pytest bootstrap instead."
+evidence = [
+  "conftest.py",
+  "tests/unit/di_effect_tooling/repo/runtime/pytest/test_root.py",
+]
+resolved_by = "agentic-stale-small-slice-resolution"
+date = "2026-05-18"
+
+[[resolution]]
+path = "var/reports/compliance/format-compliance.json"
+decision = "rejected"
+reason = "Retained design-prep copy is an older generated compliance report from var/reports; generated report state is evidence, not source material to absorb into dev."
+evidence = [
+  "rules/guidelines/appendices/artifact_paths.md",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/compliance/reporting/sources.py",
+]
+resolved_by = "agentic-stale-small-slice-resolution"
+date = "2026-05-18"
 
 [[resolution]]
 path = "examples/README.md"

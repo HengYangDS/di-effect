@@ -79,6 +79,11 @@ updated terminal dispositions.
 Initial rejected decisions cover stale `.aiassistant` and `examples/README.md` design-prep facts
 that would regress current command-plane guidance if copied back into `dev`.
 
+The 2026-05-18 stale-small-slice pack rejects retained `tools/*`, `conftest.py`, and generated
+`var/reports` paths that would roll back current command-plane, MCP/autonomy, pytest bootstrap, or
+generated-report truth. This closes those paths as accounting decisions only; it does not remove
+the retained design-prep worktree or reject future governed tool/runtime work.
+
 ---
 
 ## P312 Deferred Pack

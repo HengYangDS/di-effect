@@ -2,5 +2,5 @@
 owner = "architecture-committee"
 description = "Tracked resolution decisions for retained design-prep terminal queue paths."
 doc_type = "machine-policy"
-last_validated = "2026-05-17"
+last_validated = "2026-05-18"
 schema_ref = "resources/schema/docos/policy-toml.schema.json"
