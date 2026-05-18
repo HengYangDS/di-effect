@@ -9,7 +9,9 @@ the authoritative bootstrap and execution environment, while the bare-repo boots
 thin and bootstrap-safe.
 
 ---
+
 ## Requirements
+
 ### Requirement: Governance Package Core
 
 The core runtime MUST enforce mandatory IR emission and audit envelope wrapping for all
@@ -376,8 +378,8 @@ substrate rather than as separate semantic kernels.
 - GIVEN a user wants to govern a repo, govern another project, or run a capability pack
 - WHEN they enter through CLI, MCP, docs, or Python API
 - THEN the primary experience MUST be expressible as `Declare -> Compile -> Run -> Prove -> Evolve`
-- AND package topology, carrier files, and backend-specific payloads MUST remain advanced
-  inspection surfaces rather than first-contact concepts
+- AND package topology, carrier files, and backend-specific payloads MUST remain advanced inspection
+  surfaces rather than first-contact concepts
 
 ### Requirement: Profiles And Packs Are The Runtime Context Boundary
 
@@ -388,8 +390,8 @@ and pack context without requiring users to understand package topology or backe
 
 - GIVEN a transition plan has already been built from a governance or capability declaration
 - WHEN a profile or pack manifest is applied
-- THEN the runtime context MAY resolve mode, profile id, pack id, proof ids, command refs,
-  evidence sink refs, owner surfaces, and metadata
+- THEN the runtime context MAY resolve mode, profile id, pack id, proof ids, command refs, evidence
+  sink refs, owner surfaces, and metadata
 - AND it MUST NOT replace the underlying transition contract, artifact hashes, or semantic subject
   ownership
 
@@ -420,8 +422,8 @@ and pack context without requiring users to understand package topology or backe
 - THEN the runtime MUST build a governance intent, resolve profile-backed subjects, apply the
   transition profile, select replay commands, and return a transition outcome
 - AND the runtime MUST continue to mark mutation as not executed
-- AND scanner, advice, proof, evidence, Chronicle, and projection execution MUST remain not
-  executed unless explicit observe/advise runtime adapters are injected and return refs
+- AND scanner, advice, proof, evidence, Chronicle, and projection execution MUST remain not executed
+  unless explicit observe/advise runtime adapters are injected and return refs
 
 #### Scenario: external project governance has a command-plane entrypoint
 
@@ -478,14 +480,14 @@ The kernel MUST distinguish planning support from full governance runtime suppor
 - GIVEN governance code can build a `GovernancePlan`
 - WHEN docs, CLI output, or design artifacts describe governance support
 - THEN they MUST NOT claim complete runtime support until scanning, mutation or advice, proof
-  execution, evidence publication, Chronicle persistence, and projection publication have a
-  governed path
+  execution, evidence publication, Chronicle persistence, and projection publication have a governed
+  path
 - AND observe, advise, block, and auto modes MUST be described separately
 
 #### Scenario: observe and advise planning envelope is labeled as incomplete runtime
 
-- GIVEN a governance runtime can lower a `GovernancePlan` into `TransitionPlan`,
-  `TransitionRun`, `EvidenceBundle`, and `TransitionOutcome` records
+- GIVEN a governance runtime can lower a `GovernancePlan` into `TransitionPlan`, `TransitionRun`,
+  `EvidenceBundle`, and `TransitionOutcome` records
 - WHEN that runtime has no explicit scanner, advice-producer, proof-runner, Chronicle-writer, or
   projection-publisher adapters injected
 - THEN its output MUST record the runtime scope as planning
@@ -496,8 +498,7 @@ The kernel MUST distinguish planning support from full governance runtime suppor
 #### Scenario: optional observe and advise adapters remain explicit and ref-based
 
 - GIVEN a governance runtime has explicit scanner, advice-producer, proof-runner,
-  evidence-publisher,
-  Chronicle-publisher, or projection-publisher adapters injected
+  evidence-publisher, Chronicle-publisher, or projection-publisher adapters injected
 - WHEN observe or advise planning succeeds
 - THEN adapter invocation MUST happen only after the planning outcome exists
 - AND adapter outputs MUST be represented as refs merged into the evidence bundle, run backend refs,
@@ -556,8 +557,8 @@ and evidence rather than package topology.
 - THEN the command MUST list current governance and capability packs through one catalog
 - AND the output MUST include each pack id, rail, default mode, subject kinds, contract ids, owner
   surfaces, entrypoint refs, proof ids, evidence sink refs, and metadata
-- AND the command MUST state the shared mental model as `Declare -> Compile -> Run -> Prove ->
-  Evolve`
+- AND the command MUST state the shared mental model as
+  `Declare -> Compile -> Run -> Prove -> Evolve`
 
 #### Scenario: catalog does not imply execution
 
@@ -639,8 +640,8 @@ unsupported runtime actions before executing observe or advise runtime commands.
 #### Scenario: controlled transition runs remain side-effect constrained
 
 - GIVEN a statically ready external governance or shared transition profile
-- WHEN `di-effect repo transition run --profile <profile.json> --mode observe` or `--mode advise`
-  is invoked
+- WHEN `di-effect repo transition run --profile <profile.json> --mode observe` or `--mode advise` is
+  invoked
 - THEN the command MUST emit a run and outcome payload backed by the provider-neutral transition
   contracts
 - AND the payload MUST state that proof execution, provider execution, provider persistence,
@@ -659,8 +660,9 @@ promoting block or auto behavior.
 
 - GIVEN a transition profile resolves to a current governance or capability pack that supports
   `apply`
-- WHEN `di-effect repo transition run --profile profile.json --effect-level apply
-  --filesystem-runtime` is invoked
+- WHEN
+  `di-effect repo transition run --profile profile.json --effect-level apply --filesystem-runtime`
+  is invoked
 - THEN the runtime MUST execute only the profile's declared local proof commands
 - AND it MUST write local evidence, Chronicle-ready event, and projection JSON
 - AND it MUST report proof, evidence, Chronicle, and projection side effects as executed
@@ -689,8 +691,7 @@ refs, Chronicle event, and side-effect semantics for agent and human consumption
 - THEN `transition_workcell` MUST include the selected rail, pack, profile, subject refs, contracts,
   proof ids, and runtime closure
 - AND its semantics MUST mark proof, evidence, Chronicle, and projection as executed
-- AND its semantics MUST mark provider execution, provider persistence, and mutation as not
-  executed
+- AND its semantics MUST mark provider execution, provider persistence, and mutation as not executed
 
 #### Scenario: workcell remains available for side-effect-free runs
 
