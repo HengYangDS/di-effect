@@ -1,6 +1,6 @@
 {
   "generated": true,
-  "entry_count": 251,
+  "entry_count": 252,
   "collections": [
     {
       "id": "getting-started",
@@ -1702,7 +1702,7 @@
       "path": "operations/blueprint/README.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 4890,
+      "size_bytes": 5017,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -2018,6 +2018,17 @@
       "type": "spec"
     },
     {
+      "path": "operations/blueprint/bp-033-final-dual-rail-architecture-and-roadmap.md",
+      "zone": "OPS",
+      "exists": true,
+      "size_bytes": 32922,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "reference"
+    },
+    {
       "path": "operations/ci-checklist.md",
       "zone": "OPS",
       "exists": true,
@@ -2098,7 +2109,7 @@
       "path": "operations/registry-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 74967,
+      "size_bytes": 75277,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",

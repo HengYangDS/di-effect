@@ -2838,6 +2838,22 @@ portal = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-OPS-045"
+path = "operations/blueprint/bp-033-final-dual-rail-architecture-and-roadmap.md"
+title = "Final Dual-Rail Architecture And Roadmap"
+type = "reference"
+domain = "OPS"
+status = "active"
+owner = "ops-maintainers"
+review_after = "2026-11-14"
+source_of_truth = true
+knowledge_class = "normative"
+authority = "canonical"
+render = "sphinx"
+portal = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-OPS-030"
 path = "operations/ci-checklist.md"
 title = "CI Execution Checklist"
