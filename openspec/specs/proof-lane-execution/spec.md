@@ -2080,6 +2080,8 @@ process primitive use outside approved owner surfaces.
   process owner
 - AND the proof adapter MUST preserve the command-result evidence schema, command text, return code,
   stdout, stderr, and timeout marker behavior
+- AND root path references passed to that owner MUST be typed as filesystem path references rather
+  than arbitrary objects
 - AND the governance package MUST NOT import `di_effect_tooling` to execute the command
 
 #### Scenario: process lifecycle audit allows only the explicit governance owner

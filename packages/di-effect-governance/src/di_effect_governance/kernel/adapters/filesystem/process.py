@@ -11,9 +11,17 @@ evidence writing, transition planning, or governance mutation.
 # ============================================================================
 
 import subprocess
+from pathlib import Path
 from typing import Mapping
+from typing import Union
 
 from .io import truncate
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+PathRef = Union[str, Path]
 
 # ============================================================================
 # Public API
@@ -21,7 +29,7 @@ from .io import truncate
 
 
 def run_filesystem_process_command(
-    root: object,
+    root: PathRef,
     command: str,
     *,
     schema_version: str,

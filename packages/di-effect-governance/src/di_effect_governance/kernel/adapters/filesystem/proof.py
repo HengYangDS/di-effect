@@ -9,8 +9,10 @@ Boundary: explicit command execution only; no mutation orchestration, rollback, 
 # Imports
 # ============================================================================
 
+from pathlib import Path
 from typing import Mapping
 from typing import Tuple
+from typing import Union
 
 from di_effect_compat.runtime.attrs import field
 from di_effect_compat.runtime.attrs import frozen
@@ -34,6 +36,7 @@ from .process import run_filesystem_process_command
 
 DEFAULT_CAPTURE_CHARS = 20000
 COMMAND_PROOF_SCHEMA_VERSION = 'di-effect.governance.filesystem.proof-command.v1'
+PathRef = Union[str, Path]
 
 # ============================================================================
 # Public API
@@ -44,7 +47,7 @@ COMMAND_PROOF_SCHEMA_VERSION = 'di-effect.governance.filesystem.proof-command.v1
 class CommandProofRunner:
     """Run explicit proof commands and write command-result evidence JSON."""
 
-    root: object
+    root: PathRef
     sink_ref: str = 'var/evidence/proofs'
     commands: Tuple[str, ...] = field(
         factory=tuple,
@@ -94,7 +97,7 @@ class CommandProofRunner:
 
 
 def run_command(
-    root: object,
+    root: PathRef,
     command: str,
     *,
     timeout_seconds: int,
@@ -111,7 +114,7 @@ def run_command(
 
 
 def write_command_result(
-    root: object,
+    root: PathRef,
     sink_ref: str,
     plan_id: str,
     index: int,
