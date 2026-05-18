@@ -94,6 +94,11 @@ The 2026-05-18 docs-metadata stable-path decision rejects the retained
 required by `AGENTS.md` and `rules/agents/directives.md`. Neighboring docs metadata paths remain
 queued until their larger navigation and redirect deltas are reviewed directly.
 
+The 2026-05-18 stale-config-small-slice pack closes five retained `.config` paths. The old
+`.config/tooling/agents/team/*` role-matrix paths are already absorbed by canonical
+`.config/tooling/control_plane/team/*` surfaces, while retained IDE and lint README variants point
+back to retired script/alias guidance and remain rejection evidence only.
+
 ---
 
 ## P312 Deferred Pack

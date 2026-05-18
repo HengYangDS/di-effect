@@ -136,6 +136,65 @@ resolved_by = "agentic-design-prep-docs-metadata-resolution"
 date = "2026-05-18"
 
 [[resolution]]
+path = ".config/tooling/agents/team/README.md"
+decision = "absorbed"
+reason = "Retained design-prep agent team README content is already represented through the canonical control-plane team template surface; current dev uses .config/tooling/control_plane/team/README.md with verified provider/MCP command-plane checks and canonical runtime output paths."
+evidence = [
+  ".config/tooling/control_plane/team/README.md",
+  "skills/di-effect-agentic-team-bootstrap/references/bootstrap_reference.md",
+  "rules/agents/coordination.md",
+]
+resolved_by = "agentic-design-prep-stale-config-small-slices"
+date = "2026-05-18"
+
+[[resolution]]
+path = ".config/tooling/agents/team/role-matrix.template.json"
+decision = "absorbed"
+reason = "Retained design-prep role-matrix template lives under a retired agents/team path; current dev already carries the canonical control-plane/team template with current MCP and skill routing."
+evidence = [
+  ".config/tooling/control_plane/team/role-matrix.template.json",
+  ".config/tooling/control_plane/team/role-matrix.template.json.meta.toml",
+  "skills/di-effect-agentic-team-bootstrap/references/bootstrap_reference.md",
+]
+resolved_by = "agentic-design-prep-stale-config-small-slices"
+date = "2026-05-18"
+
+[[resolution]]
+path = ".config/ide/README.md"
+decision = "rejected"
+reason = "Retained design-prep IDE README reverts command guidance to retired scripts and just aliases; current dev keeps canonical di-effect workspace ide sync/apply command-plane guidance."
+evidence = [
+  ".config/ide/README.md",
+  "AGENTS.md",
+  "docs/guides/reference/ide-tooling.md",
+]
+resolved_by = "agentic-design-prep-stale-config-small-slices"
+date = "2026-05-18"
+
+[[resolution]]
+path = ".config/lint/README.md"
+decision = "rejected"
+reason = "Retained design-prep lint README reverts quality tooling guidance toward retired scripts.run and scripts.checks entrypoints; current dev routes lint and policy checks through package-owned CLIs and the di-effect command plane."
+evidence = [
+  ".config/lint/README.md",
+  ".pre-commit-config.yaml",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli",
+]
+resolved_by = "agentic-design-prep-stale-config-small-slices"
+date = "2026-05-18"
+
+[[resolution]]
+path = ".config/lint/prose/README.md"
+decision = "rejected"
+reason = "Retained design-prep prose lint README is a stale link-normalization variant of the current config guidance and does not add active policy or command-plane truth."
+evidence = [
+  ".config/lint/prose/README.md",
+  ".config/lint/README.md",
+]
+resolved_by = "agentic-design-prep-stale-config-small-slices"
+date = "2026-05-18"
+
+[[resolution]]
 path = ".aiassistant/rules/repo-baseline.md"
 decision = "rejected"
 reason = "Retained design-prep copy points to retired script entrypoints; current dev already carries canonical di-effect command-plane guidance."
