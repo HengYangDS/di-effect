@@ -110,6 +110,12 @@ The 2026-05-18 DocOS rebalance policy slice absorbs the retained directory-shape
 Generated DocOS output is excluded from the directory profile so reports measure authored
 documentation shape instead of rebuildable projection shape.
 
+The 2026-05-18 DocOS uniqueness policy slice absorbs the retained
+`.config/tooling/repo/doc_uniqueness.toml` skip-path refinement. The package-owned uniqueness
+runtime now consumes the existing policy loader, normalizes code fences and link targets before
+comparison, honors `min_length_ratio`, and excludes governed template families such as DolphinDB
+DDL leaves from duplicate prose findings.
+
 ---
 
 ## P312 Deferred Pack

@@ -282,6 +282,19 @@ resolved_by = "agentic-design-prep-docos-rebalance-policy"
 date = "2026-05-18"
 
 [[resolution]]
+path = ".config/tooling/repo/doc_uniqueness.toml"
+decision = "absorbed"
+reason = "Retained design-prep DocOS uniqueness filter was absorbed into current dev by wiring the existing doc-uniqueness policy loader into the package-owned uniqueness runtime and adding tests for skip filters, normalization, and length-ratio behavior."
+evidence = [
+  ".config/tooling/repo/doc_uniqueness.toml",
+  "packages/di-effect-tooling/src/di_effect_tooling/docs/quality/corpus/uniqueness.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/docs/quality/uniqueness.py",
+  "tests/unit/di_effect_tooling/docs/quality/corpus/test_uniqueness_runtime.py",
+]
+resolved_by = "agentic-design-prep-doc-uniqueness-policy"
+date = "2026-05-18"
+
+[[resolution]]
 path = ".aiassistant/rules/repo-baseline.md"
 decision = "rejected"
 reason = "Retained design-prep copy points to retired script entrypoints; current dev already carries canonical di-effect command-plane guidance."
