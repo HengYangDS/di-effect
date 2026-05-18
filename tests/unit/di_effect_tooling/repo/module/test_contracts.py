@@ -88,6 +88,10 @@ def test_defaults_are_loaded() -> None:
         'mod:di-effect-tooling.mcp.runtime.configuration.projections'
         in module.MODULE_DEPENDENCY_SCOPE_IDS_BY_ASSEMBLY['di-effect-tooling']
     )
+    assert (
+        'mod:di-effect-tooling.repo.transition_packs.projection'
+        in module.MODULE_DEPENDENCY_SCOPE_IDS_BY_ASSEMBLY['di-effect-tooling']
+    )
     assert module.MODULE_DEPENDENCY_ALLOWED_TARGET_IDS_BY_SCOPE_ID[
         'mod:di-effect-tooling.mcp.runtime'
     ] == _sorted_ids(
@@ -155,6 +159,15 @@ def test_defaults_are_loaded() -> None:
         'mod:di-effect-tooling.repo.infrastructure',
         'mod:di-effect-tooling.repo.task_worktree',
     )
+    assert module.MODULE_DEPENDENCY_ALLOWED_TARGET_IDS_BY_SCOPE_ID[
+        'mod:di-effect-tooling.repo.transition_packs.projection'
+    ] == _sorted_ids('mod:di-effect-tooling.repo.infrastructure')
+    assert (
+        'mod:di-effect-tooling.repo.transition_packs.projection'
+        in module.MODULE_DEPENDENCY_ALLOWED_TARGET_IDS_BY_SCOPE_ID[
+            'mod:di-effect-tooling.repo.autonomy'
+        ]
+    )
     assert (
         'packages/di-effect-tooling/src/di_effect_tooling/repo/module/'
         in module.MODULE_DEPENDENCY_OWNED_PATHS_BY_SCOPE_ID['mod:di-effect-tooling.repo.module']
@@ -187,6 +200,17 @@ def test_defaults_are_loaded() -> None:
         in module.MODULE_DEPENDENCY_OWNED_PATHS_BY_SCOPE_ID[
             'mod:di-effect-tooling.repo.infrastructure'
         ]
+    )
+    transition_projection_owned_paths = module.MODULE_DEPENDENCY_OWNED_PATHS_BY_SCOPE_ID[
+        'mod:di-effect-tooling.repo.transition_packs.projection'
+    ]
+    assert (
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/transition_packs/catalog.py'
+        in transition_projection_owned_paths
+    )
+    assert (
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/transition_packs/readiness/'
+        in transition_projection_owned_paths
     )
     assert (
         'packages/di-effect-tooling/src/di_effect_tooling/workflow/coercion.py'

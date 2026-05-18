@@ -165,6 +165,15 @@ owning `Assembly` IDs so intra-assembly structure stays typed when paths or pack
 - AND the source module scope MUST declare an allowed dependency edge to that target scope
 - AND module dependency validation MUST pass without undefined same-assembly target scopes
 
+#### Scenario: Execution capsule consumes readiness through a declared projection scope
+
+- GIVEN a strict publication proof evaluates module dependency contracts
+- WHEN the autonomy execution capsule imports transition readiness facts
+- THEN the transition-pack catalog and readiness projection modules MUST be owned by a declared
+  typed module scope
+- AND the autonomy module scope MUST declare an allowed dependency edge to that projection scope
+- AND module dependency validation MUST pass without undefined same-assembly target scopes
+
 ### Requirement: Semantic Identifier Review Rejects Generic Compatibility Surfaces
 
 The repository MUST not model non-`py36+` compatibility shims as semantic naming exceptions.
