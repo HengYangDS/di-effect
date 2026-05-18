@@ -85,8 +85,9 @@ def external_governance_summary_lines(payload: Mapping[str, object]) -> Tuple[st
             bool(runtime.get('mutation_executed')),
         ),
         'proof: executed={}'.format(bool(runtime.get('proof_executed'))),
-        'local_runtime: filesystem={} evidence={} chronicle={} projection={}'.format(
+        'local_runtime: filesystem={} advice={} evidence={} chronicle={} projection={}'.format(
             bool(runtime.get('local_filesystem_runtime')),
+            bool(runtime.get('advice_produced')),
             bool(runtime.get('evidence_written')),
             bool(runtime.get('chronicle_written')),
             bool(runtime.get('projection_published')),

@@ -17,11 +17,15 @@ from pathlib import Path
 from typing import Optional
 from typing import Sequence
 
+from di_effect_contracts.repo.governance.external.composition import ExternalGovernanceProfile
+from di_effect_contracts.repo.governance.kernel.errors import GovernanceError
+from di_effect_contracts.repo.transitions.runtime.outcomes import TransitionOutcome
 from di_effect_governance.kernel.adapters.filesystem.chronicle import FilesystemChroniclePublisher
 from di_effect_governance.kernel.adapters.filesystem.evidence import FilesystemEvidencePublisher
+from di_effect_governance.kernel.adapters.filesystem.observe import FilesystemAdviceProducer
+from di_effect_governance.kernel.adapters.filesystem.observe import FilesystemStateScanner
 from di_effect_governance.kernel.adapters.filesystem.projection import FilesystemProjectionPublisher
 from di_effect_governance.kernel.adapters.filesystem.proof import CommandProofRunner
-from di_effect_governance.kernel.adapters.filesystem.state import FilesystemStateScanner
 from di_effect_governance.kernel.adapters.runtime import GovernanceRuntimeAdapters
 from di_effect_governance.kernel.external.payloads import external_governance_outcome_payload
 from di_effect_governance.kernel.external.payloads import external_governance_summary_lines
@@ -65,22 +69,26 @@ def main(
     except (OSError, TypeError, ValueError) as exc:
         _emit_error('external governance profile invalid', exc)
         return 2
-    if result.is_failure():
-        _emit_governance_error(result.error)
-        return 1
-    payload = external_governance_outcome_payload(result.unwrap())
-    if namespace.output == 'summary':
+    return result.fold(
+        _emit_governance_error_status,
+        lambda outcome: _emit_outcome(namespace.output, outcome),
+    )
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _emit_outcome(output: str, outcome: TransitionOutcome) -> int:
+    payload = external_governance_outcome_payload(outcome)
+    if output == 'summary':
         sys.stdout.write('\n'.join(external_governance_summary_lines(payload)))
         sys.stdout.write('\n')
     else:
         sys.stdout.write(json.dumps(payload, indent=2, sort_keys=True))
         sys.stdout.write('\n')
     return 0
-
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
 
 
 def _parser(command_name: str) -> argparse.ArgumentParser:
@@ -121,11 +129,15 @@ def _parser(command_name: str) -> argparse.ArgumentParser:
     return parser
 
 
-def _filesystem_adapters(profile: object, profile_path: Path) -> GovernanceRuntimeAdapters:
+def _filesystem_adapters(
+    profile: ExternalGovernanceProfile,
+    profile_path: Path,
+) -> GovernanceRuntimeAdapters:
     root = resolve_external_profile_runtime_root(profile, profile_path)
     sink_ref = first_profile_text(profile.evidence_sink.refs) or _DEFAULT_EVIDENCE_SINK
     return GovernanceRuntimeAdapters(
         state_scanner=FilesystemStateScanner(root),
+        advice_producer=FilesystemAdviceProducer(root, sink_ref=_join_sink(sink_ref, 'advice')),
         proof_runner=CommandProofRunner(root, sink_ref=_join_sink(sink_ref, 'proofs')),
         evidence_publisher=FilesystemEvidencePublisher(
             root, sink_ref=_join_sink(sink_ref, 'bundles')
@@ -150,7 +162,12 @@ def _emit_error(reason: str, exc: BaseException) -> None:
     sys.stderr.write('\n')
 
 
-def _emit_governance_error(error: object) -> None:
+def _emit_governance_error_status(error: GovernanceError) -> int:
+    _emit_governance_error(error)
+    return 1
+
+
+def _emit_governance_error(error: GovernanceError) -> None:
     sys.stderr.write(
         json.dumps(
             {

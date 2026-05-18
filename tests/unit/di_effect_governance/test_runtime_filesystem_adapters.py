@@ -15,9 +15,10 @@ from di_effect_contracts.repo.transitions.runtime.plans import build_transition_
 from di_effect_contracts.repo.transitions.runtime.runs import build_transition_run
 from di_effect_governance.kernel.adapters.filesystem.chronicle import FilesystemChroniclePublisher
 from di_effect_governance.kernel.adapters.filesystem.evidence import FilesystemEvidencePublisher
+from di_effect_governance.kernel.adapters.filesystem.observe import FilesystemAdviceProducer
+from di_effect_governance.kernel.adapters.filesystem.observe import FilesystemStateScanner
 from di_effect_governance.kernel.adapters.filesystem.projection import FilesystemProjectionPublisher
 from di_effect_governance.kernel.adapters.filesystem.proof import CommandProofRunner
-from di_effect_governance.kernel.adapters.filesystem.state import FilesystemStateScanner
 from di_effect_governance.kernel.adapters.runtime import GovernanceRuntimeAdapters
 from di_effect_governance.kernel.effects import GovernanceEffectEnv
 from di_effect_governance.kernel.runtime import GovernanceTransitionRuntime
@@ -98,6 +99,56 @@ def test_command_proof_runner_returns_governance_error_on_failure(tmp_path: Path
     assert result.error.code == 'governance.proof_command_failed'
     assert result.error.stage == 'prove'
     assert result.error.details.to_dict()['returncode'] == 7
+
+
+def test_filesystem_advice_producer_writes_bounded_advice_artifact(tmp_path: Path) -> None:
+    plan = build_transition_plan(
+        plan_id='plan.demo',
+        transition_contract={
+            'subject_ids': ['project.model'],
+            'owner_surfaces': ['src'],
+        },
+        mode='advise',
+        proof_set_ids=['unit'],
+    )
+    evidence = build_evidence_bundle(
+        transition_id='transition.demo',
+        proof_set_ids=['unit'],
+        evidence_refs=['scan://demo/one', 'scan://demo/two'],
+        replay_commands=['pytest'],
+    )
+    producer = FilesystemAdviceProducer(
+        tmp_path,
+        sink_ref='advice',
+        source_refs=['src'],
+        max_refs=1,
+    )
+
+    ref = producer.produce_advice(plan, evidence)
+
+    payload = load_json_mapping_file(Path(ref))
+    assert Path(ref).parent == tmp_path / 'advice'
+    assert payload['schema_version'] == 'di-effect.governance.filesystem.advice.v1'
+    assert payload['plan_id'] == 'plan.demo'
+    assert payload['mode'] == 'advise'
+    assert payload['subject_ids'] == ['project.model']
+    assert payload['source_refs'] == ['src']
+    assert payload['proof_set_ids'] == ['unit']
+    assert payload['evidence_refs'] == ['scan://demo/one']
+    assert payload['omitted_evidence_refs'] == 1
+    assert payload['requires_human_confirmation'] is True
+    assert payload['provider_execution_supported'] is False
+    assert payload['mutation_supported'] is False
+    assert payload['unsupported_actions'] == [
+        'provider_execution',
+        'provider_persistence',
+        'mutation',
+        'rollback',
+        'block',
+        'auto',
+    ]
+    assert payload['recommendations'][0]['action'] == 'review-before-provider-action'
+    assert payload['recommendations'][0]['confidence'] == 'high'
 
 
 def test_filesystem_evidence_publisher_writes_evidence_bundle_json(tmp_path: Path) -> None:
@@ -232,6 +283,7 @@ def test_governance_runtime_can_publish_all_filesystem_runtime_refs(
         GovernanceEffectEnv(subject_resolver=lambda _intent: [subject]),
         runtime_adapters=GovernanceRuntimeAdapters(
             state_scanner=FilesystemStateScanner(tmp_path, source_refs=['src']),
+            advice_producer=FilesystemAdviceProducer(tmp_path, sink_ref='advice'),
             proof_runner=CommandProofRunner(tmp_path, commands=[command]),
             evidence_publisher=FilesystemEvidencePublisher(tmp_path),
             chronicle_publisher=FilesystemChroniclePublisher(tmp_path),
@@ -247,11 +299,12 @@ def test_governance_runtime_can_publish_all_filesystem_runtime_refs(
         'governance.runtime.planning',
         'mode.observe',
         'governance.adapter.scanner',
+        'governance.adapter.advice',
         'governance.adapter.proof',
         'governance.adapter.evidence',
         'governance.adapter.chronicle',
         'governance.adapter.projection',
     )
-    assert len(outcome.evidence_bundle.evidence_refs) == 5
+    assert len(outcome.evidence_bundle.evidence_refs) == 6
     for ref in outcome.evidence_bundle.evidence_refs:
         assert Path(ref).exists()

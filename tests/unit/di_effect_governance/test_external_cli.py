@@ -86,23 +86,30 @@ def test_external_governance_cli_runs_profile_with_filesystem_runtime(
     assert output['runtime']['mutation_supported'] is False
     assert output['runtime']['mutation_executed'] is False
     assert output['runtime']['local_filesystem_runtime'] is True
+    assert output['runtime']['advice_produced'] is True
     assert output['runtime']['proof_executed'] is True
     assert output['runtime']['evidence_written'] is True
     assert output['runtime']['chronicle_written'] is True
     assert output['runtime']['projection_published'] is True
+    assert output['adapter_refs']['advice']
     assert output['adapter_refs']['proof']
     assert output['backend_refs'] == [
         'governance.runtime.planning',
         'mode.observe',
         'governance.adapter.scanner',
+        'governance.adapter.advice',
         'governance.adapter.proof',
         'governance.adapter.evidence',
         'governance.adapter.chronicle',
         'governance.adapter.projection',
     ]
-    assert len(output['evidence_refs']) == 5
+    assert len(output['evidence_refs']) == 6
     for ref in output['evidence_refs']:
         assert Path(ref).exists()
+    advice_ref = Path(output['adapter_refs']['advice'][0])
+    assert load_json_mapping_file(advice_ref)['schema_version'] == (
+        'di-effect.governance.filesystem.advice.v1'
+    )
 
 
 def test_external_governance_cli_can_emit_compact_summary(
@@ -128,7 +135,10 @@ def test_external_governance_cli_can_emit_compact_summary(
     assert 'subjects: project.quant.model' in output
     assert 'mutation: supported=False executed=False' in output
     assert 'proof: executed=True' in output
-    assert 'local_runtime: filesystem=True evidence=True chronicle=True projection=True' in output
+    assert (
+        'local_runtime: filesystem=True advice=True evidence=True chronicle=True projection=True'
+        in output
+    )
 
 
 def test_external_governance_cli_runs_tracked_example_profile(

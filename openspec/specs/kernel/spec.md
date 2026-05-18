@@ -419,8 +419,8 @@ and pack context without requiring users to understand package topology or backe
 - THEN the runtime MUST build a governance intent, resolve profile-backed subjects, apply the
   transition profile, select replay commands, and return a transition outcome
 - AND the runtime MUST continue to mark mutation as not executed
-- AND scanner, proof, evidence, Chronicle, and projection execution MUST remain not executed unless
-  explicit observe/advise runtime adapters are injected and return refs
+- AND scanner, advice, proof, evidence, Chronicle, and projection execution MUST remain not
+  executed unless explicit observe/advise runtime adapters are injected and return refs
 
 #### Scenario: external project governance has a command-plane entrypoint
 
@@ -428,8 +428,8 @@ and pack context without requiring users to understand package topology or backe
 - WHEN `repo governance external-run` is invoked in observe or advise mode
 - THEN the command MUST load the external profile, run the external governance runtime, and emit a
   structured outcome summary
-- AND filesystem-backed scanner, proof, evidence, Chronicle, and projection adapters MUST run only
-  when explicitly requested by the operator
+- AND filesystem-backed scanner, advice, proof, evidence, Chronicle, and projection adapters MUST
+  run only when explicitly requested by the operator
 
 ### Requirement: Current Epoch Keeps LTS Topology Separate From Terminal Topology
 
@@ -485,7 +485,7 @@ The kernel MUST distinguish planning support from full governance runtime suppor
 
 - GIVEN a governance runtime can lower a `GovernancePlan` into `TransitionPlan`,
   `TransitionRun`, `EvidenceBundle`, and `TransitionOutcome` records
-- WHEN that runtime has no explicit scanner, proof-runner, Chronicle-writer, or
+- WHEN that runtime has no explicit scanner, advice-producer, proof-runner, Chronicle-writer, or
   projection-publisher adapters injected
 - THEN its output MUST record the runtime scope as planning
 - AND it MUST explicitly mark mutation and proof execution as not executed
@@ -494,7 +494,8 @@ The kernel MUST distinguish planning support from full governance runtime suppor
 
 #### Scenario: optional observe and advise adapters remain explicit and ref-based
 
-- GIVEN a governance runtime has explicit scanner, proof-runner, evidence-publisher,
+- GIVEN a governance runtime has explicit scanner, advice-producer, proof-runner,
+  evidence-publisher,
   Chronicle-publisher, or projection-publisher adapters injected
 - WHEN observe or advise planning succeeds
 - THEN adapter invocation MUST happen only after the planning outcome exists
@@ -503,8 +504,8 @@ The kernel MUST distinguish planning support from full governance runtime suppor
 - AND missing adapters MUST preserve planning-only behavior
 - AND concrete IO adapters MUST run only when explicitly injected and MUST return replayable refs to
   the produced evidence
-- AND filesystem-backed adapters MUST stay bounded to state snapshots, explicit proof command
-  results, evidence bundle JSON, Chronicle-ready event JSON, and projection JSON
+- AND filesystem-backed adapters MUST stay bounded to state snapshots, advice JSON, explicit proof
+  command results, evidence bundle JSON, Chronicle-ready event JSON, and projection JSON
 - AND injected adapters MUST NOT enable mutation, block mode, auto mode, rollback, or provider
   persistence as default runtime behavior
 
@@ -518,22 +519,24 @@ explicit unsupported-mode posture without implying mutation, block, auto, or rol
 - GIVEN an external governance profile is run through observe or advise mode
 - WHEN `di-effect repo governance external-run` emits JSON
 - THEN the payload MUST include a Gate A schema version
-- AND it MUST preserve run id, plan id, profile id, subject ids, backend refs, and evidence refs
+- AND it MUST preserve run id, plan id, profile id, subject ids, backend refs, evidence refs, and
+  advice refs when present
 - AND it MUST include runtime support flags that mark mutation, block, auto, and rollback as
   unsupported unless those capabilities are implemented by a later governed change
-- AND it MUST state whether proof execution actually ran through an injected adapter
+- AND it MUST state whether advice production and proof execution actually ran through injected
+  adapters
 
 #### Scenario: summary output stays compact and evidence-oriented
 
 - GIVEN a user or agent requests compact output
 - WHEN `di-effect repo governance external-run --output summary` completes
 - THEN the command MUST emit a bounded summary with schema, status, profile, mode, subjects,
-  evidence-ref count, mutation execution state, and proof execution state
+  evidence-ref count, mutation execution state, advice production state, and proof execution state
 - AND it MUST reference evidence by path rather than embedding full evidence payloads
 
 #### Scenario: filesystem adapter payloads identify their schema
 
-- GIVEN filesystem runtime adapters write state, proof, evidence, Chronicle-ready event, or
+- GIVEN filesystem runtime adapters write state, advice, proof, evidence, Chronicle-ready event, or
   projection JSON
 - WHEN those files are inspected outside the running process
 - THEN each file MUST include a schema version for its adapter payload type
