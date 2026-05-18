@@ -147,8 +147,28 @@ def test_filesystem_advice_producer_writes_bounded_advice_artifact(tmp_path: Pat
         'block',
         'auto',
     ]
-    assert payload['recommendations'][0]['action'] == 'review-before-provider-action'
-    assert payload['recommendations'][0]['confidence'] == 'high'
+    assert payload['action_row_count'] == 2
+    recommendation = payload['recommendations'][0]
+    assert recommendation['finding_id'] == 'provider-action-review'
+    assert recommendation['action'] == 'review-before-provider-action'
+    assert recommendation['recommended_action'] == (
+        'Review the bounded evidence refs and replay commands before any provider action.'
+    )
+    assert recommendation['evidence_anchor'] == 'scan://demo/one'
+    assert recommendation['evidence_refs'] == ['scan://demo/one']
+    assert recommendation['next_command'] == 'pytest'
+    assert recommendation['risk'] == 'provider actions remain unsupported by the current runtime'
+    assert recommendation['risk_level'] == 'medium'
+    assert recommendation['confidence'] == 'high'
+    assert recommendation['requires_human_confirmation'] is True
+    assert recommendation['provider_execution_supported'] is False
+    assert recommendation['mutation_supported'] is False
+    assert recommendation['unsupported_actions'] == payload['unsupported_actions']
+    proof_replay = payload['recommendations'][1]
+    assert proof_replay['finding_id'] == 'local-proof-replay'
+    assert proof_replay['action'] == 'replay-local-proof-command'
+    assert proof_replay['next_command'] == 'pytest'
+    assert proof_replay['evidence_anchor'] == 'scan://demo/one'
 
 
 def test_filesystem_evidence_publisher_writes_evidence_bundle_json(tmp_path: Path) -> None:

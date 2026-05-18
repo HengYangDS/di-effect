@@ -197,3 +197,13 @@ mode.
 - AND the returned advice ref MUST be represented as an advice ref only
 - AND provider execution, provider persistence, mutation, rollback, block mode, and auto mode MUST
   remain unsupported
+
+#### Scenario: filesystem advice rows are actionable but non-executing
+
+- GIVEN a filesystem advice artifact is produced from a transition plan and evidence bundle
+- WHEN a human or agent inspects its recommendation rows
+- THEN each row MUST expose a stable finding id, recommended action, evidence anchor, next command
+  when provided by the evidence bundle, risk, confidence, and human-confirmation requirement
+- AND row-level actions MUST remain deterministic local advice derived from plan and evidence refs
+- AND row-level actions MUST NOT authorize provider execution, provider persistence, mutation,
+  rollback, block mode, or auto mode

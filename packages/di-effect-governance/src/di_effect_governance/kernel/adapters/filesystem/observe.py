@@ -237,6 +237,13 @@ def advice_payload(
         max_refs=max_refs,
         token_chars=token_chars,
     )
+    recommendations = advice_recommendations(
+        plan,
+        subject_ids=subject_ids,
+        proof_set_ids=proof_set_ids,
+        replay_commands=replay_commands,
+        evidence_refs=evidence_refs,
+    )
     return {
         'schema_version': ADVICE_SCHEMA_VERSION,
         'plan_id': plan.plan_id,
@@ -252,14 +259,8 @@ def advice_payload(
         'replay_commands': list(replay_commands),
         'evidence_refs': list(evidence_refs),
         'omitted_evidence_refs': _omitted_count(evidence_bundle.evidence_refs, max_refs=max_refs),
-        'recommendations': list(
-            advice_recommendations(
-                plan,
-                subject_ids=subject_ids,
-                proof_set_ids=proof_set_ids,
-                evidence_refs=evidence_refs,
-            )
-        ),
+        'recommendations': list(recommendations),
+        'action_row_count': len(recommendations),
         'requires_human_confirmation': True,
         'provider_execution_supported': False,
         'provider_persistence_supported': False,
@@ -276,35 +277,124 @@ def advice_recommendations(
     *,
     subject_ids: Tuple[str, ...],
     proof_set_ids: Tuple[str, ...],
+    replay_commands: Tuple[str, ...],
     evidence_refs: Tuple[str, ...],
 ) -> Tuple[Mapping[str, object], ...]:
     """Return deterministic bounded recommendation rows for one governance run."""
+    evidence_anchor = _first_token(evidence_refs)
+    next_command = _first_token(replay_commands)
+    confidence = _recommendation_confidence(proof_set_ids, evidence_refs)
     if plan.mode == 'advise':
         action = 'review-before-provider-action'
+        finding_id = 'provider-action-review'
+        finding = 'provider action remains outside the current local filesystem runtime'
+        recommended_action = (
+            'Review the bounded evidence refs and replay commands before any provider action.'
+        )
         reason = (
             'Advise mode can recommend next steps, but provider execution and mutation remain '
             'disabled in the current runtime.'
         )
+        risk = 'provider actions remain unsupported by the current runtime'
+        risk_level = 'medium'
     else:
         action = 'record-observation'
+        finding_id = 'local-observation-recorded'
+        finding = 'observe mode recorded local governance evidence only'
+        recommended_action = 'Record the observation and use the evidence refs for later review.'
         reason = (
             'Observe mode records local governance evidence only; no provider action is authorized.'
         )
-    return (
-        {
-            'action': action,
-            'confidence': _recommendation_confidence(proof_set_ids, evidence_refs),
-            'reason': reason,
-            'subject_count': len(subject_ids),
-            'proof_set_count': len(proof_set_ids),
-            'evidence_ref_count': len(evidence_refs),
-        },
-    )
+        risk = 'mutation and provider action are not part of observe mode'
+        risk_level = 'low'
+
+    rows = [
+        _advice_action_row(
+            {
+                'finding_id': finding_id,
+                'finding': finding,
+                'action': action,
+                'recommended_action': recommended_action,
+                'reason': reason,
+                'risk': risk,
+                'risk_level': risk_level,
+            },
+            evidence_anchor=evidence_anchor,
+            evidence_refs=evidence_refs,
+            next_command=next_command,
+            confidence=confidence,
+            subject_count=len(subject_ids),
+            proof_set_count=len(proof_set_ids),
+        )
+    ]
+    if proof_set_ids or replay_commands:
+        rows.append(
+            _advice_action_row(
+                {
+                    'finding_id': 'local-proof-replay',
+                    'finding': 'local proof context is available for replay',
+                    'action': 'replay-local-proof-command',
+                    'recommended_action': (
+                        'Replay the declared local proof command before escalation.'
+                    ),
+                    'reason': (
+                        'The evidence bundle exposes proof ids or replay commands that can be '
+                        'checked locally without provider execution.'
+                    ),
+                    'risk': 'proof replay may fail and should be handled before escalation',
+                    'risk_level': 'medium' if next_command else 'low',
+                },
+                evidence_anchor=evidence_anchor,
+                evidence_refs=evidence_refs,
+                next_command=next_command,
+                confidence=confidence,
+                subject_count=len(subject_ids),
+                proof_set_count=len(proof_set_ids),
+            )
+        )
+    return tuple(rows)
 
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _advice_action_row(
+    row: Mapping[str, object],
+    *,
+    evidence_anchor: str,
+    evidence_refs: Tuple[str, ...],
+    next_command: str,
+    confidence: str,
+    subject_count: int,
+    proof_set_count: int,
+) -> Mapping[str, object]:
+    payload = dict(row)
+    payload.update(
+        {
+            'next_command': next_command,
+            'evidence_anchor': evidence_anchor,
+            'evidence_refs': list(evidence_refs),
+            'confidence': confidence,
+            'subject_count': subject_count,
+            'proof_set_count': proof_set_count,
+            'evidence_ref_count': len(evidence_refs),
+            'requires_human_confirmation': True,
+            'provider_execution_supported': False,
+            'provider_persistence_supported': False,
+            'mutation_supported': False,
+            'rollback_supported': False,
+            'block_supported': False,
+            'auto_supported': False,
+            'unsupported_actions': list(UNSUPPORTED_ADVICE_ACTIONS),
+        }
+    )
+    return payload
+
+
+def _first_token(tokens: Tuple[str, ...]) -> str:
+    return tokens[0] if tokens else ''
 
 
 def _recommendation_confidence(

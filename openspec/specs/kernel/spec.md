@@ -514,7 +514,9 @@ The kernel MUST distinguish planning support from full governance runtime suppor
 ### Requirement: Gate A Runtime Payloads Are Stable And Honest
 
 Gate A transition runtime outputs MUST expose stable schema identity, compact summary support, and
-explicit unsupported-mode posture without implying mutation, block, auto, or rollback support.
+explicit unsupported-mode posture with bounded evidence/advice refs so humans and agents can
+consume observe/advise runs without treating local artifacts as provider state or implying mutation,
+block, auto, or rollback support.
 
 #### Scenario: external governance JSON carries Gate A posture
 
@@ -543,6 +545,15 @@ explicit unsupported-mode posture without implying mutation, block, auto, or rol
 - WHEN those files are inspected outside the running process
 - THEN each file MUST include a schema version for its adapter payload type
 - AND that schema version MUST NOT imply provider persistence or mutation support
+
+#### Scenario: filesystem advice payloads expose bounded next-action rows
+
+- GIVEN a filesystem advice adapter writes an advice JSON artifact
+- WHEN the artifact is inspected by a human, agent, or external governance caller
+- THEN its recommendation rows MUST preserve existing action and confidence fields
+- AND each row MUST include bounded evidence-anchored next-action context suitable for handoff
+- AND the rows MUST keep provider execution, provider persistence, mutation, rollback, block mode,
+  and auto mode unsupported
 
 ### Requirement: Transition Pack Catalog Exposes The Dual Rail Surface
 
