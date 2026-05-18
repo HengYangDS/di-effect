@@ -123,6 +123,19 @@ resolved_by = "agentic-design-prep-generated-artifact-resolution"
 date = "2026-05-18"
 
 [[resolution]]
+path = "docs/_meta/stable_paths.toml"
+decision = "rejected"
+reason = "Retained design-prep stable-path metadata removes current hard agent-directive paths and rewrites consumers toward stale DocOS helper names; current dev keeps directives.md and the active directive JSON as stable agent entrypoints."
+evidence = [
+  "AGENTS.md",
+  "rules/agents/directives.md",
+  "docs/_meta/stable_paths.toml",
+  "docs/planning/design-prep/terminal-absorption.md",
+]
+resolved_by = "agentic-design-prep-docs-metadata-resolution"
+date = "2026-05-18"
+
+[[resolution]]
 path = ".aiassistant/rules/repo-baseline.md"
 decision = "rejected"
 reason = "Retained design-prep copy points to retired script entrypoints; current dev already carries canonical di-effect command-plane guidance."

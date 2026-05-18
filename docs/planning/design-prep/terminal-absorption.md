@@ -89,6 +89,11 @@ The 2026-05-18 planning-archive pack rejects retained `docs/planning/archive/` a
 guidance already treats those archive packets as historical evidence and resolves conflicts in
 favor of the active operations blueprint set, so the quarry copies stay evidence-only.
 
+The 2026-05-18 docs-metadata stable-path decision rejects the retained
+`docs/_meta/stable_paths.toml` variant because it removes the current agent directive stable paths
+required by `AGENTS.md` and `rules/agents/directives.md`. Neighboring docs metadata paths remain
+queued until their larger navigation and redirect deltas are reviewed directly.
+
 ---
 
 ## P312 Deferred Pack
