@@ -27,4 +27,4 @@ and evidence rather than package topology.
 - THEN the projection MUST NOT execute profiles, proofs, providers, filesystem adapters, branch
   operations, or mutations
 - AND it MUST NOT imply provider execution, provider persistence, rollback, block, or auto support
-  until later governed changes implement those runtime paths
+  until follow-up governed changes implement those runtime paths

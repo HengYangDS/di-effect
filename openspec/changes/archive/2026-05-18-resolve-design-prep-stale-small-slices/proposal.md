@@ -9,8 +9,8 @@ copying stale files into `dev`. The remaining small slices include several obvio
 tooling docs that point back to retired direct module/script entrypoints, a root `conftest.py`
 variant that bypasses the current bootstrap helper, and an old generated compliance report.
 
-Closing those entries first shrinks the active queue and keeps later absorption focused on material
-that may still need real implementation.
+Closing those entries first shrinks the active queue and keeps follow-up absorption focused on
+material that may still need real implementation.
 
 ---
 

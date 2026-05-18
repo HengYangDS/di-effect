@@ -125,5 +125,5 @@ Current code evidence:
 
 ## Open Questions
 
-- Should a later Gate B command compile external capability-pack profile files into transition
+- Should a follow-up Gate B command compile external capability-pack profile files into transition
   plans, or should that first land as Python API over the current LTS data/orchestration gold path?

@@ -23,6 +23,6 @@ paths, which made high-confidence batch decisions slow, noisy, and token-heavy f
 
 ## Impact
 
-- Maintainers can close clearly obsolete design-prep families with one auditable decision.
+- Maintainers can close obsolete design-prep families with one auditable decision.
 - Exact path decisions remain supported and take precedence over prefix decisions.
 - The retained design-prep worktree remains read-only; no quarry files or branch state are mutated.

@@ -4,8 +4,8 @@
 
 ## Why
 
-The long-run checkpoint can now be written, but a later agent still needs a direct low-token way to
-read the latest checkpoint and recover the active phase without rehydrating a chat transcript or
+The long-run checkpoint can now be written, but a resuming agent still needs a direct low-token way
+to read the latest checkpoint and recover the active phase without rehydrating a chat transcript or
 opening the full JSON by hand.
 
 ---
@@ -35,9 +35,9 @@ None.
 ### Modified Capabilities
 
 - `agent-surface-contracts`: subject=agentic-longrun-execution; reuse=extend; change=Long-run
-  checkpoints must expose a read-only resume surface so later agents can recover the active phase,
-  next action, and evidence refs without relying on provider chat history; facet:lifecycle=runtime;
-  facet:surface=cli,schema
+  checkpoints must expose a read-only resume surface so resuming agents can recover the active
+  phase, next action, and evidence refs without relying on provider chat history;
+  facet:lifecycle=runtime; facet:surface=cli,schema
 
 ---
 

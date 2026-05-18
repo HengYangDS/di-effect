@@ -7,8 +7,8 @@
 The repository now has the core pieces of the dual-rail transition model: pack discovery, profile
 templates, static checks, provider-neutral plans, controlled runs, local filesystem apply closure,
 workcells, and agent capsules. What is still missing is the low-token truth surface that tells a
-human or agent what is currently supported, what is only target design, and what implementation
-slice should run next.
+human or agent what the 2026-05-15 implementation supports, what is only target design, and what
+implementation slice should run next.
 
 Without that surface, long-running agentic work drifts back into chat-local planning: the agent has
 to reread OpenSpec, pack builders, design-prep material, and prior chat decisions just to know

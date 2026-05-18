@@ -26,4 +26,4 @@ and evidence rather than package topology.
 - WHEN a user, agent, CLI, or MCP surface consumes the catalog
 - THEN the catalog MUST be treated as discovery and explanation only
 - AND it MUST NOT imply mutation, provider execution, proof execution, rollback, or provider
-  persistence unless a later governed runtime path implements those actions
+  persistence unless a follow-up governed runtime path implements those actions

@@ -27,4 +27,4 @@ default resume card, so this change reuses the same projection instead of adding
 ## Risks / Trade-offs
 
 - The command does not validate stale evidence refs beyond loading the JSON mapping. That deeper
-  verification belongs in later proof/evidence gates.
+  verification belongs in follow-up proof/evidence gates.

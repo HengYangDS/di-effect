@@ -24,8 +24,8 @@ subject/profile -> contract -> transition plan -> runtime workcell -> evidence -
 ```
 
 Governance and capability are two rails over this same chain. Governance profiles can target this
-repo or external projects. Capability profiles currently use the real data/orchestration planning
-path and local proof/evidence closure; provider execution remains downstream.
+repo or external projects. Capability profiles as of 2026-05-15 use the real data/orchestration
+planning path and local proof/evidence closure; provider execution remains downstream.
 
 ## Current LTS Runtime Contract
 
@@ -39,7 +39,7 @@ closure. It intentionally means only:
 1. write local outcome projection JSON.
 
 It does not mean provider execution, provider persistence, rollback, block/auto mode, or mutation.
-Those remain unsupported until a later gate lands tested adapters and coordination safety.
+Those remain unsupported until a follow-up gate lands tested adapters and coordination safety.
 
 ## Unified Workcell
 

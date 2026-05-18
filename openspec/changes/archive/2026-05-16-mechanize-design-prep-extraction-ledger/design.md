@@ -28,7 +28,7 @@ The ledger is a read-only classifier over dirty design-prep paths:
    - `absorbed_in_dev`: content/state already matches current `dev`;
    - `post_lts_deferred`: path or sampled content references P312/Python 3.12 target stack signals;
    - `useful_design_fact`: documentation, OpenSpec, rule, skill, or metadata material worth mining;
-   - `py36_compatible_candidate`: code/test/tooling material that is not obviously post-LTS;
+   - `py36_compatible_candidate`: code/test/tooling material that is not classified as post-LTS;
    - `obsolete_or_rejected`: design-prep deletion candidates not already absent from `dev`;
    - `requires_review`: anything not safely classified.
 

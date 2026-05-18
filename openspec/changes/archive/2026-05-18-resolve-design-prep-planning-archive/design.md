@@ -68,8 +68,8 @@ context.
 - Risk: a future useful implementation idea inside an archived planning packet could be hidden by
   closing the path. Mitigation: the decision rejects direct absorption only; the retained quarry and
   current archive docs remain available as historical evidence.
-- Risk: broad prefix selectors could close too much. Mitigation: terminal accounting currently shows
-  exactly 18 queued entries under these prefixes, all under explicit archive paths.
+- Risk: broad prefix selectors could close too much. Mitigation: terminal accounting as of
+  2026-05-18 shows exactly 18 queued entries under these prefixes, all under explicit archive paths.
 
 ---
 

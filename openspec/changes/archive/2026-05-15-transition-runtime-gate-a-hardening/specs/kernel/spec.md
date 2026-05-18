@@ -16,7 +16,7 @@ explicit unsupported-mode posture without implying mutation, block, auto, or rol
 - THEN the payload MUST include a Gate A schema version
 - AND it MUST preserve run id, plan id, profile id, subject ids, backend refs, and evidence refs
 - AND it MUST include runtime support flags that mark mutation, block, auto, and rollback as
-  unsupported unless those capabilities are implemented by a later governed change
+  unsupported unless those capabilities are implemented by a follow-up governed change
 - AND it MUST state whether proof execution actually ran through an injected adapter
 
 #### Scenario: summary output stays compact and evidence-oriented

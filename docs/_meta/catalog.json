@@ -1999,7 +1999,7 @@
       "path": "operations/blueprint/bp-027-dual-rail-transition-runtime-closure.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 3870,
+      "size_bytes": 3881,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",

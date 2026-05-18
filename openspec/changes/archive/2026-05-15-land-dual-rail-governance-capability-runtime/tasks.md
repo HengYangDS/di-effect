@@ -73,14 +73,14 @@
 The archived implementation checklist above is complete. The original downstream follow-up queue is
 kept here as historical context rather than unfinished archive tasks:
 
-- `GovernanceTransitionRuntime` follow-up landed through later transition runtime slices.
-- Capability pack manifests and data-platform current-vs-target support landed through later
+- `GovernanceTransitionRuntime` follow-up landed through follow-up transition runtime slices.
+- Capability pack manifests and data-platform current-vs-target support landed through follow-up
   capability contract and readiness slices.
-- External project governance profiles and evidence sinks landed through later governance runtime
-  slices.
+- External project governance profiles and evidence sinks landed through follow-up governance
+  runtime slices.
 - Core computation variant alignment remains governed by ADR-003 evidence and is not an open task in
   this archived change.
 - The coordination-carrier closeout blocker is resolved by the current worktree audit: no dirty CI
   task worktree is registered, and `design-prep` remains an explicit retained worktree.
-- Guided profile, pack, run-mode, proof, and evidence UX landed through later profile-template,
+- Guided profile, pack, run-mode, proof, and evidence UX landed through follow-up profile-template,
   profile-check, readiness, and capability-contract slices.

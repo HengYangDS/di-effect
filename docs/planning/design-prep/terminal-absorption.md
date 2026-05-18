@@ -31,7 +31,7 @@ The terminal account converts every ledger classification into a disposition:
 | `obsolete_or_rejected`       | `closed_rejected`        | Keep as rejection evidence; do not reintroduce.                       |
 | `useful_design_fact`         | `queued_design_fact`     | Mine into tracked docs/specs only through focused OpenSpec changes.   |
 | `py36_compatible_candidate`  | `queued_py36_candidate`  | Eligible for current py36+ LTS work, but only as small proven slices. |
-| `post_lts_deferred`          | `deferred_post_lts`      | Preserve as target evidence for a later P312 epoch.                   |
+| `post_lts_deferred`          | `deferred_post_lts`      | Preserve as target evidence for a P312 follow-up epoch.               |
 | `requires_review` or unknown | `manual_review_required` | Human or coordinator review is required before action.                |
 
 This closes the unbounded-quarry problem without pretending the queued or deferred material has

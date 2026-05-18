@@ -864,7 +864,7 @@ Expected effort:
 
 ## Quality Bar
 
-This design is successful only if later implementation can prove:
+This design is successful only if follow-up implementation can prove:
 
 1. lower context needed for agent cold start;
 1. lower changed-scope proof latency;

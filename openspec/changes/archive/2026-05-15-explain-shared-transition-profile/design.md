@@ -28,8 +28,8 @@ Current code evidence:
   mode, proofs, commands, evidence sinks, and interventions.
 - `di_effect_tooling.repo.transition_packs.catalog` already exposes all current governance and
   capability pack manifests.
-- `di_effect_tooling.repo.transition_packs.explain` currently explains external governance profiles
-  by projecting them into `TransitionProfile` and selecting the governance pack.
+- `di_effect_tooling.repo.transition_packs.explain` as of 2026-05-15 explains external governance
+  profiles by projecting them into `TransitionProfile` and selecting the governance pack.
 
 ---
 
@@ -73,9 +73,9 @@ Current code evidence:
   treated as external governance; otherwise it is coerced as a shared `TransitionProfile`.
 - Capability rail alone can map to multiple packs. The command reports ambiguity and asks for
   `--pack`, rather than silently guessing.
-- `TransitionProfile` does not currently carry a first-class `pack_id`; this design reads optional
-  `metadata.pack.id` / `metadata.pack_id` only as a convenience and keeps `--pack` as the explicit
-  CLI control.
+- `TransitionProfile` as of 2026-05-15 does not carry a first-class `pack_id`; this design reads
+  optional `metadata.pack.id` / `metadata.pack_id` only as a convenience and keeps `--pack` as the
+  explicit CLI control.
 
 ---
 

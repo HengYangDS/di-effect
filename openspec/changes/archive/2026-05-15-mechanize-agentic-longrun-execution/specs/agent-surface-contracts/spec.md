@@ -17,7 +17,8 @@ through hidden provider memory, long prompt transcripts, or chat-local state.
   phase rows, completed phase count, active phase, evidence refs, next action, and resume command
 - AND the checkpoint MUST reference transition workcells, proof evidence, or artifact paths rather
   than embedding full chat transcripts or large logs
-- AND the checkpoint MUST let a later agent resume without reading the full provider chat history
+- AND the checkpoint MUST let a resuming agent continue without reading the full provider chat
+  history
 
 #### Scenario: long-run checkpoint does not imply hidden execution authority
 

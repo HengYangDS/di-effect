@@ -24,7 +24,7 @@ the decision is inherently scoped, for example a retired top-level executable tr
 - No automatic absorption. Scoped resolution records decisions; it does not copy quarry material
   into `dev`.
 - No deletion of `task/kernel-convergence-design-prep`. The retained worktree remains available as
-  historical quarry until an explicit later closeout decision.
+  historical quarry until an explicit follow-up closeout decision.
 
 ## Validation
 

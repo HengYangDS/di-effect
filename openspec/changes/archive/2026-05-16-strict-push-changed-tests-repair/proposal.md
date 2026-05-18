@@ -6,7 +6,7 @@
 
 Strict branch publication reached the changed-tests fast lane and exposed two regressions: a timed
 command result was still inspected directly, and an ISO parser test could leave a cached fake parser
-for later temporal casting tests. The repair should keep changed tests deterministic while
+for subsequent temporal casting tests. The repair should keep changed tests deterministic while
 preserving the governed command-result boundary.
 
 ---

@@ -71,9 +71,8 @@ Checkpoint fields:
 ## Risks / Trade-offs
 
 - This does not replace a scheduler. It makes the chat-driven executor resumable and auditable now,
-  while leaving Temporal or containerized automation as later runtime shells.
+  while leaving Temporal or containerized automation as follow-up runtime shells.
 - The command does not execute the next phase. The acting agent still performs implementation and
   verification with normal tools, then records the next checkpoint.
 - The phase model is intentionally small. Richer role assignment, leases, and parallel worker plans
-  can layer on later by referencing the same checkpoint artifact rather than changing the base
-  contract.
+  can layer on by referencing the same checkpoint artifact rather than changing the base contract.

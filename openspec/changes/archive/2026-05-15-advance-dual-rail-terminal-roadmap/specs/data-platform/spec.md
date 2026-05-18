@@ -7,7 +7,7 @@
 ### Requirement: Quant Capability Profiles Stay Current-LTS And Target-Aware
 
 The data-platform capability rail MUST provide profile presets for current quant examples while
-clearly separating current local proof/evidence support from P312 target-engine support.
+separating current local proof/evidence support from P312 target-engine support.
 
 #### Scenario: quant scenario presets compile into capability transition profiles
 

@@ -27,8 +27,8 @@ Current code evidence:
 - `di_effect_contracts.repo.governance.external.*` owns external profile value contracts.
 - `di_effect_contracts.repo.governance.external.composition.build_external_transition_profile`
   already projects external profiles into `TransitionProfile`.
-- `di_effect_governance.kernel.external.cli` currently loads profile JSON locally before runtime
-  execution.
+- `di_effect_governance.kernel.external.cli` as of 2026-05-15 loads profile JSON locally before
+  runtime execution.
 - `di_effect_tooling.repo.transition_packs.catalog` exposes the current transition pack catalog.
 
 ---
@@ -108,5 +108,5 @@ Current code evidence:
 
 ## Open Questions
 
-- Should the later capability-pack profile surface use one generic profile file shape, or should it
-  start from Python API over current `PipelineSpec` and compiled orchestration contracts?
+- Should the follow-up capability-pack profile surface use one generic profile file shape, or should
+  it start from Python API over current `PipelineSpec` and compiled orchestration contracts?

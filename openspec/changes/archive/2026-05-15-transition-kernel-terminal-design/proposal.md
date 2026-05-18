@@ -34,7 +34,7 @@ the full runtime already exists.
 In scope:
 
 - record a fact-grounded terminal design for the shared transition kernel;
-- define the current LTS posture and the later destructive P312 posture without mixing the two;
+- define the current LTS posture and the follow-up destructive P312 posture without mixing the two;
 - define the dual-rail end state: system/governance rail plus capability rail over one substrate;
 - define agentic programming as governed transition coordination, not as a separate semantic rail;
 - define the low-cognitive-load public model: `Declare -> Compile -> Run -> Prove -> Evolve`;
