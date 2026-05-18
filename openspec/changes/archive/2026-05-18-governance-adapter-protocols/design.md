@@ -53,3 +53,5 @@ large payloads inline.
 - Unit tests for the alternate `advise(...)` method name through external governance runtime.
 - Unit tests for missing adapter method failure.
 - Existing filesystem adapter tests remain the local proof/evidence closure guard.
+- Strict type checks cover adapter failure coercion, Result unwrapping, and external payload
+  evidence projections.

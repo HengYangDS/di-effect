@@ -9,9 +9,13 @@ Boundary: serialization-friendly projection only; no profile loading, IO, mutati
 # Imports
 # ============================================================================
 
+from typing import Dict
 from typing import Mapping
+from typing import Optional
 from typing import Tuple
+from typing import cast
 
+from di_effect_contracts.repo.transitions.runtime.evidence import EvidenceBundle
 from di_effect_contracts.repo.transitions.runtime.outcomes import TransitionOutcome
 
 # ============================================================================
@@ -22,7 +26,7 @@ GATE_A_SCHEMA_VERSION = 'transition-runtime.gate-a.v1'
 SUPPORTED_GATE_A_MODES = ('observe', 'advise')
 UNSUPPORTED_GATE_A_MODES = ('block', 'auto', 'mutation', 'rollback')
 
-_ADAPTER_METADATA_KEYS = (
+_ADAPTER_METADATA_KEYS: Tuple[Tuple[str, str], ...] = (
     ('scanner', 'scanner.refs'),
     ('advice', 'advice.refs'),
     ('proof', 'proof.refs'),
@@ -121,7 +125,7 @@ def _runtime_payload(
     }
 
 
-def _evidence_payload(evidence: object) -> Mapping[str, object]:
+def _evidence_payload(evidence: Optional[EvidenceBundle]) -> Mapping[str, object]:
     if evidence is None:
         return {}
     return {
@@ -138,7 +142,10 @@ def _evidence_payload(evidence: object) -> Mapping[str, object]:
 
 
 def _adapter_refs(metadata: Mapping[str, object]) -> Mapping[str, object]:
-    return {label: _tokens(metadata.get(key)) for label, key in _ADAPTER_METADATA_KEYS}
+    refs: Dict[str, object] = {}
+    for label, key in _ADAPTER_METADATA_KEYS:
+        refs[label] = _tokens(metadata.get(key))
+    return refs
 
 
 def _tokens(value: object) -> Tuple[str, ...]:
@@ -151,5 +158,5 @@ def _tokens(value: object) -> Tuple[str, ...]:
 
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
-        return value
+        return cast(Mapping[str, object], value)
     return {}

@@ -14,6 +14,7 @@ from typing import Callable
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
+from typing import cast
 
 from di_effect_compat.runtime.attrs import field
 from di_effect_compat.runtime.attrs import frozen
@@ -95,7 +96,7 @@ def run_governance_runtime_adapters(
         stage='scan',
     )
     if scanner.is_failure():
-        return scanner
+        return _adapter_result_failure(scanner)
     advice = _invoke_adapter(
         adapters.advice_producer,
         ('produce_advice', 'advise'),
@@ -104,7 +105,7 @@ def run_governance_runtime_adapters(
         stage='advise',
     )
     if advice.is_failure():
-        return advice
+        return _adapter_result_failure(advice)
     proof = _invoke_adapter(
         adapters.proof_runner,
         ('run_proofs', 'run'),
@@ -113,7 +114,7 @@ def run_governance_runtime_adapters(
         stage='prove',
     )
     if proof.is_failure():
-        return proof
+        return _adapter_result_failure(proof)
     evidence = _invoke_adapter(
         adapters.evidence_publisher,
         ('publish_evidence', 'publish'),
@@ -121,7 +122,7 @@ def run_governance_runtime_adapters(
         stage='evidence',
     )
     if evidence.is_failure():
-        return evidence
+        return _adapter_result_failure(evidence)
     chronicle = _invoke_adapter(
         adapters.chronicle_publisher,
         ('publish_chronicle', 'publish'),
@@ -129,7 +130,7 @@ def run_governance_runtime_adapters(
         stage='chronicle',
     )
     if chronicle.is_failure():
-        return chronicle
+        return _adapter_result_failure(chronicle)
     projection = _invoke_adapter(
         adapters.projection_publisher,
         ('publish_projection', 'publish'),
@@ -137,7 +138,7 @@ def run_governance_runtime_adapters(
         stage='projection',
     )
     if projection.is_failure():
-        return projection
+        return _adapter_result_failure(projection)
     return Result.success(
         GovernanceRuntimeAdapterResult(
             scanner_refs=_refs_from_result(scanner.unwrap()),
@@ -255,11 +256,27 @@ def _invoke_adapter(
             )
         )
     if is_result_instance(value):
-        result_value = value
-        if result_value.is_failure():
-            return Result.failure(_coerce_governance_error(result_value.error, stage=stage))
-        return Result.success(result_value.unwrap())
+        result_value = cast(Result[object, object], value)
+        return result_value.fold(
+            lambda error: Result.failure(_coerce_governance_error(error, stage=stage)),
+            Result.success,
+        )
     return Result.success(value)
+
+
+def _adapter_result_failure(
+    result: Result[GovernanceError, object],
+) -> Result[GovernanceError, GovernanceRuntimeAdapterResult]:
+    return result.fold(
+        Result.failure,
+        lambda _value: Result.failure(
+            build_governance_error(
+                _ADAPTER_FAILURE_CODE,
+                'unexpected successful governance runtime adapter result',
+                stage='adapter',
+            )
+        ),
+    )
 
 
 def _resolve_adapter_method(
@@ -277,7 +294,10 @@ def _resolve_adapter_method(
 
 def _refs_from_result(value: object) -> Tuple[str, ...]:
     if isinstance(value, Mapping):
-        return normalize_transition_runtime_tokens(value.get('refs') or value.get('ref'))
+        mapping_value = cast(Mapping[object, object], value)
+        return normalize_transition_runtime_tokens(
+            mapping_value.get('refs') or mapping_value.get('ref')
+        )
     return normalize_transition_runtime_tokens(value)
 
 
