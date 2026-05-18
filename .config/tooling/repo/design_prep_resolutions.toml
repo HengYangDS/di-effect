@@ -195,6 +195,81 @@ resolved_by = "agentic-design-prep-stale-config-small-slices"
 date = "2026-05-18"
 
 [[resolution]]
+path = ".config/env/tools/README.md"
+decision = "rejected"
+reason = "Retained design-prep tools env guidance reverts public operations to removed scripts/maintenance entrypoints, older MCP runtime module paths, and YouTrack compatibility env flow; current dev routes workspace env checks through package-owned di-effect env commands and current MCP configuration modules."
+evidence = [
+  ".config/env/tools/README.md",
+  "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/catalog.json",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/env/",
+  "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/configuration/payload/templates.py",
+]
+resolved_by = "agentic-design-prep-stale-command-policy-configs"
+date = "2026-05-18"
+
+[[resolution]]
+path = ".config/tooling/repo/agent_guide_contract.toml"
+decision = "rejected"
+reason = "Retained design-prep agent guide contract removes Tao, directives, py36 compatibility, canonical di-effect command-plane, and alias-shell guardrails while pointing local closure back to retired python script modules."
+evidence = [
+  ".config/tooling/repo/agent_guide_contract.toml",
+  "AGENTS.md",
+  "rules/agents/directives.md",
+  "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/catalog.json",
+]
+resolved_by = "agentic-design-prep-stale-command-policy-configs"
+date = "2026-05-18"
+
+[[resolution]]
+path = ".config/tooling/repo/cli_config.toml"
+decision = "rejected"
+reason = "Retained design-prep CLI config narrows entrypoint coverage back to prepare_cli_args and a hard-coded script_path token; current dev tracks the broader runtime-support entrypoint tokens required by package-owned command-plane CLIs."
+evidence = [
+  ".config/tooling/repo/cli_config.toml",
+  "packages/di-effect-tooling/src/di_effect_tooling/cli/runtime_support/",
+  "docs/guides/reference/cli-config-precedence.md",
+]
+resolved_by = "agentic-design-prep-stale-command-policy-configs"
+date = "2026-05-18"
+
+[[resolution]]
+path = ".config/tooling/repo/lint_gates.toml"
+decision = "rejected"
+reason = "Retained design-prep lint gates restore scripts-era Python scopes, stale changes/ markdown scopes, and weaker quality inventory coverage; current dev keeps .githooks/package-owned scopes, openspec paths, and zero uncovered quality inventory checks."
+evidence = [
+  ".config/tooling/repo/lint_gates.toml",
+  ".pre-commit-config.yaml",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli",
+]
+resolved_by = "agentic-design-prep-stale-command-policy-configs"
+date = "2026-05-18"
+
+[[resolution]]
+path = ".config/tooling/repo/module_dependency_contracts.toml"
+decision = "rejected"
+reason = "Retained design-prep module dependency contracts describe obsolete flat repo modules and script-era scopes; current dev already owns the expanded runtime, config, layout, policy, task-branch, and workspace module graph."
+evidence = [
+  ".config/tooling/repo/module_dependency_contracts.toml",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/config/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/",
+]
+resolved_by = "agentic-design-prep-stale-command-policy-configs"
+date = "2026-05-18"
+
+[[resolution]]
+path = ".config/tooling/repo/work_tracking.toml"
+decision = "rejected"
+reason = "Retained design-prep work-tracking config reintroduces YouTrack as an allowed compatibility provider and removes current MCP profile routing; current dev keeps control_plane as local lifecycle authority with GitLab as explicit hosted projection."
+evidence = [
+  ".config/tooling/repo/work_tracking.toml",
+  ".config/env/tools/README.md",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/language/work_tracking_convergence.py",
+]
+resolved_by = "agentic-design-prep-stale-command-policy-configs"
+date = "2026-05-18"
+
+[[resolution]]
 path = ".aiassistant/rules/repo-baseline.md"
 decision = "rejected"
 reason = "Retained design-prep copy points to retired script entrypoints; current dev already carries canonical di-effect command-plane guidance."

@@ -99,6 +99,12 @@ The 2026-05-18 stale-config-small-slice pack closes five retained `.config` path
 `.config/tooling/control_plane/team/*` surfaces, while retained IDE and lint README variants point
 back to retired script/alias guidance and remain rejection evidence only.
 
+The 2026-05-18 stale-command-policy-config pack rejects six retained config-policy paths whose
+design-prep variants would regress current command-plane, lint, CLI, module-dependency, or
+work-tracking policy. This deliberately leaves possible future-value config deltas open, including
+DocOS rebalance thresholds, document uniqueness exceptions, repo-root BP-030 target classification,
+repo meta vocabulary updates, and OpenSpec capability alias metadata.
+
 ---
 
 ## P312 Deferred Pack
