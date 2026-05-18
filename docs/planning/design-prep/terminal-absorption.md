@@ -84,6 +84,11 @@ The 2026-05-18 stale-small-slice pack rejects retained `tools/*`, `conftest.py`,
 generated-report truth. This closes those paths as accounting decisions only; it does not remove
 the retained design-prep worktree or reject future governed tool/runtime work.
 
+The 2026-05-18 planning-archive pack rejects retained `docs/planning/archive/` and
+`docs/planning/ecosystem/archive/` quarry paths as direct absorption candidates. Current planning
+guidance already treats those archive packets as historical evidence and resolves conflicts in
+favor of the active operations blueprint set, so the quarry copies stay evidence-only.
+
 ---
 
 ## P312 Deferred Pack

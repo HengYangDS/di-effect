@@ -64,6 +64,32 @@ resolved_by = "agentic-design-prep-generated-artifact-resolution"
 date = "2026-05-18"
 
 [[resolution]]
+path_prefix = "docs/planning/archive/"
+decision = "rejected"
+reason = "Retained design-prep planning archive files are historical planning packets, not current execution authority; current dev routes conflicts to the active operations blueprint set and keeps archive material as evidence only."
+evidence = [
+  "docs/planning/README.md",
+  "docs/operations/blueprint/README.md",
+  "docs/planning/design-prep/terminal-absorption.md",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/design_prep/resolutions.py",
+]
+resolved_by = "agentic-design-prep-planning-archive-resolution"
+date = "2026-05-18"
+
+[[resolution]]
+path_prefix = "docs/planning/ecosystem/archive/"
+decision = "rejected"
+reason = "Retained design-prep ecosystem archive files are migration-era planning evidence; current dev already declares blueprint documents as the authority when archive planning conflicts with active guidance."
+evidence = [
+  "docs/planning/README.md",
+  "docs/operations/blueprint/README.md",
+  "docs/planning/design-prep/terminal-absorption.md",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/design_prep/resolutions.py",
+]
+resolved_by = "agentic-design-prep-planning-archive-resolution"
+date = "2026-05-18"
+
+[[resolution]]
 path = "docs/_meta/agent_manifest.json"
 decision = "rejected"
 reason = "Retained design-prep agent manifest is a generated agent-facing projection and must be regenerated from current tracked skills and directives."
