@@ -197,7 +197,7 @@ date = "2026-05-18"
 [[resolution]]
 path = ".config/env/tools/README.md"
 decision = "rejected"
-reason = "Retained design-prep tools env guidance reverts public operations to removed scripts/maintenance entrypoints, older MCP runtime module paths, and YouTrack compatibility env flow; current dev routes workspace env checks through package-owned di-effect env commands and current MCP configuration modules."
+reason = "Retained design-prep tools env guidance reverts public operations to removed scripts/maintenance entrypoints, older MCP runtime module paths, and removed non-primary work-tracking provider compatibility env flow; current dev routes workspace env checks through package-owned di-effect env commands and current MCP configuration modules."
 evidence = [
   ".config/env/tools/README.md",
   "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/catalog.json",
@@ -260,7 +260,7 @@ date = "2026-05-18"
 [[resolution]]
 path = ".config/tooling/repo/work_tracking.toml"
 decision = "rejected"
-reason = "Retained design-prep work-tracking config reintroduces YouTrack as an allowed compatibility provider and removes current MCP profile routing; current dev keeps control_plane as local lifecycle authority with GitLab as explicit hosted projection."
+reason = "Retained design-prep work-tracking config reintroduces a removed non-primary work-tracking provider as an allowed compatibility provider and removes current MCP profile routing; current dev keeps control_plane as local lifecycle authority with GitLab as explicit hosted projection."
 evidence = [
   ".config/tooling/repo/work_tracking.toml",
   ".config/env/tools/README.md",
@@ -528,7 +528,7 @@ date = "2026-05-17"
 [[resolution]]
 path = "tools/README.md"
 decision = "rejected"
-reason = "Retained design-prep copy rolls tool-stack guidance back toward direct python/script entrypoints and a removed YouTrack tooling section; current dev keeps canonical di-effect tool command-plane guidance."
+reason = "Retained design-prep copy rolls tool-stack guidance back toward direct python/script entrypoints and a removed non-primary work-tracking provider tooling section; current dev keeps canonical di-effect tool command-plane guidance."
 evidence = [
   "tools/README.md",
   "AGENTS.md",
@@ -571,9 +571,9 @@ resolved_by = "agentic-stale-small-slice-resolution"
 date = "2026-05-18"
 
 [[resolution]]
-path = "tools/youtrack/README.md"
+path_prefix = "tools/"
 decision = "rejected"
-reason = "Retained design-prep copy introduces a removed YouTrack compatibility stack document without the current governed tool-stack surface; current provider policy keeps YouTrack non-primary adapter residue only."
+reason = "Retained design-prep copy introduces a removed non-primary work-tracking provider stack document without the current governed tool-stack surface; current provider policy keeps non-primary adapters out of active canonical surfaces."
 evidence = [
   "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/language/work_tracking_convergence.py",
   "docs/planning/design-prep/terminal-absorption.md",
