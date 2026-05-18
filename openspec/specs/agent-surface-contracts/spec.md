@@ -8,7 +8,9 @@ Backend-neutral repository agent entrypoints, shared workflow skills, canonical 
 and neutral agent defaults.
 
 ---
+
 ## Requirements
+
 ### Requirement: Backend-Neutral Root Activation
 
 The repository OpenSpec workflow MUST publish one backend-neutral root activation entrypoint that
@@ -178,8 +180,8 @@ through hidden provider memory, long prompt transcripts, or chat-local state.
 
 ### Requirement: Agent Context Uses Bounded Capsule Layers
 
-Agent-facing context MUST be generated as bounded capsule layers so token cost stays proportional
-to the current subject and proof closure.
+Agent-facing context MUST be generated as bounded capsule layers so token cost stays proportional to
+the current subject and proof closure.
 
 #### Scenario: next action card is compact
 
