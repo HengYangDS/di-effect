@@ -5,7 +5,13 @@
 # ============================================================================
 
 import sys
+from collections.abc import Mapping as MappingABC
 from pathlib import Path
+from typing import Any
+from typing import Mapping
+from typing import cast
+
+import pytest
 
 import di_effect_tooling.repo.transition_packs.profile_flow.check_cli as check_cli
 import di_effect_tooling.repo.transition_packs.profile_flow.mutation.cli as preflight_cli
@@ -34,21 +40,34 @@ from tests._json import parse_json_mapping_text
 from tests._json import write_json_mapping_file
 
 # ============================================================================
+# Test Data
+# ============================================================================
+
+JsonPayload = Mapping[str, Any]
+
+# ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _json_payload(value: object) -> JsonPayload:
+    assert isinstance(value, MappingABC)
+    return cast(JsonPayload, value)
 
 
 def _write_ready_profile(tmp_path: Path) -> Path:
     profile_path = tmp_path / 'profile.json'
     write_json_mapping_file(
         profile_path,
-        build_transition_profile_template(
-            pack_id='data-pipeline',
-            profile_id='quant-pipeline',
-            subject_refs=['pipeline.quant.factor_model'],
-            proof_set_ids=['pipeline-unit'],
-            command_refs=['pytest tests/pipeline'],
-            evidence_sink_refs=['var/evidence/pipeline'],
+        dict(
+            build_transition_profile_template(
+                pack_id='data-pipeline',
+                profile_id='quant-pipeline',
+                subject_refs=['pipeline.quant.factor_model'],
+                proof_set_ids=['pipeline-unit'],
+                command_refs=['pytest tests/pipeline'],
+                evidence_sink_refs=['var/evidence/pipeline'],
+            )
         ),
     )
     return profile_path
@@ -58,14 +77,16 @@ def _write_local_apply_profile(tmp_path: Path) -> Path:
     profile_path = tmp_path / 'local-apply-profile.json'
     write_json_mapping_file(
         profile_path,
-        build_transition_profile_template(
-            pack_id='data-pipeline',
-            profile_id='quant-pipeline',
-            root_refs=['.'],
-            subject_refs=['pipeline.quant.factor_model'],
-            proof_set_ids=['pipeline-unit'],
-            command_refs=[f'{sys.executable} -c "print(123)"'],
-            evidence_sink_refs=['var/evidence/local-transition'],
+        dict(
+            build_transition_profile_template(
+                pack_id='data-pipeline',
+                profile_id='quant-pipeline',
+                root_refs=['.'],
+                subject_refs=['pipeline.quant.factor_model'],
+                proof_set_ids=['pipeline-unit'],
+                command_refs=[f'{sys.executable} -c "print(123)"'],
+                evidence_sink_refs=['var/evidence/local-transition'],
+            )
         ),
     )
     return profile_path
@@ -133,9 +154,9 @@ def _write_ambiguous_profile(tmp_path: Path) -> Path:
 
 def test_select_transition_pack_uses_profile_pack_id(tmp_path: Path) -> None:
     profile_path = _write_ready_profile(tmp_path)
-    payload = load_json_mapping_file(profile_path)
+    payload = _json_payload(load_json_mapping_file(profile_path))
 
-    selection = select_transition_pack(profile=coerce_transition_profile(payload))
+    selection = _json_payload(select_transition_pack(profile=coerce_transition_profile(payload)))
 
     assert selection['pack'].pack_id == 'data-pipeline'
     assert selection['pack_selection']['requested_pack_id'] == 'data-pipeline'
@@ -143,7 +164,7 @@ def test_select_transition_pack_uses_profile_pack_id(tmp_path: Path) -> None:
 
 def test_profile_check_cli_returns_zero_for_ready_profile(
     tmp_path: Path,
-    capsys: object,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     exit_code = check_cli.main(['--profile', str(_write_ready_profile(tmp_path))])
 
@@ -155,7 +176,7 @@ def test_profile_check_cli_returns_zero_for_ready_profile(
 
 def test_profile_check_cli_returns_nonzero_for_ambiguous_profile(
     tmp_path: Path,
-    capsys: object,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     exit_code = check_cli.main(['--profile', str(_write_ambiguous_profile(tmp_path))])
 
@@ -164,7 +185,8 @@ def test_profile_check_cli_returns_nonzero_for_ambiguous_profile(
 
 
 def test_transition_plan_payload_builds_provider_neutral_plan(tmp_path: Path) -> None:
-    payload, plan = build_transition_plan_result(_write_ready_profile(tmp_path))
+    raw_payload, plan = build_transition_plan_result(_write_ready_profile(tmp_path))
+    payload = _json_payload(raw_payload)
 
     assert plan is not None
     assert payload['status'] == 'ready'
@@ -178,21 +200,23 @@ def test_transition_plan_payload_builds_provider_neutral_plan(tmp_path: Path) ->
     assert payload['next_actions'][-1].endswith('--effect-level apply --filesystem-runtime')
 
 
-def test_transition_plan_cli_emits_json(tmp_path: Path, capsys: object) -> None:
+def test_transition_plan_cli_emits_json(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     exit_code = plan_cli.main(
         ['--profile', str(_write_ready_profile(tmp_path)), '--output', 'json']
     )
 
     assert exit_code == 0
-    payload = parse_json_mapping_text(capsys.readouterr().out)
+    payload = _json_payload(parse_json_mapping_text(capsys.readouterr().out))
     assert payload['plan']['pack_id'] == 'data-pipeline'
 
 
 def test_controlled_transition_run_payload_is_side_effect_free(tmp_path: Path) -> None:
-    payload = run_transition_profile_path(
-        _write_ready_profile(tmp_path),
-        mode='advise',
-        effect_level='advise',
+    payload = _json_payload(
+        run_transition_profile_path(
+            _write_ready_profile(tmp_path),
+            mode='advise',
+            effect_level='advise',
+        )
     )
 
     assert payload['status'] == 'succeeded'
@@ -213,9 +237,12 @@ def test_controlled_transition_run_payload_is_side_effect_free(tmp_path: Path) -
 def test_transition_execution_envelope_blocks_apply_without_explicit_runtime(
     tmp_path: Path,
 ) -> None:
-    plan_payload, _plan = build_transition_plan_result(_write_ready_profile(tmp_path))
+    raw_plan_payload, _plan = build_transition_plan_result(_write_ready_profile(tmp_path))
+    plan_payload = _json_payload(raw_plan_payload)
 
-    envelope = build_transition_execution_envelope(plan_payload, effect_level='apply')
+    envelope = _json_payload(
+        build_transition_execution_envelope(plan_payload, effect_level='apply')
+    )
 
     assert envelope['status'] == 'blocked'
     assert envelope['effect_level'] == 'apply'
@@ -228,9 +255,11 @@ def test_transition_execution_envelope_blocks_apply_without_explicit_runtime(
 
 
 def test_controlled_transition_run_blocks_apply_by_default(tmp_path: Path) -> None:
-    payload = run_transition_profile_path(
-        _write_ready_profile(tmp_path),
-        effect_level='apply',
+    payload = _json_payload(
+        run_transition_profile_path(
+            _write_ready_profile(tmp_path),
+            effect_level='apply',
+        )
     )
 
     assert payload['status'] == 'blocked'
@@ -242,10 +271,12 @@ def test_controlled_transition_run_blocks_apply_by_default(tmp_path: Path) -> No
 def test_controlled_transition_run_local_filesystem_apply_writes_evidence(
     tmp_path: Path,
 ) -> None:
-    payload = run_transition_profile_path(
-        _write_local_apply_profile(tmp_path),
-        effect_level='apply',
-        filesystem_runtime=True,
+    payload = _json_payload(
+        run_transition_profile_path(
+            _write_local_apply_profile(tmp_path),
+            effect_level='apply',
+            filesystem_runtime=True,
+        )
     )
 
     assert payload['status'] == 'succeeded'
@@ -295,11 +326,13 @@ def test_controlled_transition_run_local_filesystem_apply_writes_evidence(
 def test_external_governance_profile_transition_run_can_apply_local_runtime(
     tmp_path: Path,
 ) -> None:
-    payload = run_transition_profile_path(
-        _write_external_governance_profile(tmp_path),
-        kind='external-governance',
-        effect_level='apply',
-        filesystem_runtime=True,
+    payload = _json_payload(
+        run_transition_profile_path(
+            _write_external_governance_profile(tmp_path),
+            kind='external-governance',
+            effect_level='apply',
+            filesystem_runtime=True,
+        )
     )
 
     assert payload['status'] == 'succeeded'
@@ -319,7 +352,7 @@ def test_external_governance_profile_transition_run_can_apply_local_runtime(
 
 def test_controlled_transition_run_cli_emits_summary(
     tmp_path: Path,
-    capsys: object,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     exit_code = run_cli.main(['--profile', str(_write_ready_profile(tmp_path))])
 
@@ -334,14 +367,14 @@ def test_controlled_transition_run_cli_emits_summary(
 
 def test_transition_workcell_cli_emits_compact_json(
     tmp_path: Path,
-    capsys: object,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     exit_code = workcell_cli.main(
         ['--profile', str(_write_ready_profile(tmp_path)), '--output', 'json']
     )
 
     assert exit_code == 0
-    payload = parse_json_mapping_text(capsys.readouterr().out)
+    payload = _json_payload(parse_json_mapping_text(capsys.readouterr().out))
     assert payload['schema_version'] == 'di-effect.transition-workcell.v1'
     assert payload['profile_id'] == 'quant-pipeline'
     assert payload['provider_membrane']['status'] == 'provider-blocked'
@@ -352,13 +385,15 @@ def test_transition_workcell_cli_emits_compact_json(
 def test_transition_context_capsule_projects_workcell_for_agent_handoff(
     tmp_path: Path,
 ) -> None:
-    run_payload = run_transition_profile_path(
-        _write_ready_profile(tmp_path),
-        mode='advise',
-        effect_level='advise',
+    run_payload = _json_payload(
+        run_transition_profile_path(
+            _write_ready_profile(tmp_path),
+            mode='advise',
+            effect_level='advise',
+        )
     )
 
-    capsule = transition_context_capsule(run_payload)
+    capsule = _json_payload(transition_context_capsule(run_payload))
 
     assert capsule['schema_version'] == 'di-effect.transition-context-capsule.v1'
     assert capsule['scope'] == 'transition-agent-context-capsule'
@@ -379,13 +414,15 @@ def test_transition_context_capsule_projects_workcell_for_agent_handoff(
 def test_transition_context_capsule_projects_observe_advise_refs(
     tmp_path: Path,
 ) -> None:
-    run_payload = run_transition_profile_path(
-        _write_local_apply_profile(tmp_path),
-        effect_level='apply',
-        filesystem_runtime=True,
+    run_payload = _json_payload(
+        run_transition_profile_path(
+            _write_local_apply_profile(tmp_path),
+            effect_level='apply',
+            filesystem_runtime=True,
+        )
     )
 
-    capsule = transition_context_capsule(run_payload)
+    capsule = _json_payload(transition_context_capsule(run_payload))
 
     workcell = run_payload['transition_workcell']
     assert capsule['state_refs'] == workcell['state_refs']
@@ -399,7 +436,7 @@ def test_transition_context_capsule_projects_observe_advise_refs(
 
 def test_transition_workcell_cli_can_emit_capsule_json(
     tmp_path: Path,
-    capsys: object,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     exit_code = workcell_cli.main(
         [
@@ -412,7 +449,7 @@ def test_transition_workcell_cli_can_emit_capsule_json(
     )
 
     assert exit_code == 0
-    payload = parse_json_mapping_text(capsys.readouterr().out)
+    payload = _json_payload(parse_json_mapping_text(capsys.readouterr().out))
     assert payload['schema_version'] == 'di-effect.transition-context-capsule.v1'
     assert payload['profile_id'] == 'quant-pipeline'
     assert payload['provider_membrane']['status'] == 'provider-blocked'
@@ -420,7 +457,7 @@ def test_transition_workcell_cli_can_emit_capsule_json(
 
 def test_transition_workcell_cli_can_emit_apply_summary(
     tmp_path: Path,
-    capsys: object,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     exit_code = workcell_cli.main(
         [
@@ -444,9 +481,11 @@ def test_transition_workcell_cli_can_emit_apply_summary(
 def test_transition_mutation_preflight_is_fail_closed(
     tmp_path: Path,
 ) -> None:
-    payload = build_transition_mutation_preflight_path(
-        _write_local_apply_profile(tmp_path),
-        filesystem_runtime=True,
+    payload = _json_payload(
+        build_transition_mutation_preflight_path(
+            _write_local_apply_profile(tmp_path),
+            filesystem_runtime=True,
+        )
     )
 
     assert payload['schema_version'] == 'di-effect.transition-mutation-preflight.v1'
@@ -463,7 +502,7 @@ def test_transition_mutation_preflight_is_fail_closed(
 
 def test_transition_mutation_preflight_cli_allows_blocked_summary(
     tmp_path: Path,
-    capsys: object,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     exit_code = preflight_cli.main(
         [
@@ -482,7 +521,7 @@ def test_transition_mutation_preflight_cli_allows_blocked_summary(
 
 def test_controlled_transition_run_cli_returns_nonzero_for_blocked_apply(
     tmp_path: Path,
-    capsys: object,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     exit_code = run_cli.main(
         ['--profile', str(_write_ready_profile(tmp_path)), '--effect-level', 'apply']
@@ -494,7 +533,7 @@ def test_controlled_transition_run_cli_returns_nonzero_for_blocked_apply(
 
 def test_controlled_transition_run_cli_can_allow_blocked_apply(
     tmp_path: Path,
-    capsys: object,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     exit_code = run_cli.main(
         [
@@ -512,7 +551,7 @@ def test_controlled_transition_run_cli_can_allow_blocked_apply(
 
 def test_controlled_transition_run_cli_can_apply_with_filesystem_runtime(
     tmp_path: Path,
-    capsys: object,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     exit_code = run_cli.main(
         [

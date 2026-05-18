@@ -4,6 +4,11 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping as MappingABC
+from typing import Any
+from typing import Mapping
+from typing import cast
+
 import pytest
 
 from di_effect_contracts.repo.transitions.runtime.artifacts import build_transition_artifact
@@ -33,6 +38,22 @@ from di_effect_contracts.repo.transitions.runtime.normalization import (
 from di_effect_contracts.repo.transitions.runtime.outcomes import build_transition_outcome
 from di_effect_contracts.repo.transitions.runtime.plans import build_transition_plan
 from di_effect_contracts.repo.transitions.runtime.runs import build_transition_run
+
+# ============================================================================
+# Test Data
+# ============================================================================
+
+JsonPayload = Mapping[str, Any]
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _json_payload(value: object) -> JsonPayload:
+    assert isinstance(value, MappingABC)
+    return cast(JsonPayload, value)
+
 
 # ============================================================================
 # Tests
@@ -304,15 +325,17 @@ def test_transition_workcell_projects_plan_run_outcome_semantics() -> None:
         },
     )
 
-    workcell = build_transition_workcell(
-        plan=plan,
-        run=run,
-        outcome=outcome,
-        execution={
-            'effect_level': 'apply',
-            'runtime_closure': 'local-filesystem',
-            'side_effects': {'will_provider': False},
-        },
+    workcell = _json_payload(
+        build_transition_workcell(
+            plan=plan,
+            run=run,
+            outcome=outcome,
+            execution={
+                'effect_level': 'apply',
+                'runtime_closure': 'local-filesystem',
+                'side_effects': {'will_provider': False},
+            },
+        )
     )
 
     assert workcell['schema_version'] == 'di-effect.transition-workcell.v1'

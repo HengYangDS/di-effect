@@ -653,6 +653,20 @@ replacement syntax or runtime keywords are unavailable on Python 3.6.
 - AND `di-effect repo check portability py36` MUST remain the authority for Python 3.6 runtime
   keyword compatibility
 
+### Requirement: Transition Profile Flow Proof Tests Stay Type-Checkable
+
+Transition profile-flow proof tests that are explicitly targeted by repository quality tooling MUST
+avoid known typing diagnostics from generic pytest fixtures or untyped nested JSON payload
+assertions.
+
+#### Scenario: targeted transition proof tests are type-checkable
+
+- GIVEN transition profile-flow tests exercise controlled transition runs, workcells, capsules, and
+  local filesystem proof closures
+- WHEN the repository `ty` quality command targets those tests directly
+- THEN the tests MUST pass without diagnostics
+- AND the typing fixes MUST preserve the existing runtime assertions and payload semantics
+
 [ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
 [ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
 [ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
