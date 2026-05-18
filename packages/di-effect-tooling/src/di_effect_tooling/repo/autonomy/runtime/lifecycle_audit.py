@@ -40,6 +40,7 @@ DEFAULT_INCLUDE_TESTS = True
 _BASE_SCAN_ROOTS = ('packages', 'tools', 'examples')
 _SCAN_ROOTS = (*_BASE_SCAN_ROOTS, 'tests') if DEFAULT_INCLUDE_TESTS else _BASE_SCAN_ROOTS
 _ALLOWED_OWNER_PREFIXES = (
+    'packages/di-effect-governance/src/di_effect_governance/kernel/adapters/filesystem/process.py',
     'packages/di-effect-tooling/src/di_effect_tooling/process/commands/execution/',
     'packages/di-effect-tooling/src/di_effect_tooling/evidence/',
     'packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/host/processes.py',

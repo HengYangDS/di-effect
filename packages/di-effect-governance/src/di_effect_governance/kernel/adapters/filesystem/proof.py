@@ -9,7 +9,6 @@ Boundary: explicit command execution only; no mutation orchestration, rollback, 
 # Imports
 # ============================================================================
 
-import subprocess
 from typing import Mapping
 from typing import Tuple
 
@@ -26,8 +25,8 @@ from di_effect_core.result.base import Result
 
 from .io import safe_filename_token
 from .io import target_dir
-from .io import truncate
 from .io import write_json
+from .process import run_filesystem_process_command
 
 # ============================================================================
 # Types and Constants
@@ -102,33 +101,13 @@ def run_command(
     capture_chars: int,
 ) -> Mapping[str, object]:
     """Run one shell command and return a serializable result payload."""
-    try:
-        completed = subprocess.run(  # noqa: S602
-            command,
-            cwd=str(root),
-            shell=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            universal_newlines=True,
-            timeout=timeout_seconds or None,
-            check=False,
-        )
-        return {
-            'schema_version': COMMAND_PROOF_SCHEMA_VERSION,
-            'command': command,
-            'returncode': completed.returncode,
-            'stdout': truncate(completed.stdout, capture_chars),
-            'stderr': truncate(completed.stderr, capture_chars),
-        }
-    except subprocess.TimeoutExpired as exc:
-        return {
-            'schema_version': COMMAND_PROOF_SCHEMA_VERSION,
-            'command': command,
-            'returncode': 124,
-            'stdout': truncate(exc.stdout, capture_chars),
-            'stderr': truncate(exc.stderr, capture_chars),
-            'timed_out': True,
-        }
+    return run_filesystem_process_command(
+        root,
+        command,
+        schema_version=COMMAND_PROOF_SCHEMA_VERSION,
+        timeout_seconds=timeout_seconds,
+        capture_chars=capture_chars,
+    )
 
 
 def write_command_result(
