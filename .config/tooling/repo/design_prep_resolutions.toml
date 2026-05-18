@@ -31,6 +31,72 @@ resolved_by = "agentic-design-prep-scope-resolution"
 date = "2026-05-18"
 
 [[resolution]]
+path_prefix = "docs/_generated/"
+decision = "rejected"
+reason = "Retained design-prep generated DocOS views are projections, not owner truth; current dev must regenerate them from canonical metadata instead of absorbing quarry copies."
+evidence = [
+  "rules/README.md",
+  "docs/onboarding/doc-structure.md",
+]
+resolved_by = "agentic-design-prep-generated-artifact-resolution"
+date = "2026-05-18"
+
+[[resolution]]
+path_prefix = "docs/api/"
+decision = "rejected"
+reason = "Retained design-prep API reference output is generated documentation and must be rebuilt from current package sources rather than copied from the quarry."
+evidence = [
+  "rules/README.md",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/language/work_tracking_convergence.py",
+]
+resolved_by = "agentic-design-prep-generated-artifact-resolution"
+date = "2026-05-18"
+
+[[resolution]]
+path_prefix = "docs/adr/reports/"
+decision = "rejected"
+reason = "Retained design-prep ADR audit reports are report artifacts; current decision records and generated decision artifacts are the authority for refreshed report state."
+evidence = [
+  "rules/README.md",
+  "packages/di-effect-tooling/src/di_effect_tooling/docs/decisions/command.py",
+]
+resolved_by = "agentic-design-prep-generated-artifact-resolution"
+date = "2026-05-18"
+
+[[resolution]]
+path = "docs/_meta/agent_manifest.json"
+decision = "rejected"
+reason = "Retained design-prep agent manifest is a generated agent-facing projection and must be regenerated from current tracked skills and directives."
+evidence = [
+  "docs/onboarding/doc-structure.md",
+  "docs/_meta/agent_manifest.json",
+]
+resolved_by = "agentic-design-prep-generated-artifact-resolution"
+date = "2026-05-18"
+
+[[resolution]]
+path = "docs/_meta/catalog.json"
+decision = "rejected"
+reason = "Retained design-prep DocOS catalog is a generated machine catalog and must be regenerated from current docs metadata rather than copied from the quarry."
+evidence = [
+  "docs/onboarding/doc-structure.md",
+  "docs/_meta/catalog.json",
+]
+resolved_by = "agentic-design-prep-generated-artifact-resolution"
+date = "2026-05-18"
+
+[[resolution]]
+path = "docs/_meta/health-report.md"
+decision = "rejected"
+reason = "Retained design-prep DocOS health report is a generated report over the current catalog and manifest; it should be rebuilt from dev state, not absorbed."
+evidence = [
+  "docs/onboarding/contributing.md",
+  "docs/_meta/health-report.md",
+]
+resolved_by = "agentic-design-prep-generated-artifact-resolution"
+date = "2026-05-18"
+
+[[resolution]]
 path = ".aiassistant/rules/repo-baseline.md"
 decision = "rejected"
 reason = "Retained design-prep copy points to retired script entrypoints; current dev already carries canonical di-effect command-plane guidance."
