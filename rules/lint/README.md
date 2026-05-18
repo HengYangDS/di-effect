@@ -19,7 +19,7 @@ This folder stores lint schemas and custom prose rules. It does not store accept
 ## Layout
 
 - [`module_layout.schema.json`](module_layout.schema.json): section ordering, thresholds, governed
-  contexts, and narrow import-time call allowances for module layout checks.
+  contexts, name-shape limits, and narrow import-time call allowances for module layout checks.
 - Module-layout normalization owns section ordering, divider spacing, package-boundary text, and
   fixed-point drift only. Import grouping belongs to ruff/isort, and ordinary code-block whitespace
   belongs to the Python formatter plus `di-effect repo check layout python-blank-lines`.

@@ -85,6 +85,9 @@ schema, or runbook owners.
 - Private symbols: leading underscore.
 - Protocols: capability adjective or `<Noun>Strategy`.
 - Canonical symbol names are contract names; do not preserve removed names through aliases.
+- Flat, suffix-heavy library module names should become semantic subpackages, owner slices, or role
+  membranes before they hide hierarchy in one filename; tracked limits live in the module-layout
+  schema.
 
 ### Module Structure
 

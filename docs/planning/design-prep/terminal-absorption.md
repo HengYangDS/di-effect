@@ -134,6 +134,12 @@ data-platform collection hints whose documents exist in current `dev`. It also r
 missing agent collection entry. The retained `docs/_meta/redirects.toml` variant is rejected because
 its bulk redirect table points mostly at absent migration-era targets.
 
+The 2026-05-18 module name-shape policy slice absorbs the useful retained design-prep rule that
+suffix-heavy library module stems should become semantic subpackages, owner slices, or role
+membranes. It ports the behavior into the current module-layout checker/rules architecture, keeps
+the rule targeted-only, and rejects retained `rules/lint/baselines/*` files because current lint
+policy treats missing baselines as zero accepted debt.
+
 ---
 
 ## P312 Deferred Pack

@@ -610,6 +610,28 @@ parent package, including in tests and repository-governed support code.
 - AND it MUST NOT use `from package.subpackage import module as local_name`
 - AND symbol imports MAY continue to use `from package.module import Symbol`
 
+### Requirement: Module-Layout Name Shape Rejects Suffix-Heavy Library Stems
+
+The module-layout proof gate MUST use tracked name-shape policy to reject governed library modules
+whose flat stems exceed configured suffix-chain limits.
+
+#### Scenario: targeted library module exceeds name-shape limits
+
+- GIVEN the module-layout schema enables `name_shape` for `library` context
+- AND a changed-only or explicit-target module-layout scan includes a governed library module whose
+  stem exceeds the configured token or character limit
+- WHEN module-layout proof evaluates that file
+- THEN the proof MUST report the module name as suffix-heavy
+- AND the message MUST direct maintainers toward a semantic subpackage, owner slice, or role
+  membrane
+
+#### Scenario: full scans respect targeted-only policy
+
+- GIVEN the module-layout schema sets `name_shape.targeted_only = true`
+- WHEN module-layout proof performs a full scan
+- THEN suffix-heavy name-shape findings MUST NOT be emitted solely because historical untouched
+  modules exist
+
 [ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
 [ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
 [ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py

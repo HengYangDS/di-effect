@@ -436,6 +436,15 @@
       "targeted_only": true
     }
   },
+  "name_shape": {
+    "contexts": [
+      "library"
+    ],
+    "max_stem_length": 42,
+    "max_token_count": 5,
+    "level": "error",
+    "targeted_only": true
+  },
   "aliases": {
     "Models": "Public API",
     "Nodes": "Public API",

@@ -410,6 +410,110 @@ resolved_by = "agentic-design-prep-docs-metadata-control"
 date = "2026-05-18"
 
 [[resolution]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/module_layout/name_shape.py"
+decision = "absorbed"
+reason = "Retained design-prep name-shape detection is useful, but current dev uses the newer module-layout checker/rules architecture; the behavior is absorbed under the current rules.surfaces namespace instead of copying the old module."
+evidence = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/module_layout/rules/surfaces/name_shape.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/module_layout/checker.py",
+  "rules/lint/module_layout.schema.json",
+  "tests/unit/di_effect_tooling/repo/policy/checks/cli/layout/test_module_layout_name_shape.py",
+]
+resolved_by = "agentic-design-prep-module-name-shape-policy"
+date = "2026-05-18"
+
+[[resolution]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/module_layout/results.py"
+decision = "absorbed"
+reason = "Retained design-prep only needed results aggregation to invoke name-shape checks; current dev absorbs that hook through check_file in the current checker/runtime architecture."
+evidence = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/module_layout/checker.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/module_layout/runtime.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/module_layout/rules/surfaces/name_shape.py",
+]
+resolved_by = "agentic-design-prep-module-name-shape-policy"
+date = "2026-05-18"
+
+[[resolution]]
+path = "rules/lint/module_layout.schema.json"
+decision = "absorbed"
+reason = "Retained design-prep name-shape policy is absorbed into the current module-layout schema, scoped to targeted library scans so existing untouched names do not force a bulk rename."
+evidence = [
+  "rules/lint/module_layout.schema.json",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/module_layout/rules/surfaces/name_shape.py",
+  "openspec/specs/proof-baseline/spec.md",
+]
+resolved_by = "agentic-design-prep-module-name-shape-policy"
+date = "2026-05-18"
+
+[[resolution]]
+path = "rules/lint/README.md"
+decision = "absorbed"
+reason = "Current lint policy documentation now names module-layout name-shape limits while keeping the existing no-baseline-debt contract authoritative."
+evidence = [
+  "rules/lint/README.md",
+  "rules/lint/module_layout.schema.json",
+]
+resolved_by = "agentic-design-prep-module-name-shape-policy"
+date = "2026-05-18"
+
+[[resolution]]
+path = "rules/guidelines/context_rationale.md"
+decision = "absorbed"
+reason = "Current engineering rationale absorbs the durable suffix-heavy module-name guidance and points the enforceable limits back to the module-layout schema."
+evidence = [
+  "rules/guidelines/context_rationale.md",
+  "rules/lint/module_layout.schema.json",
+]
+resolved_by = "agentic-design-prep-module-name-shape-policy"
+date = "2026-05-18"
+
+[[resolution]]
+path = "tests/unit/di_effect_tooling/test_module_layout_name_shape.py"
+decision = "absorbed"
+reason = "Retained design-prep name-shape coverage is absorbed under the current module-layout test package path and expanded to cover error, warning, context, and targeted-only behavior."
+evidence = [
+  "tests/unit/di_effect_tooling/repo/policy/checks/cli/layout/test_module_layout_name_shape.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/module_layout/rules/surfaces/name_shape.py",
+]
+resolved_by = "agentic-design-prep-module-name-shape-policy"
+date = "2026-05-18"
+
+[[resolution]]
+path = "rules/lint/baselines/markdownlint-strict-baseline.json"
+decision = "rejected"
+reason = "Retained design-prep strict markdownlint baseline would recreate accepted-debt baseline files under rules/lint, while current lint policy says missing baselines mean zero accepted debt."
+evidence = [
+  "rules/lint/README.md",
+  "rules/README.md",
+]
+resolved_by = "agentic-design-prep-module-name-shape-policy"
+date = "2026-05-18"
+
+[[resolution]]
+path = "rules/lint/baselines/module-layout-baseline.json"
+decision = "rejected"
+reason = "Retained design-prep module-layout baseline would preserve diagnostics as baseline debt instead of enforcing or fixing them; current lint policy forbids recreating rules/lint/baselines files."
+evidence = [
+  "rules/lint/README.md",
+  "rules/lint/module_layout.schema.json",
+]
+resolved_by = "agentic-design-prep-module-name-shape-policy"
+date = "2026-05-18"
+
+[[resolution]]
+path = "rules/lint/baselines/ruff-strict-baseline.json"
+decision = "rejected"
+reason = "Retained design-prep strict Ruff baseline tracks stale docs/docos rename-era paths and conflicts with current no-baseline-debt lint policy."
+evidence = [
+  "rules/lint/README.md",
+  "rules/README.md",
+  "packages/di-effect-tooling/src/di_effect_tooling/docs/artifacts/control.py",
+]
+resolved_by = "agentic-design-prep-module-name-shape-policy"
+date = "2026-05-18"
+
+[[resolution]]
 path = ".aiassistant/rules/repo-baseline.md"
 decision = "rejected"
 reason = "Retained design-prep copy points to retired script entrypoints; current dev already carries canonical di-effect command-plane guidance."

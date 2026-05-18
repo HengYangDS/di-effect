@@ -112,6 +112,9 @@ from di_effect_tooling.repo.module_layout.rules.surfaces.imports import (
 )
 from di_effect_tooling.repo.module_layout.rules.surfaces.imports import import_block_violations
 from di_effect_tooling.repo.module_layout.rules.surfaces.imports import side_effect_violations
+from di_effect_tooling.repo.module_layout.rules.surfaces.name_shape import (
+    module_name_shape_violations,
+)
 from di_effect_tooling.repo.module_layout.rules.surfaces.ordering import module_state_violations
 from di_effect_tooling.repo.module_layout.rules.surfaces.ordering import public_private_violations
 from di_effect_tooling.repo.module_layout.rules.surfaces.thresholds import module_size_violations
@@ -176,6 +179,14 @@ def check_file(
         return issues, warnings
 
     context = _promoted_context(schema, context, tree)
+    name_shape_issues, name_shape_warnings = module_name_shape_violations(
+        path,
+        context,
+        schema,
+        targeted=targeted,
+    )
+    issues.extend(name_shape_issues)
+    warnings.extend(name_shape_warnings)
 
     contract = context_contract(schema, context)
     exports_policy = resolve_module_layout_exports_policy(
