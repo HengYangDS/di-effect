@@ -8,3 +8,8 @@ extend-select = [
   "PTH",
   "UP",
 ]
+extend-ignore = [
+  # py36+ support forbids the py37+ subprocess text and capture_output keywords.
+  "UP021",
+  "UP022",
+]

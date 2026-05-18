@@ -116,7 +116,7 @@ def transition_pack_summary_lines(payload: Mapping[str, object]) -> Tuple[str, .
         ),
         'model: {}'.format(payload.get('mental_model') or TRANSITION_PACK_MENTAL_MODEL),
         'scope: {}'.format(payload.get('scope') or TRANSITION_PACK_CATALOG_SCOPE),
-        'packs: {}'.format(len(packs)),
+        f'packs: {len(packs)}',
     ]
     for pack in packs:
         lines.append(

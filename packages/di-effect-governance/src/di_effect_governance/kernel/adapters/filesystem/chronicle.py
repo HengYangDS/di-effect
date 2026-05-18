@@ -57,4 +57,4 @@ def chronicle_filename(chronicle_event: Mapping[str, object]) -> str:
         or normalize_transition_runtime_text(chronicle_event.get('event'))
         or 'chronicle.event'
     )
-    return '{}.json'.format(safe_filename_token(token))
+    return f'{safe_filename_token(token)}.json'

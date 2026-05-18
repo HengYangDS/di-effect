@@ -57,16 +57,16 @@ def test_design_prep_terminal_maps_ledger_classifications_to_dispositions(
         tokens = tuple(args)
         if tokens == ('worktree', 'list', '--porcelain'):
             return (
-                'worktree {}\n'
+                f'worktree {primary_root.as_posix()}\n'
                 'HEAD 820cbddaa111\n'
                 'branch refs/heads/dev\n'
                 '\n'
-                'worktree {}\n'
+                f'worktree {design_root.as_posix()}\n'
                 'HEAD 718312bd75e6\n'
                 'branch refs/heads/task/kernel-convergence-design-prep\n'
                 'locked retained quarry\n'
                 '\n'
-            ).format(primary_root.as_posix(), design_root.as_posix())
+            )
         if tokens == ('status', '--short') and root == design_root:
             return ' M docs/fact.md\n'
         return ''

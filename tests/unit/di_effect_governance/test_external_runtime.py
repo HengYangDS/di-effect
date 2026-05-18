@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+from typing import Mapping
+
 from di_effect_contracts.repo.governance.external.composition import (
     build_external_governance_profile,
 )
@@ -44,12 +46,12 @@ def _external_profile() -> object:
 
 
 class _ExternalStateScanner:
-    def scan_state(self, plan):
+    def scan_state(self, plan: object) -> Mapping[str, object]:
         return {'refs': ['scan://quant-repo/changed-scope']}
 
 
 class _ExternalEvidencePublisher:
-    def publish_evidence(self, evidence_bundle):
+    def publish_evidence(self, evidence_bundle: object) -> str:
         return 'evidence://quant-repo/governance'
 
 

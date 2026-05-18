@@ -34,7 +34,7 @@ def _write_preservation_entry(
     task_dir = preservation_root / batch / task
     task_dir.mkdir(parents=True)
     (task_dir / 'branch-head.txt').write_text(head + '\n', encoding='utf-8')
-    (task_dir / '{}.bundle'.format(task)).write_text('bundle\n', encoding='utf-8')
+    (task_dir / f'{task}.bundle').write_text('bundle\n', encoding='utf-8')
 
 
 # ============================================================================
@@ -48,7 +48,7 @@ def test_autonomy_coordination_status_summarizes_worktrees_openspec_and_longrun(
 ) -> None:
     worktree_path = tmp_path / 'task-worktree'
     worktree_path.mkdir()
-    residue_path = tmp_path.parent / '{}-old-task'.format(tmp_path.name)
+    residue_path = tmp_path.parent / f'{tmp_path.name}-old-task'
     residue_path.mkdir()
     change_path = tmp_path / 'openspec' / 'changes' / 'demo-change'
     change_path.mkdir(parents=True)
@@ -67,15 +67,15 @@ def test_autonomy_coordination_status_summarizes_worktrees_openspec_and_longrun(
         tokens = tuple(args)
         if tokens == ('worktree', 'list', '--porcelain'):
             return (
-                'worktree {}\n'
+                f'worktree {tmp_path.as_posix()}\n'
                 'HEAD 820cbddaa111\n'
                 'branch refs/heads/dev\n'
                 '\n'
-                'worktree {}\n'
+                f'worktree {worktree_path.as_posix()}\n'
                 'HEAD 123456789abc\n'
                 'branch refs/heads/task/demo\n'
                 '\n'
-            ).format(tmp_path.as_posix(), worktree_path.as_posix())
+            )
         if tokens == ('status', '--short') and root == worktree_path:
             return ' M packages/example.py\n'
         if tokens == ('status', '--short'):
@@ -131,15 +131,15 @@ def test_autonomy_coordination_status_monitors_retained_design_prep_without_bloc
         tokens = tuple(args)
         if tokens == ('worktree', 'list', '--porcelain'):
             return (
-                'worktree {}\n'
+                f'worktree {tmp_path.as_posix()}\n'
                 'HEAD ff00c937c1d6\n'
                 'branch refs/heads/dev\n'
                 '\n'
-                'worktree {}\n'
+                f'worktree {design_prep_path.as_posix()}\n'
                 'HEAD 718312bd75e6\n'
                 'branch refs/heads/task/kernel-convergence-design-prep\n'
                 '\n'
-            ).format(tmp_path.as_posix(), design_prep_path.as_posix())
+            )
         if tokens == ('status', '--short') and root == design_prep_path:
             return ' M .config/README.md\n'
         if tokens == ('status', '--short'):
@@ -170,7 +170,7 @@ def test_autonomy_coordination_status_uses_primary_root_for_storage_health(
     task_root.mkdir()
     (primary_root / '.git' / 'worktrees' / 'task-demo').mkdir(parents=True)
     (task_root / '.git').write_text(
-        'gitdir: {}/.git/worktrees/task-demo\n'.format(primary_root.as_posix()),
+        f'gitdir: {primary_root.as_posix()}/.git/worktrees/task-demo\n',
         encoding='utf-8',
     )
     preservation_root = tmp_path / 'preservation-primary'
@@ -187,15 +187,15 @@ def test_autonomy_coordination_status_uses_primary_root_for_storage_health(
         tokens = tuple(args)
         if tokens == ('worktree', 'list', '--porcelain'):
             return (
-                'worktree {}\n'
+                f'worktree {primary_root.as_posix()}\n'
                 'HEAD 820cbddaa111\n'
                 'branch refs/heads/dev\n'
                 '\n'
-                'worktree {}\n'
+                f'worktree {task_root.as_posix()}\n'
                 'HEAD 123456789abc\n'
                 'branch refs/heads/task/demo\n'
                 '\n'
-            ).format(primary_root.as_posix(), task_root.as_posix())
+            )
         if tokens == ('status', '--short'):
             return ''
         if tokens == ('rev-parse', '--abbrev-ref', 'HEAD'):

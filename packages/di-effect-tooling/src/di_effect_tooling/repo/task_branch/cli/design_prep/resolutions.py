@@ -109,7 +109,7 @@ def _run(args: object, *, current_root: Path) -> int:
 def _compact_counts(value: Mapping[str, object]) -> str:
     if not value:
         return '-'
-    return ','.join('{}:{}'.format(key, value[key]) for key in sorted(value))
+    return ','.join(f'{key}:{value[key]}' for key in sorted(value))
 
 
 def _mapping(value: object) -> Mapping[str, object]:

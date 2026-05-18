@@ -101,4 +101,4 @@ def build_evidence_bundle_id(transition_id: str, proof_set_ids: object = None) -
     """Build a stable evidence bundle id."""
     suffix = '__'.join(normalize_transition_runtime_tokens(proof_set_ids)) or 'proof'
     transition_token = normalize_transition_runtime_text(transition_id) or 'transition.unresolved'
-    return 'evidence.{}.{}'.format(transition_token, suffix)
+    return f'evidence.{transition_token}.{suffix}'

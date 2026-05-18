@@ -74,7 +74,7 @@ def external_governance_summary_lines(payload: Mapping[str, object]) -> Tuple[st
             payload.get('mode') or 'observe',
         ),
         'subjects: {}'.format(', '.join(_tokens(payload.get('subject_ids'))) or '(none)'),
-        'evidence_refs: {}'.format(len(evidence_refs)),
+        f'evidence_refs: {len(evidence_refs)}',
         'mutation: supported={} executed={}'.format(
             bool(runtime.get('mutation_supported')),
             bool(runtime.get('mutation_executed')),
@@ -88,7 +88,7 @@ def external_governance_summary_lines(payload: Mapping[str, object]) -> Tuple[st
         ),
     ]
     if evidence_refs:
-        lines.append('first_evidence_ref: {}'.format(evidence_refs[0]))
+        lines.append(f'first_evidence_ref: {evidence_refs[0]}')
     return tuple(lines)
 
 

@@ -269,16 +269,13 @@ def _artifact_payload(artifact: object) -> Mapping[str, object]:
 def _next_actions(*, profile_path: Path, plan: Optional[TransitionPlan]) -> Tuple[str, ...]:
     if plan is None:
         return ('resolve diagnostics before running transition plan',)
-    run_command = 'di-effect repo transition run --profile {} --mode {}'.format(
-        profile_path,
-        plan.mode,
-    )
+    run_command = f'di-effect repo transition run --profile {profile_path} --mode {plan.mode}'
     actions = [run_command]
     metadata = plan.metadata.to_dict()
     if 'apply' in _tokens(metadata.get('pack.effect_levels')) and _tokens(
         metadata.get('profile.command_refs')
     ):
-        actions.append('{} --effect-level apply --filesystem-runtime'.format(run_command))
+        actions.append(f'{run_command} --effect-level apply --filesystem-runtime')
     return tuple(actions)
 
 

@@ -106,12 +106,8 @@ def _path_name_shape_message(path: Path, context: str, config: dict) -> Optional
     if len(stem) <= max_stem_length and token_count <= max_token_count:
         return None
     return (
-        'Module name "{0}" is suffix-heavy ({1} tokens, {2} chars); use a subpackage '
-        'namespace, owner slice, or role membrane instead of a flat suffix chain'.format(
-            path.stem,
-            token_count,
-            len(stem),
-        )
+        f'Module name "{path.stem}" is suffix-heavy ({token_count} tokens, {len(stem)} chars); use a subpackage '
+        'namespace, owner slice, or role membrane instead of a flat suffix chain'
     )
 
 

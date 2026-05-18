@@ -41,7 +41,7 @@ class FilesystemProjectionPublisher:
         """Write one compact outcome projection and return its path ref."""
         output_dir = target_dir(self.root, self.sink_ref)
         output_dir.mkdir(parents=True, exist_ok=True)
-        output_path = output_dir / '{}.json'.format(safe_filename_token(outcome.run.run_id))
+        output_path = output_dir / f'{safe_filename_token(outcome.run.run_id)}.json'
         write_json(output_path, outcome_projection_payload(outcome))
         return str(output_path)
 

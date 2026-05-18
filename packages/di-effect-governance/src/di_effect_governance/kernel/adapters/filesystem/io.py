@@ -74,4 +74,4 @@ def truncate(value: object, limit: int) -> str:
     text = normalize_transition_runtime_text(value)
     if limit <= 0 or len(text) <= limit:
         return text
-    return '{}...<truncated>'.format(text[:limit])
+    return f'{text[:limit]}...<truncated>'

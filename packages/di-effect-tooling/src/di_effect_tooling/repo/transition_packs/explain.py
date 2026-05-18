@@ -300,7 +300,7 @@ def _capability_contract_warnings(
     for field_name in required_fields:
         if _profile_field_present(profile, pack, field_name):
             continue
-        warnings.append('profile missing required capability field: {}'.format(field_name))
+        warnings.append(f'profile missing required capability field: {field_name}')
     return tuple(warnings)
 
 
@@ -354,20 +354,20 @@ def _next_actions(
         pack_selection = _mapping(diagnostics.get('pack_selection'))
         if pack_selection.get('ambiguous'):
             matched = _summary_tokens(pack_selection.get('matched_pack_ids'))
-            actions.append('choose one pack with --pack from {}'.format(matched))
+            actions.append(f'choose one pack with --pack from {matched}')
         return tuple(actions)
     pack_id = pack.pack_id if pack is not None else transition_profile.pack_id
-    plan_command = 'di-effect repo transition plan --profile {}'.format(profile_path)
-    run_command = 'di-effect repo transition run --profile {} --mode {}'.format(
-        profile_path, transition_profile.mode
+    plan_command = f'di-effect repo transition plan --profile {profile_path}'
+    run_command = (
+        f'di-effect repo transition run --profile {profile_path} --mode {transition_profile.mode}'
     )
     if pack_id and not transition_profile.pack_id:
-        plan_command = '{} --pack {}'.format(plan_command, pack_id)
-        run_command = '{} --pack {}'.format(run_command, pack_id)
+        plan_command = f'{plan_command} --pack {pack_id}'
+        run_command = f'{run_command} --pack {pack_id}'
     actions = [plan_command, run_command]
     effect_levels = pack.effect_levels if pack is not None else ()
     if 'apply' in _tokens(effect_levels) and transition_profile.command_refs:
-        actions.append('{} --effect-level apply --filesystem-runtime'.format(run_command))
+        actions.append(f'{run_command} --effect-level apply --filesystem-runtime')
     return tuple(actions)
 
 
@@ -378,7 +378,7 @@ def _load_profile_mapping(path: Path) -> Mapping[str, object]:
 def _resolve_profile_kind(payload: Mapping[str, object], kind: str) -> str:
     selected_kind = _text(kind).lower() or TRANSITION_PROFILE_KIND_AUTO
     if selected_kind not in _PROFILE_KINDS:
-        message = 'unsupported transition profile kind: {}'.format(selected_kind)
+        message = f'unsupported transition profile kind: {selected_kind}'
         raise ValueError(message)
     if selected_kind != TRANSITION_PROFILE_KIND_AUTO:
         return selected_kind

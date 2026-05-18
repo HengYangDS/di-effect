@@ -164,8 +164,8 @@ def _agentic_context_payload(
         'profile_ref': profile_ref,
         'recommended_command': (
             'di-effect repo transition workcell --kind external-governance '
-            '--profile {} --effect-level apply --filesystem-runtime --capsule'
-        ).format(profile_ref),
+            f'--profile {profile_ref} --effect-level apply --filesystem-runtime --capsule'
+        ),
         'handoff_fields': [
             'project.profile_id',
             'project.root_refs',

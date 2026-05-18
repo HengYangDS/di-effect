@@ -221,7 +221,7 @@ def _build_runtime_outcome(
         proof_set_ids=runtime_plan.proof_set_ids,
         artifact_refs=[artifact.artifact_id for artifact in runtime_plan.artifacts],
         replay_commands=replay_commands,
-        summary='governance transition planned in {} mode'.format(mode),
+        summary=f'governance transition planned in {mode} mode',
         metadata={
             'runtime.scope': 'planning',
             'governance.intent_id': plan.intent.intent_id,
@@ -230,7 +230,7 @@ def _build_runtime_outcome(
     run = build_transition_run(
         plan=runtime_plan,
         status='succeeded',
-        backend_refs=['governance.runtime.planning', 'mode.{}'.format(mode)],
+        backend_refs=['governance.runtime.planning', f'mode.{mode}'],
         evidence_bundle=evidence,
         metadata={
             'runtime.scope': 'planning',
@@ -258,7 +258,7 @@ def _build_runtime_outcome(
 def _chronicle_event(*, transition_id: str, plan_id: str, mode: str) -> Mapping[str, object]:
     event_suffix = 'advised' if mode == 'advise' else 'observed'
     return {
-        'event': 'governance.transition.{}'.format(event_suffix),
+        'event': f'governance.transition.{event_suffix}',
         'transition_id': transition_id,
         'plan_id': plan_id,
         'mode': mode,

@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+from typing import Mapping
+from typing import Tuple
+
 from di_effect_contracts.repo.governance.kernel.errors import build_governance_error
 from di_effect_contracts.repo.governance.kernel.intents import build_governance_intent
 from di_effect_contracts.repo.governance.kernel.plans import build_governance_plan
@@ -22,37 +25,37 @@ from di_effect_governance.kernel.runtime_plans import build_governance_runtime_p
 
 
 class _StateScanner:
-    def scan_state(self, plan):
+    def scan_state(self, plan: object) -> Mapping[str, object]:
         return {'refs': ['scan://repo.kernel/changed-state']}
 
 
 class _ProofRunner:
-    def run_proofs(self, plan, evidence_bundle):
+    def run_proofs(self, plan: object, evidence_bundle: object) -> object:
         return Result.success(['proof://repo.kernel/layout'])
 
 
 class _EvidencePublisher:
-    def publish_evidence(self, evidence_bundle):
+    def publish_evidence(self, evidence_bundle: object) -> str:
         return 'evidence://repo.kernel/bundle'
 
 
 class _ChroniclePublisher:
-    def publish_chronicle(self, chronicle_event):
+    def publish_chronicle(self, chronicle_event: object) -> Tuple[str, ...]:
         return ('chronicle://repo.kernel/event',)
 
 
 class _ProjectionPublisher:
-    def publish_projection(self, outcome):
+    def publish_projection(self, outcome: object) -> Mapping[str, str]:
         return {'ref': 'projection://repo.kernel/view'}
 
 
 class _ExplodingProofRunner:
-    def run_proofs(self, plan, evidence_bundle):
+    def run_proofs(self, plan: object, evidence_bundle: object) -> object:
         raise RuntimeError('proof runner unavailable')
 
 
 class _FailingEvidencePublisher:
-    def publish_evidence(self, evidence_bundle):
+    def publish_evidence(self, evidence_bundle: object) -> object:
         return Result.failure(
             build_governance_error(
                 'adapter.evidence_denied',
@@ -62,7 +65,7 @@ class _FailingEvidencePublisher:
         )
 
 
-def _repo_kernel_subject():
+def _repo_kernel_subject() -> object:
     return build_governance_subject(
         subject_id='repo.kernel',
         owner_surface='system/tao.md',
@@ -70,7 +73,7 @@ def _repo_kernel_subject():
     )
 
 
-def _repo_kernel_intent():
+def _repo_kernel_intent() -> object:
     return build_governance_intent(
         stage='commit',
         subject_ids=['repo.kernel'],

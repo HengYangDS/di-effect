@@ -83,7 +83,7 @@ class PreservationGcResult:
 def default_preservation_root(primary_root: Path) -> Path:
     """Return the conventional off-repo preservation root for one primary checkout."""
     root = Path(primary_root).resolve()
-    return (root.parent / 'preservation-{}'.format(root.name)).resolve()
+    return (root.parent / f'preservation-{root.name}').resolve()
 
 
 def inspect_preservation_gc(

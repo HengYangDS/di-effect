@@ -66,7 +66,7 @@ def run_transition_profile_path(
     """Return a controlled transition run payload for one profile."""
     selected_mode = str(mode or '').strip().lower()
     if selected_mode and selected_mode not in _SUPPORTED_RUN_MODES:
-        message = 'unsupported controlled transition run mode: {}'.format(selected_mode)
+        message = f'unsupported controlled transition run mode: {selected_mode}'
         raise ValueError(message)
     plan_payload, plan = build_transition_plan_result(
         path,
@@ -150,11 +150,11 @@ def transition_run_summary_lines(payload: Mapping[str, object]) -> Tuple[str, ..
         ),
         'run: {}'.format(run.get('run_id') or '-'),
         'outcome: {}'.format(outcome.get('status') or '-'),
-        'transaction: {}'.format(_transaction_status(payload)),
+        f'transaction: {_transaction_status(payload)}',
         'mutation_preflight: {}'.format(
             _mapping(payload.get('mutation_preflight')).get('status') or 'blocked'
         ),
-        'side_effects: {}'.format(_side_effect_summary(payload)),
+        f'side_effects: {_side_effect_summary(payload)}',
     ]
     return tuple(lines)
 
@@ -429,7 +429,7 @@ def _side_effect_summary(payload: Mapping[str, object]) -> str:
         ('projection', bool(posture.get('did_publish_projection'))),
         ('mutation', bool(posture.get('did_mutate'))),
     )
-    return ' '.join('{}={}'.format(name, str(value).lower()) for name, value in values)
+    return ' '.join(f'{name}={str(value).lower()}' for name, value in values)
 
 
 def _local_runtime_payload(runtime_result: Mapping[str, object]) -> Mapping[str, object]:
@@ -489,7 +489,7 @@ def _transaction_status(payload: Mapping[str, object]) -> str:
     status = str(transaction.get('status') or '').strip()
     transaction_id = str(transaction.get('transaction_id') or '').strip()
     if status and transaction_id:
-        return '{} {}'.format(status, transaction_id)
+        return f'{status} {transaction_id}'
     return status or '-'
 
 

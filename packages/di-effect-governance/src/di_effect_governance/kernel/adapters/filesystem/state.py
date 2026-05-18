@@ -62,7 +62,7 @@ class FilesystemStateScanner:
             source_refs=self.source_refs,
             max_files=self.max_files,
         )
-        output_path = output_dir / '{}.json'.format(safe_filename_token(plan.plan_id))
+        output_path = output_dir / f'{safe_filename_token(plan.plan_id)}.json'
         write_json(output_path, payload)
         return str(output_path)
 

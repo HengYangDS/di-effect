@@ -52,7 +52,7 @@ class FilesystemEvidencePublisher:
 def evidence_filename(bundle_id: str) -> str:
     """Return the filename for one evidence bundle."""
     token = normalize_transition_runtime_text(bundle_id) or 'evidence'
-    return '{}.json'.format(safe_filename_token(token))
+    return f'{safe_filename_token(token)}.json'
 
 
 def evidence_payload(evidence_bundle: EvidenceBundle) -> Mapping[str, object]:

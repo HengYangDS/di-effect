@@ -112,7 +112,7 @@ def profile_check_summary_lines(payload: Mapping[str, object]) -> Tuple[str, ...
         lines.append('contract: {}'.format(contract.get('contract_id') or '-'))
     actions = _tokens(payload.get('next_actions'))
     if actions:
-        lines.append('next: {}'.format(actions[0]))
+        lines.append(f'next: {actions[0]}')
     return tuple(lines)
 
 

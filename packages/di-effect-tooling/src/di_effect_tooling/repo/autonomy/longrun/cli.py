@@ -273,9 +273,9 @@ def _emit_payload(
     for line in _summary_lines(payload, view):
         sys.stdout.write(line)
         sys.stdout.write('\n')
-    sys.stdout.write('checkpoint: {}\n'.format(checkpoint_path))
+    sys.stdout.write(f'checkpoint: {checkpoint_path}\n')
     if events_path is not None:
-        sys.stdout.write('events: {}\n'.format(events_path))
+        sys.stdout.write(f'events: {events_path}\n')
 
 
 def _view_from_namespace(namespace: argparse.Namespace) -> str:

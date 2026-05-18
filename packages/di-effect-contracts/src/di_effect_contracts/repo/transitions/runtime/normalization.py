@@ -46,7 +46,7 @@ def normalize_transition_runtime_mode(value: object) -> str:
     """Return one normalized transition run mode."""
     mode = normalize_transition_runtime_text(value).lower() or DEFAULT_PLAN_MODE
     if mode not in TRANSITION_RUN_MODES:
-        message = 'unsupported transition run mode: {}'.format(mode)
+        message = f'unsupported transition run mode: {mode}'
         raise ValueError(message)
     return mode
 
@@ -55,7 +55,7 @@ def normalize_transition_runtime_status(value: object, *, default: str) -> str:
     """Return one normalized transition runtime status."""
     status = normalize_transition_runtime_text(value).lower() or default
     if status not in TRANSITION_RUNTIME_STATUSES:
-        message = 'unsupported transition runtime status: {}'.format(status)
+        message = f'unsupported transition runtime status: {status}'
         raise ValueError(message)
     return status
 

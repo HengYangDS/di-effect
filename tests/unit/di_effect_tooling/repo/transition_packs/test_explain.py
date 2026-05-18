@@ -152,7 +152,7 @@ def test_transition_profile_explain_summary_is_compact(tmp_path: Path) -> None:
         explain_external_governance_profile_path(_write_profile(tmp_path))
     )
 
-    assert lines[0] == 'schema: {}'.format(TRANSITION_PROFILE_EXPLAIN_SCHEMA_VERSION)
+    assert lines[0] == f'schema: {TRANSITION_PROFILE_EXPLAIN_SCHEMA_VERSION}'
     assert 'status: ready' in lines
     assert 'profile: quant-fixture rail=governance mode=observe' in lines
     assert 'pack: governance' in lines

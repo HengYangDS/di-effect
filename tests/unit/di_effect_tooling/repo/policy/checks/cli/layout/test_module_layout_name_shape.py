@@ -28,7 +28,7 @@ def _schema() -> dict:
 
 
 def _module_path(name: str) -> Path:
-    return Path('packages') / 'demo' / '{0}.py'.format(name)
+    return Path('packages') / 'demo' / f'{name}.py'
 
 
 # ============================================================================

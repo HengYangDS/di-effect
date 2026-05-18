@@ -230,7 +230,7 @@ def _project_resolution_entry(
     selector_key = _selector_key(entry)
     errors = list(_strings(_sequence(entry.get('errors'))))
     if selector_key in duplicate_selectors:
-        errors.append('duplicate resolution selector: {}'.format(selector_key))
+        errors.append(f'duplicate resolution selector: {selector_key}')
     has_errors = bool(errors)
     matched_paths = tuple(path for path in terminal_paths if _resolution_matches_path(path, entry))
     applied = bool(matched_paths) and not has_errors
@@ -302,7 +302,7 @@ def _selector_key(entry: Mapping[str, object]) -> str:
     selector = str(entry.get('selector') or '')
     if not selector_kind or not selector:
         return ''
-    return '{}:{}'.format(selector_kind, selector)
+    return f'{selector_kind}:{selector}'
 
 
 def _resolution_matches_path(path: str, entry: Mapping[str, object]) -> bool:

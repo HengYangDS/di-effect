@@ -217,9 +217,7 @@ def _retirement_criteria(
         {
             'id': 'open_material_is_queued_or_deferred',
             'status': 'pass',
-            'reason': '{} entries remain as explicit queue/deferred/review disposition'.format(
-                open_disposition_count
-            ),
+            'reason': f'{open_disposition_count} entries remain as explicit queue/deferred/review disposition',
         },
         {
             'id': 'post_lts_material_non_executable',

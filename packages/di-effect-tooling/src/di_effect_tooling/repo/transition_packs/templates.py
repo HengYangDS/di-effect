@@ -76,7 +76,7 @@ def build_transition_profile_template(  # noqa: PLR0913
     profile = build_transition_profile(
         profile_id=profile_id
         or _text(scenario_defaults.get('profile_id'))
-        or 'profile.{}'.format(pack.pack_id),
+        or f'profile.{pack.pack_id}',
         rail=pack.rail,
         pack_id=pack.pack_id,
         mode=mode or pack.default_mode,
@@ -130,7 +130,7 @@ def transition_profile_template_summary_lines(
 
 def _default_subject_refs(pack: TransitionPackManifest) -> Tuple[str, ...]:
     subject_kind = pack.subject_kinds[0] if pack.subject_kinds else 'subject'
-    return ('{}.example'.format(subject_kind),)
+    return (f'{subject_kind}.example',)
 
 
 def _capability_contract_metadata(pack: TransitionPackManifest) -> Mapping[str, object]:

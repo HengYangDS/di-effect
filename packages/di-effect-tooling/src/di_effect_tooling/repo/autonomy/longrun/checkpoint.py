@@ -332,7 +332,7 @@ def _next_action_payload(
     if explicit:
         summary = explicit
     elif blockers:
-        summary = 'resolve blocker before continuing: {}'.format(blockers[0])
+        summary = f'resolve blocker before continuing: {blockers[0]}'
     elif evidence_gate.get('status') == 'missing':
         missing = _sequence(evidence_gate.get('missing_refs'))
         summary = 'collect required evidence before continuing: {}'.format(
@@ -402,7 +402,7 @@ def _normalize_phase_status(value: object) -> str:
 
 def _checkpoint_id(profile: str, generated_at: str) -> str:
     stamp = _normalize_token(generated_at, default='latest')
-    return 'longrun.{}.{}'.format(profile, stamp)
+    return f'longrun.{profile}.{stamp}'
 
 
 def _normalized_token_set(values: Sequence[str]) -> Tuple[str, ...]:

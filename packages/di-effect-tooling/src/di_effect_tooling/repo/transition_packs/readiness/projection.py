@@ -454,9 +454,7 @@ def _capsule_next_action(
             'autocontinue_allowed': True,
             'authority': 'advisory-readiness-context',
             'command': (
-                'di-effect repo transition readiness --capsule --slice {} --output json'.format(
-                    slice_id
-                )
+                f'di-effect repo transition readiness --capsule --slice {slice_id} --output json'
             ),
         }
     return {

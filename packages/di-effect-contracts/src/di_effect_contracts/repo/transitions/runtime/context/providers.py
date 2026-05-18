@@ -154,7 +154,7 @@ def build_transition_provider_membrane(
 def provider_membrane_id(pack_id: str) -> str:
     """Return a stable membrane id for one pack."""
     token = normalize_transition_runtime_text(pack_id) or 'pack.default'
-    return 'provider-membrane.{}'.format(token)
+    return f'provider-membrane.{token}'
 
 
 def provider_membrane_status(membrane: TransitionProviderMembrane) -> str:

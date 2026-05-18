@@ -9,7 +9,6 @@ Boundary: read-only path classification only; no worktree, branch, or file mutat
 # Imports
 # ============================================================================
 
-import os
 from pathlib import Path
 from typing import Dict
 from typing import Iterable
@@ -203,7 +202,7 @@ def _classification(
     if status_kind == 'deleted':
         return 'obsolete_or_rejected'
     sample = _text_sample(design_path)
-    if _contains_any_token('{}\n{}'.format(path_text, sample), _POST_LTS_TOKENS):
+    if _contains_any_token(f'{path_text}\n{sample}', _POST_LTS_TOKENS):
         return 'post_lts_deferred'
     if _top_level(path_text) in _DESIGN_TOP_LEVELS:
         return 'useful_design_fact'
@@ -296,7 +295,7 @@ def _top_level(path_text: str) -> str:
 
 
 def _extension(path_text: str) -> str:
-    basename = os.path.basename(str(path_text or ''))
+    basename = Path(str(path_text or '')).name
     if '.' not in basename:
         return ''
     return basename.rsplit('.', 1)[1].lower()

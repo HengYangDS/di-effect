@@ -115,7 +115,7 @@ class CapabilityPackContract:
         pack_id = normalize_transition_runtime_text(self.pack_id) or 'pack.default'
         rail = normalize_transition_runtime_text(self.rail).lower() or CAPABILITY_RAIL
         if rail != CAPABILITY_RAIL:
-            message = 'capability pack contract requires capability rail: {}'.format(rail)
+            message = f'capability pack contract requires capability rail: {rail}'
             raise ValueError(message)
         object.__setattr__(self, 'pack_id', pack_id)
         object.__setattr__(self, 'rail', rail)
@@ -212,7 +212,7 @@ def build_capability_pack_contract(
 def capability_pack_contract_id(pack_id: str) -> str:
     """Return the stable contract id for one capability pack."""
     token = normalize_transition_runtime_text(pack_id) or 'pack.default'
-    return 'capability-pack-contract.{}'.format(token)
+    return f'capability-pack-contract.{token}'
 
 
 def capability_pack_contract_status(contract: CapabilityPackContract) -> str:

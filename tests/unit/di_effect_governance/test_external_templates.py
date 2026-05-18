@@ -5,6 +5,9 @@
 # ============================================================================
 
 import json
+from pathlib import Path
+
+import pytest
 
 from di_effect_governance.kernel.external import template_cli
 from di_effect_governance.kernel.external.profiles import external_governance_profile_from_mapping
@@ -23,7 +26,7 @@ from di_effect_governance.kernel.external.templates import (
 # ============================================================================
 
 
-def test_external_governance_profile_template_is_loadable(tmp_path) -> None:
+def test_external_governance_profile_template_is_loadable(tmp_path: Path) -> None:
     payload = build_external_governance_profile_template(
         profile_id='external-quant',
         subject_ids=['project.quant.model'],
@@ -48,7 +51,9 @@ def test_external_governance_profile_template_is_loadable(tmp_path) -> None:
     assert '--capsule' in payload['agentic_context']['recommended_command']
 
 
-def test_external_governance_template_cli_emits_json(capsys) -> None:
+def test_external_governance_template_cli_emits_json(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
     exit_code = template_cli.main(
         [
             '--profile-id',
@@ -68,12 +73,14 @@ def test_external_governance_template_cli_emits_json(capsys) -> None:
     assert payload['agentic_context']['subject_refs'] == ['project.quant.model']
 
 
-def test_external_governance_template_cli_emits_summary(capsys) -> None:
+def test_external_governance_template_cli_emits_summary(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
     exit_code = template_cli.main(['--output', 'summary'])
 
     assert exit_code == 0
     output = capsys.readouterr().out
-    assert 'schema: {}'.format(EXTERNAL_GOVERNANCE_TEMPLATE_SCHEMA_VERSION) in output
+    assert f'schema: {EXTERNAL_GOVERNANCE_TEMPLATE_SCHEMA_VERSION}' in output
     assert 'profile: external-project repo_kind=python mode=observe' in output
     assert 'agentic_context: transition-workcell-capsule' in output
     assert 'unsupported: provider_execution,provider_persistence,mutation' in output

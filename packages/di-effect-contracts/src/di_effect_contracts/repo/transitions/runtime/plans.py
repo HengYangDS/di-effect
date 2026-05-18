@@ -102,4 +102,4 @@ def build_transition_plan(
 def build_transition_plan_id(transition_id: str, *, mode: str = DEFAULT_PLAN_MODE) -> str:
     """Build a stable transition plan id."""
     transition_token = normalize_transition_runtime_text(transition_id) or 'transition.unresolved'
-    return 'plan.{}.{}'.format(transition_token, normalize_transition_runtime_mode(mode))
+    return f'plan.{transition_token}.{normalize_transition_runtime_mode(mode)}'

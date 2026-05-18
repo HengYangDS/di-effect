@@ -8,6 +8,8 @@ import shutil
 import sys
 from pathlib import Path
 
+import pytest
+
 from di_effect_governance.kernel.external.cli import main
 from tests._json import load_json_mapping_file
 from tests._json import parse_json_mapping_text
@@ -43,7 +45,7 @@ def _write_profile(tmp_path: Path) -> Path:
             },
             'proof': {
                 'proof_set_ids': ['unit'],
-                'commands': ['{} -c "print(123)"'.format(sys.executable)],
+                'commands': [f'{sys.executable} -c "print(123)"'],
             },
             'evidence_sink': {
                 'sink_id': 'local-json',
@@ -62,7 +64,7 @@ def _write_profile(tmp_path: Path) -> Path:
 
 def test_external_governance_cli_runs_profile_with_filesystem_runtime(
     tmp_path: Path,
-    capsys,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     profile_path = _write_profile(tmp_path)
 
@@ -105,7 +107,7 @@ def test_external_governance_cli_runs_profile_with_filesystem_runtime(
 
 def test_external_governance_cli_can_emit_compact_summary(
     tmp_path: Path,
-    capsys,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     profile_path = _write_profile(tmp_path)
 
@@ -131,7 +133,7 @@ def test_external_governance_cli_can_emit_compact_summary(
 
 def test_external_governance_cli_runs_tracked_example_profile(
     tmp_path: Path,
-    capsys,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     fixture_root = (
         Path(__file__).resolve().parents[3]
@@ -143,7 +145,7 @@ def test_external_governance_cli_runs_tracked_example_profile(
     shutil.copytree(str(fixture_root), str(project_root))
     profile_path = project_root / 'governance-profile.json'
     payload = load_json_mapping_file(profile_path)
-    command = '{} -c "print(123)"'.format(sys.executable)
+    command = f'{sys.executable} -c "print(123)"'
     payload['project']['command_surfaces'] = [command]
     payload['proof']['commands'] = [command]
     write_json_mapping_file(profile_path, payload)

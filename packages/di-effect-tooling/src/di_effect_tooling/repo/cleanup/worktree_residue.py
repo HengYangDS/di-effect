@@ -275,7 +275,7 @@ def _sibling_repo_named_dirs(
     registered = {str(item or '').strip() for item in registered_paths if str(item or '').strip()}
     preservation_name = default_preservation_root(root).name
     rows = []
-    for child in sorted(parent.glob('{}*'.format(root.name)), key=lambda item: item.name):
+    for child in sorted(parent.glob(f'{root.name}*'), key=lambda item: item.name):
         if not child.is_dir():
             continue
         resolved = _safe_resolve(child).as_posix()

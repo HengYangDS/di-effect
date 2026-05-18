@@ -61,7 +61,7 @@ def _write_local_apply_profile(tmp_path: Path) -> Path:
             root_refs=['.'],
             subject_refs=['pipeline.quant.factor_model'],
             proof_set_ids=['pipeline-unit'],
-            command_refs=['{} -c "print(123)"'.format(sys.executable)],
+            command_refs=[f'{sys.executable} -c "print(123)"'],
             evidence_sink_refs=['var/evidence/local-transition'],
         ),
     )
@@ -81,7 +81,7 @@ def _write_external_governance_profile(tmp_path: Path) -> Path:
                 'profile_id': 'external-quant',
                 'repo_kind': 'python',
                 'root_refs': ['.'],
-                'command_surfaces': ['{} -c "print(123)"'.format(sys.executable)],
+                'command_surfaces': [f'{sys.executable} -c "print(123)"'],
             },
             'subjects': {
                 'subject_ids': ['project.quant.model'],
@@ -93,7 +93,7 @@ def _write_external_governance_profile(tmp_path: Path) -> Path:
             },
             'proof': {
                 'proof_set_ids': ['unit'],
-                'commands': ['{} -c "print(123)"'.format(sys.executable)],
+                'commands': [f'{sys.executable} -c "print(123)"'],
             },
             'evidence_sink': {
                 'sink_id': 'local-json',

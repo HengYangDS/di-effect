@@ -35,15 +35,15 @@ def test_worktree_residue_audit_classifies_registered_git_and_empty_siblings(
     def _git_command(root: Path, args: object) -> str:
         if tuple(args) == ('worktree', 'list', '--porcelain'):
             return (
-                'worktree {}\n'
+                f'worktree {primary_root.as_posix()}\n'
                 'HEAD 820cbddaa111\n'
                 'branch refs/heads/dev\n'
                 '\n'
-                'worktree {}\n'
+                f'worktree {task_root.as_posix()}\n'
                 'HEAD 123456789abc\n'
                 'branch refs/heads/task/demo\n'
                 '\n'
-            ).format(primary_root.as_posix(), task_root.as_posix())
+            )
         return ''
 
     monkeypatch.setattr(module, '_git_command', _git_command)
@@ -77,9 +77,7 @@ def test_worktree_residue_apply_removes_only_empty_non_git_siblings(
     monkeypatch.setattr(
         module,
         '_git_command',
-        lambda _root, _args: 'worktree {}\nbranch refs/heads/dev\n\n'.format(
-            primary_root.as_posix()
-        ),
+        lambda _root, _args: f'worktree {primary_root.as_posix()}\nbranch refs/heads/dev\n\n',
     )
 
     result = module.run_worktree_residue_cleanup(primary_root, apply=True)
@@ -102,14 +100,12 @@ def test_worktree_residue_process_reference_blocks_empty_sibling_deletion(
     monkeypatch.setattr(
         module,
         'list_process_snapshot',
-        lambda: [(123, 'python worker.py {}'.format(empty_residue.resolve().as_posix()))],
+        lambda: [(123, f'python worker.py {empty_residue.resolve().as_posix()}')],
     )
     monkeypatch.setattr(
         module,
         '_git_command',
-        lambda _root, _args: 'worktree {}\nbranch refs/heads/dev\n\n'.format(
-            primary_root.as_posix()
-        ),
+        lambda _root, _args: f'worktree {primary_root.as_posix()}\nbranch refs/heads/dev\n\n',
     )
 
     result = module.run_worktree_residue_cleanup(primary_root, apply=True)

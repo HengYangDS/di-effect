@@ -41,7 +41,7 @@ def normalize_transition_profile_scenario(value: object) -> str:
     """Return one known profile scenario id."""
     scenario_id = str(value or '').strip().lower() or TRANSITION_PROFILE_SCENARIO_GENERIC
     if scenario_id not in TRANSITION_PROFILE_SCENARIOS:
-        message = 'unsupported transition profile scenario: {}'.format(scenario_id)
+        message = f'unsupported transition profile scenario: {scenario_id}'
         raise ValueError(message)
     return scenario_id
 

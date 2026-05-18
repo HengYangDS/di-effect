@@ -67,13 +67,13 @@ def test_design_prep_ledger_locates_retained_worktree(
         tokens = tuple(args)
         if tokens == ('worktree', 'list', '--porcelain'):
             return (
-                'worktree {}\n'
+                f'worktree {primary_root.as_posix()}\n'
                 'branch refs/heads/dev\n'
                 '\n'
-                'worktree {}\n'
+                f'worktree {design_root.as_posix()}\n'
                 'branch refs/heads/task/kernel-convergence-design-prep\n'
                 '\n'
-            ).format(primary_root.as_posix(), design_root.as_posix())
+            )
         if tokens == ('status', '--short') and root == design_root:
             return ' M rules/coordination.md\n'
         return ''

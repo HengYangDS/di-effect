@@ -141,6 +141,6 @@ def write_command_result(
     """Write one command-result JSON payload and return its path ref."""
     output_dir = target_dir(root, sink_ref)
     output_dir.mkdir(parents=True, exist_ok=True)
-    output_path = output_dir / '{}.{}.json'.format(safe_filename_token(plan_id), index)
+    output_path = output_dir / f'{safe_filename_token(plan_id)}.{index}.json'
     write_json(output_path, command_result)
     return str(output_path)

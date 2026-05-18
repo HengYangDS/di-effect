@@ -75,8 +75,8 @@ def test_transition_pack_catalog_filters_capability_rail() -> None:
 def test_transition_pack_summary_is_compact() -> None:
     lines = transition_pack_summary_lines(transition_pack_catalog_payload(pack_id='governance'))
 
-    assert lines[0] == 'schema: {}'.format(TRANSITION_PACK_CATALOG_SCHEMA_VERSION)
-    assert lines[1] == 'model: {}'.format(TRANSITION_PACK_MENTAL_MODEL)
+    assert lines[0] == f'schema: {TRANSITION_PACK_CATALOG_SCHEMA_VERSION}'
+    assert lines[1] == f'model: {TRANSITION_PACK_MENTAL_MODEL}'
     assert lines[2] == 'scope: discovery-only'
     assert lines[3] == 'packs: 1'
     assert lines[4].startswith('- governance [governance] mode=observe')

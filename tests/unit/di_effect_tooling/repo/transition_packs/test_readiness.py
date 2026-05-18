@@ -83,7 +83,7 @@ def test_transition_readiness_filters_capability_rail() -> None:
 def test_transition_readiness_summary_is_compact() -> None:
     lines = transition_readiness_summary_lines(transition_readiness_payload(pack_id='governance'))
 
-    assert lines[0] == 'schema: {}'.format(TRANSITION_READINESS_SCHEMA_VERSION)
+    assert lines[0] == f'schema: {TRANSITION_READINESS_SCHEMA_VERSION}'
     assert lines[3] == 'read_only: true'
     assert lines[4] == 'packs: 1 governance=1 capability=0'
     assert 'unsupported_runtime:' in lines[7]
@@ -131,7 +131,7 @@ def test_transition_readiness_capsule_summary_is_bounded() -> None:
         transition_readiness_capsule_payload(slice_id='mutation-gate-promotion')
     )
 
-    assert lines[0] == 'schema: {}'.format(TRANSITION_READINESS_CAPSULE_SCHEMA_VERSION)
+    assert lines[0] == f'schema: {TRANSITION_READINESS_CAPSULE_SCHEMA_VERSION}'
     assert lines[1] == 'scope: dual-rail-next-slice-capsule'
     assert lines[3] == 'slice: mutation-gate-promotion rail=governance'
     assert 'unsupported_runtime:' in lines[5]

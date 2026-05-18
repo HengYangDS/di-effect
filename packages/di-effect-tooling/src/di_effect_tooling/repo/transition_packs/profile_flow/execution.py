@@ -48,7 +48,7 @@ def normalize_transition_effect_level(value: object) -> str:
     """Return one normalized transition execution effect level."""
     level = str(value or '').strip().lower() or DEFAULT_TRANSITION_EFFECT_LEVEL
     if level not in TRANSITION_EXECUTION_LEVELS:
-        message = 'unsupported transition effect level: {}'.format(level)
+        message = f'unsupported transition effect level: {level}'
         raise ValueError(message)
     return level
 
@@ -57,7 +57,7 @@ def normalize_transition_runtime_closure(value: object) -> str:
     """Return one normalized transition runtime closure."""
     closure = str(value or '').strip().lower() or TRANSITION_RUNTIME_CLOSURE_PROJECTION_ONLY
     if closure not in TRANSITION_RUNTIME_CLOSURES:
-        message = 'unsupported transition runtime closure: {}'.format(closure)
+        message = f'unsupported transition runtime closure: {closure}'
         raise ValueError(message)
     return closure
 
@@ -151,7 +151,7 @@ def _blocked_reasons(
         reasons.append('transition plan is unavailable')
     if effect_level not in supported_levels:
         pack_id = str(pack.get('pack_id') or 'selected pack').strip()
-        reasons.append('effect level {} is not supported by {}'.format(effect_level, pack_id))
+        reasons.append(f'effect level {effect_level} is not supported by {pack_id}')
     if effect_level == 'apply' and effect_level in supported_levels:
         if runtime_closure != TRANSITION_RUNTIME_CLOSURE_LOCAL_FILESYSTEM:
             reasons.append('apply requires explicit local filesystem runtime')
@@ -167,7 +167,7 @@ def _blocked_reasons(
             'projection_write',
         ):
             if action in unsupported_actions:
-                reasons.append('{} remains unsupported for this pack'.format(action))
+                reasons.append(f'{action} remains unsupported for this pack')
     return tuple(reasons)
 
 
@@ -240,12 +240,12 @@ def _side_effects(
     planned = effect_level == 'apply' and not blocked
     payload = {}
     for field_name in _SIDE_EFFECT_FIELDS:
-        payload['will_{}'.format(field_name)] = _will_side_effect(
+        payload[f'will_{field_name}'] = _will_side_effect(
             field_name,
             planned=planned,
             runtime_closure=runtime_closure,
         )
-        payload['did_{}'.format(field_name)] = False
+        payload[f'did_{field_name}'] = False
     return payload
 
 
@@ -285,7 +285,7 @@ def _step(name: str, status: str) -> Mapping[str, object]:
 
 def _transaction_id(plan: Mapping[str, object], effect_level: str) -> str:
     plan_id = str(plan.get('plan_id') or '').strip() or 'plan.transition.unresolved'
-    return 'tx.{}.{}'.format(plan_id, effect_level)
+    return f'tx.{plan_id}.{effect_level}'
 
 
 def _diagnostic_message(

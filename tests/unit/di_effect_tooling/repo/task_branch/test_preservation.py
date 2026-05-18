@@ -24,7 +24,7 @@ def _write_task_entry(
 ) -> Path:
     task_dir = preservation_root / batch / task
     write_text_fixture(task_dir / 'branch-head.txt', head + '\n')
-    write_text_fixture(task_dir / '{}.bundle'.format(task), payload)
+    write_text_fixture(task_dir / f'{task}.bundle', payload)
     write_text_fixture(preservation_root / batch / 'README.txt', 'batch\n')
     return task_dir
 

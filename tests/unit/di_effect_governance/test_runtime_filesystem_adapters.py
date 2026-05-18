@@ -57,7 +57,7 @@ def test_filesystem_state_scanner_writes_bounded_snapshot(tmp_path: Path) -> Non
 
 
 def test_command_proof_runner_writes_command_result(tmp_path: Path) -> None:
-    command = '{} -c "print(123)"'.format(sys.executable)
+    command = f'{sys.executable} -c "print(123)"'
     plan = build_transition_plan(
         plan_id='plan.demo',
         transition_contract={'subject_ids': ['project.model']},
@@ -83,7 +83,7 @@ def test_command_proof_runner_writes_command_result(tmp_path: Path) -> None:
 
 
 def test_command_proof_runner_returns_governance_error_on_failure(tmp_path: Path) -> None:
-    command = '{} -c "import sys; sys.exit(7)"'.format(sys.executable)
+    command = f'{sys.executable} -c "import sys; sys.exit(7)"'
     plan = build_transition_plan(
         plan_id='plan.demo',
         transition_contract={'subject_ids': ['project.model']},
@@ -217,7 +217,7 @@ def test_governance_runtime_can_publish_all_filesystem_runtime_refs(
     source_dir = tmp_path / 'src'
     source_dir.mkdir()
     (source_dir / 'model.py').write_text('VALUE = 1\n', encoding='utf-8')
-    command = '{} -c "print(123)"'.format(sys.executable)
+    command = f'{sys.executable} -c "print(123)"'
     subject = build_governance_subject(
         subject_id='repo.kernel',
         owner_surface='src',

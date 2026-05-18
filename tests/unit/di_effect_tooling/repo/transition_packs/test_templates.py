@@ -87,7 +87,7 @@ def test_transition_profile_template_summary_is_compact() -> None:
         build_transition_profile_template(pack_id='governance')
     )
 
-    assert lines[0] == 'schema: {}'.format(TRANSITION_PROFILE_TEMPLATE_SCHEMA_VERSION)
+    assert lines[0] == f'schema: {TRANSITION_PROFILE_TEMPLATE_SCHEMA_VERSION}'
     assert 'scenario: generic' in lines
     assert 'pack: governance' in lines
     assert 'contract: -' in lines

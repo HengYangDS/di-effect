@@ -432,7 +432,7 @@ def _sibling_di_effect_residue(
     parent = root.resolve().parent
     registered = {str(item or '').strip() for item in registered_paths if str(item or '').strip()}
     rows = []
-    for child in sorted(parent.glob('{}*'.format(root.name)), key=lambda item: item.name):
+    for child in sorted(parent.glob(f'{root.name}*'), key=lambda item: item.name):
         if not child.is_dir():
             continue
         resolved = _safe_resolve(child).as_posix()

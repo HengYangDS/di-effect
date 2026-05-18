@@ -65,11 +65,9 @@ def select_transition_pack(
             'pack_selection': selection,
         }
     if requested_pack_id and selected_rail:
-        warning = 'no current pack matches rail {} and pack {}'.format(
-            selected_rail, requested_pack_id
-        )
+        warning = f'no current pack matches rail {selected_rail} and pack {requested_pack_id}'
     elif requested_pack_id:
-        warning = 'unknown transition pack: {}'.format(requested_pack_id)
+        warning = f'unknown transition pack: {requested_pack_id}'
     else:
         warning = 'no current pack matches rail {}'.format(selected_rail or '-')
     return {'pack': None, 'warnings': (warning,), 'pack_selection': selection}
