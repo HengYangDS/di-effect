@@ -207,6 +207,7 @@ All Docs
    ../planning/cutover/co-002-cross-dialog-continuity-protocol
    ../planning/cutover/co-003-execution-checkpoint-log-template
    ../planning/cutover/co-011-operational-closeout-pilot-checklist-and-dry-run
+   ../planning/design-prep/terminal-absorption
    ../planning/ecosystem/archive/authority-lock-gitlab-single-master-plan
    ../planning/ecosystem/archive/enterprise-agentic-full-picture-blueprint
    ../planning/ecosystem/archive/enterprise-agentic-master-execution-plan
