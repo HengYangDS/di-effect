@@ -24,6 +24,7 @@ UNSUPPORTED_GATE_A_MODES = ('block', 'auto', 'mutation', 'rollback')
 
 _ADAPTER_METADATA_KEYS = (
     ('scanner', 'scanner.refs'),
+    ('advice', 'advice.refs'),
     ('proof', 'proof.refs'),
     ('evidence', 'evidence.refs'),
     ('chronicle', 'chronicle.refs'),
@@ -112,6 +113,7 @@ def _runtime_payload(
         'block_supported': False,
         'auto_supported': False,
         'rollback_supported': False,
+        'advice_produced': bool(_tokens(adapter_refs.get('advice'))),
         'proof_executed': bool(run_metadata.get('proof.executed')),
         'evidence_written': bool(_tokens(adapter_refs.get('evidence'))),
         'chronicle_written': bool(_tokens(adapter_refs.get('chronicle'))),

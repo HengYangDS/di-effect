@@ -29,6 +29,11 @@ class _StateScanner:
         return {'refs': ['scan://repo.kernel/changed-state']}
 
 
+class _AdviceProducer:
+    def produce_advice(self, plan: object, evidence_bundle: object) -> Mapping[str, object]:
+        return {'refs': ['advice://repo.kernel/recommendation']}
+
+
 class _ProofRunner:
     def run_proofs(self, plan: object, evidence_bundle: object) -> object:
         return Result.success(['proof://repo.kernel/layout'])
@@ -193,6 +198,7 @@ def test_governance_transition_runtime_invokes_optional_runtime_adapters() -> No
         GovernanceEffectEnv(subject_resolver=lambda _intent: [subject]),
         runtime_adapters=GovernanceRuntimeAdapters(
             state_scanner=_StateScanner(),
+            advice_producer=_AdviceProducer(),
             proof_runner=_ProofRunner(),
             evidence_publisher=_EvidencePublisher(),
             chronicle_publisher=_ChroniclePublisher(),
@@ -206,6 +212,7 @@ def test_governance_transition_runtime_invokes_optional_runtime_adapters() -> No
     outcome = result.unwrap()
     assert outcome.evidence_bundle.evidence_refs == (
         'scan://repo.kernel/changed-state',
+        'advice://repo.kernel/recommendation',
         'proof://repo.kernel/layout',
         'evidence://repo.kernel/bundle',
         'chronicle://repo.kernel/event',
@@ -215,14 +222,32 @@ def test_governance_transition_runtime_invokes_optional_runtime_adapters() -> No
         'governance.runtime.planning',
         'mode.observe',
         'governance.adapter.scanner',
+        'governance.adapter.advice',
         'governance.adapter.proof',
         'governance.adapter.evidence',
         'governance.adapter.chronicle',
         'governance.adapter.projection',
     )
     assert outcome.run.metadata.to_dict()['scanner.executed'] is True
+    assert outcome.run.metadata.to_dict()['advice.executed'] is True
     assert outcome.run.metadata.to_dict()['proof.executed'] is True
+    assert outcome.metadata.to_dict()['advice.refs'] == ('advice://repo.kernel/recommendation',)
     assert outcome.metadata.to_dict()['projection.refs'] == ('projection://repo.kernel/view',)
+
+
+def test_governance_transition_runtime_missing_adapter_method_returns_governance_error() -> None:
+    subject = _repo_kernel_subject()
+    runtime = GovernanceTransitionRuntime(
+        GovernanceEffectEnv(subject_resolver=lambda _intent: [subject]),
+        runtime_adapters=GovernanceRuntimeAdapters(advice_producer=object()),
+    )
+
+    result = runtime.run_intent(_repo_kernel_intent(), mode='observe')
+
+    assert result.is_failure()
+    assert result.error.code == 'governance.runtime_adapter_failure'
+    assert result.error.stage == 'advise'
+    assert tuple(result.error.details.to_dict()['methods']) == ('produce_advice', 'advise')
 
 
 def test_governance_transition_runtime_adapter_exception_returns_governance_error() -> None:

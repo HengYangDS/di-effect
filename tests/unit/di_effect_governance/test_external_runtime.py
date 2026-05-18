@@ -50,6 +50,11 @@ class _ExternalStateScanner:
         return {'refs': ['scan://quant-repo/changed-scope']}
 
 
+class _ExternalAdviceProducer:
+    def advise(self, plan: object, evidence_bundle: object) -> Mapping[str, object]:
+        return {'ref': 'advice://quant-repo/review'}
+
+
 class _ExternalEvidencePublisher:
     def publish_evidence(self, evidence_bundle: object) -> str:
         return 'evidence://quant-repo/governance'
@@ -123,6 +128,7 @@ def test_run_external_governance_profile_accepts_optional_runtime_adapters() -> 
         mode='observe',
         runtime_adapters=GovernanceRuntimeAdapters(
             state_scanner=_ExternalStateScanner(),
+            advice_producer=_ExternalAdviceProducer(),
             evidence_publisher=_ExternalEvidencePublisher(),
         ),
     )
@@ -131,12 +137,15 @@ def test_run_external_governance_profile_accepts_optional_runtime_adapters() -> 
     outcome = result.unwrap()
     assert outcome.evidence_bundle.evidence_refs == (
         'scan://quant-repo/changed-scope',
+        'advice://quant-repo/review',
         'evidence://quant-repo/governance',
     )
     assert outcome.run.backend_refs == (
         'governance.runtime.planning',
         'mode.observe',
         'governance.adapter.scanner',
+        'governance.adapter.advice',
         'governance.adapter.evidence',
     )
     assert outcome.run.metadata.to_dict()['mutation.executed'] is False
+    assert outcome.metadata.to_dict()['advice.refs'] == ('advice://quant-repo/review',)

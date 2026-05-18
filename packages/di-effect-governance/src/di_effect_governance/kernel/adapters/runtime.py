@@ -2,8 +2,8 @@
 
 Responsibility: invoke optional observe/advise governance runtime adapters and merge their refs.
 Usage: import from ``GovernanceTransitionRuntime`` after the planning outcome exists.
-Boundary: adapter invocation and outcome reconstruction only; no built-in scanners, proof runners,
-Chronicle writers, projection publishers, mutation, or rollback behavior.
+Boundary: adapter invocation and outcome reconstruction only; no built-in scanners, advice
+producers, proof runners, Chronicle writers, projection publishers, mutation, or rollback behavior.
 """
 
 # ============================================================================
@@ -46,6 +46,7 @@ class GovernanceRuntimeAdapters:
     """Optional observe/advise governance runtime adapter set."""
 
     state_scanner: object = None
+    advice_producer: object = None
     proof_runner: object = None
     evidence_publisher: object = None
     chronicle_publisher: object = None
@@ -57,6 +58,10 @@ class GovernanceRuntimeAdapterResult:
     """Normalized refs emitted by optional runtime adapters."""
 
     scanner_refs: Tuple[str, ...] = field(
+        factory=tuple,
+        converter=normalize_transition_runtime_tokens,
+    )
+    advice_refs: Tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
@@ -91,6 +96,15 @@ def run_governance_runtime_adapters(
     )
     if scanner.is_failure():
         return scanner
+    advice = _invoke_adapter(
+        adapters.advice_producer,
+        ('produce_advice', 'advise'),
+        outcome.run.plan,
+        outcome.evidence_bundle,
+        stage='advise',
+    )
+    if advice.is_failure():
+        return advice
     proof = _invoke_adapter(
         adapters.proof_runner,
         ('run_proofs', 'run'),
@@ -127,6 +141,7 @@ def run_governance_runtime_adapters(
     return Result.success(
         GovernanceRuntimeAdapterResult(
             scanner_refs=_refs_from_result(scanner.unwrap()),
+            advice_refs=_refs_from_result(advice.unwrap()),
             proof_refs=_refs_from_result(proof.unwrap()),
             evidence_refs=_refs_from_result(evidence.unwrap()),
             chronicle_refs=_refs_from_result(chronicle.unwrap()),
@@ -146,6 +161,7 @@ def apply_governance_runtime_adapter_result(
     merged_evidence_refs = _merge_tokens(
         evidence.evidence_refs,
         adapter_result.scanner_refs,
+        adapter_result.advice_refs,
         adapter_result.proof_refs,
         adapter_result.evidence_refs,
         adapter_result.chronicle_refs,
@@ -166,6 +182,7 @@ def apply_governance_runtime_adapter_result(
     run_metadata.update(
         {
             'scanner.executed': bool(adapter_result.scanner_refs),
+            'advice.executed': bool(adapter_result.advice_refs),
             'proof.executed': bool(adapter_result.proof_refs),
             'evidence_publisher.executed': bool(adapter_result.evidence_refs),
             'chronicle_publisher.executed': bool(adapter_result.chronicle_refs),
@@ -186,6 +203,7 @@ def apply_governance_runtime_adapter_result(
     outcome_metadata.update(
         {
             'scanner.refs': adapter_result.scanner_refs,
+            'advice.refs': adapter_result.advice_refs,
             'proof.refs': adapter_result.proof_refs,
             'evidence.refs': adapter_result.evidence_refs,
             'chronicle.refs': adapter_result.chronicle_refs,
@@ -279,6 +297,8 @@ def _adapter_backend_refs(adapter_result: GovernanceRuntimeAdapterResult) -> Tup
     refs = []
     if adapter_result.scanner_refs:
         refs.append('governance.adapter.scanner')
+    if adapter_result.advice_refs:
+        refs.append('governance.adapter.advice')
     if adapter_result.proof_refs:
         refs.append('governance.adapter.proof')
     if adapter_result.evidence_refs:
