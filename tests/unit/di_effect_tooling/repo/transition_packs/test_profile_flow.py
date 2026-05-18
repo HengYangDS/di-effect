@@ -296,6 +296,23 @@ def test_controlled_transition_run_local_filesystem_apply_writes_evidence(
     assert Path(advice_refs[0]).parent.name == 'advice'
     assert Path(state_refs[0]).exists()
     assert Path(advice_refs[0]).exists()
+    context_refs = payload['transition_context_refs']
+    assert len(context_refs['workcell_refs']) == 1
+    assert len(context_refs['capsule_refs']) == 1
+    workcell_ref = Path(context_refs['workcell_refs'][0])
+    capsule_ref = Path(context_refs['capsule_refs'][0])
+    assert workcell_ref.parent.name == 'workcells'
+    assert capsule_ref.parent.name == 'capsules'
+    assert workcell_ref.exists()
+    assert capsule_ref.exists()
+    assert payload['local_runtime']['workcell_refs'] == context_refs['workcell_refs']
+    assert payload['local_runtime']['capsule_refs'] == context_refs['capsule_refs']
+    persisted_workcell = _json_payload(load_json_mapping_file(workcell_ref))
+    persisted_capsule = _json_payload(load_json_mapping_file(capsule_ref))
+    assert persisted_workcell['schema_version'] == 'di-effect.transition-workcell.v1'
+    assert persisted_workcell['state_refs'] == state_refs
+    assert persisted_capsule['schema_version'] == 'di-effect.transition-context-capsule.v1'
+    assert persisted_capsule['deep_context_refs']['workcell_refs'] == context_refs['workcell_refs']
     assert payload['execution']['side_effects']['will_proof'] is True
     assert payload['execution']['side_effects']['will_provider'] is False
     assert payload['runtime_posture']['did_scan_state'] is True
@@ -427,8 +444,19 @@ def test_transition_context_capsule_projects_observe_advise_refs(
     workcell = run_payload['transition_workcell']
     assert capsule['state_refs'] == workcell['state_refs']
     assert capsule['advice_refs'] == workcell['advice_refs']
+    assert (
+        capsule['deep_context_refs']['workcell_refs']
+        == run_payload['transition_context_refs']['workcell_refs']
+    )
+    assert (
+        capsule['deep_context_refs']['capsule_refs']
+        == run_payload['transition_context_refs']['capsule_refs']
+    )
     assert len(capsule['state_refs']) == 1
     assert len(capsule['advice_refs']) == 1
+    assert 'context_refs: workcell=1 capsule=1' in transition_context_capsule_summary_lines(
+        run_payload
+    )
     assert 'observe_advise_refs: state=1 advice=1' in transition_context_capsule_summary_lines(
         run_payload
     )
@@ -567,5 +595,6 @@ def test_controlled_transition_run_cli_can_apply_with_filesystem_runtime(
     output = capsys.readouterr().out
     assert 'status: succeeded' in output
     assert 'runtime_closure: local-filesystem' in output
+    assert 'context_refs: workcell=1 capsule=1' in output
     assert 'state=true advice=true' in output
     assert 'side_effects: proof=true provider=false evidence=true chronicle=true' in output

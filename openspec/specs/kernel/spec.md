@@ -708,6 +708,8 @@ consumption.
   proof ids, evidence refs, and runtime closure
 - AND it MUST expose role-specific state and advice refs when those artifacts were produced by the
   local observe/advise runtime
+- AND the run payload MUST include refs to persisted workcell and capsule artifacts written under
+  the selected local evidence sink
 - AND its semantics MUST mark state scanning, advice production, proof, evidence, Chronicle, and
   projection as executed
 - AND its semantics MUST mark provider execution, provider persistence, and mutation as not executed
@@ -726,6 +728,8 @@ consumption.
 - THEN the runtime MUST emit a smaller transition context capsule with rail, pack, profile, mode,
   effect level, runtime closure, subjects, contracts, proof set ids, evidence refs, state/advice
   refs, state/advice execution flags, provider membrane status, mutation status, and next action
+- AND local filesystem apply capsules MUST include deep-context refs to the persisted workcell
+  artifact when that ref exists
 - AND the capsule MUST NOT change run authority or imply provider execution, mutation, rollback,
   block mode, or auto mode
 

@@ -41,6 +41,9 @@ from di_effect_tooling.repo.transition_packs.profile_flow.mutation.preflight imp
 from di_effect_tooling.repo.transition_packs.profile_flow.planning import (
     build_transition_plan_result,
 )
+from di_effect_tooling.repo.transition_packs.profile_flow.runtime.context_artifacts import (
+    publish_transition_context_artifacts,
+)
 from di_effect_tooling.repo.transition_packs.profile_flow.runtime.local_filesystem import (
     run_local_transition_filesystem_runtime,
 )
@@ -53,6 +56,10 @@ TRANSITION_RUN_SCHEMA_VERSION = 'di-effect.transition-run.v1'
 TRANSITION_CONTEXT_CAPSULE_SCHEMA_VERSION = 'di-effect.transition-context-capsule.v1'
 TRANSITION_RUN_SCOPE = 'controlled-transaction-run'
 _SUPPORTED_RUN_MODES = ('observe', 'advise')
+_TRANSITION_CONTEXT_REFS_EMPTY = {
+    'workcell_refs': [],
+    'capsule_refs': [],
+}
 
 # ============================================================================
 # Public API
@@ -139,6 +146,7 @@ def transition_run_summary_lines(payload: Mapping[str, object]) -> Tuple[str, ..
     selected = _mapping(payload.get('selected'))
     run = _mapping(payload.get('run'))
     outcome = _mapping(payload.get('outcome'))
+    context_refs = _mapping(payload.get('transition_context_refs'))
     lines = [
         'schema: {}'.format(payload.get('schema_version') or TRANSITION_RUN_SCHEMA_VERSION),
         'scope: {}'.format(payload.get('scope') or TRANSITION_RUN_SCOPE),
@@ -159,6 +167,10 @@ def transition_run_summary_lines(payload: Mapping[str, object]) -> Tuple[str, ..
         'mutation_preflight: {}'.format(
             _mapping(payload.get('mutation_preflight')).get('status') or 'blocked'
         ),
+        'context_refs: workcell={} capsule={}'.format(
+            len(_sequence(context_refs.get('workcell_refs'))),
+            len(_sequence(context_refs.get('capsule_refs'))),
+        ),
         f'side_effects: {_side_effect_summary(payload)}',
     ]
     return tuple(lines)
@@ -173,6 +185,7 @@ def transition_context_capsule(payload: Mapping[str, object]) -> Mapping[str, ob
     mutation_preflight = _mapping(payload.get('mutation_preflight'))
     provider_membrane = _mapping(payload.get('provider_membrane'))
     semantics = _mapping(workcell.get('semantics'))
+    context_refs = _mapping(payload.get('transition_context_refs'))
     return {
         'schema_version': TRANSITION_CONTEXT_CAPSULE_SCHEMA_VERSION,
         'scope': 'transition-agent-context-capsule',
@@ -223,6 +236,8 @@ def transition_context_capsule(payload: Mapping[str, object]) -> Mapping[str, ob
         ),
         'deep_context_refs': {
             'profile_path': _mapping(payload.get('plan_payload')).get('profile_path') or '',
+            'workcell_refs': list(_sequence(context_refs.get('workcell_refs'))),
+            'capsule_refs': list(_sequence(context_refs.get('capsule_refs'))),
             'workcell_schema': workcell.get('schema_version') or '',
             'chronicle_event': workcell.get('chronicle_event') or {},
         },
@@ -237,6 +252,7 @@ def transition_context_capsule_summary_lines(
     provider_membrane = _mapping(capsule.get('provider_membrane'))
     semantics = _mapping(capsule.get('semantics'))
     next_action = _mapping(capsule.get('next_action'))
+    deep_context_refs = _mapping(capsule.get('deep_context_refs'))
     return (
         'schema: {}'.format(
             capsule.get('schema_version') or TRANSITION_CONTEXT_CAPSULE_SCHEMA_VERSION
@@ -256,6 +272,10 @@ def transition_context_capsule_summary_lines(
         'subjects: {}'.format(_summary_tokens(capsule.get('subject_refs'))),
         'proofs: {}'.format(_summary_tokens(capsule.get('proof_set_ids'))),
         'evidence_refs: {}'.format(len(_sequence(capsule.get('evidence_refs')))),
+        'context_refs: workcell={} capsule={}'.format(
+            len(_sequence(deep_context_refs.get('workcell_refs'))),
+            len(_sequence(deep_context_refs.get('capsule_refs'))),
+        ),
         'observe_advise_refs: state={} advice={}'.format(
             len(_sequence(capsule.get('state_refs'))),
             len(_sequence(capsule.get('advice_refs'))),
@@ -294,7 +314,7 @@ def _run_payload(
 ) -> Mapping[str, object]:
     selected = _mapping(plan_payload.get('selected'))
     posture = _runtime_posture(execution=execution, run=run, outcome=outcome)
-    return {
+    payload = {
         'schema_version': TRANSITION_RUN_SCHEMA_VERSION,
         'scope': TRANSITION_RUN_SCOPE,
         'status': status,
@@ -318,9 +338,21 @@ def _run_payload(
             execution=execution,
         ),
         'local_runtime': _local_runtime_payload(runtime_result),
+        'transition_context_refs': dict(_TRANSITION_CONTEXT_REFS_EMPTY),
         'diagnostics': plan_payload.get('diagnostics') or {},
         'plan_payload': plan_payload,
     }
+    context_refs = publish_transition_context_artifacts(
+        payload=payload,
+        runtime_result=runtime_result,
+        capsule_builder=transition_context_capsule,
+    )
+    if context_refs:
+        payload['transition_context_refs'] = context_refs
+        local_runtime = dict(_mapping(payload.get('local_runtime')))
+        local_runtime.update(context_refs)
+        payload['local_runtime'] = local_runtime
+    return payload
 
 
 def _run_record(run: Optional[TransitionRun]) -> Mapping[str, object]:
@@ -466,6 +498,8 @@ def _local_runtime_payload(runtime_result: Mapping[str, object]) -> Mapping[str,
         'status': runtime_result.get('status') or 'unknown',
         'root': runtime_result.get('root') or '',
         'sink_ref': runtime_result.get('sink_ref') or '',
+        'workcell_refs': [],
+        'capsule_refs': [],
         'error': runtime_result.get('error') or {},
     }
 
