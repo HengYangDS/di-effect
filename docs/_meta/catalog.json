@@ -34,7 +34,11 @@
       "description": "Data platform guides and operations",
       "entry_point": "docs/guides/data-platform/README.md",
       "entries": [
-        "docs/guides/data-platform/README.md"
+        "docs/guides/data-platform/README.md",
+        "docs/guides/data-platform/data-platform-overview.md",
+        "docs/guides/data-platform/ir-execution-architecture.md",
+        "docs/guides/data-platform/governance-observability.md",
+        "docs/guides/data-platform/quant-platform-blueprint.md"
       ]
     },
     {
@@ -68,8 +72,7 @@
       "entries": [
         "rules/agents/agents.md",
         "rules/agents/coordination.md",
-        "rules/agents/autonomy.md",
-        "docs/guides/reference/quant-private-fund-agent-operating-model.md"
+        "rules/agents/autonomy.md"
       ]
     },
     {
@@ -2370,7 +2373,7 @@
       "path": "planning/design-prep/terminal-absorption.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 9308,
+      "size_bytes": 9671,
       "knowledge_class": "procedural",
       "authority": "canonical",
       "render": "sphinx",

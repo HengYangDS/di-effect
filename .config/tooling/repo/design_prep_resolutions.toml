@@ -385,6 +385,31 @@ resolved_by = "agentic-design-prep-meta-root-config-residue"
 date = "2026-05-18"
 
 [[resolution]]
+path = "docs/_meta/collections.toml"
+decision = "absorbed"
+reason = "Retained design-prep collection metadata contained useful data-platform navigation hints, but also removed current architecture/decision entries and referenced missing files; current dev absorbed only existing data-platform documents and removed one stale missing agent collection entry."
+evidence = [
+  "docs/_meta/collections.toml",
+  "docs/_meta/catalog.json",
+  "packages/di-effect-tooling/src/di_effect_tooling/docs/artifacts/catalog.py",
+  "tests/unit/di_effect_tooling/docs/test_catalog.py",
+]
+resolved_by = "agentic-design-prep-docs-metadata-control"
+date = "2026-05-18"
+
+[[resolution]]
+path = "docs/_meta/redirects.toml"
+decision = "rejected"
+reason = "Retained design-prep redirects expand to a large migration-era table whose targets mostly do not exist in current dev; current redirects.toml stays authoritative and the retained table remains evidence-only."
+evidence = [
+  "docs/_meta/redirects.toml",
+  "packages/di-effect-tooling/src/di_effect_tooling/docs/normalize/semantic_links.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/docs/governance/integrity/redirect_mapping_duplication.py",
+]
+resolved_by = "agentic-design-prep-docs-metadata-control"
+date = "2026-05-18"
+
+[[resolution]]
 path = ".aiassistant/rules/repo-baseline.md"
 decision = "rejected"
 reason = "Retained design-prep copy points to retired script entrypoints; current dev already carries canonical di-effect command-plane guidance."

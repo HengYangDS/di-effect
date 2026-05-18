@@ -129,6 +129,11 @@ superseded by capability-local `capability.toml` files, and the retained repo-ro
 the current v3 parser-backed root contract while pre-admitting absent future roots and the retired
 `scripts/` root.
 
+The 2026-05-18 docs metadata-control closeout absorbs only valid `docs/_meta/collections.toml`
+data-platform collection hints whose documents exist in current `dev`. It also removes a stale
+missing agent collection entry. The retained `docs/_meta/redirects.toml` variant is rejected because
+its bulk redirect table points mostly at absent migration-era targets.
+
 ---
 
 ## P312 Deferred Pack

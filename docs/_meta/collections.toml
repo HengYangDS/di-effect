@@ -1,7 +1,7 @@
 [metadata]
 version = 1
 owner = "architecture-committee"
-updated = "2026-05-14"
+updated = "2026-05-18"
 description = "Portal navigation collections. Each collection groups documents for a specific audience or topic."
 
 [[collection]]
@@ -37,6 +37,10 @@ description = "Data platform guides and operations"
 entry_point = "docs/guides/data-platform/README.md"
 entries = [
   "docs/guides/data-platform/README.md",
+  "docs/guides/data-platform/data-platform-overview.md",
+  "docs/guides/data-platform/ir-execution-architecture.md",
+  "docs/guides/data-platform/governance-observability.md",
+  "docs/guides/data-platform/quant-platform-blueprint.md",
 ]
 
 [[collection]]
@@ -71,7 +75,6 @@ entries = [
   "rules/agents/agents.md",
   "rules/agents/coordination.md",
   "rules/agents/autonomy.md",
-  "docs/guides/reference/quant-private-fund-agent-operating-model.md",
 ]
 
 [[collection]]
