@@ -175,6 +175,7 @@ All Docs
    ../operations/blueprint/bp-026-tao-system-full-landing-plan
    ../operations/blueprint/bp-027-dual-rail-transition-runtime-closure
    ../operations/blueprint/bp-032-convergence-velocity-and-close-first-execution-protocol
+   ../operations/blueprint/bp-033-final-dual-rail-architecture-and-roadmap
    ../operations/ci-checklist
    ../operations/ci-contract
    ../operations/closeout/kernel-convergence-closeout
