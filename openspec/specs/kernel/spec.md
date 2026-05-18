@@ -725,8 +725,8 @@ consumption.
   local observe/advise runtime
 - AND the run payload MUST include refs to persisted workcell and capsule artifacts written under
   the selected local evidence sink
-- AND its semantics MUST mark state scanning, advice production, evidence, Chronicle, and
-  projection as executed
+- AND its semantics MUST mark state scanning, advice production, evidence, Chronicle, and projection
+  as executed
 - AND its semantics MUST mark proof as executed only when proof refs were produced by local proof
   commands
 - AND its semantics MUST mark provider execution, provider persistence, and mutation as not executed
