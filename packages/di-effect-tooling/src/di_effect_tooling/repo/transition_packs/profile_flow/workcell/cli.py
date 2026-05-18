@@ -13,8 +13,10 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from typing import Mapping
 from typing import Optional
 from typing import Sequence
+from typing import cast
 
 from di_effect_contracts.repo.transitions.runtime.context.workcells import (
     transition_workcell_summary_lines,
@@ -27,6 +29,12 @@ from di_effect_tooling.repo.transition_packs.profile_flow.running import run_tra
 from di_effect_tooling.repo.transition_packs.profile_flow.running import transition_context_capsule
 from di_effect_tooling.repo.transition_packs.profile_flow.running import (
     transition_context_capsule_summary_lines,
+)
+from di_effect_tooling.repo.transition_packs.profile_flow.workcell.advice import (
+    transition_advice_card,
+)
+from di_effect_tooling.repo.transition_packs.profile_flow.workcell.advice import (
+    transition_advice_summary_lines,
 )
 
 # ============================================================================
@@ -59,16 +67,13 @@ def main(
     except (OSError, TypeError, ValueError) as exc:
         _emit_error('transition workcell invalid', exc)
         return 2
-    output_payload = (
-        transition_context_capsule(payload)
-        if namespace.capsule
-        else payload.get('transition_workcell') or {}
-    )
+    output_payload = _output_payload(payload, capsule=namespace.capsule, advice=namespace.advice)
     if namespace.output == 'summary':
-        lines = (
-            transition_context_capsule_summary_lines(payload)
-            if namespace.capsule
-            else transition_workcell_summary_lines(output_payload)
+        lines = _summary_lines(
+            payload,
+            output_payload,
+            capsule=namespace.capsule,
+            advice=namespace.advice,
         )
         sys.stdout.write('\n'.join(lines))
         sys.stdout.write('\n')
@@ -87,6 +92,33 @@ def main(
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _output_payload(
+    payload: Mapping[str, object],
+    *,
+    capsule: bool,
+    advice: bool,
+) -> Mapping[str, object]:
+    if advice:
+        return transition_advice_card(payload)
+    if capsule:
+        return transition_context_capsule(payload)
+    return _mapping(payload.get('transition_workcell'))
+
+
+def _summary_lines(
+    payload: Mapping[str, object],
+    output_payload: Mapping[str, object],
+    *,
+    capsule: bool,
+    advice: bool,
+) -> Sequence[str]:
+    if advice:
+        return transition_advice_summary_lines(payload)
+    if capsule:
+        return transition_context_capsule_summary_lines(payload)
+    return transition_workcell_summary_lines(output_payload)
 
 
 def _parser(command_name: str) -> argparse.ArgumentParser:
@@ -125,10 +157,16 @@ def _parser(command_name: str) -> argparse.ArgumentParser:
         choices=('summary', 'json'),
         help='Output format.',
     )
-    parser.add_argument(
+    view_group = parser.add_mutually_exclusive_group()
+    view_group.add_argument(
         '--capsule',
         action='store_true',
         help='Emit the smaller agent-facing transition context capsule.',
+    )
+    view_group.add_argument(
+        '--advice',
+        action='store_true',
+        help='Emit the bounded actionable advice card from local advice refs.',
     )
     parser.add_argument(
         '--allow-warnings',
@@ -141,6 +179,12 @@ def _parser(command_name: str) -> argparse.ArgumentParser:
         help='Return zero when the controlled transaction blocks before side effects.',
     )
     return parser
+
+
+def _mapping(value: object) -> Mapping[str, object]:
+    if isinstance(value, Mapping):
+        return cast(Mapping[str, object], value)
+    return {}
 
 
 def _emit_error(reason: str, exc: BaseException) -> None:

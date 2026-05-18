@@ -34,6 +34,12 @@ from di_effect_tooling.repo.transition_packs.profile_flow.running import (
     transition_context_capsule_summary_lines,
 )
 from di_effect_tooling.repo.transition_packs.profile_flow.selection import select_transition_pack
+from di_effect_tooling.repo.transition_packs.profile_flow.workcell.advice import (
+    transition_advice_card,
+)
+from di_effect_tooling.repo.transition_packs.profile_flow.workcell.advice import (
+    transition_advice_summary_lines,
+)
 from di_effect_tooling.repo.transition_packs.templates import build_transition_profile_template
 from tests._json import load_json_mapping_file
 from tests._json import parse_json_mapping_text
@@ -462,6 +468,38 @@ def test_transition_context_capsule_projects_observe_advise_refs(
     )
 
 
+def test_transition_advice_card_reads_actionable_advice_refs(
+    tmp_path: Path,
+) -> None:
+    run_payload = _json_payload(
+        run_transition_profile_path(
+            _write_local_apply_profile(tmp_path),
+            effect_level='apply',
+            filesystem_runtime=True,
+        )
+    )
+
+    card = _json_payload(transition_advice_card(run_payload))
+
+    advice_refs = run_payload['transition_workcell']['advice_refs']
+    assert card['schema_version'] == 'di-effect.transition-advice-card.v1'
+    assert card['status'] == 'ready'
+    assert card['advice_refs'] == advice_refs
+    assert card['advice_ref_count'] == 1
+    assert card['action_row_count'] == 2
+    assert card['omitted_action_rows'] == 0
+    assert card['next_action']['kind'] == 'replay-local-proof-command'
+    assert card['next_action']['next_command']
+    assert card['next_action']['requires_human'] is True
+    assert card['next_action']['autocontinue_allowed'] is False
+    assert card['rows'][0]['advice_ref'] == advice_refs[0]
+    assert card['rows'][0]['evidence_anchor']
+    assert 'provider_execution' in card['rows'][0]['unsupported_actions']
+    assert 'next_action: Replay the declared local proof command before escalation.' in (
+        transition_advice_summary_lines(run_payload)
+    )
+
+
 def test_transition_workcell_cli_can_emit_capsule_json(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
@@ -504,6 +542,31 @@ def test_transition_workcell_cli_can_emit_apply_summary(
     assert 'observe_advise_refs: state=1 advice=1' in output
     assert 'provider_membrane: status=local-closure-only' in output
     assert 'side_effects: proof=true provider=false evidence=true' in output
+
+
+def test_transition_workcell_cli_can_emit_advice_summary(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    exit_code = workcell_cli.main(
+        [
+            '--profile',
+            str(_write_local_apply_profile(tmp_path)),
+            '--effect-level',
+            'apply',
+            '--filesystem-runtime',
+            '--advice',
+        ]
+    )
+
+    assert exit_code == 0
+    output = capsys.readouterr().out
+    assert 'schema: di-effect.transition-advice-card.v1' in output
+    assert 'status: ready' in output
+    assert 'advice_refs: 1 unreadable=0' in output
+    assert 'action_rows: 2 omitted=0' in output
+    assert 'next_action: Replay the declared local proof command before escalation.' in output
+    assert 'human_confirmation: true' in output
 
 
 def test_transition_mutation_preflight_is_fail_closed(
