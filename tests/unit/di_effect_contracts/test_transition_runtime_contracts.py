@@ -297,7 +297,11 @@ def test_transition_workcell_projects_plan_run_outcome_semantics() -> None:
         run=run,
         status='succeeded',
         chronicle_event={'event': 'transition.local.apply'},
-        metadata={'evidence.refs': ('evidence://bundle',)},
+        metadata={
+            'scanner.refs': ('state://snapshot',),
+            'advice.refs': ('advice://actionable',),
+            'evidence.refs': ('evidence://bundle',),
+        },
     )
 
     workcell = build_transition_workcell(
@@ -317,6 +321,10 @@ def test_transition_workcell_projects_plan_run_outcome_semantics() -> None:
     assert workcell['profile_id'] == 'quant.local'
     assert workcell['subject_refs'] == ['pipeline.quant']
     assert workcell['contract_refs'] == ['pipeline-ir']
+    assert workcell['state_refs'] == ['state://snapshot']
+    assert workcell['advice_refs'] == ['advice://actionable']
+    assert workcell['semantics']['state_did_scan'] is True
+    assert workcell['semantics']['advice_did_run'] is True
     assert workcell['semantics']['proof_did_run'] is True
     assert workcell['semantics']['evidence_did_write'] is True
     assert workcell['semantics']['provider_execution_supported'] is False

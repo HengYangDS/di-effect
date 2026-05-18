@@ -61,6 +61,8 @@ def build_transition_workcell(
         'artifact_refs': [artifact.artifact_id for artifact in plan.artifacts],
         'proof_set_ids': list(plan.proof_set_ids),
         'evidence_refs': list(evidence.evidence_refs) if evidence is not None else [],
+        'state_refs': list(_tokens(outcome_metadata.get('scanner.refs'))),
+        'advice_refs': list(_tokens(outcome_metadata.get('advice.refs'))),
         'chronicle_event': outcome.chronicle_event.to_dict() if outcome is not None else {},
         'provider_membrane': _mapping(execution.get('provider_membrane')),
         'semantics': {
@@ -117,6 +119,10 @@ def transition_workcell_summary_lines(workcell: Mapping[str, object]) -> tuple:
         'contracts: {}'.format(_summary_tokens(workcell.get('contract_refs'))),
         'proofs: {}'.format(_summary_tokens(workcell.get('proof_set_ids'))),
         'evidence_refs: {}'.format(len(_tokens(workcell.get('evidence_refs')))),
+        'observe_advise_refs: state={} advice={}'.format(
+            len(_tokens(workcell.get('state_refs'))),
+            len(_tokens(workcell.get('advice_refs'))),
+        ),
         'observe_advise: state={} advice={}'.format(
             str(bool(semantics.get('state_did_scan'))).lower(),
             str(bool(semantics.get('advice_did_run'))).lower(),

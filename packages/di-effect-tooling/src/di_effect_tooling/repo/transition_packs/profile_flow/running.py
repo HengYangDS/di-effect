@@ -189,6 +189,8 @@ def transition_context_capsule(payload: Mapping[str, object]) -> Mapping[str, ob
         'contract_refs': list(_sequence(workcell.get('contract_refs'))),
         'proof_set_ids': list(_sequence(workcell.get('proof_set_ids'))),
         'evidence_refs': list(_sequence(workcell.get('evidence_refs'))),
+        'state_refs': list(_sequence(workcell.get('state_refs'))),
+        'advice_refs': list(_sequence(workcell.get('advice_refs'))),
         'provider_membrane': {
             'status': provider_membrane.get('status') or 'provider-blocked',
             'provider_execution_supported': bool(
@@ -254,6 +256,10 @@ def transition_context_capsule_summary_lines(
         'subjects: {}'.format(_summary_tokens(capsule.get('subject_refs'))),
         'proofs: {}'.format(_summary_tokens(capsule.get('proof_set_ids'))),
         'evidence_refs: {}'.format(len(_sequence(capsule.get('evidence_refs')))),
+        'observe_advise_refs: state={} advice={}'.format(
+            len(_sequence(capsule.get('state_refs'))),
+            len(_sequence(capsule.get('advice_refs'))),
+        ),
         'provider_membrane: status={} provider={} mutation={}'.format(
             provider_membrane.get('status') or 'provider-blocked',
             bool(provider_membrane.get('provider_execution_supported')),

@@ -706,6 +706,8 @@ consumption.
 - WHEN the run payload is rendered as JSON
 - THEN `transition_workcell` MUST include the selected rail, pack, profile, subject refs, contracts,
   proof ids, evidence refs, and runtime closure
+- AND it MUST expose role-specific state and advice refs when those artifacts were produced by the
+  local observe/advise runtime
 - AND its semantics MUST mark state scanning, advice production, proof, evidence, Chronicle, and
   projection as executed
 - AND its semantics MUST mark provider execution, provider persistence, and mutation as not executed
@@ -723,7 +725,7 @@ consumption.
 - WHEN the caller requests the capsule view
 - THEN the runtime MUST emit a smaller transition context capsule with rail, pack, profile, mode,
   effect level, runtime closure, subjects, contracts, proof set ids, evidence refs, state/advice
-  execution flags, provider membrane status, mutation status, and next action
+  refs, state/advice execution flags, provider membrane status, mutation status, and next action
 - AND the capsule MUST NOT change run authority or imply provider execution, mutation, rollback,
   block mode, or auto mode
 

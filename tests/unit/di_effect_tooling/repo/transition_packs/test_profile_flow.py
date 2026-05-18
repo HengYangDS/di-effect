@@ -24,6 +24,9 @@ from di_effect_tooling.repo.transition_packs.profile_flow.planning import (
 )
 from di_effect_tooling.repo.transition_packs.profile_flow.running import run_transition_profile_path
 from di_effect_tooling.repo.transition_packs.profile_flow.running import transition_context_capsule
+from di_effect_tooling.repo.transition_packs.profile_flow.running import (
+    transition_context_capsule_summary_lines,
+)
 from di_effect_tooling.repo.transition_packs.profile_flow.selection import select_transition_pack
 from di_effect_tooling.repo.transition_packs.templates import build_transition_profile_template
 from tests._json import load_json_mapping_file
@@ -254,6 +257,14 @@ def test_controlled_transition_run_local_filesystem_apply_writes_evidence(
     assert payload['transition_workcell']['semantics']['advice_did_run'] is True
     assert payload['transition_workcell']['semantics']['proof_did_run'] is True
     assert payload['transition_workcell']['semantics']['mutation_did_run'] is False
+    state_refs = payload['transition_workcell']['state_refs']
+    advice_refs = payload['transition_workcell']['advice_refs']
+    assert len(state_refs) == 1
+    assert len(advice_refs) == 1
+    assert Path(state_refs[0]).parent.name == 'state'
+    assert Path(advice_refs[0]).parent.name == 'advice'
+    assert Path(state_refs[0]).exists()
+    assert Path(advice_refs[0]).exists()
     assert payload['execution']['side_effects']['will_proof'] is True
     assert payload['execution']['side_effects']['will_provider'] is False
     assert payload['runtime_posture']['did_scan_state'] is True
@@ -356,11 +367,34 @@ def test_transition_context_capsule_projects_workcell_for_agent_handoff(
     assert capsule['profile_id'] == 'quant-pipeline'
     assert capsule['subject_refs'] == ['pipeline.quant.factor_model']
     assert capsule['contract_refs'] == ['pipeline-ir']
+    assert capsule['state_refs'] == []
+    assert capsule['advice_refs'] == []
     assert capsule['provider_membrane']['status'] == 'provider-blocked'
     assert capsule['provider_membrane']['mutation_supported'] is False
     assert capsule['semantics']['mutation_did_run'] is False
     assert capsule['mutation_gate']['status'] == 'blocked'
     assert capsule['next_action']['kind'] == 'continue'
+
+
+def test_transition_context_capsule_projects_observe_advise_refs(
+    tmp_path: Path,
+) -> None:
+    run_payload = run_transition_profile_path(
+        _write_local_apply_profile(tmp_path),
+        effect_level='apply',
+        filesystem_runtime=True,
+    )
+
+    capsule = transition_context_capsule(run_payload)
+
+    workcell = run_payload['transition_workcell']
+    assert capsule['state_refs'] == workcell['state_refs']
+    assert capsule['advice_refs'] == workcell['advice_refs']
+    assert len(capsule['state_refs']) == 1
+    assert len(capsule['advice_refs']) == 1
+    assert 'observe_advise_refs: state=1 advice=1' in transition_context_capsule_summary_lines(
+        run_payload
+    )
 
 
 def test_transition_workcell_cli_can_emit_capsule_json(
@@ -402,6 +436,7 @@ def test_transition_workcell_cli_can_emit_apply_summary(
     output = capsys.readouterr().out
     assert 'schema: di-effect.transition-workcell.v1' in output
     assert 'observe_advise: state=true advice=true' in output
+    assert 'observe_advise_refs: state=1 advice=1' in output
     assert 'provider_membrane: status=local-closure-only' in output
     assert 'side_effects: proof=true provider=false evidence=true' in output
 
