@@ -143,16 +143,19 @@ def test_design_prep_terminal_applies_tracked_resolution_overrides(
     monkeypatch.setattr(module, '_git_command', lambda _root, _args: '')
     monkeypatch.setattr(
         module,
-        'load_design_prep_resolution_overrides',
-        lambda _root, **_kwargs: {
-            'docs/fact.md': {
+        'load_design_prep_resolution_rules',
+        lambda _root, **_kwargs: (
+            {
+                'path': 'docs/fact.md',
+                'selector_kind': 'path',
+                'selector': 'docs/fact.md',
                 'decision': 'rejected',
                 'reason': 'superseded',
                 'evidence': ('docs/fact.md',),
                 'resolved_by': 'test',
                 'date': '2026-05-17',
-            }
-        },
+            },
+        ),
     )
 
     payload = module.build_design_prep_terminal_account(primary_root)
@@ -160,6 +163,56 @@ def test_design_prep_terminal_applies_tracked_resolution_overrides(
     assert payload['disposition_counts']['closed_rejected'] == 1
     assert 'queued_design_fact' not in payload['disposition_counts']
     assert payload['resolution_counts']['rejected'] == 1
+    assert payload['entries'][0]['resolution_decision'] == 'rejected'
+
+
+def test_design_prep_terminal_applies_prefix_resolution_rules(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    primary_root = tmp_path / 'repo'
+    design_root = tmp_path / 'design-prep'
+    primary_root.mkdir()
+    design_root.mkdir()
+    monkeypatch.setattr(
+        module,
+        'build_design_prep_extraction_ledger',
+        lambda _primary_root, **_kwargs: {
+            'schema_version': 'di-effect.design-prep-extraction-ledger.v1',
+            'primary_root': primary_root.as_posix(),
+            'design_prep_root': design_root.as_posix(),
+            'design_prep_branch': 'task/kernel-convergence-design-prep',
+            'present': True,
+            'entry_count': 2,
+            'summary': {'classification_counts': {'py36_compatible_candidate': 2}},
+            'entries': (
+                _entry('scripts/checks/check_doc.py', 'py36_compatible_candidate', True),
+                _entry('packages/current.py', 'py36_compatible_candidate', True),
+            ),
+        },
+    )
+    monkeypatch.setattr(module, '_git_command', lambda _root, _args: '')
+    monkeypatch.setattr(
+        module,
+        'load_design_prep_resolution_rules',
+        lambda _root, **_kwargs: (
+            {
+                'path_prefix': 'scripts/',
+                'selector_kind': 'path_prefix',
+                'selector': 'scripts/',
+                'decision': 'rejected',
+                'reason': 'retired executable surface',
+                'evidence': ('AGENTS.md',),
+                'resolved_by': 'test',
+                'date': '2026-05-18',
+            },
+        ),
+    )
+
+    payload = module.build_design_prep_terminal_account(primary_root)
+
+    assert payload['disposition_counts']['closed_rejected'] == 1
+    assert payload['disposition_counts']['queued_py36_candidate'] == 1
     assert payload['entries'][0]['resolution_decision'] == 'rejected'
 
 

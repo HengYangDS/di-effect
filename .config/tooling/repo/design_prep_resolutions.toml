@@ -8,6 +8,29 @@ owner = "architecture-committee"
 updated = "2026-05-18"
 
 [[resolution]]
+path_prefix = "scripts/"
+decision = "rejected"
+reason = "Retained design-prep top-level scripts are a retired executable surface; current dev routes governed checks and workflows through package-owned di-effect command-plane modules instead of restoring a parallel scripts tree."
+evidence = [
+  "AGENTS.md",
+  "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/catalog.json",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli",
+]
+resolved_by = "agentic-design-prep-scope-resolution"
+date = "2026-05-18"
+
+[[resolution]]
+path_prefix = "openspec/changes/archive/"
+decision = "rejected"
+reason = "Retained design-prep archived OpenSpec material is historical branch-local state; current dev archive and live specs are the lifecycle authority and should not be overwritten from the quarry."
+evidence = [
+  "openspec/changes/README.md",
+  "openspec/specs/change-lifecycle/spec.md",
+]
+resolved_by = "agentic-design-prep-scope-resolution"
+date = "2026-05-18"
+
+[[resolution]]
 path = ".aiassistant/rules/repo-baseline.md"
 decision = "rejected"
 reason = "Retained design-prep copy points to retired script entrypoints; current dev already carries canonical di-effect command-plane guidance."

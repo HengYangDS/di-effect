@@ -25,8 +25,9 @@ from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.process.commands.results.access import command_stdout
 from di_effect_tooling.repo.task_branch.design_prep.resolutions import disposition_for_resolution
 from di_effect_tooling.repo.task_branch.design_prep.resolutions import (
-    load_design_prep_resolution_overrides,
+    load_design_prep_resolution_rules,
 )
+from di_effect_tooling.repo.task_branch.design_prep.resolutions import resolution_for_path
 from di_effect_tooling.repo.task_branch.design_prep_ledger import (
     build_design_prep_extraction_ledger,
 )
@@ -68,12 +69,12 @@ def build_design_prep_terminal_account(
         max_entries=-1,
     )
     all_entries = [_mapping(entry) for entry in _sequence(ledger.get('entries'))]
-    resolution_overrides = load_design_prep_resolution_overrides(
+    resolution_rules = load_design_prep_resolution_rules(
         root,
         policy_path=resolution_policy_path,
     )
     terminal_entries = [
-        _terminal_entry(entry, resolution_overrides=resolution_overrides) for entry in all_entries
+        _terminal_entry(entry, resolution_rules=resolution_rules) for entry in all_entries
     ]
     limit = _entry_limit(max_entries)
     visible_entries = terminal_entries if limit is None else terminal_entries[:limit]
@@ -134,12 +135,12 @@ def build_design_prep_terminal_account(
 def _terminal_entry(
     entry: Mapping[str, object],
     *,
-    resolution_overrides: Mapping[str, Mapping[str, object]],
+    resolution_rules: Sequence[Mapping[str, object]],
 ) -> Mapping[str, object]:
     classification = str(entry.get('classification') or 'requires_review')
     disposition = _DISPOSITION_BY_CLASSIFICATION.get(classification, 'manual_review_required')
     path = str(entry.get('path') or '')
-    resolution = _mapping(resolution_overrides.get(path))
+    resolution = _mapping(resolution_for_path(path, resolution_rules))
     resolution_disposition = disposition_for_resolution(resolution) if resolution else ''
     if resolution_disposition:
         disposition = resolution_disposition

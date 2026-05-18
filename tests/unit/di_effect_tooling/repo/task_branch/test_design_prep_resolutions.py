@@ -33,9 +33,9 @@ def test_design_prep_resolutions_apply_valid_tracked_decisions(
         date = "2026-05-17"
 
         [[resolution]]
-        path = "docs/missing.md"
+        path_prefix = "scripts/"
         decision = "manual_review"
-        reason = "needs follow-up"
+        reason = "legacy script surface needs scoped follow-up"
         evidence = ["docs/planning/design-prep/terminal-absorption.md"]
         resolved_by = "test"
         date = "2026-05-17"
@@ -50,6 +50,8 @@ def test_design_prep_resolutions_apply_valid_tracked_decisions(
             entries=(
                 {'path': '.aiassistant/rules/repo-baseline.md'},
                 {'path': 'examples/README.md'},
+                {'path': 'scripts/checks/check_doc.py'},
+                {'path': 'scripts/run/run_doc_checks.py'},
             ),
         ),
     )
@@ -57,14 +59,15 @@ def test_design_prep_resolutions_apply_valid_tracked_decisions(
     payload = module.build_design_prep_resolution_ledger(tmp_path)
 
     assert payload['resolution_count'] == 2
-    assert payload['applied_resolution_count'] == 1
-    assert payload['stale_resolution_count'] == 1
+    assert payload['applied_resolution_count'] == 2
+    assert payload['stale_resolution_count'] == 0
     assert payload['error_count'] == 0
     assert payload['decision_counts']['rejected'] == 1
     assert payload['decision_counts']['manual_review'] == 1
     assert payload['entries'][0]['disposition'] == 'closed_rejected'
     assert payload['entries'][0]['applied_to_terminal'] is True
-    assert payload['entries'][1]['stale_resolution'] is True
+    assert payload['entries'][1]['selector_kind'] == 'path_prefix'
+    assert payload['entries'][1]['applied_match_count'] == 2
 
 
 def test_design_prep_resolutions_report_duplicate_and_invalid_entries(
@@ -98,8 +101,29 @@ def test_design_prep_resolutions_report_duplicate_and_invalid_entries(
     assert payload['resolution_count'] == 2
     assert payload['applied_resolution_count'] == 0
     assert payload['error_count'] >= 2
-    assert any('duplicate resolution path' in error for error in payload['errors'])
+    assert any('duplicate resolution selector' in error for error in payload['errors'])
     assert any('unsupported resolution decision' in error for error in payload['errors'])
+
+
+def test_design_prep_resolution_for_path_prefers_exact_before_prefix() -> None:
+    rules = (
+        {
+            'path_prefix': 'scripts/',
+            'selector_kind': 'path_prefix',
+            'selector': 'scripts/',
+            'decision': 'manual_review',
+        },
+        {
+            'path': 'scripts/checks/check_doc.py',
+            'selector_kind': 'path',
+            'selector': 'scripts/checks/check_doc.py',
+            'decision': 'rejected',
+        },
+    )
+
+    resolution = module.resolution_for_path('scripts/checks/check_doc.py', rules)
+
+    assert resolution['decision'] == 'rejected'
 
 
 def _ledger(tmp_path: Path, *, entries: object = ()) -> object:
