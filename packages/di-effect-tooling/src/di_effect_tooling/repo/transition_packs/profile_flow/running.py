@@ -12,10 +12,15 @@ execution, provider persistence, rollback, or mutation.
 
 from pathlib import Path
 from typing import Mapping
+from typing import Optional
 from typing import Tuple
+from typing import cast
 
 from di_effect_contracts.repo.transitions.runtime.context.workcells import build_transition_workcell
+from di_effect_contracts.repo.transitions.runtime.evidence import EvidenceBundle
+from di_effect_contracts.repo.transitions.runtime.outcomes import TransitionOutcome
 from di_effect_contracts.repo.transitions.runtime.outcomes import build_transition_outcome
+from di_effect_contracts.repo.transitions.runtime.runs import TransitionRun
 from di_effect_contracts.repo.transitions.runtime.runs import build_transition_run
 from di_effect_tooling.repo.transition_packs.explain import TRANSITION_PROFILE_KIND_AUTO
 from di_effect_tooling.repo.transition_packs.profile_flow.execution import (
@@ -102,8 +107,8 @@ def run_transition_profile_path(
             plan=plan,
             execution=execution,
         )
-        outcome = runtime_result.get('outcome')
-        run = getattr(outcome, 'run', None)
+        outcome = cast(TransitionOutcome, runtime_result.get('outcome'))
+        run = outcome.run
         run_status = str(runtime_result.get('status') or getattr(outcome, 'status', '') or 'failed')
     else:
         metadata = _side_effect_metadata(execution=execution)
@@ -195,6 +200,8 @@ def transition_context_capsule(payload: Mapping[str, object]) -> Mapping[str, ob
             'mutation_supported': bool(provider_membrane.get('mutation_supported')),
         },
         'semantics': {
+            'state_did_scan': bool(semantics.get('state_did_scan')),
+            'advice_did_run': bool(semantics.get('advice_did_run')),
             'proof_did_run': bool(semantics.get('proof_did_run')),
             'provider_execution_did_run': bool(semantics.get('provider_execution_did_run')),
             'evidence_did_write': bool(semantics.get('evidence_did_write')),
@@ -252,6 +259,10 @@ def transition_context_capsule_summary_lines(
             bool(provider_membrane.get('provider_execution_supported')),
             bool(provider_membrane.get('mutation_supported')),
         ),
+        'observe_advise: state={} advice={}'.format(
+            str(bool(semantics.get('state_did_scan'))).lower(),
+            str(bool(semantics.get('advice_did_run'))).lower(),
+        ),
         'semantics: proof={} evidence={} mutation={}'.format(
             str(bool(semantics.get('proof_did_run'))).lower(),
             str(bool(semantics.get('evidence_did_write'))).lower(),
@@ -270,8 +281,8 @@ def _run_payload(
     *,
     plan_payload: Mapping[str, object],
     execution: Mapping[str, object],
-    run: object,
-    outcome: object,
+    run: Optional[TransitionRun],
+    outcome: Optional[TransitionOutcome],
     status: str,
     runtime_result: Mapping[str, object],
 ) -> Mapping[str, object]:
@@ -306,7 +317,7 @@ def _run_payload(
     }
 
 
-def _run_record(run: object) -> Mapping[str, object]:
+def _run_record(run: Optional[TransitionRun]) -> Mapping[str, object]:
     if run is None:
         return {}
     return {
@@ -321,7 +332,7 @@ def _run_record(run: object) -> Mapping[str, object]:
     }
 
 
-def _outcome_record(outcome: object) -> Mapping[str, object]:
+def _outcome_record(outcome: Optional[TransitionOutcome]) -> Mapping[str, object]:
     if outcome is None:
         return {}
     return {
@@ -336,8 +347,8 @@ def _outcome_record(outcome: object) -> Mapping[str, object]:
 def _transition_workcell_record(
     *,
     execution: Mapping[str, object],
-    run: object,
-    outcome: object,
+    run: Optional[TransitionRun],
+    outcome: Optional[TransitionOutcome],
 ) -> Mapping[str, object]:
     plan = getattr(run, 'plan', None)
     if plan is None:
@@ -369,14 +380,14 @@ def _side_effect_metadata(*, execution: Mapping[str, object]) -> Mapping[str, ob
 def _runtime_posture(
     *,
     execution: Mapping[str, object],
-    run: object,
-    outcome: object,
+    run: Optional[TransitionRun],
+    outcome: Optional[TransitionOutcome],
 ) -> Mapping[str, object]:
     flags = _actual_side_effects(run=run, outcome=outcome)
     return {
         'supported_modes': list(_SUPPORTED_RUN_MODES),
-        'supported_effect_levels': list(execution.get('supported_effect_levels') or ()),
-        'unsupported_effect_levels': list(execution.get('unsupported_effect_levels') or ()),
+        'supported_effect_levels': list(_sequence(execution.get('supported_effect_levels'))),
+        'unsupported_effect_levels': list(_sequence(execution.get('unsupported_effect_levels'))),
         'unsupported_actions': [
             'block',
             'auto',
@@ -385,6 +396,8 @@ def _runtime_posture(
             'provider_execution',
             'provider_persistence',
         ],
+        'did_scan_state': flags.get('state') is True,
+        'did_produce_advice': flags.get('advice') is True,
         'did_execute_proofs': flags.get('proof') is True,
         'did_execute_provider': flags.get('provider') is True,
         'did_write_evidence': flags.get('evidence') is True,
@@ -394,10 +407,16 @@ def _runtime_posture(
     }
 
 
-def _actual_side_effects(*, run: object, outcome: object) -> Mapping[str, bool]:
+def _actual_side_effects(
+    *,
+    run: Optional[TransitionRun],
+    outcome: Optional[TransitionOutcome],
+) -> Mapping[str, bool]:
     run_metadata = _object_metadata(run)
     outcome_metadata = _object_metadata(outcome)
     return {
+        'state': bool(run_metadata.get('scanner.executed') or outcome_metadata.get('scanner.refs')),
+        'advice': bool(run_metadata.get('advice.executed') or outcome_metadata.get('advice.refs')),
         'proof': bool(run_metadata.get('proof.executed')),
         'provider': bool(run_metadata.get('provider.executed')),
         'evidence': bool(
@@ -428,6 +447,8 @@ def _side_effect_summary(payload: Mapping[str, object]) -> str:
         ('chronicle', bool(posture.get('did_write_chronicle'))),
         ('projection', bool(posture.get('did_publish_projection'))),
         ('mutation', bool(posture.get('did_mutate'))),
+        ('state', bool(posture.get('did_scan_state'))),
+        ('advice', bool(posture.get('did_produce_advice'))),
     )
     return ' '.join(f'{name}={str(value).lower()}' for name, value in values)
 
@@ -443,7 +464,7 @@ def _local_runtime_payload(runtime_result: Mapping[str, object]) -> Mapping[str,
     }
 
 
-def _evidence_record(evidence: object) -> Mapping[str, object]:
+def _evidence_record(evidence: Optional[EvidenceBundle]) -> Mapping[str, object]:
     if evidence is None:
         return {}
     return {
@@ -525,7 +546,7 @@ def _transition_capsule_next_action(
 
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
-        return value
+        return cast(Mapping[str, object], value)
     return {}
 
 

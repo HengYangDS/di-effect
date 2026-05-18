@@ -15,7 +15,10 @@ provider persistence, rollback, or mutation.
 from pathlib import Path
 from typing import Mapping
 from typing import Tuple
+from typing import cast
 
+from di_effect_contracts.repo.governance.kernel.errors import GovernanceError
+from di_effect_contracts.repo.transitions.runtime.evidence import EvidenceBundle
 from di_effect_contracts.repo.transitions.runtime.evidence import build_evidence_bundle
 from di_effect_contracts.repo.transitions.runtime.normalization import transition_contract_id
 from di_effect_contracts.repo.transitions.runtime.outcomes import TransitionOutcome
@@ -24,6 +27,8 @@ from di_effect_contracts.repo.transitions.runtime.plans import TransitionPlan
 from di_effect_contracts.repo.transitions.runtime.runs import build_transition_run
 from di_effect_governance.kernel.adapters.filesystem.chronicle import FilesystemChroniclePublisher
 from di_effect_governance.kernel.adapters.filesystem.evidence import FilesystemEvidencePublisher
+from di_effect_governance.kernel.adapters.filesystem.observe import FilesystemAdviceProducer
+from di_effect_governance.kernel.adapters.filesystem.observe import FilesystemStateScanner
 from di_effect_governance.kernel.adapters.filesystem.projection import FilesystemProjectionPublisher
 from di_effect_governance.kernel.adapters.filesystem.proof import CommandProofRunner
 from di_effect_governance.kernel.adapters.runtime import GovernanceRuntimeAdapters
@@ -71,6 +76,14 @@ def run_local_transition_filesystem_runtime(
         metadata=_base_outcome_metadata(root=root, sink_ref=sink_ref),
     )
     adapters = GovernanceRuntimeAdapters(
+        state_scanner=FilesystemStateScanner(
+            root,
+            sink_ref=_join_sink(sink_ref, 'state'),
+        ),
+        advice_producer=FilesystemAdviceProducer(
+            root,
+            sink_ref=_join_sink(sink_ref, 'advice'),
+        ),
         proof_runner=CommandProofRunner(
             root,
             sink_ref=_join_sink(sink_ref, 'proofs'),
@@ -91,12 +104,16 @@ def run_local_transition_filesystem_runtime(
     )
     adapter_result = run_governance_runtime_adapters(outcome, adapters)
     if adapter_result.is_failure():
+        error = cast(
+            GovernanceError,
+            adapter_result.fold(lambda failure: failure, lambda _value: None),
+        )
         return {
             'status': 'failed',
             'root': str(root),
             'sink_ref': sink_ref,
-            'outcome': _failed_outcome(outcome, adapter_result.error),
-            'error': _error_payload(adapter_result.error),
+            'outcome': _failed_outcome(outcome, error),
+            'error': _error_payload(error),
         }
     return {
         'status': 'succeeded',
@@ -139,7 +156,7 @@ def _evidence_bundle(
     *,
     selected: Mapping[str, object],
     execution: Mapping[str, object],
-) -> object:
+) -> EvidenceBundle:
     transition_id = transition_contract_id(plan.transition_contract.to_dict())
     return build_evidence_bundle(
         transition_id=transition_id,
@@ -283,7 +300,7 @@ def _join_sink(sink_ref: str, name: str) -> str:
 
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
-        return value
+        return cast(Mapping[str, object], value)
     return {}
 
 

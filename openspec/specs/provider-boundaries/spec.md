@@ -127,8 +127,9 @@ without introducing flat global provider registries or forwarding compatibility 
 
 ### Requirement: Transition Packs Expose Provider Membranes
 
-Transition packs MUST expose a provider membrane that distinguishes local proof/evidence closure
-from provider execution, provider persistence, mutation, and rollback.
+Transition packs MUST expose a provider membrane that distinguishes local
+state/advice/proof/evidence closure from provider execution, provider persistence, mutation, and
+rollback.
 
 #### Scenario: membrane blocks unsupported provider actions
 
@@ -142,10 +143,13 @@ from provider execution, provider persistence, mutation, and rollback.
 
 #### Scenario: local filesystem apply does not imply provider execution
 
-- GIVEN a local filesystem apply transaction runs proof commands and writes local evidence
+- GIVEN a local filesystem apply transaction writes a state snapshot and advice artifact, runs proof
+  commands, and writes local evidence
 - WHEN the provider membrane is rendered
-- THEN proof/evidence/Chronicle/projection support MAY be true for the local runtime closure
+- THEN state/advice/proof/evidence/Chronicle/projection support MAY be true for the local runtime
+  closure
 - AND provider execution and provider persistence MUST remain false
+- AND state and advice refs MUST NOT authorize mutation, rollback, block mode, or auto mode
 
 ### Requirement: Governance Runtime Adapters Expose Bounded Protocol Roles
 

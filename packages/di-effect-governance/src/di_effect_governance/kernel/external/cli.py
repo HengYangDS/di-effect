@@ -136,7 +136,7 @@ def _filesystem_adapters(
     root = resolve_external_profile_runtime_root(profile, profile_path)
     sink_ref = first_profile_text(profile.evidence_sink.refs) or _DEFAULT_EVIDENCE_SINK
     return GovernanceRuntimeAdapters(
-        state_scanner=FilesystemStateScanner(root),
+        state_scanner=FilesystemStateScanner(root, sink_ref=_join_sink(sink_ref, 'state')),
         advice_producer=FilesystemAdviceProducer(root, sink_ref=_join_sink(sink_ref, 'advice')),
         proof_runner=CommandProofRunner(root, sink_ref=_join_sink(sink_ref, 'proofs')),
         evidence_publisher=FilesystemEvidencePublisher(

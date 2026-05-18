@@ -18,4 +18,5 @@ Expected behavior:
 - observe mode runs only observe/advise filesystem adapters;
 - proof execution is explicit through the profile command;
 - mutation, block, auto, and rollback remain unsupported and not executed;
-- evidence is written under `var/evidence/external-runtime-profile/` relative to this fixture.
+- state, advice, proof, evidence bundle, Chronicle, and projection artifacts are written under
+  `var/evidence/external-runtime-profile/` relative to this fixture.

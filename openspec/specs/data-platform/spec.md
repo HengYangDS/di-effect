@@ -6,7 +6,9 @@ TBD: created by archiving change `data-platform-stage-2`. Update this Purpose se
 review completes.
 
 ---
+
 ## Requirements
+
 ### Requirement: REQ-PIT-001
 
 The platform MUST support point-in-time recovery.
@@ -100,8 +102,8 @@ warehouse runtimes.
 
 ### Requirement: Quant And ML Capability Uses The Shared Transition Kernel
 
-Quant and ML platform capabilities MUST be represented as governed subjects, contracts,
-transitions, evidence, and Chronicle facts over the shared transition kernel.
+Quant and ML platform capabilities MUST be represented as governed subjects, contracts, transitions,
+evidence, and Chronicle facts over the shared transition kernel.
 
 #### Scenario: capability object is a governed subject
 
@@ -262,8 +264,18 @@ pack catalog before target backend or provider-platform claims are treated as cu
 - THEN each capability pack MUST expose a capability-pack contract id
 - AND the contract MUST name required profile fields, optional profile fields, supported modes,
   effect levels, repo-owned owner surfaces, entrypoint refs, proof ids, and evidence sink refs
-- AND the contract MUST identify provider-neutral transition planning and local filesystem closure
-  as the current LTS runtime boundary
+- AND the contract MUST identify provider-neutral transition planning and local filesystem
+  state/advice/proof/evidence closure as the current LTS runtime boundary
+
+#### Scenario: capability profiles receive bounded local observe/advise evidence
+
+- GIVEN a current LTS capability profile selects the data-pipeline, compiled-orchestration, or
+  orchestration-projection pack
+- WHEN it runs through `--effect-level apply --filesystem-runtime`
+- THEN the produced workcell MUST include local state and advice refs alongside proof, evidence,
+  Chronicle, and projection refs
+- AND the profile MUST still classify provider execution, provider persistence, mutation, rollback,
+  block mode, auto mode, and target data engines as downstream or unsupported current-LTS behavior
 
 #### Scenario: current contracts keep target systems downstream
 
@@ -291,8 +303,8 @@ current data-pipeline capability pack without claiming unimplemented target back
 
 #### Scenario: quant scenario selects the data-pipeline pack
 
-- GIVEN an operator asks for `di-effect repo transition profile-template --scenario
-  quant-data-platform`
+- GIVEN an operator asks for
+  `di-effect repo transition profile-template --scenario quant-data-platform`
 - WHEN the profile template is rendered
 - THEN it MUST select the `data-pipeline` capability pack
 - AND it MUST seed a quant-like pipeline subject, proof id, and evidence sink
@@ -316,10 +328,10 @@ local filesystem closure.
 
 #### Scenario: quant apply runs data and orchestration proof commands
 
-- GIVEN an operator renders `di-effect repo transition profile-template --scenario
-  quant-data-platform`
-- WHEN the resulting profile is run with `di-effect repo transition run --effect-level apply
-  --filesystem-runtime`
+- GIVEN an operator renders
+  `di-effect repo transition profile-template --scenario quant-data-platform`
+- WHEN the resulting profile is run with
+  `di-effect repo transition run --effect-level apply --filesystem-runtime`
 - THEN the declared proof command MUST target current data pipeline and orchestration runtime-plan
   tests
 - AND successful execution MUST write local evidence, Chronicle-ready event, and projection JSON
@@ -344,10 +356,10 @@ clearly separating current local proof/evidence support from P312 target-engine 
 
 - GIVEN an operator selects a supported quant capability scenario
 - WHEN the transition profile template command renders the profile
-- THEN the profile MUST select the capability rail, the current data-pipeline pack, scenario
-  subject refs, proof ids, command refs, evidence sink refs, and observe/advise interventions
-- AND its metadata MUST identify current support as profile-driven planning plus local proof/evidence
-  closure
+- THEN the profile MUST select the capability rail, the current data-pipeline pack, scenario subject
+  refs, proof ids, command refs, evidence sink refs, and observe/advise interventions
+- AND its metadata MUST identify current support as profile-driven planning plus local
+  proof/evidence closure
 
 #### Scenario: target platform metadata is not an execution claim
 

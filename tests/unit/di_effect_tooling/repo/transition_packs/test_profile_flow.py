@@ -250,10 +250,14 @@ def test_controlled_transition_run_local_filesystem_apply_writes_evidence(
     assert payload['transition_workcell']['rail'] == 'capability'
     assert payload['transition_workcell']['runtime_closure'] == 'local-filesystem'
     assert payload['transition_workcell']['provider_membrane']['status'] == ('local-closure-only')
+    assert payload['transition_workcell']['semantics']['state_did_scan'] is True
+    assert payload['transition_workcell']['semantics']['advice_did_run'] is True
     assert payload['transition_workcell']['semantics']['proof_did_run'] is True
     assert payload['transition_workcell']['semantics']['mutation_did_run'] is False
     assert payload['execution']['side_effects']['will_proof'] is True
     assert payload['execution']['side_effects']['will_provider'] is False
+    assert payload['runtime_posture']['did_scan_state'] is True
+    assert payload['runtime_posture']['did_produce_advice'] is True
     assert payload['runtime_posture']['did_execute_proofs'] is True
     assert payload['runtime_posture']['did_execute_provider'] is False
     assert payload['runtime_posture']['did_write_evidence'] is True
@@ -264,7 +268,15 @@ def test_controlled_transition_run_local_filesystem_apply_writes_evidence(
     assert payload['provider_membrane']['provider_execution_supported'] is False
     assert payload['mutation_preflight']['status'] == 'blocked'
     evidence_refs = payload['outcome']['evidence_bundle']['evidence_refs']
-    assert len(evidence_refs) == 4
+    assert len(evidence_refs) == 6
+    assert {Path(ref).parent.name for ref in evidence_refs} == {
+        'state',
+        'advice',
+        'proofs',
+        'bundles',
+        'chronicle',
+        'projections',
+    }
     for ref in evidence_refs:
         assert Path(ref).exists()
 
@@ -284,6 +296,8 @@ def test_external_governance_profile_transition_run_can_apply_local_runtime(
     assert payload['selected']['pack_id'] == 'governance'
     assert payload['selected']['profile_id'] == 'external-quant'
     assert payload['runtime_posture']['did_execute_proofs'] is True
+    assert payload['runtime_posture']['did_scan_state'] is True
+    assert payload['runtime_posture']['did_produce_advice'] is True
     assert payload['runtime_posture']['did_write_evidence'] is True
     assert payload['runtime_posture']['did_write_chronicle'] is True
     assert payload['runtime_posture']['did_publish_projection'] is True
@@ -387,6 +401,7 @@ def test_transition_workcell_cli_can_emit_apply_summary(
     assert exit_code == 0
     output = capsys.readouterr().out
     assert 'schema: di-effect.transition-workcell.v1' in output
+    assert 'observe_advise: state=true advice=true' in output
     assert 'provider_membrane: status=local-closure-only' in output
     assert 'side_effects: proof=true provider=false evidence=true' in output
 
@@ -478,4 +493,5 @@ def test_controlled_transition_run_cli_can_apply_with_filesystem_runtime(
     output = capsys.readouterr().out
     assert 'status: succeeded' in output
     assert 'runtime_closure: local-filesystem' in output
+    assert 'state=true advice=true' in output
     assert 'side_effects: proof=true provider=false evidence=true chronicle=true' in output

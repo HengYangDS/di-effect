@@ -12,6 +12,7 @@ Boundary: projection only; no execution, proof IO, provider IO, or persistence.
 
 from typing import Mapping
 from typing import Optional
+from typing import cast
 
 from di_effect_contracts.repo.transitions.runtime.outcomes import TransitionOutcome
 from di_effect_contracts.repo.transitions.runtime.plans import TransitionPlan
@@ -66,6 +67,12 @@ def build_transition_workcell(
             'provider_execution_supported': bool(side_effects.get('will_provider')),
             'provider_execution_did_run': bool(run_metadata.get('provider.executed')),
             'provider_persistence_did_run': bool(run_metadata.get('provider.persisted')),
+            'state_did_scan': bool(
+                outcome_metadata.get('scanner.refs') or run_metadata.get('scanner.executed')
+            ),
+            'advice_did_run': bool(
+                outcome_metadata.get('advice.refs') or run_metadata.get('advice.executed')
+            ),
             'proof_did_run': bool(run_metadata.get('proof.executed')),
             'evidence_did_write': bool(
                 outcome_metadata.get('evidence.refs')
@@ -110,6 +117,10 @@ def transition_workcell_summary_lines(workcell: Mapping[str, object]) -> tuple:
         'contracts: {}'.format(_summary_tokens(workcell.get('contract_refs'))),
         'proofs: {}'.format(_summary_tokens(workcell.get('proof_set_ids'))),
         'evidence_refs: {}'.format(len(_tokens(workcell.get('evidence_refs')))),
+        'observe_advise: state={} advice={}'.format(
+            str(bool(semantics.get('state_did_scan'))).lower(),
+            str(bool(semantics.get('advice_did_run'))).lower(),
+        ),
         'provider_membrane: status={} provider={} persistence={} mutation={}'.format(
             membrane.get('status') or 'provider-blocked',
             bool(membrane.get('provider_execution_supported')),
@@ -151,7 +162,7 @@ def _metadata_text(plan: TransitionPlan, key: str) -> str:
 
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
-        return value
+        return cast(Mapping[str, object], value)
     return {}
 
 
