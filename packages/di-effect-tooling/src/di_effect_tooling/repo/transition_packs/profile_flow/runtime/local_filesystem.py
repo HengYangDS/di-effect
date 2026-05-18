@@ -1,9 +1,9 @@
 """Local filesystem transition runtime.
 
-Responsibility: execute the explicit local proof/evidence/chronicle/projection closure for
-transition profiles.
-Usage: import from the transition run flow when ``--filesystem-runtime`` and ``apply`` are both
-selected.
+Responsibility: execute the explicit local observe/advice/proof/evidence/chronicle/projection
+closure for transition profiles.
+Usage: import from the transition run flow when ``--filesystem-runtime`` is selected for ``advise``
+or ``apply``.
 Boundary: explicit local proof commands and local JSON evidence only; no provider execution,
 provider persistence, rollback, or mutation.
 """
@@ -158,15 +158,16 @@ def _evidence_bundle(
     execution: Mapping[str, object],
 ) -> EvidenceBundle:
     transition_id = transition_contract_id(plan.transition_contract.to_dict())
+    effect_level = _effect_level(execution)
     return build_evidence_bundle(
         transition_id=transition_id,
         proof_set_ids=plan.proof_set_ids,
         artifact_refs=[artifact.artifact_id for artifact in plan.artifacts],
         replay_commands=selected.get('command_refs') or (),
-        summary='local filesystem transition apply evidence',
+        summary=f'local filesystem transition {effect_level} evidence',
         metadata={
             'runtime.scope': LOCAL_FILESYSTEM_RUNTIME_CLOSURE,
-            'runtime.effect_level': execution.get('effect_level') or 'apply',
+            'runtime.effect_level': effect_level,
             'runtime.transaction_id': _transaction_id(execution),
             'provider.executed': False,
             'provider.persisted': False,
@@ -181,14 +182,15 @@ def _chronicle_event(
     execution: Mapping[str, object],
 ) -> Mapping[str, object]:
     transition_id = transition_contract_id(plan.transition_contract.to_dict())
+    effect_level = _effect_level(execution)
     return {
-        'event': 'transition.local.apply',
+        'event': f'transition.local.{effect_level}',
         'transition_id': transition_id,
         'plan_id': plan.plan_id,
         'profile_id': plan.profile_id,
         'pack_id': plan.pack_id,
         'mode': plan.mode,
-        'effect_level': execution.get('effect_level') or 'apply',
+        'effect_level': effect_level,
         'runtime_scope': LOCAL_FILESYSTEM_RUNTIME_CLOSURE,
         'mutation_executed': False,
     }
@@ -197,7 +199,7 @@ def _chronicle_event(
 def _base_run_metadata(execution: Mapping[str, object]) -> Mapping[str, object]:
     return {
         'runtime.scope': LOCAL_FILESYSTEM_RUNTIME_CLOSURE,
-        'runtime.effect_level': execution.get('effect_level') or 'apply',
+        'runtime.effect_level': _effect_level(execution),
         'runtime.execution_status': execution.get('status') or 'unknown',
         'runtime.transaction_id': _transaction_id(execution),
         'proof.executed': False,
@@ -292,6 +294,10 @@ def _error_payload(error: object) -> Mapping[str, object]:
 def _transaction_id(execution: Mapping[str, object]) -> str:
     transaction = _mapping(execution.get('transaction'))
     return str(transaction.get('transaction_id') or '').strip()
+
+
+def _effect_level(execution: Mapping[str, object]) -> str:
+    return str(execution.get('effect_level') or 'apply').strip() or 'apply'
 
 
 def _join_sink(sink_ref: str, name: str) -> str:

@@ -152,7 +152,7 @@ def _parser(command_name: str) -> argparse.ArgumentParser:
     parser.add_argument(
         '--filesystem-runtime',
         action='store_true',
-        help='For apply, run explicit local proof/evidence/chronicle/projection closure.',
+        help='For advise/apply, run explicit local filesystem adapter closure.',
     )
     parser.add_argument(
         '--output',

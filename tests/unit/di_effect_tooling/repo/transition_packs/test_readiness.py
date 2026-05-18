@@ -5,6 +5,12 @@
 # ============================================================================
 
 import json
+from collections.abc import Mapping as MappingABC
+from typing import Any
+from typing import Mapping
+from typing import cast
+
+import pytest
 
 from di_effect_tooling.repo.transition_packs.readiness import cli as readiness_cli
 from di_effect_tooling.repo.transition_packs.readiness.projection import (
@@ -27,12 +33,28 @@ from di_effect_tooling.repo.transition_packs.readiness.projection import (
 )
 
 # ============================================================================
+# Test Data
+# ============================================================================
+
+JsonPayload = Mapping[str, Any]
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _json_payload(value: object) -> JsonPayload:
+    assert isinstance(value, MappingABC)
+    return cast(JsonPayload, value)
+
+
+# ============================================================================
 # Tests
 # ============================================================================
 
 
 def test_transition_readiness_payload_reports_dual_rail_current_lts() -> None:
-    payload = transition_readiness_payload()
+    payload = _json_payload(transition_readiness_payload())
 
     assert payload['schema_version'] == TRANSITION_READINESS_SCHEMA_VERSION
     assert payload['scope'] == 'dual-rail-current-lts-readiness'
@@ -46,13 +68,14 @@ def test_transition_readiness_payload_reports_dual_rail_current_lts() -> None:
 
 
 def test_transition_readiness_pack_rows_are_honest_about_unsupported_actions() -> None:
-    payload = transition_readiness_payload(pack_id='data-pipeline')
+    payload = _json_payload(transition_readiness_payload(pack_id='data-pipeline'))
 
     assert len(payload['packs']) == 1
     pack = payload['packs'][0]
     assert pack['pack_id'] == 'data-pipeline'
     assert pack['rail'] == 'capability'
     assert pack['current_support']['provider_neutral_plan'] is True
+    assert pack['current_support']['local_filesystem_observe_advise'] is True
     assert pack['current_support']['local_filesystem_apply'] is True
     assert pack['current_support']['proof_execution'] is True
     assert pack['current_support']['evidence_write'] is True
@@ -71,7 +94,7 @@ def test_transition_readiness_pack_rows_are_honest_about_unsupported_actions() -
 
 
 def test_transition_readiness_filters_capability_rail() -> None:
-    payload = transition_readiness_payload(rail='capability')
+    payload = _json_payload(transition_readiness_payload(rail='capability'))
 
     assert payload['summary']['pack_count'] == 3
     assert {pack['rail'] for pack in payload['packs']} == {'capability'}
@@ -91,13 +114,13 @@ def test_transition_readiness_summary_is_compact() -> None:
 
 
 def test_transition_readiness_capsule_selects_default_next_slice() -> None:
-    capsule = transition_readiness_capsule_payload()
+    capsule = _json_payload(transition_readiness_capsule_payload())
 
     assert capsule['schema_version'] == TRANSITION_READINESS_CAPSULE_SCHEMA_VERSION
     assert capsule['scope'] == 'dual-rail-next-slice-capsule'
     assert capsule['status'] == 'ready'
     assert capsule['read_only'] is True
-    assert capsule['selected_slice']['slice_id'] == 'adapter-backed-observe-advise'
+    assert capsule['selected_slice']['slice_id'] == 'mutation-gate-promotion'
     assert capsule['current_state']['pack_count'] == 4
     assert capsule['next_action']['kind'] == 'implement-next-slice'
     assert capsule['next_action']['autocontinue_allowed'] is True
@@ -106,7 +129,7 @@ def test_transition_readiness_capsule_selects_default_next_slice() -> None:
 
 
 def test_transition_readiness_capsule_selects_capability_slice() -> None:
-    capsule = transition_readiness_capsule_payload(rail='capability')
+    capsule = _json_payload(transition_readiness_capsule_payload(rail='capability'))
 
     assert capsule['status'] == 'ready'
     assert capsule['selected_slice']['slice_id'] == 'capability-pack-generalization'
@@ -139,24 +162,24 @@ def test_transition_readiness_capsule_summary_is_bounded() -> None:
 
 
 def test_transition_readiness_cli_emits_capsule_json(
-    capsys: object,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     exit_code = readiness_cli.main(
         ['--capsule', '--slice', 'capability-pack-generalization', '--output', 'json']
     )
 
     assert exit_code == 0
-    payload = json.loads(capsys.readouterr().out)
+    payload = _json_payload(json.loads(capsys.readouterr().out))
     assert payload['schema_version'] == TRANSITION_READINESS_CAPSULE_SCHEMA_VERSION
     assert payload['selected_slice']['slice_id'] == 'capability-pack-generalization'
 
 
 def test_transition_readiness_cli_returns_nonzero_for_unknown_slice(
-    capsys: object,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     exit_code = readiness_cli.main(['--capsule', '--slice', 'missing', '--output', 'json'])
 
     assert exit_code == 1
-    payload = json.loads(capsys.readouterr().out)
+    payload = _json_payload(json.loads(capsys.readouterr().out))
     assert payload['status'] == 'warning'
     assert payload['selected_slice'] == {}

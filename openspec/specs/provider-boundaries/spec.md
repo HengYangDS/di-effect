@@ -141,6 +141,17 @@ rollback.
 - AND provider execution, provider persistence, mutation, and rollback MUST remain unsupported for
   current Gate A packs
 
+#### Scenario: local filesystem observe/advise does not imply provider execution
+
+- GIVEN a local filesystem advise transaction writes state, advice, evidence, Chronicle, and
+  projection artifacts
+- WHEN the provider membrane is rendered
+- THEN local proof/evidence/Chronicle/projection support MAY be true for the explicit local runtime
+  closure
+- AND provider execution and provider persistence MUST remain false
+- AND state, advice, proof, and evidence refs MUST NOT authorize mutation, rollback, block mode, or
+  auto mode
+
 #### Scenario: local filesystem apply does not imply provider execution
 
 - GIVEN a local filesystem apply transaction writes a state snapshot and advice artifact, runs proof

@@ -12,6 +12,7 @@ Boundary: pure envelope construction only; no proof execution, provider executio
 from typing import Iterable
 from typing import Mapping
 from typing import Tuple
+from typing import cast
 
 from di_effect_contracts.repo.transitions.runtime.context.providers import (
     build_transition_provider_membrane,
@@ -30,6 +31,7 @@ TRANSITION_RUNTIME_CLOSURES = (
     TRANSITION_RUNTIME_CLOSURE_PROJECTION_ONLY,
     TRANSITION_RUNTIME_CLOSURE_LOCAL_FILESYSTEM,
 )
+TRANSITION_LOCAL_FILESYSTEM_EFFECT_LEVELS = ('advise', 'apply')
 _SIDE_EFFECT_FIELDS = (
     'proof',
     'provider',
@@ -199,6 +201,19 @@ def _transaction_steps(
             _step('mutation', 'skipped'),
         )
     if effect_level == 'advise':
+        if runtime_closure == TRANSITION_RUNTIME_CLOSURE_LOCAL_FILESYSTEM:
+            return (
+                _step('resolve-plan', 'succeeded'),
+                _step('effect-level-gate', 'succeeded'),
+                _step('state-scan', 'pending'),
+                _step('advice-projection', 'pending'),
+                _step('proof-execution', 'pending'),
+                _step('evidence-write', 'pending'),
+                _step('chronicle-write', 'pending'),
+                _step('projection-write', 'pending'),
+                _step('provider-execution', 'skipped'),
+                _step('mutation', 'skipped'),
+            )
         return (
             _step('resolve-plan', 'succeeded'),
             _step('advice-projection', 'succeeded'),
@@ -237,7 +252,13 @@ def _side_effects(
     runtime_closure: str,
     blocked: bool,
 ) -> Mapping[str, object]:
-    planned = effect_level == 'apply' and not blocked
+    planned = (
+        _uses_local_filesystem_runtime(
+            effect_level=effect_level,
+            runtime_closure=runtime_closure,
+        )
+        and not blocked
+    )
     payload = {}
     for field_name in _SIDE_EFFECT_FIELDS:
         payload[f'will_{field_name}'] = _will_side_effect(
@@ -279,6 +300,13 @@ def _will_side_effect(
     return True
 
 
+def _uses_local_filesystem_runtime(*, effect_level: str, runtime_closure: str) -> bool:
+    return (
+        effect_level in TRANSITION_LOCAL_FILESYSTEM_EFFECT_LEVELS
+        and runtime_closure == TRANSITION_RUNTIME_CLOSURE_LOCAL_FILESYSTEM
+    )
+
+
 def _step(name: str, status: str) -> Mapping[str, object]:
     return {'name': name, 'status': status}
 
@@ -299,6 +327,8 @@ def _diagnostic_message(
     if effect_level == 'dry-run':
         return 'dry-run transaction completed without runtime side effects'
     if effect_level == 'advise':
+        if runtime_closure == TRANSITION_RUNTIME_CLOSURE_LOCAL_FILESYSTEM:
+            return 'advise transaction passed the local filesystem observe/advise boundary'
         return 'advise transaction completed without runtime side effects'
     if runtime_closure == TRANSITION_RUNTIME_CLOSURE_LOCAL_FILESYSTEM:
         return 'apply transaction passed the local filesystem execution boundary'
@@ -307,7 +337,7 @@ def _diagnostic_message(
 
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
-        return value
+        return cast(Mapping[str, object], value)
     return {}
 
 

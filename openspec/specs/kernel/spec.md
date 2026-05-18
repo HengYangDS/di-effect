@@ -277,12 +277,27 @@ selected pack does not support the requested effect level.
 - AND it MUST NOT execute proofs, providers, evidence writes, Chronicle writes, projections, or
   mutations
 
-#### Scenario: dry-run and advise stay side-effect-free
+#### Scenario: projection-only dry-run and advise stay side-effect-free
 
 - GIVEN a transition profile resolves to a current governance or capability pack
-- WHEN the profile is run with `dry-run` or `advise` effect level
+- WHEN the profile is run with `dry-run` or projection-only `advise` effect level
 - THEN the run MUST emit a succeeded controlled transaction envelope
 - AND it MUST keep all runtime side-effect flags false
+
+#### Scenario: explicit local filesystem advise runs bounded adapters
+
+- GIVEN a transition profile resolves to a current governance or capability pack that supports
+  `advise`
+- WHEN
+  `di-effect repo transition run --profile profile.json --effect-level advise --filesystem-runtime`
+  is invoked
+- THEN the runtime MUST execute only the explicit local filesystem adapter closure
+- AND it MUST write bounded state snapshot and advice JSON refs before evidence publication
+- AND it MAY execute declared local proof commands as bounded local proof evidence
+- AND it MUST write local evidence, Chronicle-ready event, and projection JSON
+- AND it MUST publish compact workcell and capsule refs beside the local evidence sink
+- AND it MUST report provider execution, provider persistence, mutation, rollback, block, and auto
+  behavior as not executed or unsupported
 
 ### Requirement: Governance Runtime Closes Planning To Evidence Through Injected Capabilities
 
@@ -702,7 +717,7 @@ consumption.
 
 #### Scenario: workcell exposes actual local runtime semantics
 
-- GIVEN a transition profile succeeds through the local filesystem apply closure
+- GIVEN a transition profile succeeds through the local filesystem apply or advise closure
 - WHEN the run payload is rendered as JSON
 - THEN `transition_workcell` MUST include the selected rail, pack, profile, subject refs, contracts,
   proof ids, evidence refs, and runtime closure
@@ -710,13 +725,15 @@ consumption.
   local observe/advise runtime
 - AND the run payload MUST include refs to persisted workcell and capsule artifacts written under
   the selected local evidence sink
-- AND its semantics MUST mark state scanning, advice production, proof, evidence, Chronicle, and
+- AND its semantics MUST mark state scanning, advice production, evidence, Chronicle, and
   projection as executed
+- AND its semantics MUST mark proof as executed only when proof refs were produced by local proof
+  commands
 - AND its semantics MUST mark provider execution, provider persistence, and mutation as not executed
 
-#### Scenario: workcell remains available for side-effect-free runs
+#### Scenario: workcell remains available for projection-only runs
 
-- GIVEN a transition profile runs with dry-run or advise effect level
+- GIVEN a transition profile runs with dry-run or projection-only advise effect level
 - WHEN the run payload is rendered as JSON
 - THEN `transition_workcell` MUST still identify the selected plan and run context
 - AND its semantics MUST keep all actual side-effect flags false
@@ -728,8 +745,8 @@ consumption.
 - THEN the runtime MUST emit a smaller transition context capsule with rail, pack, profile, mode,
   effect level, runtime closure, subjects, contracts, proof set ids, evidence refs, state/advice
   refs, state/advice execution flags, provider membrane status, mutation status, and next action
-- AND local filesystem apply capsules MUST include deep-context refs to the persisted workcell
-  artifact when that ref exists
+- AND local filesystem apply or advise capsules MUST include deep-context refs to the persisted
+  workcell artifact when that ref exists
 - AND the capsule MUST NOT change run authority or imply provider execution, mutation, rollback,
   block mode, or auto mode
 

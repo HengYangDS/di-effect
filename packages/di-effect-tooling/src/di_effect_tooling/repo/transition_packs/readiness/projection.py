@@ -68,14 +68,14 @@ _CURRENT_SHARED_SURFACES = (
 )
 _NEXT_SLICES = (
     {
-        'slice_id': 'adapter-backed-observe-advise',
+        'slice_id': 'mutation-gate-promotion',
         'rail': 'governance',
-        'summary': 'inject scanner, proof-runner, evidence, Chronicle, and projection adapters',
-        'promotes': ['observe', 'advise'],
+        'summary': 'promote mutation only after coordination, rollback, and evidence gates close',
+        'promotes': ['block', 'auto'],
         'requires': [
-            'bounded adapter refs',
-            'replayable evidence bundle refs',
-            'workcell/capsule continuity',
+            'safe coordination state',
+            'rollback evidence gate',
+            'mutation preflight closure',
         ],
     },
     {
@@ -88,17 +88,6 @@ _NEXT_SLICES = (
             'IR or artifact envelope',
             'runtime-plan lowering',
             'proof and evidence refs',
-        ],
-    },
-    {
-        'slice_id': 'mutation-gate-promotion',
-        'rail': 'governance',
-        'summary': 'promote mutation only after coordination, rollback, and evidence gates close',
-        'promotes': ['block', 'auto'],
-        'requires': [
-            'safe coordination state',
-            'rollback evidence gate',
-            'mutation preflight closure',
         ],
     },
     {
@@ -142,7 +131,8 @@ def transition_readiness_payload(
         'support_boundaries': {
             'current_epoch': 'py36+ LTS',
             'current_support_claim': (
-                'profile-driven planning plus explicit local proof/evidence closure'
+                'profile-driven planning plus explicit local observe/advise and proof/evidence '
+                'closure'
             ),
             'target_only': list(_TARGET_ONLY_BOUNDARIES),
             'unsupported_runtime_actions': list(_UNSUPPORTED_RUNTIME_ACTIONS),
@@ -304,6 +294,7 @@ def _pack_readiness(entry: TransitionPackCatalogEntry) -> Mapping[str, object]:
         'controlled_run': True,
         'transition_workcell': True,
         'transition_context_capsule': True,
+        'local_filesystem_observe_advise': 'advise' in manifest.effect_levels,
         'local_filesystem_apply': bool(local_apply),
         'proof_execution': bool(membrane_payload.get('proof_execution_supported')),
         'evidence_write': bool(membrane_payload.get('evidence_write_supported')),
@@ -517,7 +508,7 @@ def _target_boundary(rail: str) -> Mapping[str, object]:
 def _next_slice_id(rail: str) -> str:
     if rail == 'capability':
         return 'capability-pack-generalization'
-    return 'adapter-backed-observe-advise'
+    return 'mutation-gate-promotion'
 
 
 def _normalize_filter(value: object) -> str:

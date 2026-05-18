@@ -121,8 +121,8 @@ def _parser(command_name: str) -> argparse.ArgumentParser:
         '--filesystem-runtime',
         action='store_true',
         help=(
-            'For --effect-level apply, run explicit local proof commands and write local '
-            'evidence/chronicle/projection JSON.'
+            'For --effect-level advise/apply, run explicit local filesystem adapters and write '
+            'local evidence/chronicle/projection JSON.'
         ),
     )
     parser.add_argument(

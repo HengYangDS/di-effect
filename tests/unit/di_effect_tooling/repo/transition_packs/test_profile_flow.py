@@ -346,6 +346,65 @@ def test_controlled_transition_run_local_filesystem_apply_writes_evidence(
         assert Path(ref).exists()
 
 
+def test_controlled_transition_run_local_filesystem_advise_writes_adapter_refs(
+    tmp_path: Path,
+) -> None:
+    payload = _json_payload(
+        run_transition_profile_path(
+            _write_local_apply_profile(tmp_path),
+            mode='advise',
+            effect_level='advise',
+            filesystem_runtime=True,
+        )
+    )
+
+    assert payload['status'] == 'succeeded'
+    assert payload['effect_level'] == 'advise'
+    assert payload['runtime_closure'] == 'local-filesystem'
+    assert payload['selected']['mode'] == 'advise'
+    assert payload['execution']['diagnostics']['message'] == (
+        'advise transaction passed the local filesystem observe/advise boundary'
+    )
+    assert payload['execution']['side_effects']['will_proof'] is True
+    assert payload['execution']['side_effects']['will_provider'] is False
+    assert payload['provider_membrane']['status'] == 'local-closure-only'
+    assert payload['provider_membrane']['provider_execution_supported'] is False
+    assert payload['provider_membrane']['proof_execution_supported'] is True
+    assert payload['transition_workcell']['provider_membrane']['status'] == 'local-closure-only'
+    assert payload['transition_workcell']['semantics']['state_did_scan'] is True
+    assert payload['transition_workcell']['semantics']['advice_did_run'] is True
+    assert payload['transition_workcell']['semantics']['proof_did_run'] is True
+    assert payload['transition_workcell']['semantics']['mutation_did_run'] is False
+    context_refs = payload['transition_context_refs']
+    assert len(context_refs['workcell_refs']) == 1
+    assert len(context_refs['capsule_refs']) == 1
+    assert payload['local_runtime']['workcell_refs'] == context_refs['workcell_refs']
+    assert payload['runtime_posture']['did_scan_state'] is True
+    assert payload['runtime_posture']['did_produce_advice'] is True
+    assert payload['runtime_posture']['did_execute_proofs'] is True
+    assert payload['runtime_posture']['did_execute_provider'] is False
+    assert payload['runtime_posture']['did_write_evidence'] is True
+    assert payload['runtime_posture']['did_write_chronicle'] is True
+    assert payload['runtime_posture']['did_publish_projection'] is True
+    assert payload['runtime_posture']['did_mutate'] is False
+    evidence_refs = payload['outcome']['evidence_bundle']['evidence_refs']
+    assert len(evidence_refs) == 6
+    assert {Path(ref).parent.name for ref in evidence_refs} == {
+        'state',
+        'advice',
+        'proofs',
+        'bundles',
+        'chronicle',
+        'projections',
+    }
+    assert payload['outcome']['chronicle_event']['event'] == 'transition.local.advise'
+    assert payload['outcome']['evidence_bundle']['summary'] == (
+        'local filesystem transition advise evidence'
+    )
+    for ref in evidence_refs:
+        assert Path(ref).exists()
+
+
 def test_external_governance_profile_transition_run_can_apply_local_runtime(
     tmp_path: Path,
 ) -> None:
@@ -657,6 +716,32 @@ def test_controlled_transition_run_cli_can_apply_with_filesystem_runtime(
     assert exit_code == 0
     output = capsys.readouterr().out
     assert 'status: succeeded' in output
+    assert 'runtime_closure: local-filesystem' in output
+    assert 'context_refs: workcell=1 capsule=1' in output
+    assert 'state=true advice=true' in output
+    assert 'side_effects: proof=true provider=false evidence=true chronicle=true' in output
+
+
+def test_controlled_transition_run_cli_can_advise_with_filesystem_runtime(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    exit_code = run_cli.main(
+        [
+            '--profile',
+            str(_write_local_apply_profile(tmp_path)),
+            '--mode',
+            'advise',
+            '--effect-level',
+            'advise',
+            '--filesystem-runtime',
+        ]
+    )
+
+    assert exit_code == 0
+    output = capsys.readouterr().out
+    assert 'status: succeeded' in output
+    assert 'effect_level: advise' in output
     assert 'runtime_closure: local-filesystem' in output
     assert 'context_refs: workcell=1 capsule=1' in output
     assert 'state=true advice=true' in output

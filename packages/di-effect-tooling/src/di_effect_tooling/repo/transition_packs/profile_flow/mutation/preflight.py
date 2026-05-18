@@ -12,6 +12,7 @@ Boundary: readiness projection only; no mutation, rollback, provider execution, 
 from pathlib import Path
 from typing import Mapping
 from typing import Tuple
+from typing import cast
 
 from di_effect_tooling.repo.transition_packs.explain import TRANSITION_PROFILE_KIND_AUTO
 from di_effect_tooling.repo.transition_packs.profile_flow.execution import (
@@ -208,5 +209,5 @@ def _tokens(value: object) -> Tuple[str, ...]:
 
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
-        return value
+        return cast(Mapping[str, object], value)
     return {}

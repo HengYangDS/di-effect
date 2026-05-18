@@ -27,6 +27,9 @@ from di_effect_tooling.repo.transition_packs.profile_flow.execution import (
     DEFAULT_TRANSITION_EFFECT_LEVEL,
 )
 from di_effect_tooling.repo.transition_packs.profile_flow.execution import (
+    TRANSITION_LOCAL_FILESYSTEM_EFFECT_LEVELS,
+)
+from di_effect_tooling.repo.transition_packs.profile_flow.execution import (
     TRANSITION_RUNTIME_CLOSURE_LOCAL_FILESYSTEM,
 )
 from di_effect_tooling.repo.transition_packs.profile_flow.execution import (
@@ -523,7 +526,7 @@ def _evidence_record(evidence: Optional[EvidenceBundle]) -> Mapping[str, object]
 def _should_run_local_filesystem_runtime(execution: Mapping[str, object]) -> bool:
     return (
         execution.get('status') == 'succeeded'
-        and execution.get('effect_level') == 'apply'
+        and execution.get('effect_level') in TRANSITION_LOCAL_FILESYSTEM_EFFECT_LEVELS
         and execution.get('runtime_closure') == TRANSITION_RUNTIME_CLOSURE_LOCAL_FILESYSTEM
     )
 

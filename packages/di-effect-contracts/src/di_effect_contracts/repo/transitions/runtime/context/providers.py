@@ -30,7 +30,7 @@ from di_effect_contracts.repo.transitions.runtime.normalization import (
 
 PROVIDER_MEMBRANE_SCHEMA_VERSION = 'di-effect.transition-provider-membrane.v1'
 LOCAL_FILESYSTEM_RUNTIME_CLOSURE = 'local-filesystem'
-APPLY_EFFECT_LEVEL = 'apply'
+LOCAL_FILESYSTEM_EFFECT_LEVELS = ('advise', 'apply')
 
 _PROVIDER_UNSUPPORTED_ACTIONS = (
     'provider_execution',
@@ -126,8 +126,8 @@ def build_transition_provider_membrane(
 ) -> TransitionProviderMembrane:
     """Build one provider membrane for a transition pack/runtime closure."""
     unsupported = _merge_tokens(_PROVIDER_UNSUPPORTED_ACTIONS, unsupported_actions)
-    local_apply = (
-        normalize_transition_runtime_text(effect_level).lower() == APPLY_EFFECT_LEVEL
+    local_filesystem = (
+        normalize_transition_runtime_text(effect_level).lower() in LOCAL_FILESYSTEM_EFFECT_LEVELS
         and normalize_transition_runtime_text(runtime_closure).lower()
         == LOCAL_FILESYSTEM_RUNTIME_CLOSURE
     )
@@ -141,10 +141,10 @@ def build_transition_provider_membrane(
         provider_persistence_supported=False,
         mutation_supported=False,
         rollback_supported=False,
-        proof_execution_supported=local_apply,
-        evidence_write_supported=local_apply,
-        chronicle_write_supported=local_apply,
-        projection_publish_supported=local_apply,
+        proof_execution_supported=local_filesystem,
+        evidence_write_supported=local_filesystem,
+        chronicle_write_supported=local_filesystem,
+        projection_publish_supported=local_filesystem,
         unsupported_actions=unsupported,
         boundary_refs=boundary_refs or (),
         metadata=metadata or {},
