@@ -52,6 +52,7 @@ class PackageDataLayoutPolicy:
     packages_root: str
     pkgdata_dir: str
     disallowed_storage_dirs: Tuple[str, ...]
+    forbidden_dir_names: Tuple[str, ...]
     python_module_suffixes: Tuple[str, ...]
     package_typed_marker: str
     ignored_dir_names: Tuple[str, ...]
@@ -100,6 +101,10 @@ def _parse_package_data_layout_policy(payload: dict) -> PackageDataLayoutPolicy:
         layout.get('forbidden_root_files', []),
         field='layout.forbidden_root_files',
     )
+    values['forbidden_dir_names'] = require_string_tuple(
+        layout.get('forbidden_dir_names', []),
+        field='layout.forbidden_dir_names',
+    )
     values['forbidden_root_file_stems'] = require_string_tuple(
         layout.get('forbidden_root_file_stems', []),
         field='layout.forbidden_root_file_stems',
@@ -108,6 +113,7 @@ def _parse_package_data_layout_policy(payload: dict) -> PackageDataLayoutPolicy:
         packages_root=cast(str, values['packages_root']),
         pkgdata_dir=cast(str, values['pkgdata_dir']),
         disallowed_storage_dirs=cast(Tuple[str, ...], values['disallowed_storage_dirs']),
+        forbidden_dir_names=values['forbidden_dir_names'],
         python_module_suffixes=cast(Tuple[str, ...], values['python_module_suffixes']),
         package_typed_marker=cast(str, values['package_typed_marker']),
         ignored_dir_names=cast(Tuple[str, ...], values['ignored_dir_names']),

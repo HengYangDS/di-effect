@@ -116,6 +116,11 @@ runtime now consumes the existing policy loader, normalizes code fences and link
 comparison, honors `min_length_ratio`, and excludes governed template families such as DolphinDB
 DDL leaves from duplicate prose findings.
 
+The 2026-05-18 package-data directory policy slice absorbs only the useful
+`forbidden_dir_names = ["docs"]` design-prep delta from
+`.config/tooling/repo/package_data_layout.toml`. Current release-history root-file constraints stay
+authoritative; the retained variant's removal of those constraints was not copied.
+
 ---
 
 ## P312 Deferred Pack

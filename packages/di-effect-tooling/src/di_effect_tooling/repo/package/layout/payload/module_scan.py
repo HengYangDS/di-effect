@@ -31,6 +31,7 @@ def _collect_module_payload_issues(
     policy: PackageDataLayoutPolicy,
 ) -> List[str]:
     issues = _check_typed_marker_contents(module_root, root, tracked, policy=policy)
+    issues.extend(_check_forbidden_dir_names(module_root, root, tracked, policy=policy))
     issues.extend(_check_disallowed_storage_dirs(module_root, root, tracked, policy=policy))
     issues.extend(
         _check_static_files_outside_package_data_dir(
@@ -41,6 +42,28 @@ def _collect_module_payload_issues(
         )
     )
     issues.extend(_check_package_data_logic_files(module_root, root, tracked, policy=policy))
+    return issues
+
+
+def _check_forbidden_dir_names(
+    module_root: Path,
+    root: Path,
+    tracked: Optional[Set[str]],
+    *,
+    policy: PackageDataLayoutPolicy,
+) -> List[str]:
+    issues: List[str] = []
+    forbidden_names = {token for token in policy.forbidden_dir_names if token.strip()}
+    for name in sorted(forbidden_names):
+        for directory in module_root.rglob(name):
+            if not directory.is_dir():
+                continue
+            if _is_python_package_dir(directory, root, tracked):
+                continue
+            if not any(_iter_tracked_files(directory, root, tracked, policy=policy)):
+                continue
+            rel = directory.relative_to(root).as_posix()
+            issues.append(f'Package module directory name is forbidden: {rel}')
     return issues
 
 
@@ -182,3 +205,8 @@ def _is_tracked(path: Path, root: Path, tracked: Optional[Set[str]]) -> bool:
     if tracked is None:
         return True
     return path.relative_to(root).as_posix() in tracked
+
+
+def _is_python_package_dir(directory: Path, root: Path, tracked: Optional[Set[str]]) -> bool:
+    init_path = directory / '__init__.py'
+    return init_path.is_file() and _is_tracked(init_path, root, tracked)

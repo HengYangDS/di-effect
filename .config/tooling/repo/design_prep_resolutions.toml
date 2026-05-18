@@ -295,6 +295,19 @@ resolved_by = "agentic-design-prep-doc-uniqueness-policy"
 date = "2026-05-18"
 
 [[resolution]]
+path = ".config/tooling/repo/package_data_layout.toml"
+decision = "absorbed"
+reason = "The useful retained design-prep package-data policy delta was absorbed by adding executable forbidden_dir_names support for package module roots while preserving current release-history root-file constraints that the retained variant removed."
+evidence = [
+  ".config/tooling/repo/package_data_layout.toml",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/package/layout/policy.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/package/layout/payload/module_scan.py",
+  "tests/unit/di_effect_tooling/repo/package/layout/payload/test_module_scan.py",
+]
+resolved_by = "agentic-design-prep-package-data-dir-policy"
+date = "2026-05-18"
+
+[[resolution]]
 path = ".aiassistant/rules/repo-baseline.md"
 decision = "rejected"
 reason = "Retained design-prep copy points to retired script entrypoints; current dev already carries canonical di-effect command-plane guidance."
