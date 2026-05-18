@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-05-05"
+updated = "2026-05-18"
 
 [contracts]
 module_asset_kind = "Module"
@@ -323,6 +323,7 @@ owned_paths = [
   "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/handoff.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/identity.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/integration/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/design_prep/",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/design_prep_ledger.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/materialization.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/preservation.py",
