@@ -167,6 +167,13 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
             ),
         ),
         (
+            ['repo', 'task-branch', 'design-prep-triage', '--help'],
+            (
+                'Build a read-only design-prep semantic triage report.',
+                '--max-paths-per-bucket',
+            ),
+        ),
+        (
             ['repo', 'task-worktree', 'create', '--help'],
             (
                 'Create one task worktree.',

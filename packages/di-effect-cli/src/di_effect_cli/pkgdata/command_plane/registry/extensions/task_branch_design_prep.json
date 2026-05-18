@@ -41,6 +41,16 @@
       "module": "di_effect_tooling.repo.task_branch.cli.design_prep.slices",
       "help": "Build a bounded slice queue for the retained design-prep terminal account.",
       "example": "di-effect repo task-branch design-prep-slices --max-slices 40"
+    },
+    {
+      "path": [
+        "repo",
+        "task-branch",
+        "design-prep-triage"
+      ],
+      "module": "di_effect_tooling.repo.task_branch.cli.design_prep.triage",
+      "help": "Build a semantic triage report for retained design-prep material.",
+      "example": "di-effect repo task-branch design-prep-triage --max-paths-per-bucket 20"
     }
   ]
 }
