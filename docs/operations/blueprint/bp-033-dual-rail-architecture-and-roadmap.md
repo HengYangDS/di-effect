@@ -3,12 +3,13 @@ Status: active
 Date: 2026-05-18
 ---
 
-# Final Dual-Rail Architecture And Roadmap
+# Dual-Rail Architecture And Roadmap
 
 ## Fact Boundary
 
-This blueprint is the final current-LTS architecture and implementation roadmap for the branch where
-kernel-convergence has already merged into `dev`.
+This blueprint is the current-LTS architecture and implementation roadmap for the branch where
+kernel-convergence has already merged into `dev`, plus the governed terminal target beyond that
+support boundary.
 
 It is deliberately split into two claims:
 

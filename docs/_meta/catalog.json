@@ -1702,7 +1702,7 @@
       "path": "operations/blueprint/README.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 5017,
+      "size_bytes": 5005,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -2018,10 +2018,10 @@
       "type": "spec"
     },
     {
-      "path": "operations/blueprint/bp-033-final-dual-rail-architecture-and-roadmap.md",
+      "path": "operations/blueprint/bp-033-dual-rail-architecture-and-roadmap.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 32922,
+      "size_bytes": 32974,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",

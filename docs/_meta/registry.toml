@@ -2838,9 +2838,9 @@ portal = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-OPS-045"
-path = "operations/blueprint/bp-033-final-dual-rail-architecture-and-roadmap.md"
-title = "Final Dual-Rail Architecture And Roadmap"
+doc_id = "DOC-OPS-046"
+path = "operations/blueprint/bp-033-dual-rail-architecture-and-roadmap.md"
+title = "Dual-Rail Architecture And Roadmap"
 type = "reference"
 domain = "OPS"
 status = "active"
