@@ -5,8 +5,8 @@
 ## Fact Boundary
 
 This design was written from the linked worktree
-`/Users/yheng/projects/di-effect-task-transition-kernel-terminal-design` on 2026-05-15. The
-starting branch is `task/transition-kernel-terminal-design`, created from current `dev`.
+`/Users/yheng/projects/di-effect-task-transition-kernel-terminal-design` on 2026-05-15. The starting
+branch is `task/transition-kernel-terminal-design`, created from current `dev`.
 
 Current `dev` fact:
 
@@ -18,16 +18,12 @@ Current `dev` fact:
 Visible worktree fact:
 
 - primary checkout: `/Users/yheng/projects/di-effect`, branch `dev`, clean;
-- integration checkout: `/Users/yheng/projects/di-effect-integration-dev`, branch
-  `integration/dev`, clean;
-- retained clean task worktree:
-  `task/dual-rail-governance-capability-final-design`;
-- retained clean task worktree:
-  `task/fix-coordination-carriers-and-preflight`;
-- dirty target-design quarry:
-  `task/kernel-convergence-design-prep`;
-- this design worktree:
-  `task/transition-kernel-terminal-design`.
+- integration checkout: `/Users/yheng/projects/di-effect-integration-dev`, branch `integration/dev`,
+  clean;
+- retained clean task worktree: `task/dual-rail-governance-capability-final-design`;
+- retained clean task worktree: `task/fix-coordination-carriers-and-preflight`;
+- dirty target-design quarry: `task/kernel-convergence-design-prep`;
+- this design worktree: `task/transition-kernel-terminal-design`.
 
 Control-plane fact:
 
@@ -42,8 +38,8 @@ Control-plane fact:
 Evidence boundary:
 
 - Current implementation truth is taken from tracked `dev` docs and code.
-- `task/kernel-convergence-design-prep` is a quarry of target design and P312 preparation. It is
-  not current LTS implementation fact.
+- `task/kernel-convergence-design-prep` is a quarry of target design and P312 preparation. It is not
+  current LTS implementation fact.
 - External framework names in design-prep are target candidates or selected target roles only after
   the relevant epoch gate. They are not current support claims.
 
@@ -67,16 +63,16 @@ The gap is not intent. The gap is executable closure and experience compression.
 
 Current code is asymmetric:
 
-| Area | Current fact | Consequence |
-| --- | --- | --- |
-| Core | `Effect` is pure Reader plus `Result`; `Computation` adds dependency metadata | good execution substrate |
-| Governance | `plan_governance_transition()` builds a plan through injected capabilities | planning exists; runtime closure is incomplete |
-| Contracts | governance intent, subject, plan, outcome contracts exist | enough to extend into runtime |
-| Capability | `PipelineSpec` validates graph/order and lowers to `Computation` | capability path is more concrete than governance runtime |
-| IR | pipeline/query IR and CAS envelope emission exist | current reference for capability artifact lowering |
-| Orchestration | adapter-facing compiled orchestration source exists | backend projection pattern exists |
-| Coordination | bounded carrier/preflight design exists and implementation branch is retained | mutation-capable governance must wait for closeout |
-| Python | py36+ compatibility remains active under `di-effect-compat` | destructive P312 refactor must be gated |
+| Area          | Current fact                                                                  | Consequence                                              |
+| ------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Core          | `Effect` is pure Reader plus `Result`; `Computation` adds dependency metadata | good execution substrate                                 |
+| Governance    | `plan_governance_transition()` builds a plan through injected capabilities    | planning exists; runtime closure is incomplete           |
+| Contracts     | governance intent, subject, plan, outcome contracts exist                     | enough to extend into runtime                            |
+| Capability    | `PipelineSpec` validates graph/order and lowers to `Computation`              | capability path is more concrete than governance runtime |
+| IR            | pipeline/query IR and CAS envelope emission exist                             | current reference for capability artifact lowering       |
+| Orchestration | adapter-facing compiled orchestration source exists                           | backend projection pattern exists                        |
+| Coordination  | bounded carrier/preflight design exists and implementation branch is retained | mutation-capable governance must wait for closeout       |
+| Python        | py36+ compatibility remains active under `di-effect-compat`                   | destructive P312 refactor must be gated                  |
 
 The honest verdict:
 
@@ -247,11 +243,11 @@ handoffs, all docs, or full chat history.
 
 The target context layers are:
 
-| Layer | Size target | Contents | Purpose |
-| --- | --- | --- | --- |
-| L0 | 1-2 KB | next action card | immediate action |
-| L1 | 4-8 KB | subject card, role plan, proof seed, allowed paths | safe work |
-| L2 | on demand | artifact refs, file slices, evidence, trace ids | deep recovery |
+| Layer | Size target | Contents                                           | Purpose          |
+| ----- | ----------- | -------------------------------------------------- | ---------------- |
+| L0    | 1-2 KB      | next action card                                   | immediate action |
+| L1    | 4-8 KB      | subject card, role plan, proof seed, allowed paths | safe work        |
+| L2    | on demand   | artifact refs, file slices, evidence, trace ids    | deep recovery    |
 
 Any task that cannot be resumed from L0 plus selected L1 is too large or under-specified.
 
@@ -270,21 +266,21 @@ This gives immediate speed and token savings while preserving correctness.
 
 ## Terminal Object Model
 
-| Object | Meaning | LTS owner posture | Terminal posture |
-| --- | --- | --- | --- |
-| `IntentFrame` | normalized user or system intent | contracts/tooling docs first | artifact schema |
-| `SubjectCard` | owner, scope, proof closure, risks | OpenSpec/metadata docs | artifact package |
-| `Contract` | portable obligations | `di-effect-contracts` | `di-effect-artifacts` |
-| `RuleArtifact` | normalized predicate with source map | package-owned Python first | CEL/CUE optional front end |
-| `TransitionPlan` | ordered movement over subjects | governance contracts | kernel/control contract |
-| `EffectProgram` | executable DI+Effect program | core/governance/data | runtime package |
-| `BackendBinding` | selected mechanism behind membrane | adapters/tooling | integrations/runtime |
-| `RolePlan` | actor permissions and stop conditions | control-plane docs/objects | agents/control artifacts |
-| `HandoffPacket` | machine-readable continuation | control-plane state | artifact contract |
-| `ProofSeed` | expected acceptance proof | tests/checks | proof package |
-| `EvidenceBundle` | replayable proof witness | contracts/tooling | proof/artifacts |
-| `ChronicleFact` | judged memory | control-plane/Chronicle | control package |
-| `EvolutionIntent` | compact or repair next transition | OpenSpec/control-plane | evolution loop |
+| Object            | Meaning                               | LTS owner posture            | Terminal posture           |
+| ----------------- | ------------------------------------- | ---------------------------- | -------------------------- |
+| `IntentFrame`     | normalized user or system intent      | contracts/tooling docs first | artifact schema            |
+| `SubjectCard`     | owner, scope, proof closure, risks    | OpenSpec/metadata docs       | artifact package           |
+| `Contract`        | portable obligations                  | `di-effect-contracts`        | `di-effect-artifacts`      |
+| `RuleArtifact`    | normalized predicate with source map  | package-owned Python first   | CEL/CUE optional front end |
+| `TransitionPlan`  | ordered movement over subjects        | governance contracts         | kernel/control contract    |
+| `EffectProgram`   | executable DI+Effect program          | core/governance/data         | runtime package            |
+| `BackendBinding`  | selected mechanism behind membrane    | adapters/tooling             | integrations/runtime       |
+| `RolePlan`        | actor permissions and stop conditions | control-plane docs/objects   | agents/control artifacts   |
+| `HandoffPacket`   | machine-readable continuation         | control-plane state          | artifact contract          |
+| `ProofSeed`       | expected acceptance proof             | tests/checks                 | proof package              |
+| `EvidenceBundle`  | replayable proof witness              | contracts/tooling            | proof/artifacts            |
+| `ChronicleFact`   | judged memory                         | control-plane/Chronicle      | control package            |
+| `EvolutionIntent` | compact or repair next transition     | OpenSpec/control-plane       | evolution loop             |
 
 This object model is intentionally small. New nouns require a deletion argument: they must remove a
 real old mechanism, cap a cost, or express a missing semantic category.
@@ -295,20 +291,20 @@ real old mechanism, cap a cost, or express a missing semantic category.
 
 There are two subject rails:
 
-| Rail | Owns | First concrete proof |
-| --- | --- | --- |
-| System/Governance | repo governance, worktrees, control plane, proof, docs, agents, Chronicle | governance transition runtime |
-| Capability | data, orchestration, AI, observability, security, quant/ML, services | data/orchestration capability pack |
+| Rail              | Owns                                                                      | First concrete proof               |
+| ----------------- | ------------------------------------------------------------------------- | ---------------------------------- |
+| System/Governance | repo governance, worktrees, control plane, proof, docs, agents, Chronicle | governance transition runtime      |
+| Capability        | data, orchestration, AI, observability, security, quant/ML, services      | data/orchestration capability pack |
 
 There are five cross-cutting planes:
 
-| Plane | Owns |
-| --- | --- |
-| Semantic | subjects, contracts, rules, role plans, specs |
-| Execution | effects, transitions, workflow/job/service runs |
-| Evidence | tests, lineage, telemetry, quality, provenance, review |
-| Projection | CLI, MCP, docs, dashboards, PRs, APIs, portals |
-| Evolution | compaction, repair, deletion, promotion, migration |
+| Plane      | Owns                                                   |
+| ---------- | ------------------------------------------------------ |
+| Semantic   | subjects, contracts, rules, role plans, specs          |
+| Execution  | effects, transitions, workflow/job/service runs        |
+| Evidence   | tests, lineage, telemetry, quality, provenance, review |
+| Projection | CLI, MCP, docs, dashboards, PRs, APIs, portals         |
+| Evolution  | compaction, repair, deletion, promotion, migration     |
 
 Agents, MCP, CLI, and IDE are not rails. They are surfaces or actors across both rails.
 
@@ -320,23 +316,23 @@ Agents, MCP, CLI, and IDE are not rails. They are surfaces or actors across both
 
 Under py36+ LTS, keep the current package array and strengthen ownership in place:
 
-| Package | LTS role |
-| --- | --- |
-| `di-effect-core` | `Result`, `Effect`, `Computation`, injector, graph, keys, policy primitives |
-| `di-effect-compat` | only Python portability boundary |
-| `di-effect-stdlib` | reusable generic support |
-| `di-effect-contracts` | provider-neutral contracts and transition shapes |
-| `di-effect-governance` | governance semantics and transition runtime composition |
-| `di-effect-data` | data and capability declarations, metadata, pipeline specs, IR lowering |
-| `di-effect-orchestration` | workflow compilation and adapter-facing orchestration semantics |
-| `di-effect-adapters` | provider-specific integrations |
-| `di-effect-ai` | model/agent capability semantics, not control-plane authority |
-| `di-effect-observability` | telemetry and observation semantics |
-| `di-effect-security` | security policy and guard semantics |
-| `di-effect-surface` | shared invocation contracts |
-| `di-effect-test` | proof fixtures and verification helpers |
-| `di-effect-tooling` | repo operations only, shrinking over time |
-| `di-effect-cli` | local human and agent command surface |
+| Package                   | LTS role                                                                    |
+| ------------------------- | --------------------------------------------------------------------------- |
+| `di-effect-core`          | `Result`, `Effect`, `Computation`, injector, graph, keys, policy primitives |
+| `di-effect-compat`        | only Python portability boundary                                            |
+| `di-effect-stdlib`        | reusable generic support                                                    |
+| `di-effect-contracts`     | provider-neutral contracts and transition shapes                            |
+| `di-effect-governance`    | governance semantics and transition runtime composition                     |
+| `di-effect-data`          | data and capability declarations, metadata, pipeline specs, IR lowering     |
+| `di-effect-orchestration` | workflow compilation and adapter-facing orchestration semantics             |
+| `di-effect-adapters`      | provider-specific integrations                                              |
+| `di-effect-ai`            | model/agent capability semantics, not control-plane authority               |
+| `di-effect-observability` | telemetry and observation semantics                                         |
+| `di-effect-security`      | security policy and guard semantics                                         |
+| `di-effect-surface`       | shared invocation contracts                                                 |
+| `di-effect-test`          | proof fixtures and verification helpers                                     |
+| `di-effect-tooling`       | repo operations only, shrinking over time                                   |
+| `di-effect-cli`           | local human and agent command surface                                       |
 
 LTS rule:
 
@@ -349,19 +345,19 @@ move semantics to canonical owners; do not move packages yet
 After KC-LTS freeze and a Python `>=3.12` activation gate, destructive repartition can become
 correct. The terminal package family should be closer to:
 
-| Package | Owns |
-| --- | --- |
-| `di-effect-kernel` | `Result`, `Effect`, `Computation`, scope, injector, keys |
-| `di-effect-artifacts` | contracts, rules, IR, envelopes, schemas, handoffs |
-| `di-effect-runtime` | planning, execution, caching, resilience, invocation |
-| `di-effect-control` | Chronicle, transitions, leases, worktrees, OpenSpec bridge |
-| `di-effect-proof` | proof laws, fixtures, parity, benches, evidence bundles |
-| `di-effect-agents` | role plans, tools, prompt policy, memory/capsule policy |
-| `di-effect-data` | dataset, feature, label, lineage, quality, data lowering |
-| `di-effect-flow` | workflow, state machine, streaming, durable execution lowering |
-| `di-effect-integrations` | provider clients and adapters |
-| `di-effect-dev` | build, CI, docsops, env, lint, packaging, codemods |
-| `workspace/apps/*` | CLI, MCP, console, service wiring |
+| Package                  | Owns                                                           |
+| ------------------------ | -------------------------------------------------------------- |
+| `di-effect-kernel`       | `Result`, `Effect`, `Computation`, scope, injector, keys       |
+| `di-effect-artifacts`    | contracts, rules, IR, envelopes, schemas, handoffs             |
+| `di-effect-runtime`      | planning, execution, caching, resilience, invocation           |
+| `di-effect-control`      | Chronicle, transitions, leases, worktrees, OpenSpec bridge     |
+| `di-effect-proof`        | proof laws, fixtures, parity, benches, evidence bundles        |
+| `di-effect-agents`       | role plans, tools, prompt policy, memory/capsule policy        |
+| `di-effect-data`         | dataset, feature, label, lineage, quality, data lowering       |
+| `di-effect-flow`         | workflow, state machine, streaming, durable execution lowering |
+| `di-effect-integrations` | provider clients and adapters                                  |
+| `di-effect-dev`          | build, CI, docsops, env, lint, packaging, codemods             |
+| `workspace/apps/*`       | CLI, MCP, console, service wiring                              |
 
 Terminal rule:
 
@@ -413,14 +409,14 @@ not Chronicle.
 
 Agent context should be generated, not hand-curated. The default capsule set:
 
-| Capsule | Contents |
-| --- | --- |
-| Intent Card | goal, non-goals, constraints, assumptions |
-| Subject Card | owner, paths, contracts, proof closure, risks |
-| Role Card | allowed paths, forbidden actions, expected outputs |
-| Proof Card | commands, selection reason, evidence paths |
-| Handoff Card | current diff, proof state, blockers, next action |
-| Review Card | risk, proof verdict, residuals, recommendation |
+| Capsule      | Contents                                           |
+| ------------ | -------------------------------------------------- |
+| Intent Card  | goal, non-goals, constraints, assumptions          |
+| Subject Card | owner, paths, contracts, proof closure, risks      |
+| Role Card    | allowed paths, forbidden actions, expected outputs |
+| Proof Card   | commands, selection reason, evidence paths         |
+| Handoff Card | current diff, proof state, blockers, next action   |
+| Review Card  | risk, proof verdict, residuals, recommendation     |
 
 Capsules must point to deeper artifacts instead of embedding full logs.
 
@@ -534,33 +530,33 @@ planned outcome
 
 Runtime adapters:
 
-| Adapter | Purpose |
-| --- | --- |
-| `SubjectResolver` | map intent to owner surfaces |
-| `ReuseDecider` | record `reuse`, `extend`, `extract`, or `new` |
-| `ProofSelector` | choose proof closure |
-| `StateScanner` | inspect repo or external project state |
-| `MutationAdapter` | apply changes in observe, advise, block, or auto mode |
-| `ProofRunner` | execute selected checks |
-| `EvidencePublisher` | emit replayable evidence bundle |
-| `ChroniclePublisher` | record judged fact |
-| `ProjectionPublisher` | update disposable views |
+| Adapter               | Purpose                                               |
+| --------------------- | ----------------------------------------------------- |
+| `SubjectResolver`     | map intent to owner surfaces                          |
+| `ReuseDecider`        | record `reuse`, `extend`, `extract`, or `new`         |
+| `ProofSelector`       | choose proof closure                                  |
+| `StateScanner`        | inspect repo or external project state                |
+| `MutationAdapter`     | apply changes in observe, advise, block, or auto mode |
+| `ProofRunner`         | execute selected checks                               |
+| `EvidencePublisher`   | emit replayable evidence bundle                       |
+| `ChroniclePublisher`  | record judged fact                                    |
+| `ProjectionPublisher` | update disposable views                               |
 
 Current LTS code only provides the optional ref-emitting adapter invocation boundary for
-`StateScanner`, `ProofRunner`, `EvidencePublisher`, `ChroniclePublisher`, and
-`ProjectionPublisher`, plus local filesystem-backed observe/advise adapters for bounded state
-snapshots, explicit proof command result JSON, `EvidenceBundle` JSON, Chronicle-ready event JSON,
-and compact projection JSON. These adapters run only when explicitly injected. The LTS line still
-does not provide mutation adapters, rollback, block mode, or auto mode.
+`StateScanner`, `ProofRunner`, `EvidencePublisher`, `ChroniclePublisher`, and `ProjectionPublisher`,
+plus local filesystem-backed observe/advise adapters for bounded state snapshots, explicit proof
+command result JSON, `EvidenceBundle` JSON, Chronicle-ready event JSON, and compact projection JSON.
+These adapters run only when explicitly injected. The LTS line still does not provide mutation
+adapters, rollback, block mode, or auto mode.
 
 Modes:
 
-| Mode | Behavior | LTS promotion condition |
-| --- | --- | --- |
-| observe | inspect and report | safe immediately after design |
-| advise | propose patch or command | safe with proof seed |
-| block | reject unsafe transition | requires coordination preflight closeout |
-| auto | apply bounded mutation | requires block mode maturity plus rollback evidence |
+| Mode    | Behavior                 | LTS promotion condition                             |
+| ------- | ------------------------ | --------------------------------------------------- |
+| observe | inspect and report       | safe immediately after design                       |
+| advise  | propose patch or command | safe with proof seed                                |
+| block   | reject unsafe transition | requires coordination preflight closeout            |
+| auto    | apply bounded mutation   | requires block mode maturity plus rollback evidence |
 
 The governance package owns semantic composition. CLI, MCP, CI, and tools are surfaces.
 
@@ -957,14 +953,14 @@ Implementation consequence:
 
 ## Risks / Trade-offs
 
-| Risk | Mitigation |
-| --- | --- |
-| Design is too abstract | land contracts and one system plus one capability pilot immediately after design |
-| LTS path feels slower than destructive rewrite | avoid breaking py36 line; move destructive work to Gate B |
-| Capability rail stays theoretical | first capability pack must reuse existing pipeline/orchestration path |
-| Agent capsules become another doc pile | enforce size, refs, and replay commands |
-| Control-plane state remains too noisy | close carrier/preflight work before mutation runtime |
-| Framework enthusiasm adds more centers | every backend needs a role membrane and deletion test |
+| Risk                                           | Mitigation                                                                       |
+| ---------------------------------------------- | -------------------------------------------------------------------------------- |
+| Design is too abstract                         | land contracts and one system plus one capability pilot immediately after design |
+| LTS path feels slower than destructive rewrite | avoid breaking py36 line; move destructive work to Gate B                        |
+| Capability rail stays theoretical              | first capability pack must reuse existing pipeline/orchestration path            |
+| Agent capsules become another doc pile         | enforce size, refs, and replay commands                                          |
+| Control-plane state remains too noisy          | close carrier/preflight work before mutation runtime                             |
+| Framework enthusiasm adds more centers         | every backend needs a role membrane and deletion test                            |
 
 ---
 
@@ -972,7 +968,7 @@ Implementation consequence:
 
 - Which retained clean worktrees should remain for secondary use, and which should be closed?
 - What is the first external project profile to test observe and advise governance?
-- Should the first capability pack be named `data-pipeline`, `quant-data`, or kept generic until
-  the current-vs-target gap register lands?
+- Should the first capability pack be named `data-pipeline`, `quant-data`, or kept generic until the
+  current-vs-target gap register lands?
 - What minimum Chronicle fact schema is needed for evidence bundles without expanding current
   carrier cost?

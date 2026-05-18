@@ -28,5 +28,5 @@ unsupported runtime actions before executing observe or advise runtime commands.
 - THEN the payload MUST include schema version, profile kind, profile id, rail, mode, subject refs,
   proof ids, command refs, evidence sink refs, selected pack id, diagnostics, and unsupported
   actions
-- AND unsupported mutation, block, auto, rollback, provider execution, and provider persistence
-  MUST remain explicit until later governed runtime changes implement them
+- AND unsupported mutation, block, auto, rollback, provider execution, and provider persistence MUST
+  remain explicit until later governed runtime changes implement them

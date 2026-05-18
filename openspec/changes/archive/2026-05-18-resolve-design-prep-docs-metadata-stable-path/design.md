@@ -8,9 +8,9 @@ The design-prep triage report has three open docs metadata control paths. Only
 `docs/_meta/stable_paths.toml` has a narrow, evidence-complete rejection case: the retained quarry
 version removes current directive-related stable paths that the active agent entrypoint requires.
 
-`docs/_meta/collections.toml` and `docs/_meta/redirects.toml` contain broader navigation and redirect
-changes. They may include useful future work, but their blast radius is too large for this exact
-resolution.
+`docs/_meta/collections.toml` and `docs/_meta/redirects.toml` contain broader navigation and
+redirect changes. They may include useful future work, but their blast radius is too large for this
+exact resolution.
 
 ---
 
@@ -62,12 +62,12 @@ resolution.
 
 ## Risks / Trade-offs
 
-- Risk: some unrelated stable-path wording in the quarry file could be useful.
-  Mitigation: reject only direct absorption; future work can still mine individual ideas as explicit
-  changes with current directive paths preserved.
-- Risk: docs metadata bucket remains partially open.
-  Mitigation: keeping `collections.toml` and `redirects.toml` open is intentional until their larger
-  navigation and redirect deltas are reviewed.
+- Risk: some unrelated stable-path wording in the quarry file could be useful. Mitigation: reject
+  only direct absorption; future work can still mine individual ideas as explicit changes with
+  current directive paths preserved.
+- Risk: docs metadata bucket remains partially open. Mitigation: keeping `collections.toml` and
+  `redirects.toml` open is intentional until their larger navigation and redirect deltas are
+  reviewed.
 
 ---
 

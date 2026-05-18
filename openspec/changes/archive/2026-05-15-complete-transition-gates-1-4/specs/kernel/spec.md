@@ -36,8 +36,8 @@ unsupported runtime actions before executing observe or advise runtime commands.
 #### Scenario: controlled transition runs remain side-effect constrained
 
 - GIVEN a statically ready external governance or shared transition profile
-- WHEN `di-effect repo transition run --profile <profile.json> --mode observe` or `--mode advise`
-  is invoked
+- WHEN `di-effect repo transition run --profile <profile.json> --mode observe` or `--mode advise` is
+  invoked
 - THEN the command MUST emit a run and outcome payload backed by the provider-neutral transition
   contracts
 - AND the payload MUST state that proof execution, provider execution, provider persistence,

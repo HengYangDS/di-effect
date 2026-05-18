@@ -6,15 +6,15 @@
 
 Documentation evidence:
 
-- `openspec/specs/agent-surface-contracts/spec.md` requires agent-facing context to stay bounded
-  and to reference deeper context by artifact or command rather than embedding full transcripts.
+- `openspec/specs/agent-surface-contracts/spec.md` requires agent-facing context to stay bounded and
+  to reference deeper context by artifact or command rather than embedding full transcripts.
 - `openspec/specs/kernel/spec.md` now requires a read-only readiness projection over dual-rail
   packs, support gaps, unsupported actions, and next implementation slices.
 
 Code evidence:
 
-- `di_effect_tooling.repo.transition_packs.readiness.projection` already owns the readiness
-  payload and next-slice list.
+- `di_effect_tooling.repo.transition_packs.readiness.projection` already owns the readiness payload
+  and next-slice list.
 - `di_effect_tooling.repo.transition_packs.readiness.cli` already exposes the read-only command
   plane surface.
 - `di_effect_tooling.repo.autonomy.longrun.views` and transition workcell capsules establish the

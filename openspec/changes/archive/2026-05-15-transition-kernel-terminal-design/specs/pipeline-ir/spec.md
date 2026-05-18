@@ -6,8 +6,8 @@
 
 ### Requirement: Capability Lowering Produces Artifacts Before Backend Bindings
 
-Capability execution MUST lower declarations into normalized artifacts and IR before binding them
-to backend-specific payloads or provider projections.
+Capability execution MUST lower declarations into normalized artifacts and IR before binding them to
+backend-specific payloads or provider projections.
 
 #### Scenario: backend projection consumes compiled artifacts
 
@@ -22,8 +22,8 @@ to backend-specific payloads or provider projections.
 
 - GIVEN a `PipelineSpec` has been compiled into a `CompiledOrchestrationSource`
 - WHEN adapter-facing orchestration work is normalized for transition runtime planning
-- THEN the compiled source MUST be represented as a transition artifact tied to the IR/CAS hash
-  that produced it
+- THEN the compiled source MUST be represented as a transition artifact tied to the IR/CAS hash that
+  produced it
 - AND adapter export surfaces MUST consume the compiled source rather than replacing the transition
   artifact as semantic truth
 
@@ -67,8 +67,8 @@ parity, durable execution, data ingest, warehouse, metadata, lineage, telemetry,
 
 ### Requirement: Proof Selection Optimizes Safe Context And Runtime Cost
 
-Pipeline and transition IR surfaces MUST support changed-scope proof selection that reduces
-runtime and token cost while preserving correctness.
+Pipeline and transition IR surfaces MUST support changed-scope proof selection that reduces runtime
+and token cost while preserving correctness.
 
 #### Scenario: selected proof closure is explainable
 

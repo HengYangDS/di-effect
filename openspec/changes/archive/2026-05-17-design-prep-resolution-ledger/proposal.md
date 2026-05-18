@@ -36,9 +36,9 @@ None.
 
 ### Modified Capabilities
 
-- `control-plane-coordination`: subject=design-prep-resolution-ledger; reuse=extend;
-  change=terminal design-prep queues gain tracked per-path resolution decisions;
-  facet:lifecycle=runtime; facet:surface=cli,schema,docs
+- `control-plane-coordination`: subject=design-prep-resolution-ledger; reuse=extend; change=terminal
+  design-prep queues gain tracked per-path resolution decisions; facet:lifecycle=runtime;
+  facet:surface=cli,schema,docs
 
 ---
 

@@ -7,11 +7,20 @@ This change was implemented from `task/transition-runtime-and-coordination`, bas
 
 Current code evidence:
 
-- `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/context/profiles.py`
+- Path:
+
+  ```text
+  packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/context/profiles.py
+  ```
+
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/transition_packs/profile_flow/running.py`
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/transition_packs/profile_flow/execution.py`
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/transition_packs/scenarios.py`
-- `packages/di-effect-cli/src/di_effect_cli/control_plane/state/views/coordination/sync_state/brief.py`
+- Path:
+
+  ```text
+  packages/di-effect-cli/src/di_effect_cli/control_plane/state/views/coordination/sync_state/brief.py
+  ```
 
 Documentation evidence:
 

@@ -18,8 +18,8 @@ and complete progress.
 - Archived `tasks.md` must include at least one checklist item.
 - `Progress` must match checked and total checklist counts.
 - All archived checklist items must be complete.
-- Deferred downstream work must be documented as plain follow-up ledger text, not unchecked
-  archive tasks.
+- Deferred downstream work must be documented as plain follow-up ledger text, not unchecked archive
+  tasks.
 
 ---
 

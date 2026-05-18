@@ -4,9 +4,9 @@
 
 ## Context
 
-After the stale-config-small-slice closeout, the config-policy bucket has 15 open paths. This
-change handles six paths where direct comparison shows the retained design-prep variant would
-regress current `dev` contracts:
+After the stale-config-small-slice closeout, the config-policy bucket has 15 open paths. This change
+handles six paths where direct comparison shows the retained design-prep variant would regress
+current `dev` contracts:
 
 - public env operations move from `di-effect env ...` back to removed script modules;
 - agent guidance drops active Tao/directive/py36/command-plane guardrails;
@@ -51,15 +51,15 @@ material or require implementation work rather than an accounting-only decision.
 
 - Rejected parallel workflow:
 
-  - Do not add a second stale-config ledger. Exact-path resolution rows are enough for this
-    bounded slice.
+  - Do not add a second stale-config ledger. Exact-path resolution rows are enough for this bounded
+    slice.
 
 ---
 
 ## Decisions
 
-- Use `rejected` rather than `absorbed`: these retained variants are not canonical replacements
-  and would roll current policy backward if copied.
+- Use `rejected` rather than `absorbed`: these retained variants are not canonical replacements and
+  would roll current policy backward if copied.
 - Use exact paths only: the remaining config-policy paths include possible future design material
   and must stay queued.
 - Treat YouTrack material as compatibility residue unless a future provider-boundary proposal
@@ -69,11 +69,11 @@ material or require implementation work rather than an accounting-only decision.
 
 ## Risks / Trade-offs
 
-- Risk: a rejected file contains a small wording improvement.
-  Mitigation: the retained design-prep worktree remains available as evidence, while behavior and
-  policy must change through canonical current files.
-- Risk: closing stale config entries hides broader config-policy work.
-  Mitigation: terminal absorption explicitly lists the still-open design-value families.
+- Risk: a rejected file contains a small wording improvement. Mitigation: the retained design-prep
+  worktree remains available as evidence, while behavior and policy must change through canonical
+  current files.
+- Risk: closing stale config entries hides broader config-policy work. Mitigation: terminal
+  absorption explicitly lists the still-open design-value families.
 
 ---
 

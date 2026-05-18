@@ -39,9 +39,9 @@ None.
 - `kernel`: subject=transition-readiness-capsule-runtime; reuse=extend; change=Readiness can emit
   one compact next-slice capsule while preserving the read-only transition runtime boundary;
   facet:lifecycle=runtime,validation; facet:surface=cli,schema
-- `agent-surface-contracts`: subject=bounded-readiness-continuation-card; reuse=extend;
-  change=Agent continuation can load the next implementation slice from a bounded readiness capsule
-  instead of the full readiness payload; facet:lifecycle=runtime,validation; facet:surface=cli,schema
+- `agent-surface-contracts`: subject=bounded-readiness-continuation-card; reuse=extend; change=Agent
+  continuation can load the next implementation slice from a bounded readiness capsule instead of
+  the full readiness payload; facet:lifecycle=runtime,validation; facet:surface=cli,schema
 
 ---
 

@@ -27,8 +27,8 @@ through hidden provider memory, long prompt transcripts, or chat-local state.
 
 ### Requirement: Agent Context Uses Bounded Capsule Layers
 
-Agent-facing context MUST be generated as bounded capsule layers so token cost stays proportional
-to the current subject and proof closure.
+Agent-facing context MUST be generated as bounded capsule layers so token cost stays proportional to
+the current subject and proof closure.
 
 #### Scenario: long-run capsule can be loaded without deep context
 

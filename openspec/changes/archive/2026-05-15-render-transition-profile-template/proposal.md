@@ -42,8 +42,8 @@ None.
 ### Modified Capabilities
 
 - `kernel`: subject=transition-profile-template; reuse=extend; change=The command plane must render
-  static shared TransitionProfile templates from current pack manifests so users can start from
-  pack identity rather than hand-authoring JSON; facet:lifecycle=runtime,validation;
+  static shared TransitionProfile templates from current pack manifests so users can start from pack
+  identity rather than hand-authoring JSON; facet:lifecycle=runtime,validation;
   facet:surface=cli,schema
 
 ---

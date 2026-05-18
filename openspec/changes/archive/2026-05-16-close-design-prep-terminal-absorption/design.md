@@ -40,17 +40,17 @@ The cleanup command audits repo-named sibling directories:
 - empty non-Git directories are `safe_to_delete`;
 - other non-Git directories are `review`.
 
-`--apply` removes only `safe_to_delete` entries. The command writes a JSON report and remains dry-run
-by default.
+`--apply` removes only `safe_to_delete` entries. The command writes a JSON report and remains
+dry-run by default.
 
 ### Design-Prep Retirement Boundary
 
 The retained worktree is retire-able only after:
 
 1. terminal account report exists;
-2. useful facts and py36 candidates are either absorbed or queued;
-3. P312 material is deferred and non-executable;
-4. dirty worktree state is preserved before deletion.
+1. useful facts and py36 candidates are either absorbed or queued;
+1. P312 material is deferred and non-executable;
+1. dirty worktree state is preserved before deletion.
 
 This change completes the account and cleanup mechanisms. Actual dirty worktree deletion remains a
 separate explicit preservation/retirement action, not an implicit side effect.

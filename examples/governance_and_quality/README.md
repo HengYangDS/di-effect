@@ -84,8 +84,8 @@ di-effect repo governance external-run \
 ```
 
 This fixture proves the current observe/advise boundary: it can scan, run an explicit proof command,
-write evidence, publish a Chronicle-ready event file, and emit a projection without mutation,
-block, auto, or rollback behavior.
+write evidence, publish a Chronicle-ready event file, and emit a projection without mutation, block,
+auto, or rollback behavior.
 
 ### quality_lineage.py
 

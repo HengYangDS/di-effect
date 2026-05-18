@@ -38,9 +38,9 @@ None.
 
 ### Modified Capabilities
 
-- `control-plane-coordination`: subject=lifecycle-storage-health; reuse=extend;
-  change=Agentic coordination status reports storage/corpus health and task-branch preservation GC
-  exposes safe duplicate cleanup for local evidence bundles; facet:lifecycle=runtime,archive;
+- `control-plane-coordination`: subject=lifecycle-storage-health; reuse=extend; change=Agentic
+  coordination status reports storage/corpus health and task-branch preservation GC exposes safe
+  duplicate cleanup for local evidence bundles; facet:lifecycle=runtime,archive;
   facet:surface=cli,schema
 
 ---
@@ -57,6 +57,5 @@ None.
 
 - Interfaces, migrations, or operational risks:
 
-  - New command is dry-run by default and only mutates off-repo preservation bundles with
-    `--apply`.
+  - New command is dry-run by default and only mutates off-repo preservation bundles with `--apply`.
   - Coordination status remains read-only.

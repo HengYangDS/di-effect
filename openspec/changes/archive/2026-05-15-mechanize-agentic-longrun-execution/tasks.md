@@ -14,7 +14,7 @@
 
 - [x] 0.1 Reuse linked `task/*` worktree from current local `dev`.
 - [x] 0.2 Read autonomy runtime, transition workcell, command-plane registry, and agent surface
-      specs.
+  specs.
 - [x] 0.3 Scaffold OpenSpec change.
 - [x] 0.4 Define long-run execution boundary and artifact shape.
 

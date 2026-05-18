@@ -25,12 +25,12 @@ Each entry includes:
 
 Supported decisions:
 
-| Decision | Terminal disposition |
-| --- | --- |
-| `absorbed` | `closed_absorbed` |
-| `rejected` | `closed_rejected` |
-| `deferred_post_lts` | `deferred_post_lts` |
-| `manual_review` | `manual_review_required` |
+| Decision            | Terminal disposition     |
+| ------------------- | ------------------------ |
+| `absorbed`          | `closed_absorbed`        |
+| `rejected`          | `closed_rejected`        |
+| `deferred_post_lts` | `deferred_post_lts`      |
+| `manual_review`     | `manual_review_required` |
 
 ---
 

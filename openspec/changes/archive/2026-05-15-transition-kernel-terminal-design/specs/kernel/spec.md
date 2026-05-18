@@ -14,7 +14,8 @@ substrate rather than as separate semantic kernels.
 - GIVEN a governance transition or a capability transition is authored
 - WHEN the transition is normalized for planning, execution, proof, or memory
 - THEN it MUST be explainable through:
-  `intent -> subject -> contract -> artifact or IR -> plan -> Effect or Computation -> backend -> evidence -> Chronicle -> evolution`
+  `intent -> subject -> contract -> artifact or IR -> plan -> Effect or Computation -> backend ->
+  evidence -> Chronicle -> evolution`
 - AND governance and capability distinctions MUST describe subject ownership and profile behavior
   rather than separate metaphysics
 
@@ -23,8 +24,8 @@ substrate rather than as separate semantic kernels.
 - GIVEN a user wants to govern a repo, govern another project, or run a capability pack
 - WHEN they enter through CLI, MCP, docs, or Python API
 - THEN the primary experience MUST be expressible as `Declare -> Compile -> Run -> Prove -> Evolve`
-- AND package topology, carrier files, and backend-specific payloads MUST remain advanced
-  inspection surfaces rather than first-contact concepts
+- AND package topology, carrier files, and backend-specific payloads MUST remain advanced inspection
+  surfaces rather than first-contact concepts
 
 ### Requirement: Profiles And Packs Are The Runtime Context Boundary
 
@@ -35,8 +36,8 @@ and pack context without requiring users to understand package topology or backe
 
 - GIVEN a transition plan has already been built from a governance or capability declaration
 - WHEN a profile or pack manifest is applied
-- THEN the runtime context MAY resolve mode, profile id, pack id, proof ids, command refs,
-  evidence sink refs, owner surfaces, and metadata
+- THEN the runtime context MAY resolve mode, profile id, pack id, proof ids, command refs, evidence
+  sink refs, owner surfaces, and metadata
 - AND it MUST NOT replace the underlying transition contract, artifact hashes, or semantic subject
   ownership
 
@@ -125,16 +126,16 @@ The kernel MUST distinguish planning support from full governance runtime suppor
 - GIVEN governance code can build a `GovernancePlan`
 - WHEN docs, CLI output, or design artifacts describe governance support
 - THEN they MUST NOT claim complete runtime support until scanning, mutation or advice, proof
-  execution, evidence publication, Chronicle persistence, and projection publication have a
-  governed path
+  execution, evidence publication, Chronicle persistence, and projection publication have a governed
+  path
 - AND observe, advise, block, and auto modes MUST be described separately
 
 #### Scenario: observe and advise planning envelope is labeled as incomplete runtime
 
-- GIVEN a governance runtime can lower a `GovernancePlan` into `TransitionPlan`,
-  `TransitionRun`, `EvidenceBundle`, and `TransitionOutcome` records
-- WHEN that runtime has no explicit scanner, proof-runner, Chronicle-writer, or
-  projection-publisher adapters injected
+- GIVEN a governance runtime can lower a `GovernancePlan` into `TransitionPlan`, `TransitionRun`,
+  `EvidenceBundle`, and `TransitionOutcome` records
+- WHEN that runtime has no explicit scanner, proof-runner, Chronicle-writer, or projection-publisher
+  adapters injected
 - THEN its output MUST record the runtime scope as planning
 - AND it MUST explicitly mark mutation and proof execution as not executed
 - AND block or auto behavior MUST remain unsupported until coordination preflight and rollback

@@ -9,8 +9,8 @@ paths are useful as historical evidence, but the current planning index already 
 planning conflicts resolve in favor of the active operations blueprint set.
 
 Closing this narrow family through tracked resolution decisions keeps the remaining design-prep
-queue focused on material that may still require implementation, without copying historical
-planning packets back into `dev`.
+queue focused on material that may still require implementation, without copying historical planning
+packets back into `dev`.
 
 ---
 
@@ -41,8 +41,8 @@ None.
 ### Modified Capabilities
 
 - `control-plane-coordination`: subject=design-prep-planning-archive-resolution; reuse=extend;
-  change=tracked design-prep resolution decisions close historical planning archive terminal
-  entries as evidence-only material; facet:lifecycle=runtime; facet:surface=docs,policy
+  change=tracked design-prep resolution decisions close historical planning archive terminal entries
+  as evidence-only material; facet:lifecycle=runtime; facet:surface=docs,policy
 
 ---
 

@@ -24,6 +24,6 @@ enforce canonical text, JSON, and external decode boundaries before branch synch
 - GIVEN a strict branch-publication proof runs before synchronizing `dev`
 - WHEN governed runtime or test surfaces read JSON, write JSON, read text, open text handles, or
   decode external bytes
-- THEN those surfaces MUST use the canonical stdlib, process-result, or test helper boundary
-  instead of direct `json`, `Path.read_text`, `Path.open`, or best-effort `bytes.decode` calls
+- THEN those surfaces MUST use the canonical stdlib, process-result, or test helper boundary instead
+  of direct `json`, `Path.read_text`, `Path.open`, or best-effort `bytes.decode` calls
 - AND the text-boundary proof MUST pass before task closeout

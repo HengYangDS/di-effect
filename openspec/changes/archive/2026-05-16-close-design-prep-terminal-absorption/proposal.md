@@ -42,11 +42,11 @@ None.
 ### Modified Capabilities
 
 - `control-plane-coordination`: subject=design-prep-terminal-coordination; reuse=extend;
-  change=retained design-prep quarry gains terminal disposition accounting and safe sibling
-  residue cleanup; facet:lifecycle=runtime,archive; facet:surface=cli,schema
-- `kernel`: subject=p312-deferred-lts-boundary; reuse=extend;
-  change=current LTS keeps design-prep terminal material as dispositioned evidence rather than
-  executable P312 support; facet:lifecycle=validation,archive; facet:surface=schema
+  change=retained design-prep quarry gains terminal disposition accounting and safe sibling residue
+  cleanup; facet:lifecycle=runtime,archive; facet:surface=cli,schema
+- `kernel`: subject=p312-deferred-lts-boundary; reuse=extend; change=current LTS keeps design-prep
+  terminal material as dispositioned evidence rather than executable P312 support;
+  facet:lifecycle=validation,archive; facet:surface=schema
 - `data-platform`: subject=data-platform-deferred-design-pack; reuse=extend;
   change=quant/data-platform target material from design-prep remains deferred pack evidence until
   governed activation; facet:lifecycle=validation,archive; facet:surface=schema

@@ -17,7 +17,8 @@ and evidence rather than package topology.
 - THEN the command MUST list current governance and capability packs through one catalog
 - AND the output MUST include each pack id, rail, default mode, subject kinds, contract ids, owner
   surfaces, entrypoint refs, proof ids, evidence sink refs, and metadata
-- AND the command MUST state the shared mental model as `Declare -> Compile -> Run -> Prove -> Evolve`
+- AND the command MUST state the shared mental model as
+  `Declare -> Compile -> Run -> Prove -> Evolve`
 
 #### Scenario: catalog does not imply execution
 

@@ -10,8 +10,8 @@ is target-design quarry, not a merge unit, and that P312 selections remain outsi
 LTS epoch.
 
 The visible design-prep dirty state has 1389 paths: 581 modified, 381 added, and 427 deleted. The
-largest top-level groups are `docs`, `packages`, `scripts`, `tests`, `openspec`, `.config`, `skills`,
-and `rules`.
+largest top-level groups are `docs`, `packages`, `scripts`, `tests`, `openspec`, `.config`,
+`skills`, and `rules`.
 
 ---
 
@@ -21,9 +21,9 @@ The ledger is a read-only classifier over dirty design-prep paths:
 
 1. Locate `task/kernel-convergence-design-prep` from `git worktree list --porcelain`, unless the
    operator passes an explicit `--design-prep-root`.
-2. Read `git status --short` from that worktree.
-3. Compare each dirty path's current filesystem state with the primary checkout.
-4. Assign one primary classification:
+1. Read `git status --short` from that worktree.
+1. Compare each dirty path's current filesystem state with the primary checkout.
+1. Assign one primary classification:
 
    - `absorbed_in_dev`: content/state already matches current `dev`;
    - `post_lts_deferred`: path or sampled content references P312/Python 3.12 target stack signals;
@@ -32,7 +32,8 @@ The ledger is a read-only classifier over dirty design-prep paths:
    - `obsolete_or_rejected`: design-prep deletion candidates not already absent from `dev`;
    - `requires_review`: anything not safely classified.
 
-5. Emit full counts plus bounded entries to `var/artifacts/coordination/design_prep_extraction.json`.
+1. Emit full counts plus bounded entries to
+   `var/artifacts/coordination/design_prep_extraction.json`.
 
 The runtime does not mutate worktrees, branches, OpenSpec state, or design-prep files. It only
 materializes a report for future task selection and absorption planning.
@@ -43,5 +44,5 @@ materializes a report for future task selection and absorption planning.
 
 - Heuristic classification can be wrong. The ledger therefore uses advisory labels and keeps path,
   status, top-level owner, extension, and `requires_openspec` flags visible.
-- Full content scanning could be expensive. The implementation samples text content and always
-  keeps CLI output summarized.
+- Full content scanning could be expensive. The implementation samples text content and always keeps
+  CLI output summarized.

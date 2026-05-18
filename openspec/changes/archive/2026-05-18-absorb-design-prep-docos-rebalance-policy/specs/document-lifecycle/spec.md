@@ -11,8 +11,8 @@ excluding generated documentation from directory profile calculations.
   subdirectory count thresholds
 - WHEN `di-effect docs rebalance` scans authored documentation
 - THEN the report MUST include findings when directories exceed those thresholds
-- AND the report summary MUST count those directory-shape findings separately from file-level
-  merge, split, and depth findings
+- AND the report summary MUST count those directory-shape findings separately from file-level merge,
+  split, and depth findings
 
 #### Scenario: generated docs are excluded before profile construction
 

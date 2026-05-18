@@ -15,8 +15,8 @@ closed dispositions are not active work.
 The slice report groups terminal entries by:
 
 1. `disposition`
-2. `top_level`
-3. `requires_openspec`
+1. `top_level`
+1. `requires_openspec`
 
 Each slice receives a deterministic id:
 
@@ -38,13 +38,13 @@ for audit.
 
 ## Action Mapping
 
-| Disposition | Action | Current LTS actionable |
-| --- | --- | --- |
-| `queued_design_fact` | `open_design_fact_slice` | yes |
-| `queued_py36_candidate` | `open_py36_candidate_slice` | yes |
-| `manual_review_required` | `manual_review_before_slice` | no |
-| `deferred_post_lts` | `defer_to_post_lts_pack` | no |
-| `closed_absorbed` | `closed_no_action` | no |
-| `closed_rejected` | `closed_no_action` | no |
+| Disposition              | Action                       | Current LTS actionable |
+| ------------------------ | ---------------------------- | ---------------------- |
+| `queued_design_fact`     | `open_design_fact_slice`     | yes                    |
+| `queued_py36_candidate`  | `open_py36_candidate_slice`  | yes                    |
+| `manual_review_required` | `manual_review_before_slice` | no                     |
+| `deferred_post_lts`      | `defer_to_post_lts_pack`     | no                     |
+| `closed_absorbed`        | `closed_no_action`           | no                     |
+| `closed_rejected`        | `closed_no_action`           | no                     |
 
 The command recommends only current-LTS actionable slices by default.

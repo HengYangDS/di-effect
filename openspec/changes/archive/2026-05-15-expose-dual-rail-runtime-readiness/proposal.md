@@ -45,10 +45,10 @@ None.
 
 ### Modified Capabilities
 
-- `kernel`: subject=dual-rail-runtime-readiness; reuse=extend; change=The transition command
-  plane exposes one read-only machine-readable readiness projection over governance and capability
-  packs, current effect support, unsupported actions, target-only boundaries, and next
-  implementation slices; facet:lifecycle=runtime,validation; facet:surface=cli,schema
+- `kernel`: subject=dual-rail-runtime-readiness; reuse=extend; change=The transition command plane
+  exposes one read-only machine-readable readiness projection over governance and capability packs,
+  current effect support, unsupported actions, target-only boundaries, and next implementation
+  slices; facet:lifecycle=runtime,validation; facet:surface=cli,schema
 - `data-platform`: subject=capability-readiness-current-lts; reuse=extend; change=Capability rail
   readiness identifies current data/orchestration pack support before any quant platform or target
   backend execution claim is treated as current support; facet:lifecycle=runtime,validation;

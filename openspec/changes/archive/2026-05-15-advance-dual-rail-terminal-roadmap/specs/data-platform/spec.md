@@ -13,10 +13,10 @@ clearly separating current local proof/evidence support from P312 target-engine 
 
 - GIVEN an operator selects a supported quant capability scenario
 - WHEN the transition profile template command renders the profile
-- THEN the profile MUST select the capability rail, the current data-pipeline pack, scenario
-  subject refs, proof ids, command refs, evidence sink refs, and observe/advise interventions
-- AND its metadata MUST identify current support as profile-driven planning plus local proof/evidence
-  closure
+- THEN the profile MUST select the capability rail, the current data-pipeline pack, scenario subject
+  refs, proof ids, command refs, evidence sink refs, and observe/advise interventions
+- AND its metadata MUST identify current support as profile-driven planning plus local
+  proof/evidence closure
 
 #### Scenario: target platform metadata is not an execution claim
 

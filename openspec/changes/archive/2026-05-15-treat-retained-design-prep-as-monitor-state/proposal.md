@@ -4,11 +4,11 @@
 
 ## Why
 
-`di-effect repo autonomy coordination-status` is the compact pre-mutation status surface for
-agentic continuation. After the stage 1-6 closeout, the only intentional remaining linked worktree
-is the locked `task/kernel-convergence-design-prep` quarry. Its dirty state is expected planning
-material, but the status projection currently classifies it like an unsafe peer task worktree and
-reports attention-required.
+`di-effect repo autonomy coordination-status` is the compact pre-mutation status surface for agentic
+continuation. After the stage 1-6 closeout, the only intentional remaining linked worktree is the
+locked `task/kernel-convergence-design-prep` quarry. Its dirty state is expected planning material,
+but the status projection currently classifies it like an unsafe peer task worktree and reports
+attention-required.
 
 That makes the coordination surface noisy and trains agents to treat retained planning context as a
 blocker even when the operator explicitly chose to preserve it.

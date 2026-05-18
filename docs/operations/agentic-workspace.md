@@ -172,7 +172,8 @@ Operational pattern:
 1. After each completed phase, run `di-effect repo autonomy longrun` with the completed phase and
    evidence refs.
 1. At resume time, run
-   `di-effect repo autonomy longrun --resume-from var/artifacts/autonomy/longrun/latest_checkpoint.json`
+   `di-effect repo autonomy longrun --resume-from
+   var/artifacts/autonomy/longrun/latest_checkpoint.json`
    to emit the compact active-phase card without writing a new checkpoint.
 1. Read `next_action` from the checkpoint and continue automatically when no human judgment boundary
    is present.
@@ -180,10 +181,9 @@ Operational pattern:
    API, or incompatible-owner boundaries.
 1. Put transition workcell refs in `--workcell-ref` when a phase is driven by
    `di-effect repo transition workcell`.
-1. Use `--required-evidence-ref` for proof gates that must be present before automatic
-   continuation.
-1. Use `--blocker` when continuation is unsafe; the next-action card will report that
-   autocontinue is not allowed.
+1. Use `--required-evidence-ref` for proof gates that must be present before automatic continuation.
+1. Use `--blocker` when continuation is unsafe; the next-action card will report that autocontinue
+   is not allowed.
 
 ## Transition Capsules
 

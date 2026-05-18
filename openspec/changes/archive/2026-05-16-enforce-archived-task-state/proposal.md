@@ -37,10 +37,9 @@ None.
 
 ### Modified Capabilities
 
-- `change-lifecycle`: subject=archived-task-state-validation; reuse=extend;
-  change=Repo-local archive-layout validation enforces archived task state, complete progress, and
-  synchronized checklist counts for already archived OpenSpec changes; facet:lifecycle=archive;
-  facet:surface=cli
+- `change-lifecycle`: subject=archived-task-state-validation; reuse=extend; change=Repo-local
+  archive-layout validation enforces archived task state, complete progress, and synchronized
+  checklist counts for already archived OpenSpec changes; facet:lifecycle=archive; facet:surface=cli
 
 ---
 

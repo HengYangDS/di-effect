@@ -14,8 +14,8 @@ Documentation evidence:
 - `docs/operations/agentic-workspace.md` frames agentic continuation as bounded checkpoints,
   workcells, capsules, and proof refs rather than chat-local memory.
 - `openspec/changes/archive/2026-05-15-expose-dual-rail-transition-pack-ux/design.md` rejects a
-  second pack registry and establishes the current pack catalog as a projection over canonical
-  pack builders.
+  second pack registry and establishes the current pack catalog as a projection over canonical pack
+  builders.
 
 Code evidence:
 
@@ -35,8 +35,9 @@ Code evidence:
 - Add `di_effect_tooling.repo.transition_packs.readiness.projection` as the read-only projection
   owner. Readiness is not a new runtime or registry; it is derived from current pack manifests and
   provider membranes.
-- Add `di-effect repo transition readiness` as the human/agent entrypoint. It supports `--output
-  json|summary`, `--rail`, and `--pack` so it can serve both broad planning and narrow continuation.
+- Add `di-effect repo transition readiness` as the human/agent entrypoint. It supports
+  `--output json|summary`, `--rail`, and `--pack` so it can serve both broad planning and narrow
+  continuation.
 - Keep the payload honest about current support:
 
   - profile/check/plan/run/workcell support is current for both rails,

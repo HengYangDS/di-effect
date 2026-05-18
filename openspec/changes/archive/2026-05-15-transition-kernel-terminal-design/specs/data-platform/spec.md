@@ -6,8 +6,8 @@
 
 ### Requirement: Quant And ML Capability Uses The Shared Transition Kernel
 
-Quant and ML platform capabilities MUST be represented as governed subjects, contracts,
-transitions, evidence, and Chronicle facts over the shared transition kernel.
+Quant and ML platform capabilities MUST be represented as governed subjects, contracts, transitions,
+evidence, and Chronicle facts over the shared transition kernel.
 
 #### Scenario: capability object is a governed subject
 

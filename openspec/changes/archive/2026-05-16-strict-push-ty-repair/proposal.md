@@ -5,9 +5,9 @@
 ## Why
 
 The strict branch publication proof advanced to the Python quality lane and `ty` reported type
-narrowing gaps in the changed governance, autonomy, task-branch, and transition-pack surfaces.
-Those surfaces were runtime-correct, but strict publication requires the static type proof to pass
-without relying on broad `object` flows.
+narrowing gaps in the changed governance, autonomy, task-branch, and transition-pack surfaces. Those
+surfaces were runtime-correct, but strict publication requires the static type proof to pass without
+relying on broad `object` flows.
 
 ---
 

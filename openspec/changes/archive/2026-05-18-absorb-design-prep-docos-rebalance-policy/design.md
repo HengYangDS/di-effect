@@ -52,11 +52,10 @@ runtime implements the policy keys; copying the TOML without code would create d
 
 ## Risks / Trade-offs
 
-- Risk: stricter directory-shape reporting increases findings.
-  Mitigation: `fail_on_findings` remains policy-controlled and currently false.
-- Risk: generated-doc exclusion hides projection shape.
-  Mitigation: generated projection shape is not authored-doc structure and should be governed by
-  generator checks instead.
+- Risk: stricter directory-shape reporting increases findings. Mitigation: `fail_on_findings`
+  remains policy-controlled and currently false.
+- Risk: generated-doc exclusion hides projection shape. Mitigation: generated projection shape is
+  not authored-doc structure and should be governed by generator checks instead.
 
 ---
 

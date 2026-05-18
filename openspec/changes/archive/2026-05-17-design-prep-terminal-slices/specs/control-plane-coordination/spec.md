@@ -11,8 +11,7 @@ slices so future work can resume from stable queue ids instead of full dirty-wor
 
 #### Scenario: design-prep terminal slices bound future absorption work
 
-- GIVEN a design-prep terminal account has queued, deferred, closed, or review-required
-  dispositions
+- GIVEN a design-prep terminal account has queued, deferred, closed, or review-required dispositions
 - WHEN an agent invokes `di-effect repo task-branch design-prep-slices`
 - THEN the command MUST write a read-only slice report grouped by disposition, top-level path, and
   OpenSpec requirement

@@ -23,7 +23,8 @@ mutation.
 
 **Non-Goals:**
 
-- Do not execute providers, persist providers, mutate files, roll back changes, block, or auto-apply.
+- Do not execute providers, persist providers, mutate files, roll back changes, block, or
+  auto-apply.
 - Do not introduce new terminal package names or Python-floor changes.
 - Do not promote target data-platform backends to current LTS support.
 
@@ -52,8 +53,8 @@ mutation.
 
 - Keep `apply` behind `--filesystem-runtime`: this preserves an explicit effect boundary and avoids
   accidental provider or mutation claims.
-- Place workcell construction under `runtime.context.workcells`: the workcell is profile/run
-  context projection, not a new top-level transition runtime sibling.
+- Place workcell construction under `runtime.context.workcells`: the workcell is profile/run context
+  projection, not a new top-level transition runtime sibling.
 - Place local apply execution under `profile_flow.runtime.local_filesystem`: runtime closures are a
   cohesive subpackage rather than another flat profile-flow module.
 - Reuse governance filesystem adapters for proof, evidence, Chronicle-ready event, and projection

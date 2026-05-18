@@ -21,8 +21,7 @@ In scope:
   scope and allow autonomy coordination status to consume that read-only task-branch surface.
 - Replace direct JSON/text reads, writes, and best-effort bytes decoding with canonical stdlib,
   process-result, or `tests._json` helpers.
-- Add the strict push policy repair spec deltas and verify the focused policy lanes before
-  closeout.
+- Add the strict push policy repair spec deltas and verify the focused policy lanes before closeout.
 
 Out of scope:
 
@@ -41,9 +40,9 @@ None.
 
 ### Modified Capabilities
 
-- `proof-lane-execution`: subject=strict-push-policy; reuse=extend; change=Strict push proof
-  repairs must satisfy canonical text/JSON and command-result boundary checks before `dev`
-  synchronization; facet:surface=cli; facet:lifecycle=validation
+- `proof-lane-execution`: subject=strict-push-policy; reuse=extend; change=Strict push proof repairs
+  must satisfy canonical text/JSON and command-result boundary checks before `dev` synchronization;
+  facet:surface=cli; facet:lifecycle=validation
 - `package-isolation`: subject=assembly-dependency-contracts; reuse=extend; change=Package
   dependency contracts must stay aligned with declared package metadata and imported packages during
   strict publication proof; facet:surface=schema; facet:lifecycle=validation

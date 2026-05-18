@@ -14,18 +14,18 @@ design that is explicit about three facts:
 Without this design, future work will keep rediscovering the same ambiguities:
 
 - whether `di-effect-core`, `di-effect-contracts`, `di-effect-governance`, `di-effect-data`,
-  `di-effect-orchestration`, `di-effect-tooling`, and `di-effect-cli` are peers or shells around
-  one smaller kernel;
+  `di-effect-orchestration`, `di-effect-tooling`, and `di-effect-cli` are peers or shells around one
+  smaller kernel;
 - whether agentic coding should be represented as more prompt context, more worktree rules, or a
   first-class transition coordination model;
-- whether external project governance and quant/ML capability delivery are separate products or
-  two profiles over one transition substrate;
+- whether external project governance and quant/ML capability delivery are separate products or two
+  profiles over one transition substrate;
 - whether P312 target architecture may be implemented before the KC-LTS line is frozen;
 - how to reduce token, context, proof, and closeout cost without reducing capability or correctness.
 
 This change records the terminal design and landing route while staying honest about current code
-reality. It also lands the first LTS-compatible transition runtime contract slice. It does not
-claim the full runtime already exists.
+reality. It also lands the first LTS-compatible transition runtime contract slice. It does not claim
+the full runtime already exists.
 
 ---
 
@@ -37,8 +37,7 @@ In scope:
 - define the current LTS posture and the later destructive P312 posture without mixing the two;
 - define the dual-rail end state: system/governance rail plus capability rail over one substrate;
 - define agentic programming as governed transition coordination, not as a separate semantic rail;
-- define the low-cognitive-load public model:
-  `Declare -> Compile -> Run -> Prove -> Evolve`;
+- define the low-cognitive-load public model: `Declare -> Compile -> Run -> Prove -> Evolve`;
 - define current and terminal package ownership, including what `di-effect-core` and adjacent
   packages should become;
 - define the object model for intent, subject, contract, artifact, plan, effect, backend, evidence,
@@ -48,8 +47,8 @@ In scope:
 - define a landing route with gates, proof obligations, worktree handling, and expected work size;
 - add provider-neutral LTS contract objects for transition artifacts, plans, runs, evidence bundles,
   and Chronicle-ready outcomes;
-- add provider-neutral profile and pack manifest contracts as the low-cognitive-load runtime
-  context boundary;
+- add provider-neutral profile and pack manifest contracts as the low-cognitive-load runtime context
+  boundary;
 - add a governance planning-to-runtime bridge that lowers `GovernancePlan` into the shared
   `TransitionPlan` contract for future observe/advise runtime work;
 - add a capability planning-to-runtime bridge that lowers compiled `PipelinePlan` objects and their
@@ -61,8 +60,8 @@ In scope:
 - add an optional governance observe/advise runtime adapter boundary for injected scanner,
   proof-runner, evidence-publisher, Chronicle-publisher, and projection-publisher implementations
   that return refs without adding built-in mutation, rollback, or provider persistence;
-- add a local filesystem adapter family for bounded state snapshots, explicit proof command
-  results, `EvidenceBundle` JSON, Chronicle-ready event JSON, and compact projection JSON only when
+- add a local filesystem adapter family for bounded state snapshots, explicit proof command results,
+  `EvidenceBundle` JSON, Chronicle-ready event JSON, and compact projection JSON only when
   explicitly injected into the observe/advise runtime;
 - extend governance and data runtime-plan bridges so profiles and pack manifests can resolve mode,
   proof, pack, profile, and metadata context;
@@ -141,8 +140,18 @@ None. The terminal design extends existing kernel, agent, coordination, data, an
 
   - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/__init__.py`
   - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/artifacts.py`
-  - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/context/__init__.py`
-  - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/context/profiles.py`
+  - Path:
+
+    ```text
+    packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/context/__init__.py
+    ```
+
+  - Path:
+
+    ```text
+    packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/context/profiles.py
+    ```
+
   - `packages/di-effect-contracts/src/di_effect_contracts/repo/governance/external/__init__.py`
   - `packages/di-effect-contracts/src/di_effect_contracts/repo/governance/external/composition.py`
   - `packages/di-effect-contracts/src/di_effect_contracts/repo/governance/external/evidence.py`
@@ -163,7 +172,12 @@ None. The terminal design extends existing kernel, agent, coordination, data, an
   - `packages/di-effect-governance/src/di_effect_governance/kernel/adapters/filesystem/chronicle.py`
   - `packages/di-effect-governance/src/di_effect_governance/kernel/adapters/filesystem/evidence.py`
   - `packages/di-effect-governance/src/di_effect_governance/kernel/adapters/filesystem/io.py`
-  - `packages/di-effect-governance/src/di_effect_governance/kernel/adapters/filesystem/projection.py`
+  - Path:
+
+    ```text
+    packages/di-effect-governance/src/di_effect_governance/kernel/adapters/filesystem/projection.py
+    ```
+
   - `packages/di-effect-governance/src/di_effect_governance/kernel/adapters/filesystem/proof.py`
   - `packages/di-effect-governance/src/di_effect_governance/kernel/adapters/filesystem/state.py`
   - `packages/di-effect-governance/src/di_effect_governance/kernel/adapters/runtime.py`
@@ -174,7 +188,12 @@ None. The terminal design extends existing kernel, agent, coordination, data, an
   - `packages/di-effect-governance/src/di_effect_governance/kernel/runtime_plans.py`
   - `packages/di-effect-orchestration/src/di_effect_orchestration/runtime/compiled/runtime_plans.py`
   - `packages/di-effect-orchestration/src/di_effect_orchestration/runtime/projections/__init__.py`
-  - `packages/di-effect-orchestration/src/di_effect_orchestration/runtime/projections/runtime_plans.py`
+  - Path:
+
+    ```text
+    packages/di-effect-orchestration/src/di_effect_orchestration/runtime/projections/runtime_plans.py
+    ```
+
   - `tests/unit/di_effect_contracts/test_external_governance_profiles.py`
   - `tests/unit/di_effect_data/pipeline/plan/test_pipeline_runtime_plans.py`
   - `tests/unit/di_effect_contracts/test_transition_runtime_contracts.py`

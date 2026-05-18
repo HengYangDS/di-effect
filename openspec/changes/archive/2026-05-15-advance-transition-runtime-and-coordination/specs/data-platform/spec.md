@@ -9,8 +9,8 @@ current data-pipeline capability pack without claiming unimplemented target back
 
 #### Scenario: quant scenario selects the data-pipeline pack
 
-- GIVEN an operator asks for `di-effect repo transition profile-template --scenario
-  quant-data-platform`
+- GIVEN an operator asks for
+  `di-effect repo transition profile-template --scenario quant-data-platform`
 - WHEN the profile template is rendered
 - THEN it MUST select the `data-pipeline` capability pack
 - AND it MUST seed a quant-like pipeline subject, proof id, and evidence sink

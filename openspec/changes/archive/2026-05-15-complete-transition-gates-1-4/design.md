@@ -9,8 +9,8 @@ Current documentation evidence:
 - `openspec/specs/kernel/spec.md` requires governance and capability rails to share one transition
   grammar and mental model.
 - The same spec requires pack discovery, static profile explanation, and profile template rendering.
-- Current Gate A outputs must stay honest about unsupported mutation, block, auto, rollback, provider
-  execution, provider persistence, and proof execution.
+- Current Gate A outputs must stay honest about unsupported mutation, block, auto, rollback,
+  provider execution, provider persistence, and proof execution.
 
 Current code evidence:
 
@@ -19,8 +19,8 @@ Current code evidence:
 - `transition_packs.catalog` owns current pack discovery.
 - `transition_packs.explain` already loads external governance and shared `TransitionProfile` JSON.
 - `transition_packs.templates` renders shared profile JSON from current packs.
-- Existing external governance runtime remains the concrete governance-specific execution path;
-  the unified transition run added here is a constrained provider-neutral run projection.
+- Existing external governance runtime remains the concrete governance-specific execution path; the
+  unified transition run added here is a constrained provider-neutral run projection.
 
 ---
 
@@ -52,8 +52,8 @@ Current code evidence:
 
 ## Risks / Trade-offs
 
-- The unified run does not replace governance `external-run`; it is the common controlled
-  transition run projection. This avoids overclaiming provider/proof support.
+- The unified run does not replace governance `external-run`; it is the common controlled transition
+  run projection. This avoids overclaiming provider/proof support.
 - Shared capability plans are structural plans, not compiled provider artifacts. Rich capability
   compilation stays in data/orchestration packages.
 - Adding `pack_id` to `TransitionProfile.to_dict()` is additive, but tests and consumers must

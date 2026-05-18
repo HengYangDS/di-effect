@@ -12,7 +12,12 @@ Current documentation evidence:
   governance and capability pack manifests without implying execution.
 - `openspec/specs/kernel/spec.md` now requires Gate A profiles to be statically explainable before
   observe/advise runtime commands.
-- `docs/adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md`
+- Path:
+
+  ```text
+  docs/adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
+  ```
+
   keeps the subject-transition kernel as the shared governance/capability boundary.
 
 Current code evidence:
@@ -48,14 +53,13 @@ Current code evidence:
 
 ## Decisions
 
-- Add a generic profile explanation entrypoint in
-  `di_effect_tooling.repo.transition_packs.explain`. It will load JSON, auto-detect external
-  governance vs shared `TransitionProfile`, and delegate external governance files to the
-  governance-owned loader.
+- Add a generic profile explanation entrypoint in `di_effect_tooling.repo.transition_packs.explain`.
+  It will load JSON, auto-detect external governance vs shared `TransitionProfile`, and delegate
+  external governance files to the governance-owned loader.
 - Add `--kind` only as an override. Auto remains the default to keep the UX simple.
 - Add `--pack` only as a disambiguator. Governance profiles keep selecting the governance pack
-  automatically; capability profiles can select `data-pipeline`, `orchestration-compiled-source`,
-  or `orchestration-projection`.
+  automatically; capability profiles can select `data-pipeline`, `orchestration-compiled-source`, or
+  `orchestration-projection`.
 - Treat missing, unknown, or ambiguous pack selection as diagnostics. Static explanation still
   returns a payload unless JSON loading or contract coercion fails.
 - Preserve the existing schema version and runtime posture shape so agents do not need a second

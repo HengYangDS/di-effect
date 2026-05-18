@@ -38,8 +38,8 @@ None.
 
 ### Modified Capabilities
 
-- `package-isolation`: subject=package-data-forbidden-dir-names; reuse=extend;
-  change=package data-layout checks reject tracked forbidden directory names under package module roots;
+- `package-isolation`: subject=package-data-forbidden-dir-names; reuse=extend; change=package
+  data-layout checks reject tracked forbidden directory names under package module roots;
   facet:lifecycle=runtime; facet:surface=config,package,tests
 
 ---

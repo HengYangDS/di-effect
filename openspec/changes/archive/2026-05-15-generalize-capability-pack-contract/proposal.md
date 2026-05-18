@@ -40,14 +40,12 @@ None.
 
 ### Modified Capabilities
 
-- `data-platform`: subject=capability-pack-contract-current-lts; reuse=extend;
-  change=Capability packs expose a current-LTS authoring and runtime-plan contract before target
-  backend support can be claimed; facet:lifecycle=authoring,runtime,validation;
-  facet:surface=schema,cli
-- `kernel`: subject=dual-rail-transition-pack-contract-projection; reuse=extend;
-  change=The shared transition pack catalog and readiness surfaces project capability-pack contracts
-  without executing providers or mutations; facet:lifecycle=runtime,validation;
-  facet:surface=schema,cli
+- `data-platform`: subject=capability-pack-contract-current-lts; reuse=extend; change=Capability
+  packs expose a current-LTS authoring and runtime-plan contract before target backend support can
+  be claimed; facet:lifecycle=authoring,runtime,validation; facet:surface=schema,cli
+- `kernel`: subject=dual-rail-transition-pack-contract-projection; reuse=extend; change=The shared
+  transition pack catalog and readiness surfaces project capability-pack contracts without executing
+  providers or mutations; facet:lifecycle=runtime,validation; facet:surface=schema,cli
 - `agent-surface-contracts`: subject=bounded-capability-contract-continuation; reuse=extend;
   change=Readiness capsules carry compact capability contract refs for continuation without loading
   the full catalog payload; facet:lifecycle=runtime,validation; facet:surface=schema,cli

@@ -6,8 +6,8 @@
 
 Documentation evidence:
 
-- `docs/operations/agentic-workspace.md` states that chats are executors, not state stores, and
-  that source of truth must live outside chat.
+- `docs/operations/agentic-workspace.md` states that chats are executors, not state stores, and that
+  source of truth must live outside chat.
 - `openspec/specs/agent-surface-contracts/spec.md` requires transition coordination objects and
   bounded capsule layers for agent work.
 - `openspec/specs/agent-telemetry/spec.md` already defines heartbeat and structured telemetry as

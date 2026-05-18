@@ -61,8 +61,8 @@
   `TransitionPlan` contract for observe/advise runtime work.
 - [x] 3.5 Add a capability planning-to-runtime bridge that lowers `PipelinePlan` plus IR/CAS
   artifacts into the shared `TransitionPlan` contract.
-- [x] 3.6 Add LTS-compatible transition profile and pack manifest contracts under a semantic
-  runtime context subpackage rather than flattening the runtime root.
+- [x] 3.6 Add LTS-compatible transition profile and pack manifest contracts under a semantic runtime
+  context subpackage rather than flattening the runtime root.
 - [x] 3.7 Apply profile and pack manifest resolution to the governance and data runtime-plan
   bridges.
 - [x] 3.8 Add a `GovernanceTransitionRuntime` observe/advise planning envelope that returns
@@ -123,8 +123,8 @@
   module-layout, OpenSpec validation, and diff hygiene checks.
 - [x] 4.21 Run targeted external governance adapter passthrough tests plus ruff, py36, governed
   Python, module-layout, OpenSpec validation, and diff hygiene checks.
-- [x] 4.22 Run targeted filesystem runtime adapter tests plus ruff, py36, governed
-  Python, module-layout, OpenSpec validation, and diff hygiene checks.
+- [x] 4.22 Run targeted filesystem runtime adapter tests plus ruff, py36, governed Python,
+  module-layout, OpenSpec validation, and diff hygiene checks.
 
 ---
 

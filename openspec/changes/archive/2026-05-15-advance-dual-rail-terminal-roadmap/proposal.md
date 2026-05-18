@@ -49,8 +49,8 @@ provider-boundary, data-platform, and coordination capabilities.
 
 ### Modified Capabilities
 
-- `kernel`: subject=dual-rail-transition-runtime; reuse=extend; change=add workcell-first
-  context, mutation preflight, provider membrane projection, and P312 preparation boundary;
+- `kernel`: subject=dual-rail-transition-runtime; reuse=extend; change=add workcell-first context,
+  mutation preflight, provider membrane projection, and P312 preparation boundary;
   facet:surface=cli,schema
 - `data-platform`: subject=quant-capability-profiles; reuse=extend; change=add current-LTS quant
   scenario profile presets over existing capability packs; facet:surface=cli,schema

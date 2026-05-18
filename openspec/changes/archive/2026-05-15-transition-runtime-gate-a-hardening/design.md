@@ -23,15 +23,21 @@ Current code evidence shows a real observe/advise runtime:
 Current documentation evidence keeps the boundary narrow:
 
 - `system/tao.md` defines the shared Tao, Subject, Transition, Chronicle chain.
-- `docs/adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md`
+- Path:
+
+  ```text
+  docs/adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
+  ```
+
   keeps one subject-transition kernel and local-first worktree coordination.
-- `docs/adr/accepted/adr-032-python-portability-boundary.md` keeps the current py36+
-  compatibility boundary.
+
+- `docs/adr/accepted/adr-032-python-portability-boundary.md` keeps the current py36+ compatibility
+  boundary.
 - `task/kernel-convergence-design-prep` remains a retained quarry. Its
   `docs/guides/data-platform/reality-baseline-and-gap-register.md` separates current reality,
   selected target rulings, and proof gaps. Its
-  `docs/guides/data-platform/quant-platform-target-architecture.md` is explicitly
-  `target-design`, `E2->E3`, and gated by `gate-b-p312-activation`.
+  `docs/guides/data-platform/quant-platform-target-architecture.md` is explicitly `target-design`,
+  `E2->E3`, and gated by `gate-b-p312-activation`.
 
 ---
 
@@ -84,22 +90,22 @@ Current documentation evidence keeps the boundary narrow:
   underlying runtime contracts.
 - Preserve existing top-level JSON fields and add nested `runtime`, `adapter_refs`, and `evidence`
   sections. This keeps current callers working while making capability flags explicit.
-- Add `--output summary` rather than changing the default output. JSON stays machine-first;
-  summary is a low-cognitive-load human view.
+- Add `--output summary` rather than changing the default output. JSON stays machine-first; summary
+  is a low-cognitive-load human view.
 - Add schema versions to filesystem adapter payloads at the file boundary. The core contracts stay
   provider-neutral; filesystem JSON becomes self-describing evidence.
 - Add the external runtime profile fixture under `examples/governance_and_quality/` because the
   fixture demonstrates data-platform governance over a quant-like subject, not a new package API.
 - Treat `design-prep` as extraction input only:
 
-  | Material | Decision | Reason |
-  | --- | --- | --- |
-  | truth class and current-vs-target separation | absorb now | needed to avoid false support claims |
-  | epoch and activation-gate labels | absorb now | keeps py36+ LTS separate from P312 |
-  | gap-register discipline | absorb now | turns target design into proof obligations |
-  | quant platform target architecture | defer | marked target-design and Gate B/P312 |
-  | SeaTunnel, OpenMetadata, Pants, Dagger target roles | defer | not current implementation facts |
-  | wholesale dirty worktree content | reject | would import unreviewed current/target drift |
+  | Material                                            | Decision   | Reason                                       |
+  | --------------------------------------------------- | ---------- | -------------------------------------------- |
+  | truth class and current-vs-target separation        | absorb now | needed to avoid false support claims         |
+  | epoch and activation-gate labels                    | absorb now | keeps py36+ LTS separate from P312           |
+  | gap-register discipline                             | absorb now | turns target design into proof obligations   |
+  | quant platform target architecture                  | defer      | marked target-design and Gate B/P312         |
+  | SeaTunnel, OpenMetadata, Pants, Dagger target roles | defer      | not current implementation facts             |
+  | wholesale dirty worktree content                    | reject     | would import unreviewed current/target drift |
 
 ---
 

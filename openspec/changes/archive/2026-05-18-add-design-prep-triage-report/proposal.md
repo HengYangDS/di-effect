@@ -21,5 +21,5 @@ absorption or rejection slices.
 
 - Agents can pick the next slice from a compact machine-readable report instead of rereading the
   full terminal account.
-- The report remains advisory; it does not claim absorption, reject material, or change
-  design-prep worktree state.
+- The report remains advisory; it does not claim absorption, reject material, or change design-prep
+  worktree state.

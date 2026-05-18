@@ -17,8 +17,8 @@ In scope:
 
 - Add `max_directory_depth`, `max_flat_files`, and `max_flat_subdirs` options to the package-owned
   `di-effect docs rebalance` command.
-- Apply `exclude_glob` before building directory profiles so generated documentation does not
-  affect directory-shape findings.
+- Apply `exclude_glob` before building directory profiles so generated documentation does not affect
+  directory-shape findings.
 - Update `.config/tooling/docs/rebalance.toml` with the retained thresholds and `_generated/**`
   exclusion.
 - Add tests for directory-shape findings and generated-doc exclusion.
@@ -40,9 +40,9 @@ None.
 
 ### Modified Capabilities
 
-- `document-lifecycle`: subject=docos-rebalance-policy; reuse=extend;
-  change=DocOS rebalance detects directory-shape issues through tracked policy thresholds;
-  facet:lifecycle=runtime; facet:surface=docs,config,tests
+- `document-lifecycle`: subject=docos-rebalance-policy; reuse=extend; change=DocOS rebalance detects
+  directory-shape issues through tracked policy thresholds; facet:lifecycle=runtime;
+  facet:surface=docs,config,tests
 
 ---
 

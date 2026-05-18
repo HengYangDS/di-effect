@@ -6,8 +6,8 @@
 
 ### Requirement: Collaboration Session Has One Coordinator
 
-Each active collaboration session MUST have exactly one coordinator responsible for ordering,
-scope splitting, role assignment, handoff quality, proof closure, and closeout readiness.
+Each active collaboration session MUST have exactly one coordinator responsible for ordering, scope
+splitting, role assignment, handoff quality, proof closure, and closeout readiness.
 
 #### Scenario: session ordering has one owner
 

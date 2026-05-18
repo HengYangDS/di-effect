@@ -14,9 +14,9 @@ Treat lifecycle storage as a first-class coordination surface with two separate 
 ## Preservation GC Boundary
 
 The safe mutation rule is intentionally narrow: two preservation entries are duplicates only when
-they have the same task archive directory name and the same `branch-head.txt` value. The newest batch
-directory is kept; older duplicate task directories may be removed when `--apply` is set. Empty
-batch directories left behind by duplicate cleanup may also be removed.
+they have the same task archive directory name and the same `branch-head.txt` value. The newest
+batch directory is kept; older duplicate task directories may be removed when `--apply` is set.
+Empty batch directories left behind by duplicate cleanup may also be removed.
 
 Unique task/head evidence is retained even when old. Age-based deletion is intentionally not part of
 the first mutation surface because preservation bundles are the local recovery proof for deleted

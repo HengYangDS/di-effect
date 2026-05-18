@@ -5,8 +5,8 @@
 ## Fact Boundary
 
 This slice starts from `dev` at `4faf0a213`, after capability contract projection and contract-based
-profile diagnostics landed. The profile-template surface is static rendering only; it does not
-write files, run proofs, execute providers, publish projections, or mutate repositories.
+profile diagnostics landed. The profile-template surface is static rendering only; it does not write
+files, run proofs, execute providers, publish projections, or mutate repositories.
 
 ---
 

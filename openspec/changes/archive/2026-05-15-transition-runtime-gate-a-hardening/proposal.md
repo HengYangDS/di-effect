@@ -19,8 +19,8 @@ or P312 target design to current support.
 In scope:
 
 - archive the completed transition changes and keep live specs as the current OpenSpec truth
-- add a stable Gate A external governance payload with schema version, mode posture, runtime
-  support flags, evidence refs, and adapter refs
+- add a stable Gate A external governance payload with schema version, mode posture, runtime support
+  flags, evidence refs, and adapter refs
 - add compact summary output for `di-effect repo governance external-run`
 - add schema versions to filesystem adapter JSON outputs
 - add a tracked non-`di-effect` external profile fixture for a quant-like subject

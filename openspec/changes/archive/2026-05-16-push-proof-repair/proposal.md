@@ -18,12 +18,12 @@ In scope:
 
 - Route autonomy coordination status exit-code inspection through the canonical command-result
   accessor.
-- Route design-prep extraction ledger exit-code inspection through the same canonical
-  command-result accessor after rebasing onto the newer local `dev`.
-- Route quant transition profile example proof references through the `di-effect repo workflow
-  examples` command-plane surface.
-- Align the shared optional package catalog for `di-effect-stdlib[logging]` with the `0.4.0`
-  release train.
+- Route design-prep extraction ledger exit-code inspection through the same canonical command-result
+  accessor after rebasing onto the newer local `dev`.
+- Route quant transition profile example proof references through the
+  `di-effect repo workflow examples` command-plane surface.
+- Align the shared optional package catalog for `di-effect-stdlib[logging]` with the `0.4.0` release
+  train.
 - Add/update focused tests for the changed proof surfaces and verify the full fast pytest lane.
 
 Out of scope:

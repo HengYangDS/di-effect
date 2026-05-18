@@ -25,13 +25,13 @@ owning `Assembly` IDs so intra-assembly structure stays typed when paths or pack
 
 #### Scenario: MCP entrypoints consume repo helpers through declared module scopes
 
-- GIVEN [`mcp/cli/api.py`][ref-1] or [`mcp/__main__.py`][ref-3] need repo-root, PYTHONPATH, or local
-  work-provider runtime probe helpers
+- GIVEN \[`mcp/cli/api.py`\][ref-1] or \[`mcp/__main__.py`\][ref-3] need repo-root, PYTHONPATH, or
+  local work-provider runtime probe helpers
 - WHEN maintainers wire those helpers into MCP entrypoints
 - THEN the entrypoints MUST consume them through declared MCP runtime adapter modules instead of
   undeclared direct imports from repo-support or work-tracking helpers
-- AND [`module_dependency_contracts.toml`][ref-2] MUST classify repo-owned inventory loaders such as
-  `di_effect_tooling.repo.runbook_registry_inventory` under a declared typed module scope
+- AND \[`module_dependency_contracts.toml`\][ref-2] MUST classify repo-owned inventory loaders such
+  as `di_effect_tooling.repo.runbook_registry_inventory` under a declared typed module scope
 - AND the module dependency contract check MUST pass without undefined same-assembly target scopes
   for those MCP surfaces
 

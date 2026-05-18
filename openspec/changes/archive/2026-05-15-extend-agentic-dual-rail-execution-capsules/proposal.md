@@ -54,17 +54,17 @@ None.
 ### Modified Capabilities
 
 - `agent-surface-contracts`: subject=bounded-agent-capsules; reuse=extend; change=Agentic
-  continuation surfaces expose status, next-action, and capsule views with explicit role,
-  proof, evidence, blocker, and closeout fields; facet:lifecycle=runtime,validation;
+  continuation surfaces expose status, next-action, and capsule views with explicit role, proof,
+  evidence, blocker, and closeout fields; facet:lifecycle=runtime,validation;
   facet:surface=cli,schema
-- `control-plane-coordination`: subject=agentic-coordination-status; reuse=extend;
-  change=Agents can inspect one read-only status projection before continuing multi-worktree
-  work; facet:lifecycle=runtime; facet:surface=cli,schema
-- `kernel`: subject=transition-context-capsule; reuse=extend; change=Transition workcell
-  context can be projected as a smaller agent-facing capsule without changing execution authority;
+- `control-plane-coordination`: subject=agentic-coordination-status; reuse=extend; change=Agents can
+  inspect one read-only status projection before continuing multi-worktree work;
   facet:lifecycle=runtime; facet:surface=cli,schema
-- `data-platform`: subject=quant-capability-agentic-profile; reuse=extend; change=Quant
-  capability scenarios carry explicit agentic capsule and adapter-gate metadata; facet:lifecycle=runtime;
+- `kernel`: subject=transition-context-capsule; reuse=extend; change=Transition workcell context can
+  be projected as a smaller agent-facing capsule without changing execution authority;
+  facet:lifecycle=runtime; facet:surface=cli,schema
+- `data-platform`: subject=quant-capability-agentic-profile; reuse=extend; change=Quant capability
+  scenarios carry explicit agentic capsule and adapter-gate metadata; facet:lifecycle=runtime;
   facet:surface=schema
 
 ---

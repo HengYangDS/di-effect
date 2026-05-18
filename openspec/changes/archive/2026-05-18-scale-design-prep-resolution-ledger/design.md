@@ -2,16 +2,16 @@
 
 ## Context
 
-Design-prep terminal accounting already projects the retained quarry into terminal dispositions,
-but the resolution policy accepted only exact `path` rows. That shape is too costly for surfaces
-where the decision is inherently scoped, for example a retired top-level executable tree.
+Design-prep terminal accounting already projects the retained quarry into terminal dispositions, but
+the resolution policy accepted only exact `path` rows. That shape is too costly for surfaces where
+the decision is inherently scoped, for example a retired top-level executable tree.
 
 ## Decisions
 
 1. Reuse the existing `[[resolution]]` table instead of adding a second policy file.
 1. Require each row to declare exactly one selector: `path` or `path_prefix`.
-1. Normalize `path_prefix` with the same relative-path rules as `path`, then store it with a trailing
-   slash.
+1. Normalize `path_prefix` with the same relative-path rules as `path`, then store it with a
+   trailing slash.
 1. Apply resolution rules with deterministic specificity: exact path first, then longest matching
    prefix.
 1. Keep the terminal and slice commands read-only. They may project scoped decisions into reports,

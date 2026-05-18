@@ -41,16 +41,15 @@ No new capabilities.
 
 ### Modified Capabilities
 
-- `kernel`: subject=transition-runtime-apply-loop; reuse=extend;
-  change=adds explicit local filesystem apply closure and compact workcell projection for current
-  dual-rail transition runs; facet:lifecycle=runtime,validation; facet:surface=cli,schema
-- `data-platform`: subject=quant-data-platform-profile; reuse=extend;
-  change=binds the quant scenario preset to current data/orchestration runtime-plan proof commands
-  without claiming downstream engine execution; facet:lifecycle=runtime,validation;
-  facet:surface=cli,docs
-- `control-plane-coordination`: subject=coordination-hotset-attention; reuse=extend;
-  change=keeps sync-state coordination briefs bounded while ranking urgent actions and projecting a
-  concrete next action; facet:lifecycle=runtime,validation; facet:surface=cli
+- `kernel`: subject=transition-runtime-apply-loop; reuse=extend; change=adds explicit local
+  filesystem apply closure and compact workcell projection for current dual-rail transition runs;
+  facet:lifecycle=runtime,validation; facet:surface=cli,schema
+- `data-platform`: subject=quant-data-platform-profile; reuse=extend; change=binds the quant
+  scenario preset to current data/orchestration runtime-plan proof commands without claiming
+  downstream engine execution; facet:lifecycle=runtime,validation; facet:surface=cli,docs
+- `control-plane-coordination`: subject=coordination-hotset-attention; reuse=extend; change=keeps
+  sync-state coordination briefs bounded while ranking urgent actions and projecting a concrete next
+  action; facet:lifecycle=runtime,validation; facet:surface=cli
 
 ---
 

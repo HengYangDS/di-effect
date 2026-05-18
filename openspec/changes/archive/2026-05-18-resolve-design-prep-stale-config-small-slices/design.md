@@ -9,8 +9,8 @@ five paths where current `dev` provides direct evidence:
 
 - the retired `.config/tooling/agents/team/` path has a canonical replacement under
   `.config/tooling/control_plane/team/`;
-- the retained IDE and lint README variants reintroduce noncanonical script or just command
-  guidance that current directives reject.
+- the retained IDE and lint README variants reintroduce noncanonical script or just command guidance
+  that current directives reject.
 
 ---
 
@@ -63,11 +63,11 @@ five paths where current `dev` provides direct evidence:
 ## Risks / Trade-offs
 
 - Risk: the retained role matrix contains minor wording not present in the canonical template.
-  Mitigation: the current canonical template already owns the role-matrix truth and current MCP/skill
-  routing; future wording changes should target that path directly.
-- Risk: closing README variants hides historical command examples.
-  Mitigation: the retained design-prep worktree remains available as historical evidence, while
-  active command guidance stays canonical.
+  Mitigation: the current canonical template already owns the role-matrix truth and current
+  MCP/skill routing; future wording changes should target that path directly.
+- Risk: closing README variants hides historical command examples. Mitigation: the retained
+  design-prep worktree remains available as historical evidence, while active command guidance stays
+  canonical.
 
 ---
 

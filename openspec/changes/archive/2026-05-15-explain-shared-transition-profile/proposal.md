@@ -4,11 +4,11 @@
 
 ## Why
 
-`di-effect repo transition explain-profile` now explains external governance profiles before
-runtime execution. That closes the governance Gate A inspection gap, but it still leaves the
-capability rail one step behind: users and agents can discover capability packs, yet cannot hand a
-shared `TransitionProfile` JSON file to the same explanation surface and see pack selection,
-diagnostics, proof declarations, evidence sinks, and unsupported runtime actions.
+`di-effect repo transition explain-profile` now explains external governance profiles before runtime
+execution. That closes the governance Gate A inspection gap, but it still leaves the capability rail
+one step behind: users and agents can discover capability packs, yet cannot hand a shared
+`TransitionProfile` JSON file to the same explanation surface and see pack selection, diagnostics,
+proof declarations, evidence sinks, and unsupported runtime actions.
 
 That gap matters because the terminal model is dual rail. Governance and capability work are meant
 to share one transition grammar; forcing capability profiles into ad hoc parsing reintroduces

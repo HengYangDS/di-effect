@@ -54,11 +54,11 @@ over raw whitespace-normalized text, leaving the policy unused.
 
 ## Risks / Trade-offs
 
-- Risk: near-duplicate checking is O(n^2) over selected docs.
-  Mitigation: current DocOS quality checks are bounded by selected Markdown paths and stop at
-  `max_pairs`; no new dependency or index is introduced.
-- Risk: filters may hide a real duplicate in an intentionally templated family.
-  Mitigation: the skip substring is narrow and documented as governed by template review.
+- Risk: near-duplicate checking is O(n^2) over selected docs. Mitigation: current DocOS quality
+  checks are bounded by selected Markdown paths and stop at `max_pairs`; no new dependency or index
+  is introduced.
+- Risk: filters may hide a real duplicate in an intentionally templated family. Mitigation: the skip
+  substring is narrow and documented as governed by template review.
 
 ---
 

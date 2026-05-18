@@ -12,10 +12,10 @@ local filesystem closure.
 
 #### Scenario: quant apply runs data and orchestration proof commands
 
-- GIVEN an operator renders `di-effect repo transition profile-template --scenario
-  quant-data-platform`
-- WHEN the resulting profile is run with `di-effect repo transition run --effect-level apply
-  --filesystem-runtime`
+- GIVEN an operator renders
+  `di-effect repo transition profile-template --scenario quant-data-platform`
+- WHEN the resulting profile is run with
+  `di-effect repo transition run --effect-level apply --filesystem-runtime`
 - THEN the declared proof command MUST target current data pipeline and orchestration runtime-plan
   tests
 - AND successful execution MUST write local evidence, Chronicle-ready event, and projection JSON

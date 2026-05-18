@@ -77,8 +77,8 @@ the existing package owners and implements only additive Gate A surfaces.
 - Provider membrane is modeled as a contract row with execution, persistence, mutation, rollback,
   proof, evidence, Chronicle, and projection support flags. Current packs keep provider execution
   and persistence disabled.
-- External governance templates use the existing external profile JSON shape. The command emits
-  JSON or summary only; it does not write files by default.
+- External governance templates use the existing external profile JSON shape. The command emits JSON
+  or summary only; it does not write files by default.
 - Quant profile expansion stays scenario/preset-level. The current branch supports profile-driven
   planning and local proof/evidence closure, not SeaTunnel, DolphinDB, Temporal, OpenMetadata, or
   P312 target execution.

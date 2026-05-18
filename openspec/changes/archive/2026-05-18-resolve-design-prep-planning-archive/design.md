@@ -58,20 +58,18 @@ context.
   `docs/planning/ecosystem/archive/` so the decision matches the semantic archive boundary.
 - Mark the selectors `rejected`, not `absorbed`, because current `dev` does not need these quarry
   copies to become active truth.
-- Route the capability delta to `control-plane-coordination` because design-prep terminal
-  accounting and retained quarry handling already live there.
+- Route the capability delta to `control-plane-coordination` because design-prep terminal accounting
+  and retained quarry handling already live there.
 
 ---
 
 ## Risks / Trade-offs
 
 - Risk: a future useful implementation idea inside an archived planning packet could be hidden by
-  closing the path.
-  Mitigation: the decision rejects direct absorption only; the retained quarry and current archive
-  docs remain available as historical evidence.
-- Risk: broad prefix selectors could close too much.
-  Mitigation: terminal accounting currently shows exactly 18 queued entries under these prefixes,
-  all under explicit archive paths.
+  closing the path. Mitigation: the decision rejects direct absorption only; the retained quarry and
+  current archive docs remain available as historical evidence.
+- Risk: broad prefix selectors could close too much. Mitigation: terminal accounting currently shows
+  exactly 18 queued entries under these prefixes, all under explicit archive paths.
 
 ---
 

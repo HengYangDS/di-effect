@@ -7,12 +7,18 @@
 Current documentation evidence:
 
 - `openspec/specs/kernel/spec.md` defines the shared dual-rail transition chain and requires the
-  public experience to compress internal topology into `Declare -> Compile -> Run -> Prove ->
-  Evolve`.
+  public experience to compress internal topology into
+  `Declare -> Compile -> Run -> Prove -> Evolve`.
 - `openspec/specs/kernel/spec.md` also says Gate A payloads must be honest about unsupported
   mutation, block, auto, and rollback behavior.
-- `docs/adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md`
+- Path:
+
+  ```text
+  docs/adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
+  ```
+
   keeps one subject-transition kernel and one Chronicle truth boundary.
+
 - `docs/adr/accepted/adr-032-python-portability-boundary.md` keeps current code on the py36+ LTS
   line until an explicit activation gate changes it.
 

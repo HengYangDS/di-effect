@@ -15,8 +15,9 @@ promoting block or auto behavior.
 
 - GIVEN a transition profile resolves to a current governance or capability pack that supports
   `apply`
-- WHEN `di-effect repo transition run --profile profile.json --effect-level apply
-  --filesystem-runtime` is invoked
+- WHEN
+  `di-effect repo transition run --profile profile.json --effect-level apply --filesystem-runtime`
+  is invoked
 - THEN the runtime MUST execute only the profile's declared local proof commands
 - AND it MUST write local evidence, Chronicle-ready event, and projection JSON
 - AND it MUST report proof, evidence, Chronicle, and projection side effects as executed
@@ -45,8 +46,7 @@ refs, Chronicle event, and side-effect semantics for agent and human consumption
 - THEN `transition_workcell` MUST include the selected rail, pack, profile, subject refs, contracts,
   proof ids, and runtime closure
 - AND its semantics MUST mark proof, evidence, Chronicle, and projection as executed
-- AND its semantics MUST mark provider execution, provider persistence, and mutation as not
-  executed
+- AND its semantics MUST mark provider execution, provider persistence, and mutation as not executed
 
 #### Scenario: workcell remains available for side-effect-free runs
 

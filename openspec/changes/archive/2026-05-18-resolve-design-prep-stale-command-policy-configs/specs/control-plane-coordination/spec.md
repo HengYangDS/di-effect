@@ -3,8 +3,8 @@
 ### Requirement: Design-Prep Stale Command-Policy Configs Stay Evidence-Only
 
 Tracked design-prep resolution decisions MUST allow exact stale command-policy config variants to
-close as rejected evidence when absorbing them would regress current command-plane, provider,
-lint, CLI, or module-boundary policy.
+close as rejected evidence when absorbing them would regress current command-plane, provider, lint,
+CLI, or module-boundary policy.
 
 #### Scenario: stale command-policy config paths close through exact decisions
 

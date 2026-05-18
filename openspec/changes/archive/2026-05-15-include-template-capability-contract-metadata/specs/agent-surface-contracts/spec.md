@@ -6,8 +6,8 @@
 
 ### Requirement: Agent Context Uses Bounded Capsule Layers
 
-Agent-facing context MUST be generated as bounded capsule layers so token cost stays proportional
-to the current subject and proof closure.
+Agent-facing context MUST be generated as bounded capsule layers so token cost stays proportional to
+the current subject and proof closure.
 
 #### Scenario: profile-template summary names selected capability contract
 

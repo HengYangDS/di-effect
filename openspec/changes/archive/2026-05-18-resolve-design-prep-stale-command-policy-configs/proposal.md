@@ -6,8 +6,8 @@
 
 The retained design-prep config-policy queue still includes several paths whose variants are not
 future design material; they are stale command/policy snapshots. They point back to removed
-`scripts` flows, older module names, YouTrack compatibility-provider setup, or weakened current
-lint and guide contracts.
+`scripts` flows, older module names, YouTrack compatibility-provider setup, or weakened current lint
+and guide contracts.
 
 Closing only those exact paths reduces queue noise while preserving the remaining config-policy
 entries that may contain useful future design facts.

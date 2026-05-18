@@ -5,9 +5,9 @@
 ## Why
 
 Capability pack contracts now state which profile fields are required and which are optional. The
-profile explanation and check flow still applies older generic warnings for missing root refs,
-proof ids, and command refs. That makes minimal capability profiles look unhealthy even when the
-selected pack contract allows those fields to remain optional.
+profile explanation and check flow still applies older generic warnings for missing root refs, proof
+ids, and command refs. That makes minimal capability profiles look unhealthy even when the selected
+pack contract allows those fields to remain optional.
 
 ---
 
@@ -36,14 +36,13 @@ None.
 
 ### Modified Capabilities
 
-- `data-platform`: subject=capability-profile-contract-diagnostics; reuse=extend;
-  change=Capability profile checks use current-LTS capability pack contracts to distinguish
-  required authoring fields from optional proof, command, and evidence fields;
-  facet:lifecycle=authoring,validation; facet:surface=cli,schema
-- `agent-surface-contracts`: subject=profile-check-contract-ref; reuse=extend;
-  change=Profile-check JSON carries a bounded capability contract ref so agents can continue from
-  the authoring boundary without loading the full catalog; facet:lifecycle=validation;
+- `data-platform`: subject=capability-profile-contract-diagnostics; reuse=extend; change=Capability
+  profile checks use current-LTS capability pack contracts to distinguish required authoring fields
+  from optional proof, command, and evidence fields; facet:lifecycle=authoring,validation;
   facet:surface=cli,schema
+- `agent-surface-contracts`: subject=profile-check-contract-ref; reuse=extend; change=Profile-check
+  JSON carries a bounded capability contract ref so agents can continue from the authoring boundary
+  without loading the full catalog; facet:lifecycle=validation; facet:surface=cli,schema
 
 ---
 

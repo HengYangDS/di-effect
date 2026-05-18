@@ -37,10 +37,9 @@ None.
 
 ### Modified Capabilities
 
-- `control-plane-coordination`: subject=design-prep-extraction-ledger; reuse=extend;
-  change=Retained design-prep worktree gains a bounded read-only extraction ledger for agentic
-  continuation and future absorption planning; facet:lifecycle=runtime,validation;
-  facet:surface=cli,schema
+- `control-plane-coordination`: subject=design-prep-extraction-ledger; reuse=extend; change=Retained
+  design-prep worktree gains a bounded read-only extraction ledger for agentic continuation and
+  future absorption planning; facet:lifecycle=runtime,validation; facet:surface=cli,schema
 
 ---
 

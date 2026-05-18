@@ -5,8 +5,8 @@
 ## Why
 
 The repository already has transition workcells, controlled transition runs, and a single-agent
-autonomy cycle report. The missing layer is a bounded long-run execution contract that lets an
-agent continue through multiple phases without depending on chat history as the coordination store.
+autonomy cycle report. The missing layer is a bounded long-run execution contract that lets an agent
+continue through multiple phases without depending on chat history as the coordination store.
 
 Current pain points:
 

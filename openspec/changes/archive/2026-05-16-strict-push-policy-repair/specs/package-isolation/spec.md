@@ -25,8 +25,8 @@ MUST stay aligned with declared package metadata and canonical assembly dependen
 - GIVEN a package `pyproject.toml` declares internal package dependencies
 - WHEN maintainers update package metadata or prepare a strict push proof
 - THEN the package pyproject file MUST match the canonical package pyproject formatter output
-- AND dependency membership and version floors MUST remain unchanged unless the task explicitly
-  owns a dependency contract change
+- AND dependency membership and version floors MUST remain unchanged unless the task explicitly owns
+  a dependency contract change
 
 #### Scenario: strict push package imports match assembly contracts
 

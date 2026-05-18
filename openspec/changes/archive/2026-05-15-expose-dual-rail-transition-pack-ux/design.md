@@ -6,27 +6,44 @@
 
 Current documentation evidence:
 
-- `openspec/specs/kernel/spec.md` requires one dual-rail governance and capability fabric where
-  both rails lower through profile, pack, runtime plan, evidence, and Chronicle semantics.
+- `openspec/specs/kernel/spec.md` requires one dual-rail governance and capability fabric where both
+  rails lower through profile, pack, runtime plan, evidence, and Chronicle semantics.
 - `openspec/specs/data-platform/spec.md` requires current capability-pack support to lower through
   repo-owned `PipelineSpec`, IR/CAS, compiled sources, transition plans, and evidence before
   external tools or platforms are treated as downstream projections.
-- `docs/adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md`
+- Path:
+
+  ```text
+  docs/adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
+  ```
+
   defines `Tao + Subject + Transition + Chronicle` as the shared kernel.
-- `docs/dec/accepted/dec-010-whole-repo-structural-compression-and-reuse-first-execution.md`
-  prefers shared kernels and deletion of duplicate local explanation surfaces.
+
+- `docs/dec/accepted/dec-010-whole-repo-structural-compression-and-reuse-first-execution.md` prefers
+  shared kernels and deletion of duplicate local explanation surfaces.
 
 Current code evidence:
 
-- `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/context/profiles.py`
+- Path:
+
+  ```text
+  packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/context/profiles.py
+  ```
+
   owns `TransitionProfile` and `TransitionPackManifest`.
+
 - `packages/di-effect-governance/src/di_effect_governance/kernel/runtime_plans.py` owns the
   governance pack manifest.
-- `packages/di-effect-data/src/di_effect_data/pipeline/plan/runtime_plans.py` owns the data
-  pipeline capability pack manifest.
+- `packages/di-effect-data/src/di_effect_data/pipeline/plan/runtime_plans.py` owns the data pipeline
+  capability pack manifest.
 - `packages/di-effect-orchestration/src/di_effect_orchestration/runtime/compiled/runtime_plans.py`
   owns the compiled orchestration capability pack manifest.
-- `packages/di-effect-orchestration/src/di_effect_orchestration/runtime/projections/runtime_plans.py`
+- Path:
+
+  ```text
+  packages/di-effect-orchestration/src/di_effect_orchestration/runtime/projections/runtime_plans.py
+  ```
+
   owns the orchestration projection capability pack manifest.
 
 ---
@@ -79,8 +96,8 @@ Current code evidence:
   modules directly.
 - Expose `di-effect repo transition packs` as one callable command. It supports `--output json`,
   `--output summary`, `--rail`, and `--pack` so first-contact discovery remains compact.
-- Use a schema version on the catalog payload. This makes it safe for agents and future MCP
-  surfaces to consume without scraping summary text.
+- Use a schema version on the catalog payload. This makes it safe for agents and future MCP surfaces
+  to consume without scraping summary text.
 - Report the shared mental model in both JSON and summary output. The command explains one
   transition grammar without requiring users to know internal package topology.
 

@@ -56,14 +56,14 @@ already enforces release-history root-file policy through `forbidden_root_files`
 
 ## Risks / Trade-offs
 
-- Risk: a package might intentionally carry a Python package named `docs`.
-  Mitigation: directories with a tracked `__init__.py` remain valid code namespaces.
-- Risk: a package might intentionally carry module-local static docs.
-  Mitigation: authored package docs belong in package README/release-history or repository docs;
-  module-root docs create installable package payload ambiguity.
-- Risk: duplicate findings for a forbidden docs directory containing static files.
-  Mitigation: the two findings represent different contracts: forbidden directory naming and
-  static payload placement.
+- Risk: a package might intentionally carry a Python package named `docs`. Mitigation: directories
+  with a tracked `__init__.py` remain valid code namespaces.
+- Risk: a package might intentionally carry module-local static docs. Mitigation: authored package
+  docs belong in package README/release-history or repository docs; module-root docs create
+  installable package payload ambiguity.
+- Risk: duplicate findings for a forbidden docs directory containing static files. Mitigation: the
+  two findings represent different contracts: forbidden directory naming and static payload
+  placement.
 
 ---
 

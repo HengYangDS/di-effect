@@ -39,9 +39,9 @@ None.
 
 ### Modified Capabilities
 
-- `document-lifecycle`: subject=docos-uniqueness-policy; reuse=extend;
-  change=DocOS uniqueness runtime consumes tracked policy filters and normalization thresholds;
-  facet:lifecycle=runtime; facet:surface=docs,config,tests
+- `document-lifecycle`: subject=docos-uniqueness-policy; reuse=extend; change=DocOS uniqueness
+  runtime consumes tracked policy filters and normalization thresholds; facet:lifecycle=runtime;
+  facet:surface=docs,config,tests
 
 ---
 
