@@ -24,6 +24,8 @@ large payloads inline.
 1. Define role-specific `typing_extensions.Protocol` classes in small concrete adapter protocol
    modules so py36+ compatibility stays on the repository-approved typing backport and runtime
    orchestration remains below module-layout split triggers.
+1. Declare `typing-extensions` as a direct `di-effect-governance` dependency and leave dependency
+   grouping to the package pyproject SSOT formatter.
 1. Add `advice_producer` as an optional slot invoked between state scanning and proof execution.
 1. Accept both `produce_advice(...)` and `advise(...)` for advice adapters, matching the existing
    canonical-method-plus-short-method pattern used by scanner/proof/publisher adapters.

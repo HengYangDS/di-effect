@@ -5,7 +5,7 @@
 ## Status
 
 - State: archived
-- Progress: 8/8 completed
+- Progress: 9/9 completed
 - Last Updated: 2026-05-18
 
 ---
@@ -35,3 +35,4 @@
 
 - [x] Validate OpenSpec change completeness and focused proof lane.
 - [x] Archive the change after implementation tasks are complete.
+- [x] Run the SSOT pyproject formatter after declaring the direct typing backport dependency.
