@@ -21,6 +21,9 @@ from typing import cast
 from di_effect_contracts.repo.transitions.runtime.context.workcells import (
     transition_workcell_summary_lines,
 )
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.transition_packs.explain import TRANSITION_PROFILE_KIND_AUTO
 from di_effect_tooling.repo.transition_packs.profile_flow.execution import (
     TRANSITION_EXECUTION_LEVELS,
@@ -41,7 +44,7 @@ from di_effect_tooling.repo.transition_packs.profile_flow.workcell.advice import
 # Types and Constants
 # ============================================================================
 
-_DEFAULT_COMMAND_NAME = 'di-effect repo transition workcell'
+_DEFAULT_COMMAND_NAME = build_command_plane_tool_text('repo.transition.workcell')
 
 # ============================================================================
 # Public API

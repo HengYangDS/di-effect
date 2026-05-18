@@ -2053,6 +2053,14 @@ tracked command-plane registry rather than hard-coded command strings.
 - THEN that command text MUST be built from the registered semantic tool id
 - AND the public command path MUST remain synchronized with the command-plane registry
 
+#### Scenario: transition workcell parser text uses registry builder
+
+- GIVEN `di-effect repo transition workcell` is registered as semantic tool id
+  `repo.transition.workcell`
+- WHEN the transition workcell CLI prepares its default parser command name
+- THEN it MUST build the display text from the command-plane registry builder for that tool id
+- AND it MUST NOT hard-code the public command string in the command surface
+
 ### Requirement: Strict Push Changed Tests Preserve Result And Parser Boundaries
 
 Strict push changed-tests lanes MUST keep process result inspection behind canonical accessors and
