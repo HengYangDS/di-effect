@@ -239,7 +239,11 @@ def transition_readiness_capsule_payload(
             status=status,
         ),
         'deep_context_refs': {
-            'readiness_command': 'di-effect repo transition readiness --output json',
+            'readiness_command': build_command_plane_tool_text(
+                'repo.transition.readiness',
+                '--output',
+                'json',
+            ),
             'readiness_schema': readiness.get('schema_version')
             or TRANSITION_READINESS_SCHEMA_VERSION,
         },

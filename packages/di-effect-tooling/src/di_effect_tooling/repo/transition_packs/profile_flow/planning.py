@@ -14,8 +14,10 @@ from pathlib import Path
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
+from typing import cast
 
 from di_effect_contracts.repo.transitions.contract.build import build_transition_contract
+from di_effect_contracts.repo.transitions.runtime.artifacts import TransitionArtifact
 from di_effect_contracts.repo.transitions.runtime.context.profiles import TransitionPackManifest
 from di_effect_contracts.repo.transitions.runtime.context.profiles import TransitionProfile
 from di_effect_contracts.repo.transitions.runtime.context.profiles import (
@@ -30,6 +32,9 @@ from di_effect_contracts.repo.transitions.runtime.normalization import (
 )
 from di_effect_contracts.repo.transitions.runtime.plans import TransitionPlan
 from di_effect_contracts.repo.transitions.runtime.plans import build_transition_plan
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.transition_packs.catalog import TRANSITION_PACK_MENTAL_MODEL
 from di_effect_tooling.repo.transition_packs.explain import TRANSITION_PROFILE_KIND_AUTO
 from di_effect_tooling.repo.transition_packs.explain import explain_profile_path
@@ -250,7 +255,7 @@ def _stage_for_pack(pack: TransitionPackManifest) -> str:
     return _DEFAULT_STAGE_BY_PACK.get(pack.pack_id, 'plan')
 
 
-def _artifact_payload(artifact: object) -> Mapping[str, object]:
+def _artifact_payload(artifact: TransitionArtifact) -> Mapping[str, object]:
     return {
         'artifact_id': artifact.artifact_id,
         'kind': artifact.kind,
@@ -269,19 +274,28 @@ def _artifact_payload(artifact: object) -> Mapping[str, object]:
 def _next_actions(*, profile_path: Path, plan: Optional[TransitionPlan]) -> Tuple[str, ...]:
     if plan is None:
         return ('resolve diagnostics before running transition plan',)
-    run_command = f'di-effect repo transition run --profile {profile_path} --mode {plan.mode}'
+    run_args = ('--profile', str(profile_path), '--mode', str(plan.mode))
+    run_command = build_command_plane_tool_text('repo.transition.run', *run_args)
     actions = [run_command]
     metadata = plan.metadata.to_dict()
     if 'apply' in _tokens(metadata.get('pack.effect_levels')) and _tokens(
         metadata.get('profile.command_refs')
     ):
-        actions.append(f'{run_command} --effect-level apply --filesystem-runtime')
+        actions.append(
+            build_command_plane_tool_text(
+                'repo.transition.run',
+                *run_args,
+                '--effect-level',
+                'apply',
+                '--filesystem-runtime',
+            )
+        )
     return tuple(actions)
 
 
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
-        return value
+        return cast(Mapping[str, object], value)
     return {}
 
 

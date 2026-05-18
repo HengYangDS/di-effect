@@ -12,12 +12,16 @@ execution, Chronicle writing, projection publishing, or mutation.
 
 from typing import Mapping
 from typing import Tuple
+from typing import cast
 
 from di_effect_contracts.repo.transitions.runtime.context.capability_packs import (
     build_capability_pack_contract,
 )
 from di_effect_contracts.repo.transitions.runtime.context.profiles import TransitionPackManifest
 from di_effect_contracts.repo.transitions.runtime.context.profiles import build_transition_profile
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.transition_packs.profile_flow.selection import selected_pack_or_raise
 from di_effect_tooling.repo.transition_packs.scenarios import transition_profile_scenario_defaults
 
@@ -70,7 +74,7 @@ def build_transition_profile_template(  # noqa: PLR0913
         ),
         'scenario.provider_boundary': scenario_defaults.get('provider_boundary') or '',
         'template.schema_version': TRANSITION_PROFILE_TEMPLATE_SCHEMA_VERSION,
-        'template.source': 'di-effect repo transition profile-template',
+        'template.source': build_command_plane_tool_text('repo.transition.profile-template'),
     }
     metadata.update(_capability_contract_metadata(pack))
     profile = build_transition_profile(
@@ -157,7 +161,7 @@ def _capability_contract_metadata(pack: TransitionPackManifest) -> Mapping[str, 
 
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
-        return value
+        return cast(Mapping[str, object], value)
     return {}
 
 

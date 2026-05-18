@@ -2068,6 +2068,14 @@ tracked command-plane registry rather than hard-coded command strings.
 - THEN they MUST build that text from the registered semantic tool id
 - AND full command-literal governance MUST pass without command-text exceptions for those surfaces
 
+#### Scenario: transition continuation payload command text uses registry builders
+
+- GIVEN transition explain, plan, template, or readiness payloads expose registered public command
+  invocations as next actions or context refs
+- WHEN those payloads render command text for humans or agents
+- THEN the command text MUST be built from the registered semantic tool id
+- AND manual string assembly MUST NOT be the source of public command truth
+
 ### Requirement: Strict Push Changed Tests Preserve Result And Parser Boundaries
 
 Strict push changed-tests lanes MUST keep process result inspection behind canonical accessors and

@@ -30,6 +30,9 @@ from di_effect_governance.kernel.external.profiles import external_governance_pr
 from di_effect_governance.kernel.external.profiles import load_external_governance_profile
 from di_effect_governance.kernel.runtime_plans import build_governance_pack_manifest
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.transition_packs.catalog import TRANSITION_PACK_MENTAL_MODEL
 from di_effect_tooling.repo.transition_packs.profile_flow.selection import pack_selection_warnings
 from di_effect_tooling.repo.transition_packs.profile_flow.selection import select_transition_pack
@@ -357,17 +360,25 @@ def _next_actions(
             actions.append(f'choose one pack with --pack from {matched}')
         return tuple(actions)
     pack_id = pack.pack_id if pack is not None else transition_profile.pack_id
-    plan_command = f'di-effect repo transition plan --profile {profile_path}'
-    run_command = (
-        f'di-effect repo transition run --profile {profile_path} --mode {transition_profile.mode}'
-    )
+    plan_args = ['--profile', str(profile_path)]
+    run_args = ['--profile', str(profile_path), '--mode', str(transition_profile.mode)]
     if pack_id and not transition_profile.pack_id:
-        plan_command = f'{plan_command} --pack {pack_id}'
-        run_command = f'{run_command} --pack {pack_id}'
+        plan_args.extend(('--pack', pack_id))
+        run_args.extend(('--pack', pack_id))
+    plan_command = build_command_plane_tool_text('repo.transition.plan', *plan_args)
+    run_command = build_command_plane_tool_text('repo.transition.run', *run_args)
     actions = [plan_command, run_command]
     effect_levels = pack.effect_levels if pack is not None else ()
     if 'apply' in _tokens(effect_levels) and transition_profile.command_refs:
-        actions.append(f'{run_command} --effect-level apply --filesystem-runtime')
+        actions.append(
+            build_command_plane_tool_text(
+                'repo.transition.run',
+                *run_args,
+                '--effect-level',
+                'apply',
+                '--filesystem-runtime',
+            )
+        )
     return tuple(actions)
 
 
