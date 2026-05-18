@@ -18,7 +18,11 @@ from typing import Mapping
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
+from typing import cast
 
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.transition_packs.explain import TRANSITION_PROFILE_KIND_AUTO
 from di_effect_tooling.repo.transition_packs.explain import explain_profile_path
 
@@ -27,7 +31,7 @@ from di_effect_tooling.repo.transition_packs.explain import explain_profile_path
 # ============================================================================
 
 TRANSITION_PROFILE_CHECK_SCHEMA_VERSION = 'di-effect.transition-profile.check.v1'
-_DEFAULT_COMMAND_NAME = 'di-effect repo transition profile-check'
+_DEFAULT_COMMAND_NAME = build_command_plane_tool_text('repo.transition.profile-check')
 
 # ============================================================================
 # Public API
@@ -165,7 +169,7 @@ def _emit_error(reason: str, exc: BaseException) -> None:
 
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
-        return value
+        return cast(Mapping[str, object], value)
     return {}
 
 

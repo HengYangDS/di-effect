@@ -17,6 +17,9 @@ from pathlib import Path
 from typing import Optional
 from typing import Sequence
 
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.transition_packs.explain import TRANSITION_PROFILE_KIND_AUTO
 from di_effect_tooling.repo.transition_packs.profile_flow.planning import (
     build_transition_plan_result,
@@ -29,7 +32,7 @@ from di_effect_tooling.repo.transition_packs.profile_flow.planning import (
 # Types and Constants
 # ============================================================================
 
-_DEFAULT_COMMAND_NAME = 'di-effect repo transition plan'
+_DEFAULT_COMMAND_NAME = build_command_plane_tool_text('repo.transition.plan')
 
 # ============================================================================
 # Public API

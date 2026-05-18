@@ -14,6 +14,7 @@ mutation.
 from typing import Iterable
 from typing import Mapping
 from typing import Tuple
+from typing import cast
 
 from di_effect_contracts.repo.transitions.runtime.context.capability_packs import (
     build_capability_pack_contract,
@@ -21,7 +22,11 @@ from di_effect_contracts.repo.transitions.runtime.context.capability_packs impor
 from di_effect_contracts.repo.transitions.runtime.context.providers import (
     build_transition_provider_membrane,
 )
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.transition_packs.catalog import TRANSITION_PACK_MENTAL_MODEL
+from di_effect_tooling.repo.transition_packs.catalog import TransitionPackCatalogEntry
 from di_effect_tooling.repo.transition_packs.catalog import iter_transition_pack_entries
 
 # ============================================================================
@@ -221,9 +226,13 @@ def transition_readiness_capsule_payload(
         'current_state': _capsule_current_state(readiness),
         'pack_refs': _capsule_pack_refs(packs),
         'blocked_runtime_actions': list(
-            _mapping(readiness.get('support_boundaries')).get('unsupported_runtime_actions') or []
+            _iter_text(
+                _mapping(readiness.get('support_boundaries')).get('unsupported_runtime_actions')
+            )
         ),
-        'target_only': list(_mapping(readiness.get('support_boundaries')).get('target_only') or []),
+        'target_only': list(
+            _iter_text(_mapping(readiness.get('support_boundaries')).get('target_only'))
+        ),
         'validation_commands': _capsule_validation_commands(),
         'next_action': _capsule_next_action(
             selected_slice=selected_slice,
@@ -270,7 +279,7 @@ def transition_readiness_capsule_summary_lines(
 # ============================================================================
 
 
-def _pack_readiness(entry: object) -> Mapping[str, object]:
+def _pack_readiness(entry: TransitionPackCatalogEntry) -> Mapping[str, object]:
     manifest = entry.manifest
     membrane = build_transition_provider_membrane(
         pack_id=manifest.pack_id,
@@ -371,7 +380,7 @@ def _next_slices_from_payload(readiness: Mapping[str, object]) -> Tuple[Mapping[
     slices = []
     for row in rows:
         if isinstance(row, Mapping):
-            slices.append(row)
+            slices.append(cast(Mapping[str, object], row))
     return tuple(slices)
 
 
@@ -413,8 +422,9 @@ def _capsule_pack_refs(packs: Tuple[Mapping[str, object], ...]) -> list:
                 'capability_contract_id': contract.get('contract_id') or '',
                 'runtime_plan_boundary': contract.get('runtime_plan_boundary') or '',
                 'authoring_required': list(
-                    _mapping(contract.get('authoring_contract')).get('required_profile_fields')
-                    or []
+                    _iter_text(
+                        _mapping(contract.get('authoring_contract')).get('required_profile_fields')
+                    )
                 ),
             }
         )
@@ -447,14 +457,19 @@ def _capsule_next_action(
     status: str,
 ) -> Mapping[str, object]:
     if status == 'ready' and selected_slice:
-        slice_id = selected_slice.get('slice_id') or ''
+        slice_id = str(selected_slice.get('slice_id') or '')
         return {
             'kind': 'implement-next-slice',
             'summary': selected_slice.get('summary') or '',
             'autocontinue_allowed': True,
             'authority': 'advisory-readiness-context',
-            'command': (
-                f'di-effect repo transition readiness --capsule --slice {slice_id} --output json'
+            'command': build_command_plane_tool_text(
+                'repo.transition.readiness',
+                '--capsule',
+                '--slice',
+                slice_id,
+                '--output',
+                'json',
             ),
         }
     return {
@@ -462,7 +477,11 @@ def _capsule_next_action(
         'summary': 'select a known transition readiness next slice',
         'autocontinue_allowed': False,
         'authority': 'advisory-readiness-context',
-        'command': 'di-effect repo transition readiness --output json',
+        'command': build_command_plane_tool_text(
+            'repo.transition.readiness',
+            '--output',
+            'json',
+        ),
     }
 
 
@@ -503,7 +522,7 @@ def _normalize_filter(value: object) -> str:
 
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
-        return value
+        return cast(Mapping[str, object], value)
     return {}
 
 
@@ -514,7 +533,7 @@ def _packs_from_payload(payload: Mapping[str, object]) -> Tuple[Mapping[str, obj
     rows = []
     for pack in packs:
         if isinstance(pack, Mapping):
-            rows.append(pack)
+            rows.append(cast(Mapping[str, object], pack))
     return tuple(rows)
 
 

@@ -16,6 +16,9 @@ import sys
 from typing import Optional
 from typing import Sequence
 
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.transition_packs.catalog import transition_pack_catalog_payload
 from di_effect_tooling.repo.transition_packs.catalog import transition_pack_summary_lines
 
@@ -23,7 +26,7 @@ from di_effect_tooling.repo.transition_packs.catalog import transition_pack_summ
 # Types and Constants
 # ============================================================================
 
-_DEFAULT_COMMAND_NAME = 'di-effect repo transition packs'
+_DEFAULT_COMMAND_NAME = build_command_plane_tool_text('repo.transition.packs')
 
 # ============================================================================
 # Public API

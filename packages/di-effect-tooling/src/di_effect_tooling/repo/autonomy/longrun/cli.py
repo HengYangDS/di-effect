@@ -34,13 +34,16 @@ from di_effect_tooling.repo.autonomy.longrun.views import longrun_next_action_ca
 from di_effect_tooling.repo.autonomy.longrun.views import longrun_next_action_summary_lines
 from di_effect_tooling.repo.autonomy.longrun.views import longrun_status_payload
 from di_effect_tooling.repo.autonomy.longrun.views import longrun_status_summary_lines
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-_DEFAULT_COMMAND_NAME = 'di-effect repo autonomy longrun'
+_DEFAULT_COMMAND_NAME = build_command_plane_tool_text('repo.autonomy.longrun')
 
 # ============================================================================
 # Public API

@@ -2061,6 +2061,13 @@ tracked command-plane registry rather than hard-coded command strings.
 - THEN it MUST build the display text from the command-plane registry builder for that tool id
 - AND it MUST NOT hard-code the public command string in the command surface
 
+#### Scenario: agentic transition command text uses registry builders
+
+- GIVEN agentic long-run and transition-pack command surfaces are registered on the command plane
+- WHEN parser defaults or bounded context payloads expose public command text
+- THEN they MUST build that text from the registered semantic tool id
+- AND full command-literal governance MUST pass without command-text exceptions for those surfaces
+
 ### Requirement: Strict Push Changed Tests Preserve Result And Parser Boundaries
 
 Strict push changed-tests lanes MUST keep process result inspection behind canonical accessors and

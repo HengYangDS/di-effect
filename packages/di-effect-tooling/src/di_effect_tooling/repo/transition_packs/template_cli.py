@@ -16,6 +16,9 @@ import sys
 from typing import Optional
 from typing import Sequence
 
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.transition_packs.scenarios import TRANSITION_PROFILE_SCENARIOS
 from di_effect_tooling.repo.transition_packs.templates import build_transition_profile_template
 from di_effect_tooling.repo.transition_packs.templates import (
@@ -26,7 +29,7 @@ from di_effect_tooling.repo.transition_packs.templates import (
 # Types and Constants
 # ============================================================================
 
-_DEFAULT_COMMAND_NAME = 'di-effect repo transition profile-template'
+_DEFAULT_COMMAND_NAME = build_command_plane_tool_text('repo.transition.profile-template')
 
 # ============================================================================
 # Public API
