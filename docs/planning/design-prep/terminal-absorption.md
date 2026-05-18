@@ -105,6 +105,11 @@ work-tracking policy. This deliberately leaves possible future-value config delt
 DocOS rebalance thresholds, document uniqueness exceptions, repo-root BP-030 target classification,
 repo meta vocabulary updates, and OpenSpec capability alias metadata.
 
+The 2026-05-18 DocOS rebalance policy slice absorbs the retained directory-shape thresholds from
+`.config/tooling/docs/rebalance.toml` into the current package-owned rebalance command and tests.
+Generated DocOS output is excluded from the directory profile so reports measure authored
+documentation shape instead of rebuildable projection shape.
+
 ---
 
 ## P312 Deferred Pack

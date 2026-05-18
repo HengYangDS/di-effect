@@ -270,6 +270,18 @@ resolved_by = "agentic-design-prep-stale-command-policy-configs"
 date = "2026-05-18"
 
 [[resolution]]
+path = ".config/tooling/docs/rebalance.toml"
+decision = "absorbed"
+reason = "Retained design-prep DocOS rebalance thresholds were absorbed into current dev by adding directory-depth, flat-file, flat-subdirectory, and generated-doc exclusion support to the package-owned rebalance command and tests."
+evidence = [
+  ".config/tooling/docs/rebalance.toml",
+  "packages/di-effect-tooling/src/di_effect_tooling/docs/structure/rebalance.py",
+  "tests/unit/di_effect_tooling/docs/structure/test_rebalance.py",
+]
+resolved_by = "agentic-design-prep-docos-rebalance-policy"
+date = "2026-05-18"
+
+[[resolution]]
 path = ".aiassistant/rules/repo-baseline.md"
 decision = "rejected"
 reason = "Retained design-prep copy points to retired script entrypoints; current dev already carries canonical di-effect command-plane guidance."

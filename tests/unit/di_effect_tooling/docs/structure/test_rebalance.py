@@ -25,6 +25,9 @@ def _collect(root: Path, *docs: Path, exclude_glob: object = None) -> object:
         max_merge_headings=2,
         max_lines=500,
         max_depth=6,
+        max_directory_depth=3,
+        max_flat_files=15,
+        max_flat_subdirs=1,
         exclude_glob=exclude_glob or [],
     )
 
@@ -67,6 +70,60 @@ def test_collect_findings_respects_exclude_glob(tmp_path: Path) -> None:
     assert findings == []
 
 
+def test_collect_findings_reports_directory_policy_violations(tmp_path: Path) -> None:
+    root = tmp_path
+    deep = write_text_fixture(root / 'guides' / 'a' / 'b' / 'c' / 'deep.md', '# Deep\n')
+    flat_docs = [
+        write_text_fixture(root / 'flat' / f'item-{index}.md', '# Item\n') for index in range(3)
+    ]
+    fanout_docs = [
+        write_text_fixture(root / 'hub' / 'alpha' / 'item.md', '# Alpha\n'),
+        write_text_fixture(root / 'hub' / 'beta' / 'item.md', '# Beta\n'),
+    ]
+
+    findings = rebalance_docs._collect_findings(  # noqa: SLF001
+        [deep, *flat_docs, *fanout_docs],
+        root=root,
+        min_lines=0,
+        min_chars=0,
+        max_merge_headings=2,
+        max_lines=500,
+        max_depth=6,
+        max_directory_depth=2,
+        max_flat_files=2,
+        max_flat_subdirs=1,
+        exclude_glob=[],
+    )
+
+    assert any(item['kind'] == 'directory_depth_violation' for item in findings)
+    assert any(item['kind'] == 'flat_directory_violation' for item in findings)
+    assert any(item['kind'] == 'fanout_violation' for item in findings)
+
+
+def test_collect_findings_excludes_generated_from_directory_profiles(tmp_path: Path) -> None:
+    root = tmp_path
+    docs = [
+        write_text_fixture(root / '_generated' / f'item-{index}.md', '# Generated\n')
+        for index in range(3)
+    ]
+
+    findings = rebalance_docs._collect_findings(  # noqa: SLF001
+        docs,
+        root=root,
+        min_lines=0,
+        min_chars=0,
+        max_merge_headings=2,
+        max_lines=500,
+        max_depth=6,
+        max_directory_depth=1,
+        max_flat_files=1,
+        max_flat_subdirs=0,
+        exclude_glob=['_generated/**'],
+    )
+
+    assert findings == []
+
+
 def test_report_writers_use_shared_helpers(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     calls = {}
     json_path = tmp_path / 'var' / 'reports' / 'docos' / 'rebalance.json'
@@ -80,6 +137,9 @@ def test_report_writers_use_shared_helpers(tmp_path: Path, monkeypatch: pytest.M
             'merge_candidates': 0,
             'split_candidates': 0,
             'depth_violations': 0,
+            'directory_depth_violations': 0,
+            'flat_directory_violations': 0,
+            'fanout_violations': 0,
         },
         'findings': [],
     }
@@ -120,6 +180,9 @@ def test_report_writers_use_shared_helpers(tmp_path: Path, monkeypatch: pytest.M
                 '- Merge Candidates: 0',
                 '- Split Candidates: 0',
                 '- Depth Violations: 0',
+                '- Directory Depth Violations: 0',
+                '- Flat Directory Violations: 0',
+                '- Fanout Violations: 0',
                 '',
                 '## Findings',
                 '',

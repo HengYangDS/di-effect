@@ -1,7 +1,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-24"
+updated = "2026-05-18"
 
 [rebalance]
 root = "docs"
@@ -10,7 +10,15 @@ min_chars = 1200
 max_merge_headings = 2
 max_lines = 500
 max_depth = 6
-exclude_glob = ["operations/registry-guide.md", "archive/**", "**/translation-backup-*/**"]
+max_directory_depth = 3
+max_flat_files = 15
+max_flat_subdirs = 1
+exclude_glob = [
+  "_generated/**",
+  "operations/registry-guide.md",
+  "archive/**",
+  "**/translation-backup-*/**",
+]
 output_json = "var/reports/docos/rebalance.json"
 output_md = "var/reports/docos/rebalance.md"
 fail_on_findings = false

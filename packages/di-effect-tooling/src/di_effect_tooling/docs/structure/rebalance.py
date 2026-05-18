@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Dict
 from typing import List
 from typing import Optional
+from typing import Set
 from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.text import read_text_lines
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -65,6 +66,21 @@ def run(  # noqa: PLR0913
     ),
     max_lines: int = typer.Option(500, '--max-lines', help='Split candidate threshold.'),
     max_depth: int = typer.Option(6, '--max-depth', help='Max allowed depth.'),
+    max_directory_depth: int = typer.Option(
+        3,
+        '--max-directory-depth',
+        help='Max allowed directory nesting depth.',
+    ),
+    max_flat_files: int = typer.Option(
+        15,
+        '--max-flat-files',
+        help='Max direct markdown files in one non-sharded directory.',
+    ),
+    max_flat_subdirs: int = typer.Option(
+        1,
+        '--max-flat-subdirs',
+        help='Max direct child directories below one directory.',
+    ),
     output_json: str = typer.Option(DEFAULT_OUTPUT_JSON, '--output-json', help='JSON report path.'),
     output_md: str = typer.Option(DEFAULT_OUTPUT_MD, '--output-md', help='Markdown report path.'),
     exclude_glob: Optional[List[str]] = EXCLUDE_GLOB_OPTION,
@@ -104,6 +120,9 @@ def _run(args: DynamicValue) -> int:
         max_merge_headings=args.max_merge_headings,
         max_lines=args.max_lines,
         max_depth=args.max_depth,
+        max_directory_depth=args.max_directory_depth,
+        max_flat_files=args.max_flat_files,
+        max_flat_subdirs=args.max_flat_subdirs,
         exclude_glob=args.exclude_glob,
     )
     payload = {
@@ -115,6 +134,13 @@ def _run(args: DynamicValue) -> int:
             'merge_candidates': sum(1 for item in findings if item['kind'] == 'merge_candidate'),
             'split_candidates': sum(1 for item in findings if item['kind'] == 'split_candidate'),
             'depth_violations': sum(1 for item in findings if item['kind'] == 'depth_violation'),
+            'directory_depth_violations': sum(
+                1 for item in findings if item['kind'] == 'directory_depth_violation'
+            ),
+            'flat_directory_violations': sum(
+                1 for item in findings if item['kind'] == 'flat_directory_violation'
+            ),
+            'fanout_violations': sum(1 for item in findings if item['kind'] == 'fanout_violation'),
         },
         'findings': findings,
     }
@@ -128,7 +154,7 @@ def _run(args: DynamicValue) -> int:
     return 0
 
 
-def _collect_findings(
+def _collect_findings(  # noqa: PLR0913
     docs: List[Path],
     *,
     root: Path,
@@ -137,14 +163,16 @@ def _collect_findings(
     max_merge_headings: int,
     max_lines: int,
     max_depth: int,
+    max_directory_depth: int,
+    max_flat_files: int,
+    max_flat_subdirs: int,
     exclude_glob: List[str],
 ) -> List[Dict[str, object]]:
     findings: List[Dict[str, object]] = []
-    profiles = _build_directory_profiles(docs, root=root)
-    for path in docs:
+    selected_docs = _filter_excluded_docs(docs, root=root, exclude_glob=exclude_glob)
+    profiles = _build_directory_profiles(selected_docs, root=root)
+    for path in selected_docs:
         rel = path.relative_to(root).as_posix()
-        if matches_any_path_glob(rel, exclude_glob):
-            continue
         directory = path.parent.relative_to(root).as_posix()
         content, lines = read_text_lines(path, encoding='utf-8')
         line_count = len(lines)
@@ -188,24 +216,114 @@ def _collect_findings(
                     'reason': 'directory depth exceeds limit',
                 }
             )
+    findings.extend(
+        _collect_directory_findings(
+            profiles,
+            max_directory_depth=max_directory_depth,
+            max_flat_files=max_flat_files,
+            max_flat_subdirs=max_flat_subdirs,
+        )
+    )
+    return sorted(findings, key=lambda item: (str(item.get('path', '')), str(item.get('kind', ''))))
+
+
+def _filter_excluded_docs(docs: List[Path], *, root: Path, exclude_glob: List[str]) -> List[Path]:
+    selected: List[Path] = []
+    for path in docs:
+        rel = path.relative_to(root).as_posix()
+        if matches_any_path_glob(rel, exclude_glob):
+            continue
+        selected.append(path)
+    return selected
+
+
+def _collect_directory_findings(
+    profiles: Dict[str, Dict[str, object]],
+    *,
+    max_directory_depth: int,
+    max_flat_files: int,
+    max_flat_subdirs: int,
+) -> List[Dict[str, object]]:
+    findings: List[Dict[str, object]] = []
+    for directory, profile in sorted(profiles.items()):
+        depth = _directory_depth(directory)
+        total = int(profile.get('total', 0))
+        child_dirs = _profile_child_dirs(profile)
+        if depth > max_directory_depth:
+            findings.append(
+                {
+                    'kind': 'directory_depth_violation',
+                    'path': directory,
+                    'depth': depth,
+                    'reason': 'directory depth exceeds limit',
+                }
+            )
+        if total > max_flat_files and not _is_sharded_directory(directory, profiles):
+            findings.append(
+                {
+                    'kind': 'flat_directory_violation',
+                    'path': directory,
+                    'files': total,
+                    'reason': 'direct markdown file count exceeds limit',
+                }
+            )
+        if len(child_dirs) > max_flat_subdirs:
+            findings.append(
+                {
+                    'kind': 'fanout_violation',
+                    'path': directory,
+                    'subdirs': len(child_dirs),
+                    'reason': 'direct child directory count exceeds limit',
+                }
+            )
     return findings
 
 
-def _build_directory_profiles(docs: List[Path], *, root: Path) -> Dict[str, Dict[str, int]]:
-    profiles: Dict[str, Dict[str, int]] = {}
+def _build_directory_profiles(docs: List[Path], *, root: Path) -> Dict[str, Dict[str, object]]:
+    profiles: Dict[str, Dict[str, object]] = {}
     for path in docs:
         directory = path.parent.relative_to(root).as_posix()
-        profile = profiles.setdefault(directory, {'total': 0, 'numeric': 0, 'has_index': 0})
-        profile['total'] += 1
+        profile = profiles.setdefault(
+            directory,
+            {'total': 0, 'numeric': 0, 'has_index': 0, 'child_dirs': set()},
+        )
+        profile['total'] = int(profile.get('total', 0)) + 1
         name = path.name
         if name == 'README.md' or name.endswith('_index.md'):
             profile['has_index'] = 1
         if NUMERIC_STEM_RE.match(path.stem):
-            profile['numeric'] += 1
+            profile['numeric'] = int(profile.get('numeric', 0)) + 1
+        _record_child_directories(profiles, path.parent.relative_to(root))
     return profiles
 
 
-def _is_sharded_directory(directory: str, profiles: Dict[str, Dict[str, int]]) -> bool:
+def _record_child_directories(profiles: Dict[str, Dict[str, object]], directory: Path) -> None:
+    parts = directory.parts
+    for index in range(len(parts)):
+        parent_parts = parts[:index]
+        child = parts[index]
+        parent = '/'.join(parent_parts) if parent_parts else '.'
+        profile = profiles.setdefault(
+            parent,
+            {'total': 0, 'numeric': 0, 'has_index': 0, 'child_dirs': set()},
+        )
+        _profile_child_dirs(profile).add(child)
+
+
+def _profile_child_dirs(profile: Dict[str, object]) -> Set[str]:
+    child_dirs = profile.setdefault('child_dirs', set())
+    if isinstance(child_dirs, set):
+        return child_dirs
+    return set()
+
+
+def _directory_depth(directory: str) -> int:
+    if not directory or directory == '.':
+        return 0
+    return len(Path(directory).parts)
+
+
+def _is_sharded_directory(directory: str, profiles: Dict[str, Dict[str, object]]) -> bool:
     profile = profiles.get(directory)
     if not profile:
         return False
@@ -245,6 +363,9 @@ def _write_markdown(path: Path, payload: dict) -> None:
         '- Merge Candidates: {}'.format(summary['merge_candidates']),
         '- Split Candidates: {}'.format(summary['split_candidates']),
         '- Depth Violations: {}'.format(summary['depth_violations']),
+        '- Directory Depth Violations: {}'.format(summary['directory_depth_violations']),
+        '- Flat Directory Violations: {}'.format(summary['flat_directory_violations']),
+        '- Fanout Violations: {}'.format(summary['fanout_violations']),
         '',
         '## Findings',
         '',
