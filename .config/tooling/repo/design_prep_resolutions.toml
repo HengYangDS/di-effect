@@ -308,6 +308,83 @@ resolved_by = "agentic-design-prep-package-data-dir-policy"
 date = "2026-05-18"
 
 [[resolution]]
+path = ".config/tooling/repo/meta/README.md"
+decision = "rejected"
+reason = "Retained design-prep repo-meta README rewrites accepted repo ontology control-plane terminology into unadopted registry/authority-surface vocabulary while current ADR, blueprint, specs, and repo-meta docs still define the control-plane authority model."
+evidence = [
+  ".config/tooling/repo/meta/README.md",
+  "docs/adr/accepted/adr-038-repo-ontology-and-projection-control-plane.md",
+  "docs/operations/blueprint/bp-022-repo-ontology-and-repoos-control-plane.md",
+  "openspec/specs/repo-ontology-governance/spec.md",
+]
+resolved_by = "agentic-design-prep-meta-root-config-residue"
+date = "2026-05-18"
+
+[[resolution]]
+path = ".config/tooling/repo/meta/projection_contracts.toml"
+decision = "rejected"
+reason = "Retained design-prep projection contracts add the absent and retired top-level scripts root to repo report inputs and apply the same unadopted authority-vocabulary rewrite; current dev keeps package-owned command-plane modules and no scripts root."
+evidence = [
+  ".config/tooling/repo/meta/projection_contracts.toml",
+  "docs/dec/accepted/dec-011-single-command-plane-and-directive-driven-convergence.md",
+  "rules/agents/directives.md",
+  "openspec/specs/taxonomy-governance/spec.md",
+]
+resolved_by = "agentic-design-prep-meta-root-config-residue"
+date = "2026-05-18"
+
+[[resolution]]
+path = ".config/tooling/repo/meta/surface_roles.toml"
+decision = "rejected"
+reason = "Retained design-prep surface-role config deletes current coverage taxonomy, coverage contracts, and key current surface rows; current repo ontology loaders, validators, and generated views consume those contracts as executable governance facts."
+evidence = [
+  ".config/tooling/repo/meta/surface_roles.toml",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/repo_ontology/loading.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/repo_ontology/validation/core.py",
+  "tests/unit/di_effect_tooling/repo_ontology/test_loading_validation_view.py",
+]
+resolved_by = "agentic-design-prep-meta-root-config-residue"
+date = "2026-05-18"
+
+[[resolution]]
+path = ".config/tooling/repo/openspec_capability_registry.toml"
+decision = "rejected"
+reason = "Retained design-prep central capability registry only adds alias fields to a stale second registry; current taxonomy governance requires live profile metadata beside each capability under openspec/specs/<capability>/capability.toml."
+evidence = [
+  "openspec/specs/taxonomy-governance/spec.md",
+  "openspec/specs/openspec-validation/spec.md",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/sources/capability_profiles/loading/profiles.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/sources/capability_profiles/validation.py",
+]
+resolved_by = "agentic-design-prep-meta-root-config-residue"
+date = "2026-05-18"
+
+[[resolution]]
+path = ".config/tooling/repo/repo_root_layout.toml"
+decision = "rejected"
+reason = "Retained design-prep repo-root layout downgrades the current v3 parser-backed contract, removes current root entries and required sections, and pre-admits absent future roots plus the retired scripts root."
+evidence = [
+  ".config/tooling/repo/repo_root_layout.toml",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/artifacts/root/layout.py",
+  "docs/guides/reference/repo-layout.md",
+  "docs/dec/accepted/dec-011-single-command-plane-and-directive-driven-convergence.md",
+]
+resolved_by = "agentic-design-prep-meta-root-config-residue"
+date = "2026-05-18"
+
+[[resolution]]
+path = ".config/tooling/repo/repo_root_layout.toml.meta.toml"
+decision = "rejected"
+reason = "Retained design-prep repo-root layout sidecar describes BP-030 target classification for the rejected repo_root_layout.toml variant; current sidecar stays scoped to the active root allowlist contract."
+evidence = [
+  ".config/tooling/repo/repo_root_layout.toml.meta.toml",
+  ".config/tooling/repo/repo_root_layout.toml",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/artifacts/root/layout.py",
+]
+resolved_by = "agentic-design-prep-meta-root-config-residue"
+date = "2026-05-18"
+
+[[resolution]]
 path = ".aiassistant/rules/repo-baseline.md"
 decision = "rejected"
 reason = "Retained design-prep copy points to retired script entrypoints; current dev already carries canonical di-effect command-plane guidance."

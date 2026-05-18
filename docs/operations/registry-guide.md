@@ -1,6 +1,6 @@
 # REGISTRY - Document Registry (SSOT)
 
-- **Last Updated**: 2026-05-14
+- **Last Updated**: 2026-05-18
 - **Status**: Active
 - **Role**: SSOT registry view
 - **Owner**: Architecture Committee
@@ -280,6 +280,7 @@ Rules:
 | DOC-PLAN-016 | [`planning/cutover/co-002-cross-dialog-continuity-protocol.md`](../planning/cutover/co-002-cross-dialog-continuity-protocol.md)                                         | Planning | Active   | Cross-dialog recovery contract                            |
 | DOC-PLAN-017 | [`planning/cutover/co-003-execution-checkpoint-log-template.md`](../planning/cutover/co-003-execution-checkpoint-log-template.md)                                       | Template | Active   | Checkpoint log template                                   |
 | DOC-PLAN-018 | [`planning/cutover/co-011-operational-closeout-pilot-checklist-and-dry-run.md`](../planning/cutover/co-011-operational-closeout-pilot-checklist-and-dry-run.md)         | Planning | Active   | Operational closeout pilot checklist and dry-run protocol |
+| DOC-PLAN-056 | [`planning/design-prep/terminal-absorption.md`](../planning/design-prep/terminal-absorption.md)                                                                         | Planning | Active   |                                                           |
 | DOC-PLAN-019 | [`planning/ecosystem/archive/authority-lock-gitlab-single-master-plan.md`](../planning/ecosystem/archive/authority-lock-gitlab-single-master-plan.md)                   | Spec     | Archived | Archive path; historical surface only.                    |
 | DOC-PLAN-020 | [`planning/ecosystem/archive/enterprise-agentic-full-picture-blueprint.md`](../planning/ecosystem/archive/enterprise-agentic-full-picture-blueprint.md)                 | Spec     | Archived | Archive path; historical surface only.                    |
 | DOC-PLAN-021 | [`planning/ecosystem/archive/enterprise-agentic-master-execution-plan.md`](../planning/ecosystem/archive/enterprise-agentic-master-execution-plan.md)                   | Spec     | Archived | Archive path; historical surface only.                    |
@@ -350,6 +351,7 @@ Rules:
 | DOC-OPS-026 | [`operations/blueprint/bp-024-full-mechanism-coverage-and-convergence-map.md`](../operations/blueprint/bp-024-full-mechanism-coverage-and-convergence-map.md)                         | Spec      | Active   |                                                                                      |
 | DOC-OPS-027 | [`operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md`](../operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md)                                   | Spec      | Active   |                                                                                      |
 | DOC-OPS-028 | [`operations/blueprint/bp-026-tao-system-full-landing-plan.md`](../operations/blueprint/bp-026-tao-system-full-landing-plan.md)                                                       | Spec      | Active   |                                                                                      |
+| DOC-OPS-044 | [`operations/blueprint/bp-027-dual-rail-transition-runtime-closure.md`](../operations/blueprint/bp-027-dual-rail-transition-runtime-closure.md)                                       | Reference | Active   |                                                                                      |
 | DOC-OPS-029 | [`operations/blueprint/bp-032-convergence-velocity-and-close-first-execution-protocol.md`](../operations/blueprint/bp-032-convergence-velocity-and-close-first-execution-protocol.md) | Spec      | Active   |                                                                                      |
 | DOC-OPS-030 | [`operations/ci-checklist.md`](../operations/ci-checklist.md)                                                                                                                         | Spec      | Active   |                                                                                      |
 | DOC-OPS-031 | [`operations/ci-contract.md`](../operations/ci-contract.md)                                                                                                                           | Spec      | Active   |                                                                                      |
@@ -401,4 +403,4 @@ Rules:
 
 | Version | Date       | Summary                                                                                                                         |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| 1.0     | 2026-05-14 | Regenerated from [`docs/_meta/registry.toml`](../_meta/registry.toml) and [`docs/_meta/taxonomy.toml`](../_meta/taxonomy.toml). |
+| 1.0     | 2026-05-18 | Regenerated from [`docs/_meta/registry.toml`](../_meta/registry.toml) and [`docs/_meta/taxonomy.toml`](../_meta/taxonomy.toml). |

@@ -5,7 +5,7 @@
 ## Why
 
 The design-prep config-policy queue still contains a few small paths whose evidence is already
-decisive. Two retained `agents/team` paths were moved into the canonical
+decisive. Two retained team-template paths were moved into the canonical
 `.config/tooling/control_plane/team/` surface, while the retained IDE and lint README variants point
 back to retired `scripts.*` or `just` entrypoints.
 
@@ -18,9 +18,9 @@ remaining config policy TOML files.
 
 In scope:
 
-- Mark retained `.config/tooling/agents/team/README.md` as absorbed by the canonical
+- Mark retained team-template README material as absorbed by the canonical
   `.config/tooling/control_plane/team/README.md`.
-- Mark retained `.config/tooling/agents/team/role-matrix.template.json` as absorbed by the canonical
+- Mark retained team role-matrix template material as absorbed by the canonical
   `.config/tooling/control_plane/team/role-matrix.template.json`.
 - Reject retained `.config/ide/README.md`, `.config/lint/README.md`, and
   `.config/lint/prose/README.md` as stale command/path guidance.

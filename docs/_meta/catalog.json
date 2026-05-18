@@ -1,6 +1,6 @@
 {
   "generated": true,
-  "entry_count": 249,
+  "entry_count": 251,
   "collections": [
     {
       "id": "getting-started",
@@ -1699,7 +1699,7 @@
       "path": "operations/blueprint/README.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 4873,
+      "size_bytes": 4890,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -1993,6 +1993,17 @@
       "type": "spec"
     },
     {
+      "path": "operations/blueprint/bp-027-dual-rail-transition-runtime-closure.md",
+      "zone": "OPS",
+      "exists": true,
+      "size_bytes": 3870,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "reference"
+    },
+    {
       "path": "operations/blueprint/bp-032-convergence-velocity-and-close-first-execution-protocol.md",
       "zone": "OPS",
       "exists": true,
@@ -2084,7 +2095,7 @@
       "path": "operations/registry-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 74388,
+      "size_bytes": 74967,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -2349,6 +2360,17 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 5627,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "plan"
+    },
+    {
+      "path": "planning/design-prep/terminal-absorption.md",
+      "zone": "PLAN",
+      "exists": true,
+      "size_bytes": 9308,
       "knowledge_class": "procedural",
       "authority": "canonical",
       "render": "sphinx",

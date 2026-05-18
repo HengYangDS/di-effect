@@ -2,7 +2,7 @@
 version = 1
 status = "active"
 owner = "architecture-committee"
-updated = "2026-05-14"
+updated = "2026-05-18"
 source = "docos"
 
 [[domains]]
@@ -2806,6 +2806,22 @@ portal = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-OPS-044"
+path = "operations/blueprint/bp-027-dual-rail-transition-runtime-closure.md"
+title = "Dual-Rail Transition Runtime Closure"
+type = "reference"
+domain = "OPS"
+status = "active"
+owner = "ops-maintainers"
+review_after = "2026-11-14"
+source_of_truth = true
+knowledge_class = "normative"
+authority = "canonical"
+render = "sphinx"
+portal = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-OPS-029"
 path = "operations/blueprint/bp-032-convergence-velocity-and-close-first-execution-protocol.md"
 title = "BP-032: Convergence Velocity and Close-First Execution Protocol"
@@ -3332,6 +3348,22 @@ authority = "canonical"
 render = "sphinx"
 portal = true
 notes = "Operational closeout pilot checklist and dry-run protocol"
+
+[[documents]]
+doc_id = "DOC-PLAN-056"
+path = "planning/design-prep/terminal-absorption.md"
+title = "Design-Prep Terminal Absorption"
+type = "plan"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-11-14"
+source_of_truth = true
+knowledge_class = "procedural"
+authority = "canonical"
+render = "sphinx"
+portal = true
+notes = ""
 
 [[documents]]
 doc_id = "DOC-PLAN-019"

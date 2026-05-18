@@ -7,13 +7,13 @@
 The retained `task/kernel-convergence-design-prep` worktree is a dirty, locked quarry, not current
 `dev` truth. The extraction ledger accounts for 1389 dirty paths:
 
-| Classification | Count | Terminal disposition |
-| --- | ---: | --- |
-| `absorbed_in_dev` | 399 | closed as already absorbed |
-| `useful_design_fact` | 377 | queued as tracked design facts or small OpenSpec slices |
-| `py36_compatible_candidate` | 274 | queued as current-LTS implementation candidates |
-| `post_lts_deferred` | 311 | deferred to the P312/post-LTS pack |
-| `obsolete_or_rejected` | 28 | closed as rejected or deletion candidates |
+| Classification              | Count | Terminal disposition                                    |
+| --------------------------- | ----: | ------------------------------------------------------- |
+| `absorbed_in_dev`           |   399 | closed as already absorbed                              |
+| `useful_design_fact`        |   377 | queued as tracked design facts or small OpenSpec slices |
+| `py36_compatible_candidate` |   274 | queued as current-LTS implementation candidates         |
+| `post_lts_deferred`         |   311 | deferred to the P312/post-LTS pack                      |
+| `obsolete_or_rejected`      |    28 | closed as rejected or deletion candidates               |
 
 The ledger also reports 388 paths that require OpenSpec before implementation. That count is a
 planning guardrail: future absorption must happen through bounded changes, not by bulk merging the
@@ -25,14 +25,14 @@ dirty quarry.
 
 The terminal account converts every ledger classification into a disposition:
 
-| Ledger classification | Disposition | Meaning |
-| --- | --- | --- |
-| `absorbed_in_dev` | `closed_absorbed` | No further action is needed for this path. |
-| `obsolete_or_rejected` | `closed_rejected` | Keep as rejection evidence; do not reintroduce. |
-| `useful_design_fact` | `queued_design_fact` | Mine into tracked docs/specs only through focused OpenSpec changes. |
-| `py36_compatible_candidate` | `queued_py36_candidate` | Eligible for current py36+ LTS work, but only as small proven slices. |
-| `post_lts_deferred` | `deferred_post_lts` | Preserve as target evidence for a later P312 epoch. |
-| `requires_review` or unknown | `manual_review_required` | Human or coordinator review is required before action. |
+| Ledger classification        | Disposition              | Meaning                                                               |
+| ---------------------------- | ------------------------ | --------------------------------------------------------------------- |
+| `absorbed_in_dev`            | `closed_absorbed`        | No further action is needed for this path.                            |
+| `obsolete_or_rejected`       | `closed_rejected`        | Keep as rejection evidence; do not reintroduce.                       |
+| `useful_design_fact`         | `queued_design_fact`     | Mine into tracked docs/specs only through focused OpenSpec changes.   |
+| `py36_compatible_candidate`  | `queued_py36_candidate`  | Eligible for current py36+ LTS work, but only as small proven slices. |
+| `post_lts_deferred`          | `deferred_post_lts`      | Preserve as target evidence for a later P312 epoch.                   |
+| `requires_review` or unknown | `manual_review_required` | Human or coordinator review is required before action.                |
 
 This closes the unbounded-quarry problem without pretending the queued or deferred material has
 already been implemented.
@@ -41,13 +41,13 @@ already been implemented.
 
 ## Current-LTS Queue
 
-Current py36+ LTS absorption can only pull from `queued_design_fact` and
-`queued_py36_candidate`. Each slice needs:
+Current py36+ LTS absorption can only pull from `queued_design_fact` and `queued_py36_candidate`.
+Each slice needs:
 
 1. A small OpenSpec change that names the subject and affected capabilities.
-2. Code and docs together when the claim is behavioral.
-3. Focused unit or policy proof.
-4. `py36` portability and module-layout gates before closeout.
+1. Code and docs together when the claim is behavioral.
+1. Focused unit or policy proof.
+1. `py36` portability and module-layout gates before closeout.
 
 Bulk import from the design-prep worktree is not an allowed path.
 
@@ -55,13 +55,13 @@ Bulk import from the design-prep worktree is not an allowed path.
 
 ## Slice Queue
 
-Use `di-effect repo task-branch design-prep-slices` as the bounded entry point for future work.
-The report groups terminal entries by disposition, top-level path, and OpenSpec requirement.
+Use `di-effect repo task-branch design-prep-slices` as the bounded entry point for future work. The
+report groups terminal entries by disposition, top-level path, and OpenSpec requirement.
 
 Default output excludes `closed_absorbed` and `closed_rejected`; add `--include-closed` only for
-audit. Current-LTS implementation should start from slices whose action is
-`open_design_fact_slice` or `open_py36_candidate_slice`. `defer_to_post_lts_pack` remains future
-epoch evidence, and `manual_review_before_slice` must be reviewed before it becomes work.
+audit. Current-LTS implementation should start from slices whose action is `open_design_fact_slice`
+or `open_py36_candidate_slice`. `defer_to_post_lts_pack` remains future epoch evidence, and
+`manual_review_before_slice` must be reviewed before it becomes work.
 
 ---
 
@@ -70,24 +70,24 @@ epoch evidence, and `manual_review_before_slice` must be reviewed before it beco
 Use `di-effect repo task-branch design-prep-resolutions` to inspect tracked per-path decisions from
 `.config/tooling/repo/design_prep_resolutions.toml`.
 
-Resolution decisions let the active queue shrink without mutating the retained design-prep
-worktree. Supported decisions are `absorbed`, `rejected`, `deferred_post_lts`, and
-`manual_review`. Each decision must include a reason and evidence. `design-prep-terminal` applies
-valid decisions after extraction-ledger classification; `design-prep-slices` then reflects the
-updated terminal dispositions.
+Resolution decisions let the active queue shrink without mutating the retained design-prep worktree.
+Supported decisions are `absorbed`, `rejected`, `deferred_post_lts`, and `manual_review`. Each
+decision must include a reason and evidence. `design-prep-terminal` applies valid decisions after
+extraction-ledger classification; `design-prep-slices` then reflects the updated terminal
+dispositions.
 
 Initial rejected decisions cover stale `.aiassistant` and `examples/README.md` design-prep facts
 that would regress current command-plane guidance if copied back into `dev`.
 
 The 2026-05-18 stale-small-slice pack rejects retained `tools/*`, `conftest.py`, and generated
 `var/reports` paths that would roll back current command-plane, MCP/autonomy, pytest bootstrap, or
-generated-report truth. This closes those paths as accounting decisions only; it does not remove
-the retained design-prep worktree or reject future governed tool/runtime work.
+generated-report truth. This closes those paths as accounting decisions only; it does not remove the
+retained design-prep worktree or reject future governed tool/runtime work.
 
 The 2026-05-18 planning-archive pack rejects retained `docs/planning/archive/` and
 `docs/planning/ecosystem/archive/` quarry paths as direct absorption candidates. Current planning
-guidance already treats those archive packets as historical evidence and resolves conflicts in
-favor of the active operations blueprint set, so the quarry copies stay evidence-only.
+guidance already treats those archive packets as historical evidence and resolves conflicts in favor
+of the active operations blueprint set, so the quarry copies stay evidence-only.
 
 The 2026-05-18 docs-metadata stable-path decision rejects the retained
 `docs/_meta/stable_paths.toml` variant because it removes the current agent directive stable paths
@@ -95,15 +95,15 @@ required by `AGENTS.md` and `rules/agents/directives.md`. Neighboring docs metad
 queued until their larger navigation and redirect deltas are reviewed directly.
 
 The 2026-05-18 stale-config-small-slice pack closes five retained `.config` paths. The old
-`.config/tooling/agents/team/*` role-matrix paths are already absorbed by canonical
+team-template role-matrix path family is already absorbed by canonical
 `.config/tooling/control_plane/team/*` surfaces, while retained IDE and lint README variants point
 back to retired script/alias guidance and remain rejection evidence only.
 
 The 2026-05-18 stale-command-policy-config pack rejects six retained config-policy paths whose
 design-prep variants would regress current command-plane, lint, CLI, module-dependency, or
-work-tracking policy. This deliberately leaves possible future-value config deltas open, including
-DocOS rebalance thresholds, document uniqueness exceptions, repo-root BP-030 target classification,
-repo meta vocabulary updates, and OpenSpec capability alias metadata.
+work-tracking policy. It left DocOS rebalance thresholds, document uniqueness exceptions, repo-root
+BP-030 target classification, repo meta vocabulary updates, and OpenSpec capability alias metadata
+for dedicated review.
 
 The 2026-05-18 DocOS rebalance policy slice absorbs the retained directory-shape thresholds from
 `.config/tooling/docs/rebalance.toml` into the current package-owned rebalance command and tests.
@@ -113,13 +113,21 @@ documentation shape instead of rebuildable projection shape.
 The 2026-05-18 DocOS uniqueness policy slice absorbs the retained
 `.config/tooling/repo/doc_uniqueness.toml` skip-path refinement. The package-owned uniqueness
 runtime now consumes the existing policy loader, normalizes code fences and link targets before
-comparison, honors `min_length_ratio`, and excludes governed template families such as DolphinDB
-DDL leaves from duplicate prose findings.
+comparison, honors `min_length_ratio`, and excludes governed template families such as DolphinDB DDL
+leaves from duplicate prose findings.
 
 The 2026-05-18 package-data directory policy slice absorbs only the useful
 `forbidden_dir_names = ["docs"]` design-prep delta from
 `.config/tooling/repo/package_data_layout.toml`. Current release-history root-file constraints stay
 authoritative; the retained variant's removal of those constraints was not copied.
+
+The 2026-05-18 meta/root config residue closeout rejects the final six config-policy paths. The
+retained repo-meta variants rename accepted control-plane vocabulary without a matching ADR/spec
+transition, the retained `surface_roles.toml` deletes executable coverage taxonomy and coverage
+contracts, the retained central OpenSpec capability registry edits a non-owner surface now
+superseded by capability-local `capability.toml` files, and the retained repo-root layout downgrades
+the current v3 parser-backed root contract while pre-admitting absent future roots and the retired
+`scripts/` root.
 
 ---
 
@@ -130,9 +138,9 @@ OpenMetadata, and future data-platform or capability backend topology. Under cur
 evidence only:
 
 1. It may inform architecture and future proposal design.
-2. It must not become executable current support.
-3. It must not be described as active quant/data-platform runtime support.
-4. It requires a governed epoch activation before implementation.
+1. It must not become executable current support.
+1. It must not be described as active quant/data-platform runtime support.
+1. It requires a governed epoch activation before implementation.
 
 This keeps capability and governance design forward-compatible while preserving the py36+ support
 contract.
@@ -144,9 +152,9 @@ contract.
 Sibling directory residue is handled by `di-effect repo cleanup worktree-residue`:
 
 1. Registered Git worktrees are `protected`.
-2. Unregistered Git directories are `review`.
-3. Empty non-Git repo-named sibling directories with no process reference are `safe_to_delete`.
-4. `--apply` removes only `safe_to_delete` entries.
+1. Unregistered Git directories are `review`.
+1. Empty non-Git repo-named sibling directories with no process reference are `safe_to_delete`.
+1. `--apply` removes only `safe_to_delete` entries.
 
 This keeps coordination status short without hiding review-required state.
 
@@ -158,11 +166,11 @@ The retained design-prep worktree is not ready for deletion merely because this 
 exists. Retirement requires:
 
 1. A current `design-prep-terminal` report.
-2. Useful facts and py36 candidates either implemented or explicitly queued.
-3. Post-LTS material deferred and non-executable.
-4. Rejected paths recorded as closed evidence.
-5. Dirty worktree state preserved before deletion.
-6. Closeout through the canonical task-branch workflow.
+1. Useful facts and py36 candidates either implemented or explicitly queued.
+1. Post-LTS material deferred and non-executable.
+1. Rejected paths recorded as closed evidence.
+1. Dirty worktree state preserved before deletion.
+1. Closeout through the canonical task-branch workflow.
 
 Until those conditions are satisfied, `task/kernel-convergence-design-prep` remains a retained
 quarry with a bounded account, not an active implementation source.

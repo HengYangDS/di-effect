@@ -12,7 +12,7 @@ would regress command-plane guidance.
 
 #### Scenario: absorbed config paths map to canonical current surfaces
 
-- GIVEN retained design-prep terminal entries under `.config/tooling/agents/team/`
+- GIVEN retained design-prep terminal entries for retired team-template config paths
 - AND current `dev` owns the same role-matrix semantics under `.config/tooling/control_plane/team/`
 - WHEN tracked exact-path resolutions classify those retained paths with decision `absorbed`
 - THEN terminal accounting MUST convert those paths to `closed_absorbed`

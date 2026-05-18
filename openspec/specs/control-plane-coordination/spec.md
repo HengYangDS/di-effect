@@ -7,7 +7,9 @@
 Multi-agent coordination state, lease isolation, and master-provider rules.
 
 ---
+
 ## Requirements
+
 ### Requirement: Single-Master Provider
 
 The work-tracking control plane MUST enforce exactly one master provider at any time, and the
@@ -1250,8 +1252,7 @@ worktree.
 
 #### Scenario: design-prep terminal slices bound future absorption work
 
-- GIVEN a design-prep terminal account has queued, deferred, closed, or review-required
-  dispositions
+- GIVEN a design-prep terminal account has queued, deferred, closed, or review-required dispositions
 - WHEN an agent invokes `di-effect repo task-branch design-prep-slices`
 - THEN the command MUST write a read-only slice report grouped by disposition, top-level path, and
   OpenSpec requirement
@@ -1405,7 +1406,7 @@ would regress command-plane guidance.
 
 #### Scenario: absorbed config paths map to canonical current surfaces
 
-- GIVEN retained design-prep terminal entries under `.config/tooling/agents/team/`
+- GIVEN retained design-prep terminal entries for retired team-template config paths
 - AND current `dev` owns the same role-matrix semantics under `.config/tooling/control_plane/team/`
 - WHEN tracked exact-path resolutions classify those retained paths with decision `absorbed`
 - THEN terminal accounting MUST convert those paths to `closed_absorbed`
@@ -1423,8 +1424,8 @@ would regress command-plane guidance.
 ### Requirement: Design-Prep Stale Command-Policy Configs Stay Evidence-Only
 
 Tracked design-prep resolution decisions MUST allow exact stale command-policy config variants to
-close as rejected evidence when absorbing them would regress current command-plane, provider,
-lint, CLI, or module-boundary policy.
+close as rejected evidence when absorbing them would regress current command-plane, provider, lint,
+CLI, or module-boundary policy.
 
 #### Scenario: stale command-policy config paths close through exact decisions
 
