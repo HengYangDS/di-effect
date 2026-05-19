@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
 
 import pytest
 
@@ -55,7 +54,7 @@ def test_mdformat_mode_filters_missing_configured_scope(
         *,
         root: Path,
         config: str,
-        files: List[str],
+        files: list[str],
     ) -> int:
         calls.append((root, config, files))
         return 0
@@ -93,7 +92,7 @@ def test_markdownlint_command_projects_dirs_to_markdown_globs(
     (tmp_path / 'README.md').write_text('# Demo\n', encoding='utf-8')
     monkeypatch.setattr(strict_audits, 'QUALITY_STRICT_MARKDOWN_SCOPE', ('docs', 'README.md'))
 
-    def _fake_resolve_npx_command(*_args: object, **_kwargs: object) -> List[str]:
+    def _fake_resolve_npx_command(*_args: object, **_kwargs: object) -> list[str]:
         return ['npx-md']
 
     monkeypatch.setattr(strict_audits, 'resolve_npx_command', _fake_resolve_npx_command)
@@ -230,7 +229,7 @@ def test_run_strict_audits_skips_cached_mode_only(
         ensure_parent=True,
     )
 
-    def _fingerprint(_root: Path, *, modes: List[str], **_kwargs: object) -> str:
+    def _fingerprint(_root: Path, *, modes: list[str], **_kwargs: object) -> str:
         return '{}-fresh'.format(','.join(modes))
 
     calls = []

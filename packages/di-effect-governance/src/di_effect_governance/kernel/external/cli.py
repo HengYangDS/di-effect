@@ -13,9 +13,8 @@ requested.
 import argparse
 import json
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional
-from typing import Sequence
 
 from di_effect_contracts.repo.governance.external.composition import ExternalGovernanceProfile
 from di_effect_contracts.repo.governance.kernel.errors import GovernanceError
@@ -38,42 +37,13 @@ from di_effect_governance.kernel.external.runtime import run_external_governance
 # Types and Constants
 # ============================================================================
 
-_DEFAULT_COMMAND_NAME = 'di-effect repo governance external-run'
 _DEFAULT_EVIDENCE_SINK = 'var/evidence'
 
 # ============================================================================
-# Public API
+# Definition Support
 # ============================================================================
 
-
-def main(
-    args: Optional[Sequence[str]] = None,
-    *,
-    command_name: str = _DEFAULT_COMMAND_NAME,
-) -> int:
-    """Run the external project governance command."""
-    namespace = _parser(command_name).parse_args(list(args or ()))
-    profile_path = Path(namespace.profile)
-    try:
-        profile = load_external_governance_profile(profile_path)
-        adapters = (
-            _filesystem_adapters(profile, profile_path) if namespace.filesystem_runtime else None
-        )
-        result = run_external_governance_profile(
-            profile,
-            mode=namespace.mode,
-            subject_ids=namespace.subject or None,
-            contract_ids=namespace.contract or None,
-            runtime_adapters=adapters,
-        )
-    except (OSError, TypeError, ValueError) as exc:
-        _emit_error('external governance profile invalid', exc)
-        return 2
-    return result.fold(
-        _emit_governance_error_status,
-        lambda outcome: _emit_outcome(namespace.output, outcome),
-    )
-
+_DEFAULT_COMMAND_NAME = 'di-effect repo governance external-run'
 
 # ============================================================================
 # Private Helpers
@@ -187,3 +157,37 @@ def _emit_governance_error(error: GovernanceError) -> None:
 
 def _join_sink(sink_ref: str, name: str) -> str:
     return str(Path(sink_ref) / name)
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main(
+    args: Sequence[str] | None = None,
+    *,
+    command_name: str = _DEFAULT_COMMAND_NAME,
+) -> int:
+    """Run the external project governance command."""
+    namespace = _parser(command_name).parse_args(list(args or ()))
+    profile_path = Path(namespace.profile)
+    try:
+        profile = load_external_governance_profile(profile_path)
+        adapters = (
+            _filesystem_adapters(profile, profile_path) if namespace.filesystem_runtime else None
+        )
+        result = run_external_governance_profile(
+            profile,
+            mode=namespace.mode,
+            subject_ids=namespace.subject or None,
+            contract_ids=namespace.contract or None,
+            runtime_adapters=adapters,
+        )
+    except (OSError, TypeError, ValueError) as exc:
+        _emit_error('external governance profile invalid', exc)
+        return 2
+    return result.fold(
+        _emit_governance_error_status,
+        lambda outcome: _emit_outcome(namespace.output, outcome),
+    )

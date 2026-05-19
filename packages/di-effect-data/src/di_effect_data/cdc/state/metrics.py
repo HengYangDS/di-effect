@@ -9,10 +9,8 @@ Boundary: Does not emit metrics or store checkpoints.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
+from collections.abc import Iterable
+from collections.abc import Mapping
 
 from di_effect_core.normalize.numbers import normalize_int
 from di_effect_data.cdc.events.normalize import normalize_cdc_events
@@ -24,17 +22,17 @@ from di_effect_data.cdc.events.timestamps import require_source_ts
 # ============================================================================
 
 
-def compute_cdc_metrics(events: Iterable[Mapping[str, object]]) -> Dict[str, object]:
+def compute_cdc_metrics(events: Iterable[Mapping[str, object]]) -> dict[str, object]:
     """Compute CDC lag and volume metrics."""
     normalized = normalize_cdc_events(events)
     if not normalized:
         return {}
-    op_counts: Dict[str, int] = {'c': 0, 'u': 0, 'd': 0}
-    binlog_counts: Dict[str, int] = {}
-    table_counts: Dict[str, int] = {}
-    lags: List[int] = []
-    seq_values: List[int] = []
-    log_positions: List[int] = []
+    op_counts: dict[str, int] = {'c': 0, 'u': 0, 'd': 0}
+    binlog_counts: dict[str, int] = {}
+    table_counts: dict[str, int] = {}
+    lags: list[int] = []
+    seq_values: list[int] = []
+    log_positions: list[int] = []
     for event in normalized:
         op = str(event.get('op'))
         op_counts[op] = op_counts.get(op, 0) + 1
@@ -55,7 +53,7 @@ def compute_cdc_metrics(events: Iterable[Mapping[str, object]]) -> Dict[str, obj
             log_positions.append(log_pos)
     lags_sorted = sorted(lags)
     seq_sorted = sorted(seq_values)
-    metrics: Dict[str, object] = {
+    metrics: dict[str, object] = {
         'events_total': len(normalized),
         'ops': op_counts,
         'tables': table_counts,

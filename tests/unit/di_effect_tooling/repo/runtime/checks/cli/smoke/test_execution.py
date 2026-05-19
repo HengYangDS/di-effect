@@ -4,12 +4,9 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Iterable
 from typing import Any
-from typing import Callable
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Tuple
 
 import di_effect_tooling.repo.runtime.checks.cli.smoke.execution as module
 from di_effect_tooling.cli.metadata.inventory.entry import CliEntry
@@ -63,21 +60,21 @@ def test_default_jobs_small_scope_keeps_small_cap(monkeypatch) -> None:  # noqa:
 
 def test_check_entries_records_worker_telemetry(monkeypatch, tmp_path) -> None:  # noqa: ANN001
     entry = CliEntry(command='di-effect demo', purpose='demo', source='unit')
-    observed: Dict[str, int] = {}
+    observed: dict[str, int] = {}
 
     def _map_ordered_tasks(
         entries: Iterable[CliEntry],
         *,
         runner: Callable[[CliEntry], Any],
         workers: int,
-    ) -> List[Any]:
+    ) -> list[Any]:
         observed['workers'] = workers
         return [runner(item) for item in entries]
 
     def _check_entry(
         entry: CliEntry,
         **_kwargs: object,
-    ) -> Tuple[List[object], List[object], Dict[str, object]]:
+    ) -> tuple[list[object], list[object], dict[str, object]]:
         return [], [], module._timing(entry)  # noqa: SLF001
 
     monkeypatch.setattr(module, 'map_ordered_tasks', _map_ordered_tasks)
@@ -104,12 +101,12 @@ def test_check_entries_runs_all_entries_through_parallel_runner(monkeypatch, tmp
         CliEntry(command='di-effect demo one', purpose='demo', source='unit/one.py'),
         CliEntry(command='di-effect demo two', purpose='demo', source='unit/two.py'),
     ]
-    observed: Dict[str, object] = {'commands': []}
+    observed: dict[str, object] = {'commands': []}
 
     def _check_entry(
         entry: CliEntry,
         **_kwargs: object,
-    ) -> Tuple[List[object], List[object], Dict[str, object]]:
+    ) -> tuple[list[object], list[object], dict[str, object]]:
         observed['commands'].append(entry.command)
         return [], [], module._timing(entry)  # noqa: SLF001
 

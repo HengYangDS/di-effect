@@ -6,12 +6,6 @@ Boundary: impact category policy only; versioning and row parsing live in siblin
 """
 
 # ============================================================================
-# Imports
-# ============================================================================
-
-from typing import List
-
-# ============================================================================
 # Types and Constants
 # ============================================================================
 
@@ -82,7 +76,7 @@ def impact_category_findings(
     *,
     change_class: str,
     authority_delta: str = '',
-) -> List[str]:
+) -> list[str]:
     """Return findings when impact text does not fit the change class."""
     category = impact_category(impact, change_class=change_class, authority_delta=authority_delta)
     allowed = _ALLOWED_CLASS_CATEGORIES.get(change_class)

@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
 
 import di_effect_tooling.repo.section_governance.policy.loading as section_governance_policy
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
@@ -36,7 +35,7 @@ _GITHOOK_DIRECT_ENTRYPOINT_REPO_TEST = Path(
 # ============================================================================
 
 
-def _policy_profiles(path: str) -> Dict[str, object]:
+def _policy_profiles(path: str) -> dict[str, object]:
     """Return loaded section-governance profiles keyed by name."""
     policy = section_governance_policy.load_policy(repository_root() / path)
     return {profile.name: profile for profile in policy.profiles}

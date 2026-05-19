@@ -11,8 +11,6 @@ Boundary: CLI option binding only; update mechanics live in the decision runtime
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 import di_effect_tooling.docs.decisions.lifecycle.authoring as decision_authoring_runtime
 import di_effect_tooling.docs.decisions.lifecycle.create as decision_create_runtime
 import di_effect_tooling.docs.decisions.lifecycle.reporting as decision_reporting_runtime
@@ -72,43 +70,43 @@ def _main(_ctx: typer.Context) -> None:
 def _update(  # noqa: PLR0913
     ctx: typer.Context,
     record_id: str = _DECISION_RECORD_ID_ARGUMENT,
-    from_version: Optional[str] = typer.Option(
+    from_version: str | None = typer.Option(
         None,
         '--from-version',
         help='Current Decision Version expected by the caller.',
     ),
-    version: Optional[str] = typer.Option(None, '--version', help='Decision Version value.'),
+    version: str | None = typer.Option(None, '--version', help='Decision Version value.'),
     bump: str = typer.Option(
         'minor',
         '--bump',
         help='Canonical semantic bump when --version is omitted or checked: minor or major.',
     ),
-    change_date: Optional[str] = typer.Option(
+    change_date: str | None = typer.Option(
         None,
         '--change-date',
         help='Decision Change Date value.',
     ),
-    review_date: Optional[str] = typer.Option(
+    review_date: str | None = typer.Option(
         None,
         '--review-date',
         help='Record Review Date value.',
     ),
-    change_class: Optional[str] = typer.Option(
+    change_class: str | None = typer.Option(
         None,
         '--change-class',
         help='Decision Change Ledger class.',
     ),
-    authority_delta: Optional[str] = typer.Option(
+    authority_delta: str | None = typer.Option(
         None,
         '--authority-delta',
         help='Latest ledger authority delta text.',
     ),
-    impact: Optional[str] = typer.Option(
+    impact: str | None = typer.Option(
         None,
         '--impact',
         help='Latest ledger impact text; omitted means the command derives class-specific impact.',
     ),
-    evidence: Optional[str] = typer.Option(
+    evidence: str | None = typer.Option(
         None,
         '--evidence',
         help='Latest ledger evidence text.',
@@ -123,8 +121,8 @@ def _update(  # noqa: PLR0913
         '--dry-run',
         help='Validate and preview without editing records or refreshing generated artifacts.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_update_command.run)
@@ -134,19 +132,19 @@ def _update(  # noqa: PLR0913
 def _create(  # noqa: PLR0913
     ctx: typer.Context,
     kind: str = _DECISION_KIND_ARGUMENT,
-    title: Optional[str] = typer.Option(None, '--title', help='Decision title.'),
-    slug: Optional[str] = typer.Option(None, '--slug', help='Filename slug.'),
-    record_id: Optional[str] = typer.Option(
+    title: str | None = typer.Option(None, '--title', help='Decision title.'),
+    slug: str | None = typer.Option(None, '--slug', help='Filename slug.'),
+    record_id: str | None = typer.Option(
         None,
         '--record-id',
         help='Explicit record id such as ADR-042; omitted means next available id.',
     ),
-    decision_date: Optional[str] = typer.Option(
+    decision_date: str | None = typer.Option(
         None,
         '--decision-date',
         help='Initial Decision Date in YYYY-MM-DD form.',
     ),
-    review_date: Optional[str] = typer.Option(
+    review_date: str | None = typer.Option(
         None,
         '--review-date',
         help='Initial Record Review Date in YYYY-MM-DD form.',
@@ -156,20 +154,20 @@ def _create(  # noqa: PLR0913
         '--owner',
         help='Frontmatter owner.',
     ),
-    summary: Optional[str] = typer.Option(None, '--summary', help='Frontmatter summary.'),
-    scope: Optional[str] = typer.Option(None, '--scope', help='Body Scope metadata value.'),
+    summary: str | None = typer.Option(None, '--summary', help='Frontmatter summary.'),
+    scope: str | None = typer.Option(None, '--scope', help='Body Scope metadata value.'),
     decision_makers: str = typer.Option(
         'Architecture Committee | Repository Steward',
         '--decision-makers',
         help='Decision Makers metadata value.',
     ),
     priority: str = typer.Option('P1', '--priority', help='ADR Priority metadata value.'),
-    authority_delta: Optional[str] = typer.Option(
+    authority_delta: str | None = typer.Option(
         None,
         '--authority-delta',
         help='Initial ledger authority delta.',
     ),
-    impact: Optional[str] = typer.Option(
+    impact: str | None = typer.Option(
         None,
         '--impact',
         help='Initial ledger impact text; omitted means the command derives class-specific impact.',
@@ -184,8 +182,8 @@ def _create(  # noqa: PLR0913
         '--dry-run',
         help='Validate and preview without writing records or refreshing generated artifacts.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_create_command.run)
@@ -195,43 +193,43 @@ def _create(  # noqa: PLR0913
 def _transaction(  # noqa: PLR0913
     ctx: typer.Context,
     record_id: str = _DECISION_RECORD_ID_ARGUMENT,
-    from_version: Optional[str] = typer.Option(
+    from_version: str | None = typer.Option(
         None,
         '--from-version',
         help='Current Decision Version expected by the caller.',
     ),
-    version: Optional[str] = typer.Option(None, '--version', help='Decision Version value.'),
+    version: str | None = typer.Option(None, '--version', help='Decision Version value.'),
     bump: str = typer.Option(
         'minor',
         '--bump',
         help='Canonical semantic bump when --version is omitted or checked: minor or major.',
     ),
-    change_date: Optional[str] = typer.Option(
+    change_date: str | None = typer.Option(
         None,
         '--change-date',
         help='Decision Change Date value.',
     ),
-    review_date: Optional[str] = typer.Option(
+    review_date: str | None = typer.Option(
         None,
         '--review-date',
         help='Record Review Date value.',
     ),
-    change_class: Optional[str] = typer.Option(
+    change_class: str | None = typer.Option(
         None,
         '--change-class',
         help='Decision Change Ledger class.',
     ),
-    authority_delta: Optional[str] = typer.Option(
+    authority_delta: str | None = typer.Option(
         None,
         '--authority-delta',
         help='Latest ledger authority delta text.',
     ),
-    impact: Optional[str] = typer.Option(
+    impact: str | None = typer.Option(
         None,
         '--impact',
         help='Latest ledger impact text; omitted means the command derives class-specific impact.',
     ),
-    evidence: Optional[str] = typer.Option(
+    evidence: str | None = typer.Option(
         None,
         '--evidence',
         help='Latest ledger evidence text.',
@@ -246,8 +244,8 @@ def _transaction(  # noqa: PLR0913
         '--apply',
         help='Apply the validated transaction; omitted means dry-run only.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_transaction_command.run)
@@ -261,40 +259,38 @@ def _supersede(  # noqa: PLR0913
         ...,
         help='Accepted same-family replacement record id such as ADR-042 or DEC-012.',
     ),
-    from_version: Optional[str] = typer.Option(
+    from_version: str | None = typer.Option(
         None,
         '--from-version',
         help='Current Decision Version expected by the caller.',
     ),
-    version: Optional[str] = typer.Option(
-        None, '--version', help='Superseded record next version.'
-    ),
+    version: str | None = typer.Option(None, '--version', help='Superseded record next version.'),
     bump: str = typer.Option(
         'minor',
         '--bump',
         help='Canonical semantic bump when --version is omitted or checked: minor or major.',
     ),
-    change_date: Optional[str] = typer.Option(
+    change_date: str | None = typer.Option(
         None,
         '--change-date',
         help='Decision Change Date for the supersession event.',
     ),
-    review_date: Optional[str] = typer.Option(
+    review_date: str | None = typer.Option(
         None,
         '--review-date',
         help='Record Review Date for the supersession event.',
     ),
-    authority_delta: Optional[str] = typer.Option(
+    authority_delta: str | None = typer.Option(
         None,
         '--authority-delta',
         help='Latest ledger authority delta text.',
     ),
-    impact: Optional[str] = typer.Option(
+    impact: str | None = typer.Option(
         None,
         '--impact',
         help='Latest ledger impact text; omitted means the command derives supersession impact.',
     ),
-    evidence: Optional[str] = typer.Option(
+    evidence: str | None = typer.Option(
         None,
         '--evidence',
         help='Latest ledger evidence text.',
@@ -309,8 +305,8 @@ def _supersede(  # noqa: PLR0913
         '--dry-run',
         help='Validate and preview without editing records or refreshing generated artifacts.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_supersede_command.run)
@@ -330,8 +326,8 @@ def _archive(
         '--dry-run',
         help='Validate and preview without moving the record.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_archive_command.run)
@@ -345,8 +341,8 @@ def _refresh(
         '--refresh-derived/--check',
         help='Refresh generated ADR/DEC indexes and dependency maps, or only check them.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_refresh_command.run)
@@ -355,8 +351,8 @@ def _refresh(
 @app.command(name='check')
 def _check(
     ctx: typer.Context,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_check_command.run)
@@ -365,13 +361,13 @@ def _check(
 @app.command(name='report')
 def _report(
     ctx: typer.Context,
-    report_json: Optional[str] = typer.Option(
+    report_json: str | None = typer.Option(
         None,
         '--report-json',
         help='Write a schema-versioned machine report to this JSON path.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_report_command.run)
@@ -380,7 +376,7 @@ def _report(
 @app.command(name='staleness')
 def _staleness(
     ctx: typer.Context,
-    today: Optional[str] = typer.Option(
+    today: str | None = typer.Option(
         None,
         '--today',
         help='Override report date in YYYY-MM-DD form.',
@@ -390,13 +386,13 @@ def _staleness(
         '--review-window-days',
         help='Maximum age for Record Review Date before a record is reported as stale.',
     ),
-    report_json: Optional[str] = typer.Option(
+    report_json: str | None = typer.Option(
         None,
         '--report-json',
         help='Write a schema-versioned machine report to this JSON path.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_staleness_command.run)
@@ -405,12 +401,12 @@ def _staleness(
 @app.command(name='drift')
 def _drift(
     ctx: typer.Context,
-    base_ref: Optional[str] = typer.Option(
+    base_ref: str | None = typer.Option(
         'origin/dev',
         '--base-ref',
         help='Git base ref for changed implementation/spec drift analysis.',
     ),
-    head_ref: Optional[str] = typer.Option(
+    head_ref: str | None = typer.Option(
         'HEAD',
         '--head-ref',
         help='Git head ref for changed implementation/spec drift analysis.',
@@ -420,13 +416,13 @@ def _drift(
         '--fail-on-findings',
         help='Exit non-zero when changed paths touch governed decision targets.',
     ),
-    report_json: Optional[str] = typer.Option(
+    report_json: str | None = typer.Option(
         None,
         '--report-json',
         help='Write a schema-versioned machine report to this JSON path.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_drift_command.run)
@@ -435,18 +431,18 @@ def _drift(
 @app.command(name='spot-check')
 def _spot_check(
     ctx: typer.Context,
-    records: Optional[str] = typer.Option(
+    records: str | None = typer.Option(
         None,
         '--records',
         help='Comma-separated decision ids to inspect; defaults to a graph-derived sample.',
     ),
-    report_json: Optional[str] = typer.Option(
+    report_json: str | None = typer.Option(
         None,
         '--report-json',
         help='Write a schema-versioned machine report to this JSON path.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_spot_check_command.run)
@@ -460,23 +456,23 @@ def _evidence_bundle(
         '--output',
         help='Repository-local evidence bundle output path.',
     ),
-    base_ref: Optional[str] = typer.Option(
+    base_ref: str | None = typer.Option(
         'origin/dev',
         '--base-ref',
         help='Git base ref named in the policy evidence section.',
     ),
-    head_ref: Optional[str] = typer.Option(
+    head_ref: str | None = typer.Option(
         'HEAD',
         '--head-ref',
         help='Git head ref named in the policy evidence section.',
     ),
-    report_json: Optional[str] = typer.Option(
+    report_json: str | None = typer.Option(
         None,
         '--report-json',
         help='Write a schema-versioned machine report to this JSON path.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_evidence_bundle_command.run)
@@ -485,54 +481,54 @@ def _evidence_bundle(
 @app.command(name='trace')
 def _trace(  # noqa: PLR0913
     ctx: typer.Context,
-    record: Optional[str] = typer.Option(
+    record: str | None = typer.Option(
         None,
         '--record',
         help='Filter to graph edges whose source or target is a decision id such as ADR-041.',
     ),
-    package: Optional[str] = typer.Option(
+    package: str | None = typer.Option(
         None,
         '--package',
         help='Filter to implementation targets in a package bucket such as packages/di-effect-core.',
     ),
-    surface: Optional[str] = typer.Option(
+    surface: str | None = typer.Option(
         None,
         '--surface',
         help='Filter to a process-surface lens bucket such as OpenSpec lifecycle.',
     ),
-    command: Optional[str] = typer.Option(
+    command: str | None = typer.Option(
         None,
         '--command',
         help='Filter to decision graph command references containing this command text.',
     ),
-    openspec_capability: Optional[str] = typer.Option(
+    openspec_capability: str | None = typer.Option(
         None,
         '--openspec-capability',
         help='Filter to OpenSpec capability refs such as document-lifecycle.',
     ),
-    edge_type: Optional[str] = typer.Option(
+    edge_type: str | None = typer.Option(
         None,
         '--edge-type',
         help='Filter to a graph edge type such as implementation, spec, evidence, or registry.',
     ),
-    group_by: Optional[str] = typer.Option(
+    group_by: str | None = typer.Option(
         None,
         '--group-by',
         help='Summarize matches by package, command, openspec-capability, surface, or record.',
     ),
-    target_contains: Optional[str] = typer.Option(
+    target_contains: str | None = typer.Option(
         None,
         '--target-contains',
         help='Filter to graph edges whose target contains this substring.',
     ),
     limit: int = typer.Option(100, '--limit', help='Maximum matching edges to display.'),
-    report_json: Optional[str] = typer.Option(
+    report_json: str | None = typer.Option(
         None,
         '--report-json',
         help='Write a schema-versioned machine report to this JSON path.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_trace_command.run)

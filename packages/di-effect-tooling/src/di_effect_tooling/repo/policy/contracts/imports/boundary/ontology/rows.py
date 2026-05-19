@@ -4,10 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Set
-from typing import Tuple
 from typing import cast
 
 from di_effect_tooling.repo.policy.contracts.imports.boundary.model import (
@@ -30,17 +26,17 @@ def parse_source_scope_rows(
     raw: object,
     *,
     target_prefix: str,
-    asset_kind_prefixes: Dict[str, str],
-    role_asset_kinds: Dict[str, Set[str]],
-) -> Tuple[ImportBoundarySourceScopeContract, ...]:
+    asset_kind_prefixes: dict[str, str],
+    role_asset_kinds: dict[str, set[str]],
+) -> tuple[ImportBoundarySourceScopeContract, ...]:
     """Parse and validate source-scope policy rows."""
     if not isinstance(raw, list):
         raise TypeError(f'Expected source_scope list, got {type(raw).__name__}')
-    rows: List[ImportBoundarySourceScopeContract] = []
+    rows: list[ImportBoundarySourceScopeContract] = []
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError(f'Expected source_scope list[dict], got {type(item).__name__}')
-        item_dict = cast(Dict[str, object], item)
+        item_dict = cast(dict[str, object], item)
         source_asset_kind = require_string(
             item_dict['source_asset_kind'],
             field='source_scope.source_asset_kind',
@@ -92,7 +88,7 @@ def parse_source_scope_rows(
     return row_tuple
 
 
-def validate_unique_rows(rows: Tuple[ImportBoundarySourceScopeContract, ...]) -> None:
+def validate_unique_rows(rows: tuple[ImportBoundarySourceScopeContract, ...]) -> None:
     """Reject duplicate source-scope ids or path prefixes."""
     seen_scope_ids = set()
     seen_path_prefixes = set()

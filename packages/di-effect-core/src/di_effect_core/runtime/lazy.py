@@ -12,11 +12,8 @@ Boundary: No injector creation or configuration.
 import asyncio
 import inspect
 import threading
-from typing import Callable
-from typing import Coroutine
-from typing import Generic
-from typing import Optional
-from typing import Tuple
+from collections.abc import Callable
+from collections.abc import Coroutine
 from typing import cast
 
 from lazy_object_proxy import Proxy
@@ -26,21 +23,25 @@ from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.keys.core import DepKey
 from di_effect_core.keys.identity import key_display
 from di_effect_core.keys.normalize import ensure_dep_key
-from di_effect_core.types import T
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
 _LAZY_UNRESOLVED = object()
-_PendingResolution = Tuple[Optional[asyncio.Future], object]
+
+# ============================================================================
+# Definition Support
+# ============================================================================
+
+_PendingResolution = tuple[asyncio.Future | None, object]
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-class Lazy(Generic[T]):
+class Lazy[T]:
     """Deferred dependency proxy."""
 
     def __init__(
@@ -54,10 +55,10 @@ class Lazy(Generic[T]):
         self._dep_key = ensure_dep_key(dep_key)
         self._resolver = resolver
         self._instance = _LAZY_UNRESOLVED  # type: object
-        self._proxy: Optional[Proxy] = None
+        self._proxy: Proxy | None = None
         self._is_async = is_async
-        self._pending: Optional[asyncio.Future] = None
-        self._async_lock: Optional[asyncio.Lock] = None
+        self._pending: asyncio.Future | None = None
+        self._async_lock: asyncio.Lock | None = None
         self._lock = threading.Lock()
 
     def get(self) -> T:
@@ -188,7 +189,7 @@ def make_lazy(dep_key: DepKey, resolver: Callable[[], object], *, is_async: bool
     return Lazy(dep_key, resolver, is_async=is_async)
 
 
-def lazy_target(dep_type: object) -> Optional[object]:
+def lazy_target(dep_type: object) -> object | None:
     """Return the underlying target type for Lazy annotations."""
     if dep_type is Lazy:
         return None

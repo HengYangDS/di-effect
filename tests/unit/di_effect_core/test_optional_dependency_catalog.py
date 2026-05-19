@@ -51,9 +51,7 @@ def test_ecosystem_package_catalog_records_compatibility_version_selection() -> 
 def test_ecosystem_package_catalog_records_soda_python_boundary() -> None:
     package = ecosystem_package_record('soda-core-pandas-dask')
 
-    assert package.requirement == (
-        "soda-core-pandas-dask>=3.5.6; python_version >= '3.9' and python_version < '3.12'"
-    )
+    assert package.requirement == 'soda-core-pandas-dask>=3.5.6'
     assert optional_dependency_version_spec(package) == '>=3.5.6'
 
 

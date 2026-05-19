@@ -12,9 +12,6 @@ Boundary: repository issue collection only; no CLI bootstrap or terminal emissio
 
 from pathlib import Path
 from shutil import which
-from typing import FrozenSet
-from typing import List
-from typing import Tuple
 
 import di_effect_tooling.repo.runtime.surface_registry.catalog as surface_path_registry
 from di_effect_stdlib.io.text import read_text
@@ -137,13 +134,13 @@ _RETIRED_DIRECTORY_SPLIT_PREFIXES = (
 # ============================================================================
 
 
-def collect_surface_migration_closure_issues(root: Path) -> List[str]:
+def collect_surface_migration_closure_issues(root: Path) -> list[str]:
     """Collect governed surface-migration closure issues for one repository root."""
     try:
         tracked_paths = _tracked_repo_paths(root)
     except RuntimeError as exc:
         return [str(exc)]
-    issues: List[str] = []
+    issues: list[str] = []
     issues.extend(_collect_canonical_surface_tracking_issues(root, tracked_paths))
     issues.extend(_collect_policy_check_cli_root_flatness_issues(root))
     issues.extend(_collect_governance_surface_root_flatness_issues(root))
@@ -168,9 +165,9 @@ def collect_surface_migration_closure_issues(root: Path) -> List[str]:
 
 def _collect_canonical_surface_tracking_issues(
     root: Path,
-    tracked_paths: FrozenSet[str],
-) -> List[str]:
-    issues: List[str] = []
+    tracked_paths: frozenset[str],
+) -> list[str]:
+    issues: list[str] = []
     for rel_path in sorted(surface_path_registry.TRACKED_CANONICAL_SURFACE_SOURCE_PATHS):
         issues.extend(
             _collect_path_tracking_issues(
@@ -184,8 +181,8 @@ def _collect_canonical_surface_tracking_issues(
     return issues
 
 
-def _collect_policy_check_cli_inventory_issues(root: Path) -> List[str]:
-    issues: List[str] = []
+def _collect_policy_check_cli_inventory_issues(root: Path) -> list[str]:
+    issues: list[str] = []
     tracked_sources = surface_path_registry.TRACKED_CANONICAL_SURFACE_SOURCE_PATHS
     for rel_path in _iter_policy_check_cli_surface_paths(root):
         if rel_path in tracked_sources:
@@ -196,8 +193,8 @@ def _collect_policy_check_cli_inventory_issues(root: Path) -> List[str]:
     return issues
 
 
-def _collect_policy_check_cli_root_flatness_issues(root: Path) -> List[str]:
-    issues: List[str] = []
+def _collect_policy_check_cli_root_flatness_issues(root: Path) -> list[str]:
+    issues: list[str] = []
     for boundary_root, label in _BOUNDARY_ONLY_POLICY_CHECK_CLI_ROOTS:
         for rel_path in _iter_boundary_root_module_paths(root, boundary_root=boundary_root):
             issues.append(
@@ -207,8 +204,8 @@ def _collect_policy_check_cli_root_flatness_issues(root: Path) -> List[str]:
     return issues
 
 
-def _collect_governance_surface_root_flatness_issues(root: Path) -> List[str]:
-    issues: List[str] = []
+def _collect_governance_surface_root_flatness_issues(root: Path) -> list[str]:
+    issues: list[str] = []
     for boundary_root, label in _BOUNDARY_ONLY_GOVERNANCE_SURFACE_ROOTS:
         for rel_path in _iter_boundary_root_module_paths(root, boundary_root=boundary_root):
             issues.append(
@@ -220,9 +217,9 @@ def _collect_governance_surface_root_flatness_issues(root: Path) -> List[str]:
 
 def _collect_governance_registry_tracking_issues(
     root: Path,
-    tracked_paths: FrozenSet[str],
-) -> List[str]:
-    issues: List[str] = []
+    tracked_paths: frozenset[str],
+) -> list[str]:
+    issues: list[str] = []
     for rel_path in policy_check_surface_paths():
         issues.extend(
             _collect_path_tracking_issues(
@@ -248,8 +245,8 @@ def _collect_governance_registry_tracking_issues(
     return issues
 
 
-def _collect_flat_surface_residue_issues(tracked_paths: FrozenSet[str]) -> List[str]:
-    issues: List[str] = []
+def _collect_flat_surface_residue_issues(tracked_paths: frozenset[str]) -> list[str]:
+    issues: list[str] = []
     flat_root = _FLAT_SURFACE_ROOT.as_posix()
     for rel_path in sorted(tracked_paths):
         if not rel_path.startswith(flat_root + '/'):
@@ -264,8 +261,8 @@ def _collect_flat_surface_residue_issues(tracked_paths: FrozenSet[str]) -> List[
     return issues
 
 
-def _collect_retired_nested_surface_residue_issues(tracked_paths: FrozenSet[str]) -> List[str]:
-    issues: List[str] = []
+def _collect_retired_nested_surface_residue_issues(tracked_paths: frozenset[str]) -> list[str]:
+    issues: list[str] = []
     for rel_path in sorted(_RETIRED_NESTED_SURFACE_PATHS & tracked_paths):
         issues.append(
             f'retired nested surface residue remains tracked after private-package convergence: {rel_path}'
@@ -275,8 +272,8 @@ def _collect_retired_nested_surface_residue_issues(tracked_paths: FrozenSet[str]
 
 def _collect_retired_alias_surface_residue_issues(
     root: Path,
-    tracked_paths: FrozenSet[str],
-) -> List[str]:
+    tracked_paths: frozenset[str],
+) -> list[str]:
     return _collect_retired_path_residue_issues(
         root,
         tracked_paths,
@@ -287,8 +284,8 @@ def _collect_retired_alias_surface_residue_issues(
 
 def _collect_retired_policy_check_facade_residue_issues(
     root: Path,
-    tracked_paths: FrozenSet[str],
-) -> List[str]:
+    tracked_paths: frozenset[str],
+) -> list[str]:
     issues = _collect_retired_path_residue_issues(
         root,
         tracked_paths,
@@ -308,8 +305,8 @@ def _collect_retired_policy_check_facade_residue_issues(
     return issues
 
 
-def _collect_retired_policy_check_facade_text_residue_issues(root: Path) -> List[str]:
-    issues: List[str] = []
+def _collect_retired_policy_check_facade_text_residue_issues(root: Path) -> list[str]:
+    issues: list[str] = []
     for scan_root in _RETIRED_POLICY_CHECK_FACADE_TEXT_ROOTS:
         base = root / scan_root
         if not base.exists():
@@ -335,8 +332,8 @@ def _collect_retired_policy_check_facade_text_residue_issues(root: Path) -> List
 
 def _collect_retired_mcp_normalize_profile_residue_issues(
     root: Path,
-    tracked_paths: FrozenSet[str],
-) -> List[str]:
+    tracked_paths: frozenset[str],
+) -> list[str]:
     return _collect_retired_path_residue_issues(
         root,
         tracked_paths,
@@ -347,8 +344,8 @@ def _collect_retired_mcp_normalize_profile_residue_issues(
 
 def _collect_retired_mcp_schema_flat_residue_issues(
     root: Path,
-    tracked_paths: FrozenSet[str],
-) -> List[str]:
+    tracked_paths: frozenset[str],
+) -> list[str]:
     return _collect_retired_path_residue_issues(
         root,
         tracked_paths,
@@ -359,8 +356,8 @@ def _collect_retired_mcp_schema_flat_residue_issues(
 
 def _collect_retired_split_model_residue_issues(
     root: Path,
-    tracked_paths: FrozenSet[str],
-) -> List[str]:
+    tracked_paths: frozenset[str],
+) -> list[str]:
     return _collect_retired_path_residue_issues(
         root,
         tracked_paths,
@@ -371,9 +368,9 @@ def _collect_retired_split_model_residue_issues(
 
 def _collect_retired_directory_split_residue_issues(
     root: Path,
-    tracked_paths: FrozenSet[str],
-) -> List[str]:
-    issues: List[str] = []
+    tracked_paths: frozenset[str],
+) -> list[str]:
+    issues: list[str] = []
     for prefix, residue_label in _RETIRED_DIRECTORY_SPLIT_PREFIXES:
         issues.extend(
             _collect_retired_path_residue_issues(
@@ -388,9 +385,9 @@ def _collect_retired_directory_split_residue_issues(
 
 def _collect_prefix_residue_paths(
     root: Path,
-    tracked_paths: FrozenSet[str],
+    tracked_paths: frozenset[str],
     prefix: Path,
-) -> FrozenSet[str]:
+) -> frozenset[str]:
     prefix_path = prefix.as_posix().rstrip('/')
     prefix_token = prefix_path + '/'
     residue_paths = {rel_path for rel_path in tracked_paths if rel_path.startswith(prefix_token)}
@@ -421,12 +418,12 @@ def _is_retired_policy_check_facade_path(rel_path: str) -> bool:
 
 def _collect_retired_path_residue_issues(
     root: Path,
-    tracked_paths: FrozenSet[str],
-    retired_paths: FrozenSet[str],
+    tracked_paths: frozenset[str],
+    retired_paths: frozenset[str],
     *,
     residue_label: str,
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     for rel_path in sorted(retired_paths):
         tracked = rel_path in tracked_paths
         exists = (root / rel_path).exists()
@@ -439,16 +436,16 @@ def _collect_retired_path_residue_issues(
 
 def _collect_path_tracking_issues(
     root: Path,
-    tracked_paths: FrozenSet[str],
+    tracked_paths: frozenset[str],
     rel_path: str,
     *,
     not_tracked_issue: str,
     missing_on_disk_issue: str,
-) -> List[str]:
+) -> list[str]:
     normalized = _normalize_path(rel_path)
     if not normalized:
         return []
-    issues: List[str] = []
+    issues: list[str] = []
     if normalized not in tracked_paths:
         issues.append(not_tracked_issue.format(normalized))
     if not (root / normalized).is_file():
@@ -456,7 +453,7 @@ def _collect_path_tracking_issues(
     return issues
 
 
-def _iter_policy_check_cli_surface_paths(root: Path) -> Tuple[str, ...]:
+def _iter_policy_check_cli_surface_paths(root: Path) -> tuple[str, ...]:
     base = root / _POLICY_CHECK_CLI_ROOT
     if not base.is_dir():
         return ()
@@ -479,7 +476,7 @@ def _iter_boundary_root_module_paths(
     root: Path,
     *,
     boundary_root: Path,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     base = root / boundary_root
     if not base.is_dir():
         return ()
@@ -493,7 +490,7 @@ def _iter_boundary_root_module_paths(
     )
 
 
-def _tracked_repo_paths(root: Path) -> FrozenSet[str]:
+def _tracked_repo_paths(root: Path) -> frozenset[str]:
     if _GIT_EXECUTABLE is None:
         raise RuntimeError('unable to collect tracked repo paths: `git` executable not found')
     result = run_command(

@@ -9,9 +9,8 @@ Boundary: registry payload inspection only; no CLI/report emission.
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Sequence
 
 from di_effect_core.diagnostics.checks import visible_issue_messages
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
@@ -31,11 +30,11 @@ REQUIRED_FIELDS = ('knowledge_class', 'authority', 'render', 'portal')
 
 def check_registry_completeness(
     registry_path: Path = DEFAULT_REGISTRY,
-) -> List[str]:
+) -> list[str]:
     """Return registry completeness violations."""
     docs = iter_registry_documents(load_toml_mapping(registry_path))
 
-    violations: List[str] = []
+    violations: list[str] = []
     for index, entry in enumerate(docs):
         if not isinstance(entry, dict):
             continue
@@ -49,6 +48,6 @@ def check_registry_completeness(
 def visible_registry_completeness_issues(
     violations: Sequence[str],
     limit: int = 20,
-) -> List[str]:
+) -> list[str]:
     """Return a bounded issue list suitable for terminal output."""
     return list(visible_issue_messages(violations, limit=limit))

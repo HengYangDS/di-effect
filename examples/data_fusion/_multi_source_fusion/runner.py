@@ -7,7 +7,6 @@
 import shutil
 import tempfile
 from pathlib import Path
-from typing import Dict
 
 from di_effect_data.io.runtime.execution.pipeline import run_pipeline_with_io
 from di_effect_data.pipeline.plan.render import export_mermaid
@@ -26,7 +25,7 @@ from examples.solutions.data_platform._shared._artifact_io import write_csv
 # ============================================================================
 
 
-def _run_multi_source_etl() -> Dict[str, object]:
+def _run_multi_source_etl() -> dict[str, object]:
     """Run multi source etl."""
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)
@@ -66,7 +65,7 @@ def _run_multi_source_etl() -> Dict[str, object]:
         shutil.rmtree(str(base_dir), ignore_errors=True)
 
 
-def _build_multi_source_payload() -> Dict[str, object]:
+def _build_multi_source_payload() -> dict[str, object]:
     """Build multi source payload."""
     payload = _run_multi_source_etl()
     payload['steps'] = (

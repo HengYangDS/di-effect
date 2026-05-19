@@ -6,8 +6,6 @@
 
 import re
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -42,11 +40,11 @@ ALLOW_PATH_OPTION = typer.Option(None, '--allow-path')
 def run(
     ctx: typer.Context,
     root: str = typer.Option('docs', '--root'),
-    paths: List[Path] = PATHS_ARGUMENT,
-    allow_paths: Optional[List[Path]] = ALLOW_PATH_OPTION,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    paths: list[Path] = PATHS_ARGUMENT,
+    allow_paths: list[Path] | None = ALLOW_PATH_OPTION,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command workflow."""

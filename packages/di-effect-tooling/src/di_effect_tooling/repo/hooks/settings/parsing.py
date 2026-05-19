@@ -10,11 +10,8 @@ Boundary: parsing only; public semantic accessors live in sibling modules.
 # ============================================================================
 
 import os
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 from di_effect_tooling.repo.hooks.settings.model import HOOKS_ENV
 
@@ -67,7 +64,7 @@ def normalize_key(key: str) -> str:
     return str(key or '').strip().lower().replace('_', '-')
 
 
-def resolve_pre_push_mode(mode: str) -> Tuple[str, bool, bool]:
+def resolve_pre_push_mode(mode: str) -> tuple[str, bool, bool]:
     """Split one validated pre-push mode into proof, branch bypass, and skip flags."""
     normalized = str(mode or '').strip().lower()
     if normalized == 'skip':
@@ -77,14 +74,14 @@ def resolve_pre_push_mode(mode: str) -> Tuple[str, bool, bool]:
     return (normalized, False, False)
 
 
-def hook_values(env: Optional[Mapping[str, str]] = None) -> Dict[str, str]:
+def hook_values(env: Mapping[str, str] | None = None) -> dict[str, str]:
     """Return normalized hook key/value items."""
     source = os.environ if env is None else env
     raw = str(source.get(HOOKS_ENV, '') or '').strip()
     if not raw:
         return {}
     allowed = {normalize_key(key) for key in HOOK_KEYS}
-    values: Dict[str, str] = {}
+    values: dict[str, str] = {}
     for segment in raw.replace(';', ',').split(','):
         item = segment.strip()
         if not item or '=' not in item:

@@ -11,12 +11,10 @@ Boundary: MySQL integration account/bootstrap only; stack lifecycle remains unde
 
 import sys
 import time
-from typing import Iterable
-from typing import Optional
-from typing import Sequence
+from collections.abc import Iterable
+from collections.abc import Sequence
+from typing import Protocol
 from typing import cast
-
-from typing_extensions import Protocol
 
 from di_effect_adapters.database.backends.mysql import create_mysql_connection
 from di_effect_adapters.database.backends.mysql import mysql_connection_error_types
@@ -110,7 +108,7 @@ def _wait_for_mysql(
     root_password: str,
     retries: int,
     sleep_seconds: float,
-) -> Optional[_MySqlConnection]:
+) -> _MySqlConnection | None:
     connection_errors = mysql_connection_error_types()
     for attempt in range(1, retries + 1):
         try:
@@ -182,7 +180,7 @@ def _quote_literal(value: str) -> str:
 
 
 def main(
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
     command_name: str = build_command_plane_tool_text('tools.integration.mysql.bootstrap'),
 ) -> int:

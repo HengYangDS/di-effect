@@ -9,11 +9,9 @@ Boundary: pure mapping validation only; no filesystem access, policy loading, or
 # Imports
 # ============================================================================
 
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 from di_effect_core.diagnostics.validation import ValidationIssue
 from di_effect_core.diagnostics.validation import issue as validation_issue
@@ -31,7 +29,7 @@ def collect_expected_value_issues(
     expected: Mapping[str, object],
     label: str,
     code: str = 'policy-contract.expected-value',
-) -> List[str]:
+) -> list[str]:
     """Return mismatch messages for one expected-value contract."""
     return issue_messages(
         validate_all(_iter_expected_value_checks(payload, expected, label, code)).issues
@@ -46,7 +44,7 @@ def collect_alignment_issues(
     reference_label: str,
     keys: Sequence[str],
     code: str = 'policy-contract.mapping-alignment',
-) -> List[str]:
+) -> list[str]:
     """Return mismatch messages for a target payload aligned against a reference payload."""
     return issue_messages(
         validate_all(
@@ -65,7 +63,7 @@ def _iter_expected_value_checks(
     expected: Mapping[str, object],
     label: str,
     code: str,
-) -> Iterable[Tuple[bool, ValidationIssue]]:
+) -> Iterable[tuple[bool, ValidationIssue]]:
     for key, expected_value in expected.items():
         actual = payload.get(key)
         yield (
@@ -91,7 +89,7 @@ def _iter_alignment_checks(
     reference_label: str,
     keys: Sequence[str],
     code: str,
-) -> Iterable[Tuple[bool, ValidationIssue]]:
+) -> Iterable[tuple[bool, ValidationIssue]]:
     for key in keys:
         actual = target.get(key)
         expected = reference.get(key)

@@ -6,15 +6,9 @@
 
 import json
 import sys
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
-from typing import Union
 from typing import cast
 
 from di_effect_stdlib.io.text import read_text
@@ -39,17 +33,17 @@ from di_effect_tooling.repo.runtime.paths.pythonpath import apply_pythonpath
 # Types and Constants
 # ============================================================================
 
-_InventoryContext = Tuple[Path, Set[str]]
+_InventoryContext = tuple[Path, set[str]]
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def collect_policy_inventory(root: Path) -> Dict[str, object]:
+def collect_policy_inventory(root: Path) -> dict[str, object]:
     """Collect policy gate inventory across canonical modes."""
     context = _inventory_context(root)
-    entries_by_key: Dict[Tuple[str, Tuple[str, ...]], Dict[str, object]] = {}
+    entries_by_key: dict[tuple[str, tuple[str, ...]], dict[str, object]] = {}
     mode_summaries = []
     for mode in _POLICY_MODES:
         steps = mapping_rows(_run_policy_list(root, mode).get('steps'))
@@ -92,7 +86,7 @@ def collect_policy_inventory(root: Path) -> Dict[str, object]:
     )
 
 
-def collect_pre_commit_inventory(root: Path) -> Dict[str, object]:
+def collect_pre_commit_inventory(root: Path) -> dict[str, object]:
     """Collect pre-commit hook inventory."""
     context = _inventory_context(root)
     payload = _load_pre_commit_payload(root)
@@ -113,7 +107,7 @@ def collect_pre_commit_inventory(root: Path) -> Dict[str, object]:
     return _inventory_payload(rows=hooks, rows_field='hooks', count_field='hook_count')
 
 
-def collect_justfile_inventory(root: Path) -> Dict[str, object]:
+def collect_justfile_inventory(root: Path) -> dict[str, object]:
     """Collect quality-relevant justfile recipes and commands."""
     path = root / _JUSTFILE_PATH
     if not path.exists():
@@ -125,7 +119,7 @@ def collect_justfile_inventory(root: Path) -> Dict[str, object]:
             command_count=0,
         )
     context = _inventory_context(root)
-    recipes: List[Dict[str, object]] = [
+    recipes: list[dict[str, object]] = [
         {
             'name': name,
             'commands': [
@@ -153,7 +147,7 @@ def collect_justfile_inventory(root: Path) -> Dict[str, object]:
     )
 
 
-def collect_external_quality_tool_inventory(root: Path) -> Dict[str, object]:
+def collect_external_quality_tool_inventory(root: Path) -> dict[str, object]:
     """Collect external quality tool catalog coverage for inventory artifacts."""
     tools = external_quality_tool_catalog(root)
     return {
@@ -173,7 +167,7 @@ def collect_external_quality_tool_inventory(root: Path) -> Dict[str, object]:
 # ============================================================================
 
 
-def _pipe_values(value: str) -> Tuple[str, ...]:
+def _pipe_values(value: str) -> tuple[str, ...]:
     return tuple(token for token in value.split('|') if token)
 
 
@@ -183,12 +177,12 @@ def _inventory_context(root: Path) -> _InventoryContext:
 
 def _inventory_payload(
     *,
-    rows: List[Dict[str, object]],
+    rows: list[dict[str, object]],
     rows_field: str,
     count_field: str,
-    tool_values: Optional[Iterable[object]] = None,
+    tool_values: Iterable[object] | None = None,
     **extra: object,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     tools = sorted_unique_strings(
         tool_values if tool_values is not None else (row.get('tool') for row in rows)
     )
@@ -202,10 +196,10 @@ def _inventory_payload(
 
 
 def _command_metadata(
-    command: Union[str, Sequence[str]],
+    command: str | Sequence[str],
     *,
     context: _InventoryContext,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     root, known_paths = context
     entry = describe_command(command, root=root, known_paths=known_paths)
     return {
@@ -215,7 +209,7 @@ def _command_metadata(
     }
 
 
-def _run_policy_list(root: Path, mode: str) -> Dict[str, object]:
+def _run_policy_list(root: Path, mode: str) -> dict[str, object]:
     command = build_required_command_plane_tool_command(
         'policy.run',
         '--list',
@@ -237,7 +231,7 @@ def _run_policy_list(root: Path, mode: str) -> Dict[str, object]:
         )
     payload = _parse_json_payload(command_stdout(completed))
     if isinstance(payload, dict):
-        return cast(Dict[str, object], payload)
+        return cast(dict[str, object], payload)
     raise TypeError(f'run_policy --list produced invalid JSON payload for mode {mode}')
 
 
@@ -256,10 +250,10 @@ def _parse_json_payload(raw: str) -> object:
 
 
 def _policy_step_row(
-    step: Dict[str, object],
+    step: dict[str, object],
     *,
     context: _InventoryContext,
-) -> Optional[Dict[str, object]]:
+) -> dict[str, object] | None:
     label = safe_string(step.get('label'))
     metadata = _command_metadata(string_list(step.get('command')), context=context)
     command = metadata.get('command')
@@ -279,7 +273,7 @@ def _policy_step_row(
     }
 
 
-def _load_pre_commit_payload(root: Path) -> Dict[str, object]:
+def _load_pre_commit_payload(root: Path) -> dict[str, object]:
     path = root / _PRE_COMMIT_PATH
     if not path.exists():
         return {}
@@ -292,11 +286,11 @@ def _load_pre_commit_payload(root: Path) -> Dict[str, object]:
 
 
 def _pre_commit_hook_row(
-    repo_item: Dict[str, object],
-    hook: Dict[str, object],
+    repo_item: dict[str, object],
+    hook: dict[str, object],
     *,
     context: _InventoryContext,
-) -> Optional[Dict[str, object]]:
+) -> dict[str, object] | None:
     hook_id = safe_string(hook.get('id'))
     if not hook_id:
         return None
@@ -318,7 +312,7 @@ def _is_quality_recipe(name: str, commands: Sequence[str]) -> bool:
     )
 
 
-def _int_field(row: Dict[str, object], field: str) -> int:
+def _int_field(row: dict[str, object], field: str) -> int:
     value = row.get(field, 0)
     if isinstance(value, int):
         return value
@@ -328,11 +322,11 @@ def _int_field(row: Dict[str, object], field: str) -> int:
         return 0
 
 
-def _string_set_field(row: Dict[str, object], field: str) -> Set[str]:
+def _string_set_field(row: dict[str, object], field: str) -> set[str]:
     value = row.get(field)
     if isinstance(value, set):
-        return cast(Set[str], value)
-    resolved: Set[str] = set()
+        return cast(set[str], value)
+    resolved: set[str] = set()
     row[field] = resolved
     return resolved
 

@@ -9,6 +9,7 @@
 import re
 from collections.abc import Mapping
 from pathlib import Path
+from typing import cast
 from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.text import read_text_lines
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -308,10 +309,12 @@ def _record_child_directories(profiles: dict[str, dict[str, object]], directory:
 
 
 def _profile_child_dirs(profile: dict[str, object]) -> set[str]:
-    child_dirs = profile.setdefault('child_dirs', set())
+    child_dirs = profile.get('child_dirs')
     if isinstance(child_dirs, set):
-        return {str(child) for child in child_dirs}
-    return set()
+        return cast(set[str], child_dirs)
+    typed_child_dirs: set[str] = set()
+    profile['child_dirs'] = typed_child_dirs
+    return typed_child_dirs
 
 
 def _profile_int(profile: Mapping[str, object], key: str) -> int:

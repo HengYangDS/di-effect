@@ -10,8 +10,6 @@ Boundary: Does not validate repo contents beyond marker presence.
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
-from typing import Union
 
 from di_effect_stdlib.io.text import read_lines
 
@@ -28,7 +26,7 @@ def repo_root() -> Path:
     return resolve_repo_root(Path(__file__))
 
 
-def resolve_repo_root(start: Optional[Union[str, Path]] = None) -> Path:
+def resolve_repo_root(start: str | Path | None = None) -> Path:
     """Resolve repo root based on pyproject or VCS markers."""
     candidate = Path(start).expanduser().resolve() if start else Path.cwd().resolve()
     if candidate.is_file():
@@ -46,7 +44,7 @@ def resolve_repo_root(start: Optional[Union[str, Path]] = None) -> Path:
     return candidate
 
 
-def resolve_primary_checkout_root(start: Optional[Union[str, Path]] = None) -> Path:
+def resolve_primary_checkout_root(start: str | Path | None = None) -> Path:
     """Resolve the primary checkout root shared by linked worktrees."""
     checkout_root = resolve_repo_root(start)
     return _resolve_primary_checkout_root(checkout_root)

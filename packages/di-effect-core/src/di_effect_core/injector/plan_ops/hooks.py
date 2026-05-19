@@ -10,9 +10,8 @@ Boundary: No plan compilation or cache management.
 # ============================================================================
 
 import time
+from collections.abc import Callable
 from typing import TYPE_CHECKING
-from typing import Callable
-from typing import Optional
 
 from di_effect_core.compiler.core import ExecutionPlan
 from di_effect_core.computation.core import Computation
@@ -75,7 +74,7 @@ def emit_plan_event(
     name: str,
     plan: ExecutionPlan,
     *,
-    duration_ms: Optional[float] = None,
+    duration_ms: float | None = None,
 ) -> None:
     """Emit a plan event through the hook system."""
     if not injector._hooks.has_listeners():

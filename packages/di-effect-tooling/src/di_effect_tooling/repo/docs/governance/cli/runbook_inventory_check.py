@@ -10,8 +10,7 @@ Boundary: argument validation and subprocess dispatch only.
 # ============================================================================
 
 import sys
-from typing import Optional
-from typing import Sequence
+from collections.abc import Sequence
 
 from di_effect_tooling.cli.reporting.checks.command_lifecycle import run_no_arg_check_cli
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
@@ -63,7 +62,7 @@ def _run_inventory_check() -> int:
 
 
 def main(
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
     command_name: str = CHECK_USAGE,
 ) -> int:

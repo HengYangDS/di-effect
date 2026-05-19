@@ -11,12 +11,9 @@ Boundary: Infrastructure-only helpers; callers own domain actions, policy, and r
 
 import json
 import subprocess
+from collections.abc import Callable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 from di_effect_core.normalize.numbers import normalize_int
 from di_effect_tooling.git.commands.changes import git_changed_files
@@ -36,20 +33,20 @@ from di_effect_tooling.repo.runtime.changed_scope.projection import (
 from di_effect_tooling.workflow.collections import normalize_and_dedupe_strings
 
 # ============================================================================
-# Types and Constants
+# Definition Support
 # ============================================================================
 
-_SafeRunCommand = Callable[..., Dict[str, object]]
-_FindExecutable = Callable[[str], Optional[str]]
+_SafeRunCommand = Callable[..., dict[str, object]]
+_FindExecutable = Callable[[str], str | None]
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def parse_csv_tokens(value: object) -> List[str]:
+def parse_csv_tokens(value: object) -> list[str]:
     """Normalize one comma-separated token set with stable order."""
-    raw_items: List[object] = []
+    raw_items: list[object] = []
     if isinstance(value, str):
         raw_items.extend(value.split(','))
     elif isinstance(value, (list, tuple, set)):
@@ -64,9 +61,9 @@ def build_compose_base_args(
     compose_file: Path,
     profiles: Sequence[str] = (),
     *,
-    env_file: Optional[Path] = None,
+    env_file: Path | None = None,
     project_name: str = '',
-) -> List[str]:
+) -> list[str]:
     """Build the canonical Docker Compose argv prefix."""
     args = ['docker', 'compose']
     if env_file is not None:
@@ -93,10 +90,10 @@ def build_governance_facts_env_args(
     *,
     root: Path,
     output_path: Path,
-    base: Optional[str] = None,
-    head: Optional[str] = None,
-    git_changed_files_fn: Callable[..., Optional[List[str]]] = git_changed_files,
-) -> List[str]:
+    base: str | None = None,
+    head: str | None = None,
+    git_changed_files_fn: Callable[..., list[str] | None] = git_changed_files,
+) -> list[str]:
     """Persist one governance-facts manifest and return compose-exec env args."""
     changed_files = _resolve_host_changed_files(
         root,
@@ -119,9 +116,9 @@ def build_governance_facts_env_args(
 def run_safe_command(
     command: Sequence[str],
     *,
-    cwd: Optional[Path] = None,
+    cwd: Path | None = None,
     timeout_seconds: int,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Run one subprocess safely and normalize the captured output payload."""
     try:
         result = run_command(
@@ -150,13 +147,13 @@ def collect_compose_service_status(
     *,
     service_name: str,
     compose_file: Path,
-    env_file: Optional[Path],
+    env_file: Path | None,
     project_name: str,
     timeout_seconds: int,
     safe_run_command: _SafeRunCommand = run_safe_command,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Collect one normalized compose-service runtime status payload."""
-    service_status: Dict[str, object] = {
+    service_status: dict[str, object] = {
         'service_name': service_name,
         'container_name': '',
         'container_id': '',
@@ -235,7 +232,7 @@ def probe_docker_runtime(
     timeout_seconds: int,
     safe_run_command: _SafeRunCommand = run_safe_command,
     find_executable_fn: _FindExecutable = find_executable,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Probe Docker daemon and Compose availability."""
     docker_path = find_executable_fn('docker')
     if not docker_path:
@@ -274,9 +271,9 @@ def probe_docker_runtime(
 
 def _build_governance_facts_env_args(
     *,
-    governance_manifest_rel_path: Optional[str],
-) -> List[str]:
-    env_args: List[str] = []
+    governance_manifest_rel_path: str | None,
+) -> list[str]:
+    env_args: list[str] = []
     append_governance_facts_env_args(
         env_args,
         governance_facts_manifest=str(governance_manifest_rel_path or '').strip(),
@@ -287,10 +284,10 @@ def _build_governance_facts_env_args(
 def _resolve_host_changed_files(
     root: Path,
     *,
-    base: Optional[str],
-    head: Optional[str],
-    git_changed_files_fn: Callable[..., Optional[List[str]]],
-) -> Optional[List[str]]:
+    base: str | None,
+    head: str | None,
+    git_changed_files_fn: Callable[..., list[str] | None],
+) -> list[str] | None:
     with without_governance_facts_control_plane_env():
         return git_changed_files_fn(root, base, head)
 
@@ -300,7 +297,7 @@ def _write_governance_facts_manifest(
     root: Path,
     output_path: Path,
     changed_files: Sequence[str],
-) -> Optional[str]:
+) -> str | None:
     _payload, manifest_rel_path = materialize_resolved_governance_facts_and_bind_env(
         {},
         root=root,

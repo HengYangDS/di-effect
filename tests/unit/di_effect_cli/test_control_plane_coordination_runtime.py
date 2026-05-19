@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-
 from di_effect_cli.control_plane.state.runtime._coordination_projection import (
     _coordination_lifecycle_events,
 )
@@ -19,8 +17,8 @@ from di_effect_cli.control_plane.state.views.coordination.sync_state.brief impor
 # ============================================================================
 
 
-def _record(**overrides: object) -> Dict[str, object]:
-    payload: Dict[str, object] = {
+def _record(**overrides: object) -> dict[str, object]:
+    payload: dict[str, object] = {
         'key': 'agents=agent-a,agent-b|tasks=task-1',
         'active': True,
         'cycle': 1,
@@ -40,7 +38,7 @@ def _record(**overrides: object) -> Dict[str, object]:
     return payload
 
 
-def _state(record: Dict[str, object]) -> Dict[str, object]:
+def _state(record: dict[str, object]) -> dict[str, object]:
     return {'version': 3, 'actions': {str(record.get('key')): record}}
 
 

@@ -5,8 +5,6 @@
 # ============================================================================
 
 import json
-from typing import List
-from typing import Tuple
 from urllib.error import HTTPError
 
 import pytest
@@ -41,7 +39,7 @@ def test_read_api_source_json_retry_and_query(monkeypatch: pytest.MonkeyPatch) -
 
     class _ApiStub:
         def __init__(self) -> None:
-            self.calls: List[Tuple[object, object]] = []
+            self.calls: list[tuple[object, object]] = []
             self.attempt = 0
 
         def __call__(self, request: object, timeout: object = None) -> object:
@@ -94,7 +92,7 @@ def test_read_api_source_form_body_and_text(monkeypatch: pytest.MonkeyPatch) -> 
 
     class _ApiStub:
         def __init__(self) -> None:
-            self.calls: List[Tuple[object, object]] = []
+            self.calls: list[tuple[object, object]] = []
 
         def __call__(self, request: object, timeout: object = None) -> object:
             self.calls.append((request, timeout))

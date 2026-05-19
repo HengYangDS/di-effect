@@ -16,7 +16,6 @@ import pickle  # nosec B403
 import shutil
 import time
 from pathlib import Path
-from typing import Optional
 
 from di_effect_core.config.env import get_env_raw
 from di_effect_core.normalize.projection.mapping import mapping_payload
@@ -44,7 +43,7 @@ def xcom_ttl_hours_from_env(default: int = 0) -> int:
     return _read_env_int('DI_EFFECT_AIRFLOW_XCOM_TTL_HOURS', default=default, minimum=0)
 
 
-def xcom_external_dir_from_env() -> Optional[Path]:
+def xcom_external_dir_from_env() -> Path | None:
     """Return the XCom external directory override."""
     override = get_env_raw('DI_EFFECT_AIRFLOW_XCOM_EXTERNAL_DIR')
     if not override:
@@ -59,8 +58,8 @@ def externalize_payload(
     key: str,
     run_id: str,
     attempt: int,
-    max_bytes: Optional[int] = None,
-    external_dir: Optional[Path] = None,
+    max_bytes: int | None = None,
+    external_dir: Path | None = None,
 ) -> object:
     """Externalize large XCom payloads to disk."""
     if isinstance(payload, dict) and mapping_payload(payload).get('__di_effect_ref__') == 'file':
@@ -112,8 +111,8 @@ def cleanup_external_payloads(  # noqa: C901
     *,
     base_dir: Path,
     run_id: str,
-    ttl_hours: Optional[int] = None,
-    external_dir: Optional[Path] = None,
+    ttl_hours: int | None = None,
+    external_dir: Path | None = None,
 ) -> int:
     """Remove expired externalized XCom payloads."""
     if ttl_hours is None:
@@ -151,12 +150,12 @@ def cleanup_external_payloads(  # noqa: C901
 # ============================================================================
 
 
-def _external_root(base_dir: Path, external_dir: Optional[Path]) -> Path:
+def _external_root(base_dir: Path, external_dir: Path | None) -> Path:
     """Return the root directory for externalized XCom payloads."""
     return Path(external_dir) if external_dir is not None else base_dir / 'xcom'
 
 
-def _external_run_dir(base_dir: Path, run_id: str, external_dir: Optional[Path]) -> Path:
+def _external_run_dir(base_dir: Path, run_id: str, external_dir: Path | None) -> Path:
     """Return the directory for a run's externalized XCom payloads."""
     root = _external_root(base_dir, external_dir)
     return root / safe_path_component(run_id)

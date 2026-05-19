@@ -11,6 +11,32 @@ import pytest
 import di_effect_tooling.repo.task_branch.design_prep.slices as module
 
 # ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _terminal_payload(tmp_path: Path, *, entries: object) -> object:
+    return {
+        'schema_version': 'di-effect.design-prep-terminal-account.v1',
+        'primary_root': tmp_path.as_posix(),
+        'design_prep_root': (tmp_path / 'design-prep').as_posix(),
+        'design_prep_branch': 'task/kernel-convergence-design-prep',
+        'accounted_entry_count': len(entries),
+        'entries': entries,
+    }
+
+
+def _entry(path: str, disposition: str, top_level: str, requires_openspec: bool) -> object:
+    return {
+        'path': path,
+        'disposition': disposition,
+        'classification': disposition,
+        'top_level': top_level,
+        'requires_openspec': requires_openspec,
+    }
+
+
+# ============================================================================
 # Tests
 # ============================================================================
 
@@ -56,9 +82,7 @@ def test_design_prep_slices_group_open_terminal_entries(
         == '.config/tooling/repo/design_prep_resolutions.toml'
     )
     assert (
-        slices['design-prep/queued-python-epoch-candidate/packages/openspec'][
-            'current_lts_actionable'
-        ]
+        slices['design-prep/queued-epoch-candidate/packages/openspec']['current_lts_actionable']
         is True
     )
     assert slices['design-prep/deferred-post-lts/docs/openspec']['current_lts_actionable'] is False
@@ -116,24 +140,3 @@ def test_design_prep_slices_limits_visible_slice_rows(
     assert payload['visible_slice_count'] == 2
     assert payload['omitted_slice_count'] == 1
     assert len(payload['recommended_slice_ids']) == 3
-
-
-def _terminal_payload(tmp_path: Path, *, entries: object) -> object:
-    return {
-        'schema_version': 'di-effect.design-prep-terminal-account.v1',
-        'primary_root': tmp_path.as_posix(),
-        'design_prep_root': (tmp_path / 'design-prep').as_posix(),
-        'design_prep_branch': 'task/kernel-convergence-design-prep',
-        'accounted_entry_count': len(entries),
-        'entries': entries,
-    }
-
-
-def _entry(path: str, disposition: str, top_level: str, requires_openspec: bool) -> object:
-    return {
-        'path': path,
-        'disposition': disposition,
-        'classification': disposition,
-        'top_level': top_level,
-        'requires_openspec': requires_openspec,
-    }

@@ -10,7 +10,6 @@ Boundary: README read/write and rendered-block comparison only; CLI binding stay
 # ============================================================================
 
 from pathlib import Path
-from typing import List
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.openspec_spec.sources.taxonomy.rendering import (
@@ -32,7 +31,7 @@ from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_pat
 # ============================================================================
 
 
-def collect_taxonomy_overview_issues(root: Path) -> List[str]:
+def collect_taxonomy_overview_issues(root: Path) -> list[str]:
     """Return published-taxonomy drift issues for the repository root."""
     readme_path = root / OPENSPEC_TAXONOMY_README_PATH
     if not readme_path.is_file():

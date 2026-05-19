@@ -9,14 +9,9 @@ Boundary: package target mapping only; dependency graph construction lives in si
 # Imports
 # ============================================================================
 
-from functools import lru_cache
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Set
-from typing import Tuple
 
+from di_effect_foundation.runtime.cache import cache
 from di_effect_tooling.cli.metadata.package import collect_package_records_or_raise_cli_error
 from di_effect_tooling.repo.layout.workspace import PACKAGES_DIRNAME
 from di_effect_tooling.repo.package.inventory.records import PackageRecord
@@ -45,8 +40,8 @@ MODULE_TOKEN_PREVIEW_MIN = 2
 # ============================================================================
 
 
-@lru_cache(maxsize=None)
-def _package_test_records(root: Path) -> Tuple[PackageRecord, ...]:
+@cache
+def _package_test_records(root: Path) -> tuple[PackageRecord, ...]:
     return tuple(
         collect_package_records_or_raise_cli_error(
             root=root,
@@ -55,7 +50,7 @@ def _package_test_records(root: Path) -> Tuple[PackageRecord, ...]:
     )
 
 
-def _resolve_package_test_record(root: Path, package_token: str) -> Optional[PackageRecord]:
+def _resolve_package_test_record(root: Path, package_token: str) -> PackageRecord | None:
     normalized = str(package_token or '').strip().lower()
     if not normalized:
         return None
@@ -65,7 +60,7 @@ def _resolve_package_test_record(root: Path, package_token: str) -> Optional[Pac
     return None
 
 
-def _package_test_roots(root: Path, package_name: str) -> List[Path]:
+def _package_test_roots(root: Path, package_name: str) -> list[Path]:
     package = _resolve_package_test_record(root, package_name)
     if package is None:
         return []
@@ -76,7 +71,7 @@ def _package_test_roots(root: Path, package_name: str) -> List[Path]:
     return [path for path in candidates if path.exists()]
 
 
-def _package_test_context(root: Path, path: str) -> Tuple[str, Tuple[str, ...], List[str]]:
+def _package_test_context(root: Path, path: str) -> tuple[str, tuple[str, ...], list[str]]:
     parts = path.split('/')
     if len(parts) < PACKAGE_SOURCE_PARTS_MIN or parts[0] != PACKAGES_DIRNAME:
         return '', (), []
@@ -97,8 +92,8 @@ def _package_test_context(root: Path, path: str) -> Tuple[str, Tuple[str, ...], 
     candidates = [module_tokens[-1], '_'.join(module_tokens)]
     if len(module_tokens) >= MODULE_TOKEN_PREVIEW_MIN:
         candidates.append('_'.join(module_tokens[-2:]))
-    seen: Set[str] = set()
-    normalized: List[str] = []
+    seen: set[str] = set()
+    normalized: list[str] = []
     for candidate in candidates:
         token = str(candidate).strip()
         if not token or token in seen:
@@ -108,11 +103,11 @@ def _package_test_context(root: Path, path: str) -> Tuple[str, Tuple[str, ...], 
     return package.name, module_dirs, normalized
 
 
-def _collect_package_test_files(root: Path, path: str) -> List[Path]:
+def _collect_package_test_files(root: Path, path: str) -> list[Path]:
     package_name, module_dirs, stems = _package_test_context(root, path)
     if not package_name or not stems:
         return []
-    selected: List[Path] = []
+    selected: list[Path] = []
     selected.extend(
         _collect_package_namespace_tests(
             root,
@@ -134,10 +129,10 @@ def _collect_package_test_files(root: Path, path: str) -> List[Path]:
     return unique_existing_paths(selected)
 
 
-@lru_cache(maxsize=None)
-def _dependency_nodes(root: Path) -> Tuple[_PythonDependencyNode, ...]:
-    nodes: List[_PythonDependencyNode] = []
-    seen_paths: Set[str] = set()
+@cache
+def _dependency_nodes(root: Path) -> tuple[_PythonDependencyNode, ...]:
+    nodes: list[_PythonDependencyNode] = []
+    seen_paths: set[str] = set()
 
     for package in _package_test_records(root):
         source_root = root / PACKAGES_DIRNAME / package.directory_name / 'src' / package.module_name
@@ -179,12 +174,12 @@ def _dependency_nodes(root: Path) -> Tuple[_PythonDependencyNode, ...]:
     return tuple(sorted(nodes, key=lambda node: node.rel_path))
 
 
-@lru_cache(maxsize=None)
-def _reverse_package_dependency_graph(root: Path) -> Dict[str, Tuple[str, ...]]:
+@cache
+def _reverse_package_dependency_graph(root: Path) -> dict[str, tuple[str, ...]]:
     return _build_reverse_dependency_graph(root, nodes=_dependency_nodes(root))
 
 
-def _collect_dependency_test_files(root: Path, path: str) -> List[Path]:
+def _collect_dependency_test_files(root: Path, path: str) -> list[Path]:
     return _collect_reverse_dependency_targets(
         root,
         changed_path=path,
@@ -197,12 +192,12 @@ def _collect_package_namespace_tests(
     root: Path,
     *,
     package_name: str,
-    module_dirs: Tuple[str, ...],
+    module_dirs: tuple[str, ...],
     source_path: str,
-) -> List[Path]:
+) -> list[Path]:
     if Path(source_path).stem != '__init__':
         return []
-    selected: List[Path] = []
+    selected: list[Path] = []
     for test_root in _package_test_roots(root, package_name):
         namespace_root = test_root.joinpath(*module_dirs) if module_dirs else test_root
         if not namespace_root.is_dir():

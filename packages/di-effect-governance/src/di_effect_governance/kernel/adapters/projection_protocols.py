@@ -9,7 +9,7 @@ Boundary: protocol declaration only; no projection publication, provider executi
 # Imports
 # ============================================================================
 
-from typing_extensions import Protocol
+from typing import Protocol
 
 # ============================================================================
 # Protocols

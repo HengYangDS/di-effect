@@ -10,9 +10,6 @@ Boundary: CLI parsing, report rendering, and delegation to closeout-audit helper
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -29,7 +26,7 @@ from di_effect_tooling.repo.task_closeout.audit import TaskCloseoutAuditEntry
 from di_effect_tooling.repo.task_closeout.audit import audit_task_closeout
 
 # ============================================================================
-# Types and Constants
+# Definition Support
 # ============================================================================
 
 _DEFAULT_OUTPUT_JSON_PATH = 'var/artifacts/coordination/task_closeout_audit.json'
@@ -52,14 +49,14 @@ def run(
         '--output-json-path',
         help='JSON audit report path.',
     ),
-    expected_primary_branch: Optional[str] = EXPECTED_PRIMARY_BRANCH_OPTION,
+    expected_primary_branch: str | None = EXPECTED_PRIMARY_BRANCH_OPTION,
     strict: bool = typer.Option(
         False,
         '--strict/--no-strict',
         help='Return non-zero when review-required task-closeout entries remain.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the local task-closeout audit."""
@@ -136,7 +133,7 @@ def _serialize_entry(item: TaskCloseoutAuditEntry) -> dict:
     }
 
 
-def _summary(entries: Tuple[TaskCloseoutAuditEntry, ...]) -> Dict[str, int]:
+def _summary(entries: tuple[TaskCloseoutAuditEntry, ...]) -> dict[str, int]:
     counts = {
         'ready_to_close': 0,
         'ready_to_retire': 0,
@@ -155,7 +152,7 @@ def _summary(entries: Tuple[TaskCloseoutAuditEntry, ...]) -> Dict[str, int]:
     return counts
 
 
-def _closeability(summary: Dict[str, int]) -> str:
+def _closeability(summary: dict[str, int]) -> str:
     blocking = int(summary['review']) + int(summary['other'])
     if blocking > 0:
         return 'blocked'

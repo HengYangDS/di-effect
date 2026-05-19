@@ -10,14 +10,11 @@ Boundary: CLI surface only; policy loading and scan logic stay package-owned.
 # ============================================================================
 
 import re
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
+from re import Pattern
 from typing import Any
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Pattern
-from typing import Sequence
 
 import di_effect_tooling.repo.python_portability.cross_platform as cross_platform_policy
 from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
@@ -62,7 +59,7 @@ _VALUE_OPTIONS = {'--report-path': 'report_path'}
 # ============================================================================
 
 
-def _write_report(report_path: Path, payload: Dict[str, Any]) -> None:
+def _write_report(report_path: Path, payload: dict[str, Any]) -> None:
     write_json_document_path(
         report_path,
         payload,
@@ -87,7 +84,7 @@ def _compile_doc_regex(pattern: str, *, label: str) -> Pattern[str]:
         raise SystemExit(f'Invalid regex for {label}: {pattern!r} ({exc})') from exc
 
 
-def _build_rules(*, config_path: Optional[Path]) -> Dict[str, Any]:
+def _build_rules(*, config_path: Path | None) -> dict[str, Any]:
     absolute_path_patterns = tuple(
         _compile_doc_regex(pattern, label='paths.disallowed_absolute_path_patterns')
         for pattern in CROSS_PLATFORM_DEFAULTS.disallowed_absolute_path_patterns
@@ -132,15 +129,15 @@ def _build_rules(*, config_path: Optional[Path]) -> Dict[str, Any]:
     }
 
 
-def _load_rules(_root: Path) -> Dict[str, Any]:
+def _load_rules(_root: Path) -> dict[str, Any]:
     return DEFAULT_RULES
 
 
 def _iter_scan_paths(  # noqa: C901
     root: Path,
     *,
-    rules: Optional[Dict[str, Any]] = None,
-    candidates: Optional[Sequence[Path]] = None,
+    rules: dict[str, Any] | None = None,
+    candidates: Sequence[Path] | None = None,
 ) -> Iterable[Path]:
     active = rules or DEFAULT_RULES
     if candidates is None:
@@ -165,7 +162,7 @@ def _iter_scan_paths(  # noqa: C901
             ):
                 scanned.append(resolved)
     seen = set()
-    ordered: List[Path] = []
+    ordered: list[Path] = []
     for path in scanned:
         if path in seen:
             continue
@@ -180,7 +177,7 @@ def _iter_scan_paths(  # noqa: C901
     return sorted(ordered)
 
 
-def _is_retired_literal_allowed(rel_path: str, *, rules: Optional[Dict[str, Any]] = None) -> bool:
+def _is_retired_literal_allowed(rel_path: str, *, rules: dict[str, Any] | None = None) -> bool:
     active = rules or DEFAULT_RULES
     if rel_path in active['retired_literal_allow_exact_paths']:
         return True
@@ -191,8 +188,8 @@ def _collect_file_issues(  # noqa: C901, PLR0912
     path: Path,
     root: Path,
     *,
-    rules: Optional[Dict[str, Any]] = None,
-) -> List[str]:
+    rules: dict[str, Any] | None = None,
+) -> list[str]:
     active = rules or DEFAULT_RULES
     try:
         rel_path = path.relative_to(root).as_posix()
@@ -203,7 +200,7 @@ def _collect_file_issues(  # noqa: C901, PLR0912
     except OSError:
         return []
 
-    issues: List[str] = []
+    issues: list[str] = []
 
     absolute_allow_paths = set(active['absolute_path_allow_exact_paths'])
     if rel_path not in absolute_allow_paths:
@@ -281,17 +278,17 @@ def _collect_file_issues(  # noqa: C901, PLR0912
 def _collect_issues(
     root: Path,
     *,
-    rules: Optional[Dict[str, Any]] = None,
-    candidates: Optional[Sequence[Path]] = None,
-) -> List[str]:
+    rules: dict[str, Any] | None = None,
+    candidates: Sequence[Path] | None = None,
+) -> list[str]:
     active = rules or DEFAULT_RULES
-    issues: List[str] = []
+    issues: list[str] = []
     for path in _iter_scan_paths(root, rules=active, candidates=candidates):
         issues.extend(_collect_file_issues(path, root, rules=active))
     return issues
 
 
-def _apply_safe_fixes(content: str, *, rules: Optional[Dict[str, Any]] = None) -> tuple:
+def _apply_safe_fixes(content: str, *, rules: dict[str, Any] | None = None) -> tuple:
     active = rules or DEFAULT_RULES
     updated = content
     replacements = 0
@@ -310,11 +307,11 @@ def _apply_safe_fixes(content: str, *, rules: Optional[Dict[str, Any]] = None) -
 def _apply_fixes(
     root: Path,
     *,
-    rules: Optional[Dict[str, Any]] = None,
-    candidates: Optional[Sequence[Path]] = None,
-) -> List[str]:
+    rules: dict[str, Any] | None = None,
+    candidates: Sequence[Path] | None = None,
+) -> list[str]:
     active = rules or DEFAULT_RULES
-    modified: List[str] = []
+    modified: list[str] = []
     for path in _iter_scan_paths(root, rules=active, candidates=candidates):
         try:
             rel_path = path.relative_to(root).as_posix()
@@ -334,7 +331,7 @@ def _apply_fixes(
     return modified
 
 
-def _resolve_report_path(raw: Optional[str], root: Path) -> Optional[Path]:
+def _resolve_report_path(raw: str | None, root: Path) -> Path | None:
     if raw is None:
         return None
     candidate = Path(raw)
@@ -344,10 +341,10 @@ def _resolve_report_path(raw: Optional[str], root: Path) -> Optional[Path]:
 def _build_report_payload(
     *,
     root: Path,
-    rules: Dict[str, Any],
+    rules: dict[str, Any],
     modified: Sequence[str],
     issues: Sequence[str],
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     config_path = rules.get('config_path')
     config_rel = None
     if isinstance(config_path, Path):
@@ -378,9 +375,9 @@ def _render_summary_rows(
     *,
     apply_fixes: bool,
     modified: Sequence[str],
-    report_label: Optional[str],
-) -> List[tuple]:
-    rows: List[tuple] = []
+    report_label: str | None,
+) -> list[tuple]:
+    rows: list[tuple] = []
     if apply_fixes:
         rows.append(('Applied fixes', len(modified)))
     if report_label is not None:
@@ -392,9 +389,9 @@ def _render_success_detail(
     *,
     apply_fixes: bool,
     modified: Sequence[str],
-    report_label: Optional[str],
-) -> Optional[str]:
-    details: List[str] = []
+    report_label: str | None,
+) -> str | None:
+    details: list[str] = []
     if apply_fixes:
         if modified:
             details.append(f'applied safe fixes to {_render_file_count(len(modified))}')
@@ -407,7 +404,7 @@ def _render_success_detail(
     return '; '.join(details)
 
 
-def _resolve_scan_candidates(root: Path, args: ChangedScopeCliArgs) -> Optional[List[Path]]:
+def _resolve_scan_candidates(root: Path, args: ChangedScopeCliArgs) -> list[Path] | None:
     if args.paths:
         resolved = [resolve_repo_input_path(root, raw) for raw in args.paths]
         return [path for path in resolved if path is not None]
@@ -429,11 +426,11 @@ def _resolve_scan_candidates(root: Path, args: ChangedScopeCliArgs) -> Optional[
     return [path for path in resolved if path is not None]
 
 
-def _run(args: ChangedScopeCliArgs, *, root: Path, rules: Dict[str, Any]) -> int:
+def _run(args: ChangedScopeCliArgs, *, root: Path, rules: dict[str, Any]) -> int:
     candidates = _resolve_scan_candidates(root, args)
     apply_fixes = bool(_arg_value(args, 'apply_fixes', False))
     report_path = _resolve_report_path(_optional_arg_text(args, 'report_path'), root)
-    modified: List[str] = []
+    modified: list[str] = []
 
     if apply_fixes:
         modified = _apply_fixes(root, rules=rules, candidates=candidates)
@@ -469,7 +466,7 @@ def _arg_value(args: object, name: str, default: object) -> object:
     return getattr(args, name, default)
 
 
-def _optional_arg_text(args: object, name: str) -> Optional[str]:
+def _optional_arg_text(args: object, name: str) -> str | None:
     raw = _arg_value(args, name, None)
     if raw is None:
         return None
@@ -486,6 +483,7 @@ def _run_with_repo_rules(args: ChangedScopeCliArgs) -> int:
 # ============================================================================
 
 DEFAULT_RULES = _build_rules(config_path=Path(CROSS_PLATFORM_DEFAULTS.policy_source_path))
+
 main = changed_scope_check_main(
     'Cross-platform portability',
     usage=(

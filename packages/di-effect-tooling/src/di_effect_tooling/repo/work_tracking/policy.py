@@ -9,15 +9,27 @@ Boundary: Parse policy file with strict validation.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Dict
-from typing import Mapping
-from typing import Tuple
 from typing import cast
 
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.runtime.shape import mapping_or_empty
+
+# ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    WORK_TRACKING_DEFAULT_PROVIDER: str
+    WORK_TRACKING_ALLOWED_PROVIDERS: tuple[str, ...]
+    _WORK_TRACKING_REQUIRED_ENV_BY_PROVIDER: dict[str, tuple[str, ...]]
+    WORK_TRACKING_SINGLE_MASTER_PROVIDER: str
+    WORK_TRACKING_ADAPTER_ONLY_PROVIDERS: tuple[str, ...]
+    WORK_TRACKING_DEFAULT_MCP_PROFILE: str
+    WORK_TRACKING_MCP_PROFILE_BY_PROVIDER: dict[str, str]
+    _WORK_TRACKING_PROVIDER_BY_MCP_PROFILE: dict[str, str]
 
 # ============================================================================
 # Types and Constants
@@ -29,7 +41,6 @@ WORK_TRACKING_ARTIFACTS_ROOT = 'var/artifacts/work_tracking'
 WORK_TRACKING_CONTROL_PLANE_LOCK_CHECK_JSON = '/'.join(
     (WORK_TRACKING_ARTIFACTS_ROOT, 'control_plane_lock_check.json')
 )
-
 _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'WORK_TRACKING_DEFAULT_PROVIDER',
     'WORK_TRACKING_ALLOWED_PROVIDERS',
@@ -41,22 +52,12 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     '_WORK_TRACKING_PROVIDER_BY_MCP_PROFILE',
 )
 
-if TYPE_CHECKING:
-    WORK_TRACKING_DEFAULT_PROVIDER: str
-    WORK_TRACKING_ALLOWED_PROVIDERS: Tuple[str, ...]
-    _WORK_TRACKING_REQUIRED_ENV_BY_PROVIDER: Dict[str, Tuple[str, ...]]
-    WORK_TRACKING_SINGLE_MASTER_PROVIDER: str
-    WORK_TRACKING_ADAPTER_ONLY_PROVIDERS: Tuple[str, ...]
-    WORK_TRACKING_DEFAULT_MCP_PROFILE: str
-    WORK_TRACKING_MCP_PROFILE_BY_PROVIDER: Dict[str, str]
-    _WORK_TRACKING_PROVIDER_BY_MCP_PROFILE: Dict[str, str]
-
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def required_env_for_provider(provider: str) -> Tuple[str, ...]:
+def required_env_for_provider(provider: str) -> tuple[str, ...]:
     """Return required environment variable names for one provider."""
     key = provider.strip().lower()
     return _work_tracking_policy_tuple_mapping('_WORK_TRACKING_REQUIRED_ENV_BY_PROVIDER').get(
@@ -106,7 +107,7 @@ def _as_lower_name(value: object, *, key: str) -> str:
     return token
 
 
-def _as_name_tuple(raw: object, *, key: str) -> Tuple[str, ...]:
+def _as_name_tuple(raw: object, *, key: str) -> tuple[str, ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected {key} list, got {type(raw).__name__}')
     values = []
@@ -128,7 +129,7 @@ def _as_non_empty_text(value: object, *, key: str) -> str:
     return text
 
 
-def _as_optional_name_tuple(raw: object, *, key: str) -> Tuple[str, ...]:
+def _as_optional_name_tuple(raw: object, *, key: str) -> tuple[str, ...]:
     if raw is None:
         return ()
     if not isinstance(raw, list):
@@ -144,12 +145,12 @@ def _as_optional_name_tuple(raw: object, *, key: str) -> Tuple[str, ...]:
 def _as_required_env_mapping(
     raw: object,
     *,
-    allowed: Tuple[str, ...],
-) -> Dict[str, Tuple[str, ...]]:
+    allowed: tuple[str, ...],
+) -> dict[str, tuple[str, ...]]:
     if not isinstance(raw, dict):
         raise TypeError(f'Expected providers.required_env table, got {type(raw).__name__}')
-    raw_mapping = cast(Dict[str, object], raw)
-    mapping: Dict[str, Tuple[str, ...]] = {}
+    raw_mapping = cast(dict[str, object], raw)
+    mapping: dict[str, tuple[str, ...]] = {}
     for provider_name in allowed:
         values = raw_mapping.get(provider_name)
         if values is None:
@@ -177,12 +178,12 @@ def _as_required_env_mapping(
 def _as_mcp_profile_mapping(
     raw: object,
     *,
-    allowed: Tuple[str, ...],
-) -> Dict[str, str]:
+    allowed: tuple[str, ...],
+) -> dict[str, str]:
     if not isinstance(raw, dict):
         raise TypeError(f'Expected mcp.profile_by_provider table, got {type(raw).__name__}')
-    raw_mapping = cast(Dict[str, object], raw)
-    mapping: Dict[str, str] = {}
+    raw_mapping = cast(dict[str, object], raw)
+    mapping: dict[str, str] = {}
 
     for raw_provider in raw_mapping:
         provider_name = _as_lower_name(raw_provider, key='mcp.profile_by_provider.<key>')
@@ -205,8 +206,8 @@ def _resolve_control_plane_policy(
     raw: object,
     *,
     default_provider: str,
-    allowed: Tuple[str, ...],
-) -> Tuple[str, Tuple[str, ...]]:
+    allowed: tuple[str, ...],
+) -> tuple[str, tuple[str, ...]]:
     raw_mapping = mapping_or_empty(raw)
     if not raw_mapping:
         message = f'Expected control_plane table, got {type(raw).__name__}'
@@ -237,8 +238,8 @@ def _resolve_control_plane_policy(
     return single_master, adapter_only
 
 
-def _invert_mcp_profile_mapping(mcp_profile_by_provider: Dict[str, str]) -> Dict[str, str]:
-    provider_by_mcp_profile: Dict[str, str] = {}
+def _invert_mcp_profile_mapping(mcp_profile_by_provider: dict[str, str]) -> dict[str, str]:
+    provider_by_mcp_profile: dict[str, str] = {}
     for provider_name, profile_name in mcp_profile_by_provider.items():
         existing_provider = provider_by_mcp_profile.get(profile_name)
         if existing_provider is not None:
@@ -251,23 +252,23 @@ def _invert_mcp_profile_mapping(mcp_profile_by_provider: Dict[str, str]) -> Dict
     return provider_by_mcp_profile
 
 
-def _work_tracking_policy_tuple(name: str) -> Tuple[str, ...]:
-    return cast(Tuple[str, ...], _BOUND_POLICY_VALUES()[name])
+def _work_tracking_policy_tuple(name: str) -> tuple[str, ...]:
+    return cast(tuple[str, ...], _BOUND_POLICY_VALUES()[name])
 
 
 def _work_tracking_policy_text(name: str) -> str:
     return cast(str, _BOUND_POLICY_VALUES()[name])
 
 
-def _work_tracking_policy_tuple_mapping(name: str) -> Mapping[str, Tuple[str, ...]]:
-    return cast(Mapping[str, Tuple[str, ...]], _BOUND_POLICY_VALUES()[name])
+def _work_tracking_policy_tuple_mapping(name: str) -> Mapping[str, tuple[str, ...]]:
+    return cast(Mapping[str, tuple[str, ...]], _BOUND_POLICY_VALUES()[name])
 
 
 def _work_tracking_policy_text_mapping(name: str) -> Mapping[str, str]:
     return cast(Mapping[str, str], _BOUND_POLICY_VALUES()[name])
 
 
-def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
+def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
     module_globals = namespace
     defaults = payload['defaults']
     providers = payload['providers']

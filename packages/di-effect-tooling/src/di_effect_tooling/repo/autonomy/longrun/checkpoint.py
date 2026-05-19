@@ -9,12 +9,10 @@ Boundary: pure payload construction; filesystem writes live in the CLI module.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
+from typing import cast
 
 from di_effect_stdlib.runtime.time import utc_now_iso
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
@@ -30,7 +28,6 @@ LONGRUN_EVENT_SCHEMA_VERSION = 'di-effect.autonomy-longrun-event.v1'
 LONGRUN_STATUS_SCHEMA_VERSION = 'di-effect.autonomy-longrun-status.v1'
 LONGRUN_NEXT_ACTION_SCHEMA_VERSION = 'di-effect.autonomy-longrun-next-action.v1'
 LONGRUN_CAPSULE_SCHEMA_VERSION = 'di-effect.autonomy-longrun-capsule.v1'
-
 LONGRUN_PHASE_STATUSES = ('pending', 'in_progress', 'completed', 'blocked', 'skipped')
 _TERMINAL_PHASE_STATUSES = frozenset({'completed', 'skipped'})
 _TITLE_PART_INDEX = 1
@@ -77,7 +74,8 @@ def build_longrun_checkpoint(  # noqa: PLR0913
     phases = [_apply_completion(row, completed) for row in phases]
     active = _select_active_phase(phases, active_phase_id)
     phases = _mark_active_phase(phases, active)
-    active = _select_active_phase(phases, active.get('id') or '')
+    active_id = str(active.get('id') or '')
+    active = _select_active_phase(phases, active_id)
     completed_count = _completed_phase_count(phases)
     phase_count = len(phases)
     status = _checkpoint_status(phases, active)
@@ -174,7 +172,7 @@ def build_longrun_event(payload: Mapping[str, object]) -> Mapping[str, object]:
     }
 
 
-def longrun_checkpoint_summary_lines(payload: Mapping[str, object]) -> Tuple[str, ...]:
+def longrun_checkpoint_summary_lines(payload: Mapping[str, object]) -> tuple[str, ...]:
     """Return compact human-readable checkpoint summary lines."""
     next_action = _mapping(payload.get('next_action'))
     evidence_gate = _mapping(payload.get('evidence_gate'))
@@ -201,7 +199,7 @@ def longrun_checkpoint_summary_lines(payload: Mapping[str, object]) -> Tuple[str
 # ============================================================================
 
 
-def _normalize_phases(phase_specs: Sequence[str]) -> List[Dict[str, object]]:
+def _normalize_phases(phase_specs: Sequence[str]) -> list[dict[str, object]]:
     rows = [_parse_phase_spec(spec) for spec in phase_specs if str(spec or '').strip()]
     if not rows:
         rows = [
@@ -216,7 +214,7 @@ def _normalize_phases(phase_specs: Sequence[str]) -> List[Dict[str, object]]:
     return _dedupe_phase_rows(rows)
 
 
-def _parse_phase_spec(spec: str) -> Dict[str, object]:
+def _parse_phase_spec(spec: str) -> dict[str, object]:
     parts = str(spec or '').split(':', 3)
     phase_id = _normalize_token(parts[0] if parts else '', default='phase')
     title = (
@@ -238,7 +236,7 @@ def _parse_phase_spec(spec: str) -> Dict[str, object]:
     }
 
 
-def _dedupe_phase_rows(rows: Iterable[Mapping[str, object]]) -> List[Dict[str, object]]:
+def _dedupe_phase_rows(rows: Iterable[Mapping[str, object]]) -> list[dict[str, object]]:
     result = []
     seen = set()
     for row in rows:
@@ -261,7 +259,7 @@ def _dedupe_phase_rows(rows: Iterable[Mapping[str, object]]) -> List[Dict[str, o
 def _apply_completion(
     row: Mapping[str, object],
     completed_phase_ids: Sequence[str],
-) -> Dict[str, object]:
+) -> dict[str, object]:
     phase = dict(row)
     if phase.get('id') in completed_phase_ids:
         phase['status'] = 'completed'
@@ -289,7 +287,7 @@ def _select_active_phase(
 def _mark_active_phase(
     phases: Sequence[Mapping[str, object]],
     active: Mapping[str, object],
-) -> List[Dict[str, object]]:
+) -> list[dict[str, object]]:
     active_id = active.get('id') if active else ''
     if not active_id:
         return [dict(row) for row in phases]
@@ -405,7 +403,7 @@ def _checkpoint_id(profile: str, generated_at: str) -> str:
     return f'longrun.{profile}.{stamp}'
 
 
-def _normalized_token_set(values: Sequence[str]) -> Tuple[str, ...]:
+def _normalized_token_set(values: Sequence[str]) -> tuple[str, ...]:
     return tuple(_unique_strings(_normalize_token(value, default='') for value in values))
 
 
@@ -419,7 +417,7 @@ def _normalize_token(value: object, *, default: str) -> str:
     return normalized or default
 
 
-def _unique_strings(values: Iterable[object]) -> List[str]:
+def _unique_strings(values: Iterable[object]) -> list[str]:
     result = []
     seen = set()
     for value in values:
@@ -433,7 +431,7 @@ def _unique_strings(values: Iterable[object]) -> List[str]:
 
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
-        return value
+        return cast(Mapping[str, object], value)
     return {}
 
 

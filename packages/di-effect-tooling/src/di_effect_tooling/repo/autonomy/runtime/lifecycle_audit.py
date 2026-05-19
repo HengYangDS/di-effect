@@ -10,12 +10,9 @@ Boundary: static lifecycle governance only; it never starts or stops processes.
 # ============================================================================
 
 import ast
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.checks.report import emit_check_notice
@@ -66,10 +63,10 @@ PATHS_ARGUMENT = typer.Argument(None, help='Optional files or directories to sca
 def run(
     ctx: typer.Context,
     strict: bool = strict_option(help_text='Fail on unowned process primitives.'),
-    paths: List[str] = PATHS_ARGUMENT,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    paths: list[str] = PATHS_ARGUMENT,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Audit process lifecycle ownership."""
@@ -85,9 +82,9 @@ def run(
 # ============================================================================
 
 
-def collect_process_lifecycle_issues(root: Path, paths: Sequence[str] = ()) -> List[str]:
+def collect_process_lifecycle_issues(root: Path, paths: Sequence[str] = ()) -> list[str]:
     """Collect unowned process-lifecycle primitive usage."""
-    issues: List[str] = []
+    issues: list[str] = []
     for path in _iter_python_targets(root, paths):
         if _is_allowed_owner(path, root):
             continue
@@ -157,13 +154,13 @@ def _is_allowed_owner(path: Path, root: Path) -> bool:
     return any(rel.startswith(prefix) for prefix in _ALLOWED_OWNER_PREFIXES)
 
 
-def _collect_file_issues(path: Path, root: Path) -> List[str]:
+def _collect_file_issues(path: Path, root: Path) -> list[str]:
     try:
         tree = ast.parse(read_text(path, encoding='utf-8'), filename=str(path))
     except (SyntaxError, UnicodeDecodeError, OSError):
         return []
     aliases = _collect_module_aliases(tree)
-    issues: List[str] = []
+    issues: list[str] = []
     rel = path.relative_to(root).as_posix()
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
@@ -177,8 +174,8 @@ def _collect_file_issues(path: Path, root: Path) -> List[str]:
     return issues
 
 
-def _collect_module_aliases(tree: ast.AST) -> List[Tuple[str, str]]:
-    aliases: List[Tuple[str, str]] = [('subprocess', 'subprocess'), ('os', 'os')]
+def _collect_module_aliases(tree: ast.AST) -> list[tuple[str, str]]:
+    aliases: list[tuple[str, str]] = [('subprocess', 'subprocess'), ('os', 'os')]
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for alias in node.names:
@@ -190,7 +187,7 @@ def _collect_module_aliases(tree: ast.AST) -> List[Tuple[str, str]]:
     return aliases
 
 
-def _call_name(node: ast.AST, aliases: Sequence[Tuple[str, str]]) -> str:
+def _call_name(node: ast.AST, aliases: Sequence[tuple[str, str]]) -> str:
     if isinstance(node, ast.Name):
         for local_name, qualified in aliases:
             if node.id == local_name:

@@ -12,11 +12,8 @@ Boundary: Workflow orchestration and evidence lifecycle only; examples own domai
 import importlib
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
 from typing import cast
 
 from di_effect_adapters.database.dolphindb.sessions.factory import create_dolphindb_session
@@ -92,11 +89,11 @@ def examples(
     ctx: typer.Context,
     include_e2e: bool = typer.Option(False, '--include-e2e', help='Include e2e examples.'),
     verbose_output: bool = typer.Option(False, '--verbose-output', help='Emit verbose output.'),
-    env_file: Optional[str] = env_file_option(help_text='Environment file to load.'),
-    evidence_dir: Optional[str] = evidence_dir_option(help_text='Evidence directory.'),
-    evidence_tag: Optional[str] = evidence_tag_option(help_text='Evidence tag.'),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    env_file: str | None = env_file_option(help_text='Environment file to load.'),
+    evidence_dir: str | None = evidence_dir_option(help_text='Evidence directory.'),
+    evidence_tag: str | None = evidence_tag_option(help_text='Evidence tag.'),
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the data-platform examples workflow."""
@@ -111,13 +108,13 @@ def golden_path(
         '--artifacts-dir',
         help='Artifacts directory root.',
     ),
-    run_id: Optional[str] = typer.Option(None, '--run-id', help='Run identifier override.'),
+    run_id: str | None = typer.Option(None, '--run-id', help='Run identifier override.'),
     clean: bool = typer.Option(False, '--clean', help='Clean artifacts directory before running.'),
     verbose_output: bool = typer.Option(False, '--verbose-output', help='Emit verbose output.'),
-    evidence_dir: Optional[str] = evidence_dir_option(help_text='Evidence directory.'),
-    evidence_tag: Optional[str] = evidence_tag_option(help_text='Evidence tag.'),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    evidence_dir: str | None = evidence_dir_option(help_text='Evidence directory.'),
+    evidence_tag: str | None = evidence_tag_option(help_text='Evidence tag.'),
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the data-platform golden-path workflow."""
@@ -129,7 +126,7 @@ def golden_path(
 # ============================================================================
 
 
-def run_examples(args: RuntimeNamespace, *, root: Optional[Path] = None) -> int:
+def run_examples(args: RuntimeNamespace, *, root: Path | None = None) -> int:
     """Execute the data-platform examples workflow."""
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
     root_path = Path(root).resolve() if root is not None else repo_root()
@@ -140,7 +137,7 @@ def run_examples(args: RuntimeNamespace, *, root: Optional[Path] = None) -> int:
         log_name='data-platform-examples.log',
         metadata={'tool': 'data_platform_examples', 'include_e2e': bool(args.include_e2e)},
     )
-    summary_entries: List[Dict[str, object]] = []
+    summary_entries: list[dict[str, object]] = []
     summary_path = None
     exit_code = 1
     try:
@@ -179,9 +176,9 @@ def run_examples(args: RuntimeNamespace, *, root: Optional[Path] = None) -> int:
 def prepare_examples_e2e_env(
     root: Path,
     args: RuntimeNamespace,
-    env: Dict[str, str],
+    env: dict[str, str],
     evidence: EvidenceSession,
-) -> Optional[Path]:
+) -> Path | None:
     """Resolve and merge the integration env needed by e2e examples."""
     merged_env, env_file = load_runtime_env(
         root=root,
@@ -210,7 +207,7 @@ def prepare_examples_e2e_env(
     return env_file
 
 
-def run_golden_path(args: RuntimeNamespace, *, root: Optional[Path] = None) -> int:
+def run_golden_path(args: RuntimeNamespace, *, root: Path | None = None) -> int:
     """Execute the data-platform golden path."""
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
     root_path = Path(root).resolve() if root is not None else repo_root()
@@ -276,9 +273,9 @@ def run_golden_path(args: RuntimeNamespace, *, root: Optional[Path] = None) -> i
 
 def _emit_examples_verbose(
     args: RuntimeNamespace,
-    env: Dict[str, str],
+    env: dict[str, str],
     evidence: EvidenceSession,
-    resolved_e2e_env_file: Optional[Path],
+    resolved_e2e_env_file: Path | None,
 ) -> None:
     evidence.emit(f'PYTHONPATH={env["PYTHONPATH"]}')
     if bool(args.include_e2e) and resolved_e2e_env_file is not None:
@@ -287,7 +284,7 @@ def _emit_examples_verbose(
         evidence.emit(f'Evidence log dir: {evidence.evidence_dir}')
 
 
-def _example_paths(root: Path, include_e2e: bool) -> List[Path]:
+def _example_paths(root: Path, include_e2e: bool) -> list[Path]:
     paths = [root / item for item in _DATA_PLATFORM_EXAMPLES]
     if include_e2e:
         paths.append(root / _E2E_EXAMPLE)
@@ -303,11 +300,11 @@ def _write_examples_run_header(args: RuntimeNamespace, evidence: EvidenceSession
 
 
 def _run_examples(
-    examples: List[Path],
+    examples: list[Path],
     root: Path,
-    env: Dict[str, str],
+    env: dict[str, str],
     evidence: EvidenceSession,
-    summary_entries: List[Dict[str, object]],
+    summary_entries: list[dict[str, object]],
 ) -> int:
     execute = make_evidence_execute(evidence)
     for path in examples:
@@ -340,8 +337,8 @@ def _run_examples(
 def _write_examples_summary(
     evidence: EvidenceSession,
     args: RuntimeNamespace,
-    summary_entries: List[Dict[str, object]],
-) -> Optional[Path]:
+    summary_entries: list[dict[str, object]],
+) -> Path | None:
     evidence_dir = getattr(evidence, 'evidence_dir', None)
     if not evidence_dir:
         return None
@@ -363,7 +360,7 @@ def _write_examples_summary(
     return summary_path
 
 
-def _wait_for_dolphindb(env: Dict[str, str], *, emit: Callable[[str], None]) -> None:
+def _wait_for_dolphindb(env: dict[str, str], *, emit: Callable[[str], None]) -> None:
     if not env.get('DI_EFFECT_IT_DOLPHINDB_URL'):
         return
     if str(env.get('DI_EFFECT_E2E_USE_DOLPHINDB') or '').lower() not in {'1', 'true', 'yes'}:
@@ -395,7 +392,7 @@ def _wait_for_dolphindb(env: Dict[str, str], *, emit: Callable[[str], None]) -> 
     raise RuntimeError(f'DolphinDB not ready after {retries} attempts. Last error: {last_error}')
 
 
-def _probe_dolphindb(url: str, user: Optional[str], password: Optional[str]) -> None:
+def _probe_dolphindb(url: str, user: str | None, password: str | None) -> None:
     session = create_dolphindb_session(url, user=user, password=password)
     try:
         runner = getattr(session, 'run', None) or getattr(session, 'execute', None)
@@ -407,21 +404,21 @@ def _probe_dolphindb(url: str, user: Optional[str], password: Optional[str]) -> 
             cast(Callable[[], object], closer)()
 
 
-def _env_int(env: Dict[str, str], key: str, default: int) -> int:
+def _env_int(env: dict[str, str], key: str, default: int) -> int:
     try:
         return int(str(env.get(key, default)))
     except ValueError:
         return default
 
 
-def _env_float(env: Dict[str, str], key: str, default: float) -> float:
+def _env_float(env: dict[str, str], key: str, default: float) -> float:
     try:
         return float(str(env.get(key, default)))
     except ValueError:
         return default
 
 
-def _run_a_share_fundamental_pit(artifacts_dir: Path) -> Dict[str, object]:
+def _run_a_share_fundamental_pit(artifacts_dir: Path) -> dict[str, object]:
     module = importlib.import_module('examples.quant_scenarios._fundamental_pit.runner')
     run_a_share_fundamental_pit = module.run_a_share_fundamental_pit
     return dict(run_a_share_fundamental_pit(base_dir=artifacts_dir, keep_artifacts=True))

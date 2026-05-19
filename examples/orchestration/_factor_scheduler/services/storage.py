@@ -7,7 +7,6 @@
 import time
 from datetime import date
 from typing import Any
-from typing import Dict
 
 from _factor_scheduler.constants import UPLOAD_SLEEP_S
 from di_effect_core.result.base import Result
@@ -36,14 +35,14 @@ class StorageService:
         self,
         factor_name: str,
         target_date: date,
-        data: Dict[str, Any],
+        data: dict[str, Any],
     ) -> Result[str, str]:
         """Upload factor data to object storage.
 
         Args:
             factor_name (str): Factor identifier (e.g., 'momentum_20d').
             target_date (date): Calculation date.
-            data (Dict[str, Any]): Factor data to upload.
+            data (dict[str, Any]): Factor data to upload.
 
         Returns:
             Result[str, str]: Object storage path or error message.

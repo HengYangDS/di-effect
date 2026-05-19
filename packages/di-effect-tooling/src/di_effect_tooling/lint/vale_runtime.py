@@ -10,9 +10,8 @@ Boundary: Filesystem and PATH discovery only; no command execution.
 # ============================================================================
 
 import os
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
-from typing import Optional
 
 from di_effect_tooling.process.commands.discovery import find_executable
 
@@ -36,7 +35,7 @@ _CHOCO_BIN_RELATIVE = Path('bin') / 'vale.exe'
 # ============================================================================
 
 
-def resolve_vale_bin() -> Optional[Path]:
+def resolve_vale_bin() -> Path | None:
     """Resolve the Vale executable across overrides, PATH, and platform fallbacks."""
     env_override = os.getenv(VALE_BIN_ENV, '').strip()
     if env_override:

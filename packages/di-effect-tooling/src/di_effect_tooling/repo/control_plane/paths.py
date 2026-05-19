@@ -10,9 +10,8 @@ Boundary: Path resolution only; no filesystem mutation.
 # ============================================================================
 
 import os
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
-from typing import Optional
 
 from di_effect_tooling.repo.paths.state.tools import resolve_tools_state_subdir
 from di_effect_tooling.repo.runtime.paths.root import repo_root
@@ -39,10 +38,10 @@ def looks_like_control_plane_checkout_root(path: Path) -> bool:
 
 
 def resolve_control_plane_checkout_root(
-    start: Optional[Path] = None,
+    start: Path | None = None,
     *,
-    checkout_root_resolver: Optional[Callable[[Path], Path]] = None,
-    canonical_root_resolver: Optional[Callable[[], Path]] = None,
+    checkout_root_resolver: Callable[[Path], Path] | None = None,
+    canonical_root_resolver: Callable[[], Path] | None = None,
 ) -> Path:
     """Resolve the active control-plane checkout root for one command context."""
     start_path = Path(start).expanduser().resolve() if start is not None else Path.cwd().resolve()
@@ -55,7 +54,7 @@ def resolve_control_plane_checkout_root(
 def resolve_control_plane_state_root(
     root: Path,
     *,
-    current_root: Optional[Path] = None,
+    current_root: Path | None = None,
 ) -> Path:
     """Resolve the shared control-plane state root for one checkout context."""
     checkout_root = _resolve_checkout_context_root(root, current_root=current_root)
@@ -70,7 +69,7 @@ def resolve_primary_checkout_root(checkout_root: Path) -> Path:
 def resolve_control_plane_runtime_dir(
     root: Path,
     *,
-    current_root: Optional[Path] = None,
+    current_root: Path | None = None,
 ) -> Path:
     """Resolve the shared control-plane runtime directory under the primary checkout."""
     override = str(os.environ.get('CONTROL_PLANE_RUNTIME_DIR') or '').strip()
@@ -85,7 +84,7 @@ def resolve_control_plane_runtime_dir(
 # ============================================================================
 
 
-def _resolve_checkout_context_root(root: Path, *, current_root: Optional[Path] = None) -> Path:
+def _resolve_checkout_context_root(root: Path, *, current_root: Path | None = None) -> Path:
     if current_root is not None:
         current_candidate = Path(current_root).expanduser().resolve()
         if looks_like_control_plane_checkout_root(current_candidate):

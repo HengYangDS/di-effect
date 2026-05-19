@@ -14,8 +14,7 @@ mutation.
 import argparse
 import json
 import sys
-from typing import Optional
-from typing import Sequence
+from collections.abc import Sequence
 
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
@@ -34,52 +33,10 @@ from di_effect_tooling.repo.transition_packs.readiness.projection import (
 )
 
 # ============================================================================
-# Types and Constants
+# Definition Support
 # ============================================================================
 
 _DEFAULT_COMMAND_NAME = build_command_plane_tool_text('repo.transition.readiness')
-
-# ============================================================================
-# Public API
-# ============================================================================
-
-
-def main(
-    args: Optional[Sequence[str]] = None,
-    *,
-    command_name: str = _DEFAULT_COMMAND_NAME,
-) -> int:
-    """Run the transition readiness command."""
-    namespace = _parser(command_name).parse_args(list(args or ()))
-    payload = (
-        transition_readiness_capsule_payload(
-            rail=namespace.rail or '',
-            pack_id=namespace.pack or '',
-            slice_id=namespace.slice or '',
-        )
-        if namespace.capsule
-        else transition_readiness_payload(
-            rail=namespace.rail or '',
-            pack_id=namespace.pack or '',
-        )
-    )
-    if namespace.output == 'summary':
-        lines = (
-            transition_readiness_capsule_summary_lines(payload)
-            if namespace.capsule
-            else transition_readiness_summary_lines(payload)
-        )
-        sys.stdout.write('\n'.join(lines))
-        sys.stdout.write('\n')
-    else:
-        sys.stdout.write(json.dumps(payload, indent=2, sort_keys=True))
-        sys.stdout.write('\n')
-    if namespace.pack and not (payload.get('packs') or payload.get('pack_refs')):
-        return 1
-    if namespace.slice and payload.get('status') == 'warning':
-        return 1
-    return 0
-
 
 # ============================================================================
 # Private Helpers
@@ -116,3 +73,45 @@ def _parser(command_name: str) -> argparse.ArgumentParser:
         help='Output format.',
     )
     return parser
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main(
+    args: Sequence[str] | None = None,
+    *,
+    command_name: str = _DEFAULT_COMMAND_NAME,
+) -> int:
+    """Run the transition readiness command."""
+    namespace = _parser(command_name).parse_args(list(args or ()))
+    payload = (
+        transition_readiness_capsule_payload(
+            rail=namespace.rail or '',
+            pack_id=namespace.pack or '',
+            slice_id=namespace.slice or '',
+        )
+        if namespace.capsule
+        else transition_readiness_payload(
+            rail=namespace.rail or '',
+            pack_id=namespace.pack or '',
+        )
+    )
+    if namespace.output == 'summary':
+        lines = (
+            transition_readiness_capsule_summary_lines(payload)
+            if namespace.capsule
+            else transition_readiness_summary_lines(payload)
+        )
+        sys.stdout.write('\n'.join(lines))
+        sys.stdout.write('\n')
+    else:
+        sys.stdout.write(json.dumps(payload, indent=2, sort_keys=True))
+        sys.stdout.write('\n')
+    if namespace.pack and not (payload.get('packs') or payload.get('pack_refs')):
+        return 1
+    if namespace.slice and payload.get('status') == 'warning':
+        return 1
+    return 0

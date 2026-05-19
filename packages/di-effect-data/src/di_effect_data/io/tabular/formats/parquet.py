@@ -9,8 +9,6 @@ Boundary: Does not manage storage locations or runtime dependency policy.
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 import di_effect_data.io.tabular.dependencies as tabular_dependencies
 from di_effect_core.exceptions.resolution.optional import DependencyError
 from di_effect_core.normalize.strings import normalize_non_empty_str
@@ -24,9 +22,9 @@ from di_effect_core.optional.core import require_callable
 def read_parquet(  # noqa: C901
     path: str,
     *,
-    pandas_module: Optional[object] = None,
-    polars_module: Optional[object] = None,
-    arrow_module: Optional[object] = None,
+    pandas_module: object | None = None,
+    polars_module: object | None = None,
+    arrow_module: object | None = None,
     **kwargs: object,
 ) -> object:
     """Read a parquet dataset using pandas, polars, or pyarrow."""
@@ -72,9 +70,9 @@ def write_parquet(
     data: object,
     path: str,
     *,
-    pandas_module: Optional[object] = None,
-    polars_module: Optional[object] = None,
-    arrow_module: Optional[object] = None,
+    pandas_module: object | None = None,
+    polars_module: object | None = None,
+    arrow_module: object | None = None,
     **kwargs: object,
 ) -> object:
     """Write parquet using dataframe-native methods or pyarrow."""

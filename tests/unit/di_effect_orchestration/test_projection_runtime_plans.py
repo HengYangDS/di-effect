@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
 
 import pytest
 
@@ -37,7 +36,7 @@ class FakeProjectionAdapter:
         """Return adapter manifest metadata."""
         return AdapterManifest(name='fake', adapter_type='orchestration')
 
-    def export(self, source: object, *, export_format: Optional[str] = None) -> object:
+    def export(self, source: object, *, export_format: str | None = None) -> object:
         """Project one compiled source."""
         return {'name': source.plan.name, 'format': export_format or 'payload'}
 

@@ -9,9 +9,8 @@ Boundary: CLI parsing, report writing, and summary rendering only.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Mapping
-from typing import Optional
 from typing import cast
 
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -29,7 +28,7 @@ from di_effect_tooling.repo.task_branch.design_prep_ledger import (
 )
 
 # ============================================================================
-# Types and Constants
+# Definition Support
 # ============================================================================
 
 _DEFAULT_OUTPUT_JSON_PATH = 'var/artifacts/coordination/design_prep_extraction.json'
@@ -47,7 +46,7 @@ app = typer.Typer(
 @app.command()
 def run(
     ctx: typer.Context,
-    design_prep_root: Optional[str] = typer.Option(
+    design_prep_root: str | None = typer.Option(
         None,
         '--design-prep-root',
         help='Explicit design-prep worktree root override.',
@@ -57,13 +56,13 @@ def run(
         '--output-json-path',
         help='JSON report path.',
     ),
-    max_entries: Optional[int] = typer.Option(
+    max_entries: int | None = typer.Option(
         None,
         '--max-entries',
         help='Maximum entry rows to include in the report; negative keeps all rows.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Build a read-only design-prep extraction ledger."""

@@ -5,8 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Tuple
 
 import pytest
 
@@ -62,7 +60,7 @@ def test_text_cache_reuses_file_reads(monkeypatch: pytest.MonkeyPatch, tmp_path:
         encoding: str,
         errors: object = None,
         keepends: bool = False,
-    ) -> Tuple[str, List[str]]:
+    ) -> tuple[str, list[str]]:
         calls.append((path_arg, encoding, errors, keepends))
         return 'temporal\n', ['temporal']
 

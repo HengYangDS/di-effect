@@ -5,8 +5,6 @@
 # ============================================================================
 
 import re
-from typing import Dict
-from typing import Tuple
 
 from di_effect_core.exceptions.configuration.config import ConfigError
 
@@ -14,7 +12,7 @@ from di_effect_core.exceptions.configuration.config import ConfigError
 # Types and Constants
 # ============================================================================
 
-TaskState = Tuple[Dict[str, Dict], Dict[str, object]]
+TaskState = tuple[dict[str, dict], dict[str, object]]
 DONE_STATUSES = {'done', 'closed', 'resolved'}
 
 # ============================================================================

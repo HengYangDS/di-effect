@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Set
 
 import pytest
 
@@ -23,7 +22,7 @@ class _Graph:
     modules = {'pkg.alpha', 'pkg.beta'}
 
     @staticmethod
-    def find_modules_directly_imported_by(module_name: str) -> Set[str]:
+    def find_modules_directly_imported_by(module_name: str) -> set[str]:
         if module_name == 'pkg.alpha':
             return {'pkg.beta'}
         return set()

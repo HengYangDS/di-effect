@@ -4,8 +4,8 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 from unittest.mock import patch
 
 import pytest
@@ -91,30 +91,38 @@ def test_integrate_task_branch_replays_commits_promotes_release_and_pushes(
     def _fake_ref_exists(_root: Path, ref: str) -> bool:
         return ref in {'refs/heads/task/demo', 'refs/heads/master'}
 
-    with patch.object(module, 'ensure_integration_worktree', return_value=bootstrap), patch.object(
-        module,
-        'git_ref_exists',
-        side_effect=_fake_ref_exists,
-    ), patch.object(
-        module,
-        'git_is_dirty',
-        return_value=False,
-    ), patch.object(
-        module,
-        'resolve_authoritative_integration_ref',
-        return_value='origin/dev',
-    ), patch.object(
-        module,
-        'run_command',
-        side_effect=lambda *args, **kwargs: next(commands),
-    ) as run_command, patch.object(
-        module,
-        'evaluate_primary_worktree_branch',
-        return_value=primary_status(primary, primary),
-    ), patch.object(
-        module,
-        'BRANCH_PROMOTION_RELEASE_BRANCHES',
-        ('master',),
+    with (
+        patch.object(module, 'ensure_integration_worktree', return_value=bootstrap),
+        patch.object(
+            module,
+            'git_ref_exists',
+            side_effect=_fake_ref_exists,
+        ),
+        patch.object(
+            module,
+            'git_is_dirty',
+            return_value=False,
+        ),
+        patch.object(
+            module,
+            'resolve_authoritative_integration_ref',
+            return_value='origin/dev',
+        ),
+        patch.object(
+            module,
+            'run_command',
+            side_effect=lambda *args, **kwargs: next(commands),
+        ) as run_command,
+        patch.object(
+            module,
+            'evaluate_primary_worktree_branch',
+            return_value=primary_status(primary, primary),
+        ),
+        patch.object(
+            module,
+            'BRANCH_PROMOTION_RELEASE_BRANCHES',
+            ('master',),
+        ),
     ):
         result = module.integrate_task_branch(
             primary,
@@ -158,15 +166,20 @@ def test_integrate_task_branch_rejects_dirty_integration_worktree(tmp_path: Path
     integration_root = tmp_path / 'di-effect-integration-dev'
     bootstrap = _bootstrap(primary, integration_root)
 
-    with patch.object(module, 'ensure_integration_worktree', return_value=bootstrap), patch.object(
-        module,
-        'git_ref_exists',
-        return_value=True,
-    ), patch.object(
-        module,
-        'git_is_dirty',
-        side_effect=[False, True],
-    ), pytest.raises(RuntimeError, match='Dedicated integration worktree must be clean'):
+    with (
+        patch.object(module, 'ensure_integration_worktree', return_value=bootstrap),
+        patch.object(
+            module,
+            'git_ref_exists',
+            return_value=True,
+        ),
+        patch.object(
+            module,
+            'git_is_dirty',
+            side_effect=[False, True],
+        ),
+        pytest.raises(RuntimeError, match='Dedicated integration worktree must be clean'),
+    ):
         module.integrate_task_branch(primary, source_branch='demo', current_root=primary)
 
 
@@ -182,23 +195,30 @@ def test_integrate_task_branch_rejects_merge_commits_in_source_range(tmp_path: P
         ]
     )
 
-    with patch.object(module, 'ensure_integration_worktree', return_value=bootstrap), patch.object(
-        module,
-        'git_ref_exists',
-        return_value=True,
-    ), patch.object(
-        module,
-        'git_is_dirty',
-        return_value=False,
-    ), patch.object(
-        module,
-        'resolve_authoritative_integration_ref',
-        return_value='origin/dev',
-    ), patch.object(
-        module,
-        'run_command',
-        side_effect=lambda *args, **kwargs: next(commands),
-    ), pytest.raises(RuntimeError, match='merge commits'):
+    with (
+        patch.object(module, 'ensure_integration_worktree', return_value=bootstrap),
+        patch.object(
+            module,
+            'git_ref_exists',
+            return_value=True,
+        ),
+        patch.object(
+            module,
+            'git_is_dirty',
+            return_value=False,
+        ),
+        patch.object(
+            module,
+            'resolve_authoritative_integration_ref',
+            return_value='origin/dev',
+        ),
+        patch.object(
+            module,
+            'run_command',
+            side_effect=lambda *args, **kwargs: next(commands),
+        ),
+        pytest.raises(RuntimeError, match='merge commits'),
+    ):
         module.integrate_task_branch(primary, source_branch='demo', current_root=primary)
 
 
@@ -218,30 +238,38 @@ def test_integrate_task_branch_skips_optional_steps_for_empty_commit_range(
         ]
     )
 
-    with patch.object(module, 'ensure_integration_worktree', return_value=bootstrap), patch.object(
-        module,
-        'git_ref_exists',
-        return_value=True,
-    ), patch.object(
-        module,
-        'git_is_dirty',
-        return_value=False,
-    ), patch.object(
-        module,
-        'resolve_authoritative_integration_ref',
-        return_value='origin/dev',
-    ), patch.object(
-        module,
-        'run_command',
-        side_effect=lambda *args, **kwargs: next(commands),
-    ) as run_command, patch.object(
-        module,
-        'evaluate_primary_worktree_branch',
-        return_value=primary_status(primary, primary),
-    ), patch.object(
-        module,
-        'primary_integration_branch',
-        return_value='dev',
+    with (
+        patch.object(module, 'ensure_integration_worktree', return_value=bootstrap),
+        patch.object(
+            module,
+            'git_ref_exists',
+            return_value=True,
+        ),
+        patch.object(
+            module,
+            'git_is_dirty',
+            return_value=False,
+        ),
+        patch.object(
+            module,
+            'resolve_authoritative_integration_ref',
+            return_value='origin/dev',
+        ),
+        patch.object(
+            module,
+            'run_command',
+            side_effect=lambda *args, **kwargs: next(commands),
+        ) as run_command,
+        patch.object(
+            module,
+            'evaluate_primary_worktree_branch',
+            return_value=primary_status(primary, primary),
+        ),
+        patch.object(
+            module,
+            'primary_integration_branch',
+            return_value='dev',
+        ),
     ):
         result = module.integrate_task_branch(
             primary,
@@ -296,26 +324,33 @@ def test_export_submit_branch_replays_commits_materializes_branch_and_pushes(
         ]
     )
 
-    with patch.object(module, 'ensure_integration_worktree', return_value=bootstrap), patch.object(
-        module,
-        'git_ref_exists',
-        return_value=True,
-    ), patch.object(
-        module,
-        'git_is_dirty',
-        return_value=False,
-    ), patch.object(
-        module,
-        'resolve_authoritative_integration_ref',
-        return_value='origin/dev',
-    ), patch.object(
-        module,
-        'run_command',
-        side_effect=lambda *args, **kwargs: next(commands),
-    ) as run_command, patch.object(
-        module,
-        'evaluate_primary_worktree_branch',
-        return_value=primary_status(primary, primary),
+    with (
+        patch.object(module, 'ensure_integration_worktree', return_value=bootstrap),
+        patch.object(
+            module,
+            'git_ref_exists',
+            return_value=True,
+        ),
+        patch.object(
+            module,
+            'git_is_dirty',
+            return_value=False,
+        ),
+        patch.object(
+            module,
+            'resolve_authoritative_integration_ref',
+            return_value='origin/dev',
+        ),
+        patch.object(
+            module,
+            'run_command',
+            side_effect=lambda *args, **kwargs: next(commands),
+        ) as run_command,
+        patch.object(
+            module,
+            'evaluate_primary_worktree_branch',
+            return_value=primary_status(primary, primary),
+        ),
     ):
         result = module.export_submit_branch(
             primary,
@@ -366,26 +401,33 @@ def test_export_submit_branch_uses_custom_remote_submit_branch(tmp_path: Path) -
         ]
     )
 
-    with patch.object(module, 'ensure_integration_worktree', return_value=bootstrap), patch.object(
-        module,
-        'git_ref_exists',
-        return_value=True,
-    ), patch.object(
-        module,
-        'git_is_dirty',
-        return_value=False,
-    ), patch.object(
-        module,
-        'resolve_authoritative_integration_ref',
-        return_value='origin/dev',
-    ), patch.object(
-        module,
-        'run_command',
-        side_effect=lambda *args, **kwargs: next(commands),
-    ), patch.object(
-        module,
-        'evaluate_primary_worktree_branch',
-        return_value=primary_status(primary, primary),
+    with (
+        patch.object(module, 'ensure_integration_worktree', return_value=bootstrap),
+        patch.object(
+            module,
+            'git_ref_exists',
+            return_value=True,
+        ),
+        patch.object(
+            module,
+            'git_is_dirty',
+            return_value=False,
+        ),
+        patch.object(
+            module,
+            'resolve_authoritative_integration_ref',
+            return_value='origin/dev',
+        ),
+        patch.object(
+            module,
+            'run_command',
+            side_effect=lambda *args, **kwargs: next(commands),
+        ),
+        patch.object(
+            module,
+            'evaluate_primary_worktree_branch',
+            return_value=primary_status(primary, primary),
+        ),
     ):
         result = module.export_submit_branch(
             primary,

@@ -10,9 +10,8 @@ Boundary: active binding orchestration only; no instance mutation or waiter logi
 # ============================================================================
 
 import contextvars
+from collections.abc import Iterator
 from contextlib import contextmanager
-from typing import Iterator
-from typing import Optional
 from typing import cast
 
 from di_effect_core.keys.core import NameKey
@@ -25,21 +24,21 @@ from di_effect_core.scope.runtime.session import SessionScopeBinding
 # ============================================================================
 
 REQUEST_SCOPE_CONTEXT_VAR = cast(
-    'contextvars.ContextVar[Optional[ScopeContext]]',
+    'contextvars.ContextVar[ScopeContext | None]',
     contextvars.ContextVar(
         '_request_scope',
         default=None,
     ),
 )
 SESSION_SCOPE_BINDING_VAR = cast(
-    'contextvars.ContextVar[Optional[SessionScopeBinding]]',
+    'contextvars.ContextVar[SessionScopeBinding | None]',
     contextvars.ContextVar(
         '_session_scope',
         default=None,
     ),
 )
 _REQUEST_SCOPE_ID_VAR = cast(
-    'contextvars.ContextVar[Optional[object]]',
+    'contextvars.ContextVar[object | None]',
     contextvars.ContextVar(
         '_request_scope_id',
         default=None,
@@ -51,7 +50,7 @@ _REQUEST_SCOPE_ID_VAR = cast(
 # ============================================================================
 
 
-def current_request_scope_id() -> Optional[object]:
+def current_request_scope_id() -> object | None:
     """Return the current request scope token, if any."""
     token = _REQUEST_SCOPE_ID_VAR.get()
     if token is None:
@@ -59,7 +58,7 @@ def current_request_scope_id() -> Optional[object]:
     return token
 
 
-def current_session_scope_id() -> Optional[object]:
+def current_session_scope_id() -> object | None:
     """Return the current session scope token, if any."""
     binding = SESSION_SCOPE_BINDING_VAR.get()
     if binding is None:

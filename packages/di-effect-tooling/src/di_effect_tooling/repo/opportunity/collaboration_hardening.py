@@ -9,14 +9,11 @@ Boundary: command-surface and hook-binding checks only; opportunity report gener
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
+from datetime import UTC
 from datetime import datetime
-from datetime import timezone
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
 from typing import cast
 
 from di_effect_stdlib.io.text import read_text_lines
@@ -88,10 +85,10 @@ def run_collaboration_hardening(args: RuntimeNamespace) -> int:
 def build_collaboration_hardening_report(
     *,
     root: Path,
-    changed_paths: Optional[Sequence[str]],
+    changed_paths: Sequence[str] | None,
     apply: bool = False,
     refresh_cli_metadata: bool = True,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Build a deterministic collaboration-hardening report."""
     if changed_paths is not None and not _scope_touches(changed_paths):
         findings = [
@@ -106,7 +103,7 @@ def build_collaboration_hardening_report(
         findings = [_registry_finding(), _pre_push_finding(root)]
     return {
         'version': 1,
-        'generated_at': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+        'generated_at': datetime.now(UTC).strftime('%Y-%m-%dT%H:%M:%SZ'),
         'root': str(root),
         'apply': bool(apply),
         'refresh_cli_metadata': bool(refresh_cli_metadata),
@@ -121,11 +118,11 @@ def build_collaboration_hardening_report(
 # ============================================================================
 
 
-def _payload_findings(payload: Mapping[str, object]) -> List[Mapping[str, object]]:
+def _payload_findings(payload: Mapping[str, object]) -> list[Mapping[str, object]]:
     raw_findings = payload.get('findings')
     if not isinstance(raw_findings, list):
         return []
-    findings: List[Mapping[str, object]] = []
+    findings: list[Mapping[str, object]] = []
     for item in raw_findings:
         if isinstance(item, dict):
             findings.append(cast(Mapping[str, object], item))
@@ -140,7 +137,7 @@ def _summary_count(value: object) -> int:
     return 0
 
 
-def _registry_finding() -> Dict[str, object]:
+def _registry_finding() -> dict[str, object]:
     spec = resolve_command_plane_command_spec_for_tool(_TOOL_ID)
     if spec is None:
         return _finding('command_plane_registration', 'open', f'missing tool id: {_TOOL_ID}')
@@ -157,7 +154,7 @@ def _registry_finding() -> Dict[str, object]:
     )
 
 
-def _pre_push_finding(root: Path) -> Dict[str, object]:
+def _pre_push_finding(root: Path) -> dict[str, object]:
     path = root / _PRE_PUSH_PATH
     if not path.is_file():
         return _finding('pre_push_binding', 'open', f'missing path: {_PRE_PUSH_PATH.as_posix()}')
@@ -190,7 +187,7 @@ def _scope_touches(changed_paths: Sequence[str]) -> bool:
     )
 
 
-def _summary(findings: Sequence[Mapping[str, object]]) -> Dict[str, int]:
+def _summary(findings: Sequence[Mapping[str, object]]) -> dict[str, int]:
     summary = {'pass': 0, 'fixed': 0, 'open': 0, 'error': 0}
     for item in findings:
         status = str(item.get('status', 'error'))
@@ -198,5 +195,5 @@ def _summary(findings: Sequence[Mapping[str, object]]) -> Dict[str, int]:
     return summary
 
 
-def _finding(rule_id: str, status: str, details: str) -> Dict[str, object]:
+def _finding(rule_id: str, status: str, details: str) -> dict[str, object]:
     return {'id': rule_id, 'status': status, 'details': details}

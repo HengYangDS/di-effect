@@ -5,8 +5,6 @@
 # ============================================================================
 
 from io import BytesIO
-from typing import Dict
-from typing import Tuple
 
 import pytest
 
@@ -30,10 +28,10 @@ class _FakeBody:
 
 
 class _FakeS3Client:
-    def __init__(self, store: Dict[Tuple[str, str], bytes]) -> None:
+    def __init__(self, store: dict[tuple[str, str], bytes]) -> None:
         self.store = store
 
-    def get_object(self, *, Bucket: str, Key: str) -> Dict[str, object]:  # noqa: N803
+    def get_object(self, *, Bucket: str, Key: str) -> dict[str, object]:  # noqa: N803
         return {'Body': _FakeBody(self.store[(Bucket, Key)])}
 
     def put_object(self, *, Bucket: str, Key: str, Body: bytes) -> None:  # noqa: N803
@@ -49,7 +47,7 @@ class _FakeOssObject:
 
 
 class _FakeOssBucket:
-    def __init__(self, store: Dict[str, bytes]) -> None:
+    def __init__(self, store: dict[str, bytes]) -> None:
         self.store = store
 
     def get_object(self, key: str) -> _FakeOssObject:
@@ -60,7 +58,7 @@ class _FakeOssBucket:
 
 
 class _FakeFTP:
-    store: Dict[str, bytes] = {}
+    store: dict[str, bytes] = {}
 
     def connect(self, host: str, port: int, timeout: object = None) -> None:
         self._host = host
@@ -87,7 +85,7 @@ class _FakeFTP:
 
 
 class _MemoryHandle:
-    def __init__(self, store: Dict[str, bytes], path: str, mode: str) -> None:
+    def __init__(self, store: dict[str, bytes], path: str, mode: str) -> None:
         self._store = store
         self._path = path
         self._mode = mode
@@ -110,7 +108,7 @@ class _MemoryHandle:
 
 class _FakeSftpClient:
     def __init__(self) -> None:
-        self.store: Dict[str, bytes] = {}
+        self.store: dict[str, bytes] = {}
 
     def open(self, path: str, mode: str) -> _MemoryHandle:
         return _MemoryHandle(self.store, path, mode)
@@ -126,8 +124,8 @@ class _FakeSftpClient:
 
 def test_object_store_io_roundtrip() -> None:
     s3_store = {('bucket', 'orders.csv'): b'order_id,amount\n1,10\n'}
-    oss_store: Dict[str, bytes] = {}
-    ftp_store: Dict[str, bytes] = {}
+    oss_store: dict[str, bytes] = {}
+    ftp_store: dict[str, bytes] = {}
     _FakeFTP.store = ftp_store
     sftp_client = _FakeSftpClient()
 

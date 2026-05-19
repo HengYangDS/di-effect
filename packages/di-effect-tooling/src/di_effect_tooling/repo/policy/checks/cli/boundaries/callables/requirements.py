@@ -10,10 +10,8 @@ Boundary: scans package source files and emits check reports only; no mutation.
 # ============================================================================
 
 import re
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from di_effect_stdlib.io.text import read_lines
@@ -44,27 +42,27 @@ CHECK_DESCRIPTION = 'Enforce require_callable usage in adapters/plugins.'
 
 
 def _iter_targets(root: Path) -> Iterable[Path]:
-    targets: List[Path] = []
+    targets: list[Path] = []
     for package_dir in iter_package_dirs(root):
         for filename in _TARGET_FILENAMES:
             targets.extend(iter_paths_by_glob(package_dir, [filename]))
     return targets
 
 
-def _scan_file(path: Path) -> List[Tuple[int, str]]:
+def _scan_file(path: Path) -> list[tuple[int, str]]:
     try:
         lines = read_lines(path, encoding='utf-8')
     except UnicodeDecodeError:
         lines = read_lines(path, encoding='utf-8', errors='ignore')
-    hits: List[Tuple[int, str]] = []
+    hits: list[tuple[int, str]] = []
     for idx, line in enumerate(lines, start=1):
         if _CALLABLE_PATTERN.search(line):
             hits.append((idx, line.rstrip()))
     return hits
 
 
-def _collect_issues(root: Path) -> List[str]:
-    issues: List[str] = []
+def _collect_issues(root: Path) -> list[str]:
+    issues: list[str] = []
     for path in _iter_targets(root):
         for line_no, line in _scan_file(path):
             issues.append(f'{path.relative_to(root).as_posix()}:{line_no}: {line}')
@@ -72,7 +70,7 @@ def _collect_issues(root: Path) -> List[str]:
 
 
 # ============================================================================
-# Module State
+# Main
 # ============================================================================
 
 main = RootIssueCheck(

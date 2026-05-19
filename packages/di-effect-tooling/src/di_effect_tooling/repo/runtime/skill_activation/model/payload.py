@@ -9,15 +9,9 @@ Boundary: contract projection and manifest I/O only; scope authority and reporti
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
-from typing import Union
 
 from di_effect_core.normalize.projection.execution import project_mapping
 from di_effect_core.normalize.projection.mapping import mapping_payload
@@ -90,14 +84,14 @@ _POLICY_META_FIELDS = (
 # ============================================================================
 
 
-def resolve_activation_payload(root: Path, *, paths: Sequence[object]) -> Dict[str, object]:
+def resolve_activation_payload(root: Path, *, paths: Sequence[object]) -> dict[str, object]:
     """Resolve the canonical activation payload for one repo-relative path set."""
     contract = load_contract_payload(root)
     normalized_paths = activation_scope_paths(paths)
     raw_rows = contract.get('skills')
     rows = raw_rows if isinstance(raw_rows, tuple) else ()
-    matched_paths: Set[str] = set()
-    skills: List[Dict[str, object]] = []
+    matched_paths: set[str] = set()
+    skills: list[dict[str, object]] = []
     for row in rows:
         if not isinstance(row, Mapping):
             continue
@@ -127,8 +121,8 @@ def materialize_activation_manifest(
     root: Path,
     *,
     paths: Sequence[object],
-    output_path: Union[str, Path],
-) -> Tuple[Dict[str, object], str]:
+    output_path: str | Path,
+) -> tuple[dict[str, object], str]:
     """Resolve and persist one canonical activation payload for the provided scope."""
     normalized_paths = activation_scope_paths(paths)
     issues = collect_contract_issues(root, paths=normalized_paths)
@@ -146,9 +140,9 @@ def materialize_activation_manifest(
 def load_activation_payload(
     root: Path,
     *,
-    manifest_path: Optional[Union[str, Path]] = None,
-    env: Optional[Mapping[str, str]] = None,
-) -> Optional[Dict[str, object]]:
+    manifest_path: str | Path | None = None,
+    env: Mapping[str, str] | None = None,
+) -> dict[str, object] | None:
     """Load one optional activation payload from manifest path or env."""
     return load_bound_manifest_payload(
         root,
@@ -158,7 +152,7 @@ def load_activation_payload(
     )
 
 
-def normalize_activation_payload(raw_payload: Mapping[str, object]) -> Dict[str, object]:
+def normalize_activation_payload(raw_payload: Mapping[str, object]) -> dict[str, object]:
     """Normalize one activation payload mapping and rebuild summary fields."""
     schema_version = raw_payload.get('schema_version')
     if schema_version != SKILL_ACTIVATION_SCHEMA_VERSION:
@@ -170,8 +164,8 @@ def normalize_activation_payload(raw_payload: Mapping[str, object]) -> Dict[str,
     skills_raw = raw_payload.get('skills', [])
     if not isinstance(skills_raw, list):
         raise TypeError('skills must be a list')
-    skills: List[Dict[str, object]] = []
-    matched_paths: Set[str] = set()
+    skills: list[dict[str, object]] = []
+    matched_paths: set[str] = set()
     for index, raw_skill in enumerate(skills_raw):
         if not isinstance(raw_skill, Mapping):
             raise TypeError(f'skills[{index}] must be a mapping')
@@ -203,8 +197,8 @@ def _activation_manifest_spec() -> ManifestBindingSpec:
 
 def _default_activation_manifest_path(
     root: Path,
-    env: Optional[Mapping[str, str]],
-) -> Optional[Path]:
+    env: Mapping[str, str] | None,
+) -> Path | None:
     return resolve_active_skill_manifest_path(root, env=env, require_file=False)
 
 
@@ -212,7 +206,7 @@ def _contract_activation_skill_row(
     row: Mapping[str, object],
     *,
     matched_paths: Sequence[str],
-) -> Dict[str, object]:
+) -> dict[str, object]:
     return project_mapping(
         {
             **dict(row),
@@ -226,7 +220,7 @@ def _normalized_activation_skill_row(
     raw_skill: Mapping[str, object],
     *,
     index: int,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     name = text_token(raw_skill.get('name'))
     if not name:
         raise ValueError(f'skills[{index}].name must be non-empty')
@@ -234,7 +228,7 @@ def _normalized_activation_skill_row(
     if not isinstance(priority, int) or priority <= 0:
         raise ValueError(f'skills[{index}].priority must be a positive integer')
     matched = normalize_paths(_path_values(raw_skill.get('matched_paths')))
-    skill_row: Dict[str, object] = {
+    skill_row: dict[str, object] = {
         'name': name,
         'priority': priority,
         'matched_paths': list(matched),
@@ -255,10 +249,10 @@ def _path_values(value: object) -> Sequence[object]:
     return ()
 
 
-def _string_key_mapping(raw: object) -> Dict[str, object]:
+def _string_key_mapping(raw: object) -> dict[str, object]:
     if not isinstance(raw, Mapping):
         raise TypeError('activation payload item must be a mapping')
-    normalized: Dict[str, object] = {}
+    normalized: dict[str, object] = {}
     for key, value in raw.items():
         if not isinstance(key, str):
             raise TypeError('activation payload mapping keys must be strings')
@@ -266,7 +260,7 @@ def _string_key_mapping(raw: object) -> Dict[str, object]:
     return normalized
 
 
-def _require_payload_string_list(value: object, *, field: str) -> Tuple[str, ...]:
+def _require_payload_string_list(value: object, *, field: str) -> tuple[str, ...]:
     if not isinstance(value, list):
         raise TypeError(f'{field} must be a list[str]')
     items = normalize_str_sequence((str(raw) for raw in value), field=field)
@@ -275,7 +269,7 @@ def _require_payload_string_list(value: object, *, field: str) -> Tuple[str, ...
     return items
 
 
-def _normalized_policy_meta(meta_raw: object) -> Dict[str, object]:
+def _normalized_policy_meta(meta_raw: object) -> dict[str, object]:
     return project_mapping(mapping_payload(meta_raw), _POLICY_META_FIELDS)
 
 
@@ -287,7 +281,7 @@ def _build_activation_payload(
     skills: Sequence[Mapping[str, object]],
     matched_paths: Sequence[object],
     unmatched_paths: Sequence[object],
-) -> Dict[str, object]:
+) -> dict[str, object]:
     sorted_skills = sorted(
         skills,
         key=lambda row: (
@@ -299,7 +293,7 @@ def _build_activation_payload(
     normalized_path_rows = normalize_paths(normalized_paths)
     normalized_unmatched_paths = normalize_paths(unmatched_paths)
     normalized_matched_paths = normalize_paths(matched_paths)
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'schema_version': SKILL_ACTIVATION_SCHEMA_VERSION,
         'policy_path': normalize_repo_path(text_token(policy_path) or POLICY_PATH.as_posix())
         or POLICY_PATH.as_posix(),

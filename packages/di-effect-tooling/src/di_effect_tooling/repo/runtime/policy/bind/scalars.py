@@ -10,9 +10,6 @@ Boundary: namespace binding only; no file loading or cross-table schema validati
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_bool
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_float
@@ -25,11 +22,11 @@ from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
 
 
 def bind_string_fields(
-    namespace: Dict[str, object],
-    table: Dict[str, object],
+    namespace: dict[str, object],
+    table: dict[str, object],
     *,
     section: str,
-    bindings: Tuple[Tuple[str, str], ...],
+    bindings: tuple[tuple[str, str], ...],
 ) -> None:
     """Bind required string fields from one policy table into one namespace."""
     for target_name, key in bindings:
@@ -37,11 +34,11 @@ def bind_string_fields(
 
 
 def bind_path_fields(
-    namespace: Dict[str, object],
-    table: Dict[str, object],
+    namespace: dict[str, object],
+    table: dict[str, object],
     *,
     section: str,
-    bindings: Tuple[Tuple[str, str], ...],
+    bindings: tuple[tuple[str, str], ...],
 ) -> None:
     """Bind required normalized path-string fields from one policy table."""
     for target_name, key in bindings:
@@ -53,11 +50,11 @@ def bind_path_fields(
 
 
 def bind_path_object_fields(
-    namespace: Dict[str, object],
-    table: Dict[str, object],
+    namespace: dict[str, object],
+    table: dict[str, object],
     *,
     section: str,
-    bindings: Tuple[Tuple[str, str], ...],
+    bindings: tuple[tuple[str, str], ...],
 ) -> None:
     """Bind required normalized path fields as ``Path`` objects."""
     for target_name, key in bindings:
@@ -71,11 +68,11 @@ def bind_path_object_fields(
 
 
 def bind_bool_fields(
-    namespace: Dict[str, object],
-    table: Dict[str, object],
+    namespace: dict[str, object],
+    table: dict[str, object],
     *,
     section: str,
-    bindings: Tuple[Tuple[str, str], ...],
+    bindings: tuple[tuple[str, str], ...],
 ) -> None:
     """Bind required boolean fields from one policy table."""
     for target_name, key in bindings:
@@ -83,11 +80,11 @@ def bind_bool_fields(
 
 
 def bind_int_fields(
-    namespace: Dict[str, object],
-    table: Dict[str, object],
+    namespace: dict[str, object],
+    table: dict[str, object],
     *,
     section: str,
-    bindings: Tuple[Tuple[str, str, Optional[int]], ...],
+    bindings: tuple[tuple[str, str, int | None], ...],
 ) -> None:
     """Bind required integer fields from one policy table."""
     for target_name, key, minimum in bindings:
@@ -99,11 +96,11 @@ def bind_int_fields(
 
 
 def bind_float_fields(
-    namespace: Dict[str, object],
-    table: Dict[str, object],
+    namespace: dict[str, object],
+    table: dict[str, object],
     *,
     section: str,
-    bindings: Tuple[Tuple[str, str, Optional[float], Optional[float]], ...],
+    bindings: tuple[tuple[str, str, float | None, float | None], ...],
 ) -> None:
     """Bind required float-like fields from one policy table."""
     for target_name, key, minimum, maximum in bindings:

@@ -4,12 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Set
-from typing import Tuple
+from collections.abc import Mapping
 from typing import cast
 
 from di_effect_core.exceptions.configuration.config import ConfigError
@@ -38,10 +33,10 @@ from di_effect_tooling.mcp.runtime.configuration.schema.requirements import requ
 # ============================================================================
 
 
-def normalize_catalog_servers(value: object) -> Dict[str, Dict[str, object]]:
+def normalize_catalog_servers(value: object) -> dict[str, dict[str, object]]:
     """Normalize raw concrete server metadata into a stable mapping."""
     payload = require_mapping(value, key='servers')
-    servers: Dict[str, Dict[str, object]] = {}
+    servers: dict[str, dict[str, object]] = {}
     for raw_server_id, raw_server in payload.items():
         server_id = require_non_empty_str(raw_server_id, key='servers').lower()
         if server_id in servers:
@@ -51,7 +46,7 @@ def normalize_catalog_servers(value: object) -> Dict[str, Dict[str, object]]:
             server_mapping.get('source_server', server_id),
             key='servers.source_server',
         ).lower()
-        payload_mapping: Dict[str, object] = {}
+        payload_mapping: dict[str, object] = {}
         for key, raw_value in server_mapping.items():
             if key in CATALOG_SERVER_RESERVED_KEYS:
                 continue
@@ -75,11 +70,11 @@ def normalize_catalog_servers(value: object) -> Dict[str, Dict[str, object]]:
 def normalize_catalog_components(
     value: object,
     *,
-    servers: Optional[Mapping[str, Dict[str, object]]] = None,
-) -> Dict[str, Dict[str, object]]:
+    servers: Mapping[str, dict[str, object]] | None = None,
+) -> dict[str, dict[str, object]]:
     """Normalize raw catalog component metadata into a stable mapping."""
     payload = require_mapping(value, key='components')
-    components: Dict[str, Dict[str, object]] = {}
+    components: dict[str, dict[str, object]] = {}
     for component_name, raw_component in payload.items():
         component = require_non_empty_str(component_name, key='components').lower()
         if component in components:
@@ -126,13 +121,13 @@ def _normalize_component_exports(  # noqa: C901
     value: object,
     *,
     component: str,
-    servers: Optional[Mapping[str, Dict[str, object]]],
-) -> Tuple[Dict[str, object], ...]:
+    servers: Mapping[str, dict[str, object]] | None,
+) -> tuple[dict[str, object], ...]:
     payload = require_mapping(value, key='components.exports')
-    exports: List[Dict[str, object]] = []
-    seen_ids: Set[str] = set()
-    seen_export_names: Set[str] = set()
-    seen_source_servers: Set[str] = set()
+    exports: list[dict[str, object]] = []
+    seen_ids: set[str] = set()
+    seen_export_names: set[str] = set()
+    seen_source_servers: set[str] = set()
     for raw_export_id, raw_export in payload.items():
         export_id = require_non_empty_str(raw_export_id, key='components.exports').lower()
         if export_id in seen_ids:
@@ -282,11 +277,11 @@ def _validate_server_payload(
         )
 
 
-def _derive_override_names(exports: Tuple[Dict[str, object], ...]) -> List[str]:
-    names: List[str] = []
-    seen: Set[str] = set()
+def _derive_override_names(exports: tuple[dict[str, object], ...]) -> list[str]:
+    names: list[str] = []
+    seen: set[str] = set()
     for export in exports:
-        replaces = cast(Tuple[str, ...], export['replaces'])
+        replaces = cast(tuple[str, ...], export['replaces'])
         if not replaces:
             continue
         export_name = cast(str, export['export_name'])
@@ -298,12 +293,12 @@ def _derive_override_names(exports: Tuple[Dict[str, object], ...]) -> List[str]:
 
 
 def _validate_component_references(  # noqa: C901
-    components: Mapping[str, Dict[str, object]],
+    components: Mapping[str, dict[str, object]],
     *,
-    servers: Optional[Mapping[str, Dict[str, object]]],
+    servers: Mapping[str, dict[str, object]] | None,
 ) -> None:
-    export_index: Dict[str, Dict[str, str]] = {}
-    resource_index: Dict[str, str] = {}
+    export_index: dict[str, dict[str, str]] = {}
+    resource_index: dict[str, str] = {}
     for component_name, component in components.items():
         resource = cast(str, component['resource'])
         resource_owner = resource_index.get(resource)
@@ -316,7 +311,7 @@ def _validate_component_references(  # noqa: C901
                 owner=resource_owner,
             )
         resource_index[resource] = component_name
-        for export in cast(Tuple[Dict[str, object], ...], component['exports']):
+        for export in cast(tuple[dict[str, object], ...], component['exports']):
             export_id = cast(str, export['id'])
             export_owner = export_index.get(export_id)
             if export_owner is not None:
@@ -341,10 +336,10 @@ def _validate_component_references(  # noqa: C901
                 'export_name': cast(str, export['export_name']),
             }
     for component_name, component in components.items():
-        for export in cast(Tuple[Dict[str, object], ...], component['exports']):
+        for export in cast(tuple[dict[str, object], ...], component['exports']):
             export_id = cast(str, export['id'])
             export_name = cast(str, export['export_name'])
-            for replaced_id in cast(Tuple[str, ...], export['replaces']):
+            for replaced_id in cast(tuple[str, ...], export['replaces']):
                 target = export_index.get(replaced_id)
                 if target is None:
                     raise ConfigError(

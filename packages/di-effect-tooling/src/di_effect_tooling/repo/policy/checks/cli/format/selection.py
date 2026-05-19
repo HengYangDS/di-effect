@@ -9,10 +9,6 @@ Boundary: CLI option binding and report emission only; inspection logic lives in
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Optional
-from typing import Tuple
-
 from di_effect_tooling.cli.reporting.checks.lifecycle.changed_scope import changed_scope_check_main
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.report import emit_structured_check_outcome
@@ -81,7 +77,7 @@ def _run_format_selection_check(args: ChangedScopeCliArgs) -> int:
     return _emit_result(result, changed_only=args.changed_only)
 
 
-def _render_allowed_prefix_bullets() -> List[str]:
+def _render_allowed_prefix_bullets() -> list[str]:
     bullets = []
     for ext, prefixes in sorted(EXT_ALLOWLIST.items()):
         prefix_list = ', '.join(sorted(prefixes)) if prefixes else '(none)'
@@ -89,11 +85,11 @@ def _render_allowed_prefix_bullets() -> List[str]:
     return bullets
 
 
-def _render_allowed_root_file_bullets() -> List[str]:
+def _render_allowed_root_file_bullets() -> list[str]:
     return [str(name) for name in sorted(ROOT_ALLOWED_FILES)]
 
 
-def _render_scope_label(*, changed_only: bool, scope_paths: Optional[Tuple[str, ...]]) -> str:
+def _render_scope_label(*, changed_only: bool, scope_paths: tuple[str, ...] | None) -> str:
     if not changed_only:
         return 'full'
     return f'changed ({len(scope_paths or ())} file(s))'
@@ -103,7 +99,7 @@ def _failure_report_sections(
     result: FormatSelectionCheckResult,
     *,
     changed_only: bool,
-) -> List[dict]:
+) -> list[dict]:
     issue_total = (
         len(result.violations)
         + len(result.json_violations)

@@ -11,11 +11,8 @@ Boundary: transport tokens plus raw env reads only; authority semantics live els
 
 import json
 import os
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Mapping
+from collections.abc import Sequence
 from typing import cast
 
 # ============================================================================
@@ -36,7 +33,7 @@ GOVERNANCE_FACTS_CHANGED_SCOPE_AUTHORITY = 'governance_facts'
 
 
 def governance_facts_manifest_value(
-    env: Optional[Mapping[str, str]] = None,
+    env: Mapping[str, str] | None = None,
 ) -> str:
     """Return the normalized governance-facts manifest env value."""
     env_mapping = os.environ if env is None else env
@@ -44,7 +41,7 @@ def governance_facts_manifest_value(
 
 
 def active_skill_manifest_value(
-    env: Optional[Mapping[str, str]] = None,
+    env: Mapping[str, str] | None = None,
 ) -> str:
     """Return the normalized active-skill manifest env value."""
     env_mapping = os.environ if env is None else env
@@ -52,8 +49,8 @@ def active_skill_manifest_value(
 
 
 def active_skill_names(
-    env: Optional[Mapping[str, str]] = None,
-) -> Tuple[str, ...]:
+    env: Mapping[str, str] | None = None,
+) -> tuple[str, ...]:
     """Return the active-skill names as ordered normalized tokens."""
     env_mapping = os.environ if env is None else env
     return tuple(
@@ -64,15 +61,15 @@ def active_skill_names(
 
 
 def active_skill_obligations(
-    env: Optional[Mapping[str, object]] = None,
-) -> Dict[str, Tuple[str, ...]]:
+    env: Mapping[str, object] | None = None,
+) -> dict[str, tuple[str, ...]]:
     """Return active-skill obligations parsed from one canonical JSON env payload."""
     env_mapping = os.environ if env is None else env
     return _normalized_obligations(env_mapping.get(ACTIVE_SKILL_OBLIGATIONS_ENV, ''))
 
 
 def changed_scope_authority_value(
-    env: Optional[Mapping[str, str]] = None,
+    env: Mapping[str, str] | None = None,
 ) -> str:
     """Return the normalized changed-scope authority env value."""
     env_mapping = os.environ if env is None else env
@@ -85,8 +82,8 @@ def encode_policy_scoped_target_paths(paths: Sequence[object]) -> str:
 
 
 def policy_scoped_target_paths(
-    env: Optional[Mapping[str, object]] = None,
-) -> Tuple[str, ...]:
+    env: Mapping[str, object] | None = None,
+) -> tuple[str, ...]:
     """Return active policy scoped-target file paths from the env payload."""
     env_mapping = os.environ if env is None else env
     return _normalized_json_text_tuple(env_mapping.get(POLICY_SCOPED_TARGETS_ENV, ''))
@@ -101,7 +98,7 @@ def _normalized_token(value: object) -> str:
     return str(value or '').strip()
 
 
-def _normalized_obligations(value: object) -> Dict[str, Tuple[str, ...]]:
+def _normalized_obligations(value: object) -> dict[str, tuple[str, ...]]:
     raw_mapping = _decoded_mapping(value)
     if raw_mapping is None:
         return {}
@@ -113,7 +110,7 @@ def _normalized_obligations(value: object) -> Dict[str, Tuple[str, ...]]:
     }
 
 
-def _decoded_mapping(value: object) -> Optional[Mapping[str, object]]:
+def _decoded_mapping(value: object) -> Mapping[str, object] | None:
     if isinstance(value, Mapping):
         return cast(Mapping[str, object], value)
     token = _normalized_token(value)
@@ -129,7 +126,7 @@ def _decoded_mapping(value: object) -> Optional[Mapping[str, object]]:
     return {str(key): value for key, value in payload_mapping.items()}
 
 
-def _normalized_json_text_tuple(value: object) -> Tuple[str, ...]:
+def _normalized_json_text_tuple(value: object) -> tuple[str, ...]:
     if isinstance(value, list):
         return _normalized_text_tuple(value)
     token = _normalized_token(value)
@@ -144,7 +141,7 @@ def _normalized_json_text_tuple(value: object) -> Tuple[str, ...]:
     return _normalized_text_tuple(payload)
 
 
-def _normalized_text_tuple(values: object) -> Tuple[str, ...]:
+def _normalized_text_tuple(values: object) -> tuple[str, ...]:
     if not isinstance(values, list):
         return ()
     return tuple(token for token in (_normalized_token(value) for value in values) if token)

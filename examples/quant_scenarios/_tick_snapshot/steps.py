@@ -4,9 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Iterable
-from typing import List
+from collections.abc import Iterable
 
 from di_effect_data.pipeline.dsl.steps import step
 from examples.quant_scenarios._tick_snapshot.types import Row
@@ -17,13 +15,13 @@ from examples.quant_scenarios._tick_snapshot.types import Row
 
 
 @step(inputs=('ticks', 'snapshots'), outputs=('micro_features',))
-def compute_micro_features(ticks: Iterable[Row], snapshots: Iterable[Row]) -> List[Row]:
+def compute_micro_features(ticks: Iterable[Row], snapshots: Iterable[Row]) -> list[Row]:
     """Compute microstructure features from ticks and snapshots."""
-    snapshot_index: Dict[str, Row] = {}
+    snapshot_index: dict[str, Row] = {}
     for row in snapshots:
         snapshot_index[str(row['symbol'])] = row
 
-    output: List[Row] = []
+    output: list[Row] = []
     for tick in ticks:
         symbol = str(tick['symbol'])
         snap = snapshot_index.get(symbol)

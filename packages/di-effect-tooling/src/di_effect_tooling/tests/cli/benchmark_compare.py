@@ -14,9 +14,6 @@ Usage:
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Tuple
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -112,7 +109,7 @@ def run(
 # ============================================================================
 
 
-def _load_results(path: Path) -> Dict:
+def _load_results(path: Path) -> dict:
     if not path.exists():
         raise CLIError(
             f'Results not found: {path}',
@@ -122,8 +119,8 @@ def _load_results(path: Path) -> Dict:
     return load_json_mapping(path)
 
 
-def _extract_benchmarks(data: Dict) -> Dict[str, float]:
-    results: Dict[str, float] = {}
+def _extract_benchmarks(data: dict) -> dict[str, float]:
+    results: dict[str, float] = {}
     for bench in data.get('benchmarks', []):
         name = bench['name']
         # pytest-benchmark stores times in seconds
@@ -134,13 +131,13 @@ def _extract_benchmarks(data: Dict) -> Dict[str, float]:
 
 
 def _compare_results(
-    current: Dict[str, float],
-    baseline: Dict[str, float],
+    current: dict[str, float],
+    baseline: dict[str, float],
     threshold: float,
-) -> Tuple[List[Dict], List[Dict], List[Dict]]:
-    regressions: List[Dict] = []
-    improvements: List[Dict] = []
-    unchanged: List[Dict] = []
+) -> tuple[list[dict], list[dict], list[dict]]:
+    regressions: list[dict] = []
+    improvements: list[dict] = []
+    unchanged: list[dict] = []
 
     for name, current_time in current.items():
         if name not in baseline:
@@ -170,7 +167,7 @@ def _compare_results(
 
 
 def _print_results(
-    regressions: List[Dict], improvements: List[Dict], unchanged: List[Dict]
+    regressions: list[dict], improvements: list[dict], unchanged: list[dict]
 ) -> None:
     emit_line('\n' + '=' * 80)
     emit_line('BENCHMARK COMPARISON')

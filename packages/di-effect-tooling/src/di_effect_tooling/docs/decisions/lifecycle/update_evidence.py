@@ -10,7 +10,6 @@ Boundary: update-command input validation only; steady-state ledger parsing live
 # ============================================================================
 
 from pathlib import Path
-from typing import List
 
 from di_effect_tooling.docs.decisions.ledger.evidence import evidence_requirement_findings
 from di_effect_tooling.docs.decisions.ledger.guardrails import authoring_guardrail_findings
@@ -34,9 +33,9 @@ def update_evidence_quality_findings(
     root: Path,
     record_path: Path,
     record_text: str,
-) -> List[str]:
+) -> list[str]:
     """Return update-command findings for authority delta and evidence inputs."""
-    findings: List[str] = []
+    findings: list[str] = []
     findings.extend(
         authoring_guardrail_findings(f'{record_id}: --authority-delta', authority_delta)
     )
@@ -83,7 +82,7 @@ def _cli_authority_delta_findings(
     record_id: str,
     change_class: str,
     authority_delta: str,
-) -> List[str]:
+) -> list[str]:
     findings = authority_delta_findings(
         f'{record_id}: --authority-delta',
         change_class,

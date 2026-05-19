@@ -9,9 +9,7 @@ Boundary: No IO or emission side effects.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_data.metadata.registry.catalog import MetadataRegistry
@@ -27,17 +25,17 @@ def build_ir_envelope(
     spec: PipelineSpec,
     *,
     pipeline_hash: str,
-    query_logical_hash: Optional[str] = None,
-    query_physical_hash: Optional[str] = None,
-    engine_target: Optional[str] = None,
-    engine_version: Optional[str] = None,
-    profile: Optional[str] = 'base',
-    registry: Optional[MetadataRegistry] = None,
-    extra: Optional[Mapping[str, object]] = None,
+    query_logical_hash: str | None = None,
+    query_physical_hash: str | None = None,
+    engine_target: str | None = None,
+    engine_version: str | None = None,
+    profile: str | None = 'base',
+    registry: MetadataRegistry | None = None,
+    extra: Mapping[str, object] | None = None,
 ) -> Mapping[str, object]:
     """Build an IR audit envelope payload."""
     registry = registry or DEFAULT_METADATA_REGISTRY
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'pipeline.ir.hash': normalize_non_empty_str(pipeline_hash, field='pipeline.ir.hash'),
         'policy.profile': normalize_non_empty_str(profile or 'base', field='policy.profile'),
         'policy.registry.version': normalize_non_empty_str(

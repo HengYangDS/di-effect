@@ -10,12 +10,8 @@ Boundary: Pure local filesystem metadata and content hashing only; no cache pers
 # ============================================================================
 
 import os
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_core.runtime.fingerprints.content import digest_chunks
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
@@ -31,7 +27,7 @@ _WINDOWS_LONG_PATH_THRESHOLD = 248
 # ============================================================================
 
 
-def path_stat_token(path: Path, *, label: Optional[str] = None) -> Optional[str]:
+def path_stat_token(path: Path, *, label: str | None = None) -> str | None:
     """Return one deterministic stat token for a path, or ``None`` when unavailable."""
     resolved = resolve_fingerprint_path(path)
     try:
@@ -47,8 +43,8 @@ def path_stat_token(path: Path, *, label: Optional[str] = None) -> Optional[str]
 def path_stat_tokens(
     paths: Iterable[Path],
     *,
-    label: Optional[str] = None,
-) -> Optional[Tuple[str, ...]]:
+    label: str | None = None,
+) -> tuple[str, ...] | None:
     """Return stat tokens for every path, or ``None`` when any path is unavailable."""
     tokens = []
     for path in paths:
@@ -60,10 +56,10 @@ def path_stat_tokens(
 
 
 def append_path_stat_tokens(
-    tokens: List[str],
+    tokens: list[str],
     paths: Iterable[Path],
     *,
-    label: Optional[str] = None,
+    label: str | None = None,
 ) -> bool:
     """Append stat tokens to a token list, returning ``False`` when any path is unavailable."""
     stat_tokens = path_stat_tokens(paths, label=label)
@@ -76,8 +72,8 @@ def append_path_stat_tokens(
 def path_stat_fingerprint(
     paths: Iterable[Path],
     *,
-    label: Optional[str] = None,
-) -> Optional[str]:
+    label: str | None = None,
+) -> str | None:
     """Return a fingerprint for path stat tokens, or ``None`` when unavailable."""
     tokens = path_stat_tokens(paths, label=label)
     if tokens is None:
@@ -85,7 +81,7 @@ def path_stat_fingerprint(
     return fingerprint_tokens(tokens)
 
 
-def file_content_digest(path: Path, *, chunk_size: int = 1024 * 1024) -> Optional[str]:
+def file_content_digest(path: Path, *, chunk_size: int = 1024 * 1024) -> str | None:
     """Return a SHA256 digest for file contents, or ``None`` when the file cannot be read."""
     try:
         with path.open('rb') as handle:
@@ -95,9 +91,9 @@ def file_content_digest(path: Path, *, chunk_size: int = 1024 * 1024) -> Optiona
     return digest
 
 
-def file_content_digests(paths: Iterable[Path]) -> Optional[Dict[str, str]]:
+def file_content_digests(paths: Iterable[Path]) -> dict[str, str] | None:
     """Return content digests keyed by path, or ``None`` when any file cannot be read."""
-    digests: Dict[str, str] = {}
+    digests: dict[str, str] = {}
     for path in paths:
         if not path.is_file():
             return None

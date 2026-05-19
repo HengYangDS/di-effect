@@ -10,13 +10,9 @@ import re
 import shlex
 import shutil
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 from typing import cast
 from xml.etree import ElementTree as StdlibElementTree
 
@@ -79,11 +75,17 @@ _DEFAULTS = test_run_args.test_run_defaults(
     kernel_convergence_close_first=False,
     basetemp=None,
 )
-_OPTIONS = test_run_args.test_run_cli_options(_DEFAULTS)
+
 _REPORT_ROOT_REL = Path('var') / 'reports' / 'tests'
 _ADDOPTS_ENV = 'DI_EFFECT_TEST_ADDOPTS'
 _ALLURE_ANALYTICS_ENV = 'ALLURE_NO_ANALYTICS'
 _NATURAL_TOKEN_PATTERN = re.compile(r'(\d+)')
+
+# ============================================================================
+# Definition Support
+# ============================================================================
+
+_OPTIONS = test_run_args.test_run_cli_options(_DEFAULTS)
 
 # ============================================================================
 # CLI
@@ -99,7 +101,7 @@ app = typer.Typer(
 @app.command()
 def run(
     ctx: typer.Context,
-    pytest_args: Optional[List[str]] = _OPTIONS.pytest_args,
+    pytest_args: list[str] | None = _OPTIONS.pytest_args,
     verbose_output: bool = _OPTIONS.verbose_output,
     skip_registry_sync: bool = _OPTIONS.skip_registry_sync,
     allure: bool = _OPTIONS.allure,
@@ -110,24 +112,24 @@ def run(
     report_name: str = _OPTIONS.report_name,
     no_report: bool = _OPTIONS.no_report,
     no_coverage: bool = _OPTIONS.no_coverage,
-    coverage_json: Optional[str] = _OPTIONS.coverage_json,
-    coverage_xml: Optional[str] = _OPTIONS.coverage_xml,
-    cov_fail_under: Optional[float] = _OPTIONS.cov_fail_under,
+    coverage_json: str | None = _OPTIONS.coverage_json,
+    coverage_xml: str | None = _OPTIONS.coverage_xml,
+    cov_fail_under: float | None = _OPTIONS.cov_fail_under,
     cov_epsilon: float = _OPTIONS.cov_epsilon,
     no_cov_fail: bool = _OPTIONS.no_cov_fail,
-    junit_xml: Optional[str] = _OPTIONS.junit_xml,
-    workers: Optional[int] = _OPTIONS.workers,
-    maxfail: Optional[int] = _OPTIONS.maxfail,
-    durations: Optional[int] = _OPTIONS.durations,
+    junit_xml: str | None = _OPTIONS.junit_xml,
+    workers: int | None = _OPTIONS.workers,
+    maxfail: int | None = _OPTIONS.maxfail,
+    durations: int | None = _OPTIONS.durations,
     fast: bool = _OPTIONS.fast,
     kernel_convergence_close_first: bool = _OPTIONS.kernel_convergence_close_first,
-    env_file: Optional[str] = _OPTIONS.env_file,
+    env_file: str | None = _OPTIONS.env_file,
     no_env_file: bool = _OPTIONS.no_env_file,
-    basetemp: Optional[str] = _OPTIONS.basetemp,
-    evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
-    evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    basetemp: str | None = _OPTIONS.basetemp,
+    evidence_dir: str | None = EVIDENCE_DIR_OPTION,
+    evidence_tag: str | None = EVIDENCE_TAG_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the di-effect test suite with reporting hooks."""
@@ -145,7 +147,7 @@ def run(
 # ============================================================================
 
 
-def _normalize_remainder(raw_args: List[str]) -> List[str]:
+def _normalize_remainder(raw_args: list[str]) -> list[str]:
     remainder = list(raw_args)
     if remainder and remainder[0] == 'run':
         remainder = remainder[1:]
@@ -154,7 +156,7 @@ def _normalize_remainder(raw_args: List[str]) -> List[str]:
     return remainder
 
 
-def _run_command(command: List[str], env: dict, cwd: Path, evidence: EvidenceSession) -> int:
+def _run_command(command: list[str], env: dict, cwd: Path, evidence: EvidenceSession) -> int:
     return make_evidence_execute(evidence)(command, env, cwd)
 
 
@@ -163,7 +165,7 @@ def _validate_evidence_options(args: object) -> None:
     validate_evidence_options(runtime_args.evidence_dir, runtime_args.evidence_tag)
 
 
-def _prepare_report_env(args: RuntimeNamespace, env: dict, root: Path) -> Optional[Path]:
+def _prepare_report_env(args: RuntimeNamespace, env: dict, root: Path) -> Path | None:
     report_root = configure_test_report(args, env, root)
     if args.allure:
         env['DI_EFFECT_ALLURE_RESULTS_DIR'] = args.allure_results_dir
@@ -174,11 +176,11 @@ def _prepare_report_env(args: RuntimeNamespace, env: dict, root: Path) -> Option
 
 def _run_pytest_suite(
     args: RuntimeNamespace,
-    remainder: List[str],
+    remainder: list[str],
     root: Path,
     env: dict,
     evidence: EvidenceSession,
-    report_root: Optional[Path],
+    report_root: Path | None,
 ) -> int:
     pytest_args, artifacts = _build_pytest_args(args, remainder, root, report_root)
     if artifacts.get('junit_xml'):
@@ -209,7 +211,7 @@ def _run_allure_suite(
     )
 
 
-def _resolve_allure_command(root: Path) -> Optional[List[str]]:
+def _resolve_allure_command(root: Path) -> list[str] | None:
     env_command = _resolve_allure_command_from_env()
     if env_command is not None:
         return env_command
@@ -219,7 +221,7 @@ def _resolve_allure_command(root: Path) -> Optional[List[str]]:
     return _resolve_allure_command_from_tools(root)
 
 
-def _resolve_allure_command_from_env() -> Optional[List[str]]:
+def _resolve_allure_command_from_env() -> list[str] | None:
     env_override = os.environ.get('ALLURE_BIN', '').strip()
     if not env_override:
         return None
@@ -232,7 +234,7 @@ def _resolve_allure_command_from_env() -> Optional[List[str]]:
     return None
 
 
-def _resolve_allure_command_from_tools(root: Path) -> Optional[List[str]]:
+def _resolve_allure_command_from_tools(root: Path) -> list[str] | None:
     candidates = [
         (_natural_name_key(candidate.parent.parent.name), root_priority, candidate)
         for root_priority, tools_root in (
@@ -247,10 +249,10 @@ def _resolve_allure_command_from_tools(root: Path) -> Optional[List[str]]:
     return [str(candidate)]
 
 
-def _allure_tool_candidates(tools_root: Path) -> List[Path]:
+def _allure_tool_candidates(tools_root: Path) -> list[Path]:
     if not tools_root.exists():
         return []
-    candidates: List[Path] = []
+    candidates: list[Path] = []
     for entry in sorted(tools_root.iterdir(), key=lambda path: _natural_name_key(path.name)):
         if not entry.is_dir():
             continue
@@ -262,13 +264,13 @@ def _allure_tool_candidates(tools_root: Path) -> List[Path]:
     return candidates
 
 
-def _allure_executable_names() -> Tuple[str, str]:
+def _allure_executable_names() -> tuple[str, str]:
     if platform.system() == 'Windows':
         return 'allure.bat', 'allure'
     return 'allure', 'allure.bat'
 
 
-def _natural_name_key(name: str) -> List[Tuple[int, Any]]:
+def _natural_name_key(name: str) -> list[tuple[int, Any]]:
     return [
         (0, int(part)) if part.isdigit() else (1, part.lower())
         for part in _NATURAL_TOKEN_PATTERN.split(name)
@@ -303,7 +305,7 @@ def _write_allure_environment(results_dir: Path, root: Path) -> None:
 
 
 def _write_allure_executor(results_dir: Path, root: Path) -> None:
-    payload: Dict[str, Optional[str]] = {
+    payload: dict[str, str | None] = {
         'name': os.environ.get('CI_JOB_NAME')
         or os.environ.get('USERNAME')
         or os.environ.get('USER')
@@ -350,7 +352,7 @@ def _run_allure_report(
     root: Path,
     evidence: EvidenceSession,
     *,
-    command_runner: Callable[[List[str], dict, Path, EvidenceSession], int],
+    command_runner: Callable[[list[str], dict, Path, EvidenceSession], int],
 ) -> int:
     evidence.emit('Generating Allure report...')
     allure_cmd = _resolve_allure_command(root)
@@ -378,30 +380,30 @@ def _run_allure_report(
     return 0
 
 
-def _load_cov_config(root: Path) -> Tuple[Optional[float], Optional[int]]:
+def _load_cov_config(root: Path) -> tuple[float | None, int | None]:
     policy = load_testing_policy(root)
     return policy.coverage_fail_under, policy.coverage_precision
 
 
-def _resolve_cov_fail_under(args: RuntimeNamespace, root: Path) -> Optional[float]:
+def _resolve_cov_fail_under(args: RuntimeNamespace, root: Path) -> float | None:
     if args.cov_fail_under is not None:
         return float(args.cov_fail_under)
     fail_under, _ = _load_cov_config(root)
     return fail_under
 
 
-def _resolve_cov_precision(root: Path) -> Optional[int]:
+def _resolve_cov_precision(root: Path) -> int | None:
     _, precision = _load_cov_config(root)
     return precision
 
 
-def _resolve_report_root(report_root: Optional[Path], root: Path) -> Path:
+def _resolve_report_root(report_root: Path | None, root: Path) -> Path:
     return report_root if report_root is not None else root / _REPORT_ROOT_REL
 
 
 def _resolve_coverage_xml_path(
     args: RuntimeNamespace,
-    report_root: Optional[Path],
+    report_root: Path | None,
     root: Path,
 ) -> Path:
     if args.coverage_xml:
@@ -409,7 +411,7 @@ def _resolve_coverage_xml_path(
     return _resolve_report_root(report_root, root) / 'coverage.xml'
 
 
-def _read_coverage_percent(path: Path) -> Optional[float]:
+def _read_coverage_percent(path: Path) -> float | None:
     if not path.exists():
         return None
     try:
@@ -428,7 +430,7 @@ def _read_coverage_percent(path: Path) -> Optional[float]:
 def _enforce_coverage_threshold(
     args: RuntimeNamespace,
     root: Path,
-    report_root: Optional[Path],
+    report_root: Path | None,
     evidence: EvidenceSession,
 ) -> int:
     if args.no_coverage or args.no_cov_fail:
@@ -503,7 +505,7 @@ def _load_suite_runtime_env(
     )
 
 
-def _load_pytest_addopts(root: Path) -> Optional[str]:
+def _load_pytest_addopts(root: Path) -> str | None:
     if _ADDOPTS_ENV in os.environ:
         return os.environ.get(_ADDOPTS_ENV)
     return load_testing_policy(root).pytest_addopts
@@ -521,7 +523,7 @@ def _strip_addopts(
     strip_basetemp: bool,
 ) -> str:
     tokens = shlex.split(addopts)
-    cleaned: List[str] = []
+    cleaned: list[str] = []
     skip_next = False
     for arg in tokens:
         if skip_next:
@@ -546,7 +548,7 @@ def _strip_addopts(
     return ' '.join(shlex.quote(arg) for arg in cleaned)
 
 
-def _base_pytest_args(args: RuntimeNamespace, remainder: List[str]) -> List[str]:
+def _base_pytest_args(args: RuntimeNamespace, remainder: list[str]) -> list[str]:
     pytest_args = list(args.pytest_args or [])
     if remainder:
         pytest_args.extend(remainder)
@@ -558,8 +560,8 @@ def _base_pytest_args(args: RuntimeNamespace, remainder: List[str]) -> List[str]
 def _apply_addopts_overrides(
     args: RuntimeNamespace,
     root: Path,
-    pytest_args: List[str],
-) -> List[str]:
+    pytest_args: list[str],
+) -> list[str]:
     strip_cov = args.no_coverage
     strip_xdist = args.workers is not None or args.allure
     strip_basetemp = True
@@ -587,8 +589,8 @@ def _apply_addopts_overrides(
 def _apply_basetemp(
     args: RuntimeNamespace,
     report_root: Path,
-    pytest_args: List[str],
-) -> List[str]:
+    pytest_args: list[str],
+) -> list[str]:
     if args.basetemp is None and platform.system() == 'Windows':
         return pytest_args
     basetemp = (
@@ -598,7 +600,7 @@ def _apply_basetemp(
     return ['--basetemp', str(basetemp), *pytest_args]
 
 
-def _apply_allure_pytest_args(args: RuntimeNamespace, pytest_args: List[str]) -> List[str]:
+def _apply_allure_pytest_args(args: RuntimeNamespace, pytest_args: list[str]) -> list[str]:
     if not args.allure:
         return pytest_args
     results_dir = Path(args.allure_results_dir)
@@ -611,9 +613,9 @@ def _apply_allure_pytest_args(args: RuntimeNamespace, pytest_args: List[str]) ->
 def _apply_output_args(
     args: RuntimeNamespace,
     report_root: Path,
-    pytest_args: List[str],
+    pytest_args: list[str],
     *,
-    artifacts: Dict[str, Optional[str]],
+    artifacts: dict[str, str | None],
 ) -> None:
     junit_xml = str(args.junit_xml or report_root / 'junit.xml')
     coverage_json = None if args.no_coverage or not args.coverage_json else str(args.coverage_json)
@@ -642,7 +644,7 @@ def _apply_output_args(
         artifacts[key] = str(configured_path)
 
 
-def _apply_control_args(args: RuntimeNamespace, pytest_args: List[str]) -> None:
+def _apply_control_args(args: RuntimeNamespace, pytest_args: list[str]) -> None:
     controls = (
         (not args.no_coverage, ('--cov-fail-under', '0')),
         (args.workers is not None, ('-n', str(args.workers))),
@@ -657,16 +659,16 @@ def _apply_control_args(args: RuntimeNamespace, pytest_args: List[str]) -> None:
 
 def _build_pytest_args(
     args: RuntimeNamespace,
-    remainder: List[str],
+    remainder: list[str],
     root: Path,
-    report_root: Optional[Path],
-) -> Tuple[List[str], Dict[str, Optional[str]]]:
+    report_root: Path | None,
+) -> tuple[list[str], dict[str, str | None]]:
     pytest_args = _base_pytest_args(args, remainder)
     pytest_args = _apply_addopts_overrides(args, root, pytest_args)
     resolved_report_root = _resolve_report_root(report_root, root)
     pytest_args = _apply_basetemp(args, resolved_report_root, pytest_args)
     pytest_args = _apply_allure_pytest_args(args, pytest_args)
-    artifacts: Dict[str, Optional[str]] = {
+    artifacts: dict[str, str | None] = {
         'junit_xml': None,
         'coverage_xml': None,
         'coverage_json': None,
@@ -676,7 +678,7 @@ def _build_pytest_args(
     return pytest_args, artifacts
 
 
-def _run_test_suite(args: RuntimeNamespace, remainder: List[str]) -> int:
+def _run_test_suite(args: RuntimeNamespace, remainder: list[str]) -> int:
     root = repo_root()
     evidence = EvidenceSession.from_args(
         root=root,

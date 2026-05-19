@@ -9,12 +9,9 @@ Boundary: package inventory access plus CLI/check error translation only.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
 
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.runtime_support.entrypoint import CLIError
@@ -33,7 +30,7 @@ PACKAGE_METADATA_ERROR_EXIT_CODE = 2
 # ============================================================================
 
 
-def collect_package_records_or_raise(root: Optional[Path] = None) -> List[PackageRecord]:
+def collect_package_records_or_raise(root: Path | None = None) -> list[PackageRecord]:
     """Return strict package records or raise the original metadata error."""
     return collect_package_records_strict(root)
 
@@ -41,8 +38,8 @@ def collect_package_records_or_raise(root: Optional[Path] = None) -> List[Packag
 def collect_package_records_or_emit_check_error(
     title: str,
     *,
-    root: Optional[Path] = None,
-) -> Optional[List[PackageRecord]]:
+    root: Path | None = None,
+) -> list[PackageRecord] | None:
     """Return strict package records or emit one stable check error."""
     try:
         return collect_package_records_or_raise(root=root)
@@ -53,7 +50,7 @@ def collect_package_records_or_emit_check_error(
 
 def package_module_roots(packages: Sequence[PackageRecord]) -> Mapping[str, Path]:
     """Return existing package module roots keyed by import package name."""
-    roots: Dict[str, Path] = {}
+    roots: dict[str, Path] = {}
     for package in packages:
         module_name = str(getattr(package, 'module_name', '') or '').strip()
         module_path = getattr(package, 'module_path', None)
@@ -64,10 +61,10 @@ def package_module_roots(packages: Sequence[PackageRecord]) -> Mapping[str, Path
 
 def collect_package_records_or_raise_cli_error(
     *,
-    root: Optional[Path] = None,
-    message_prefix: Optional[str] = None,
-    hint: Optional[str] = None,
-) -> List[PackageRecord]:
+    root: Path | None = None,
+    message_prefix: str | None = None,
+    hint: str | None = None,
+) -> list[PackageRecord]:
     """Return strict package records or raise one stable CLI error."""
     try:
         return collect_package_records_or_raise(root=root)
@@ -82,7 +79,7 @@ def collect_package_records_or_raise_cli_error(
 def resolve_package_records_or_raise(
     packages: Sequence[PackageRecord],
     selections: Sequence[str],
-) -> List[PackageRecord]:
+) -> list[PackageRecord]:
     """Return resolved package records or raise the original selection error."""
     return resolve_package_records(packages, list(selections))
 
@@ -91,7 +88,7 @@ def resolve_package_records_or_emit_check_error(
     title: str,
     packages: Sequence[PackageRecord],
     selections: Sequence[str],
-) -> Optional[List[PackageRecord]]:
+) -> list[PackageRecord] | None:
     """Return resolved package records or emit one stable selection error."""
     try:
         return resolve_package_records_or_raise(packages, selections)
@@ -104,9 +101,9 @@ def resolve_package_records_or_raise_cli_error(
     packages: Sequence[PackageRecord],
     selections: Sequence[str],
     *,
-    message_prefix: Optional[str] = None,
-    hint: Optional[str] = None,
-) -> List[PackageRecord]:
+    message_prefix: str | None = None,
+    hint: str | None = None,
+) -> list[PackageRecord]:
     """Return resolved package records or raise one stable CLI error."""
     try:
         return resolve_package_records_or_raise(packages, selections)
@@ -123,7 +120,7 @@ def resolve_package_records_or_raise_cli_error(
 # ============================================================================
 
 
-def _format_cli_message(message_prefix: Optional[str], exc: Exception) -> str:
+def _format_cli_message(message_prefix: str | None, exc: Exception) -> str:
     message = str(exc)
     prefix = str(message_prefix or '').strip()
     if not prefix:

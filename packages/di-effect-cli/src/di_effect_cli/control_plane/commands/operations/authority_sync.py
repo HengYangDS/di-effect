@@ -10,8 +10,6 @@ Boundary: provider readiness and command reporting only; no legacy sync runtime.
 # Imports
 # ============================================================================
 
-from typing import Dict
-
 from di_effect_cli.control_plane.core.worktree import checkout_single_writer_error
 from di_effect_cli.control_plane.io.output import emit_json
 from di_effect_cli.control_plane.io.output import fail
@@ -66,7 +64,7 @@ def run_project(args: RuntimeNamespace) -> int:
 # ============================================================================
 
 
-def _projection_unavailable_payload(authority_status: Dict[str, object]) -> Dict[str, object]:
+def _projection_unavailable_payload(authority_status: dict[str, object]) -> dict[str, object]:
     """Return the structured failure payload for retired authority projection."""
     return {
         'status': 'unavailable',

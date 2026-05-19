@@ -9,7 +9,6 @@ import runpy
 import sys
 from pathlib import Path
 from typing import Any
-from typing import Dict
 
 import pytest
 
@@ -27,7 +26,7 @@ DOCS_CONF_PATH = resolve_repo_root(Path(__file__)) / 'docs' / 'conf.py'
 # ============================================================================
 
 
-def _load_docs_conf(monkeypatch: pytest.MonkeyPatch) -> Dict[str, Any]:
+def _load_docs_conf(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     sphinx_mod = module_double('sphinx')
     deprecation_mod = module_double('sphinx.deprecation')
 

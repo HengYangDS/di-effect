@@ -9,9 +9,6 @@ Boundary: CLI option binding and host-env delegation only; changed-surface aggre
 # Imports
 # ============================================================================
 
-from typing import Optional
-from typing import Tuple
-
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.checks.report import emit_check_success
 from di_effect_tooling.cli.reporting.output import emit_report
@@ -57,8 +54,8 @@ app = typer.Typer(
 @app.command()
 def run(
     ctx: typer.Context,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the OpenSpec spec-delta gate."""
@@ -79,7 +76,7 @@ def run(
 # ============================================================================
 
 
-def _gate_issues(surface_aggregate: OpenSpecChangedSurfaceAggregate) -> Tuple[str, ...]:
+def _gate_issues(surface_aggregate: OpenSpecChangedSurfaceAggregate) -> tuple[str, ...]:
     return render_spec_findings(surface_aggregate.changed_spec_aggregate.blocking_findings) + (
         render_change_findings(surface_aggregate.changed_change_aggregate.blocking_findings)
     )
@@ -87,7 +84,7 @@ def _gate_issues(surface_aggregate: OpenSpecChangedSurfaceAggregate) -> Tuple[st
 
 def _routing_diagnostics(
     surface_aggregate: OpenSpecChangedSurfaceAggregate,
-) -> Tuple[Tuple[str, ...], Tuple[str, ...]]:
+) -> tuple[tuple[str, ...], tuple[str, ...]]:
     governance_issues = tuple(
         render_routing_findings(surface_aggregate.routing_surface_aggregate.governance_findings)
     )
@@ -99,7 +96,7 @@ def _routing_diagnostics(
 
 def _render_validation_failure_report(
     surface_aggregate: OpenSpecChangedSurfaceAggregate,
-    issues: Tuple[str, ...],
+    issues: tuple[str, ...],
 ) -> str:
     surface = surface_aggregate.surface
     governance_issues, routing_issues = _routing_diagnostics(surface_aggregate)

@@ -10,8 +10,6 @@ Boundary: Pure helpers; no I/O beyond env lookup.
 # ============================================================================
 
 import os
-from typing import List
-from typing import Optional
 
 from di_effect_cli.control_plane.core.constants import TASK_ID_RE
 from di_effect_core.normalize.tokens.sequences.text import text_tokens
@@ -21,22 +19,22 @@ from di_effect_core.normalize.tokens.sequences.text import text_tokens
 # ============================================================================
 
 
-def get_agent_id(args: object) -> Optional[str]:
+def get_agent_id(args: object) -> str | None:
     """Return the agent id from args or environment."""
     agent = getattr(args, 'agent', None)
     return agent or os.environ.get('AGENT_ID')
 
 
-def validate_task_id(task_id: str) -> Optional[str]:
+def validate_task_id(task_id: str) -> str | None:
     """Validate a task identifier string."""
     if not TASK_ID_RE.match(task_id):
         return 'Invalid task id. Use lowercase letters, digits, dash, or underscore.'
     return None
 
 
-def normalize_task_ids(value: object, *, strict: bool = False) -> List[str]:
+def normalize_task_ids(value: object, *, strict: bool = False) -> list[str]:
     """Normalize one task-id collection from CLI or event payloads."""
-    normalized: List[str] = []
+    normalized: list[str] = []
     for token in text_tokens(value, split_commas=True):
         error = validate_task_id(token)
         if error:
@@ -47,9 +45,9 @@ def normalize_task_ids(value: object, *, strict: bool = False) -> List[str]:
     return normalized
 
 
-def normalize_context_refs(value: object) -> List[str]:
+def normalize_context_refs(value: object) -> list[str]:
     """Normalize one context-ref collection from CLI or event payloads."""
-    normalized: List[str] = []
+    normalized: list[str] = []
     seen = set()
     for item in text_tokens(value, split_commas=True):
         token = item.replace('\\', '/')

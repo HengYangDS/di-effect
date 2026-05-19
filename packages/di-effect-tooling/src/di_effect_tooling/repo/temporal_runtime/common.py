@@ -10,7 +10,6 @@ Boundary: local artifact I/O only; Temporal service orchestration remains in con
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
 
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
 from di_effect_stdlib.config.loaders.formats.jsonl.append import append_jsonl_mapping
@@ -39,7 +38,7 @@ def normalize_token(value: str, *, default: str) -> str:
     return normalized or default
 
 
-def write_report(path: Path, payload: Dict[str, object]) -> None:
+def write_report(path: Path, payload: dict[str, object]) -> None:
     """Write one deterministic JSON report."""
     write_json_document(
         path,
@@ -51,6 +50,6 @@ def write_report(path: Path, payload: Dict[str, object]) -> None:
     )
 
 
-def append_event(path: Path, payload: Dict[str, object]) -> None:
+def append_event(path: Path, payload: dict[str, object]) -> None:
     """Append one deterministic JSONL event row."""
     append_jsonl_mapping(path, payload, ensure_ascii=True, sort_keys=True, ensure_parent=True)

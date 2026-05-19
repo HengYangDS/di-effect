@@ -13,10 +13,7 @@ Boundary: DolphinScheduler admin credential bootstrap only; stack lifecycle stay
 import json
 import sys
 import time
-from typing import Dict
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Sequence
 from typing import cast
 from urllib import error
 from urllib import parse
@@ -52,8 +49,8 @@ def _normalize_base_url(raw: str) -> str:
 
 
 def _post_form(
-    url: str, payload: Dict[str, object], headers: Optional[Dict[str, str]] = None
-) -> Dict[str, object]:
+    url: str, payload: dict[str, object], headers: dict[str, str] | None = None
+) -> dict[str, object]:
     url = _validate_http_url(url)
     data = parse.urlencode(payload).encode('utf-8')
     req = request.Request(url, data=data, headers=headers or {})  # noqa: S310
@@ -69,7 +66,7 @@ def _post_form(
         return {'raw': body}
 
 
-def _get_json(url: str, headers: Optional[Dict[str, str]] = None) -> Dict[str, object]:
+def _get_json(url: str, headers: dict[str, str] | None = None) -> dict[str, object]:
     url = _validate_http_url(url)
     req = request.Request(url, headers=headers or {})  # noqa: S310
     with request.urlopen(req, timeout=10) as resp:  # noqa: S310
@@ -80,7 +77,7 @@ def _get_json(url: str, headers: Optional[Dict[str, str]] = None) -> Dict[str, o
         return {'raw': body}
 
 
-def _is_success(payload: Dict[str, object]) -> bool:
+def _is_success(payload: dict[str, object]) -> bool:
     if payload.get('success') is True:
         return True
     return payload.get('code') == 0
@@ -93,7 +90,7 @@ def _validate_http_url(url: str) -> str:
     return url
 
 
-def _is_auth_error(payload: Dict[str, object]) -> bool:
+def _is_auth_error(payload: dict[str, object]) -> bool:
     code = payload.get('code')
     if code in (10013, '10013'):
         return True
@@ -101,9 +98,9 @@ def _is_auth_error(payload: Dict[str, object]) -> bool:
     return 'password error' in message or 'user name or password error' in message
 
 
-def _extract_token(payload: Dict[str, object]) -> Optional[str]:
+def _extract_token(payload: dict[str, object]) -> str | None:
     raw_data = payload.get('data')
-    data = cast(Dict[str, object], raw_data) if isinstance(raw_data, dict) else {}
+    data = cast(dict[str, object], raw_data) if isinstance(raw_data, dict) else {}
     for key in ('token', 'sessionId', 'session_id', 'session'):
         value = data.get(key)
         if value:
@@ -111,9 +108,9 @@ def _extract_token(payload: Dict[str, object]) -> Optional[str]:
     return None
 
 
-def _extract_user_id(payload: Dict[str, object]) -> Optional[int]:
+def _extract_user_id(payload: dict[str, object]) -> int | None:
     raw_data = payload.get('data')
-    data = cast(Dict[str, object], raw_data) if isinstance(raw_data, dict) else {}
+    data = cast(dict[str, object], raw_data) if isinstance(raw_data, dict) else {}
     for key in ('userId', 'user_id', 'id'):
         value = data.get(key)
         if isinstance(value, int):
@@ -133,8 +130,8 @@ def _coerce_int(raw: object, default: int) -> int:
 
 def _try_login(
     base_url: str, username: str, password: str
-) -> Tuple[Optional[str], Optional[int], Dict[str, object]]:
-    payload: Dict[str, object] = {'userName': username, 'userPassword': password}
+) -> tuple[str | None, int | None, dict[str, object]]:
+    payload: dict[str, object] = {'userName': username, 'userPassword': password}
     response = _post_form(f'{base_url}/login', payload)
     if not _is_success(response):
         return None, None, response
@@ -156,9 +153,9 @@ def _update_password(  # noqa: PLR0913 - explicit API params
     state: int,
     queue: str,
     time_zone: str,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     headers = {token_header: token}
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'id': admin_id,
         'userName': username,
         'userPassword': new_password,
@@ -179,7 +176,7 @@ def _update_password(  # noqa: PLR0913 - explicit API params
 
 
 def main(  # noqa: C901 - explicit bootstrap flow
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
     command_name: str = build_command_plane_tool_text('tools.dolphinscheduler.bootstrap-admin'),
 ) -> int:
@@ -215,7 +212,7 @@ def main(  # noqa: C901 - explicit bootstrap flow
         'on',
     }
 
-    last_error: Optional[Exception] = None
+    last_error: Exception | None = None
     for attempt in range(1, retries + 1):
         try:
             token, _, _ = _try_login(base_url, username, new_password)
@@ -236,7 +233,7 @@ def main(  # noqa: C901 - explicit bootstrap flow
             user_info = _get_json(f'{base_url}/users/get-user-info', headers={token_header: token})
             raw_user_payload = user_info.get('data')
             user_payload = (
-                cast(Dict[str, object], raw_user_payload)
+                cast(dict[str, object], raw_user_payload)
                 if isinstance(raw_user_payload, dict)
                 else {}
             )

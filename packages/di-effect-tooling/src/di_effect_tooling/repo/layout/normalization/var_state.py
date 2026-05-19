@@ -11,8 +11,6 @@ Boundary: filesystem normalization only; layout validation stays in the var-layo
 
 import shutil
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 from di_effect_tooling.artifacts.policy import VAR_POLICY
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -47,8 +45,8 @@ app = typer.Typer(
 def run(
     ctx: typer.Context,
     apply: bool = typer.Option(False, '--apply', help='Move non-canonical state.'),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Normalize non-canonical ``var/`` layout state."""
@@ -66,7 +64,7 @@ def _run(args: object) -> int:
     if not var_root.exists():
         emit_line('No var/ directory found.')
         return 0
-    actions: List[str] = []
+    actions: list[str] = []
     apply_changes = bool(getattr(args, 'apply', False))
     _normalize_venv_alias(var_root, actions, apply=apply_changes)
     _normalize_tools_root(var_root, actions, apply=apply_changes)
@@ -82,7 +80,7 @@ def _run(args: object) -> int:
     return 0 if apply_changes else 1
 
 
-def _normalize_venv_alias(var_root: Path, actions: List[str], *, apply: bool) -> None:
+def _normalize_venv_alias(var_root: Path, actions: list[str], *, apply: bool) -> None:
     source = var_root / 'venv'
     if not source.exists():
         return
@@ -94,7 +92,7 @@ def _normalize_venv_alias(var_root: Path, actions: List[str], *, apply: bool) ->
     )
 
 
-def _normalize_tools_root(var_root: Path, actions: List[str], *, apply: bool) -> None:
+def _normalize_tools_root(var_root: Path, actions: list[str], *, apply: bool) -> None:
     tools_root = var_root / TOOLS_STATE_DIRNAME
     if not tools_root.is_dir():
         return
@@ -106,7 +104,7 @@ def _normalize_tools_root(var_root: Path, actions: List[str], *, apply: bool) ->
         _move_or_record(entry, destination, actions, apply=apply)
 
 
-def _normalize_var_root(var_root: Path, actions: List[str], *, apply: bool) -> None:
+def _normalize_var_root(var_root: Path, actions: list[str], *, apply: bool) -> None:
     canonical = frozenset(VAR_POLICY.canonical_dirs)
     for entry in sorted(var_root.iterdir()):
         if entry.name in canonical:
@@ -115,7 +113,7 @@ def _normalize_var_root(var_root: Path, actions: List[str], *, apply: bool) -> N
         _move_or_record(entry, destination, actions, apply=apply)
 
 
-def _move_or_record(source: Path, destination: Path, actions: List[str], *, apply: bool) -> None:
+def _move_or_record(source: Path, destination: Path, actions: list[str], *, apply: bool) -> None:
     actions.append(f'MOVE {source} -> {destination}')
     if not apply:
         return

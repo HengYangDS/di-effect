@@ -9,9 +9,8 @@ Boundary: CLI option binding and report emission only; inspection logic lives in
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_tooling.cli.reporting.checks.command_lifecycle import parsed_check_main
 from di_effect_tooling.cli.reporting.checks.result.cache import run_fingerprint_issue_check
@@ -73,7 +72,7 @@ def _run_cli_framework_import_check(args: RuntimeNamespace) -> int:
     )
 
 
-def _framework_issues(root: Path, pathspecs: Sequence[str]) -> Tuple[str, ...]:
+def _framework_issues(root: Path, pathspecs: Sequence[str]) -> tuple[str, ...]:
     return tuple(
         f'{rel_path}:{lineno}: {line}'
         for rel_path, lineno, line in collect_cli_framework_violations(root, pathspecs)
@@ -81,7 +80,7 @@ def _framework_issues(root: Path, pathspecs: Sequence[str]) -> Tuple[str, ...]:
 
 
 # ============================================================================
-# Module State
+# Main
 # ============================================================================
 
 main = parsed_check_main(

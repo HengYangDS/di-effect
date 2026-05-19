@@ -10,12 +10,8 @@ Boundary: cache metadata only; document discovery and materialization live in si
 # ============================================================================
 
 import hashlib
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Set
 
 import di_effect_tooling.cli.runtime_support.cache as workflow_cache
 from di_effect_stdlib.io.paths import safe_resolve
@@ -85,13 +81,13 @@ def compute_fingerprint(
     *,
     current_paths: Sequence[Path],
     scope_rel_paths: Sequence[str],
-    current_rel_paths: Set[str],
+    current_rel_paths: set[str],
     taxonomy_path: Path,
     redirects_path: Path,
-    registry_md_input_path: Optional[Path],
+    registry_md_input_path: Path | None,
     source: str,
     prune: bool,
-) -> Optional[str]:
+) -> str | None:
     """Return a fingerprint for current registry-sync inputs."""
     tokens = [
         f'source:{source}',
@@ -115,9 +111,9 @@ def compute_fingerprint(
     return hashlib.sha256('\n'.join(tokens).encode('utf-8')).hexdigest()
 
 
-def compute_output_fingerprints(paths: Sequence[Path]) -> Optional[Dict[str, str]]:
+def compute_output_fingerprints(paths: Sequence[Path]) -> dict[str, str] | None:
     """Return content fingerprints for output artifacts, or None when any output is missing."""
-    fingerprints: Dict[str, str] = {}
+    fingerprints: dict[str, str] = {}
     for path in paths:
         if not path.is_file():
             return None
@@ -129,7 +125,7 @@ def compute_output_fingerprints(paths: Sequence[Path]) -> Optional[Dict[str, str
     return fingerprints
 
 
-def load_entries(path: Path) -> Dict[str, object]:
+def load_entries(path: Path) -> dict[str, object]:
     """Load registry-sync cache entries."""
     return workflow_cache.load_cache_entries(path, expected_version=DOC_REGISTRY_SYNC_CACHE_VERSION)
 
@@ -144,7 +140,7 @@ def update_cache(
     prune: bool,
     scope_rel_paths: Sequence[str],
     fingerprint: str,
-    output_fingerprints: Dict[str, str],
+    output_fingerprints: dict[str, str],
 ) -> None:
     """Persist one successful registry-sync cache entry."""
     cache_entries[
@@ -177,10 +173,10 @@ def _iter_cache_input_paths(
     current_paths: Sequence[Path],
     taxonomy_path: Path,
     redirects_path: Path,
-    registry_md_input_path: Optional[Path],
-) -> List[Path]:
-    inputs: List[Path] = []
-    seen: Set[Path] = set()
+    registry_md_input_path: Path | None,
+) -> list[Path]:
+    inputs: list[Path] = []
+    seen: set[Path] = set()
 
     def _add(path: Path) -> None:
         resolved = safe_resolve(path)

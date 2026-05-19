@@ -4,11 +4,9 @@
 # Imports
 # ============================================================================
 
+from datetime import UTC
 from datetime import date
 from datetime import datetime
-from datetime import timezone
-from typing import Optional
-from typing import Union
 
 from di_effect_data.runtime.context import RunContext
 
@@ -31,8 +29,8 @@ DEFAULT_UNIVERSE_ID = 'ALL'
 
 def build_run_context(  # noqa: PLR0913 - data-platform run context parameters
     *,
-    trade_date: Union[str, datetime, date],
-    run_id: Optional[str] = None,
+    trade_date: str | datetime | date,
+    run_id: str | None = None,
     mode: str = DEFAULT_MODE,
     market: str = DEFAULT_MARKET,
     asset_class: str = DEFAULT_ASSET_CLASS,
@@ -40,8 +38,8 @@ def build_run_context(  # noqa: PLR0913 - data-platform run context parameters
     universe_id: str = DEFAULT_UNIVERSE_ID,
     calendar_id: str = DEFAULT_CALENDAR_ID,
     symbology_id: str = DEFAULT_SYMBOLOGY_ID,
-    dataset_version: Optional[str] = None,
-    session_id: Optional[str] = None,
+    dataset_version: str | None = None,
+    session_id: str | None = None,
 ) -> RunContext:
     """Build a RunContext with example-friendly defaults."""
     as_of = _parse_trade_date(trade_date)
@@ -73,18 +71,18 @@ def as_of_ts_from_context(run_context: RunContext) -> str:
 # ============================================================================
 
 
-def _parse_trade_date(value: Union[str, datetime, date]) -> datetime:
+def _parse_trade_date(value: str | datetime | date) -> datetime:
     """Parse trade date into an aware datetime."""
     if isinstance(value, datetime):
         parsed = value
     elif isinstance(value, date):
-        parsed = datetime(value.year, value.month, value.day, tzinfo=timezone.utc)
+        parsed = datetime(value.year, value.month, value.day, tzinfo=UTC)
     elif isinstance(value, str):
         parsed = _parse_date_str(value)
     else:
         raise TypeError('trade_date must be a date, datetime, or ISO date string')
     if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=timezone.utc)
+        parsed = parsed.replace(tzinfo=UTC)
     return parsed
 
 
@@ -92,7 +90,7 @@ def _parse_date_str(value: str) -> datetime:
     """Parse a date string."""
     for fmt in ('%Y-%m-%dT%H:%M:%S', '%Y-%m-%d'):
         try:
-            return datetime.strptime(value, fmt).replace(tzinfo=timezone.utc)
+            return datetime.strptime(value, fmt).replace(tzinfo=UTC)
         except ValueError:
             continue
     raise ValueError(f'Unsupported trade_date format: {value!r}')

@@ -10,10 +10,8 @@ Boundary: inspects export patterns in governed python portability modules only; 
 # ============================================================================
 
 import ast
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
@@ -49,8 +47,8 @@ def _iter_targets(root: Path) -> Iterable[Path]:
             yield path
 
 
-def _alias_violations(tree: ast.Module) -> List[Tuple[int, str]]:
-    issues: List[Tuple[int, str]] = []
+def _alias_violations(tree: ast.Module) -> list[tuple[int, str]]:
+    issues: list[tuple[int, str]] = []
     for node in tree.body:
         if isinstance(node, (ast.Import, ast.ImportFrom)):
             for alias in node.names:
@@ -60,8 +58,8 @@ def _alias_violations(tree: ast.Module) -> List[Tuple[int, str]]:
     return issues
 
 
-def _forwarding_violations(tree: ast.Module) -> List[Tuple[int, str]]:
-    issues: List[Tuple[int, str]] = []
+def _forwarding_violations(tree: ast.Module) -> list[tuple[int, str]]:
+    issues: list[tuple[int, str]] = []
     for node in tree.body:
         if not isinstance(node, ast.Assign):
             continue
@@ -76,7 +74,7 @@ def _forwarding_violations(tree: ast.Module) -> List[Tuple[int, str]]:
     return issues
 
 
-def _scan(path: Path) -> List[Tuple[int, str]]:
+def _scan(path: Path) -> list[tuple[int, str]]:
     content = read_text(path, encoding='utf-8')
     tree = ast.parse(content, filename=str(path))
     issues = []
@@ -85,21 +83,21 @@ def _scan(path: Path) -> List[Tuple[int, str]]:
     return issues
 
 
-def _violations(root: Path) -> List[Tuple[Path, int, str]]:
-    violations: List[Tuple[Path, int, str]] = []
+def _violations(root: Path) -> list[tuple[Path, int, str]]:
+    violations: list[tuple[Path, int, str]] = []
     for path in _iter_targets(root):
         for line_no, issue in _scan(path):
             violations.append((path, line_no, issue))
     return violations
 
 
-def _summary_rows(root: Path) -> Tuple[Tuple[str, int], ...]:
+def _summary_rows(root: Path) -> tuple[tuple[str, int], ...]:
     return (
         ('Files', len({path.relative_to(root).as_posix() for path, _, _ in _violations(root)})),
     )
 
 
-def _collect_issues(root: Path) -> List[str]:
+def _collect_issues(root: Path) -> list[str]:
     return [
         f'{path.relative_to(root).as_posix()}:{line_no}: {issue}'
         for path, line_no, issue in _violations(root)
@@ -107,7 +105,7 @@ def _collect_issues(root: Path) -> List[str]:
 
 
 # ============================================================================
-# Module State
+# Main
 # ============================================================================
 
 main = RootIssueCheck(

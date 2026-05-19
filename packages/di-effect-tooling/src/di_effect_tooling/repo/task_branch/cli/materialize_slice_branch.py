@@ -11,8 +11,6 @@ Boundary: CLI parsing, summary rendering, and delegation to materialization help
 
 import sys
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -70,10 +68,10 @@ def run(
     branch: str = _BRANCH_ARGUMENT,
     pathspec_file: str = _PATHSPEC_OPTION,
     message: str = _MESSAGE_OPTION,
-    body_line: Optional[List[str]] = _BODY_OPTION,
+    body_line: list[str] | None = _BODY_OPTION,
     parent_ref: str = _PARENT_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Materialize one local slice branch."""

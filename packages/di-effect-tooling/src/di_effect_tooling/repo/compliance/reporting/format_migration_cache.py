@@ -9,11 +9,9 @@ Boundary: cache authority only; report construction and CLI binding stay in ``fo
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
 
 from di_effect_core.runtime.fingerprints.content import digest_tokens
 from di_effect_core.runtime.fingerprints.filesystem import append_path_stat_tokens
@@ -47,7 +45,7 @@ def compute_fingerprint(
     *,
     path_filters: Sequence[str] = (),
     owner_filters: Sequence[str] = (),
-) -> Optional[str]:
+) -> str | None:
     """Return a content-independent fingerprint for format-migration inputs."""
     tokens = [
         f'{CACHE_KEY}:v{CACHE_VERSION}',
@@ -65,12 +63,12 @@ def compute_output_fingerprints(
     *,
     output_path: Path = DEFAULT_OUTPUT_REL,
     output_md: str = DEFAULT_OUTPUT_MD,
-) -> Optional[Dict[str, str]]:
+) -> dict[str, str] | None:
     """Return content fingerprints for generated format-migration outputs."""
     paths = [_resolve_output_path(root, output_path)]
     if output_md != '-':
         paths.append(_resolve_output_path(root, Path(output_md)))
-    fingerprints: Dict[str, str] = {}
+    fingerprints: dict[str, str] = {}
     for path in paths:
         digest = file_content_digest(path)
         if digest is None:
@@ -82,8 +80,8 @@ def compute_output_fingerprints(
 def compute_repo_state(
     root: Path,
     *,
-    env: Optional[Mapping[str, str]] = None,
-) -> Optional[Dict[str, str]]:
+    env: Mapping[str, str] | None = None,
+) -> dict[str, str] | None:
     """Return a cheap repo-state summary for format-migration cache hits."""
     return repo_state_scope(root).compute(root, env=env)
 

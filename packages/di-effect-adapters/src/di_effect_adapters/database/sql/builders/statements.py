@@ -9,10 +9,7 @@ Boundary: No SQL execution, clause composition, or package-root aggregation.
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Sequence
 
 from di_effect_adapters.database.sql.syntax.formatting import format_identifier
 from di_effect_adapters.database.sql.syntax.formatting import format_identifiers
@@ -48,10 +45,10 @@ def build_drop_table_sql(
 
 def build_create_table_sql(
     table: str,
-    columns: Sequence[Tuple[str, str]],
+    columns: Sequence[tuple[str, str]],
     *,
     if_not_exists: bool = False,
-    primary_key: Optional[Sequence[str]] = None,
+    primary_key: Sequence[str] | None = None,
     quote_identifiers: bool = False,
     quote_char: str = '"',
 ) -> str:
@@ -60,7 +57,7 @@ def build_create_table_sql(
     table = format_identifier(table, field='table', quote=quote)
     if not columns:
         raise ValueError('columns must not be empty')
-    column_defs: List[str] = []
+    column_defs: list[str] = []
     for name, type_spec in columns:
         col_name = format_identifier(name, field='column', quote=quote)
         column_type = normalize_non_empty_str(type_spec, field='column_type')
@@ -78,7 +75,7 @@ def build_insert_sql(
     table: str,
     columns: Sequence[str],
     *,
-    values: Optional[Sequence[str]] = None,
+    values: Sequence[str] | None = None,
     placeholder_style: str = 'qmark',
     quote_identifiers: bool = False,
     quote_char: str = '"',
@@ -109,7 +106,7 @@ def build_replace_sql(
     table: str,
     columns: Sequence[str],
     *,
-    values: Optional[Sequence[str]] = None,
+    values: Sequence[str] | None = None,
     placeholder_style: str = 'format',
     quote_identifiers: bool = False,
     quote_char: str = '"',
@@ -156,7 +153,7 @@ def build_select_sql(
     table: str,
     columns: Sequence[str],
     *,
-    order_by: Optional[Sequence[str]] = None,
+    order_by: Sequence[str] | None = None,
     quote_identifiers: bool = False,
     quote_char: str = '"',
 ) -> str:
@@ -175,7 +172,7 @@ def build_select_sql(
 def build_select_literal_sql(
     literal: str,
     *,
-    alias: Optional[str] = None,
+    alias: str | None = None,
 ) -> str:
     """Build SELECT SQL for numeric literals."""
     literal = normalize_numeric_literal(literal)

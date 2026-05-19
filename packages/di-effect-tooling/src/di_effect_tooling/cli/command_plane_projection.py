@@ -12,11 +12,8 @@ only.
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_tooling.repo.runtime.command_plane_registry.catalog import (
     iter_command_plane_command_specs,
@@ -50,14 +47,14 @@ _PYTHON_MODULE_COMMAND_MIN_LEN = 3
 # ============================================================================
 
 
-def command_plane_bound_modules() -> Tuple[str, ...]:
+def command_plane_bound_modules() -> tuple[str, ...]:
     """Return implementation modules absorbed by the public command plane."""
     return tuple(
         module for spec in iter_command_plane_command_specs() for module in spec.bound_modules
     )
 
 
-def canonicalize_command_plane_tokens(command: Sequence[str]) -> List[str]:  # noqa: PLR0911
+def canonicalize_command_plane_tokens(command: Sequence[str]) -> list[str]:  # noqa: PLR0911
     """Render one internal command-plane invocation as the public ``di-effect`` command."""
     tokens = [str(token or '').strip() for token in command if str(token or '').strip()]
     if not tokens:
@@ -85,7 +82,7 @@ def canonicalize_command_plane_tokens(command: Sequence[str]) -> List[str]:  # n
     return _build_command_plane_display_command(spec.path, *tokens[3:])
 
 
-def resolve_command_plane_source_path(root: Path, module: str) -> Optional[Path]:
+def resolve_command_plane_source_path(root: Path, module: str) -> Path | None:
     """Resolve one absorbed command-plane module token to its canonical source path."""
     dotted = str(module or '').strip()
     if not dotted:
@@ -109,14 +106,14 @@ def resolve_command_plane_source_path(root: Path, module: str) -> Optional[Path]
 def _build_command_plane_display_command(
     path: Sequence[str],
     *args: str,
-) -> List[str]:
+) -> list[str]:
     normalized = tuple(str(token or '').strip() for token in path if str(token or '').strip())
     if not normalized:
         return [COMMAND_PLANE_PUBLIC_ENTRYPOINT, *list(args)]
     return [COMMAND_PLANE_PUBLIC_ENTRYPOINT, *list(normalized), *list(args)]
 
 
-def _canonicalize_direct_python_source_command(tokens: Sequence[str]) -> List[str]:
+def _canonicalize_direct_python_source_command(tokens: Sequence[str]) -> list[str]:
     if len(tokens) < 2 or not _is_python_executable_token(tokens[0]):  # noqa: PLR2004
         return []
     module_token = surface_source_module_token(tokens[1])

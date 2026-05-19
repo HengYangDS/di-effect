@@ -10,13 +10,9 @@ Boundary: lockfile scanning and report emission only; platform marker policy sta
 # ============================================================================
 
 import re
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
 from di_effect_stdlib.io.text import read_lines
@@ -34,14 +30,14 @@ CHECK_HINT = 'add platform markers to platform-specific lock entries'
 CHECK_USAGE = build_command_plane_tool_text('repo.check.dependencies.lock-markers')
 CHECK_DESCRIPTION = 'Ensure platform-specific packages in lock files include platform markers.'
 _REQ_NAME_RE = re.compile(r'^([A-Za-z0-9_.-]+)')
-_MARKER_TOKENS: Dict[str, Tuple[str, ...]] = {'pywin32': ('win32', 'windows')}
+_MARKER_TOKENS: dict[str, tuple[str, ...]] = {'pywin32': ('win32', 'windows')}
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _iter_lock_files(root: Path) -> List[Path]:
+def _iter_lock_files(root: Path) -> list[Path]:
     files = iter_paths_by_root_glob(
         root,
         ['.config/requirements/*.lock'],
@@ -50,7 +46,7 @@ def _iter_lock_files(root: Path) -> List[Path]:
     return sorted(files)
 
 
-def _iter_requirement_lines(path: Path) -> Iterable[Tuple[int, str]]:
+def _iter_requirement_lines(path: Path) -> Iterable[tuple[int, str]]:
     for line_no, raw_line in enumerate(read_lines(path, encoding='utf-8'), 1):
         stripped = raw_line.strip()
         if not stripped or stripped.startswith('#'):
@@ -60,7 +56,7 @@ def _iter_requirement_lines(path: Path) -> Iterable[Tuple[int, str]]:
         yield line_no, stripped
 
 
-def _extract_name(requirement_line: str) -> Optional[str]:
+def _extract_name(requirement_line: str) -> str | None:
     head = requirement_line.split(';', 1)[0].strip()
     match = _REQ_NAME_RE.match(head)
     if not match:
@@ -75,7 +71,7 @@ def _marker_value(requirement_line: str) -> str:
     return requirement_line.split(';', 1)[1].strip().lower()
 
 
-def _validate_requirement_line(requirement_line: str) -> Optional[str]:
+def _validate_requirement_line(requirement_line: str) -> str | None:
     name = _extract_name(requirement_line)
     if not name:
         return None
@@ -92,8 +88,8 @@ def _validate_requirement_line(requirement_line: str) -> Optional[str]:
     return None
 
 
-def _collect_issues(lock_files: Sequence[Path], root: Path) -> List[str]:
-    issues: List[str] = []
+def _collect_issues(lock_files: Sequence[Path], root: Path) -> list[str]:
+    issues: list[str] = []
     for lock_file in lock_files:
         rel = lock_file.relative_to(root).as_posix()
         for line_no, requirement in _iter_requirement_lines(lock_file):
@@ -105,7 +101,7 @@ def _collect_issues(lock_files: Sequence[Path], root: Path) -> List[str]:
 
 
 # ============================================================================
-# Module State
+# Main
 # ============================================================================
 
 main = RootIssueCheck(

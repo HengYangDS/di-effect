@@ -10,11 +10,9 @@ Boundary: pure AST analysis only; no filesystem, policy loading, or diagnostics.
 # ============================================================================
 
 import ast
+from collections.abc import Callable
+from collections.abc import Collection
 from functools import partial
-from typing import Callable
-from typing import Collection
-from typing import Optional
-from typing import Set
 
 # ============================================================================
 # Public API
@@ -31,7 +29,7 @@ def bind_direct_call_matcher(*, attribute_name: str) -> Callable[..., bool]:
 
 def bind_call_argument_resolver(
     *, position: int, keyword: str
-) -> Callable[[ast.Call], Optional[ast.AST]]:
+) -> Callable[[ast.Call], ast.AST | None]:
     """Return one call-argument resolver with a bound position/keyword lookup."""
     return partial(
         call_argument,
@@ -55,8 +53,8 @@ def attribute_chain(node: ast.AST) -> str:
 def is_direct_call(
     node: ast.AST,
     *,
-    function_aliases: Set[str],
-    module_aliases: Set[str],
+    function_aliases: set[str],
+    module_aliases: set[str],
     attribute_name: str,
 ) -> bool:
     """Return whether one call resolves through local function or module aliases."""
@@ -79,8 +77,8 @@ def resolve_direct_or_attribute_call_issue_label(
     module_aliases: Collection[str],
     attribute_name: str,
     alias_issue_label: str,
-    fallback_attribute_issue_label: Optional[str] = None,
-) -> Optional[str]:
+    fallback_attribute_issue_label: str | None = None,
+) -> str | None:
     """Return one issue label for a call resolved through function or module aliases."""
     if not isinstance(node, ast.Call):
         return None
@@ -96,7 +94,7 @@ def resolve_direct_or_attribute_call_issue_label(
     return fallback_attribute_issue_label
 
 
-def call_argument(node: ast.Call, *, position: int, keyword: str) -> Optional[ast.AST]:
+def call_argument(node: ast.Call, *, position: int, keyword: str) -> ast.AST | None:
     """Return one call argument by positional slot or keyword name."""
     if len(node.args) > position:
         return node.args[position]
@@ -106,6 +104,6 @@ def call_argument(node: ast.Call, *, position: int, keyword: str) -> Optional[as
     return None
 
 
-def call_keyword_names(node: ast.Call) -> Set[str]:
+def call_keyword_names(node: ast.Call) -> set[str]:
     """Return explicit keyword names for one call."""
     return {str(keyword.arg or '').strip() for keyword in node.keywords if keyword.arg}

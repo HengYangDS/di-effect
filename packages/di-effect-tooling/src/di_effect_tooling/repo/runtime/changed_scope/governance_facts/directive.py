@@ -4,12 +4,9 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 import di_effect_tooling.process.control_plane_authority as control_plane_authority
 import di_effect_tooling.process.control_plane_env as control_plane_env
@@ -35,8 +32,8 @@ def resolve_governance_directive_for_scope(
     root: Path,
     *,
     paths: Sequence[object],
-    env: Optional[Mapping[str, str]] = None,
-) -> Tuple[Dict[str, object], str]:
+    env: Mapping[str, str] | None = None,
+) -> tuple[dict[str, object], str]:
     """Return directive facts for one scope, preferring matching governance facts."""
     result = resolve_governance_directive_for_scope_result(
         root,
@@ -55,8 +52,8 @@ def resolve_governance_directive_for_scope_result(
     root: Path,
     *,
     paths: Sequence[object],
-    env: Optional[Mapping[str, str]] = None,
-) -> Result[RuntimeError, Tuple[Dict[str, object], str]]:
+    env: Mapping[str, str] | None = None,
+) -> Result[RuntimeError, tuple[dict[str, object], str]]:
     """Resolve directive facts for one scope while keeping fail-closed errors in Result."""
     normalized_paths = normalize_paths(paths)
     authority_required = control_plane_authority.governance_facts_authority_required(env=env)
@@ -80,10 +77,10 @@ def resolve_governance_directive_for_scope_result(
 
 def matched_governance_directive_result(
     *,
-    governance_facts: Optional[Mapping[str, object]],
+    governance_facts: Mapping[str, object] | None,
     normalized_paths: Sequence[str],
     active_directive: Mapping[str, object],
-) -> Optional[Result[RuntimeError, Tuple[Dict[str, object], str]]]:
+) -> Result[RuntimeError, tuple[dict[str, object], str]] | None:
     """Return a matched directive result when governance facts are authoritative."""
     if governance_facts is None:
         return None
@@ -104,7 +101,7 @@ def fallback_governance_directive_result(
     *,
     active_directive: Mapping[str, object],
     authority_required: bool,
-) -> Result[RuntimeError, Tuple[Dict[str, object], str]]:
+) -> Result[RuntimeError, tuple[dict[str, object], str]]:
     """Return the fallback directive authority result when no manifest match is usable."""
     if authority_required:
         return Result.failure(

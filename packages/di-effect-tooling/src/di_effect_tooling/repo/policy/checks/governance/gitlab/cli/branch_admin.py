@@ -12,7 +12,6 @@ runtime module.
 
 import sys
 from pathlib import Path
-from typing import Optional
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -62,10 +61,10 @@ CHECK_OPTION = check_option(
 def run(
     ctx: typer.Context,
     format_name: str = FORMAT_OPTION,
-    output: Optional[Path] = OUTPUT_OPTION,
+    output: Path | None = OUTPUT_OPTION,
     check: bool = CHECK_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Export the GitLab admin surface."""

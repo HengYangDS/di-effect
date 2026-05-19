@@ -9,10 +9,8 @@ Boundary: MCP config sync only; checkout-time convergence and payload rendering 
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.mcp.runtime.configuration.projections.local_clients import (
     authoritative_repo_local_profile,
@@ -35,10 +33,10 @@ def sync_project_local_mcp_configs(
     worktree_root: Path,
     *,
     ensure_venv: bool = False,
-    env: Optional[Mapping[str, str]] = None,
+    env: Mapping[str, str] | None = None,
 ) -> None:
     """Sync project-local AI and Junie MCP configs inside one task worktree."""
-    extra_args: Tuple[str, ...] = ()
+    extra_args: tuple[str, ...] = ()
     if ensure_venv:
         extra_args = ('--ensure-venv',)
     command = build_required_command_plane_tool_command(

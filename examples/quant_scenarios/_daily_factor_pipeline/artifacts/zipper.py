@@ -10,10 +10,9 @@ Boundary: Example-only; not part of library APIs.
 # ============================================================================
 
 import json
+from collections.abc import Iterable
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Mapping
 
 from di_effect_data.checkpoints.stores.file import FileCheckpointStore
 from examples.quant_scenarios._daily_factor_pipeline.constants import ZIPPER_STATE_KEY
@@ -24,7 +23,7 @@ from examples.quant_scenarios._daily_factor_pipeline.types import Row
 # ============================================================================
 
 
-def _expand_zipper_rows(rows: Iterable[Row]) -> List[Row]:
+def _expand_zipper_rows(rows: Iterable[Row]) -> list[Row]:
     """Expand zipper rows."""
     expanded = []
     for row in rows:
@@ -45,7 +44,7 @@ def _expand_zipper_rows(rows: Iterable[Row]) -> List[Row]:
     return expanded
 
 
-def _load_zipper_state(path: Path) -> List[Row]:
+def _load_zipper_state(path: Path) -> list[Row]:
     """Load zipper state."""
     store = FileCheckpointStore(str(path))
     payload = store.load(ZIPPER_STATE_KEY) or {}
@@ -53,7 +52,7 @@ def _load_zipper_state(path: Path) -> List[Row]:
     return list(rows)
 
 
-def _save_zipper_state(path: Path, rows: List[Row], updated_at: str) -> None:
+def _save_zipper_state(path: Path, rows: list[Row], updated_at: str) -> None:
     """Save zipper state."""
     store = FileCheckpointStore(str(path))
     store.save(ZIPPER_STATE_KEY, {'rows': rows, 'updated_at': updated_at})

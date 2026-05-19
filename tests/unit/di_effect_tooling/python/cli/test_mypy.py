@@ -22,6 +22,10 @@ from tests._tooling_reporting_support import capture_check_skips
 
 _MYPY_ARG_DEFAULTS = {'paths': None, 'daemon': False}
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
 
 def _cache_key(*targets: str) -> str:
     """Return the canonical scoped-cache key for one target batch."""
@@ -48,10 +52,8 @@ def _read_cache(root: Path) -> object:
 # ============================================================================
 
 
-def test_typed_ast_fallback_target_upgrades_retired_versions() -> None:
-    assert run_mypy._typed_ast_fallback_target((3, 6)) == (3, 8)  # noqa: SLF001
-    assert run_mypy._typed_ast_fallback_target((3, 7)) == (3, 8)  # noqa: SLF001
-    assert run_mypy._typed_ast_fallback_target((3, 8)) == (3, 8)  # noqa: SLF001
+def test_preferred_env_names_start_at_python312() -> None:
+    assert run_mypy._PREFERRED_ENV_NAMES == ('py312', 'py313', 'py314')  # noqa: SLF001
 
 
 def test_run_mypy_includes_python_version_flag(
@@ -237,7 +239,6 @@ def test_run_skips_on_cache_hit(monkeypatch: pytest.MonkeyPatch, tmp_path: Path)
     monkeypatch.setattr(run_mypy, '_load_target', lambda _root: '3.12')
     monkeypatch.setattr(run_mypy, '_select_python_exe', lambda: current_python)
     monkeypatch.setattr(run_mypy, '_probe_mypy', lambda _python_exe: None)
-    monkeypatch.setattr(run_mypy, '_has_typed_ast', lambda _python_exe: True)
     monkeypatch.setattr(run_mypy, 'apply_pythonpath', dict)
     monkeypatch.setattr(run_mypy, '_resolve_default_targets', lambda _root: [target])
     monkeypatch.setattr(run_mypy, '_resolve_targets', lambda _root, _paths: [])
@@ -269,7 +270,7 @@ def test_run_skips_on_cache_hit(monkeypatch: pytest.MonkeyPatch, tmp_path: Path)
     assert messages == ['Mypy skipped: cache hit.']
 
 
-def test_run_skips_on_cache_hit_with_typed_ast_fallback(
+def test_run_skips_on_cache_hit_with_discovered_python312_context(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     current_python = tmp_path / 'python.exe'
@@ -282,17 +283,14 @@ def test_run_skips_on_cache_hit_with_typed_ast_fallback(
     module_file.write_text('__version__ = "1.0"\\n', encoding='utf-8')
     target_file.parent.mkdir(parents=True, exist_ok=True)
     target_file.write_text('VALUE: int = 1\\n', encoding='utf-8')
-    write_toml_mapping(tmp_path / 'pyproject.toml', {'tool': {'mypy': {'python_version': '3.6'}}})
+    write_toml_mapping(tmp_path / 'pyproject.toml', {'tool': {'mypy': {'python_version': '3.12'}}})
 
     monkeypatch.setenv(run_mypy.CACHE_ENV, '1')
-    monkeypatch.setenv(run_mypy.MYPY_TYPED_AST_FALLBACK_ENV, '1')
     monkeypatch.setattr(run_mypy, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(run_mypy, '_load_target', lambda _root: '3.6')
+    monkeypatch.setattr(run_mypy, '_load_target', lambda _root: '3.12')
     monkeypatch.setattr(run_mypy, '_select_python_exe', lambda: current_python)
     monkeypatch.setattr(run_mypy, '_iter_candidate_python_paths', lambda: iter([current_python]))
     monkeypatch.setattr(run_mypy, '_probe_mypy', lambda _python_exe: None)
-    monkeypatch.setattr(run_mypy, '_has_typed_ast', lambda _python_exe: False)
-    monkeypatch.setattr(run_mypy, '_emit_typed_ast_fallback', lambda *_args, **_kwargs: None)
     monkeypatch.setattr(run_mypy, 'apply_pythonpath', dict)
     monkeypatch.setattr(run_mypy, '_resolve_default_targets', lambda _root: [target])
     monkeypatch.setattr(run_mypy, '_resolve_targets', lambda _root, _paths: [])
@@ -305,7 +303,7 @@ def test_run_skips_on_cache_hit_with_typed_ast_fallback(
         tmp_path,
         [target],
         python_exe=current_python,
-        python_version=(3, 8),
+        python_version=(3, 12),
         env={},
     )
     _write_cache(tmp_path, {_cache_key(target): {'fingerprint': fingerprint}})
@@ -345,7 +343,6 @@ def test_run_only_saves_cache_after_success(
     monkeypatch.setattr(run_mypy, '_load_target', lambda _root: '3.12')
     monkeypatch.setattr(run_mypy, '_select_python_exe', lambda: current_python)
     monkeypatch.setattr(run_mypy, '_probe_mypy', lambda _python_exe: None)
-    monkeypatch.setattr(run_mypy, '_has_typed_ast', lambda _python_exe: True)
     monkeypatch.setattr(run_mypy, 'apply_pythonpath', dict)
     monkeypatch.setattr(run_mypy, '_resolve_default_targets', lambda _root: [target])
     monkeypatch.setattr(run_mypy, '_resolve_targets', lambda _root, _paths: [])
@@ -391,7 +388,6 @@ def test_run_uses_current_python_without_env_discovery(
         '_probe_mypy',
         lambda python_exe: calls.setdefault('probes', []).append(python_exe),
     )
-    monkeypatch.setattr(run_mypy, '_has_typed_ast', lambda _python_exe: True)
     monkeypatch.setattr(
         run_mypy,
         '_iter_candidate_python_paths',
@@ -440,36 +436,31 @@ def test_run_uses_current_python_without_env_discovery(
     }
 
 
-def test_run_uses_primary_env_roots_when_they_find_typed_ast(
+def test_run_uses_primary_env_roots_when_current_python_lacks_mypy(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
     current_python = tmp_path / 'python.exe'
     primary_root = tmp_path / 'var' / 'cache' / 'tox'
-    typed_ast_python = run_mypy._python_env_executable(primary_root, 'py310')  # noqa: SLF001
+    env_python = run_mypy._python_env_executable(primary_root, 'py312')  # noqa: SLF001
     calls = {}
 
-    typed_ast_python.parent.mkdir(parents=True, exist_ok=True)
-    typed_ast_python.write_text('', encoding='utf-8')
+    env_python.parent.mkdir(parents=True, exist_ok=True)
+    env_python.write_text('', encoding='utf-8')
     monkeypatch.delenv(run_mypy.MYPY_ENV_OVERRIDE, raising=False)
     monkeypatch.delenv(run_mypy.MYPY_ENV_ROOTS_ENV, raising=False)
     monkeypatch.setattr(run_mypy, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(run_mypy, '_load_target', lambda _root: '3.7')
+    monkeypatch.setattr(run_mypy, '_load_target', lambda _root: '3.12')
     monkeypatch.setattr(run_mypy, '_select_python_exe', lambda: current_python)
     monkeypatch.setattr(run_mypy.sys, 'executable', str(current_python))
 
     def _fake_probe(python_exe: Path) -> None:
         calls.setdefault('probes', []).append(python_exe)
-        if python_exe in {current_python, typed_ast_python}:
+        if python_exe == env_python:
             return
         raise SystemExit(1)
 
     monkeypatch.setattr(run_mypy, '_probe_mypy', _fake_probe)
-    monkeypatch.setattr(
-        run_mypy,
-        '_has_typed_ast',
-        lambda python_exe: python_exe == typed_ast_python,
-    )
     monkeypatch.setattr(run_mypy, '_primary_candidate_env_roots', lambda: (primary_root,))
     monkeypatch.setattr(run_mypy, 'apply_pythonpath', dict)
     monkeypatch.setattr(run_mypy, '_resolve_default_targets', lambda _root: ['packages/demo.py'])
@@ -501,18 +492,18 @@ def test_run_uses_primary_env_roots_when_they_find_typed_ast(
     code = run_mypy.run(default_args(_MYPY_ARG_DEFAULTS))
 
     assert code == 0
-    assert calls['probes'] == [current_python, typed_ast_python]
+    assert calls['probes'] == [current_python, env_python]
     assert calls['run'] == {
         'root': tmp_path,
         'env': {},
-        'python_exe': typed_ast_python,
+        'python_exe': env_python,
         'targets': ['packages/demo.py'],
         'use_daemon': False,
-        'python_version': (3, 7),
+        'python_version': (3, 12),
     }
 
 
-def test_typed_ast_fallback_can_fail_hard_for_retired_targets(
+def test_resolve_execution_context_fails_when_no_mypy_candidate(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
@@ -520,10 +511,14 @@ def test_typed_ast_fallback_can_fail_hard_for_retired_targets(
     current_python.write_text('', encoding='utf-8')
     messages = []
 
-    monkeypatch.setenv(run_mypy.MYPY_ENV_OVERRIDE, str(current_python))
+    monkeypatch.delenv(run_mypy.MYPY_ENV_OVERRIDE, raising=False)
     monkeypatch.setattr(run_mypy, '_select_python_exe', lambda: current_python)
-    monkeypatch.setattr(run_mypy, '_probe_mypy', lambda _python_exe: None)
-    monkeypatch.setattr(run_mypy, '_has_typed_ast', lambda _python_exe: False)
+    monkeypatch.setattr(run_mypy, '_iter_candidate_python_paths', lambda: iter([current_python]))
+
+    def _raise_no_mypy(_python_exe: Path) -> None:
+        raise SystemExit(1)
+
+    monkeypatch.setattr(run_mypy, '_probe_mypy', _raise_no_mypy)
     monkeypatch.setattr(
         run_mypy,
         'emit_line',
@@ -531,54 +526,12 @@ def test_typed_ast_fallback_can_fail_hard_for_retired_targets(
     )
 
     with pytest.raises(SystemExit) as exc_info:
-        run_mypy._resolve_execution_context(  # noqa: SLF001
-            (3, 7),
-            allow_typed_ast_fallback=False,
-        )
+        run_mypy._resolve_execution_context((3, 12))  # noqa: SLF001
 
     assert exc_info.value.code == 1
     assert messages == [
-        'typed_ast is required for python_version 3.7. '
-        'Install typed-ast or set DI_EFFECT_MYPY_PYTHON to a python with typed-ast installed.'
-    ]
-
-
-def test_typed_ast_fallback_notice_is_opt_in(
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
-) -> None:
-    current_python = tmp_path / 'python.exe'
-    current_python.write_text('', encoding='utf-8')
-    messages = []
-
-    monkeypatch.setenv(run_mypy.MYPY_ENV_OVERRIDE, str(current_python))
-    monkeypatch.delenv(run_mypy.MYPY_TYPED_AST_FALLBACK_NOTICE_ENV, raising=False)
-    monkeypatch.setattr(run_mypy, '_select_python_exe', lambda: current_python)
-    monkeypatch.setattr(run_mypy, '_probe_mypy', lambda _python_exe: None)
-    monkeypatch.setattr(run_mypy, '_has_typed_ast', lambda _python_exe: False)
-    monkeypatch.setattr(
-        run_mypy,
-        'emit_line',
-        lambda message, **_kwargs: messages.append(str(message)),
-    )
-
-    effective, python_exe = run_mypy._resolve_execution_context(  # noqa: SLF001
-        (3, 7),
-        allow_typed_ast_fallback=True,
-    )
-
-    assert (effective, python_exe) == ((3, 8), current_python)
-    assert messages == []
-
-    monkeypatch.setenv(run_mypy.MYPY_TYPED_AST_FALLBACK_NOTICE_ENV, '1')
-    run_mypy._resolve_execution_context(  # noqa: SLF001
-        (3, 7),
-        allow_typed_ast_fallback=True,
-    )
-
-    assert messages == [
-        f'typed_ast unavailable for {current_python}; fallback mypy target 3.8 '
-        '(requested 3.7). Set DI_EFFECT_MYPY_ALLOW_TYPED_AST_FALLBACK=0 to fail hard.'
+        'No compatible python interpreter with mypy found. '
+        'Set DI_EFFECT_MYPY_PYTHON to a python with mypy installed.'
     ]
 
 
@@ -613,7 +566,7 @@ def test_candidate_python_paths_uses_explicit_env_roots_before_default(
     tox_root.mkdir(parents=True)
     current_python.write_text('', encoding='utf-8')
     explicit_python = run_mypy._python_env_executable(explicit_root, 'py312')  # noqa: SLF001
-    default_python = run_mypy._python_env_executable(tox_root, 'py311')  # noqa: SLF001
+    default_python = run_mypy._python_env_executable(tox_root, 'py312')  # noqa: SLF001
     explicit_python.parent.mkdir(parents=True, exist_ok=True)
     default_python.parent.mkdir(parents=True, exist_ok=True)
     explicit_python.write_text('', encoding='utf-8')
@@ -668,18 +621,6 @@ def test_probe_mypy_uses_current_process_module_lookup(
     monkeypatch.setattr(run_mypy, '_current_process_has_module', lambda name: name == 'mypy')
 
     run_mypy._probe_mypy(current_python)  # noqa: SLF001
-
-
-def test_has_typed_ast_uses_current_process_module_lookup(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
-    current_python = tmp_path / 'python.exe'
-    current_python.write_text('', encoding='utf-8')
-    monkeypatch.setattr(run_mypy.sys, 'executable', str(current_python))
-    monkeypatch.setattr(run_mypy, 'run_timed_command', lambda *_args, **_kwargs: None)
-    monkeypatch.setattr(run_mypy, '_current_process_has_module', lambda name: name == 'typed_ast')
-
-    assert run_mypy._has_typed_ast(current_python) is True  # noqa: SLF001
 
 
 def test_current_mypy_module_path_probes_selected_interpreter(

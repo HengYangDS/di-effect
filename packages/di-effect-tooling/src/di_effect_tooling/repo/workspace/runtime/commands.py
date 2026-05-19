@@ -9,8 +9,8 @@ Boundary: Process execution only; command semantics stay with callers.
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.process.commands.execution.run import run_command

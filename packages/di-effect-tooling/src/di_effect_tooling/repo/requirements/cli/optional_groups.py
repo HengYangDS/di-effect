@@ -10,15 +10,10 @@ Boundary: CLI binding only; group/constraint loading lives in repo requirements 
 # ============================================================================
 
 import sys
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
 
 from di_effect_stdlib.packaging.requirements import parse_requirement_name
 from di_effect_tooling.cli.metadata.package import collect_package_records_or_raise
@@ -60,7 +55,7 @@ HEADER = [
     '# Internal di-effect packages are excluded by default.',
 ]
 GROUP_HEADER_PREFIX = '# Group: '
-RequirementOutput = Tuple[Path, str, List[str], List[str]]
+RequirementOutput = tuple[Path, str, list[str], list[str]]
 
 # ============================================================================
 # CLI
@@ -73,8 +68,8 @@ app = typer.Typer(help='Generate grouped optional requirements.', add_completion
 def run(
     ctx: typer.Context,
     check: bool = check_option(help_text='Check whether outputs are up to date.'),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the optional-requirements generate/check workflow."""
@@ -89,8 +84,8 @@ def run(
 # ============================================================================
 
 
-def _iter_optional_dependencies(package: PackageRecord) -> Iterable[Tuple[str, str]]:
-    pairs: List[Tuple[str, str]] = []
+def _iter_optional_dependencies(package: PackageRecord) -> Iterable[tuple[str, str]]:
+    pairs: list[tuple[str, str]] = []
     for extra, dependencies in extract_package_optional_dependencies(package).items():
         for dependency in dependencies:
             pairs.append((extra, dependency))
@@ -98,10 +93,10 @@ def _iter_optional_dependencies(package: PackageRecord) -> Iterable[Tuple[str, s
 
 
 def _format_requirements(
-    requirements: List[str],
+    requirements: list[str],
     group_label: str,
     *,
-    constraints: Optional[List[str]] = None,
+    constraints: list[str] | None = None,
 ) -> str:
     lines = [*HEADER, f'{GROUP_HEADER_PREFIX}{group_label}', '']
     if constraints:
@@ -115,12 +110,12 @@ def _format_requirements(
     return '\n'.join(lines)
 
 
-def _normalize_set(values: Sequence[str]) -> Set[str]:
+def _normalize_set(values: Sequence[str]) -> set[str]:
     return {name.strip().lower() for name in values if name.strip()}
 
 
-def _build_profile_lookup(profile_sets: Dict[str, Set[str]]) -> Dict[str, str]:
-    lookup: Dict[str, str] = {}
+def _build_profile_lookup(profile_sets: dict[str, set[str]]) -> dict[str, str]:
+    lookup: dict[str, str] = {}
     for profile, extras in profile_sets.items():
         for extra in extras:
             if extra in lookup:
@@ -132,8 +127,8 @@ def _build_profile_lookup(profile_sets: Dict[str, Set[str]]) -> Dict[str, str]:
     return lookup
 
 
-def _normalize_profiles(profiles: Mapping[str, Sequence[str]]) -> Dict[str, Set[str]]:
-    normalized: Dict[str, Set[str]] = {}
+def _normalize_profiles(profiles: Mapping[str, Sequence[str]]) -> dict[str, set[str]]:
+    normalized: dict[str, set[str]] = {}
     for profile, extras in profiles.items():
         extras_set = _normalize_set(extras)
         if not extras_set:
@@ -144,7 +139,7 @@ def _normalize_profiles(profiles: Mapping[str, Sequence[str]]) -> Dict[str, Set[
 
 def _build_group_sets(
     groups: OptionalRequirementGroupsConfig,
-) -> Tuple[Set[str], Set[str], Set[str], Set[str], Dict[str, Set[str]]]:
+) -> tuple[set[str], set[str], set[str], set[str], dict[str, set[str]]]:
     return (
         _normalize_set(groups.pydantic2_extras),
         _normalize_set(groups.pydantic1_exclude_extras),
@@ -157,11 +152,11 @@ def _build_group_sets(
 def _classify_requirement(
     *,
     extra_key: str,
-    name: Optional[str],
-    pydantic2_extras_set: Set[str],
-    pydantic1_exclude_extras_set: Set[str],
-    pydantic2_names: Set[str],
-    pydantic1_exclude_names: Set[str],
+    name: str | None,
+    pydantic2_extras_set: set[str],
+    pydantic1_exclude_extras_set: set[str],
+    pydantic2_names: set[str],
+    pydantic1_exclude_names: set[str],
 ) -> str:
     if extra_key in pydantic1_exclude_extras_set or (name and name in pydantic1_exclude_names):
         return 'skip'
@@ -171,18 +166,18 @@ def _classify_requirement(
 
 
 def _collect_requirements(
-    package_records: List[PackageRecord],
-    internal: Set[str],
+    package_records: list[PackageRecord],
+    internal: set[str],
     *,
-    pydantic2_extras_set: Set[str],
-    pydantic1_exclude_extras_set: Set[str],
-    pydantic2_names: Set[str],
-    pydantic1_exclude_names: Set[str],
-) -> Tuple[List[str], List[str]]:
-    pydantic1_requirements: List[str] = []
-    pydantic2_requirements: List[str] = []
-    seen_pydantic1: Set[str] = set()
-    seen_pydantic2: Set[str] = set()
+    pydantic2_extras_set: set[str],
+    pydantic1_exclude_extras_set: set[str],
+    pydantic2_names: set[str],
+    pydantic1_exclude_names: set[str],
+) -> tuple[list[str], list[str]]:
+    pydantic1_requirements: list[str] = []
+    pydantic2_requirements: list[str] = []
+    seen_pydantic1: set[str] = set()
+    seen_pydantic2: set[str] = set()
 
     for package in package_records:
         for extra, requirement in _iter_optional_dependencies(package):
@@ -215,13 +210,13 @@ def _collect_requirements(
 
 
 def _collect_profile_requirements(
-    package_records: List[PackageRecord],
-    internal: Set[str],
-    profile_lookup: Dict[str, str],
-    profile_sets: Dict[str, Set[str]],
-) -> Dict[str, List[str]]:
-    requirements: Dict[str, List[str]] = {profile: [] for profile in profile_sets}
-    seen: Dict[str, Set[str]] = {profile: set() for profile in profile_sets}
+    package_records: list[PackageRecord],
+    internal: set[str],
+    profile_lookup: dict[str, str],
+    profile_sets: dict[str, set[str]],
+) -> dict[str, list[str]]:
+    requirements: dict[str, list[str]] = {profile: [] for profile in profile_sets}
+    seen: dict[str, set[str]] = {profile: set() for profile in profile_sets}
 
     for package in package_records:
         for extra, requirement in _iter_optional_dependencies(package):
@@ -239,16 +234,16 @@ def _collect_profile_requirements(
     return {profile: _sort_requirements(values) for profile, values in requirements.items()}
 
 
-def _requirement_sort_key(requirement: str) -> Tuple[str, str]:
+def _requirement_sort_key(requirement: str) -> tuple[str, str]:
     name = parse_requirement_name(requirement) or requirement
     return name.casefold(), requirement
 
 
-def _sort_requirements(requirements: List[str]) -> List[str]:
+def _sort_requirements(requirements: list[str]) -> list[str]:
     return sorted(requirements, key=_requirement_sort_key)
 
 
-def _artifact_projections(outputs: List[RequirementOutput]) -> List[ArtifactProjection]:
+def _artifact_projections(outputs: list[RequirementOutput]) -> list[ArtifactProjection]:
     return [
         text_artifact_projection(
             Path(),
@@ -259,7 +254,7 @@ def _artifact_projections(outputs: List[RequirementOutput]) -> List[ArtifactProj
     ]
 
 
-def _check_outputs(outputs: List[RequirementOutput]) -> int:
+def _check_outputs(outputs: list[RequirementOutput]) -> int:
     return run_artifact_sync(
         _artifact_projections(outputs),
         check=True,
@@ -270,7 +265,7 @@ def _check_outputs(outputs: List[RequirementOutput]) -> int:
     )
 
 
-def _write_outputs(outputs: List[RequirementOutput]) -> int:
+def _write_outputs(outputs: list[RequirementOutput]) -> int:
     return run_artifact_sync(
         _artifact_projections(outputs),
         check=False,

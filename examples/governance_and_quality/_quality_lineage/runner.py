@@ -4,9 +4,8 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import Mapping
 
 from di_effect_core.graph.lineage import LineageGraph
 from di_effect_core.optional.core import optional_available
@@ -33,7 +32,7 @@ from examples.solutions.data_platform._shared._runtime_environment import resolv
 # ============================================================================
 
 
-def _build_quality_lineage_payload() -> Dict[str, object]:
+def _build_quality_lineage_payload() -> dict[str, object]:
     """Build quality lineage payload."""
     spec = _build_quant_daily_pipeline(
         checkpoint_path=Path(CHECKPOINT_PATH),
@@ -90,7 +89,7 @@ def _build_quality_lineage_payload() -> Dict[str, object]:
     }
 
 
-def _run_quality_lineage_poc() -> Dict[str, object]:
+def _run_quality_lineage_poc() -> dict[str, object]:
     """Run quality lineage poc."""
     artifacts_dir, keep = resolve_e2e_artifacts_dir(ARTIFACTS_DIRNAME, keep_default=True)
     payload = _build_quality_lineage_payload()

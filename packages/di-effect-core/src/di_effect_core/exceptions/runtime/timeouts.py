@@ -9,8 +9,6 @@ Boundary: Exception definitions only; timeout enforcement remains in runtime cal
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 from di_effect_core.exceptions.runtime._resource_limit import _ResourceLimitError
 
 # ============================================================================
@@ -25,8 +23,8 @@ class ResolutionTimeoutError(_ResourceLimitError):
         self,
         timeout_ms: int,
         *,
-        elapsed_ms: Optional[float] = None,
-        dep_key: Optional[object] = None,
+        elapsed_ms: float | None = None,
+        dep_key: object | None = None,
     ) -> None:
         super().__init__(
             f'Resolution timed out after {timeout_ms}ms',
@@ -48,8 +46,8 @@ class FactoryTimeoutError(_ResourceLimitError):
         max_time_ms: int,
         elapsed_ms: float,
         *,
-        factory_name: Optional[str] = None,
-        dep_key: Optional[object] = None,
+        factory_name: str | None = None,
+        dep_key: object | None = None,
     ) -> None:
         super().__init__(
             f'Factory execution exceeded {max_time_ms}ms (took {elapsed_ms:.1f}ms)',

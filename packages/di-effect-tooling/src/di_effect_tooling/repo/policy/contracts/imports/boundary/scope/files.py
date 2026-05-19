@@ -4,12 +4,10 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_tooling.git.commands.files import git_ls_files
@@ -34,10 +32,10 @@ from di_effect_tooling.repo.runtime.policy.paths import normalize_rel_path
 
 def resolve_boundary_files(
     root: Path,
-    env: Optional[Mapping[str, str]] = None,
+    env: Mapping[str, str] | None = None,
     *,
-    scan_roots: Optional[Sequence[str]] = None,
-) -> List[Path]:
+    scan_roots: Sequence[str] | None = None,
+) -> list[Path]:
     """Return the concrete import-boundary scan scope for one run."""
     roots = policy_scan_roots() if scan_roots is None else scan_roots
     return list(iter_boundary_files(root, env=env, scan_roots=roots))
@@ -45,8 +43,8 @@ def resolve_boundary_files(
 
 def load_manifest_changed_files(
     root: Path,
-    env: Optional[Mapping[str, str]] = None,
-) -> Optional[List[str]]:
+    env: Mapping[str, str] | None = None,
+) -> list[str] | None:
     """Load changed-file scope from control-plane transport or git helper."""
     changed_scope = resolve_effective_changed_scope_paths(
         root,
@@ -74,9 +72,9 @@ def filter_boundary_paths(
     rel_paths: Iterable[str],
     *,
     scan_roots: Sequence[str],
-) -> List[Path]:
+) -> list[Path]:
     """Return existing Python files within import-boundary scan roots."""
-    selected: List[Path] = []
+    selected: list[Path] = []
     seen = set()
     for rel in normalize_rel_paths(rel_paths):
         if not rel.endswith('.py') or not matches_scan_root(rel, scan_roots):
@@ -94,10 +92,10 @@ def filter_boundary_paths(
 
 def resolve_manifest_boundary_files(
     root: Path,
-    env: Optional[Mapping[str, str]] = None,
+    env: Mapping[str, str] | None = None,
     *,
     scan_roots: Sequence[str],
-) -> Optional[List[Path]]:
+) -> list[Path] | None:
     """Return changed-scope boundary files when a policy manifest is available."""
     changed = load_manifest_changed_files(root, env=env)
     if changed is None:
@@ -144,7 +142,7 @@ def iter_full_boundary_files(
 
 def iter_boundary_files(
     root: Path,
-    env: Optional[Mapping[str, str]] = None,
+    env: Mapping[str, str] | None = None,
     *,
     scan_roots: Sequence[str],
 ) -> Iterable[Path]:

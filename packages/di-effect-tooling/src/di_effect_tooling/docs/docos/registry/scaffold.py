@@ -5,8 +5,8 @@
 # ============================================================================
 
 import re
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Mapping
 
 from di_effect_stdlib.config.loaders.formats.toml import load_optional_toml_mapping
 from di_effect_tooling.docs.docos.registry.models import RegistryScaffoldRequest

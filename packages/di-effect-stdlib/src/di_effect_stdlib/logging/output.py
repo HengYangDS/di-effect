@@ -13,16 +13,12 @@ import importlib
 import logging
 import os
 import sys
-from typing import Callable
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
+from collections.abc import Callable
+from collections.abc import Mapping
+from collections.abc import Sequence
+from typing import Protocol
 from typing import TextIO
-from typing import Tuple
-from typing import Union
 from typing import cast
-
-from typing_extensions import Protocol
 
 from di_effect_core.optional.core import optional_available
 from di_effect_stdlib.config.env import get_env_bool
@@ -39,7 +35,7 @@ from di_effect_stdlib.logging.runtime.levels import level_to_int
 
 _RICH = logging_optional_dependency(DEPENDENCY_RICH)
 _STRUCTLOG = logging_optional_dependency(DEPENDENCY_STRUCTLOG)
-_DEFAULT_LEVEL = 'INFO'
+
 _LOG_JSON_ENV = 'DI_EFFECT_LOG_JSON'
 _CONFIGURED = {'value': False}
 _ERRNO_INVALID = 22
@@ -58,21 +54,10 @@ _STREAM_STATE_ERRORS = (
 )
 
 # ============================================================================
-# Protocols
+# Definition Support
 # ============================================================================
 
-
-class _StructuredOutputLogger(Protocol):
-    """Logger surface shared by structlog output loggers."""
-
-    def info(self, message: str, **fields: object) -> object:
-        """Emit an info event."""
-        ...
-
-    def log(self, level: int, message: object, *args: object, **kwargs: object) -> object:
-        """Emit a numeric-level event."""
-        ...
-
+_DEFAULT_LEVEL = 'INFO'
 
 # ============================================================================
 # Public API
@@ -86,14 +71,14 @@ class ConsoleOutput:
         self,
         name: str = 'di-effect.output',
         level: str = _DEFAULT_LEVEL,
-        json_output: Optional[bool] = None,
+        json_output: bool | None = None,
         pretty: bool = False,
         stream: object = sys.stdout,
     ) -> None:
         """Initialize console output."""
         self._json_output = _resolve_json_output(json_output)
         _configure_output(level, self._json_output, pretty, stream)
-        self._logger: Union[logging.Logger, _StructuredOutputLogger] = _get_logger(name)
+        self._logger: logging.Logger | _StructuredOutputLogger = _get_logger(name)
         self._is_structlog = not isinstance(self._logger, logging.Logger)
 
     def log(self, level: str, message: str, **fields: object) -> None:
@@ -140,7 +125,7 @@ class ConsoleOutput:
         """Emit a key/value pair."""
         self.info('{key}: {value}', key=key, value=value)
 
-    def items(self, pairs: Sequence[Tuple[str, object]]) -> None:
+    def items(self, pairs: Sequence[tuple[str, object]]) -> None:
         """Emit multiple key/value pairs."""
         for key, value in pairs:
             self.kv(key, value)
@@ -162,9 +147,9 @@ def emit_payload_summary(
     *,
     keys: Sequence[str] = (),
     blocks: Sequence[str] = (),
-    extra_items: Sequence[Tuple[str, object]] = (),
+    extra_items: Sequence[tuple[str, object]] = (),
     all_items: bool = False,
-    payload_label: Optional[str] = None,
+    payload_label: str | None = None,
 ) -> None:
     """Emit a standard example-style payload summary."""
     output = ConsoleOutput(name)
@@ -182,6 +167,18 @@ def emit_payload_summary(
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+class _StructuredOutputLogger(Protocol):
+    """Logger surface shared by structlog output loggers."""
+
+    def info(self, message: str, **fields: object) -> object:
+        """Emit an info event."""
+        ...
+
+    def log(self, level: int, message: object, *args: object, **kwargs: object) -> object:
+        """Emit a numeric-level event."""
+        ...
 
 
 def _is_rich_disabled() -> bool:
@@ -235,14 +232,14 @@ def _configure_stdlib_logging(level: str, stream: object = sys.stdout) -> None:
     logging.basicConfig(level=level_to_int(level), format='%(message)s', handlers=[handler])
 
 
-def _get_logger(name: str) -> Union[logging.Logger, _StructuredOutputLogger]:
+def _get_logger(name: str) -> logging.Logger | _StructuredOutputLogger:
     logger = _get_structlog_logger(name)
     if logger is not None:
         return logger
     return logging.getLogger(name)
 
 
-def _resolve_json_output(json_output: Optional[bool]) -> bool:
+def _resolve_json_output(json_output: bool | None) -> bool:
     if json_output is None:
         return get_env_bool(_LOG_JSON_ENV, default=False)
     return bool(json_output)
@@ -277,7 +274,7 @@ def _configure_structlog_output(
     return True
 
 
-def _build_rich_handler(stream: object) -> Optional[logging.Handler]:
+def _build_rich_handler(stream: object) -> logging.Handler | None:
     if not optional_available(_RICH) or _is_rich_disabled() or not _stream_is_tty(stream):
         return None
     try:
@@ -293,7 +290,7 @@ def _build_rich_handler(stream: object) -> Optional[logging.Handler]:
         return None
 
 
-def _build_rich_console(stream: object) -> Optional[object]:
+def _build_rich_console(stream: object) -> object | None:
     try:
         rich_console = importlib.import_module('rich.console')
         console_cls = getattr(rich_console, 'Console', None)
@@ -304,7 +301,7 @@ def _build_rich_console(stream: object) -> Optional[object]:
         return None
 
 
-def _get_structlog_logger(name: str) -> Optional[_StructuredOutputLogger]:
+def _get_structlog_logger(name: str) -> _StructuredOutputLogger | None:
     if not optional_available(_STRUCTLOG):
         return None
     try:

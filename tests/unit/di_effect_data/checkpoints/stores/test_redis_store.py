@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-
 import pytest
 
 from di_effect_data.checkpoints.stores.redis import RedisCheckpointStore
@@ -17,7 +15,7 @@ from di_effect_data.checkpoints.stores.redis import RedisCheckpointStore
 
 class _FakeRedis:
     def __init__(self) -> None:
-        self._items: Dict[str, object] = {}
+        self._items: dict[str, object] = {}
 
     def get(self, key: str) -> object:
         return self._items.get(key)

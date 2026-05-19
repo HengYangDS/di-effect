@@ -11,12 +11,8 @@ Boundary: repository inspection and cache state only; no CLI bootstrap or report
 
 import ast
 import os
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
 from typing import cast
 
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
@@ -62,7 +58,7 @@ _WRAPPER_BOOTSTRAP_TOKEN = 'bootstrap_entrypoint('  # noqa: S105
 # ============================================================================
 
 
-def missing_cli_config_tokens(text: str) -> List[str]:
+def missing_cli_config_tokens(text: str) -> list[str]:
     """Return governed CLI config tokens missing from one script body."""
     if 'build_prepared_command_entrypoint' in text:
         if _has_missing_explicit_runner(text, call_name='build_prepared_command_entrypoint'):
@@ -88,9 +84,9 @@ def missing_cli_config_tokens(text: str) -> List[str]:
     return missing
 
 
-def collect_cli_config_failures(root: Path) -> List[str]:
+def collect_cli_config_failures(root: Path) -> list[str]:
     """Collect CLI config wiring failures for one repository root."""
-    failures: List[str] = []
+    failures: list[str] = []
     doc_path = root / Path(_DOC_PATH)
     if not doc_path.exists():
         failures.append(f'Missing CLI config doc: {Path(_DOC_PATH).as_posix()}')
@@ -108,7 +104,7 @@ def collect_cli_config_failures(root: Path) -> List[str]:
     return failures
 
 
-def compute_cli_config_fingerprint(root: Path) -> Optional[str]:
+def compute_cli_config_fingerprint(root: Path) -> str | None:
     """Compute a cache fingerprint for CLI config inspection inputs."""
     return _compute_fingerprint(root)
 
@@ -118,7 +114,7 @@ def compute_cli_config_fingerprint(root: Path) -> Optional[str]:
 # ============================================================================
 
 
-def _compute_fingerprint(root: Path) -> Optional[str]:
+def _compute_fingerprint(root: Path) -> str | None:
     tokens = [f'version:{CACHE_VERSION}']
     if not append_path_stat_tokens(tokens, [Path(__file__).resolve()]):
         return None
@@ -146,7 +142,7 @@ def _effective_policy_path(root: Path) -> Path:
     return root / path
 
 
-def _collect_fingerprint_sources(root: Path) -> Tuple[Path, ...]:
+def _collect_fingerprint_sources(root: Path) -> tuple[Path, ...]:
     sources = set()
     for path in iter_cli_command_sources(root):
         resolved = path.resolve()
@@ -171,7 +167,7 @@ def _is_governed_cli_config_candidate(text: str) -> bool:
 def _resolve_effective_cli_contract_path(
     root: Path,
     path: Path,
-    visited: Optional[Set[Path]] = None,
+    visited: set[Path] | None = None,
 ) -> Path:
     resolved = path.resolve()
     seen = visited or set()
@@ -192,7 +188,7 @@ def _resolve_effective_cli_contract_path(
     return _resolve_effective_cli_contract_path(root, delegate, visited=seen)
 
 
-def _resolve_wrapper_delegate_file(root: Path, text: str) -> Optional[Path]:
+def _resolve_wrapper_delegate_file(root: Path, text: str) -> Path | None:
     try:
         tree = ast.parse(text)
     except SyntaxError:
@@ -216,8 +212,8 @@ def _resolve_wrapper_delegate_file(root: Path, text: str) -> Optional[Path]:
     return None
 
 
-def _wrapper_run_app_delegate_names(tree: ast.AST) -> Set[str]:
-    names: Set[str] = set()
+def _wrapper_run_app_delegate_names(tree: ast.AST) -> set[str]:
+    names: set[str] = set()
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Name):
             continue
@@ -229,7 +225,7 @@ def _wrapper_run_app_delegate_names(tree: ast.AST) -> Set[str]:
     return names
 
 
-def _resolve_run_app_builder_delegate_file(root: Path, text: str) -> Optional[Path]:
+def _resolve_run_app_builder_delegate_file(root: Path, text: str) -> Path | None:
     try:
         tree = ast.parse(text)
     except SyntaxError:
@@ -251,8 +247,8 @@ def _resolve_run_app_builder_delegate_file(root: Path, text: str) -> Optional[Pa
     return None
 
 
-def _run_app_builder_call_names(tree: ast.AST) -> Set[str]:
-    names: Set[str] = set()
+def _run_app_builder_call_names(tree: ast.AST) -> set[str]:
+    names: set[str] = set()
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Name):
             continue
@@ -265,8 +261,8 @@ def _run_app_builder_call_names(tree: ast.AST) -> Set[str]:
     return names
 
 
-def _assigned_builder_call_names(tree: ast.AST, app_names: Set[str]) -> Set[str]:
-    names: Set[str] = set()
+def _assigned_builder_call_names(tree: ast.AST, app_names: set[str]) -> set[str]:
+    names: set[str] = set()
     if not app_names:
         return names
     for node in ast.walk(tree):
@@ -282,7 +278,7 @@ def _assigned_builder_call_names(tree: ast.AST, app_names: Set[str]) -> Set[str]
     return names
 
 
-def _resolve_repo_module_file(root: Path, module: str) -> Optional[Path]:
+def _resolve_repo_module_file(root: Path, module: str) -> Path | None:
     candidate = resolve_module_file(root, module)
     if candidate is not None:
         return candidate

@@ -154,8 +154,6 @@ def _install_structlog_stub() -> None:
     sys.modules['structlog.dev'] = stub.dev
 
 
-_require_structlog = _install_structlog_stub
-
 # ============================================================================
 # Tests
 # ============================================================================
@@ -319,6 +317,13 @@ def test_logging_typing_import_fallback(monkeypatch: pytest.MonkeyPatch) -> None
         patch.setattr(builtins, '__import__', fake_import)
         reloaded = importlib.reload(reloaded)
         assert reloaded.FilteringBoundLogger is object
-        assert 'typing.Callable' in str(reloaded.Processor)
+        assert 'collections.abc.Callable' in str(reloaded.Processor)
 
     importlib.reload(reloaded)
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+_require_structlog = _install_structlog_stub

@@ -9,8 +9,7 @@ Boundary: Pure normalization helpers only; no IO behavior.
 # Imports
 # ============================================================================
 
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Sequence
 
 from di_effect_data.memmap.spec.metadata import MEMMAP_LAYOUT_KEY
 from di_effect_data.memmap.spec.metadata import MEMMAP_SHAPE_KEY
@@ -44,7 +43,7 @@ def format_memmap_shape(shape: Sequence[int]) -> str:
     return ','.join(values)
 
 
-def coerce_memmap_shape(value: object) -> Tuple[int, ...]:
+def coerce_memmap_shape(value: object) -> tuple[int, ...]:
     """Coerce shape metadata into a normalized tuple."""
     if isinstance(value, (list, tuple)):
         parts = []

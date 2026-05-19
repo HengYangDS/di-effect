@@ -11,13 +11,21 @@ Boundary: Parse policy file with strict validation.
 
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Dict
-from typing import Tuple
 
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_int_fields
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_path_fields
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_string_tuple_fields
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
+
+# ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    COMMIT_TYPES: tuple[str, ...]
+    COMMIT_SUBJECT_MAX: int
+    MR_TITLE_DRAFT_PREFIXES: tuple[str, ...]
+    PROJECT_OVERRIDE_FILE: str
 
 # ============================================================================
 # Types and Constants
@@ -33,18 +41,12 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'PROJECT_OVERRIDE_FILE',
 )
 
-if TYPE_CHECKING:
-    COMMIT_TYPES: Tuple[str, ...]
-    COMMIT_SUBJECT_MAX: int
-    MR_TITLE_DRAFT_PREFIXES: Tuple[str, ...]
-    PROJECT_OVERRIDE_FILE: str
-
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
+def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
     module_globals = namespace
     conventional = payload['conventional_commits']
     bind_string_tuple_fields(

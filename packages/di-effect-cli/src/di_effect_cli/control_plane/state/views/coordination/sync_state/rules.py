@@ -9,10 +9,6 @@ Boundary: declarative rule evaluation only; no payload assembly or follow-up con
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Tuple
-
 from di_effect_cli.control_plane.state.views.coordination.sync_state.facts import (
     _has_mcp_runtime_drift,
 )
@@ -113,12 +109,12 @@ _SYNC_STATE_STATUS_RULES = (
 
 
 def sync_state_reasons(
-    convergence: Dict[str, object],
+    convergence: dict[str, object],
     *,
-    selected_agent: Dict[str, object],
-    base_selected_agent: Dict[str, object],
+    selected_agent: dict[str, object],
+    base_selected_agent: dict[str, object],
     base_agent_known: bool,
-) -> List[str]:
+) -> list[str]:
     """Return ordered sync-state reasons for the selected projection context."""
     reasons = [
         rule.reason
@@ -128,7 +124,7 @@ def sync_state_reasons(
     return _sort_reasons(reasons)
 
 
-def sync_state_state_status(reasons: List[str]) -> Tuple[str, str]:
+def sync_state_state_status(reasons: list[str]) -> tuple[str, str]:
     """Return the primary sync-state and status for ordered reasons."""
     reason_set = set(reasons)
     for rule in _SYNC_STATE_STATUS_RULES:
@@ -137,7 +133,7 @@ def sync_state_state_status(reasons: List[str]) -> Tuple[str, str]:
     return 'current', 'current'
 
 
-def sync_state_refresh_required(reasons: List[str]) -> bool:
+def sync_state_refresh_required(reasons: list[str]) -> bool:
     """Return whether any reason requires a local refresh."""
     reason_set = set(reasons)
     return any(
@@ -150,23 +146,23 @@ def sync_state_refresh_required(reasons: List[str]) -> bool:
 # ============================================================================
 
 
-def _sort_reasons(reasons: object) -> List[str]:
+def _sort_reasons(reasons: object) -> list[str]:
     tokens = list_tokens(reasons)
     order = {rule.reason: rule.order for rule in _SYNC_STATE_REASON_RULES}
     return sorted(tokens, key=lambda item: order.get(item, 99))
 
 
-def _observation_state(selected_agent: Dict[str, object]) -> str:
+def _observation_state(selected_agent: dict[str, object]) -> str:
     return text_token(selected_agent.get('observation_state'))
 
 
-def _base_observation_state(base_selected_agent: Dict[str, object]) -> str:
+def _base_observation_state(base_selected_agent: dict[str, object]) -> str:
     return text_token(base_selected_agent.get('observation_state'))
 
 
 def _selected_agent_directive_drift(
-    convergence: Dict[str, object],
-    selected_agent: Dict[str, object],
+    convergence: dict[str, object],
+    selected_agent: dict[str, object],
 ) -> bool:
     changed_scope = mapping_payload(convergence.get('changed_scope'))
     expected_id = text_token(changed_scope.get('directive_id'))

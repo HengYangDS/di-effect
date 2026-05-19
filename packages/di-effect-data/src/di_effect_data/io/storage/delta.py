@@ -9,9 +9,8 @@ Boundary: No table optimization or orchestration logic.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import require_callable
@@ -32,8 +31,8 @@ _DELTALAKE = data_runtime_optional_dependency(DEPENDENCY_DELTALAKE)
 def load_delta_table(
     path: str,
     *,
-    storage_options: Optional[Mapping[str, object]] = None,
-    module: Optional[object] = None,
+    storage_options: Mapping[str, object] | None = None,
+    module: object | None = None,
     **kwargs: object,
 ) -> object:
     """Load a Delta table."""
@@ -48,8 +47,8 @@ def load_delta_table(
 def delta_table_to_arrow(
     table: object,
     *,
-    columns: Optional[Sequence[str]] = None,
-    filters: Optional[Sequence[object]] = None,
+    columns: Sequence[str] | None = None,
+    filters: Sequence[object] | None = None,
     **kwargs: object,
 ) -> object:
     """Materialize a Delta table as a PyArrow table."""
@@ -61,8 +60,8 @@ def delta_table_to_arrow(
 def delta_table_to_pandas(
     table: object,
     *,
-    columns: Optional[Sequence[str]] = None,
-    filters: Optional[Sequence[object]] = None,
+    columns: Sequence[str] | None = None,
+    filters: Sequence[object] | None = None,
     **kwargs: object,
 ) -> object:
     """Materialize a Delta table as a pandas DataFrame."""
@@ -79,9 +78,9 @@ def write_delta_table(
     path: str,
     data: object,
     *,
-    mode: Optional[str] = None,
-    storage_options: Optional[Mapping[str, object]] = None,
-    module: Optional[object] = None,
+    mode: str | None = None,
+    storage_options: Mapping[str, object] | None = None,
+    module: object | None = None,
     **kwargs: object,
 ) -> object:
     """Write a Delta table using deltalake writer."""
@@ -104,7 +103,7 @@ def write_delta_table(
 # ============================================================================
 
 
-def _resolve_deltalake(module: Optional[object]) -> object:
+def _resolve_deltalake(module: object | None) -> object:
     """Resolve deltalake."""
     if module is not None:
         return module

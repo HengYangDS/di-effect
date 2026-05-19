@@ -11,7 +11,6 @@ Boundary: CLI parsing, summary rendering, and delegation to task-worktree helper
 
 import sys
 from pathlib import Path
-from typing import Optional
 
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -34,6 +33,13 @@ from di_effect_tooling.repo.task_worktree.post_create.control import run_post_cr
 from di_effect_tooling.repo.task_worktree.post_create.control_plane import (
     control_plane_init_command_text,
 )
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_MUTATION_DISABLED_MARKER = 'MUTATION_DISABLED.json'
+_CONTROL_PLANE_INIT_COMMAND = control_plane_init_command_text()
 
 # ============================================================================
 # CLI
@@ -74,24 +80,20 @@ _PYCHARM_LAUNCHER_OPTION = typer.Option(
     help='Explicit PyCharm launcher path or command name.',
 )
 
-_MUTATION_DISABLED_MARKER = 'MUTATION_DISABLED.json'
-
-_CONTROL_PLANE_INIT_COMMAND = control_plane_init_command_text()
-
 
 @app.command()
 def run(
     ctx: typer.Context,
     branch: str = TASK_BRANCH_ARGUMENT,
-    path: Optional[str] = TARGET_WORKTREE_PATH_OPTION,
-    base_ref: Optional[str] = BASE_REF_OPTION,
+    path: str | None = TARGET_WORKTREE_PATH_OPTION,
+    base_ref: str | None = BASE_REF_OPTION,
     ide_apply: bool = _IDE_APPLY_OPTION,
     mcp_ensure_venv: bool = _MCP_ENSURE_VENV_OPTION,
     mcp_sync_local_clients: bool = _MCP_SYNC_LOCAL_CLIENTS_OPTION,
     open_pycharm: bool = _OPEN_PYCHARM_OPTION,
-    pycharm_launcher: Optional[str] = _PYCHARM_LAUNCHER_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    pycharm_launcher: str | None = _PYCHARM_LAUNCHER_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Create one task worktree."""

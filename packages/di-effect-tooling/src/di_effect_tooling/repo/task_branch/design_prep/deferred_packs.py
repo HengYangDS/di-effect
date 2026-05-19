@@ -9,13 +9,9 @@ Boundary: read-only projection only; no worktree, branch, OpenSpec, or design-pr
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 from typing import cast
 
 from di_effect_tooling.repo.task_branch.design_prep.slices import DESIGN_PREP_RESOLUTION_POLICY_REF
@@ -30,7 +26,6 @@ from di_effect_tooling.repo.task_branch.design_prep.slices import (
 
 DESIGN_PREP_DEFERRED_PACK_LEDGER_SCHEMA_VERSION = 'di-effect.design-prep-deferred-pack-ledger.v1'
 DESIGN_PREP_DEFERRED_PACK_REPORT_REF = 'var/artifacts/coordination/design_prep_deferred_packs.json'
-
 _PACK_BY_TOP_LEVEL = {
     '.config': {
         'pack_id': 'post-lts/tooling-config-platform',
@@ -95,8 +90,8 @@ _PACK_BY_TOP_LEVEL = {
 def build_design_prep_deferred_pack_ledger(
     primary_root: Path,
     *,
-    design_prep_root: Optional[Path] = None,
-    resolution_policy_path: Optional[Path] = None,
+    design_prep_root: Path | None = None,
+    resolution_policy_path: Path | None = None,
     max_paths_per_pack: int = 8,
 ) -> Mapping[str, object]:
     """Build one bounded ledger over deferred post-LTS design-prep packs."""
@@ -138,7 +133,7 @@ def build_design_prep_deferred_pack_ledger(
     }
 
 
-def design_prep_deferred_pack_summary_lines(payload: Mapping[str, object]) -> Tuple[str, ...]:
+def design_prep_deferred_pack_summary_lines(payload: Mapping[str, object]) -> tuple[str, ...]:
     """Return compact summary lines for one deferred pack ledger."""
     lines = [
         'schema: {}'.format(
@@ -172,8 +167,8 @@ def _pack_rows(
     slices: Sequence[Mapping[str, object]],
     *,
     max_paths_per_pack: int,
-) -> Tuple[Mapping[str, object], ...]:
-    grouped: Dict[str, List[Mapping[str, object]]] = {}
+) -> tuple[Mapping[str, object], ...]:
+    grouped: dict[str, list[Mapping[str, object]]] = {}
     for row in slices:
         pack_id = _pack_definition(str(row.get('top_level') or '')).get('pack_id') or ''
         grouped.setdefault(str(pack_id), []).append(row)
@@ -213,13 +208,13 @@ def _pack_definition(top_level: str) -> Mapping[str, object]:
     )
 
 
-def _limit_paths(paths: Sequence[str], *, max_paths_per_pack: int) -> Tuple[str, ...]:
+def _limit_paths(paths: Sequence[str], *, max_paths_per_pack: int) -> tuple[str, ...]:
     if max_paths_per_pack < 0:
         return tuple(paths)
     return tuple(paths[:max_paths_per_pack])
 
 
-def _mappings(value: object) -> Tuple[Mapping[str, object], ...]:
+def _mappings(value: object) -> tuple[Mapping[str, object], ...]:
     if not isinstance(value, (list, tuple)):
         return ()
     rows = []
@@ -229,7 +224,7 @@ def _mappings(value: object) -> Tuple[Mapping[str, object], ...]:
     return tuple(rows)
 
 
-def _tokens(value: object) -> Tuple[str, ...]:
+def _tokens(value: object) -> tuple[str, ...]:
     if value in (None, ''):
         return ()
     if isinstance(value, (list, tuple)):

@@ -6,10 +6,8 @@
 
 import subprocess
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 from _hook.repo.surfaces.command_plane import _build_public_tool_command
 
@@ -27,7 +25,7 @@ def _build_host_pre_commit_command(
     config_path: Path,
     file_args: Sequence[str],
     use_scoped_runner: bool,
-) -> Optional[List[str]]:
+) -> list[str] | None:
     """Return the host-side pre-commit command, or `None` when unavailable."""
     if use_scoped_runner:
         return _build_public_tool_command(
@@ -51,7 +49,7 @@ def _build_host_pre_commit_command(
     ]
 
 
-def _pre_commit_file_args(target_paths: Optional[Sequence[str]]) -> List[str]:
+def _pre_commit_file_args(target_paths: Sequence[str] | None) -> list[str]:
     """Return normalized `--files` arguments for scoped pre-commit execution."""
     scoped_paths = [
         str(path or '').strip() for path in (target_paths or []) if str(path or '').strip()
@@ -62,10 +60,10 @@ def _pre_commit_file_args(target_paths: Optional[Sequence[str]]) -> List[str]:
 def _resolve_pre_commit_run_spec(
     repo_root: Path,
     *,
-    governance_manifest_rel_path: Optional[str],
-    target_paths: Optional[Sequence[str]],
+    governance_manifest_rel_path: str | None,
+    target_paths: Sequence[str] | None,
     runtime: _PreCommitCommandRuntime,
-) -> Optional[_PreCommitRunSpec]:
+) -> _PreCommitRunSpec | None:
     """Return the canonical pre-commit run spec, or `None` when config is absent."""
     config_path = runtime.resolve_pre_commit_config_path(repo_root)
     if not config_path.exists():

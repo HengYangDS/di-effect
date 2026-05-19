@@ -9,8 +9,7 @@ Boundary: request-context extraction only; no scope binding or app wrapping.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 from typing import cast
 
 from di_effect_stdlib.interop.headers import header_mapping_from
@@ -33,12 +32,12 @@ RequestContext = InvocationContext
 
 
 def request_context_from_headers(
-    headers: Optional[Mapping[object, object]],
+    headers: Mapping[object, object] | None,
     *,
     request_id_header: str = DEFAULT_REQUEST_ID_KEY,
     user_id_header: str = DEFAULT_USER_ID_KEY,
     trace_id_header: str = DEFAULT_TRACE_ID_KEY,
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> RequestContext:
     """Build a RequestContext from a header mapping."""
     return invocation_context_from_mapping(
@@ -56,7 +55,7 @@ def request_context_from_asgi_scope(
     request_id_header: str = DEFAULT_REQUEST_ID_KEY,
     user_id_header: str = DEFAULT_USER_ID_KEY,
     trace_id_header: str = DEFAULT_TRACE_ID_KEY,
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> RequestContext:
     """Build a RequestContext from an ASGI scope."""
     raw_headers = scope.get('headers') if scope else None
@@ -76,11 +75,11 @@ def request_context_from_wsgi_environ(
     request_id_header: str = DEFAULT_REQUEST_ID_KEY,
     user_id_header: str = DEFAULT_USER_ID_KEY,
     trace_id_header: str = DEFAULT_TRACE_ID_KEY,
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> RequestContext:
     """Build a RequestContext from a WSGI environ mapping."""
 
-    def _get_wsgi_header(name: str) -> Optional[object]:
+    def _get_wsgi_header(name: str) -> object | None:
         key = 'HTTP_' + normalize_header_name(name).replace('-', '_').upper()
         return environ.get(key)
 
@@ -107,7 +106,7 @@ def request_context_from_starlette_request(
     request_id_header: str = DEFAULT_REQUEST_ID_KEY,
     user_id_header: str = DEFAULT_USER_ID_KEY,
     trace_id_header: str = DEFAULT_TRACE_ID_KEY,
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> RequestContext:
     """Build a RequestContext from a Starlette/FastAPI request."""
     scope = getattr(request, 'scope', None)
@@ -135,7 +134,7 @@ def request_context_from_flask_request(
     request_id_header: str = DEFAULT_REQUEST_ID_KEY,
     user_id_header: str = DEFAULT_USER_ID_KEY,
     trace_id_header: str = DEFAULT_TRACE_ID_KEY,
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> RequestContext:
     """Build a RequestContext from a Flask request."""
     environ = getattr(request, 'environ', None)

@@ -48,10 +48,13 @@ def test_resolve_diff_base_auto() -> None:
 
 
 def test_resolve_diff_base_prefers_remote_default_branch() -> None:
-    with patch.object(git_changes, 'resolve_upstream', return_value=None), patch.object(
-        git_changes,
-        'resolve_remote_default_branch',
-        return_value='origin/develop',
+    with (
+        patch.object(git_changes, 'resolve_upstream', return_value=None),
+        patch.object(
+            git_changes,
+            'resolve_remote_default_branch',
+            return_value='origin/develop',
+        ),
     ):
         result = git_changes.resolve_diff_base(ROOT, None)
     assert result == 'origin/develop'
@@ -64,11 +67,15 @@ def test_resolve_diff_base_prefers_head_parent_without_remote_default() -> None:
         seen.append(ref)
         return ref == 'HEAD~1'
 
-    with patch.object(git_changes, 'resolve_upstream', return_value=None), patch.object(
-        git_changes,
-        'resolve_remote_default_branch',
-        return_value=None,
-    ), patch.object(git_changes, 'git_ref_exists', side_effect=_fake_ref_exists):
+    with (
+        patch.object(git_changes, 'resolve_upstream', return_value=None),
+        patch.object(
+            git_changes,
+            'resolve_remote_default_branch',
+            return_value=None,
+        ),
+        patch.object(git_changes, 'git_ref_exists', side_effect=_fake_ref_exists),
+    ):
         result = git_changes.resolve_diff_base(ROOT, None, use_upstream=False)
     assert result == 'HEAD~1'
     assert seen == ['HEAD~1']
@@ -81,11 +88,15 @@ def test_resolve_diff_base_appends_generic_fallbacks_after_custom_candidates() -
         seen.append(ref)
         return ref == 'HEAD~1'
 
-    with patch.object(git_changes, 'resolve_upstream', return_value=None), patch.object(
-        git_changes,
-        'resolve_remote_default_branch',
-        return_value=None,
-    ), patch.object(git_changes, 'git_ref_exists', side_effect=_fake_ref_exists):
+    with (
+        patch.object(git_changes, 'resolve_upstream', return_value=None),
+        patch.object(
+            git_changes,
+            'resolve_remote_default_branch',
+            return_value=None,
+        ),
+        patch.object(git_changes, 'git_ref_exists', side_effect=_fake_ref_exists),
+    ):
         result = git_changes.resolve_diff_base(
             ROOT,
             None,

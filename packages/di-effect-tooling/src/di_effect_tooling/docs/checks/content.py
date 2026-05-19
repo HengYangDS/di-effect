@@ -10,10 +10,7 @@ Boundary: in-memory command planning only; probes local tool availability but do
 # ============================================================================
 
 import sys
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Sequence
 
 import di_effect_tooling.lint.vale_runtime as vale_runtime
 from di_effect_tooling.docs.quality.markdown.lint_runtime import build_markdownlint_command
@@ -70,7 +67,7 @@ from .scope import make_step
 # ============================================================================
 
 
-def build_markdown_steps(rel_all: Sequence[str]) -> List[Step]:
+def build_markdown_steps(rel_all: Sequence[str]) -> list[Step]:
     """Build Markdown-related check steps."""
     scope = list(rel_all) if rel_all else []
     steps = build_steps_for_scope(scope, _markdown_scope_builders())
@@ -99,9 +96,9 @@ def build_markdown_steps(rel_all: Sequence[str]) -> List[Step]:
 def build_doc_links_steps(
     *,
     rel_docs: Sequence[str],
-    doc_jobs: Optional[int],
-    markdown_root: Optional[str],
-) -> List[Step]:
+    doc_jobs: int | None,
+    markdown_root: str | None,
+) -> list[Step]:
     """Build doc-link steps, chunking explicit path scopes when needed."""
     return build_chunked_steps(
         'Check markdown links',
@@ -121,7 +118,7 @@ def build_lychee_steps(
     rel_all: Sequence[str],
     include_fragments: bool = False,
     file_only: bool = False,
-) -> List[Step]:
+) -> list[Step]:
     """Build lychee steps with Windows-safe path batching."""
     raw_targets = list(rel_docs) if rel_docs else list(rel_all)
     targets = [target for target in raw_targets if not _is_lychee_excluded_target(target)]
@@ -147,7 +144,7 @@ def build_mermaid_steps(
     mermaid_cache: OptionalBool,
     mermaid_config: OptionalStr,
     path_limited: bool,
-) -> List[Step]:
+) -> list[Step]:
     """Build Mermaid render steps with Windows-safe batching."""
     if path_limited:
         targets = list(rel_all) if rel_all else list(rel_docs)
@@ -182,11 +179,11 @@ def build_mermaid_steps(
 # ============================================================================
 
 
-def _build_mdformat_command(rel_all: Sequence[str]) -> List[str]:
+def _build_mdformat_command(rel_all: Sequence[str]) -> list[str]:
     return build_module_command(_MARKDOWN_FORMAT_RUN, '--check', '--include-ssot', *list(rel_all))
 
 
-def _markdown_scope_builders() -> Sequence[Tuple[str, ScopeCommandBuilder]]:
+def _markdown_scope_builders() -> Sequence[tuple[str, ScopeCommandBuilder]]:
     return (
         (
             'Check doc filename casing',
@@ -226,7 +223,7 @@ def _markdown_scope_builders() -> Sequence[Tuple[str, ScopeCommandBuilder]]:
     )
 
 
-def _markdown_post_scope_builders() -> Sequence[Tuple[str, ScopeCommandBuilder]]:
+def _markdown_post_scope_builders() -> Sequence[tuple[str, ScopeCommandBuilder]]:
     return (
         (
             'Check compact metric lines',
@@ -251,9 +248,9 @@ def _markdown_post_scope_builders() -> Sequence[Tuple[str, ScopeCommandBuilder]]
 def _build_doc_links_command(
     rel_docs: Sequence[str],
     *,
-    doc_jobs: Optional[int],
-    markdown_root: Optional[str],
-) -> List[str]:
+    doc_jobs: int | None,
+    markdown_root: str | None,
+) -> list[str]:
     command = build_docs_governance_check_command(_DOC_PATH_GUIDANCE)
     del doc_jobs, markdown_root
     if rel_docs:
@@ -267,7 +264,7 @@ def _build_lychee_command(
     rel_all: Sequence[str],
     include_fragments: bool = False,
     file_only: bool = False,
-) -> List[str]:
+) -> list[str]:
     exe = find_executable('lychee')
     if not exe:
         return [
@@ -302,7 +299,7 @@ def _build_mermaid_command(
     mermaid_cache: OptionalBool,
     mermaid_config: OptionalStr,
     path_limited: bool,
-) -> List[str]:
+) -> list[str]:
     targets = list(rel_docs)
     root = DOCS_DIRNAME
     if path_limited and rel_all:
@@ -322,7 +319,7 @@ def _build_mermaid_command(
     return command
 
 
-def _build_prose_steps(rel_all: Sequence[str]) -> List[Step]:
+def _build_prose_steps(rel_all: Sequence[str]) -> list[Step]:
     steps = []
     if _has_codespell():
         steps.extend(
@@ -343,13 +340,13 @@ def _build_prose_steps(rel_all: Sequence[str]) -> List[Step]:
     return steps
 
 
-def _build_codespell_command(rel_all: Sequence[str]) -> List[str]:
+def _build_codespell_command(rel_all: Sequence[str]) -> list[str]:
     targets = list(rel_all) if rel_all else list(DOC_CHECKS_CODESPELL_SCOPE)
     executable = require_executable('codespell', install_hint='Install codespell first.')
     return [executable or 'codespell', '--config', str(CODESPELL_CONFIG), *targets]
 
 
-def _build_vale_command(rel_all: Sequence[str]) -> List[str]:
+def _build_vale_command(rel_all: Sequence[str]) -> list[str]:
     command = build_module_command(_VALE_RUN, '--include-ssot')
     if rel_all:
         command.extend(rel_all)

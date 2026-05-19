@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
 from typing import cast
 
 import pytest
@@ -244,7 +243,7 @@ def test_toml_policy_values_projects_into_fresh_namespace(
     monkeypatch.chdir(nested)
     monkeypatch.delenv('TEST_POLICY_PATH', raising=False)
 
-    def _apply(values: Dict[str, object], payload: dict) -> None:
+    def _apply(values: dict[str, object], payload: dict) -> None:
         values['LIMIT_MAX'] = payload['limits']['max']
 
     assert toml_policy_values(
@@ -258,7 +257,7 @@ def test_bind_lazy_policy_attributes_prebinds_default_values_from_import() -> No
     namespace = {'__name__': 'policy_module', '__file__': __file__}
     loads = []
 
-    def _load_values() -> Dict[str, object]:
+    def _load_values() -> dict[str, object]:
         loads.append('load')
         return {'VALUE': 7}
 
@@ -494,10 +493,10 @@ def test_load_toml_pkgdata_profile_strict_normalizes_override_payload(
     write_toml_mapping_text_file(override_path, f'[defaults]\n{removed_key} = true\n')
     monkeypatch.chdir(nested)
 
-    def _normalize(payload: Dict[object, object]) -> Dict[object, object]:
+    def _normalize(payload: dict[object, object]) -> dict[object, object]:
         defaults = payload.get('defaults')
         if isinstance(defaults, dict) and removed_key in defaults:
-            defaults_map = cast(Dict[str, object], defaults)
+            defaults_map = cast(dict[str, object], defaults)
             defaults_map['include_examples'] = defaults_map.pop(removed_key)
         return payload
 

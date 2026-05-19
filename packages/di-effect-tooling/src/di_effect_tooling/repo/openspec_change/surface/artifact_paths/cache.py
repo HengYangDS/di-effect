@@ -10,8 +10,6 @@ Boundary: cache metadata and fingerprint inputs only; governed text scanning sta
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 from di_effect_stdlib.io.paths import safe_resolve
 from di_effect_tooling.repo.policy.contracts.fingerprint import compute_path_fingerprint
@@ -38,7 +36,7 @@ _CACHE_INPUT_PATHS = (
 # ============================================================================
 
 
-def compute_fingerprint(root: Path) -> Optional[str]:
+def compute_fingerprint(root: Path) -> str | None:
     """Return a fingerprint for one OpenSpec artifact-path validation scope."""
     return compute_path_fingerprint(_iter_cache_input_paths(root))
 
@@ -48,8 +46,8 @@ def compute_fingerprint(root: Path) -> Optional[str]:
 # ============================================================================
 
 
-def _iter_cache_input_paths(root: Path) -> List[Path]:
-    inputs: List[Path] = []
+def _iter_cache_input_paths(root: Path) -> list[Path]:
+    inputs: list[Path] = []
     seen = set()
 
     def _add(path: Path) -> None:

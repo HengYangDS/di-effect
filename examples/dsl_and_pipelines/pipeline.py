@@ -11,8 +11,7 @@ Run: di-effect repo workflow examples
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 import di_effect_data.runtime.context as runtime_module
 from di_effect_data.metadata.registry.defaults import DEFAULT_METADATA_REGISTRY
@@ -59,7 +58,7 @@ class DummyAdapter:
     def export(
         self,
         spec: PipelineSpec,
-        context: Optional[runtime_module.AdapterContext] = None,
+        context: runtime_module.AdapterContext | None = None,
     ) -> Mapping[str, object]:
         """Export the pipeline spec into an orchestration-friendly payload."""
         graph_projection = spec.graph_projection()

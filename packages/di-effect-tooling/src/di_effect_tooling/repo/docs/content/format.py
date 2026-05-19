@@ -10,8 +10,6 @@ Boundary: Parse policy file with strict validation.
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_int_fields
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_string_tuple_fields
@@ -39,7 +37,6 @@ _LANGUAGE_BINDINGS = (
     ('DOC_FORMAT_ALLOWED_FENCE_LANGS', 'allowed_languages'),
     ('DOC_FORMAT_COMMAND_FENCE_LANGS', 'command_languages'),
 )
-
 _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'DOC_FORMAT_MAX_ISSUES_PER_FILE',
     'DOC_FORMAT_MAX_FILES',
@@ -59,7 +56,7 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
 # ============================================================================
 
 
-def _as_prompt_tuple(raw: object) -> Tuple[str, ...]:
+def _as_prompt_tuple(raw: object) -> tuple[str, ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
     values = []
@@ -71,7 +68,7 @@ def _as_prompt_tuple(raw: object) -> Tuple[str, ...]:
     return tuple(values)
 
 
-def _as_optional_rel_path(raw: object) -> Optional[Path]:
+def _as_optional_rel_path(raw: object) -> Path | None:
     if not isinstance(raw, str):
         raise TypeError(f'Expected str path, got {type(raw).__name__}')
     token = normalize_rel_path(raw)

@@ -9,8 +9,6 @@ Boundary: Package-resource reads only.
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 from di_effect_tooling.package_resources import read_package_resource_text
 
 # ============================================================================
@@ -25,7 +23,7 @@ _MCP_PKGDATA_PATH = ('pkgdata', 'mcp')
 # ============================================================================
 
 
-def read_mcp_pkgdata_text(name: str, *, required: bool, missing_prefix: str) -> Optional[str]:
+def read_mcp_pkgdata_text(name: str, *, required: bool, missing_prefix: str) -> str | None:
     """Read MCP pkgdata text file."""
     return read_package_resource_text(
         _PACKAGE_NAME,

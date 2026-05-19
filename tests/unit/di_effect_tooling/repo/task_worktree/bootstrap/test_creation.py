@@ -32,9 +32,12 @@ def test_resolve_task_worktree_start_ref_returns_requested_ref_when_present(
 def test_resolve_task_worktree_start_ref_raises_when_requested_ref_missing(
     tmp_path: Path,
 ) -> None:
-    with patch.object(module, 'git_ref_exists', return_value=False), pytest.raises(
-        RuntimeError,
-        match='Requested base ref does not exist',
+    with (
+        patch.object(module, 'git_ref_exists', return_value=False),
+        pytest.raises(
+            RuntimeError,
+            match='Requested base ref does not exist',
+        ),
     ):
         module.resolve_task_worktree_start_ref(
             tmp_path,
@@ -63,11 +66,14 @@ def test_resolve_task_worktree_start_ref_uses_authoritative_integration_ref(
 def test_resolve_task_worktree_start_ref_wraps_authoritative_ref_error(
     tmp_path: Path,
 ) -> None:
-    with patch.object(
-        module,
-        'resolve_authoritative_integration_ref',
-        side_effect=RuntimeError('missing ref'),
-    ), pytest.raises(RuntimeError, match='Unable to resolve task worktree base ref'):
+    with (
+        patch.object(
+            module,
+            'resolve_authoritative_integration_ref',
+            side_effect=RuntimeError('missing ref'),
+        ),
+        pytest.raises(RuntimeError, match='Unable to resolve task worktree base ref'),
+    ):
         module.resolve_task_worktree_start_ref(
             tmp_path,
             expected_branch='dev',

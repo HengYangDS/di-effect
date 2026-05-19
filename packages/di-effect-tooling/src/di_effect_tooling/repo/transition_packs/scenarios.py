@@ -9,7 +9,7 @@ Boundary: preset metadata only; no filesystem scanning, proof execution, provide
 # Imports
 # ============================================================================
 
-from typing import Mapping
+from collections.abc import Mapping
 
 # ============================================================================
 # Types and Constants

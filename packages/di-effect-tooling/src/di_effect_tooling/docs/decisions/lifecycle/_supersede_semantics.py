@@ -9,12 +9,9 @@ Boundary: supersede semantic checks only; archive moves and text transactions st
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
 from typing import NamedTuple
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 import di_effect_tooling.docs.decisions.records.codec as decision_record_model
 from di_effect_tooling.docs.decisions.ledger.evidence import evidence_requirement_findings
@@ -41,7 +38,7 @@ class SupersedeSemanticRequest(NamedTuple):
     """Inputs needed to validate the superseded record's semantic transition."""
 
     old_id: str
-    old_location: Optional[decision_record_model.DecisionRecordLocation]
+    old_location: decision_record_model.DecisionRecordLocation | None
     from_version: str
     change_date: str
     review_date: str
@@ -55,8 +52,8 @@ def supersede_semantic_plan(
     args: object,
     request: SupersedeSemanticRequest,
     *,
-    findings: List[str],
-) -> Tuple[str, str]:
+    findings: list[str],
+) -> tuple[str, str]:
     """Return planned version and impact while appending semantic findings."""
     if request.old_location is None:
         return '', ''
@@ -114,7 +111,7 @@ def _append_supersede_impact_findings(
     old_id: str,
     authority_delta: str,
     impact: str,
-    findings: List[str],
+    findings: list[str],
 ) -> None:
     findings.extend(impact_quality_findings(f'{old_id}: --impact', impact))
     findings.extend(authoring_guardrail_findings(f'{old_id}: --impact', impact))
@@ -134,7 +131,7 @@ def _decision_update_version(
     *,
     raw_version: object,
     bump: str,
-    findings: List[str],
+    findings: list[str],
 ) -> str:
     value = str(raw_version or '').strip()
     if value:
@@ -162,8 +159,8 @@ def _semantic_update_findings(  # noqa: C901
     review_date: str,
     change_class: str,
     bump: str,
-) -> List[str]:
-    findings: List[str] = []
+) -> list[str]:
+    findings: list[str] = []
     if version and not DECISION_RECORDS.VERSION_RE.match(version):
         findings.append(f'{record_id}: --version must use major.minor form')
     if from_version and not DECISION_RECORDS.VERSION_RE.match(from_version):
@@ -233,8 +230,8 @@ def _evidence_quality_findings(
     root: Path,
     record_path: Path,
     record_text: str,
-) -> List[str]:
-    findings: List[str] = []
+) -> list[str]:
+    findings: list[str] = []
     findings.extend(
         authoring_guardrail_findings(f'{record_id}: --authority-delta', authority_delta)
     )

@@ -4,9 +4,8 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
-from typing import Dict
 from typing import cast
 
 from examples.governance_and_quality._hotpath_monitoring.constants import (
@@ -75,6 +74,6 @@ def test_hot_path_data_map_step_uses_stable_snapshot_time(tmp_path: Path) -> Non
 
 def test_hot_path_health_payload_uses_stable_snapshot_time() -> None:
     payload = _build_hot_path_health_payload()
-    snapshot = cast(Dict[str, object], payload['data_map_snapshot'])
+    snapshot = cast(dict[str, object], payload['data_map_snapshot'])
 
     assert snapshot['snapshot_time'] == HOT_PATH_HEALTH_SNAPSHOT_TIME

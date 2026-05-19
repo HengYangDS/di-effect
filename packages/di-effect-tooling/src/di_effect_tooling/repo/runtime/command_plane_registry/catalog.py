@@ -9,7 +9,7 @@ Boundary: read-only projection API only; registry data authority lives under di-
 # Imports
 # ============================================================================
 
-from typing import Iterable
+from collections.abc import Iterable
 
 from .manifest import load_command_plane_manifest
 from .manifest import resolve_cli_command_plane_registry_manifest_path

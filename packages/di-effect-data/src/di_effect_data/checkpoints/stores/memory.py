@@ -9,9 +9,7 @@ Boundary: No filesystem or external service I/O.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_data.checkpoints.store import CheckpointStore
@@ -27,9 +25,9 @@ class MemoryCheckpointStore(CheckpointStore):
 
     def __init__(self) -> None:
         """Initialize an empty in-memory checkpoint store."""
-        self._items: Dict[str, Mapping[str, object]] = {}
+        self._items: dict[str, Mapping[str, object]] = {}
 
-    def load(self, key: str) -> Optional[Mapping[str, object]]:
+    def load(self, key: str) -> Mapping[str, object] | None:
         """Load a checkpoint payload by key."""
         return self._items.get(normalize_non_empty_str(key, field='key'))
 

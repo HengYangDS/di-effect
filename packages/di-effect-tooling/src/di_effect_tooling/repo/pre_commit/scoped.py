@@ -13,13 +13,10 @@ import contextlib
 import os
 import sys
 from argparse import Namespace
+from collections.abc import Iterator
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
-from typing import Iterator
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 from typing import cast
 
 from di_effect_core.runtime.fingerprints.content import digest_bytes
@@ -78,8 +75,8 @@ def run(args: RuntimeNamespace) -> int:
 # ============================================================================
 
 
-def _normalize_scope_files(paths: Sequence[str]) -> List[str]:
-    normalized: List[str] = []
+def _normalize_scope_files(paths: Sequence[str]) -> list[str]:
+    normalized: list[str] = []
     seen = set()
     for raw in paths:
         token = str(raw or '').strip().replace('\\', '/')
@@ -90,7 +87,7 @@ def _normalize_scope_files(paths: Sequence[str]) -> List[str]:
     return normalized
 
 
-def _resolve_scope_files(root: Path, explicit_files: Sequence[str]) -> Optional[List[str]]:
+def _resolve_scope_files(root: Path, explicit_files: Sequence[str]) -> list[str] | None:
     normalized = _normalize_scope_files(explicit_files)
     if normalized:
         return normalized
@@ -114,7 +111,7 @@ def _scope_entry_bytes(path: Path) -> bytes:
     if not os.path.lexists(path):
         return b'missing\0'
     if path.is_symlink():
-        target = os.readlink(path)
+        target = Path(path).readlink()
         return f'symlink\0{target}\0'.encode('utf-8', errors='surrogateescape')
     if path.is_dir():
         return b'directory\0'
@@ -204,7 +201,7 @@ def _run_scoped_pre_commit(
         )
 
 
-def _pre_commit_runtime() -> Optional[Tuple[Any, Any]]:
+def _pre_commit_runtime() -> tuple[Any, Any] | None:
     if pre_commit_run is None or Store is None:
         return None
     return cast(Any, pre_commit_run), Store

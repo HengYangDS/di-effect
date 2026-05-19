@@ -9,7 +9,7 @@ Boundary: No connection creation, SQL parsing, or transaction management.
 # Imports
 # ============================================================================
 
-from typing import Mapping
+from collections.abc import Mapping
 
 from di_effect_adapters.database.sql.execution.modes import SQL_MODE_EXECUTE
 from di_effect_adapters.database.sql.execution.modes import SQL_MODE_FETCH

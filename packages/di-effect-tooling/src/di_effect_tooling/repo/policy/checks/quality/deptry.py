@@ -11,8 +11,6 @@ Boundary: Parse policy file with strict validation only.
 
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Dict
-from typing import Tuple
 from typing import cast
 
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_bool_fields
@@ -25,13 +23,28 @@ from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_string_tuple
 
 # ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    DEPTRY_PACKAGE_ROOT: str
+    DEPTRY_SRC_DIR_NAME: str
+    DEPTRY_PYPROJECT_FILENAME: str
+    DEPTRY_IGNORE_NOTEBOOKS: bool
+    DEPTRY_ENFORCED_ISSUE_CODES: tuple[str, ...]
+    DEPTRY_IGNORE_ISSUE_CODES: tuple[str, ...]
+    DEPTRY_KNOWN_FIRST_PARTY_MODULES: tuple[str, ...]
+    DEPTRY_GLOBAL_TRIGGER_PATHS: tuple[str, ...]
+    DEPTRY_PACKAGE_MODULE_NAME_MAP: dict[str, tuple[str, ...]]
+    _DEPTRY_PACKAGE_RULE_IGNORES: dict[str, dict[str, tuple[str, ...]]]
+
+# ============================================================================
 # Types and Constants
 # ============================================================================
 
 _DEPTRY_POLICY_ENV = 'DI_EFFECT_DEPTRY_POLICY_PATH'
 _DEPTRY_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/deptry.toml')
 _DEPTRY_POLICY_PATH = _DEPTRY_POLICY_DEFAULT_PATH.as_posix()
-
 _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'DEPTRY_PACKAGE_ROOT',
     'DEPTRY_SRC_DIR_NAME',
@@ -45,27 +58,15 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     '_DEPTRY_PACKAGE_RULE_IGNORES',
 )
 
-if TYPE_CHECKING:
-    DEPTRY_PACKAGE_ROOT: str
-    DEPTRY_SRC_DIR_NAME: str
-    DEPTRY_PYPROJECT_FILENAME: str
-    DEPTRY_IGNORE_NOTEBOOKS: bool
-    DEPTRY_ENFORCED_ISSUE_CODES: Tuple[str, ...]
-    DEPTRY_IGNORE_ISSUE_CODES: Tuple[str, ...]
-    DEPTRY_KNOWN_FIRST_PARTY_MODULES: Tuple[str, ...]
-    DEPTRY_GLOBAL_TRIGGER_PATHS: Tuple[str, ...]
-    DEPTRY_PACKAGE_MODULE_NAME_MAP: Dict[str, Tuple[str, ...]]
-    _DEPTRY_PACKAGE_RULE_IGNORES: Dict[str, Dict[str, Tuple[str, ...]]]
-
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def deptry_rule_ignores_for_package(package_name: str) -> Dict[str, Tuple[str, ...]]:
+def deptry_rule_ignores_for_package(package_name: str) -> dict[str, tuple[str, ...]]:
     """Return per-rule ignored modules for one package."""
     rule_ignores = cast(
-        Dict[str, Dict[str, Tuple[str, ...]]],
+        dict[str, dict[str, tuple[str, ...]]],
         _default_policy_values()['_DEPTRY_PACKAGE_RULE_IGNORES'],
     )
     return dict(rule_ignores.get(package_name, {}))
@@ -76,11 +77,11 @@ def deptry_rule_ignores_for_package(package_name: str) -> Dict[str, Tuple[str, .
 # ============================================================================
 
 
-def _parse_module_name_map(raw: object) -> Dict[str, Tuple[str, ...]]:
+def _parse_module_name_map(raw: object) -> dict[str, tuple[str, ...]]:
     if not isinstance(raw, dict):
         raise TypeError(f'Expected scan.package_module_name_map dict, got {type(raw).__name__}')
-    parsed: Dict[str, Tuple[str, ...]] = {}
-    for raw_package, raw_modules in cast(Dict[str, object], raw).items():
+    parsed: dict[str, tuple[str, ...]] = {}
+    for raw_package, raw_modules in cast(dict[str, object], raw).items():
         package = require_string(raw_package, field='scan.package_module_name_map key')
         modules = require_string_tuple(
             raw_modules,
@@ -92,14 +93,14 @@ def _parse_module_name_map(raw: object) -> Dict[str, Tuple[str, ...]]:
     return parsed
 
 
-def _parse_package_rule_ignores(raw: object) -> Dict[str, Dict[str, Tuple[str, ...]]]:
+def _parse_package_rule_ignores(raw: object) -> dict[str, dict[str, tuple[str, ...]]]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected package_rule_ignore list, got {type(raw).__name__}')
-    parsed: Dict[str, Dict[str, Tuple[str, ...]]] = {}
+    parsed: dict[str, dict[str, tuple[str, ...]]] = {}
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError(f'Expected package_rule_ignore list[dict], got {type(item).__name__}')
-        row = cast(Dict[str, object], item)
+        row = cast(dict[str, object], item)
         package = require_string(row['package'], field='package_rule_ignore.package')
         rule = require_string(row['rule'], field='package_rule_ignore.rule')
         modules = require_string_tuple(
@@ -114,9 +115,9 @@ def _parse_package_rule_ignores(raw: object) -> Dict[str, Dict[str, Tuple[str, .
     return parsed
 
 
-def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
+def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
     module_globals = namespace
-    scan = cast(Dict[str, object], payload['scan'])
+    scan = cast(dict[str, object], payload['scan'])
     bind_path_fields(
         module_globals,
         scan,

@@ -9,8 +9,6 @@ Boundary: local lifecycle report materialization only; external service managers
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -44,8 +42,8 @@ def start(
     ctx: typer.Context,
     report_path: str = report_path_option(AUTONOMY_TEMPORAL_RUNTIME_REPORT_JSON),
     events_path: str = events_path_option(AUTONOMY_TEMPORAL_RUNTIME_FACTS_JSONL),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Record a Temporal runtime start request."""
@@ -57,8 +55,8 @@ def stop(
     ctx: typer.Context,
     report_path: str = report_path_option(AUTONOMY_TEMPORAL_RUNTIME_REPORT_JSON),
     events_path: str = events_path_option(AUTONOMY_TEMPORAL_RUNTIME_FACTS_JSONL),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Record a Temporal runtime stop request."""
@@ -70,8 +68,8 @@ def restart(
     ctx: typer.Context,
     report_path: str = report_path_option(AUTONOMY_TEMPORAL_RUNTIME_REPORT_JSON),
     events_path: str = events_path_option(AUTONOMY_TEMPORAL_RUNTIME_FACTS_JSONL),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Record a Temporal runtime restart request."""
@@ -83,8 +81,8 @@ def status(
     ctx: typer.Context,
     report_path: str = report_path_option(AUTONOMY_TEMPORAL_RUNTIME_REPORT_JSON),
     events_path: str = events_path_option(AUTONOMY_TEMPORAL_RUNTIME_FACTS_JSONL),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Record Temporal runtime status evidence."""
@@ -101,8 +99,8 @@ def doctor(  # noqa: PLR0913 - public readiness surface keeps explicit options
     max_timed_out_workflows: int = typer.Option(0, '--max-timed-out-workflows', min=0),
     report_path: str = report_path_option(AUTONOMY_TEMPORAL_RUNTIME_REPORT_JSON),
     events_path: str = events_path_option(AUTONOMY_TEMPORAL_RUNTIME_FACTS_JSONL),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Validate Temporal runtime readiness evidence."""
@@ -116,8 +114,8 @@ def recover(
     require_healthy: bool = typer.Option(False, '--require-healthy'),
     report_path: str = report_path_option(AUTONOMY_TEMPORAL_RUNTIME_REPORT_JSON),
     events_path: str = events_path_option(AUTONOMY_TEMPORAL_RUNTIME_FACTS_JSONL),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Record Temporal runtime recovery evidence."""

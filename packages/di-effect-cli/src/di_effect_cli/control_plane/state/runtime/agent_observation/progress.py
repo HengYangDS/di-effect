@@ -4,10 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Optional
-
 from di_effect_cli.control_plane.core.identity import normalize_task_ids
 from di_effect_cli.control_plane.payload.coercion import object_record_map
 from di_effect_core.normalize.tokens.sequences.lists import merge_list_tokens
@@ -23,10 +19,10 @@ from .snapshot import _coordination_task_reports
 def _with_projected_progress(
     snapshot: object,
     agent_id: str,
-    heartbeat_kwargs: Dict[str, object],
+    heartbeat_kwargs: dict[str, object],
     *,
-    explicit_progress: Optional[Dict[str, object]] = None,
-) -> Dict[str, object]:
+    explicit_progress: dict[str, object] | None = None,
+) -> dict[str, object]:
     payload = dict(heartbeat_kwargs)
     active_task_ids = merge_list_tokens(payload.get('active_task_ids'))
     active_set = set(active_task_ids)
@@ -56,9 +52,9 @@ def _preserve_existing_explicit_progress(
     snapshot: object,
     *,
     agent_id: str,
-    heartbeat_kwargs: Dict[str, object],
-    progress_payload: Dict[str, object],
-) -> Dict[str, object]:
+    heartbeat_kwargs: dict[str, object],
+    progress_payload: dict[str, object],
+) -> dict[str, object]:
     existing_heartbeat = _agent_heartbeat(snapshot, agent_id)
     if not existing_heartbeat or not progress_payload:
         return progress_payload
@@ -70,8 +66,8 @@ def _preserve_existing_explicit_progress(
     return payload
 
 
-def _existing_progress_payload(heartbeat: Dict[str, object]) -> Dict[str, object]:
-    payload: Dict[str, object] = {}
+def _existing_progress_payload(heartbeat: dict[str, object]) -> dict[str, object]:
+    payload: dict[str, object] = {}
     for key in ('progress_phase', 'progress_summary', 'progress_next_step'):
         token = str(heartbeat.get(key) or '').strip()
         if token:
@@ -84,9 +80,9 @@ def _existing_progress_payload(heartbeat: Dict[str, object]) -> Dict[str, object
 
 
 def _overlay_explicit_progress(
-    progress_payload: Dict[str, object],
-    explicit_progress: Optional[Dict[str, object]],
-) -> Dict[str, object]:
+    progress_payload: dict[str, object],
+    explicit_progress: dict[str, object] | None,
+) -> dict[str, object]:
     payload = dict(progress_payload)
     explicit = explicit_progress if isinstance(explicit_progress, dict) else {}
     if not explicit:
@@ -113,8 +109,8 @@ def _overlay_explicit_progress(
 
 
 def _progress_scope_matches(
-    existing_heartbeat: Dict[str, object],
-    heartbeat_kwargs: Dict[str, object],
+    existing_heartbeat: dict[str, object],
+    heartbeat_kwargs: dict[str, object],
 ) -> bool:
     current_active_task_ids = merge_list_tokens(heartbeat_kwargs.get('active_task_ids'))
     existing_active_task_ids = merge_list_tokens(existing_heartbeat.get('active_task_ids'))
@@ -139,9 +135,9 @@ def _project_agent_progress(
     snapshot: object,
     *,
     agent_id: str,
-    active_task_ids: List[str],
-    coordination_task_ids: List[str],
-) -> Dict[str, object]:
+    active_task_ids: list[str],
+    coordination_task_ids: list[str],
+) -> dict[str, object]:
     tasks = object_record_map(getattr(snapshot, 'tasks', {}))
     task_reports = _coordination_task_reports(snapshot)
     if active_task_ids:
@@ -166,7 +162,7 @@ def _project_agent_progress(
             agent_id=agent_id,
             include_closeout=phase == 'closeout',
         )
-        active_payload: Dict[str, object] = {
+        active_payload: dict[str, object] = {
             'progress_phase': phase,
             'progress_summary': _progress_summary(
                 tasks,
@@ -204,7 +200,7 @@ def _project_agent_progress(
             agent_id=agent_id,
             include_closeout=False,
         )
-        coordination_payload: Dict[str, object] = {
+        coordination_payload: dict[str, object] = {
             'progress_phase': 'coordinating',
             'progress_summary': _progress_summary(
                 tasks,
@@ -227,9 +223,9 @@ def _project_agent_progress(
 
 
 def _active_progress_phase(
-    task_reports: Dict[str, Dict[str, object]],
+    task_reports: dict[str, dict[str, object]],
     *,
-    active_task_ids: List[str],
+    active_task_ids: list[str],
     agent_id: str,
 ) -> str:
     if _progress_blockers_for_task_ids(
@@ -252,9 +248,9 @@ def _active_progress_phase(
 
 
 def _primary_progress_task_id(
-    task_reports: Dict[str, Dict[str, object]],
+    task_reports: dict[str, dict[str, object]],
     *,
-    task_ids: List[str],
+    task_ids: list[str],
     phase: str,
     agent_id: str,
 ) -> str:
@@ -279,9 +275,9 @@ def _primary_progress_task_id(
 
 
 def _progress_summary(
-    tasks: Dict[str, Dict[str, object]],
+    tasks: dict[str, dict[str, object]],
     *,
-    task_ids: List[str],
+    task_ids: list[str],
     action_label: str,
 ) -> str:
     if not task_ids:
@@ -306,7 +302,7 @@ def _phase_action_label(phase: str) -> str:
     return 'Executing'
 
 
-def _task_progress_label(tasks: Dict[str, Dict[str, object]], task_id: str) -> str:
+def _task_progress_label(tasks: dict[str, dict[str, object]], task_id: str) -> str:
     task = tasks.get(task_id) or {}
     title = str(task.get('title') or '').strip()
     if title:
@@ -315,7 +311,7 @@ def _task_progress_label(tasks: Dict[str, Dict[str, object]], task_id: str) -> s
 
 
 def _task_progress_next_step(
-    report: Dict[str, object],
+    report: dict[str, object],
     *,
     task_id: str,
     phase: str,
@@ -338,7 +334,7 @@ def _task_progress_next_step(
 
 
 def _blocked_progress_next_step(
-    report: Dict[str, object],
+    report: dict[str, object],
     *,
     task_id: str,
     agent_id: str,
@@ -374,7 +370,7 @@ def _blocked_progress_next_step(
 
 
 def _coordination_progress_next_step(
-    report: Dict[str, object],
+    report: dict[str, object],
     *,
     task_id: str,
     agent_id: str,
@@ -391,13 +387,13 @@ def _coordination_progress_next_step(
 
 
 def _progress_blockers_for_task_ids(
-    task_reports: Dict[str, Dict[str, object]],
+    task_reports: dict[str, dict[str, object]],
     *,
-    task_ids: List[str],
+    task_ids: list[str],
     agent_id: str,
     include_closeout: bool,
-) -> List[str]:
-    blockers: List[str] = []
+) -> list[str]:
+    blockers: list[str] = []
     for task_id in task_ids:
         blockers = merge_list_tokens(
             blockers,
@@ -412,13 +408,13 @@ def _progress_blockers_for_task_ids(
 
 
 def _task_progress_blockers(
-    report: Dict[str, object],
+    report: dict[str, object],
     *,
     task_id: str,
     agent_id: str,
     include_closeout: bool,
-) -> List[str]:
-    blockers: List[str] = []
+) -> list[str]:
+    blockers: list[str] = []
     dependency_ids = normalize_task_ids(report.get('blocked_dependency_task_ids'))
     if dependency_ids:
         blockers.append(f'{task_id}: waiting on dependency {", ".join(dependency_ids[:2])}')
@@ -443,8 +439,8 @@ def _task_progress_blockers(
     return blockers
 
 
-def _path_refs_for_tasks(tasks: Dict[str, Dict[str, object]], task_ids: List[str]) -> List[str]:
-    path_refs: List[str] = []
+def _path_refs_for_tasks(tasks: dict[str, dict[str, object]], task_ids: list[str]) -> list[str]:
+    path_refs: list[str] = []
     for task_id in task_ids:
         task = tasks.get(task_id) or {}
         path_refs = merge_list_tokens(
@@ -455,11 +451,11 @@ def _path_refs_for_tasks(tasks: Dict[str, Dict[str, object]], task_ids: List[str
 
 
 def _progress_evidence_refs(
-    task_reports: Dict[str, Dict[str, object]],
+    task_reports: dict[str, dict[str, object]],
     *,
-    active_task_ids: List[str],
-) -> List[str]:
-    evidence_refs: List[str] = []
+    active_task_ids: list[str],
+) -> list[str]:
+    evidence_refs: list[str] = []
     for task_id in active_task_ids:
         handoff_json_ref = str(
             (task_reports.get(task_id) or {}).get('handoff_json_ref') or ''

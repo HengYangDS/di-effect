@@ -11,12 +11,6 @@ Boundary: repository issue collection only; no CLI bootstrap or terminal emissio
 
 import ast
 from pathlib import Path
-from typing import Dict
-from typing import FrozenSet
-from typing import List
-from typing import Optional
-from typing import Set
-from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
@@ -41,7 +35,7 @@ ALLOWLIST_ISSUE_MARKERS = (
     'native fnmatch allowlist entry',
 )
 ALLOWLIST_RUNTIME_MODULE = 'di_effect_tooling.repo.policy.checks.allowlist_state'
-IGNORED_SOURCE_PATHS: FrozenSet[str] = frozenset(
+IGNORED_SOURCE_PATHS: frozenset[str] = frozenset(
     {
         'packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/allowlist_state.py',
         'packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/governance/migration/allowlist.py',
@@ -57,9 +51,9 @@ REQUIRED_RUNTIME_CALLS = (
 # ============================================================================
 
 
-def collect_allowlist_runtime_adoption_issues(root: Path) -> List[str]:
+def collect_allowlist_runtime_adoption_issues(root: Path) -> list[str]:
     """Collect shared allowlist-runtime adoption issues for governed policy surfaces."""
-    issues: List[str] = []
+    issues: list[str] = []
     for rel_path, text in _iter_candidate_sources(root):
         issues.extend(_collect_source_issues(rel_path, text))
     return issues
@@ -70,8 +64,8 @@ def collect_allowlist_runtime_adoption_issues(root: Path) -> List[str]:
 # ============================================================================
 
 
-def _iter_candidate_sources(root: Path) -> Tuple[Tuple[str, str], ...]:
-    found: Dict[str, str] = {}
+def _iter_candidate_sources(root: Path) -> tuple[tuple[str, str], ...]:
+    found: dict[str, str] = {}
     for rel_root in SOURCE_ROOTS:
         base = root / rel_root
         if not base.is_dir():
@@ -86,13 +80,13 @@ def _iter_candidate_sources(root: Path) -> Tuple[Tuple[str, str], ...]:
     return tuple((rel_path, found[rel_path]) for rel_path in sorted(found))
 
 
-def _collect_source_issues(rel_path: str, text: str) -> List[str]:
+def _collect_source_issues(rel_path: str, text: str) -> list[str]:
     tree, parse_issue = _parse_source(text, rel_path)
     if parse_issue is not None:
         return [parse_issue]
     if tree is None:
         return [f'{rel_path}: unable to inspect shared allowlist runtime adoption']
-    issues: List[str] = []
+    issues: list[str] = []
     if not _has_runtime_import(tree):
         issues.append(
             f'path-keyed allowlist surface missing shared allowlist runtime import: {rel_path}'
@@ -107,7 +101,7 @@ def _collect_source_issues(rel_path: str, text: str) -> List[str]:
     return issues
 
 
-def _parse_source(text: str, rel_path: str) -> Tuple[Optional[ast.AST], Optional[str]]:
+def _parse_source(text: str, rel_path: str) -> tuple[ast.AST | None, str | None]:
     try:
         return ast.parse(text, filename=rel_path), None
     except SyntaxError as exc:
@@ -134,8 +128,8 @@ def _has_runtime_import(tree: ast.AST) -> bool:
     return False
 
 
-def _collect_called_symbols(tree: ast.AST) -> FrozenSet[str]:
-    found: Set[str] = set()
+def _collect_called_symbols(tree: ast.AST) -> frozenset[str]:
+    found: set[str] = set()
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
             continue

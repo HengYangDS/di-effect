@@ -9,9 +9,8 @@ Boundary: No SQL loading, mode resolution, or runtime parameter assembly.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-
-from typing_extensions import Protocol
+from collections.abc import Mapping
+from typing import Protocol
 
 # ============================================================================
 # Protocols

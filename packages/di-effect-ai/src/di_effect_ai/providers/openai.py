@@ -9,9 +9,8 @@ Boundary: Provider invocation only; no prompt modeling, registry management, or 
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 from di_effect_ai.providers.dependencies import ai_provider_optional_dependency
 from di_effect_ai.providers.registry import PROVIDER_OPENAI
@@ -32,8 +31,8 @@ def openai_chat_completion(
     messages: Sequence[Mapping[str, object]],
     *,
     model: str,
-    openai_module: Optional[object] = None,
-    client: Optional[object] = None,
+    openai_module: object | None = None,
+    client: object | None = None,
     **kwargs: object,
 ) -> object:
     """Create a chat completion using the OpenAI chat interface."""

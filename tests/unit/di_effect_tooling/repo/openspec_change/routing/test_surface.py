@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
 
 import di_effect_tooling.repo.openspec_change.routing.surface as module
 from di_effect_tooling.repo.openspec_change.routing.entries.model import ChangeRoutingEntry
@@ -20,7 +19,7 @@ def _entry(
     *,
     section: str = 'Modified Capabilities',
     capability: str = 'quality',
-    normalized_capability: Optional[str] = 'quality',
+    normalized_capability: str | None = 'quality',
     route_resolution: str = 'direct',
 ) -> ChangeRoutingEntry:
     return ChangeRoutingEntry(

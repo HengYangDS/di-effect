@@ -9,14 +9,10 @@ import os
 import subprocess
 import sys
 import time
+from collections.abc import Callable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 from typing import cast
 
 from _hook.repo.surfaces.docker import load_docker_shadow_host_module
@@ -38,7 +34,7 @@ _PERSISTENT_SHADOW_ROOT_PREFIX = (
 # ============================================================================
 
 
-def _docker_shadow_host_runtime(root: Optional[Path] = None) -> object:
+def _docker_shadow_host_runtime(root: Path | None = None) -> object:
     """Load the shared docker-shadow host runtime lazily for direct hook execution."""
     del root
     return load_docker_shadow_host_module()
@@ -51,11 +47,11 @@ def _docker_shadow_command(
     module_name: str,
     service: str,
     sync_back: str,
-    env: Optional[Dict[str, str]] = None,
-    shadow_root: Optional[str] = None,
+    env: dict[str, str] | None = None,
+    shadow_root: str | None = None,
     reuse_shadow_root: bool = False,
     refresh_shadow_root: bool = False,
-) -> List[str]:
+) -> list[str]:
     """Build the host-side shadow execution command."""
     shadow_env_module = load_shadow_env_module()
     command_line = [
@@ -86,8 +82,8 @@ def _run_docker_shadow(
     command: Sequence[str],
     service: str,
     sync_back: str,
-    env: Optional[Dict[str, str]] = None,
-    shadow_root: Optional[str] = None,
+    env: dict[str, str] | None = None,
+    shadow_root: str | None = None,
     reuse_shadow_root: bool = False,
     refresh_shadow_root: bool = False,
 ) -> int:
@@ -113,8 +109,8 @@ def _run_docker_shadow_result(
     service: str,
     sync_back: str,
     result_runner: Callable[..., subprocess.CompletedProcess],
-    env: Optional[Dict[str, str]] = None,
-    shadow_root: Optional[str] = None,
+    env: dict[str, str] | None = None,
+    shadow_root: str | None = None,
     reuse_shadow_root: bool = False,
     refresh_shadow_root: bool = False,
 ) -> subprocess.CompletedProcess:
@@ -141,7 +137,7 @@ def _prepare_docker_shadow(
     *,
     service: str,
     shadow_root: str,
-    env: Optional[Dict[str, str]] = None,
+    env: dict[str, str] | None = None,
 ) -> int:
     """Materialize one explicit reusable Docker shadow root directly."""
     runtime = _docker_shadow_host_runtime(root)
@@ -220,10 +216,10 @@ def _prepare_shared_shadow_root_timed(
     host_mode: bool,
     shared_shadow: bool,
     batch_label: str,
-    shared_env: Optional[dict],
+    shared_env: dict | None,
     service: str,
     prepare_docker_shadow: Callable[..., int],
-) -> Tuple[Optional[str], int, float]:
+) -> tuple[str | None, int, float]:
     """Prepare one shared shadow root and return the elapsed lifecycle time."""
     started = time.monotonic()
     shadow_root, prepare_code = _prepare_shared_shadow_root(
@@ -246,10 +242,10 @@ def _prepare_shared_shadow_root(
     host_mode: bool,
     shared_shadow: bool,
     batch_label: str,
-    shared_env: Optional[dict],
+    shared_env: dict | None,
     service: str,
     prepare_docker_shadow: Callable[..., int],
-) -> Tuple[Optional[str], int]:
+) -> tuple[str | None, int]:
     """Prepare one shared shadow root for one reusable docker batch when requested."""
     if host_mode or not shared_shadow:
         return None, 0
@@ -275,7 +271,7 @@ def _cleanup_shared_shadow_root_timed(
     *,
     hook_label: str,
     root: Path,
-    shadow_root: Optional[str],
+    shadow_root: str | None,
     service: str,
     cleanup_docker_shadow: Callable[..., int],
 ) -> float:
@@ -297,7 +293,7 @@ def _cleanup_shared_shadow_root(
     *,
     hook_label: str,
     root: Path,
-    shadow_root: Optional[str],
+    shadow_root: str | None,
     service: str,
     cleanup_docker_shadow: Callable[..., int],
 ) -> None:

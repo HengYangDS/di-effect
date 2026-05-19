@@ -9,10 +9,7 @@ Boundary: pure text normalization only; no filesystem or process mutation.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Set
+from collections.abc import Iterable
 from typing import cast
 
 # ============================================================================
@@ -27,25 +24,25 @@ def safe_string(value: object) -> str:
     return value.strip()
 
 
-def object_dict(value: object) -> Dict[str, object]:
+def object_dict(value: object) -> dict[str, object]:
     """Return one mapping payload when possible."""
-    return cast(Dict[str, object], value) if isinstance(value, dict) else {}
+    return cast(dict[str, object], value) if isinstance(value, dict) else {}
 
 
-def mapping_rows(value: object) -> List[Dict[str, object]]:
+def mapping_rows(value: object) -> list[dict[str, object]]:
     """Return mapping rows from one weakly-typed list payload."""
     return (
-        [cast(Dict[str, object], item) for item in value if isinstance(item, dict)]
+        [cast(dict[str, object], item) for item in value if isinstance(item, dict)]
         if isinstance(value, (list, tuple))
         else []
     )
 
 
-def string_list(value: object) -> List[str]:
+def string_list(value: object) -> list[str]:
     """Return ordered non-empty string items."""
     if not isinstance(value, (list, tuple)):
         return []
-    items: List[str] = []
+    items: list[str] = []
     for item in value:
         token = safe_string(item)
         if token:
@@ -53,7 +50,7 @@ def string_list(value: object) -> List[str]:
     return items
 
 
-def string_set(value: object) -> Set[str]:
+def string_set(value: object) -> set[str]:
     """Return unique non-empty string items from a generic container."""
     return (
         {token for item in value for token in (safe_string(item),) if token}
@@ -62,7 +59,7 @@ def string_set(value: object) -> Set[str]:
     )
 
 
-def sorted_unique_strings(values: Iterable[object]) -> List[str]:
+def sorted_unique_strings(values: Iterable[object]) -> list[str]:
     """Return sorted unique normalized strings."""
     return sorted({token for value in values for token in (safe_string(value),) if token})
 

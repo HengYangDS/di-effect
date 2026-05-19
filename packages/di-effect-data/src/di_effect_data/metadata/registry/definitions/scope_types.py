@@ -9,16 +9,14 @@ Boundary: contract constants only; no loading, parsing, or validation behavior.
 # Imports
 # ============================================================================
 
-from typing import Tuple
-
-from typing_extensions import Final
+from typing import Final
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-ALLOWED_METADATA_SCOPES: Final[Tuple[str, ...]] = ('pipeline', 'step')
-ALLOWED_METADATA_TYPES: Final[Tuple[str, ...]] = (
+ALLOWED_METADATA_SCOPES: Final[tuple[str, ...]] = ('pipeline', 'step')
+ALLOWED_METADATA_TYPES: Final[tuple[str, ...]] = (
     'str',
     'int',
     'float',

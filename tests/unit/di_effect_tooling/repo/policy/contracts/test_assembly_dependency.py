@@ -58,30 +58,30 @@ def test_defaults_are_loaded() -> None:
     assert module.ASSEMBLY_DEPENDENCY_CONTRACTS_TARGET_ASSET_KIND == 'Assembly'
     assert module.ASSEMBLY_DEPENDENCY_CONTRACTS_TARGET_SURFACE_ROLE == 'assemblies'
     assert module.ASSEMBLY_DEPENDENCY_ALLOWED_INTERNAL_DEPENDENCIES['di-effect-contracts'] == (
-        'di-effect-foundation',
         'di-effect-core',
+        'di-effect-foundation',
     )
     assert module.ASSEMBLY_DEPENDENCY_ALLOWED_INTERNAL_DEPENDENCIES['di-effect-core'] == (
         'di-effect-foundation',
     )
-    assert module.ASSEMBLY_DEPENDENCY_ALLOWED_INTERNAL_DEPENDENCIES['di-effect-cli'] == (
+    assert set(module.ASSEMBLY_DEPENDENCY_ALLOWED_INTERNAL_DEPENDENCIES['di-effect-cli']) == {
         'di-effect-adapters',
-        'di-effect-foundation',
         'di-effect-contracts',
         'di-effect-core',
+        'di-effect-foundation',
         'di-effect-stdlib',
         'di-effect-tooling',
-    )
-    assert module.ASSEMBLY_DEPENDENCY_ALLOWED_INTERNAL_DEPENDENCIES['di-effect-tooling'] == (
+    }
+    assert set(module.ASSEMBLY_DEPENDENCY_ALLOWED_INTERNAL_DEPENDENCIES['di-effect-tooling']) == {
         'di-effect-adapters',
-        'di-effect-foundation',
         'di-effect-contracts',
         'di-effect-core',
         'di-effect-data',
+        'di-effect-foundation',
         'di-effect-governance',
         'di-effect-orchestration',
         'di-effect-stdlib',
-    )
+    }
 
 
 def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -135,7 +135,11 @@ def test_policy_rejects_dependency_cycles(monkeypatch: pytest.MonkeyPatch, tmp_p
     try:
         with pytest.raises(
             ValueError,
-            match='assembly dependency cycle detected: di-effect-foundation -> di-effect-core -> di-effect-foundation',
+            match=(
+                'assembly dependency cycle detected: '
+                '(di-effect-foundation -> di-effect-core -> di-effect-foundation'
+                '|di-effect-core -> di-effect-foundation -> di-effect-core)'
+            ),
         ):
             reloaded = importlib.reload(module)
             reloaded.ASSEMBLY_DEPENDENCY_ALLOWED_INTERNAL_DEPENDENCIES

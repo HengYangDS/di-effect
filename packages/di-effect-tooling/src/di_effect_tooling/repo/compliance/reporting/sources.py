@@ -9,13 +9,11 @@ Boundary: repository inspection and JSON artifact logic only; evidence lifecycle
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Iterable
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
 
 import di_effect_tooling.format.policy.exceptions as format_policy_exceptions
 import di_effect_tooling.format.policy.paths as format_policy_paths
@@ -74,7 +72,7 @@ DEFAULT_CACHE_PATH = Path('var/cache/repo/compliance_report.json')
 # ============================================================================
 
 
-def build_compliance_report(root: Path) -> Dict[str, object]:
+def build_compliance_report(root: Path) -> dict[str, object]:
     """Build the full compliance report payload."""
     return build_report_payload(
         {
@@ -94,7 +92,7 @@ def build_compliance_report(root: Path) -> Dict[str, object]:
     )
 
 
-def collect_resource_registry_status(root: Path) -> Dict[str, object]:
+def collect_resource_registry_status(root: Path) -> dict[str, object]:
     """Collect resource-registry status information."""
     registry_path = root / 'resources' / 'registry' / 'resources.json'
     if not registry_path.exists():
@@ -115,7 +113,7 @@ def collect_resource_registry_status(root: Path) -> Dict[str, object]:
     }
 
 
-def collect_ir_runtime_status(root: Path) -> Dict[str, object]:
+def collect_ir_runtime_status(root: Path) -> dict[str, object]:
     """Collect IR runtime/query status details."""
     runtime_path = (
         root / 'packages' / 'di-effect-data' / 'src' / 'di_effect_data' / 'ir' / 'runtime.py'
@@ -139,7 +137,7 @@ def collect_ir_runtime_status(root: Path) -> Dict[str, object]:
     }
 
 
-def compute_compliance_report_fingerprint(root: Path) -> Optional[str]:
+def compute_compliance_report_fingerprint(root: Path) -> str | None:
     """Return a fingerprint for compliance-report inputs."""
     command_literals_fingerprint = command_literals_surface.compute_command_literal_fingerprint(
         root,
@@ -155,7 +153,7 @@ def compute_compliance_report_fingerprint(root: Path) -> Optional[str]:
 def compute_compliance_report_output_fingerprint(
     root: Path,
     output_path: Path = DEFAULT_OUTPUT_REL,
-) -> Optional[Dict[str, str]]:
+) -> dict[str, str] | None:
     """Return content fingerprints for compliance-report outputs."""
     path = _resolve_output_path(root, output_path)
     digest = file_content_digest(path)
@@ -167,8 +165,8 @@ def compute_compliance_report_output_fingerprint(
 def compute_compliance_report_repo_state(
     root: Path,
     *,
-    env: Optional[Mapping[str, str]] = None,
-) -> Optional[Dict[str, str]]:
+    env: Mapping[str, str] | None = None,
+) -> dict[str, str] | None:
     """Return a cheap repo-state summary for compliance-report preflight cache hits."""
     return compliance_report_repo_state_scope(root).compute(root, env=env)
 
@@ -182,12 +180,12 @@ def compliance_report_repo_state_scope(root: Path) -> RepoStateScope:
 
 
 def write_compliance_report(
-    report: Dict[str, object],
+    report: dict[str, object],
     output_path: Path,
     *,
     check: bool,
     root: Path,
-    emit: Optional[Callable[[str], None]] = None,
+    emit: Callable[[str], None] | None = None,
 ) -> int:
     """Write or check the compliance report output."""
     output_path = ensure_output_file(output_path)
@@ -231,7 +229,7 @@ def write_compliance_report(
 # ============================================================================
 
 
-def _collect_format_selection(root: Path) -> Dict[str, object]:
+def _collect_format_selection(root: Path) -> dict[str, object]:
     json_paths = _filter_compliance_report_input_paths(
         root,
         git_ls_files(
@@ -272,7 +270,7 @@ def _collect_format_selection(root: Path) -> Dict[str, object]:
     }
 
 
-def _collect_command_literals(root: Path) -> Dict[str, object]:
+def _collect_command_literals(root: Path) -> dict[str, object]:
     cached = _collect_cached_command_literals(root)
     if cached is not None:
         return cached
@@ -290,7 +288,7 @@ def _collect_command_literals(root: Path) -> Dict[str, object]:
     }
 
 
-def _collect_cached_command_literals(root: Path) -> Optional[Dict[str, object]]:
+def _collect_cached_command_literals(root: Path) -> dict[str, object] | None:
     fingerprint = command_literals_surface.compute_command_literal_fingerprint(root)
     if not fingerprint:
         return None
@@ -317,14 +315,14 @@ def _collect_cached_command_literals(root: Path) -> Optional[Dict[str, object]]:
     }
 
 
-def _emit(emit: Optional[Callable[[str], None]], message: str) -> None:
+def _emit(emit: Callable[[str], None] | None, message: str) -> None:
     if emit is not None:
         emit(message)
 
 
 def _sync_nested_generated_at(
-    report_payload: Dict[str, object],
-    current_payload: Dict[str, object],
+    report_payload: dict[str, object],
+    current_payload: dict[str, object],
     key: str,
 ) -> None:
     nested = mapping_or_empty(report_payload.get(key))

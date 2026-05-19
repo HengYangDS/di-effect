@@ -4,11 +4,8 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 from di_effect_core.normalize.numbers import normalize_int
 from di_effect_tooling.repo.control_plane.directives import (
@@ -36,9 +33,9 @@ GOVERNANCE_FACTS_SCHEMA_VERSION = 1
 def build_governance_facts_payload(
     *,
     paths: Sequence[object],
-    activation_payload: Optional[Mapping[str, object]] = None,
-    directive_payload: Optional[Mapping[str, object]] = None,
-) -> Dict[str, object]:
+    activation_payload: Mapping[str, object] | None = None,
+    directive_payload: Mapping[str, object] | None = None,
+) -> dict[str, object]:
     """Build one normalized governance-facts payload."""
     return _build_governance_facts_payload(
         normalize_paths(paths),
@@ -52,7 +49,7 @@ def governance_facts_match_paths(payload: Mapping[str, object], paths: Sequence[
     return governance_fact_paths(payload) == normalize_paths(paths)
 
 
-def governance_fact_paths(payload: Mapping[str, object]) -> Tuple[str, ...]:
+def governance_fact_paths(payload: Mapping[str, object]) -> tuple[str, ...]:
     """Return normalized changed paths from one governance-facts payload."""
     raw_paths = payload.get('paths')
     if not isinstance(raw_paths, list):
@@ -60,7 +57,7 @@ def governance_fact_paths(payload: Mapping[str, object]) -> Tuple[str, ...]:
     return normalize_paths(raw_paths)
 
 
-def governance_activation_payload(payload: Mapping[str, object]) -> Optional[Dict[str, object]]:
+def governance_activation_payload(payload: Mapping[str, object]) -> dict[str, object] | None:
     """Return normalized activation payload from one governance-facts payload."""
     raw_activation = payload.get('activation')
     if not isinstance(raw_activation, Mapping):
@@ -68,7 +65,7 @@ def governance_activation_payload(payload: Mapping[str, object]) -> Optional[Dic
     return _normalize_string_key_mapping(raw_activation)
 
 
-def governance_directive_payload(payload: Mapping[str, object]) -> Dict[str, object]:
+def governance_directive_payload(payload: Mapping[str, object]) -> dict[str, object]:
     """Return normalized active-directive payload from one governance-facts payload."""
     raw_directive = payload.get('directive')
     if not isinstance(raw_directive, Mapping):
@@ -82,9 +79,9 @@ def governance_facts_control_plane_fields(
     governance_facts_source: object = None,
     activation_source: object = None,
     directive_source: object = None,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Project one governance-facts payload into canonical control-plane summary fields."""
-    fields: Dict[str, object] = {
+    fields: dict[str, object] = {
         'schema_version': normalize_int(payload.get('schema_version')),
         'paths': list(governance_fact_paths(payload)),
     }
@@ -121,7 +118,7 @@ def governance_facts_control_plane_fields(
 # ============================================================================
 
 
-def _normalize_governance_facts_payload(raw_payload: Mapping[str, object]) -> Dict[str, object]:
+def _normalize_governance_facts_payload(raw_payload: Mapping[str, object]) -> dict[str, object]:
     schema_version = raw_payload.get('schema_version')
     if schema_version != GOVERNANCE_FACTS_SCHEMA_VERSION:
         raise ValueError('unsupported governance facts schema version')
@@ -132,17 +129,17 @@ def _normalize_governance_facts_payload(raw_payload: Mapping[str, object]) -> Di
     )
 
 
-def _normalize_string_key_mapping(raw_payload: object) -> Dict[str, object]:
+def _normalize_string_key_mapping(raw_payload: object) -> dict[str, object]:
     if not isinstance(raw_payload, Mapping):
         return {}
-    normalized: Dict[str, object] = {}
+    normalized: dict[str, object] = {}
     for key, value in raw_payload.items():
         if isinstance(key, str):
             normalized[key] = value
     return normalized
 
 
-def _normalize_directive_payload(raw_payload: object) -> Dict[str, object]:
+def _normalize_directive_payload(raw_payload: object) -> dict[str, object]:
     normalized = _normalize_string_key_mapping(raw_payload)
     if not normalized:
         return {}
@@ -156,15 +153,15 @@ def _path_values(raw_paths: object) -> Sequence[object]:
 
 
 def _build_governance_facts_payload(
-    normalized_paths: Tuple[str, ...],
-    normalized_activation: Dict[str, object],
-    normalized_directive: Dict[str, object],
-) -> Dict[str, object]:
+    normalized_paths: tuple[str, ...],
+    normalized_activation: dict[str, object],
+    normalized_directive: dict[str, object],
+) -> dict[str, object]:
     activation_fields = activation_governance_summary_fields(normalized_activation)
     activation_obligations = activation_fields['activation_obligations']
     activation = dict(normalized_activation)
     activation['obligations'] = activation_obligations
-    summary: Dict[str, object] = {'path_count': len(normalized_paths)}
+    summary: dict[str, object] = {'path_count': len(normalized_paths)}
     summary.update(
         {
             key: value
@@ -176,7 +173,7 @@ def _build_governance_facts_payload(
     if directive:
         summary['directive_id'] = str(directive.get('directive_id') or '').strip()
         summary['directive_revision'] = normalize_int(directive.get('revision'))
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'schema_version': GOVERNANCE_FACTS_SCHEMA_VERSION,
         'paths': list(normalized_paths),
         'activation': activation,

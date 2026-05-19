@@ -9,8 +9,7 @@ Boundary: No SQL execution or sqlite fallback behavior.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 from di_effect_adapters.database.sqlalchemy.engine import create_sqlalchemy_engine
 from di_effect_adapters.database.sqlalchemy.execution import create_sqlalchemy_executor
@@ -27,8 +26,8 @@ def _resolve_sqlalchemy_executor(
     *,
     params_field: str,
     uri_field: str,
-    sqlalchemy_module: Optional[object] = None,
-) -> Optional[object]:
+    sqlalchemy_module: object | None = None,
+) -> object | None:
     """Resolve one SQLAlchemy-backed executor when metadata provides a URL."""
     params = resolve_params(metadata, params_field)
     url = metadata.get(uri_field) or params.get('url')

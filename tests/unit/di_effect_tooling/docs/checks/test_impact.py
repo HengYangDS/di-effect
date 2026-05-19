@@ -6,8 +6,6 @@
 
 from datetime import date
 from pathlib import Path
-from typing import Dict
-from typing import Optional
 
 from di_effect_tooling.docs.docos.checks.impact import check_doc_impact
 
@@ -19,7 +17,7 @@ from di_effect_tooling.docs.docos.checks.impact import check_doc_impact
 def _setup(
     tmp_path: Path,
     change_content: str,
-    doc_files: Optional[Dict[str, str]] = None,
+    doc_files: dict[str, str] | None = None,
 ) -> Path:
     """Create one change file plus optional affected-doc files."""
     root = tmp_path

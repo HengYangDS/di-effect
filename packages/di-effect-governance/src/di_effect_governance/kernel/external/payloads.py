@@ -9,10 +9,7 @@ Boundary: serialization-friendly projection only; no profile loading, IO, mutati
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 from typing import cast
 
 from di_effect_contracts.repo.transitions.runtime.evidence import EvidenceBundle
@@ -25,8 +22,7 @@ from di_effect_contracts.repo.transitions.runtime.outcomes import TransitionOutc
 GATE_A_SCHEMA_VERSION = 'transition-runtime.gate-a.v1'
 SUPPORTED_GATE_A_MODES = ('observe', 'advise')
 UNSUPPORTED_GATE_A_MODES = ('block', 'auto', 'mutation', 'rollback')
-
-_ADAPTER_METADATA_KEYS: Tuple[Tuple[str, str], ...] = (
+_ADAPTER_METADATA_KEYS: tuple[tuple[str, str], ...] = (
     ('scanner', 'scanner.refs'),
     ('advice', 'advice.refs'),
     ('proof', 'proof.refs'),
@@ -67,7 +63,7 @@ def external_governance_outcome_payload(outcome: TransitionOutcome) -> Mapping[s
     }
 
 
-def external_governance_summary_lines(payload: Mapping[str, object]) -> Tuple[str, ...]:
+def external_governance_summary_lines(payload: Mapping[str, object]) -> tuple[str, ...]:
     """Return compact human-readable Gate A summary lines."""
     runtime = _mapping(payload.get('runtime'))
     evidence_refs = _tokens(payload.get('evidence_refs'))
@@ -126,7 +122,7 @@ def _runtime_payload(
     }
 
 
-def _evidence_payload(evidence: Optional[EvidenceBundle]) -> Mapping[str, object]:
+def _evidence_payload(evidence: EvidenceBundle | None) -> Mapping[str, object]:
     if evidence is None:
         return {}
     return {
@@ -143,13 +139,13 @@ def _evidence_payload(evidence: Optional[EvidenceBundle]) -> Mapping[str, object
 
 
 def _adapter_refs(metadata: Mapping[str, object]) -> Mapping[str, object]:
-    refs: Dict[str, object] = {}
+    refs: dict[str, object] = {}
     for label, key in _ADAPTER_METADATA_KEYS:
         refs[label] = _tokens(metadata.get(key))
     return refs
 
 
-def _tokens(value: object) -> Tuple[str, ...]:
+def _tokens(value: object) -> tuple[str, ...]:
     if value in (None, ''):
         return ()
     if isinstance(value, (list, tuple)):

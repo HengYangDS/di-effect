@@ -11,11 +11,7 @@ Boundary: reference parsing and resolution only; ledger table parsing stays with
 
 import re
 from pathlib import Path
-from typing import Dict
-from typing import List
 from typing import NamedTuple
-from typing import Optional
-from typing import Tuple
 from urllib.parse import unquote
 
 from di_effect_stdlib.io.text import read_text
@@ -55,7 +51,7 @@ class LedgerEvidenceReference(NamedTuple):
     raw: str
     target: str
     kind: str
-    path: Optional[Path]
+    path: Path | None
     anchor: str
 
 
@@ -66,7 +62,7 @@ def ledger_evidence_reference_findings(
     record_text: str,
     evidence: str,
     label: str,
-) -> List[str]:
+) -> list[str]:
     """Return findings for unresolved ledger evidence references."""
     references, findings = _resolved_evidence_references(
         root=root,
@@ -89,7 +85,7 @@ def ledger_evidence_references(
     record_text: str,
     evidence: str,
     label: str,
-) -> List[LedgerEvidenceReference]:
+) -> list[LedgerEvidenceReference]:
     """Return resolved, typed evidence references for a ledger evidence cell."""
     references, _findings = _resolved_evidence_references(
         root=root,
@@ -101,14 +97,14 @@ def ledger_evidence_references(
     return references
 
 
-class _EvidenceReference(NamedTuple):
-    raw: str
-    target: str
-
-
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+class _EvidenceReference(NamedTuple):
+    raw: str
+    target: str
 
 
 def _resolved_evidence_references(
@@ -118,13 +114,13 @@ def _resolved_evidence_references(
     record_text: str,
     evidence: str,
     label: str,
-) -> Tuple[List[LedgerEvidenceReference], List[str]]:
+) -> tuple[list[LedgerEvidenceReference], list[str]]:
     references = _evidence_references(evidence)
-    resolved_references: List[LedgerEvidenceReference] = []
-    findings: List[str] = []
+    resolved_references: list[LedgerEvidenceReference] = []
+    findings: list[str] = []
     root_path = root.resolve()
     record_file = record_path.resolve()
-    anchor_cache: Dict[Path, List[str]] = {}
+    anchor_cache: dict[Path, list[str]] = {}
     for reference in references:
         resolved, reference_findings = _resolve_evidence_reference(
             root=root_path,
@@ -140,9 +136,9 @@ def _resolved_evidence_references(
     return resolved_references, findings
 
 
-def _evidence_references(evidence: str) -> List[_EvidenceReference]:
+def _evidence_references(evidence: str) -> list[_EvidenceReference]:
     text = str(evidence or '')
-    references: List[_EvidenceReference] = []
+    references: list[_EvidenceReference] = []
     for match in _MARKDOWN_LINK_RE.finditer(text):
         references.append(
             _EvidenceReference(raw=match.group(0), target=_clean_target(match.group('target')))
@@ -154,9 +150,9 @@ def _evidence_references(evidence: str) -> List[_EvidenceReference]:
     return _dedupe_references(references)
 
 
-def _dedupe_references(references: List[_EvidenceReference]) -> List[_EvidenceReference]:
+def _dedupe_references(references: list[_EvidenceReference]) -> list[_EvidenceReference]:
     seen = set()
-    deduped: List[_EvidenceReference] = []
+    deduped: list[_EvidenceReference] = []
     for reference in references:
         if reference.target in seen:
             continue
@@ -172,8 +168,8 @@ def _resolve_evidence_reference(
     record_text: str,
     reference: _EvidenceReference,
     label: str,
-    anchor_cache: Dict[Path, List[str]],
-) -> Tuple[Optional[LedgerEvidenceReference], List[str]]:
+    anchor_cache: dict[Path, list[str]],
+) -> tuple[LedgerEvidenceReference | None, list[str]]:
     if _is_external_reference(reference.target):
         return None, [f'{label} reference {reference.raw} must be repository-local']
     resolved = _resolve_reference(root, record_path, reference.target)
@@ -220,8 +216,8 @@ def _anchor_findings(
     anchor: str,
     raw: str,
     label: str,
-    anchor_cache: Dict[Path, List[str]],
-) -> List[str]:
+    anchor_cache: dict[Path, list[str]],
+) -> list[str]:
     if target_path.is_dir():
         return [f'{label} reference {raw} cannot use an anchor on a directory']
     if target_path.suffix.lower() not in _MARKDOWN_SUFFIXES:
@@ -243,7 +239,7 @@ def _resolve_reference(
     root: Path,
     record_path: Path,
     target: str,
-) -> Optional[Tuple[Path, str]]:
+) -> tuple[Path, str] | None:
     path_part, anchor = _split_anchor(target)
     path_part = _strip_test_selector(path_part)
     if not path_part:
@@ -286,7 +282,7 @@ def _reference_kind(
     return 'repo-path'
 
 
-def _split_anchor(target: str) -> Tuple[str, str]:
+def _split_anchor(target: str) -> tuple[str, str]:
     if '#' not in target:
         return target, ''
     path_part, anchor = target.split('#', 1)
@@ -308,9 +304,9 @@ def _clean_target(target: str) -> str:
     return target.strip().strip('<>').rstrip('.,;')
 
 
-def _markdown_anchors(text: str) -> List[str]:
-    anchors: List[str] = []
-    counts: Dict[str, int] = {}
+def _markdown_anchors(text: str) -> list[str]:
+    anchors: list[str] = []
+    counts: dict[str, int] = {}
     for match in _HEADING_RE.finditer(text):
         slug = _slug(match.group('title'))
         count = counts.get(slug, 0)

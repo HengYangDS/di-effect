@@ -5,12 +5,9 @@
 # ============================================================================
 
 import re
+from collections.abc import Callable
 from datetime import date
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_stdlib.io.text import read_text
@@ -24,7 +21,7 @@ from di_effect_tooling.runtime.shape import mapping_sequence
 # Types and Constants
 # ============================================================================
 
-LastModifiedResolver = Callable[[str, Path], Optional[date]]
+LastModifiedResolver = Callable[[str, Path], date | None]
 _STATUS_RE = re.compile(r'^(?:status|-\s+\*\*Status\*\*):\s*deprecated\s*$', re.I | re.M)
 
 # ============================================================================
@@ -38,9 +35,9 @@ def generate_deprecated_proposals(
     output_path: Path,
     root: Path,
     threshold_days: int = 180,
-    today: Optional[date] = None,
-    last_modified_resolver: Optional[LastModifiedResolver] = None,
-) -> Dict[str, object]:
+    today: date | None = None,
+    last_modified_resolver: LastModifiedResolver | None = None,
+) -> dict[str, object]:
     """Generate archive proposals for documents deprecated beyond the threshold."""
     current_day = today or utc_today()
     resolver = resolve_last_modified_resolver(last_modified_resolver)
@@ -73,7 +70,7 @@ def _is_deprecated(path: Path) -> bool:
     return _STATUS_RE.search(read_text(path, encoding='utf-8')) is not None
 
 
-def _render_proposals(rows: List[tuple]) -> str:
+def _render_proposals(rows: list[tuple]) -> str:
     lines = ['# DocOS Archive Proposals', '']
     if not rows:
         lines.append('No archive proposals.\n')

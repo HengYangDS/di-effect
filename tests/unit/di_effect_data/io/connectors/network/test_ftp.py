@@ -4,10 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Tuple
-
 import pytest
 
 from di_effect_data.io.connectors.network.ftp.io import read_ftp_object
@@ -18,7 +14,7 @@ from di_effect_data.io.connectors.network.ftp.io import read_ftp_object
 
 
 class _FakeFTP:
-    store: Dict[str, bytes] = {}
+    store: dict[str, bytes] = {}
 
     def connect(self, host: str, port: int, timeout: object = None) -> None:
         self._host = host
@@ -60,7 +56,7 @@ def test_read_ftp_object_connects_with_normalized_settings() -> None:
         last_instance = None
 
         def __init__(self) -> None:
-            self.calls: List[Tuple[object, ...]] = []
+            self.calls: list[tuple[object, ...]] = []
             _StubFTP.last_instance = self
 
         def connect(self, host: str, port: int, timeout: object = None) -> None:

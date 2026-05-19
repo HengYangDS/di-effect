@@ -9,8 +9,7 @@ Boundary: No policy or IO.
 # Imports
 # ============================================================================
 
-from typing import Iterable
-from typing import Tuple
+from collections.abc import Iterable
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 
@@ -24,7 +23,7 @@ def normalize_str_sequence(
     *,
     field: str,
     lower: bool = False,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     """Normalize an iterable into a tuple of strings."""
     normalized = []
     for value in values:

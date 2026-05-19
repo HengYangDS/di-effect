@@ -10,8 +10,6 @@ Boundary: TOML reads and declarative validation only; no git operations or comma
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Tuple
 
 import di_effect_tooling.repo.policy.checks.surfaces.execution._boundary.policy.loading as boundary_policy
 from di_effect_tooling.repo.policy.contracts.payloads.toml import TomlPayloadSpec
@@ -40,12 +38,12 @@ _UNATTENDED_PROFILE = 'unattended-profile'
 # ============================================================================
 
 
-def collect_unattended_git_policy_issues(root: Path) -> List[str]:
+def collect_unattended_git_policy_issues(root: Path) -> list[str]:
     """Validate unattended git policy against expected execution-boundary values."""
     return collect_toml_mapping_plan_issues(root, _unattended_git_policy_plan())
 
 
-def collect_collaboration_profile_issues(root: Path) -> List[str]:
+def collect_collaboration_profile_issues(root: Path) -> list[str]:
     """Validate collaboration profiles against execution-boundary contracts."""
     return collect_toml_mapping_plan_issues(root, _collaboration_profile_plan())
 
@@ -78,7 +76,7 @@ def _collaboration_profile_plan() -> TomlMappingValidationPlan:
     )
 
 
-def _profile_specs() -> Tuple[TomlPayloadSpec, ...]:
+def _profile_specs() -> tuple[TomlPayloadSpec, ...]:
     return (
         TomlPayloadSpec(
             key=_GIT_POLICY,

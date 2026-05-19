@@ -9,13 +9,10 @@ Boundary: repository AST issue collection only; no script bootstrap or report em
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Mapping
 from functools import lru_cache
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
 
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
 from di_effect_core.runtime.fingerprints.filesystem import file_content_digest
@@ -60,9 +57,9 @@ def get_guidance_hint() -> str:
     return load_text_boundary_usage_policy().guidance_hint
 
 
-def collect_text_boundary_usage_issues(root: Path) -> List[str]:
+def collect_text_boundary_usage_issues(root: Path) -> list[str]:
     """Collect direct-parser, direct-write, and boundary-surface drift issues."""
-    issues: List[str] = []
+    issues: list[str] = []
     module_cache = ParsedPythonModuleCache(root)
     for collector in _ISSUE_COLLECTORS:
         issues.extend(collector(root, module_cache=module_cache))
@@ -77,8 +74,8 @@ def compute_text_boundary_fingerprint(root: Path) -> str:
 def compute_text_boundary_repo_state(
     root: Path,
     *,
-    env: Optional[Mapping[str, str]] = None,
-) -> Optional[Dict[str, str]]:
+    env: Mapping[str, str] | None = None,
+) -> dict[str, str] | None:
     """Return a cheap repo-state summary for text-boundary cache hits."""
     return text_boundary_repo_state_scope(root).compute(root, env=env)
 
@@ -93,6 +90,11 @@ def text_boundary_repo_state_scope(root: Path) -> RepoStateScope:
             Path(__file__).resolve(),
         ),
     )
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _text_boundary_fingerprint_paths(root: Path) -> Iterable[Path]:
@@ -130,8 +132,8 @@ def _text_boundary_fingerprint_token(path: Path, *, root: Path) -> str:
     return '{}:{}'.format(rel, file_content_digest(path) or 'missing')
 
 
-def _text_boundary_repo_state_globs(policy: object) -> List[str]:
-    roots: List[str] = []
+def _text_boundary_repo_state_globs(policy: object) -> list[str]:
+    roots: list[str] = []
     for raw in (
         list(getattr(policy, 'repo_python_scan_roots', ()))
         + list(getattr(policy, 'test_python_scan_roots', ()))

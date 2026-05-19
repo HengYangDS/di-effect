@@ -4,10 +4,8 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 from di_effect_tooling.docs.quality.scan_runtime import expand_markdown_path_selectors
 from di_effect_tooling.lint.paths.markdown import MARKDOWNLINT_CONFIG
@@ -30,10 +28,10 @@ MARKDOWNLINT_EXECUTABLE = 'markdownlint-cli2'
 def build_markdownlint_command(
     rel_paths: Sequence[str],
     *,
-    config: Optional[str] = None,
+    config: str | None = None,
     cache: bool = True,
     no_globs: bool = True,
-) -> List[str]:
+) -> list[str]:
     """Build a markdownlint-cli2 command for one scoped Markdown path set."""
     command = [
         *_resolve_markdownlint_command(),
@@ -50,9 +48,9 @@ def build_markdownlint_command(
     return command
 
 
-def normalize_markdownlint_literal_paths(paths: Sequence[Path], root: Path) -> List[str]:
+def normalize_markdownlint_literal_paths(paths: Sequence[Path], root: Path) -> list[str]:
     """Return markdownlint literal-path arguments for concrete files."""
-    literals: List[str] = []
+    literals: list[str] = []
     for path in expand_markdown_path_selectors(
         paths,
         root=root,
@@ -68,7 +66,7 @@ def normalize_markdownlint_literal_paths(paths: Sequence[Path], root: Path) -> L
 # ============================================================================
 
 
-def _resolve_markdownlint_command() -> List[str]:
+def _resolve_markdownlint_command() -> list[str]:
     """Resolve markdownlint through local executable or tracked npx package fallback."""
     resolved = build_npx_command(
         MARKDOWN_LINT_NPX_PACKAGE,

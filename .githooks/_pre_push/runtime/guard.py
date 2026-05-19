@@ -5,13 +5,13 @@
 # ============================================================================
 
 import os
+from collections.abc import Callable
+from collections.abc import Iterator
 from contextlib import contextmanager
 from contextlib import suppress
 from functools import partial
 from pathlib import Path
 from typing import Any
-from typing import Callable
-from typing import Iterator
 
 # ============================================================================
 # Private Helpers

@@ -11,13 +11,19 @@ Boundary: Parse policy file with strict validation.
 
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Dict
-from typing import Tuple
 from typing import cast
 
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_string_tuple
+
+# ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    OPTIONAL_DEPENDENCIES_SOURCE_HINTS: tuple[str, ...]
+    OPTIONAL_DEPENDENCIES_IGNORE_UNUSED: dict[str, tuple[str, ...]]
 
 # ============================================================================
 # Types and Constants
@@ -26,29 +32,24 @@ from di_effect_tooling.repo.runtime.policy.require_sequence import require_strin
 OPTIONAL_DEPENDENCIES_POLICY_ENV = 'DI_EFFECT_OPTIONAL_DEPENDENCIES_POLICY_PATH'
 OPTIONAL_DEPENDENCIES_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/optional_dependencies.toml')
 OPTIONAL_DEPENDENCIES_POLICY_PATH = OPTIONAL_DEPENDENCIES_POLICY_DEFAULT_PATH.as_posix()
-
 _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'OPTIONAL_DEPENDENCIES_SOURCE_HINTS',
     'OPTIONAL_DEPENDENCIES_IGNORE_UNUSED',
 )
-
-if TYPE_CHECKING:
-    OPTIONAL_DEPENDENCIES_SOURCE_HINTS: Tuple[str, ...]
-    OPTIONAL_DEPENDENCIES_IGNORE_UNUSED: Dict[str, Tuple[str, ...]]
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _parse_ignore_unused(raw: object) -> Dict[str, Tuple[str, ...]]:
+def _parse_ignore_unused(raw: object) -> dict[str, tuple[str, ...]]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
-    parsed: Dict[str, Tuple[str, ...]] = {}
+    parsed: dict[str, tuple[str, ...]] = {}
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError(f'Expected list[dict], got {type(item).__name__}')
-        row = cast(Dict[str, object], item)
+        row = cast(dict[str, object], item)
         raw_package = row.get('package')
         raw_deps = row.get('deps')
         if not isinstance(raw_package, str) or not isinstance(raw_deps, list):
@@ -58,7 +59,7 @@ def _parse_ignore_unused(raw: object) -> Dict[str, Tuple[str, ...]]:
     return parsed
 
 
-def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
+def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
     module_globals = namespace
     scan = payload['scan']
     module_globals['OPTIONAL_DEPENDENCIES_SOURCE_HINTS'] = require_string_tuple(

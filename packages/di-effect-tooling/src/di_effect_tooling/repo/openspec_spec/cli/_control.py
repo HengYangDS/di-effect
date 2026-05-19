@@ -9,8 +9,7 @@ Boundary: control-plane option forwarding only; command-specific behavior stays 
 # Imports
 # ============================================================================
 
-from typing import Optional
-from typing import Sequence
+from collections.abc import Sequence
 
 from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
 
@@ -22,8 +21,8 @@ from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_n
 def attach_control_args(
     args: object,
     *,
-    config_path: Optional[str],
-    config_section: Optional[str],
+    config_path: str | None,
+    config_section: str | None,
     log_json: bool,
 ) -> object:
     """Retain shared control-plane options on one prepared-args namespace."""

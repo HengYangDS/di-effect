@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Set
-
 import pytest
 
 import di_effect_stdlib.runtime.parallel as parallel_module
@@ -95,7 +93,7 @@ def test_available_cpu_count_prefers_process_affinity(monkeypatch: pytest.Monkey
 def test_available_cpu_count_falls_back_when_affinity_probe_fails(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    def _raise_affinity(_pid: int) -> Set[int]:
+    def _raise_affinity(_pid: int) -> set[int]:
         raise OSError('affinity unavailable')
 
     monkeypatch.setattr(parallel_module.os, 'cpu_count', lambda: 8)

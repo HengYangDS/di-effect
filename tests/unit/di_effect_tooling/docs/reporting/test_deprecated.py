@@ -6,10 +6,6 @@
 
 from datetime import date
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.docs.docos.reporting.deprecated import generate_deprecated_proposals
 from tests._json import write_json_mapping_file
@@ -21,9 +17,9 @@ from tests._json import write_json_mapping_file
 
 def _setup(
     tmp_path: Path,
-    entries: List[Dict[str, object]],
-    files: Optional[Dict[str, str]] = None,
-) -> Tuple[Path, Path]:
+    entries: list[dict[str, object]],
+    files: dict[str, str] | None = None,
+) -> tuple[Path, Path]:
     """Create one catalog payload plus optional document files."""
     catalog_path = tmp_path / 'catalog.json'
     write_json_mapping_file(

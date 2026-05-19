@@ -10,12 +10,10 @@ Boundary: No config file IO.
 # ============================================================================
 
 import os
+from collections.abc import Iterator
+from collections.abc import Mapping
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Dict
-from typing import Iterator
-from typing import Mapping
-from typing import Optional
 
 from di_effect_core.constants import DEFAULT_MAX_RECURSION_DEPTH
 
@@ -52,8 +50,8 @@ def resolve_env_key(
     key: str,
     *,
     case_insensitive: bool = True,
-    environ: Optional[Mapping[str, str]] = None,
-) -> Optional[str]:
+    environ: Mapping[str, str] | None = None,
+) -> str | None:
     """Resolve an environment variable key with optional case folding."""
     env = environ or os.environ
     if key in env:
@@ -73,8 +71,8 @@ def get_env_raw(
     key: str,
     *,
     case_insensitive: bool = True,
-    environ: Optional[Mapping[str, str]] = None,
-) -> Optional[str]:
+    environ: Mapping[str, str] | None = None,
+) -> str | None:
     """Return raw environment variable value."""
     env = environ or os.environ
     resolved = resolve_env_key(
@@ -91,7 +89,7 @@ def read_env_value(
     key: str,
     *,
     case_insensitive: bool = True,
-    environ: Optional[Mapping[str, str]] = None,
+    environ: Mapping[str, str] | None = None,
 ) -> object:
     """Read an environment variable with missing/empty sentinels."""
     value = get_env_raw(
@@ -123,10 +121,10 @@ def with_env(**overrides: str) -> Iterator[None]:
 # ============================================================================
 
 
-def _resolve_env_key_cached(key: str, env: Mapping[str, str]) -> Optional[str]:
+def _resolve_env_key_cached(key: str, env: Mapping[str, str]) -> str | None:
     """Resolve an env key using a cached case-folded map."""
     needle = key.lower()
-    cache: Dict[str, str] = _ENV_KEY_CACHE
+    cache: dict[str, str] = _ENV_KEY_CACHE
     env_size = len(env)
     if env_size != _ENV_KEY_CACHE_SIZE:
         cache = {candidate.lower(): candidate for candidate in env}
@@ -143,7 +141,7 @@ def _resolve_env_key_cached(key: str, env: Mapping[str, str]) -> Optional[str]:
     return None
 
 
-def _set_env_key_cache(cache: Dict[str, str], size: int) -> None:
+def _set_env_key_cache(cache: dict[str, str], size: int) -> None:
     """Update the cached environment key map.
 
     Notes:
@@ -159,5 +157,5 @@ def _set_env_key_cache(cache: Dict[str, str], size: int) -> None:
 # Module State
 # ============================================================================
 
-_ENV_KEY_CACHE = {}  # type: Dict[str, str]
+_ENV_KEY_CACHE: dict[str, str] = {}
 _ENV_KEY_CACHE_SIZE = -1

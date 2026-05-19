@@ -9,12 +9,11 @@ Boundary: No runtime logic.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from typing import Any
-from typing import Mapping
-from typing import Tuple
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-LayerSpec = Tuple[str, Mapping[str, Any]]
+LayerSpec = tuple[str, Mapping[str, Any]]

@@ -9,8 +9,6 @@ Boundary: String-only normalization; no filesystem access.
 # Imports
 # ============================================================================
 
-from typing import List
-
 from di_effect_core.normalize.tokens.sequences.text import text_values
 
 # ============================================================================
@@ -18,12 +16,12 @@ from di_effect_core.normalize.tokens.sequences.text import text_values
 # ============================================================================
 
 
-def normalize_files(value: object) -> List[str]:
+def normalize_files(value: object) -> list[str]:
     """Normalize a comma-delimited or list input into file paths."""
     if not value:
         return []
     items = text_values(value, split_commas=True)
-    normalized: List[str] = []
+    normalized: list[str] = []
     for item in items:
         entry = normalize_file_entry(item)
         if entry:
@@ -36,9 +34,9 @@ def normalize_file_entry(value: object) -> str:
     return str(value).strip().replace('\\', '/')
 
 
-def merge_files(*values: List[str]) -> List[str]:
+def merge_files(*values: list[str]) -> list[str]:
     """Merge file lists while preserving order and uniqueness."""
-    merged: List[str] = []
+    merged: list[str] = []
     seen = set()
     for items in values:
         for item in items:

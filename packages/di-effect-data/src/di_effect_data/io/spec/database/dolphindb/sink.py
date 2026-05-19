@@ -9,9 +9,7 @@ Boundary: No runtime IO behavior.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_data.io.connectors.semantics import CONNECTOR_DOLPHINDB
@@ -36,16 +34,16 @@ def dolphindb_sink(
     *,
     database: str,
     table: str,
-    path: Optional[str] = None,
-    mode: Optional[str] = None,
-    table_type: Optional[str] = None,
-    table_partition: Optional[Mapping[str, object]] = None,
-    table_options: Optional[Mapping[str, object]] = None,
-    plugin_name: Optional[str] = None,
-    params: Optional[Mapping[str, object]] = None,
-) -> Dict[str, object]:
+    path: str | None = None,
+    mode: str | None = None,
+    table_type: str | None = None,
+    table_partition: Mapping[str, object] | None = None,
+    table_options: Mapping[str, object] | None = None,
+    plugin_name: str | None = None,
+    params: Mapping[str, object] | None = None,
+) -> dict[str, object]:
     """Build a DolphinDB sink spec."""
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         SINK_TYPE_KEY: CONNECTOR_DOLPHINDB,
         SINK_DATABASE_KEY: normalize_non_empty_str(database, field=SINK_DATABASE_KEY),
         SINK_TABLE_KEY: normalize_non_empty_str(table, field=SINK_TABLE_KEY),

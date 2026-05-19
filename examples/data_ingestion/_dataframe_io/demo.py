@@ -5,7 +5,6 @@
 # ============================================================================
 
 from typing import Any
-from typing import Dict
 
 from di_effect_data.io.dataframe import create_pandas_frame
 from di_effect_data.io.dataframe import read_csv
@@ -32,7 +31,7 @@ from examples.data_ingestion._dataframe_io.fakes import _FakePolars
 # ============================================================================
 
 
-def build_dataframe_io_demo() -> Dict[str, Any]:
+def build_dataframe_io_demo() -> dict[str, Any]:
     """Build a DataFrame I/O payload using stubbed engines."""
     pandas_frame = create_pandas_frame(
         {'close': [10.0]},

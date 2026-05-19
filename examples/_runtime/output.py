@@ -9,8 +9,7 @@ Boundary: output construction only; example workflow behavior stays with each ex
 # Imports
 # ============================================================================
 
-import functools
-
+from di_effect_foundation.runtime.cache import cache
 from di_effect_stdlib.logging.output import ConsoleOutput
 
 # ============================================================================
@@ -18,7 +17,7 @@ from di_effect_stdlib.logging.output import ConsoleOutput
 # ============================================================================
 
 
-@functools.lru_cache(maxsize=None)
+@cache
 def example_output(name: str) -> ConsoleOutput:
     """Return a cached named example output emitter."""
     return ConsoleOutput(name)

@@ -11,12 +11,9 @@ Boundary: env loading, runtime/policy evaluation, and output rendering only.
 
 import json
 import sys
+from collections.abc import Callable
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.repo.env.paths import TOOLS_ENV_LOCAL_REL
@@ -33,8 +30,6 @@ from di_effect_tooling.work_tracking.runtime.provider import resolve_control_pla
 # Types and Constants
 # ============================================================================
 
-_EmitFn = Callable[[str], None]
-_McpProfileCompatibilityResolver = Callable[[str, Path], Dict[str, str]]
 DEFAULTS = RuntimeNamespace(
     provider=None,
     require_ready=False,
@@ -50,6 +45,13 @@ DEFAULTS = RuntimeNamespace(
 )
 
 # ============================================================================
+# Definition Support
+# ============================================================================
+
+_EmitFn = Callable[[str], None]
+_McpProfileCompatibilityResolver = Callable[[str, Path], dict[str, str]]
+
+# ============================================================================
 # Public API
 # ============================================================================
 
@@ -57,12 +59,12 @@ DEFAULTS = RuntimeNamespace(
 def build_payload(
     args: RuntimeNamespace,
     *,
-    root: Optional[Path] = None,
-    environ: Optional[Mapping[str, str]] = None,
-    resolve_control_plane_lock_status_helper: Optional[Callable[..., Dict[str, object]]] = None,
-    resolve_runtime_probe_helper: Optional[Callable[..., Dict[str, object]]] = None,
-    mcp_profile_compatibility_resolver: Optional[_McpProfileCompatibilityResolver] = None,
-) -> Dict[str, object]:
+    root: Path | None = None,
+    environ: Mapping[str, str] | None = None,
+    resolve_control_plane_lock_status_helper: Callable[..., dict[str, object]] | None = None,
+    resolve_runtime_probe_helper: Callable[..., dict[str, object]] | None = None,
+    mcp_profile_compatibility_resolver: _McpProfileCompatibilityResolver | None = None,
+) -> dict[str, object]:
     """Build the provider-status payload for one prepared CLI args object."""
     base_root = root or repo_root()
     env_map = _resolve_environ(args, root=base_root, environ=environ)
@@ -70,7 +72,7 @@ def build_payload(
         resolve_control_plane_lock_status_helper or resolve_control_plane_lock_status
     )
     runtime_probe_helper = resolve_runtime_probe_helper or resolve_work_provider_runtime_probe
-    payload: Dict[str, object] = lock_status_helper(
+    payload: dict[str, object] = lock_status_helper(
         getattr(args, 'provider', None),
         allow_adapter_mode=bool(getattr(args, 'allow_adapter_mode', False)),
         enforce_single_master=bool(getattr(args, 'enforce_single_master', True)),
@@ -91,7 +93,7 @@ def build_payload(
         provider_name = str(payload.get('provider', ''))
         if selected not in ('none', provider_name):
             raw_violations = payload.get('violations')
-            violations: List[str] = string_sequence(raw_violations)
+            violations: list[str] = string_sequence(raw_violations)
             violations.append(
                 'provider does not match MCP profile work_tracking provider: '
                 'profile={} requires={} got={}'.format(
@@ -153,9 +155,9 @@ def evaluate_payload_exit_code(
 def run(
     args: RuntimeNamespace,
     *,
-    root: Optional[Path] = None,
+    root: Path | None = None,
     emit: _EmitFn = emit_line,
-    mcp_profile_compatibility_resolver: Optional[_McpProfileCompatibilityResolver] = None,
+    mcp_profile_compatibility_resolver: _McpProfileCompatibilityResolver | None = None,
 ) -> int:
     """Execute provider-status evaluation and render one payload."""
     payload = build_payload(
@@ -176,8 +178,8 @@ def _resolve_environ(
     args: RuntimeNamespace,
     *,
     root: Path,
-    environ: Optional[Mapping[str, str]],
-) -> Dict[str, str]:
+    environ: Mapping[str, str] | None,
+) -> dict[str, str]:
     if environ is not None:
         return dict(environ)
     env_map, _ = load_work_tracking_env(
@@ -199,7 +201,7 @@ def _render_provider_summary(payload: Mapping[str, object]) -> str:
     return 'provider={} ready=yes'.format(payload.get('provider', ''))
 
 
-def _resolve_mcp_profile_compatibility(profile: str, root: Path) -> Dict[str, str]:
+def _resolve_mcp_profile_compatibility(profile: str, root: Path) -> dict[str, str]:
     del root
     canonical = str(profile or '').strip()
     selected = provider_for_mcp_profile(canonical) or 'none'

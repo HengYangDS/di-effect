@@ -5,9 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import Optional
-from typing import Tuple
 
 import pytest
 
@@ -22,7 +19,7 @@ from di_effect_data.checkpoints.stores.redis import RedisCheckpointStore
 
 class _FakeRedis:
     def __init__(self) -> None:
-        self._items: Dict[str, object] = {}
+        self._items: dict[str, object] = {}
 
     def get(self, key: str) -> object:
         return self._items.get(key)
@@ -33,11 +30,11 @@ class _FakeRedis:
 
 
 class _FakeCursor:
-    def __init__(self, store: Dict[str, object]) -> None:
+    def __init__(self, store: dict[str, object]) -> None:
         self._store = store
-        self._result: Optional[Tuple[object]] = None
+        self._result: tuple[object] | None = None
 
-    def execute(self, query: str, params: Optional[Tuple[object, ...]] = None) -> None:
+    def execute(self, query: str, params: tuple[object, ...] | None = None) -> None:
         normalized = query.strip().lower()
         if params is None:
             return
@@ -51,7 +48,7 @@ class _FakeCursor:
             payload = params[1]
             self._store[key] = payload
 
-    def fetchone(self) -> Optional[Tuple[object]]:
+    def fetchone(self) -> tuple[object] | None:
         return self._result
 
     def close(self) -> None:
@@ -60,7 +57,7 @@ class _FakeCursor:
 
 class _FakeConnection:
     def __init__(self) -> None:
-        self._store: Dict[str, object] = {}
+        self._store: dict[str, object] = {}
 
     def cursor(self) -> _FakeCursor:
         return _FakeCursor(self._store)

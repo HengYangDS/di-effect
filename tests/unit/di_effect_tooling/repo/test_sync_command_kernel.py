@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
 
 import pytest
 
@@ -223,7 +222,7 @@ def test_run_prepares_cli_args_before_dispatch(
     module: object,
     run_kwargs: dict,
     expected_fields: dict,
-    runner_attr: Optional[str],
+    runner_attr: str | None,
 ) -> None:
     if runner_attr is not None:
         if not hasattr(module, 'run_prepared_command') and not hasattr(

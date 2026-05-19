@@ -9,9 +9,6 @@ Boundary: normalization only; no handoff policy decisions, workflow orchestratio
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-
 from di_effect_contracts.repo.payloads.access import (
     source_field_present as payload_source_field_present,
 )
@@ -31,16 +28,16 @@ from .fields import TRANSITION_CAPSULE_TEXT_FIELDS
 # ============================================================================
 
 
-def normalize_transition_capsule_snapshot(source: object) -> Dict[str, object]:
+def normalize_transition_capsule_snapshot(source: object) -> dict[str, object]:
     """Return full normalized capsule with defaults for every field."""
     payload = _transition_capsule_defaults()
     payload.update(normalize_transition_capsule_patch(source))
     return payload
 
 
-def normalize_transition_capsule_patch(source: object) -> Dict[str, object]:
+def normalize_transition_capsule_patch(source: object) -> dict[str, object]:
     """Return normalized capsule fields explicitly present on the source."""
-    payload: Dict[str, object] = {}
+    payload: dict[str, object] = {}
     for field in TRANSITION_CAPSULE_FIELDS:
         raw = _source_value(source, field)
         if raw is MISSING or raw is None:
@@ -74,7 +71,7 @@ def handoff_locator_fields_present(*sources: object) -> bool:
     return any(payload_source_field_present(source, 'handoff_json_ref') for source in sources)
 
 
-def resolve_transition_capsule_snapshot(source: object) -> Dict[str, object]:
+def resolve_transition_capsule_snapshot(source: object) -> dict[str, object]:
     """Return one full capsule snapshot with fallback for task and checkpoint shapes."""
     explicit_capsule = _explicit_transition_capsule_mapping(source)
     payload = normalize_transition_capsule_snapshot(explicit_capsule or source)
@@ -91,13 +88,13 @@ def resolve_transition_capsule_snapshot(source: object) -> Dict[str, object]:
 # ============================================================================
 
 
-def _transition_capsule_defaults() -> Dict[str, object]:
-    payload: Dict[str, object] = dict.fromkeys(TRANSITION_CAPSULE_TEXT_FIELDS, '')
+def _transition_capsule_defaults() -> dict[str, object]:
+    payload: dict[str, object] = dict.fromkeys(TRANSITION_CAPSULE_TEXT_FIELDS, '')
     payload.update({field: [] for field in TRANSITION_CAPSULE_LIST_FIELDS})
     return payload
 
 
-def _normalize_transition_capsule_tokens(value: object) -> List[str]:
+def _normalize_transition_capsule_tokens(value: object) -> list[str]:
     """Normalize comma-separated/list capsule values to stable ordered tokens."""
     if not isinstance(value, (str, list, tuple)):
         return []
@@ -105,9 +102,9 @@ def _normalize_transition_capsule_tokens(value: object) -> List[str]:
 
 
 def _merge_transition_capsule_patch(
-    payload: Dict[str, object],
-    patch: Dict[str, object],
-) -> Dict[str, object]:
+    payload: dict[str, object],
+    patch: dict[str, object],
+) -> dict[str, object]:
     merged = dict(payload)
     for field in TRANSITION_CAPSULE_TEXT_FIELDS:
         token = str(merged.get(field) or '').strip()
@@ -126,7 +123,7 @@ def _merge_transition_capsule_patch(
     return merged
 
 
-def _task_execution_shape_patch(source: object) -> Dict[str, object]:
+def _task_execution_shape_patch(source: object) -> dict[str, object]:
     task_id = _string_token(_source_value(source, 'task_id'))
     agent_id = _string_token(_source_value(source, 'agent_id'))
     execution_id = _string_token(_source_value(source, 'execution_id'))
@@ -164,7 +161,7 @@ def _task_execution_shape_patch(source: object) -> Dict[str, object]:
     )
 
 
-def _checkpoint_shape_patch(source: object) -> Dict[str, object]:
+def _checkpoint_shape_patch(source: object) -> dict[str, object]:
     metadata = source_mapping(source, 'metadata')
     work_ledger = source_mapping(source, 'work_ledger')
     spec_ledger = source_mapping(source, 'spec_ledger')
@@ -202,7 +199,7 @@ def _source_field_present(source: object, key: str) -> bool:
     return source_field_present(source, key, nested_key='transition_capsule')
 
 
-def _explicit_transition_capsule_mapping(source: object) -> Dict[str, object]:
+def _explicit_transition_capsule_mapping(source: object) -> dict[str, object]:
     return explicit_nested_mapping(source, 'transition_capsule')
 
 

@@ -11,13 +11,20 @@ Boundary: parse policy file with strict validation only.
 
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Dict
-from typing import Tuple
 from typing import cast
 
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_path_tuple_fields
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_string_tuple_fields
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
+
+# ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    CLI_FRAMEWORK_DEFAULT_PATHS: tuple[str, ...]
+    CLI_FRAMEWORK_ADAPTER_ENFORCED_PREFIXES: tuple[str, ...]
+    CLI_FRAMEWORK_EXCLUDED_DIRS: tuple[str, ...]
 
 # ============================================================================
 # Types and Constants
@@ -32,18 +39,13 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'CLI_FRAMEWORK_EXCLUDED_DIRS',
 )
 
-if TYPE_CHECKING:
-    CLI_FRAMEWORK_DEFAULT_PATHS: Tuple[str, ...]
-    CLI_FRAMEWORK_ADAPTER_ENFORCED_PREFIXES: Tuple[str, ...]
-    CLI_FRAMEWORK_EXCLUDED_DIRS: Tuple[str, ...]
-
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _apply_payload(namespace: Dict[str, object], payload: Dict[str, object]) -> None:
-    scan = cast(Dict[str, object], payload['scan'])
+def _apply_payload(namespace: dict[str, object], payload: dict[str, object]) -> None:
+    scan = cast(dict[str, object], payload['scan'])
     bind_path_tuple_fields(
         namespace,
         scan,

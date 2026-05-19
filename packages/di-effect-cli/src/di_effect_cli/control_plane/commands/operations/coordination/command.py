@@ -10,10 +10,6 @@ Boundary: updates only runtime coordination metadata and emits one coordination 
 # ============================================================================
 
 from typing import Any
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_cli.control_plane.commands.operations.coordination.closeout import (
     coordination_claim_close_first_resolution,
@@ -138,7 +134,7 @@ def run_coord_ack(args: RuntimeNamespace) -> int:
         coordination_task_ids=task_ids,
         extra_context_refs=coordination_scope_refs(acknowledged),
     )
-    ack_rows: List[Tuple[str, object]] = [
+    ack_rows: list[tuple[str, object]] = [
         ('Agent', agent_id),
         ('Acknowledged actions', len(acknowledged)),
         ('Tasks', ', '.join(task_ids)),
@@ -250,7 +246,7 @@ def run_coord_claim(args: RuntimeNamespace) -> int:
     reclaimed_actions = [
         action for action in claimed if str(action.get('reclaimed_from_agent_id') or '').strip()
     ]
-    report_rows: List[Tuple[str, object]] = [
+    report_rows: list[tuple[str, object]] = [
         ('Agent', agent_id),
         ('Claimed actions', len(claimed)),
         ('Reclaimed actions', len(reclaimed_actions)),
@@ -291,7 +287,7 @@ def run_coord_claim(args: RuntimeNamespace) -> int:
 # ============================================================================
 
 
-def _dict_items(value: object) -> List[Dict[str, Any]]:
+def _dict_items(value: object) -> list[dict[str, Any]]:
     """Return dictionary entries from one dynamic JSON-like list."""
     if not isinstance(value, list):
         return []
@@ -307,7 +303,7 @@ def _coordination_claim_selection(
     *,
     snapshot: object,
     agent_id: str,
-) -> Tuple[Optional[RuntimeNamespace], Optional[int]]:
+) -> tuple[RuntimeNamespace | None, int | None]:
     """Return filtered coordination-claim actions after observation gating."""
     force = bool(getattr(args, 'force', False))
     selection, exit_code = _resolve_coordination_match_selection(
@@ -364,7 +360,7 @@ def _resolve_coordination_match_selection(
     action_label: str,
     actionable_only: bool = False,
     force: bool = False,
-) -> Tuple[Optional[RuntimeNamespace], Optional[int]]:
+) -> tuple[RuntimeNamespace | None, int | None]:
     """Return matched coordination actions after one observation-gated refresh."""
     filters = _coordination_match_filters(args)
     no_match_error = _coordination_no_match_error(actionable_only=actionable_only)
@@ -436,7 +432,7 @@ def _coordination_no_match_error(*, actionable_only: bool) -> str:
 
 def _multiple_coordination_matches(
     filters: RuntimeNamespace,
-    matched_actions: List[Dict[str, object]],
+    matched_actions: list[dict[str, object]],
 ) -> bool:
     """Return whether ambiguous unfiltered coordination matches remain."""
     return bool(
@@ -449,9 +445,9 @@ def _multiple_coordination_matches(
 
 
 def _coordination_claim_target_error(
-    claim_targets: List[Dict[str, object]],
+    claim_targets: list[dict[str, object]],
     *,
-    blocked_claim_actions: List[Dict[str, object]],
+    blocked_claim_actions: list[dict[str, object]],
     agent_id: str,
 ) -> str:
     """Return the blocking error for one coordination-claim target selection."""
@@ -461,9 +457,9 @@ def _coordination_claim_target_error(
 
 
 def _coordination_claim_result_error(
-    claimed: List[Dict[str, object]],
+    claimed: list[dict[str, object]],
     *,
-    blocked_claim_actions: List[Dict[str, object]],
+    blocked_claim_actions: list[dict[str, object]],
     agent_id: str,
 ) -> str:
     """Return one error when claiming coordination actions produced no result."""
@@ -474,7 +470,7 @@ def _coordination_claim_result_error(
     return 'No coordination actions were claimed.'
 
 
-def _shared_paths_or_exit(current_agent_id: object = None) -> Tuple[object, Optional[int]]:
+def _shared_paths_or_exit(current_agent_id: object = None) -> tuple[object, int | None]:
     """Return resolved paths and one fail exit code for shared-checkout conflicts."""
     paths = get_paths()
     session_error = checkout_single_writer_error(paths.root, current_agent_id=current_agent_id)
@@ -484,15 +480,15 @@ def _shared_paths_or_exit(current_agent_id: object = None) -> Tuple[object, Opti
 
 
 def _matching_coordination_actions(
-    awareness: Dict[str, Any],
+    awareness: dict[str, Any],
     *,
     agent_id: str,
     task_id: str,
     peer_agent_id: str,
     kind: str,
     actionable_only: bool = False,
-) -> List[Dict[str, Any]]:
-    actions: List[Dict[str, Any]] = []
+) -> list[dict[str, Any]]:
+    actions: list[dict[str, Any]] = []
     for action in _dict_items(awareness.get('coordination_actions')):
         agent_ids = list_tokens(action.get('agent_ids'))
         if agent_id and agent_id not in agent_ids:
@@ -514,7 +510,7 @@ def _matching_coordination_actions(
 
 def _append_coordination_event(
     event_type: str,
-    actions: List[Dict[str, object]],
+    actions: list[dict[str, object]],
     *,
     agent_id: str,
     note: str,

@@ -5,10 +5,9 @@
 # ============================================================================
 
 import subprocess
+from collections.abc import Callable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Optional
-from typing import Sequence
 from typing import TextIO
 
 from _pre_commit.runtime.step_runners.pre_commit.docker import _run_docker_pre_commit_result
@@ -34,9 +33,9 @@ def _bind_pre_commit_for_scope(
         repo_root: Path,
         *,
         host_mode: bool,
-        governance_manifest_rel_path: Optional[str],
+        governance_manifest_rel_path: str | None,
         target_paths: Sequence[str],
-        shadow_root: Optional[str],
+        shadow_root: str | None,
         reuse_shadow_root: bool,
     ) -> subprocess.CompletedProcess:
         return _run_pre_commit_for_scope(
@@ -58,9 +57,9 @@ def _run_pre_commit_result(
     repo_root: Path,
     *,
     host_mode: bool,
-    governance_manifest_rel_path: Optional[str],
-    target_paths: Optional[Sequence[str]],
-    shadow_root: Optional[str],
+    governance_manifest_rel_path: str | None,
+    target_paths: Sequence[str] | None,
+    shadow_root: str | None,
     reuse_shadow_root: bool,
     runtime: _PreCommitCommandRuntime,
 ) -> subprocess.CompletedProcess:
@@ -92,9 +91,9 @@ def _run_pre_commit_for_scope(
     repo_root: Path,
     *,
     host_mode: bool,
-    governance_manifest_rel_path: Optional[str],
+    governance_manifest_rel_path: str | None,
     target_paths: Sequence[str],
-    shadow_root: Optional[str],
+    shadow_root: str | None,
     reuse_shadow_root: bool,
     run_pre_commit_result: Callable[..., subprocess.CompletedProcess],
     is_windows_argv_limit_error: Callable[[OSError], bool],

@@ -9,10 +9,8 @@ Boundary: cache-hit detection only; artifact generation stays in quality-tool in
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Optional
-from typing import Sequence
 
 import di_effect_tooling.repo.quality_tool_inventory.runtime.artifacts as quality_inventory
 from di_effect_tooling.cli.runtime_support.cache import load_cache_entries
@@ -46,7 +44,7 @@ _QUALITY_TOOL_INVENTORY_PROBE = PythonEntryPointProbeSpec.from_authority(
 def quality_tool_inventory_preflight_cache_hit(
     root: Path,
     step: dict,
-    step_env: Dict[str, str],
+    step_env: dict[str, str],
 ) -> bool:
     """Return whether quality-tool inventory generation can be skipped from cache."""
     payload = resolve_probe_payload(step, step_env, spec=_QUALITY_TOOL_INVENTORY_PROBE)
@@ -93,7 +91,7 @@ def quality_tool_inventory_preflight_cache_hit(
 # ============================================================================
 
 
-def _outputs_from_payload(payload: Sequence[str]) -> Optional[Sequence[Path]]:
+def _outputs_from_payload(payload: Sequence[str]) -> Sequence[Path] | None:
     output_json = quality_inventory.DEFAULT_OUTPUT_JSON
     output_md = quality_inventory.DEFAULT_OUTPUT_MD
     index = 0
@@ -130,9 +128,9 @@ def _outputs_from_payload(payload: Sequence[str]) -> Optional[Sequence[Path]]:
 def _quality_tool_inventory_repo_state_cache_hit(
     root: Path,
     *,
-    step_env: Dict[str, str],
-    cache_entries: Dict[str, object],
-    output_fingerprints: Dict[str, str],
+    step_env: dict[str, str],
+    cache_entries: dict[str, object],
+    output_fingerprints: dict[str, str],
 ) -> bool:
     repo_state = quality_inventory.compute_quality_tool_inventory_repo_state(root, env=step_env)
     return repo_state_entry_matches(

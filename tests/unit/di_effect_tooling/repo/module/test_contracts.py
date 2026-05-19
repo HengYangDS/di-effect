@@ -7,7 +7,6 @@
 import ast
 import importlib
 from pathlib import Path
-from typing import Tuple
 
 import pytest
 
@@ -54,7 +53,7 @@ def _policy_text() -> str:
     )
 
 
-def _sorted_ids(*module_scope_ids: str) -> Tuple[str, ...]:
+def _sorted_ids(*module_scope_ids: str) -> tuple[str, ...]:
     return tuple(sorted(module_scope_ids))
 
 

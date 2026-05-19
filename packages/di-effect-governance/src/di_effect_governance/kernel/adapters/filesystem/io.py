@@ -9,9 +9,8 @@ Boundary: helper functions only; no runtime adapter invocation.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Mapping
-from typing import Union
 
 from di_effect_contracts.repo.transitions.runtime.normalization import (
     normalize_transition_runtime_text,
@@ -19,10 +18,10 @@ from di_effect_contracts.repo.transitions.runtime.normalization import (
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
 
 # ============================================================================
-# Types and Constants
+# Definition Support
 # ============================================================================
 
-_PathRef = Union[str, Path]
+_PathRef = str | Path
 
 # ============================================================================
 # Public API

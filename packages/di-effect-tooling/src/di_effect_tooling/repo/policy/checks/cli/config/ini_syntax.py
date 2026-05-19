@@ -10,12 +10,9 @@ Boundary: INI/CFG syntax validation only; formatting stays with the configured f
 # ============================================================================
 
 import configparser
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Union
 
 from di_effect_stdlib.io.paths import format_path
 from di_effect_stdlib.io.text import open_text
@@ -36,13 +33,17 @@ _INI_SUFFIXES = tuple(str(item).lower() for item in CONFIG_INI_SYNTAX_SUFFIXES)
 _SKIP_DIRS = frozenset(str(item) for item in CONFIG_INI_SYNTAX_SKIP_DIRS)
 _SKIP_PATHS = frozenset(str(item) for item in CONFIG_INI_SYNTAX_SKIP_PATHS)
 
+# ============================================================================
+# Public API
+# ============================================================================
+
 
 def collect_ini_syntax_issues(
     root: Path,
-    paths: Optional[Sequence[Union[Path, str]]] = None,
-) -> List[str]:
+    paths: Sequence[Path | str] | None = None,
+) -> list[str]:
     """Collect INI/CFG parser issues for one repository root."""
-    issues: List[str] = []
+    issues: list[str] = []
     for path in _iter_ini_paths(root, paths):
         try:
             _parse_ini_file(path)
@@ -58,7 +59,7 @@ def collect_ini_syntax_issues(
 # ============================================================================
 
 
-def _iter_ini_paths(root: Path, paths: Optional[Sequence[Union[Path, str]]]) -> Iterable[Path]:
+def _iter_ini_paths(root: Path, paths: Sequence[Path | str] | None) -> Iterable[Path]:
     if paths:
         for raw_path in paths:
             selected = raw_path if isinstance(raw_path, Path) else Path(str(raw_path))
@@ -101,7 +102,7 @@ def _skip_path(root: Path, path: Path) -> bool:
 
 
 # ============================================================================
-# Module State
+# Main
 # ============================================================================
 
 main = RootIssueCheck(

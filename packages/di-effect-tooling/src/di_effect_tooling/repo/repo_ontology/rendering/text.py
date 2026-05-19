@@ -9,8 +9,6 @@ Boundary: Text formatting only; JSON row projection lives in sibling modules.
 # Imports
 # ============================================================================
 
-from typing import List
-
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================
@@ -77,7 +75,7 @@ def table_cell(value: str) -> str:
 # ============================================================================
 
 
-def _string_list(raw: object) -> List[str]:
+def _string_list(raw: object) -> list[str]:
     if not isinstance(raw, list):
         return []
     values = []

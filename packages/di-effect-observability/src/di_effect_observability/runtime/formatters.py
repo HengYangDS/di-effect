@@ -10,7 +10,7 @@ Boundary: Does not emit telemetry.
 # ============================================================================
 
 import json
-from typing import Callable
+from collections.abc import Callable
 from typing import cast
 
 from di_effect_core.graph.stats import GraphStatistics

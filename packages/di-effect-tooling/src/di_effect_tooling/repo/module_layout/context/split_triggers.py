@@ -4,9 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Optional
-from typing import Tuple
-
 from di_effect_tooling.repo.module_layout.policy_parsing import as_level
 from di_effect_tooling.repo.module_layout.policy_parsing import as_limit
 from di_effect_tooling.repo.module_layout.policy_parsing import context_spec
@@ -16,7 +13,7 @@ from di_effect_tooling.repo.module_layout.policy_parsing import context_spec
 # ============================================================================
 
 
-def context_split_trigger_limits(policy: dict, context: str) -> Tuple[int, int]:
+def context_split_trigger_limits(policy: dict, context: str) -> tuple[int, int]:
     """Return split-trigger thresholds for one context."""
     spec = context_spec(policy, context)
     if spec is None:
@@ -30,7 +27,7 @@ def context_split_trigger_limits(policy: dict, context: str) -> Tuple[int, int]:
     )
 
 
-def context_split_trigger_level(policy: dict, context: str) -> Optional[str]:
+def context_split_trigger_level(policy: dict, context: str) -> str | None:
     """Return the enforcement level for split triggers."""
     spec = context_spec(policy, context)
     if spec is None:

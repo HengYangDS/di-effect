@@ -5,14 +5,9 @@
 # ============================================================================
 
 import ast
+from collections.abc import Iterable
 from itertools import chain
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Set
-from typing import Tuple
 
 from di_effect_core.graph.kernel.graph import GraphKernel
 from di_effect_core.graph.kernel.models import GraphEdge
@@ -42,7 +37,7 @@ from di_effect_tooling.repo.quality_tool_inventory.text import string_list
 # Types and Constants
 # ============================================================================
 
-_InventoryRefSpec = Tuple[str, str, str, str, bool]
+_InventoryRefSpec = tuple[str, str, str, str, bool]
 _SURFACE_REFERENCE_NODE_KIND = 'surface'
 _SURFACE_REFERENCE_RELATION = 'references'
 _REPO_MODULE_PREFIXES = ('di_effect_tooling.repo.commands.', 'di_effect_cli.', 'di_effect_tooling.')
@@ -54,10 +49,10 @@ _REPO_MODULE_PREFIXES = ('di_effect_tooling.repo.commands.', 'di_effect_cli.', '
 
 def collect_surface_inventory(
     root: Path,
-    policy_inventory: Dict[str, object],
-    pre_commit_inventory: Dict[str, object],
-    justfile_inventory: Dict[str, object],
-) -> Dict[str, object]:
+    policy_inventory: dict[str, object],
+    pre_commit_inventory: dict[str, object],
+    justfile_inventory: dict[str, object],
+) -> dict[str, object]:
     """Collect surface coverage inventory for check and run entrypoints."""
     current_root = root
     surface_paths = tuple(sorted(collect_repo_surface_paths(current_root), key=str.lower))
@@ -188,12 +183,12 @@ def _call_name(node: ast.AST) -> str:
 
 
 def _collect_inventory_surface_refs(
-    inventory: Dict[str, object],
+    inventory: dict[str, object],
     *,
     root: Path,
-    known_paths: Set[str],
+    known_paths: set[str],
     spec: _InventoryRefSpec,
-) -> Set[str]:
+) -> set[str]:
     items_key, value_key, nested_items_key, list_key, keep_raw = spec
     return {
         resolved or raw_token
@@ -227,8 +222,8 @@ def _read_path_text(path: Path) -> str:
 
 
 def _extract_surface_refs_from_texts(
-    texts: Iterable[str], *, known_paths: Set[str], root: Optional[Path] = None
-) -> Set[str]:
+    texts: Iterable[str], *, known_paths: set[str], root: Path | None = None
+) -> set[str]:
     return {
         ref
         for text in texts
@@ -237,7 +232,7 @@ def _extract_surface_refs_from_texts(
     }
 
 
-def _refs_from_ast_node(node: ast.AST, known_paths: Set[str]) -> Set[str]:
+def _refs_from_ast_node(node: ast.AST, known_paths: set[str]) -> set[str]:
     if isinstance(node, ast.Import):
         tokens: Iterable[str] = (alias.name for alias in node.names)
     elif isinstance(node, ast.ImportFrom):
@@ -267,8 +262,8 @@ def _refs_from_ast_node(node: ast.AST, known_paths: Set[str]) -> Set[str]:
 
 
 def _extract_surface_refs_from_python(
-    path: Path, *, root: Path, known_paths: Set[str]
-) -> List[str]:
+    path: Path, *, root: Path, known_paths: set[str]
+) -> list[str]:
     tree = _parse_python_ast(path, filename=path.relative_to(root).as_posix())
     if tree is None:
         return []
@@ -294,7 +289,7 @@ def _build_surface_reference_graph(root: Path, surface_paths: Iterable[str]) -> 
     )
 
 
-def _expand_surface_references(seeds: Set[str], graph: GraphKernel) -> Set[str]:
+def _expand_surface_references(seeds: set[str], graph: GraphKernel) -> set[str]:
     graph_node_ids = set(graph.node_ids())
     covered = {seed for seed in seeds if seed in graph_node_ids}
     if covered:
@@ -308,7 +303,7 @@ def _expand_surface_references(seeds: Set[str], graph: GraphKernel) -> Set[str]:
     return covered
 
 
-def _parse_python_ast(path: Path, *, filename: str = '') -> Optional[ast.Module]:
+def _parse_python_ast(path: Path, *, filename: str = '') -> ast.Module | None:
     source = _read_path_text(path)
     if not source:
         return None

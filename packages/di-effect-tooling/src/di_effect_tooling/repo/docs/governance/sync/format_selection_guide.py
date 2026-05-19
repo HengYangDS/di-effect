@@ -9,11 +9,6 @@ import subprocess
 import sys
 from functools import lru_cache
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Set
-from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text_lines
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -43,7 +38,7 @@ ALLOWLIST_END = '<!-- format-json-allowlist:end -->'
 DEFAULT_CHECK = False
 _FORMAT_SELECTION_POLICY_ENV = 'DI_EFFECT_FORMAT_SELECTION_POLICY_PATH'
 _FORMAT_SELECTION_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/format_selection.toml')
-FILE_METADATA: Dict[str, Tuple[str, str]] = {
+FILE_METADATA: dict[str, tuple[str, str]] = {
     'docs/_meta/agent_manifest.json': (
         'Generated',
         'DocOS stable-path and machine-doc manifest export.',
@@ -165,7 +160,7 @@ FILE_METADATA: Dict[str, Tuple[str, str]] = {
         'Data-platform MCP segment overlay materialized from the MCP catalog SSOT.',
     ),
 }
-PREFIX_METADATA: Dict[str, Tuple[str, str, str]] = {
+PREFIX_METADATA: dict[str, tuple[str, str, str]] = {
     'examples/var/artifacts/': (
         'examples/var/artifacts/**/*.json',
         'Example artifacts',
@@ -197,7 +192,7 @@ PREFIX_METADATA: Dict[str, Tuple[str, str, str]] = {
 
 
 @lru_cache(maxsize=1)
-def _json_allowlist_state() -> Tuple[Tuple[str, ...], Tuple[str, ...]]:
+def _json_allowlist_state() -> tuple[tuple[str, ...], tuple[str, ...]]:
     payload = load_toml_policy_strict(
         env_key=_FORMAT_SELECTION_POLICY_ENV,
         default_rel=_FORMAT_SELECTION_POLICY_DEFAULT_PATH,
@@ -211,7 +206,7 @@ def _json_allowlist_state() -> Tuple[Tuple[str, ...], Tuple[str, ...]]:
     )
 
 
-def _normalized_rel_paths(raw: object) -> Tuple[str, ...]:
+def _normalized_rel_paths(raw: object) -> tuple[str, ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected list[str], got {type(raw).__name__}')
     return tuple(
@@ -225,7 +220,7 @@ def _normalized_rel_paths(raw: object) -> Tuple[str, ...]:
     )
 
 
-def _normalized_prefixes(raw: object) -> Tuple[str, ...]:
+def _normalized_prefixes(raw: object) -> tuple[str, ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected list[str], got {type(raw).__name__}')
     return tuple(
@@ -259,7 +254,7 @@ def _ensure_metadata() -> None:
         raise SystemExit(f'Extra PREFIX_METADATA entries: {", ".join(extra_prefixes)}')
 
 
-def _format_table(root: Optional[Path] = None) -> List[str]:
+def _format_table(root: Path | None = None) -> list[str]:
     allowed_files, allowed_prefixes = _json_allowlist_state()
     active_root = repo_root() if root is None else root
     tracked_files = _tracked_allowed_files(active_root, allowed_files)
@@ -281,7 +276,7 @@ def _format_table(root: Optional[Path] = None) -> List[str]:
     return lines
 
 
-def _tracked_allowed_files(root: Path, allowed_files: Tuple[str, ...]) -> Set[str]:
+def _tracked_allowed_files(root: Path, allowed_files: tuple[str, ...]) -> set[str]:
     if not allowed_files:
         return set()
     result = run_command(
@@ -300,7 +295,7 @@ def _tracked_allowed_files(root: Path, allowed_files: Tuple[str, ...]) -> Set[st
     }
 
 
-def _file_path_cell(tracked_files: Set[str], repo_relative_path: str) -> str:
+def _file_path_cell(tracked_files: set[str], repo_relative_path: str) -> str:
     if repo_relative_path in tracked_files:
         return f'[`{repo_relative_path}`]({_relative_doc_link(repo_relative_path)})'
     return f'`{repo_relative_path}`'
@@ -313,9 +308,9 @@ def _relative_doc_link(repo_relative_path: str) -> str:
 
 
 def _replace_block(
-    lines: List[str], start_marker: str, end_marker: str, block_lines: List[str]
-) -> List[str]:
-    output: List[str] = []
+    lines: list[str], start_marker: str, end_marker: str, block_lines: list[str]
+) -> list[str]:
+    output: list[str] = []
     in_block = False
     replaced = False
     for line in lines:

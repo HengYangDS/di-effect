@@ -5,13 +5,9 @@
 # ============================================================================
 
 import shutil
+from datetime import UTC
 from datetime import datetime
-from datetime import timezone
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_data.checkpoints.stores.file import FileCheckpointStore
 from di_effect_data.io.runtime.execution.pipeline import run_pipeline_with_io
@@ -58,10 +54,10 @@ from examples.solutions.data_platform._shared._run_context import build_run_cont
 # ============================================================================
 
 
-def _run_quant_daily_cdc_pit(*, trade_date: Optional[str] = None) -> Dict[str, object]:
+def _run_quant_daily_cdc_pit(*, trade_date: str | None = None) -> dict[str, object]:
     """Run quant daily cdc pit."""
     _ensure_pymysql_available()
-    trade_date = trade_date or _trade_date(datetime(2026, 1, 2, tzinfo=timezone.utc))
+    trade_date = trade_date or _trade_date(datetime(2026, 1, 2, tzinfo=UTC))
     base_dir, keep_artifacts = _resolve_artifacts_dir(trade_date)
     checkpoint_path = base_dir / 'snapshot_checkpoint.json'
     mysql_conn = None
@@ -73,7 +69,7 @@ def _run_quant_daily_cdc_pit(*, trade_date: Optional[str] = None) -> Dict[str, o
     ddb_error = None
     try:
         mysql_conn = _connect_mysql_from_env()
-        seed_date = datetime.strptime(trade_date, '%Y-%m-%d').replace(tzinfo=timezone.utc)
+        seed_date = datetime.strptime(trade_date, '%Y-%m-%d').replace(tzinfo=UTC)
         prev_rows, _ = _seed_mysql_snapshots(mysql_conn, TABLE_NAME, seed_date)
         store = FileCheckpointStore(str(checkpoint_path))
         store.save(CHECKPOINT_KEY, {'rows': prev_rows, 'updated_at': _ts_for(trade_date, 2)})
@@ -118,9 +114,9 @@ def _run_quant_daily_cdc_pit(*, trade_date: Optional[str] = None) -> Dict[str, o
             shutil.rmtree(str(base_dir), ignore_errors=True)
 
 
-def _run_quant_daily_factor_ddb(*, trade_date: Optional[str] = None) -> Dict[str, object]:
+def _run_quant_daily_factor_ddb(*, trade_date: str | None = None) -> dict[str, object]:
     """Run quant daily factor ddb."""
-    trade_date = trade_date or _trade_date(datetime(2026, 1, 2, tzinfo=timezone.utc))
+    trade_date = trade_date or _trade_date(datetime(2026, 1, 2, tzinfo=UTC))
     base_dir, keep_artifacts = _resolve_artifacts_dir(trade_date)
     ddb_session = None
     ddb_config = _ddb_env_config()
@@ -138,7 +134,7 @@ def _run_quant_daily_factor_ddb(*, trade_date: Optional[str] = None) -> Dict[str
             symbology_id='INTERNAL_V1',
         )
         as_of_ts = as_of_ts_from_context(run_context)
-        factor_rows: List[FactorRow] = []
+        factor_rows: list[FactorRow] = []
         if ddb_enabled and ddb_session is not None:
             ddb_result = _run_dolphindb_factor_code(
                 ddb_session,
@@ -171,8 +167,8 @@ def _maybe_run_e2e_dolphindb_factor(
     *,
     state: _E2ERunState,
     code_path: Path,
-    factor_rows: List[FactorRow],
-) -> Tuple[List[FactorRow], Optional[str]]:
+    factor_rows: list[FactorRow],
+) -> tuple[list[FactorRow], str | None]:
     """Maybe run e2e dolphindb factor."""
     if not (state.ddb_enabled and state.ddb_session is not None):
         return factor_rows, state.ddb_error
@@ -194,7 +190,7 @@ def _maybe_run_e2e_dolphindb_factor(
     return factor_rows, ddb_error
 
 
-def _run_quant_daily_e2e() -> Dict[str, object]:
+def _run_quant_daily_e2e() -> dict[str, object]:
     """Run quant daily e2e."""
     _ensure_pymysql_available()
     state = _prepare_e2e_state()
@@ -252,7 +248,7 @@ def _run_quant_daily_e2e() -> Dict[str, object]:
             shutil.rmtree(str(state.base_dir), ignore_errors=True)
 
 
-def _build_quant_daily_e2e_payload() -> Dict[str, object]:
+def _build_quant_daily_e2e_payload() -> dict[str, object]:
     """Build quant daily e2e payload."""
     payload = _run_quant_daily_e2e()
     payload['steps'] = (

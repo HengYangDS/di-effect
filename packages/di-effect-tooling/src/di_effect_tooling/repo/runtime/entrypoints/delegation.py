@@ -10,10 +10,6 @@ Boundary: parse AST only; no filesystem access, imports, or command execution.
 # ============================================================================
 
 import ast
-from typing import Dict
-from typing import Optional
-from typing import Set
-from typing import Tuple
 
 from di_effect_tooling.repo.python_ast.resolution.literals import string_literal_value
 
@@ -35,7 +31,7 @@ def extract_delegated_main_module(
     text: str,
     *,
     filename: str = '<unknown>',
-) -> Optional[str]:
+) -> str | None:
     """Return one delegated package module from direct-entrypoint source text."""
     try:
         tree = ast.parse(text, filename=filename)
@@ -44,7 +40,7 @@ def extract_delegated_main_module(
     return extract_delegated_main_module_tree(tree)
 
 
-def extract_delegated_main_module_tree(tree: ast.AST) -> Optional[str]:
+def extract_delegated_main_module_tree(tree: ast.AST) -> str | None:
     """Return one delegated package module from one entrypoint AST."""
     delegated = _run_module_main_target_module(tree)
     if delegated is not None:
@@ -65,7 +61,7 @@ def extract_delegated_main_module_tree(tree: ast.AST) -> Optional[str]:
 # ============================================================================
 
 
-def _run_module_main_target_module(tree: ast.AST) -> Optional[str]:
+def _run_module_main_target_module(tree: ast.AST) -> str | None:
     function_names, module_aliases = _run_module_main_bindings(tree)
     if not function_names and not module_aliases:
         return None
@@ -82,7 +78,7 @@ def _run_module_main_target_module(tree: ast.AST) -> Optional[str]:
     return None
 
 
-def _run_module_main_bindings(tree: ast.AST) -> Tuple[Set[str], Set[str]]:
+def _run_module_main_bindings(tree: ast.AST) -> tuple[set[str], set[str]]:
     function_names = set()
     module_aliases = set()
     for node in ast.walk(tree):
@@ -101,7 +97,7 @@ def _run_module_main_bindings(tree: ast.AST) -> Tuple[Set[str], Set[str]]:
     return function_names, module_aliases
 
 
-def _run_app_target_module(tree: ast.AST) -> Optional[str]:
+def _run_app_target_module(tree: ast.AST) -> str | None:
     function_names, module_aliases, app_modules = _run_app_bindings(tree)
     if not function_names and not module_aliases:
         return None
@@ -119,10 +115,10 @@ def _run_app_target_module(tree: ast.AST) -> Optional[str]:
     return None
 
 
-def _run_app_bindings(tree: ast.AST) -> Tuple[Set[str], Set[str], Dict[str, str]]:
-    function_names: Set[str] = set()
-    module_aliases: Set[str] = set()
-    app_modules: Dict[str, str] = {}
+def _run_app_bindings(tree: ast.AST) -> tuple[set[str], set[str], dict[str, str]]:
+    function_names: set[str] = set()
+    module_aliases: set[str] = set()
+    app_modules: dict[str, str] = {}
     for node in ast.walk(tree):
         if isinstance(node, ast.ImportFrom) and node.module:
             _collect_run_app_importfrom(
@@ -139,9 +135,9 @@ def _run_app_bindings(tree: ast.AST) -> Tuple[Set[str], Set[str], Dict[str, str]
 def _delegated_module_literal(
     node: ast.Call,
     *,
-    function_names: Set[str],
-    module_aliases: Set[str],
-) -> Optional[str]:
+    function_names: set[str],
+    module_aliases: set[str],
+) -> str | None:
     if not _is_run_module_main_call(
         node.func,
         function_names=function_names,
@@ -164,10 +160,10 @@ def _delegated_module_literal(
 def _delegated_run_app_module(
     node: ast.AST,
     *,
-    function_names: Set[str],
-    module_aliases: Set[str],
-    app_modules: Dict[str, str],
-) -> Optional[str]:
+    function_names: set[str],
+    module_aliases: set[str],
+    app_modules: dict[str, str],
+) -> str | None:
     if not isinstance(node, ast.Call):
         return None
     if not _is_run_app_call(
@@ -192,8 +188,8 @@ def _delegated_run_app_module(
 def _collect_run_app_importfrom(
     node: ast.ImportFrom,
     *,
-    function_names: Set[str],
-    app_modules: Dict[str, str],
+    function_names: set[str],
+    app_modules: dict[str, str],
 ) -> None:
     if node.module in _RUN_APP_PROVIDER_MODULES:
         for alias in node.names:
@@ -207,7 +203,7 @@ def _collect_run_app_importfrom(
         app_modules[alias.asname or alias.name] = str(node.module).strip()
 
 
-def _collect_run_app_import(node: ast.Import, *, module_aliases: Set[str]) -> None:
+def _collect_run_app_import(node: ast.Import, *, module_aliases: set[str]) -> None:
     for alias in node.names:
         if alias.name not in _RUN_APP_PROVIDER_MODULES:
             continue
@@ -217,8 +213,8 @@ def _collect_run_app_import(node: ast.Import, *, module_aliases: Set[str]) -> No
 def _is_run_module_main_call(
     node: ast.expr,
     *,
-    function_names: Set[str],
-    module_aliases: Set[str],
+    function_names: set[str],
+    module_aliases: set[str],
 ) -> bool:
     if isinstance(node, ast.Name):
         return node.id in function_names
@@ -232,8 +228,8 @@ def _is_run_module_main_call(
 def _is_run_app_call(
     node: ast.expr,
     *,
-    function_names: Set[str],
-    module_aliases: Set[str],
+    function_names: set[str],
+    module_aliases: set[str],
 ) -> bool:
     if isinstance(node, ast.Name):
         return node.id in function_names
@@ -244,13 +240,13 @@ def _is_run_app_call(
     return node.value.id in module_aliases
 
 
-def _imported_app_module(node: ast.expr, *, app_modules: Dict[str, str]) -> Optional[str]:
+def _imported_app_module(node: ast.expr, *, app_modules: dict[str, str]) -> str | None:
     if not isinstance(node, ast.Name):
         return None
     return app_modules.get(node.id)
 
 
-def _string_literal(node: ast.expr) -> Optional[str]:
+def _string_literal(node: ast.expr) -> str | None:
     value = string_literal_value(node)
     if value is None:
         return None

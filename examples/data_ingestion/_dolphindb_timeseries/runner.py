@@ -7,7 +7,6 @@
 import shutil
 import tempfile
 from pathlib import Path
-from typing import Dict
 
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
@@ -33,7 +32,7 @@ NUMPY = optional('numpy')
 # ============================================================================
 
 
-def _run_dolphindb_memmap_poc() -> Dict[str, object]:
+def _run_dolphindb_memmap_poc() -> dict[str, object]:
     """Run dolphindb memmap poc."""
     np = _require_numpy()
     if np is None:
@@ -78,7 +77,7 @@ def _run_dolphindb_memmap_poc() -> Dict[str, object]:
         shutil.rmtree(str(base_dir), ignore_errors=True)
 
 
-def _build_dolphindb_memmap_payload() -> Dict[str, object]:
+def _build_dolphindb_memmap_payload() -> dict[str, object]:
     """Build dolphindb memmap payload."""
     payload = _run_dolphindb_memmap_poc()
     if payload.get('skipped'):
@@ -98,7 +97,7 @@ def _require_numpy() -> object:
     return NUMPY.require('numpy')
 
 
-def _build_source_meta(dir_path: Path) -> Dict[str, object]:
+def _build_source_meta(dir_path: Path) -> dict[str, object]:
     """Build memmap source metadata."""
     return {
         'source.type': 'memmap',

@@ -9,8 +9,7 @@ Boundary: construction only; row projection and event emission live in siblings.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 from di_effect_core.result.base import Result
 from di_effect_tooling.repo.policy.model.step_identity.resolution import resolve_policy_step_id
@@ -34,7 +33,7 @@ def build_policy_step_result(
     *,
     seconds: float,
     exit_code: int,
-    outcome: Optional[str] = None,
+    outcome: str | None = None,
     cached: bool = False,
     reprobe_state: str = 'not_requested',
 ) -> Result[PolicyStepFailure, PolicyStepSuccess]:
@@ -110,11 +109,11 @@ def build_policy_step_reprobe_resolved_result(
 def update_policy_step_result(
     result: Result[PolicyStepFailure, PolicyStepSuccess],
     *,
-    seconds: Optional[float] = None,
-    exit_code: Optional[int] = None,
-    outcome: Optional[str] = None,
-    cached: Optional[bool] = None,
-    reprobe_state: Optional[str] = None,
+    seconds: float | None = None,
+    exit_code: int | None = None,
+    outcome: str | None = None,
+    cached: bool | None = None,
+    reprobe_state: str | None = None,
 ) -> Result[PolicyStepFailure, PolicyStepSuccess]:
     """Return one updated step Result while preserving the stable step identity."""
     payload = policy_step_payload(result)

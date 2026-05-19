@@ -4,9 +4,8 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from typing import Any
-from typing import Dict
-from typing import Mapping
 from typing import cast
 
 from di_effect_orchestration.workers.temporal.execution import normalize_command
@@ -20,7 +19,7 @@ from di_effect_orchestration.workers.temporal.scheduling.triggers import resolve
 # ============================================================================
 
 
-def build_schedule_memo(*, plan: SchedulePayloadPlan) -> Dict[str, Any]:
+def build_schedule_memo(*, plan: SchedulePayloadPlan) -> dict[str, Any]:
     """Build schedule memo metadata for workflow visibility."""
     normalized_command = normalize_command(plan.command)
     command_preview = ' '.join(normalized_command[:6])
@@ -122,7 +121,7 @@ def build_static_details(*, plan: SchedulePayloadPlan) -> str:
     return '; '.join(fields)
 
 
-def build_schedule_payload(*, plan: SchedulePayloadPlan) -> Dict[str, object]:
+def build_schedule_payload(*, plan: SchedulePayloadPlan) -> dict[str, object]:
     """Build the canonical static schedule payload."""
     normalized_job = normalize_job_name(plan.identity.job_name)
     normalized_command = normalize_command(plan.command)
@@ -174,7 +173,7 @@ def _resolve_trigger_policy(
     *,
     normalized_job_name: str,
     trigger_policy: Mapping[str, object],
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Resolve one schedule trigger policy against its normalized job name."""
     return resolve_job_trigger_policy(
         job_name=normalized_job_name,
@@ -186,7 +185,7 @@ def _resolve_invocation_context(
     *,
     plan: SchedulePayloadPlan,
     resolved_trigger_policy: Mapping[str, object],
-) -> Dict[str, str]:
+) -> dict[str, str]:
     """Resolve the concrete invocation context for one rendered schedule plan."""
     invocation_mapping = dict(plan.invocation_context or {})
     invocation_trigger = str(invocation_mapping.get('invocation_trigger') or '').strip()

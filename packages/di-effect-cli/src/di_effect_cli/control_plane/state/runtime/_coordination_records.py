@@ -10,9 +10,6 @@ Boundary: Pure record transformation helpers only; callers own file IO and event
 # ============================================================================
 
 from typing import Any
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from di_effect_cli.control_plane.payload.coercion import object_dict
 from di_effect_cli.control_plane.payload.coercion import object_record_map
@@ -151,7 +148,7 @@ _REOPENED_CLAIM_CONTINUITY_FIELDS = ('claim_reclaimable_observed_ts',)
 # ============================================================================
 
 
-def _normalized_runtime_payload(payload: Dict[str, object]) -> Dict[str, object]:
+def _normalized_runtime_payload(payload: dict[str, object]) -> dict[str, object]:
     actions = object_record_map(payload.get('actions'))
     normalized_actions = {
         key: _normalized_runtime_record(key, value)
@@ -164,18 +161,18 @@ def _normalized_runtime_payload(payload: Dict[str, object]) -> Dict[str, object]
     }
 
 
-def _normalized_runtime_record(key: str, payload: Dict[str, object]) -> Dict[str, object]:
+def _normalized_runtime_record(key: str, payload: dict[str, object]) -> dict[str, object]:
     source = dict(payload)
     source['key'] = key
     return project_mapping(source, _RUNTIME_RECORD_FIELDS)
 
 
 def _runtime_action_record(
-    state: Dict[str, object],
+    state: dict[str, object],
     key: str,
     *,
-    action: Optional[Dict[str, object]] = None,
-) -> Optional[Dict[str, object]]:
+    action: dict[str, object] | None = None,
+) -> dict[str, object] | None:
     if not key:
         return None
     actions = object_record_map(state.get('actions'))
@@ -186,19 +183,19 @@ def _runtime_action_record(
     return dict(record)
 
 
-def _normalized_actions(actions: List[Dict[str, Any]]) -> List[Dict[str, object]]:
+def _normalized_actions(actions: list[dict[str, Any]]) -> list[dict[str, object]]:
     return project_mapping_list(actions, _NORMALIZED_ACTION_FIELDS)
 
 
 def _project_runtime_observation_metadata(
-    state: Dict[str, object],
+    state: dict[str, object],
     *,
-    awareness: Dict[str, object],
-) -> Dict[str, object]:
+    awareness: dict[str, object],
+) -> dict[str, object]:
     records = object_record_map(state.get('actions'))
     awareness_actions = awareness.get('coordination_actions')
     awareness_actions = awareness_actions if isinstance(awareness_actions, list) else []
-    actions_by_key: Dict[str, Dict[str, object]] = {}
+    actions_by_key: dict[str, dict[str, object]] = {}
     for raw_action in awareness_actions:
         action = object_dict(raw_action)
         key = coordination_action_key(action)
@@ -221,10 +218,10 @@ def _project_runtime_observation_metadata(
 
 def _project_runtime_record_observation_metadata(
     key: str,
-    record: Dict[str, object],
+    record: dict[str, object],
     *,
-    action: Optional[Dict[str, object]],
-) -> Dict[str, object]:
+    action: dict[str, object] | None,
+) -> dict[str, object]:
     payload = dict(record)
     source = action if isinstance(action, dict) else record
     payload = _merged_observed_runtime_status(payload, source)
@@ -233,12 +230,12 @@ def _project_runtime_record_observation_metadata(
 
 
 def _synced_runtime_payload(
-    current_state: Dict[str, object],
-    awareness: Dict[str, Any],
+    current_state: dict[str, object],
+    awareness: dict[str, Any],
     *,
     seen_ts: str,
-    coordination_policy: Dict[str, int],
-) -> Dict[str, object]:
+    coordination_policy: dict[str, int],
+) -> dict[str, object]:
     records = object_record_map(current_state.get('actions'))
     active_keys = set()
     for action in _normalized_actions(mapping_list(awareness.get('coordination_actions'))):
@@ -294,13 +291,13 @@ def _synced_runtime_payload(
 
 
 def _opened_runtime_record(
-    action: Dict[str, object],
+    action: dict[str, object],
     key: str,
     *,
     seen_ts: str,
     cycle: int,
-    coordination_policy: Dict[str, int],
-) -> Dict[str, object]:
+    coordination_policy: dict[str, int],
+) -> dict[str, object]:
     payload = project_mapping(
         action,
         _ACTION_UPDATE_FIELDS,
@@ -323,14 +320,14 @@ def _opened_runtime_record(
 
 
 def _reopened_runtime_record(
-    action: Dict[str, object],
+    action: dict[str, object],
     key: str,
     *,
-    previous_record: Dict[str, object],
+    previous_record: dict[str, object],
     seen_ts: str,
     cycle: int,
-    coordination_policy: Dict[str, int],
-) -> Dict[str, object]:
+    coordination_policy: dict[str, int],
+) -> dict[str, object]:
     payload = _opened_runtime_record(
         action,
         key,
@@ -344,8 +341,8 @@ def _reopened_runtime_record(
 
 
 def _same_observed_claim(
-    previous_record: Dict[str, object],
-    next_record: Dict[str, object],
+    previous_record: dict[str, object],
+    next_record: dict[str, object],
 ) -> bool:
     return text_token(previous_record.get('claimed_by_agent_id')) == text_token(
         next_record.get('claimed_by_agent_id')
@@ -353,8 +350,8 @@ def _same_observed_claim(
 
 
 def _copy_claim_continuity(
-    payload: Dict[str, object],
-    previous_record: Dict[str, object],
+    payload: dict[str, object],
+    previous_record: dict[str, object],
 ) -> None:
     for field_name in _REOPENED_CLAIM_CONTINUITY_FIELDS:
         value = previous_record.get(field_name)
@@ -363,8 +360,8 @@ def _copy_claim_continuity(
 
 
 def _matching_runtime_record_key(
-    records: Dict[str, Dict[str, object]],
-    action: Dict[str, object],
+    records: dict[str, dict[str, object]],
+    action: dict[str, object],
     key: str,
 ) -> str:
     if key and key in records:
@@ -404,9 +401,9 @@ def _matching_runtime_record_key(
 
 
 def _record_pending_transition_matches(
-    record: Dict[str, object],
+    record: dict[str, object],
     *,
-    current_pending_agent_ids: List[str],
+    current_pending_agent_ids: list[str],
 ) -> bool:
     record_pending_agent_ids = sorted_list_tokens(record.get('pending_observation_agent_ids'))
     if current_pending_agent_ids:
@@ -415,12 +412,12 @@ def _record_pending_transition_matches(
 
 
 def _updated_runtime_record(
-    current: Dict[str, object],
-    action: Dict[str, object],
+    current: dict[str, object],
+    action: dict[str, object],
     *,
     seen_ts: str,
-    coordination_policy: Dict[str, int],
-) -> Dict[str, object]:
+    coordination_policy: dict[str, int],
+) -> dict[str, object]:
     payload = dict(current)
     payload['active'] = True
     apply_projection(payload, action, _ACTION_UPDATE_FIELDS)
@@ -435,11 +432,11 @@ def _updated_runtime_record(
 
 
 def _maybe_escalate_record(
-    record: Dict[str, object],
+    record: dict[str, object],
     *,
     seen_ts: str,
-    coordination_policy: Dict[str, int],
-) -> Dict[str, object]:
+    coordination_policy: dict[str, int],
+) -> dict[str, object]:
     if str(record.get('severity') or '').strip() != 'blocking':
         payload = dict(record)
         payload['escalated_ts'] = ''
@@ -455,9 +452,9 @@ def _maybe_escalate_record(
 
 
 def _merged_observed_runtime_status(
-    record: Dict[str, object],
-    action: Dict[str, object],
-) -> Dict[str, object]:
+    record: dict[str, object],
+    action: dict[str, object],
+) -> dict[str, object]:
     payload = dict(record)
     apply_projection(payload, action, _OBSERVED_STATUS_FIELDS, omit_empty=True)
     return payload

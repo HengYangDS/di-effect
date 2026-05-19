@@ -9,12 +9,8 @@ Boundary: filesystem reads/writes only for explicit atlas and baseline paths; no
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_stdlib.runtime.time import utc_now_iso
@@ -48,7 +44,7 @@ def summarize_results(
     return summary
 
 
-def load_trend_baseline(path: Path) -> Tuple[dict, Tuple[str, ...]]:
+def load_trend_baseline(path: Path) -> tuple[dict, tuple[str, ...]]:
     """Load one trend-baseline JSON payload."""
     if not path.is_file():
         return {}, (f'missing trend baseline: {path.as_posix()}',)
@@ -62,14 +58,14 @@ def load_trend_baseline(path: Path) -> Tuple[dict, Tuple[str, ...]]:
         return {}, (f'trend baseline must be a JSON object: {path.as_posix()}',)
 
 
-def compare_baseline(current_summary: dict, baseline_payload: dict) -> Tuple[dict, List[str]]:
+def compare_baseline(current_summary: dict, baseline_payload: dict) -> tuple[dict, list[str]]:
     """Compare current summary with one baseline summary."""
     baseline_summary = _summary_from_baseline(baseline_payload)
     if baseline_summary is None:
         return {}, ['trend baseline is missing summary block']
 
-    comparisons: List[dict] = []
-    regression_messages: List[str] = []
+    comparisons: list[dict] = []
+    regression_messages: list[str] = []
     has_regression = False
     for field in _REGRESSION_FIELDS:
         current = _as_int(current_summary.get(field))
@@ -108,14 +104,14 @@ def build_atlas(
     fallback_from_changed_only: bool,
     selected_profiles: Sequence[str],
     results: Sequence[FileResult],
-    trend_baseline_path: Optional[Path],
-    trend_compare: Optional[dict],
+    trend_baseline_path: Path | None,
+    trend_compare: dict | None,
     supplemental_issues: Sequence[str] = (),
 ) -> dict:
     """Build one machine-readable atlas payload for governed file results."""
     summary = summarize_results(results)
-    profile_stats: Dict[str, dict] = {}
-    directory_stats: Dict[str, dict] = {}
+    profile_stats: dict[str, dict] = {}
+    directory_stats: dict[str, dict] = {}
 
     for result in results:
         profile_payload = profile_stats.setdefault(result.profile, _empty_stats())
@@ -279,7 +275,7 @@ def _accumulate_stats(stats: dict, result: FileResult) -> None:
         stats['suppressed_issues'] += result.suppressed_issues
 
 
-def _summary_from_baseline(payload: dict) -> Optional[dict]:
+def _summary_from_baseline(payload: dict) -> dict | None:
     summary = payload.get('summary')
     if isinstance(summary, dict):
         return summary
@@ -299,12 +295,12 @@ def _as_int(value: object, default: int = 0) -> int:
 
 def _split_supplemental_issues(
     issues: Sequence[str],
-) -> Tuple[List[str], List[str], List[str], List[str], List[str]]:
-    exception_issues: List[str] = []
-    baseline_issues: List[str] = []
-    regression_issues: List[str] = []
-    exclusive_profile_issues: List[str] = []
-    other_issues: List[str] = []
+) -> tuple[list[str], list[str], list[str], list[str], list[str]]:
+    exception_issues: list[str] = []
+    baseline_issues: list[str] = []
+    regression_issues: list[str] = []
+    exclusive_profile_issues: list[str] = []
+    other_issues: list[str] = []
     for issue in issues:
         if issue.startswith('exceptions:'):
             exception_issues.append(issue.split(':', 1)[1])
@@ -334,7 +330,7 @@ def _change_bullets(
     dry_run: bool,
     updated_files: Sequence[str],
     would_update_files: Sequence[str],
-) -> List[str]:
+) -> list[str]:
     if not fix:
         return []
     if dry_run:

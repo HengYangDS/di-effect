@@ -9,10 +9,9 @@ Boundary: in-memory execution orchestration only.
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
-from typing import Callable
-from typing import List
-from typing import Sequence
 from typing import TypeVar
 
 # ============================================================================
@@ -27,12 +26,12 @@ _R = TypeVar('_R')
 # ============================================================================
 
 
-def map_ordered_tasks(
-    tasks: Sequence[_T],
+def map_ordered_tasks[T, R](
+    tasks: Sequence[T],
     *,
-    runner: Callable[[_T], _R],
+    runner: Callable[[T], R],
     workers: int = 1,
-) -> List[_R]:
+) -> list[R]:
     """Return runner results in input order, even when executed in parallel."""
     task_list = list(tasks)
     worker_count = max(1, int(workers or 1))

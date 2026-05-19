@@ -9,9 +9,7 @@ Boundary: No runtime IO behavior.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_data.io.connectors.semantics import CONNECTOR_DOLPHINDB
@@ -34,13 +32,13 @@ def dolphindb_source(
     *,
     resource_uri: str,
     target_table: str,
-    database: Optional[str] = None,
-    params: Optional[Mapping[str, object]] = None,
-    ddb_params: Optional[Mapping[str, object]] = None,
-) -> Dict[str, object]:
+    database: str | None = None,
+    params: Mapping[str, object] | None = None,
+    ddb_params: Mapping[str, object] | None = None,
+) -> dict[str, object]:
     """Build a DolphinDB source spec."""
     resolved_uri = normalize_non_empty_str(resource_uri, field=RESOURCE_URI)
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         SOURCE_TYPE_KEY: CONNECTOR_DOLPHINDB,
         RESOURCE_URI: resolved_uri,
         RESOURCE_TYPE: RESOURCE_TYPE_DDB,

@@ -10,9 +10,8 @@ Boundary: CLI binding only; package layout normalization lives in packaging help
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
-from typing import List
 
 from di_effect_stdlib.io.text import read_text_optional
 from di_effect_tooling.cli.metadata.package import PACKAGE_METADATA_ERROR_EXIT_CODE
@@ -48,7 +47,7 @@ CHECK_USAGE = (
 # ============================================================================
 
 
-def _iter_targets(root: Path, selections: List[str]) -> Iterable[Path]:
+def _iter_targets(root: Path, selections: list[str]) -> Iterable[Path]:
     package_records = collect_package_records_or_raise(root=root)
     if not selections:
         return [package.pyproject_path for package in package_records]
@@ -67,7 +66,7 @@ def _run_package_pyproject_layout_check(args: RuntimeNamespace) -> int:
         emit_check_error(CHECK_TITLE, reason=str(exc))
         return PACKAGE_METADATA_ERROR_EXIT_CODE
 
-    failures: List[str] = []
+    failures: list[str] = []
     try:
         for pyproject in targets:
             expected = render_pyproject(pyproject, internal_order)
@@ -89,7 +88,7 @@ def _run_package_pyproject_layout_check(args: RuntimeNamespace) -> int:
 
 
 # ============================================================================
-# Module State
+# Main
 # ============================================================================
 
 main = parsed_check_main(

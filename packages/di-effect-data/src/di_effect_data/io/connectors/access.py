@@ -9,8 +9,8 @@ Boundary: no transport behavior, backend-specific defaults, or filesystem IO.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import MutableMapping
+from collections.abc import Mapping
+from collections.abc import MutableMapping
 from typing import cast
 
 from di_effect_core.normalize.strings import normalize_non_empty_str

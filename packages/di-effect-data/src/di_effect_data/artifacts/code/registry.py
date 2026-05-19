@@ -10,13 +10,10 @@ Boundary: registry state and JSON IO only; hashing and artifact shape live in si
 # ============================================================================
 
 import json
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 from typing import cast
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
@@ -33,9 +30,9 @@ from di_effect_stdlib.io.text import write_text
 class CodeArtifactRegistry:
     """In-memory code artifact registry with JSON helpers."""
 
-    def __init__(self, entries: Optional[Sequence[CodeArtifact]] = None) -> None:
+    def __init__(self, entries: Sequence[CodeArtifact] | None = None) -> None:
         """Initialize a code artifact registry."""
-        self._entries: Dict[str, CodeArtifact] = {}
+        self._entries: dict[str, CodeArtifact] = {}
         for entry in entries or ():
             self.register(entry)
 
@@ -43,7 +40,7 @@ class CodeArtifactRegistry:
         """Register a code artifact by its artifact_id."""
         self._entries[entry.artifact_id] = entry
 
-    def get(self, artifact_id: str) -> Optional[CodeArtifact]:
+    def get(self, artifact_id: str) -> CodeArtifact | None:
         """Return a code artifact by id if present."""
         return self._entries.get(artifact_id)
 
@@ -55,11 +52,11 @@ class CodeArtifactRegistry:
             raise KeyError(f'code artifact {artifact_id!r} not found')
         return entry
 
-    def entries(self) -> Tuple[CodeArtifact, ...]:
+    def entries(self) -> tuple[CodeArtifact, ...]:
         """Return all registered code artifacts sorted by id."""
         return tuple(self._entries[key] for key in sorted(self._entries))
 
-    def to_dict(self) -> Dict[str, object]:
+    def to_dict(self) -> dict[str, object]:
         """Return registry content as a serializable dictionary."""
         return {
             'version': '1',

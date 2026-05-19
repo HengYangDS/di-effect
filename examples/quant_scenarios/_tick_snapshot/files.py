@@ -4,8 +4,8 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
 
 from di_effect_stdlib.config.loaders.formats.jsonl.lines import jsonl_document_line
 from di_effect_stdlib.io.text import write_text

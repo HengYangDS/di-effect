@@ -4,9 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-
 from di_effect_data.artifacts.snapshots.data_map import build_data_map_snapshot
 from di_effect_data.artifacts.snapshots.monitoring import build_monitoring_snapshot
 from di_effect_data.cdc.state.checkpoint import build_checkpoint
@@ -30,12 +27,12 @@ from examples.advanced_production._monitoring.types import Event
 # ============================================================================
 
 
-def _build_stage1_monitoring_payload() -> Dict[str, object]:
+def _build_stage1_monitoring_payload() -> dict[str, object]:
     """Build stage1 monitoring payload."""
     spec = build_stage1_monitoring_spec()
     snapshot = build_data_map_snapshot(spec, snapshot_time=SNAPSHOT_TIME)
 
-    events: List[Event] = [
+    events: list[Event] = [
         {
             'pk': '2026-01-02|600000.SH',
             'op': 'c',
@@ -95,7 +92,7 @@ def _build_stage1_monitoring_payload() -> Dict[str, object]:
     }
 
 
-def _build_stage1_monitoring_payload_summary() -> Dict[str, object]:
+def _build_stage1_monitoring_payload_summary() -> dict[str, object]:
     """Build stage1 monitoring payload summary."""
     payload = _build_stage1_monitoring_payload()
     payload['stage'] = 'stage1'

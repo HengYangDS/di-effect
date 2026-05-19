@@ -10,11 +10,8 @@ Boundary: Minimal IO for index loading.
 # ============================================================================
 
 import json
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import Optional
-from typing import Tuple
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_stdlib.io.text import read_text
@@ -32,10 +29,10 @@ class ResourceRegistry:
         Stores lookups by URI and content ID for fast resolution.
     """
 
-    def __init__(self, entries: Optional[Iterable[ResourceRecord]] = None) -> None:
+    def __init__(self, entries: Iterable[ResourceRecord] | None = None) -> None:
         """Initialize the registry."""
-        self._entries: Dict[str, ResourceRecord] = {}
-        self._by_cid: Dict[str, ResourceRecord] = {}
+        self._entries: dict[str, ResourceRecord] = {}
+        self._by_cid: dict[str, ResourceRecord] = {}
         for entry in entries or ():
             self.register(entry)
 
@@ -44,15 +41,15 @@ class ResourceRegistry:
         self._entries[entry.uri] = entry
         self._by_cid[entry.cid] = entry
 
-    def get(self, uri: str) -> Optional[ResourceRecord]:
+    def get(self, uri: str) -> ResourceRecord | None:
         """Lookup a resource record by URI."""
         return self._entries.get(uri)
 
-    def find_by_cid(self, cid: str) -> Optional[ResourceRecord]:
+    def find_by_cid(self, cid: str) -> ResourceRecord | None:
         """Lookup a resource record by content ID."""
         return self._by_cid.get(cid)
 
-    def entries(self) -> Tuple[ResourceRecord, ...]:
+    def entries(self) -> tuple[ResourceRecord, ...]:
         """Return registered records sorted by URI."""
         return tuple(self._entries[key] for key in sorted(self._entries))
 

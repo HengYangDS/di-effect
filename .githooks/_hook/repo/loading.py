@@ -7,14 +7,11 @@
 import importlib
 import importlib.util
 import sys
+from collections.abc import Iterator
 from contextlib import contextmanager
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from types import ModuleType
-from typing import Iterator
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 # ============================================================================
 # Types and Constants
@@ -45,7 +42,7 @@ _REPO_IMPORT_PATHS = (
 # ============================================================================
 
 
-def ensure_repo_import_paths(root: Optional[Path] = None) -> None:
+def ensure_repo_import_paths(root: Path | None = None) -> None:
     """Prepend canonical repo import roots for hook-side module loading."""
     _prepend_repo_import_paths(root)
 
@@ -73,7 +70,7 @@ def _load_tooling_commands_module() -> ModuleType:
     )
 
 
-@lru_cache(maxsize=None)
+@cache
 def _load_repo_file_module(
     *,
     module_name: str,
@@ -108,7 +105,7 @@ def _resolve_repo_file_module_path(import_name: str) -> Path:
     raise FileNotFoundError(message)
 
 
-def _repo_module_relative_paths(import_name: str) -> Tuple[Path, Path]:
+def _repo_module_relative_paths(import_name: str) -> tuple[Path, Path]:
     """Return concrete module and package-init candidates for one import name."""
     parts = tuple(token.strip() for token in str(import_name or '').split('.') if token.strip())
     if not parts:
@@ -119,14 +116,14 @@ def _repo_module_relative_paths(import_name: str) -> Tuple[Path, Path]:
     )
 
 
-def _import_repo_module(import_name: str, *, root: Optional[Path] = None) -> ModuleType:
+def _import_repo_module(import_name: str, *, root: Path | None = None) -> ModuleType:
     """Import one canonical repo module inside a temporary repo import scope."""
     with _repo_import_scope(root):
         return importlib.import_module(import_name)
 
 
 @contextmanager
-def _repo_import_scope(root: Optional[Path] = None) -> Iterator[None]:
+def _repo_import_scope(root: Path | None = None) -> Iterator[None]:
     """Temporarily prepend canonical repo import roots for hook-side module loading."""
     added = _prepend_repo_import_paths(root)
     try:
@@ -137,9 +134,9 @@ def _repo_import_scope(root: Optional[Path] = None) -> Iterator[None]:
                 sys.path.remove(path)
 
 
-def _prepend_repo_import_paths(root: Optional[Path] = None) -> List[str]:
+def _prepend_repo_import_paths(root: Path | None = None) -> list[str]:
     """Prepend canonical repo import roots and return paths added by this call."""
-    added: List[str] = []
+    added: list[str] = []
     for path in reversed(_repo_import_paths(root)):
         if path not in sys.path:
             sys.path.insert(0, path)
@@ -147,7 +144,7 @@ def _prepend_repo_import_paths(root: Optional[Path] = None) -> List[str]:
     return added
 
 
-def _repo_import_paths(root: Optional[Path] = None) -> Tuple[str, ...]:
+def _repo_import_paths(root: Path | None = None) -> tuple[str, ...]:
     """Return canonical repo import roots for hook-side module loading."""
     if root is None:
         return _REPO_IMPORT_PATHS

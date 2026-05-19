@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-
 from di_effect_data.pipeline.plan.render import export_mermaid
 from examples.quant_scenarios._daily_factor_pipeline._e2e.state import _E2EPayloadParts
 from examples.quant_scenarios._daily_factor_pipeline._e2e.state import _E2ERunState
@@ -15,7 +13,7 @@ from examples.quant_scenarios._daily_factor_pipeline._e2e.state import _E2ERunSt
 # ============================================================================
 
 
-def _build_e2e_payload(*, state: _E2ERunState, parts: _E2EPayloadParts) -> Dict[str, object]:
+def _build_e2e_payload(*, state: _E2ERunState, parts: _E2EPayloadParts) -> dict[str, object]:
     """Build e2e payload."""
     return {
         'name': parts.spec.name,

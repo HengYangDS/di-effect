@@ -4,12 +4,9 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
 
 from di_effect_stdlib.config.loaders.formats.json.parse import parse_json_mapping
 from di_effect_stdlib.io.text import read_text
@@ -36,9 +33,9 @@ def write_json_mapping_publication(
     payload: Mapping[str, object],
     index_entry: Mapping[str, object],
     *,
-    options: Optional[JsonWriteOptions] = None,
+    options: JsonWriteOptions | None = None,
     **kwargs: object,
-) -> Tuple[Path, Path, Path]:
+) -> tuple[Path, Path, Path]:
     """Write one latest/archive JSON mapping pair and append one index entry."""
     resolved_options = resolve_json_write_options(options=options, kwargs=dict(kwargs))
     write_json_mapping_pair(latest_path, archive_path, payload, options=resolved_options)
@@ -57,10 +54,10 @@ def write_archived_json_mapping_publication(
     *,
     index_entry_builder: Callable[[Mapping[str, object]], Mapping[str, object]],
     encoding: str = 'utf-8',
-    errors: Optional[str] = None,
+    errors: str | None = None,
     newline: str = '\n',
     ensure_parent: bool = True,
-) -> Tuple[Dict[str, object], Dict[str, object]]:
+) -> tuple[dict[str, object], dict[str, object]]:
     """Mirror one archived JSON mapping to latest output and append one index entry."""
     report_text = read_text(archive_path, encoding=encoding, errors=errors)
     write_text_path(
@@ -78,10 +75,10 @@ def write_archived_json_mapping_publication(
 
 def write_history_snapshot(
     report_path: Path,
-    payload: Dict[str, object],
+    payload: dict[str, object],
     *,
     stem: str,
-    newline: Optional[str] = None,
+    newline: str | None = None,
 ) -> Path:
     """Write one timestamped JSON history snapshot beside the latest report."""
     history_dir = report_path.parent / 'history'
@@ -102,7 +99,7 @@ def write_markdown_mapping_report(
     history_stem: str = 'opportunities',
     encoding: str = 'utf-8',
     newline: str = '\n',
-) -> Tuple[Path, Path, Path]:
+) -> tuple[Path, Path, Path]:
     """Write one JSON+Markdown report pair plus a timestamped history snapshot."""
     _, history_path = write_json_mapping_report(
         payload,
@@ -122,7 +119,7 @@ def write_json_mapping_report(
     history_stem: str = 'report',
     encoding: str = 'utf-8',
     newline: str = '\n',
-) -> Tuple[Path, Path]:
+) -> tuple[Path, Path]:
     """Write one latest JSON mapping plus a timestamped history snapshot."""
     write_json_mapping_path(output_json_path, payload, encoding=encoding, newline=newline)
     history_path = write_history_snapshot(

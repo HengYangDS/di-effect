@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-
 from di_effect_data.artifacts.snapshots.data_map import build_data_map_snapshot
 from examples.governance_and_quality._hotpath_monitoring.constants import DS_MINUTE_RT
 from examples.governance_and_quality._hotpath_monitoring.constants import SNAPSHOT_TIME
@@ -20,7 +18,7 @@ from examples.solutions.data_platform._shared._runtime_environment import resolv
 # ============================================================================
 
 
-def _build_hot_path_health_payload() -> Dict[str, object]:
+def _build_hot_path_health_payload() -> dict[str, object]:
     """Build hot path health payload."""
     spec = build_hot_path_health_spec()
     snapshot = build_data_map_snapshot((spec,), snapshot_time=SNAPSHOT_TIME)
@@ -33,7 +31,7 @@ def _build_hot_path_health_payload() -> Dict[str, object]:
     }
 
 
-def _run_hot_path_health_poc() -> Dict[str, object]:
+def _run_hot_path_health_poc() -> dict[str, object]:
     """Run hot path health poc."""
     artifacts_dir, keep = resolve_e2e_artifacts_dir('data_map_hot_path_health', keep_default=True)
     payload = _build_hot_path_health_payload()

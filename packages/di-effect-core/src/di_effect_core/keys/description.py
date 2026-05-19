@@ -9,8 +9,6 @@ Boundary: No registry mutation or normalization.
 # Imports
 # ============================================================================
 
-from typing import Dict
-
 from di_effect_core.keys.core import DepKey
 from di_effect_core.keys.core import NameKey
 from di_effect_core.keys.core import TypeKey
@@ -20,7 +18,7 @@ from di_effect_core.keys.core import TypeKey
 # ============================================================================
 
 
-def key_metadata(dep_key: DepKey) -> Dict[str, object]:
+def key_metadata(dep_key: DepKey) -> dict[str, object]:
     """Return structured metadata for a dependency key."""
     if isinstance(dep_key, TypeKey):
         return {

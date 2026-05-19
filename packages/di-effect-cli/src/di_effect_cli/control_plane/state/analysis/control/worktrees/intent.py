@@ -10,14 +10,11 @@ Boundary: read-only git/filesystem inspection only; no mutation, persistence, or
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
 
 from di_effect_cli.control_plane.git.run import git_run
 from di_effect_core.normalize.tokens.numbers import int_token
@@ -64,7 +61,7 @@ def build_worktree_intent_payload(
     *,
     paths: object,
     current_checkout: Mapping[str, Any],
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Return the derived multi-worktree coordination intent payload."""
     repo_root = _repo_root(paths, current_checkout)
     if repo_root is None:
@@ -121,7 +118,7 @@ def build_worktree_intent_payload(
 # ============================================================================
 
 
-def _empty_payload(*, available: bool) -> Dict[str, Any]:
+def _empty_payload(*, available: bool) -> dict[str, Any]:
     return {
         'available': available,
         'summary': {
@@ -139,7 +136,7 @@ def _empty_payload(*, available: bool) -> Dict[str, Any]:
     }
 
 
-def _repo_root(paths: object, current_checkout: Mapping[str, Any]) -> Optional[Path]:
+def _repo_root(paths: object, current_checkout: Mapping[str, Any]) -> Path | None:
     for candidate in (
         current_checkout.get('primary_root'),
         getattr(paths, 'state_root', None),
@@ -153,7 +150,7 @@ def _repo_root(paths: object, current_checkout: Mapping[str, Any]) -> Optional[P
     return None
 
 
-def _runtime_dir(paths: object) -> Optional[Path]:
+def _runtime_dir(paths: object) -> Path | None:
     base_dir = path_token(getattr(paths, 'base_dir', None), resolve=True)
     if base_dir:
         return Path(base_dir)
@@ -168,8 +165,8 @@ def _worktree_row(
     *,
     current_root: str,
     primary_root: str,
-    runtime_dir: Optional[Path],
-) -> Dict[str, Any]:
+    runtime_dir: Path | None,
+) -> dict[str, Any]:
     root = Path(getattr(worktree, 'path', '')).resolve()
     branch = text_token(getattr(worktree, 'branch', ''))
     head_sha = text_token(getattr(worktree, 'head', ''))
@@ -219,11 +216,11 @@ def _worktree_row(
     }
 
 
-def _dirty_paths(root: Path) -> List[str]:
+def _dirty_paths(root: Path) -> list[str]:
     result = git_run(['status', '--short'], cwd=root)
     if result is None or not command_ok(result):
         return []
-    paths: List[str] = []
+    paths: list[str] = []
     for raw_line in command_stdout(result).splitlines():
         path = _status_path(raw_line)
         if path:
@@ -241,14 +238,14 @@ def _status_path(line: str) -> str:
     return candidate.strip()
 
 
-def _active_openspec_changes(root: Path, *, dirty_paths: Sequence[str]) -> List[Dict[str, Any]]:
+def _active_openspec_changes(root: Path, *, dirty_paths: Sequence[str]) -> list[dict[str, Any]]:
     dirty_change_ids = _dirty_openspec_change_ids(dirty_paths)
     if not dirty_change_ids:
         return []
     changes_root = root / _OPEN_SPEC_CHANGES_REL
     if not changes_root.is_dir():
         return []
-    changes: List[Dict[str, Any]] = []
+    changes: list[dict[str, Any]] = []
     for child in sorted(changes_root.iterdir(), key=lambda item: item.name):
         if not child.is_dir() or child.name == 'archive':
             continue
@@ -268,8 +265,8 @@ def _active_openspec_changes(root: Path, *, dirty_paths: Sequence[str]) -> List[
     return changes
 
 
-def _dirty_openspec_change_ids(paths: Sequence[str]) -> List[str]:
-    change_ids: List[str] = []
+def _dirty_openspec_change_ids(paths: Sequence[str]) -> list[str]:
+    change_ids: list[str] = []
     seen = set()
     for path in paths:
         parts = [part for part in str(path or '').split('/') if part]
@@ -307,11 +304,11 @@ def _first_markdown_heading(path: Path) -> str:
     return ''
 
 
-def _tracked_directive(root: Path) -> Dict[str, Any]:
+def _tracked_directive(root: Path) -> dict[str, Any]:
     return _directive_payload(root / _DIRECTIVE_REL, root=root)
 
 
-def _runtime_directive(root: Path, *, runtime_dir: Optional[Path]) -> Dict[str, Any]:
+def _runtime_directive(root: Path, *, runtime_dir: Path | None) -> dict[str, Any]:
     if runtime_dir is not None:
         payload = _directive_payload(runtime_dir / 'directive.json', root=root)
         if payload:
@@ -323,7 +320,7 @@ def _runtime_directive(root: Path, *, runtime_dir: Optional[Path]) -> Dict[str, 
     return {}
 
 
-def _directive_payload(path: Path, *, root: Path) -> Dict[str, Any]:
+def _directive_payload(path: Path, *, root: Path) -> dict[str, Any]:
     if not path.is_file():
         return {}
     try:
@@ -343,7 +340,7 @@ def _directive_payload(path: Path, *, root: Path) -> Dict[str, Any]:
     }
 
 
-def _mutation_disabled_payload(root: Path) -> Dict[str, Any]:
+def _mutation_disabled_payload(root: Path) -> dict[str, Any]:
     path = root / _MUTATION_DISABLED_MARKER_REL
     if not path.is_file():
         return {}
@@ -417,8 +414,8 @@ def _intent_sources(
     *,
     active_changes: Sequence[Mapping[str, Any]],
     dirty_prefixes: Sequence[str],
-) -> List[str]:
-    sources: List[str] = []
+) -> list[str]:
+    sources: list[str] = []
     for change in active_changes[:_ACTIVE_CHANGE_LIMIT]:
         change_id = text_token(change.get('id'))
         if change_id:
@@ -428,8 +425,8 @@ def _intent_sources(
     return sources
 
 
-def _path_prefixes(paths: Iterable[str]) -> List[str]:
-    prefixes: List[str] = []
+def _path_prefixes(paths: Iterable[str]) -> list[str]:
+    prefixes: list[str] = []
     seen = set()
     for item in paths:
         prefix = _path_prefix(item)
@@ -459,8 +456,8 @@ def _warnings(
     drift_rows: Sequence[Mapping[str, Any]],
     mutation_disabled_rows: Sequence[Mapping[str, Any]],
     current_root: str,
-) -> List[str]:
-    warnings: List[str] = []
+) -> list[str]:
+    warnings: list[str] = []
     peer_dirty_rows = [
         row for row in dirty_rows if not same_worktree_root(row.get('path'), current_root)
     ]

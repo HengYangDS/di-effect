@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
 
 import pytest
 
@@ -22,7 +21,7 @@ def test_build_post_create_command_env_binds_target_and_unsets_parent_python(
 ) -> None:
     captured = {}
 
-    def fake_apply_pythonpath(**kwargs: object) -> Dict[str, str]:
+    def fake_apply_pythonpath(**kwargs: object) -> dict[str, str]:
         captured.update(kwargs)
         return {
             'CONDA_PREFIX': '/primary/conda',

@@ -11,12 +11,9 @@ Boundary: reprobe logic only; step scheduling and timing stay in sibling modules
 
 import sys
 import time
+from collections.abc import Callable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
@@ -42,11 +39,11 @@ from .result.projection import policy_step_result_seconds
 # Types and Constants
 # ============================================================================
 
-_CommandParts = Tuple[str, ...]
-_ReprobeRule = Dict[str, object]
+_CommandParts = tuple[str, ...]
+_ReprobeRule = dict[str, object]
 _RunCommand = Callable[..., int]
 _PYTHON_MODULE_COMMAND_MIN_LEN = 3
-_REPROBE_RULES: Tuple[_ReprobeRule, ...] = (
+_REPROBE_RULES: tuple[_ReprobeRule, ...] = (
     {
         'check_module': 'di_effect_tooling.docs.artifacts.control',
         'check_args': ('--check',),
@@ -92,7 +89,7 @@ def _resolve_python_executable(command: Sequence[str]) -> str:
     return sys.executable
 
 
-def _match_reprobe_rule(step: dict) -> Optional[_ReprobeRule]:
+def _match_reprobe_rule(step: dict) -> _ReprobeRule | None:
     command = _normalized_command_parts(step.get('command'))
     path, args = resolve_command_plane_path_and_args_from_argv(command)
     raw_args = (
@@ -132,7 +129,7 @@ def _build_reprobe_command(
     )
 
 
-def _build_reprobe_steps(step: dict) -> Optional[Tuple[dict, dict]]:
+def _build_reprobe_steps(step: dict) -> tuple[dict, dict] | None:
     rule = _match_reprobe_rule(step)
     if rule is None:
         return None
@@ -162,7 +159,7 @@ def _run_reprobe_step(
     *,
     source_step: dict,
     args: RuntimeNamespace,
-    env: Dict[str, str],
+    env: dict[str, str],
     root: Path,
     evidence: EvidenceSession,
     execute: Callable,
@@ -191,7 +188,7 @@ def _reprobe_failed_generated_artifact_result(
     step: dict,
     *,
     args: RuntimeNamespace,
-    env: Dict[str, str],
+    env: dict[str, str],
     root: Path,
     evidence: EvidenceSession,
     execute: Callable,

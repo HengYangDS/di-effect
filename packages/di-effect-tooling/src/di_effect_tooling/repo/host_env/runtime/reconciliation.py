@@ -12,8 +12,6 @@ Boundary: local subprocess and filesystem operations only.
 import os
 import shutil
 from pathlib import Path
-from typing import Optional
-from typing import Tuple
 
 from di_effect_core.runtime.fingerprints.filesystem import file_content_digest
 from di_effect_stdlib.io.text import read_text
@@ -42,7 +40,7 @@ _HOST_ENV_TOOL_ENV = 'DI_EFFECT_HOST_ENV_TOOL'
 # ============================================================================
 
 
-def doctor_host_env(root: Optional[Path] = None, manager_override: str = '') -> HostEnvStatus:
+def doctor_host_env(root: Path | None = None, manager_override: str = '') -> HostEnvStatus:
     """Inspect the canonical host environment without mutating it."""
     contract = load_host_env_contract(root)
     with host_env_lock(contract):
@@ -55,9 +53,7 @@ def doctor_host_env(root: Optional[Path] = None, manager_override: str = '') -> 
         )
 
 
-def ensure_host_env_python(
-    root: Optional[Path] = None, manager_override: str = ''
-) -> HostEnvStatus:
+def ensure_host_env_python(root: Path | None = None, manager_override: str = '') -> HostEnvStatus:
     """Ensure the canonical env interpreter exists and locked requirements are synced."""
     contract = load_host_env_contract(root)
     with host_env_lock(contract):
@@ -70,7 +66,7 @@ def ensure_host_env_python(
         )
 
 
-def apply_host_env(root: Optional[Path] = None, manager_override: str = '') -> HostEnvStatus:
+def apply_host_env(root: Path | None = None, manager_override: str = '') -> HostEnvStatus:
     """Ensure the canonical host environment exists and matches the tracked contract."""
     contract = load_host_env_contract(root)
     with host_env_lock(contract):
@@ -154,7 +150,7 @@ def _resolve_host_env_status(
         require_requirements_sync=require_requirements_sync,
         python_fingerprint_helper=_python_fingerprint,
     )
-    command_issues: Tuple[str, ...] = ()
+    command_issues: tuple[str, ...] = ()
     if requirements_synced and not sync_issues:
         command_issues = _resolve_host_env_command_issues(
             contract,
@@ -183,7 +179,7 @@ def _build_host_env_status(
     requirements_synced: bool,
     sync_proof_path: str,
     requirements_hash: str,
-    issues: Tuple[str, ...],
+    issues: tuple[str, ...],
 ) -> HostEnvStatus:
     command_path = _host_env_command_shim_path(contract)
     command_ready = _host_env_command_shim_matches(contract, command_path=command_path)
@@ -208,7 +204,7 @@ def _resolve_host_env_command_issues(
     contract: HostEnvContract,
     *,
     ensure_command: bool,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     command_path = _host_env_command_shim_path(contract)
     if ensure_command:
         try:
@@ -292,7 +288,7 @@ def _host_env_root_command_path(contract: HostEnvContract) -> Path:
 
 def _resolve_host_env_preconditions(
     contract: HostEnvContract,
-) -> Tuple[str, str, str, Tuple[str, ...]]:
+) -> tuple[str, str, str, tuple[str, ...]]:
     requirements_path = _resolve_requirements_path(contract)
     sync_proof_path = str(resolve_host_env_sync_proof_path(contract))
     requirements_hash = ''
@@ -309,7 +305,7 @@ def _resolve_host_env_manager_state(
     contract: HostEnvContract,
     *,
     manager_override: str,
-) -> Tuple[str, str]:
+) -> tuple[str, str]:
     try:
         return _resolve_host_env_manager(contract, override=manager_override), ''
     except RuntimeError as exc:
@@ -338,7 +334,7 @@ def _collect_contract_issues(
     contract: HostEnvContract,
     *,
     requirements_path: str,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     issues = []
     if not contract.manifest_path.is_file():
         issues.append(f'Tracked pixi manifest not found: {contract.manifest_path}')

@@ -9,8 +9,7 @@ Boundary: in-memory command planning only; no filesystem mutation or command exe
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Sequence
+from collections.abc import Sequence
 
 from di_effect_tooling.docs.runtime.paths import DOCS_DIRNAME
 from di_effect_tooling.repo.docs.governance.naming.defaults import DEFAULTS as DOC_NAMING_DEFAULTS
@@ -58,7 +57,7 @@ from .scope import scope_touches_repo_guidance
 # ============================================================================
 
 
-def build_repo_doc_integrity_steps() -> List[Step]:
+def build_repo_doc_integrity_steps() -> list[Step]:
     """Build repo-wide doc integrity steps for full scans."""
     return [
         make_step(
@@ -78,7 +77,7 @@ def build_repo_doc_integrity_steps() -> List[Step]:
     ]
 
 
-def build_doc_scope_governance_steps(rel_docs: Sequence[str]) -> List[Step]:
+def build_doc_scope_governance_steps(rel_docs: Sequence[str]) -> list[Step]:
     """Build doc-scope governance steps for active docs surfaces."""
     steps = build_chunked_steps(
         'Check active doc/spec links',
@@ -100,7 +99,7 @@ def build_doc_scope_governance_steps(rel_docs: Sequence[str]) -> List[Step]:
     return steps
 
 
-def build_repo_guidance_steps(rel_all: Sequence[str]) -> List[Step]:
+def build_repo_guidance_steps(rel_all: Sequence[str]) -> list[Step]:
     """Build repo-wide guidance and contract steps for one Markdown scope."""
     steps = []
     if scope_touches_repo_guidance(
@@ -140,7 +139,7 @@ def build_repo_guidance_steps(rel_all: Sequence[str]) -> List[Step]:
     return steps
 
 
-def build_ssot_steps(rel_ssot: Sequence[str], *, doc_jobs: OptionalInt) -> List[Step]:
+def build_ssot_steps(rel_ssot: Sequence[str], *, doc_jobs: OptionalInt) -> list[Step]:
     """Build full SSOT doc-check steps."""
     job_args = ['--jobs', str(doc_jobs)] if doc_jobs is not None else []
     return build_steps_for_scope(
@@ -203,7 +202,7 @@ def build_ssot_steps(rel_ssot: Sequence[str], *, doc_jobs: OptionalInt) -> List[
     )
 
 
-def build_ssot_fast_steps(rel_ssot: Sequence[str], *, doc_jobs: OptionalInt) -> List[Step]:
+def build_ssot_fast_steps(rel_ssot: Sequence[str], *, doc_jobs: OptionalInt) -> list[Step]:
     """Build fast SSOT doc-check steps."""
     job_args = ['--jobs', str(doc_jobs)] if doc_jobs is not None else []
     return build_steps_for_scope(

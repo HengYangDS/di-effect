@@ -10,15 +10,12 @@ Boundary: No command execution; parses config and env only.
 # ============================================================================
 
 import ast
-from functools import lru_cache
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
-from typing import Dict
-from typing import Iterable
-from typing import Optional
-from typing import Set
 
 from di_effect_core.exceptions.configuration.config import ConfigError
+from di_effect_foundation.runtime.cache import cache
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.output import configure_logging
 from di_effect_tooling.cli.runtime_support.binding import resolve_callsite_namespace
@@ -70,20 +67,20 @@ def apply_config(
     ctx: typer.Context,
     args: object,
     *,
-    config_path: Optional[str],
-    config_section: Optional[str],
-    env_prefix: Optional[str] = None,
-    script_path: Optional[Path] = None,
-    base_dir: Optional[Path] = None,
-    ignore: Optional[Iterable[str]] = None,
-) -> Dict[str, str]:
+    config_path: str | None,
+    config_section: str | None,
+    env_prefix: str | None = None,
+    script_path: Path | None = None,
+    base_dir: Path | None = None,
+    ignore: Iterable[str] | None = None,
+) -> dict[str, str]:
     """Apply config and env defaults to CLI args."""
     values = vars(args)
     ignored = set(ignore or ())
     keys = [key for key in values if key not in ignored]
     explicit = _explicit_params(ctx, keys)
 
-    config_values: Dict[str, object] = {}
+    config_values: dict[str, object] = {}
     if config_path:
         try:
             base_dir = base_dir or repo_root()
@@ -97,11 +94,11 @@ def apply_config(
 
     if env_prefix is None and script_path is not None:
         env_prefix = resolve_env_prefix(script_path)
-    env_values: Dict[str, object] = {}
+    env_values: dict[str, object] = {}
     if env_prefix:
         env_values = env_overrides(env_prefix, keys)
 
-    applied: Dict[str, str] = {}
+    applied: dict[str, str] = {}
     for key in keys:
         if key in explicit:
             continue
@@ -118,14 +115,14 @@ def apply_config(
 def prepare_cli_args(
     ctx: typer.Context,
     *,
-    config_path: Optional[str],
-    config_section: Optional[str],
+    config_path: str | None,
+    config_section: str | None,
     log_json: bool,
-    script_path: Optional[Path] = None,
-    env_prefix: Optional[str] = None,
-    base_dir: Optional[Path] = None,
-    ignore: Optional[Iterable[str]] = None,
-    applied_attr: Optional[str] = None,
+    script_path: Path | None = None,
+    env_prefix: str | None = None,
+    base_dir: Path | None = None,
+    ignore: Iterable[str] | None = None,
+    applied_attr: str | None = None,
     **values: object,
 ) -> object:
     """Build a namespace args object and apply governed CLI config defaults."""
@@ -152,11 +149,11 @@ def prepare_cli_args(
 
 
 def resolve_env_prefix(
-    path: Optional[Path],
+    path: Path | None,
     *,
     prefix: str = DEFAULT_ENV_PREFIX,
     fallback: str = DEFAULT_ENV_FALLBACK,
-) -> Optional[str]:
+) -> str | None:
     """Resolve one CLI env prefix from a script path."""
     if path is None:
         return None
@@ -181,7 +178,7 @@ def param_uses_default(ctx: typer.Context, key: str) -> bool:
     return source == ParameterSource.DEFAULT
 
 
-def resolve_cli_path(raw_path: Optional[str], *, cwd: Optional[Path] = None) -> Optional[Path]:
+def resolve_cli_path(raw_path: str | None, *, cwd: Path | None = None) -> Path | None:
     """Resolve one optional CLI path override into one absolute path."""
     token = str(raw_path or '').strip()
     if not token:
@@ -198,7 +195,7 @@ def resolve_cli_path(raw_path: Optional[str], *, cwd: Optional[Path] = None) -> 
 # ============================================================================
 
 
-def _explicit_params(ctx: typer.Context, keys: Iterable[str]) -> Set[str]:
+def _explicit_params(ctx: typer.Context, keys: Iterable[str]) -> set[str]:
     explicit = set()
     for key in keys:
         if not param_uses_default(ctx, key):
@@ -206,7 +203,7 @@ def _explicit_params(ctx: typer.Context, keys: Iterable[str]) -> Set[str]:
     return explicit
 
 
-def _profile_env_key_from_source(path: Path) -> Optional[str]:
+def _profile_env_key_from_source(path: Path) -> str | None:
     source_path = _resolve_source_path(path)
     if source_path is None:
         return None
@@ -219,8 +216,8 @@ def _profile_env_key_from_source(path: Path) -> Optional[str]:
     return _action_profile_env_key(action_profile_id)
 
 
-@lru_cache(maxsize=None)
-def _cached_profile_env_key(path_text: str) -> Optional[str]:
+@cache
+def _cached_profile_env_key(path_text: str) -> str | None:
     path = Path(path_text)
     try:
         tree = ast.parse(read_text(path, encoding='utf-8'))
@@ -233,7 +230,7 @@ def _cached_profile_env_key(path_text: str) -> Optional[str]:
     return None
 
 
-def _declared_profile_env_key(node: ast.stmt) -> Optional[str]:
+def _declared_profile_env_key(node: ast.stmt) -> str | None:
     if isinstance(node, ast.Assign):
         value = _string_literal(node.value)
         if value is None:
@@ -254,8 +251,8 @@ def _declared_profile_env_key(node: ast.stmt) -> Optional[str]:
     return None
 
 
-@lru_cache(maxsize=None)
-def _cached_action_profile_id(path_text: str) -> Optional[str]:
+@cache
+def _cached_action_profile_id(path_text: str) -> str | None:
     path = Path(path_text)
     try:
         tree = ast.parse(read_text(path, encoding='utf-8'))
@@ -268,7 +265,7 @@ def _cached_action_profile_id(path_text: str) -> Optional[str]:
     return None
 
 
-def _declared_action_profile_id(node: ast.stmt) -> Optional[str]:
+def _declared_action_profile_id(node: ast.stmt) -> str | None:
     if isinstance(node, ast.Assign):
         value = _string_literal(node.value)
         if value is None:
@@ -289,7 +286,7 @@ def _declared_action_profile_id(node: ast.stmt) -> Optional[str]:
     return None
 
 
-def _action_profile_env_key(action_profile_id: str) -> Optional[str]:
+def _action_profile_env_key(action_profile_id: str) -> str | None:
     try:
         from di_effect_tooling.repo.runtime.policy.profiles.action import action_profile_env_key
     except (ImportError, ValueError):
@@ -300,7 +297,7 @@ def _action_profile_env_key(action_profile_id: str) -> Optional[str]:
         return None
 
 
-def _command_surface_profile_env_key(source_path: Path) -> Optional[str]:
+def _command_surface_profile_env_key(source_path: Path) -> str | None:
     try:
         from di_effect_tooling.repo.runtime.command_plane_registry.resolution.lookup import (
             resolve_command_plane_command_spec_for_module,
@@ -331,13 +328,13 @@ def _command_surface_profile_env_key(source_path: Path) -> Optional[str]:
         return None
 
 
-def _string_literal(node: Optional[ast.AST]) -> Optional[str]:
+def _string_literal(node: ast.AST | None) -> str | None:
     if node is None:
         return None
     return string_literal_value(node)
 
 
-def _resolve_source_path(path: Path) -> Optional[Path]:
+def _resolve_source_path(path: Path) -> Path | None:
     candidate = path.expanduser()
     if candidate.is_file():
         return candidate.resolve()
@@ -349,7 +346,7 @@ def _resolve_source_path(path: Path) -> Optional[Path]:
     return None
 
 
-def _profile_env_prefix(env_key: str, *, prefix: str) -> Optional[str]:
+def _profile_env_prefix(env_key: str, *, prefix: str) -> str | None:
     if not env_key.startswith(DEFAULT_ENV_PREFIX) or not env_key.endswith(_PROFILE_ENV_SUFFIX):
         return None
     slug = env_key[len(DEFAULT_ENV_PREFIX) : -len(_PROFILE_ENV_SUFFIX)]

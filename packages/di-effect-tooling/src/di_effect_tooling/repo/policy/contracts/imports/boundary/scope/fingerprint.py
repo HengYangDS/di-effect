@@ -4,10 +4,8 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 from di_effect_tooling.repo.policy.contracts.fingerprint import (
     compute_cache_key as fingerprint_cache_key,
@@ -35,9 +33,9 @@ def cache_key(boundary_files: Sequence[Path]) -> str:
 def compute_fingerprint(
     root: Path,
     boundary_files: Sequence[Path],
-    input_paths: Optional[Sequence[Path]] = None,
-    script_path: Optional[Path] = None,
-) -> Optional[str]:
+    input_paths: Sequence[Path] | None = None,
+    script_path: Path | None = None,
+) -> str | None:
     """Compute a stable fingerprint for one import-boundary scan scope."""
     contributor_paths = iter_cache_input_paths(
         root,
@@ -52,10 +50,10 @@ def iter_cache_input_paths(
     root: Path,
     boundary_files: Sequence[Path],
     input_paths: Sequence[Path],
-    script_path: Optional[Path] = None,
-) -> List[Path]:
+    script_path: Path | None = None,
+) -> list[Path]:
     """Return cache inputs for one import-boundary scan."""
-    inputs: List[Path] = []
+    inputs: list[Path] = []
     seen = set()
 
     def _add(path: Path) -> None:

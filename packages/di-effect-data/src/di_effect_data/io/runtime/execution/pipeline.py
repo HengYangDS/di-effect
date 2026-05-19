@@ -9,10 +9,8 @@ Boundary: Coordinates compilation and local execution only; handler registration
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import MutableMapping
-from typing import Optional
+from collections.abc import Mapping
+from collections.abc import MutableMapping
 from typing import cast
 
 from di_effect_core.computation.core import Computation
@@ -36,11 +34,11 @@ def run_pipeline_with_io(
     spec: PipelineSpec,
     io_manager: IOManager,
     *,
-    datasets: Optional[MutableMapping[str, object]] = None,
-    registry: Optional[MetadataRegistry] = None,
+    datasets: MutableMapping[str, object] | None = None,
+    registry: MetadataRegistry | None = None,
     strict: bool = False,
-    profile: Optional[str] = 'base',
-    policy_engine: Optional[PolicyEngine] = None,
+    profile: str | None = 'base',
+    policy_engine: PolicyEngine | None = None,
 ) -> PipelineIOResult:
     """Execute a pipeline using IOManager for source and sink steps."""
     plan = compile_pipeline(
@@ -50,8 +48,8 @@ def run_pipeline_with_io(
         profile=profile,
         policy_engine=policy_engine,
     )
-    store: Dict[str, object] = dict(datasets or {})
-    results: Dict[str, object] = {}
+    store: dict[str, object] = dict(datasets or {})
+    results: dict[str, object] = {}
 
     step_map = spec.step_map()
     for step_name in plan.order:
@@ -107,4 +105,4 @@ def _ensure_inputs(
 
 
 def _inputs_context(step: StepSpec, inputs: list) -> Mapping[str, object]:
-    return dict(zip(step.inputs, inputs))
+    return dict(zip(step.inputs, inputs, strict=False))

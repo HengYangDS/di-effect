@@ -9,8 +9,7 @@ Boundary: pure in-memory path matching only; no validation policy or rendering o
 # Imports
 # ============================================================================
 
-from typing import Optional
-from typing import Sequence
+from collections.abc import Sequence
 
 from di_effect_tooling.repo.repo_ontology.model.surfaces import RepoSurfaceRole
 from di_effect_tooling.repo.runtime.policy.paths import normalize_rel_path
@@ -28,7 +27,7 @@ def path_aligns_with_surfaces(path: str, surfaces: Sequence[RepoSurfaceRole]) ->
 def best_surface_for_path(
     path: str,
     surfaces: Sequence[RepoSurfaceRole],
-) -> Optional[RepoSurfaceRole]:
+) -> RepoSurfaceRole | None:
     """Return the most specific matching surface for one path token."""
     token = normalize_rel_path(path)
     matches = []

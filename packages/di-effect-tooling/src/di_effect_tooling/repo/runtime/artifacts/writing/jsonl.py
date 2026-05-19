@@ -4,12 +4,10 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
-from typing import Callable
-from typing import Mapping
-from typing import Optional
-from typing import Union
 
 from di_effect_stdlib.config.loaders.formats.jsonl.append import append_jsonl_mapping
 from di_effect_tooling.repo.runtime.artifacts.loading import resolve_artifact_output_path
@@ -20,12 +18,12 @@ from di_effect_tooling.repo.runtime.artifacts.loading import resolve_artifact_ou
 
 
 def append_jsonl_mapping_path(
-    path: Union[str, Path],
+    path: str | Path,
     payload: Mapping[str, object],
     *,
     ensure_ascii: bool = True,
     sort_keys: bool = True,
-    default: Optional[Callable[[Any], Any]] = None,
+    default: Callable[[Any], Any] | None = None,
     encoding: str = 'utf-8',
     ensure_parent: bool = True,
 ) -> Path:
@@ -45,12 +43,12 @@ def append_jsonl_mapping_path(
 
 def append_jsonl_mapping_output(
     root: Path,
-    output_path: Union[str, Path],
+    output_path: str | Path,
     payload: Mapping[str, object],
     *,
     ensure_ascii: bool = True,
     sort_keys: bool = True,
-    default: Optional[Callable[[Any], Any]] = None,
+    default: Callable[[Any], Any] | None = None,
     encoding: str = 'utf-8',
     ensure_parent: bool = True,
 ) -> Path:

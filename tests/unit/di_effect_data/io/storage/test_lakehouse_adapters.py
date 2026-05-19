@@ -4,9 +4,8 @@
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 import pytest
 
@@ -19,7 +18,7 @@ import di_effect_data.io.storage.filesystem as fsspec_module
 
 
 class FakeOptional:
-    def __init__(self, available: bool, module: Optional[object] = None) -> None:
+    def __init__(self, available: bool, module: object | None = None) -> None:
         self.available = available
         self._module = module
 
@@ -33,7 +32,7 @@ class DummyDeltaTable:
     def __init__(
         self,
         path: str,
-        storage_options: Optional[Mapping[str, object]] = None,
+        storage_options: Mapping[str, object] | None = None,
         **kwargs: object,
     ) -> None:
         self.path = path

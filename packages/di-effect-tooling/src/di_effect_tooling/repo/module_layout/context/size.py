@@ -4,9 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Optional
-from typing import Tuple
-
 from di_effect_tooling.repo.module_layout.policy_parsing import as_level
 from di_effect_tooling.repo.module_layout.policy_parsing import as_limit
 from di_effect_tooling.repo.module_layout.policy_parsing import context_spec
@@ -16,7 +13,7 @@ from di_effect_tooling.repo.module_layout.policy_parsing import context_spec
 # ============================================================================
 
 
-def context_size_limits(policy: dict, context: str) -> Tuple[int, int]:
+def context_size_limits(policy: dict, context: str) -> tuple[int, int]:
     """Return soft and hard size thresholds for one context."""
     spec = context_spec(policy, context)
     if spec is None:
@@ -27,7 +24,7 @@ def context_size_limits(policy: dict, context: str) -> Tuple[int, int]:
     return as_limit(size_limits.get('soft')), as_limit(size_limits.get('hard'))
 
 
-def context_size_levels(policy: dict, context: str) -> Tuple[Optional[str], Optional[str]]:
+def context_size_levels(policy: dict, context: str) -> tuple[str | None, str | None]:
     """Return enforcement levels for soft and hard size thresholds."""
     spec = context_spec(policy, context)
     if spec is None:

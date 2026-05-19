@@ -10,13 +10,11 @@ OpenSpec mutation.
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Mapping
 from typing import NamedTuple
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_tooling.repo.autonomy.promotion_readiness_proof import PROMOTION_READINESS_PROOF_REF
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
@@ -43,8 +41,8 @@ class ArtifactGraphEntry(NamedTuple):
 
     artifact_id: str
     phase: str
-    source_refs: Tuple[str, ...]
-    artifact_refs: Tuple[str, ...]
+    source_refs: tuple[str, ...]
+    artifact_refs: tuple[str, ...]
     generator_command: str
     check_command: str
     strict_push_risk: str
@@ -54,13 +52,13 @@ class CheckCommand(NamedTuple):
     """One read-only command gate for promotion readiness."""
 
     gate_id: str
-    command: Tuple[str, ...]
+    command: tuple[str, ...]
     remediation_command: str
     description: str
     failure_class: str
 
 
-def artifact_graph_entries() -> Tuple[ArtifactGraphEntry, ...]:
+def artifact_graph_entries() -> tuple[ArtifactGraphEntry, ...]:
     """Return the strict-push generated-artifact graph used by readiness checks."""
     return (
         ArtifactGraphEntry(
@@ -224,7 +222,7 @@ def check_commands(
     graph: Sequence[ArtifactGraphEntry],
     *,
     markdown_targets: Sequence[str] = (),
-) -> Tuple[CheckCommand, ...]:
+) -> tuple[CheckCommand, ...]:
     """Return read-only command gates for one promotion-readiness graph."""
     artifact_commands = tuple(
         CheckCommand(
@@ -340,12 +338,12 @@ def check_commands(
     )
 
 
-def repo_local_command_from_text(value: str) -> Tuple[str, ...]:
+def repo_local_command_from_text(value: str) -> tuple[str, ...]:
     """Return one repo-local command tuple from command-plane display text."""
     return repo_local_command(tuple(value.split()))
 
 
-def repo_local_command(command: Sequence[str]) -> Tuple[str, ...]:
+def repo_local_command(command: Sequence[str]) -> tuple[str, ...]:
     """Route command-plane invocations through the local checkout entry surface."""
     row = tuple(command)
     if row and row[0] == 'di-effect':
@@ -409,7 +407,7 @@ def _path_setup_surface(
     }
 
 
-def _dedupe(values: Iterable[str]) -> List[str]:
+def _dedupe(values: Iterable[str]) -> list[str]:
     rows = []
     seen = set()
     for value in values:

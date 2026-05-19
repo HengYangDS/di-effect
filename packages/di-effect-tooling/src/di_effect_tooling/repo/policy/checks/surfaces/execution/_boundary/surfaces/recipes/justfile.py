@@ -10,10 +10,8 @@ Boundary: justfile reads and policy validation only; no command execution.
 # ============================================================================
 
 import re
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 import di_effect_tooling.repo.policy.checks.surfaces.execution._boundary.policy.loading as boundary_policy
 from di_effect_stdlib.io.text import read_text
@@ -30,7 +28,7 @@ _HOST_PYTHON_RE = re.compile(r'^\s*@?\s*python(?:\s|$)')
 # ============================================================================
 
 
-def collect_justfile_boundary_issues(root: Path) -> List[str]:
+def collect_justfile_boundary_issues(root: Path) -> list[str]:
     """Validate Docker-first recipe routing in the tracked justfile."""
     justfile = root / boundary_policy.JUSTFILE_PATH
     if not justfile.is_file():
@@ -48,8 +46,8 @@ def collect_justfile_boundary_issues(root: Path) -> List[str]:
 # ============================================================================
 
 
-def _collect_recipe_service_map_issues() -> List[str]:
-    issues: List[str] = []
+def _collect_recipe_service_map_issues() -> list[str]:
+    issues: list[str] = []
     for mapped_recipe in boundary_policy.RECIPE_DOCKER_SERVICE_MAP:
         if mapped_recipe in boundary_policy.DOCKER_REQUIRED_RECIPES:
             continue
@@ -59,21 +57,21 @@ def _collect_recipe_service_map_issues() -> List[str]:
     return issues
 
 
-def _collect_required_recipe_issues(recipe: str, body: Optional[List[str]]) -> List[str]:
+def _collect_required_recipe_issues(recipe: str, body: list[str] | None) -> list[str]:
     if body is None:
         return [f'justfile recipe missing: {recipe}']
     commands = [line for line in body if line and not line.lstrip().startswith('#')]
     if not commands:
         return [f'justfile recipe has no commands: {recipe}']
 
-    issues: List[str] = []
+    issues: list[str] = []
     if any(_HOST_PYTHON_RE.match(command) for command in commands):
         issues.append(f'justfile recipe uses host python directly: {recipe}')
     issues.extend(_collect_recipe_routing_issues(recipe, commands))
     return issues
 
 
-def _collect_recipe_routing_issues(recipe: str, commands: Sequence[str]) -> List[str]:
+def _collect_recipe_routing_issues(recipe: str, commands: Sequence[str]) -> list[str]:
     if not any(
         _uses_docker_gate(command) or _is_delegated_just_call(command) for command in commands
     ):
@@ -110,7 +108,7 @@ def _command_uses_expected_service(command: str, expected_service: str) -> bool:
     if 'docker compose' in normalized:
         return expected_service in normalized
 
-    explicit_service: Optional[str] = None
+    explicit_service: str | None = None
     named_match = re.search(r"service='([^']+)'", normalized)
     if named_match is not None:
         explicit_service = named_match.group(1)

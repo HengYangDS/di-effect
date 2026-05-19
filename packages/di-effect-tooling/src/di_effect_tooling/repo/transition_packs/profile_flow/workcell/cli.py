@@ -12,10 +12,9 @@ Boundary: presentation only; no provider execution, provider persistence, mutati
 import argparse
 import json
 import sys
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
 from typing import cast
 
 from di_effect_contracts.repo.transitions.runtime.context.workcells import (
@@ -41,56 +40,10 @@ from di_effect_tooling.repo.transition_packs.profile_flow.workcell.advice import
 )
 
 # ============================================================================
-# Types and Constants
+# Definition Support
 # ============================================================================
 
 _DEFAULT_COMMAND_NAME = build_command_plane_tool_text('repo.transition.workcell')
-
-# ============================================================================
-# Public API
-# ============================================================================
-
-
-def main(
-    args: Optional[Sequence[str]] = None,
-    *,
-    command_name: str = _DEFAULT_COMMAND_NAME,
-) -> int:
-    """Run the transition workcell command."""
-    namespace = _parser(command_name).parse_args(list(args or ()))
-    try:
-        payload = run_transition_profile_path(
-            Path(namespace.profile),
-            kind=namespace.kind,
-            pack_id=namespace.pack,
-            mode=namespace.mode,
-            effect_level=namespace.effect_level,
-            filesystem_runtime=namespace.filesystem_runtime,
-        )
-    except (OSError, TypeError, ValueError) as exc:
-        _emit_error('transition workcell invalid', exc)
-        return 2
-    output_payload = _output_payload(payload, capsule=namespace.capsule, advice=namespace.advice)
-    if namespace.output == 'summary':
-        lines = _summary_lines(
-            payload,
-            output_payload,
-            capsule=namespace.capsule,
-            advice=namespace.advice,
-        )
-        sys.stdout.write('\n'.join(lines))
-        sys.stdout.write('\n')
-    else:
-        sys.stdout.write(json.dumps(output_payload, indent=2, sort_keys=True))
-        sys.stdout.write('\n')
-    if payload.get('status') == 'blocked':
-        if namespace.allow_blocked:
-            return 0
-        return 1
-    if payload.get('status') != 'succeeded' and not namespace.allow_warnings:
-        return 1
-    return 0
-
 
 # ============================================================================
 # Private Helpers
@@ -199,3 +152,49 @@ def _emit_error(reason: str, exc: BaseException) -> None:
         )
     )
     sys.stderr.write('\n')
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main(
+    args: Sequence[str] | None = None,
+    *,
+    command_name: str = _DEFAULT_COMMAND_NAME,
+) -> int:
+    """Run the transition workcell command."""
+    namespace = _parser(command_name).parse_args(list(args or ()))
+    try:
+        payload = run_transition_profile_path(
+            Path(namespace.profile),
+            kind=namespace.kind,
+            pack_id=namespace.pack,
+            mode=namespace.mode,
+            effect_level=namespace.effect_level,
+            filesystem_runtime=namespace.filesystem_runtime,
+        )
+    except (OSError, TypeError, ValueError) as exc:
+        _emit_error('transition workcell invalid', exc)
+        return 2
+    output_payload = _output_payload(payload, capsule=namespace.capsule, advice=namespace.advice)
+    if namespace.output == 'summary':
+        lines = _summary_lines(
+            payload,
+            output_payload,
+            capsule=namespace.capsule,
+            advice=namespace.advice,
+        )
+        sys.stdout.write('\n'.join(lines))
+        sys.stdout.write('\n')
+    else:
+        sys.stdout.write(json.dumps(output_payload, indent=2, sort_keys=True))
+        sys.stdout.write('\n')
+    if payload.get('status') == 'blocked':
+        if namespace.allow_blocked:
+            return 0
+        return 1
+    if payload.get('status') != 'succeeded' and not namespace.allow_warnings:
+        return 1
+    return 0

@@ -6,8 +6,6 @@
 
 from pathlib import Path
 from subprocess import CompletedProcess
-from typing import List
-from typing import Tuple
 
 import pytest
 
@@ -59,7 +57,7 @@ def test_source_replay_commits_raises_when_reverse_listing_fails(tmp_path: Path)
 
     def _fake_run_git(
         _root: Path,
-        _args: List[str],
+        _args: list[str],
         *,
         capture_output: bool,
         disable_hooks: bool = False,
@@ -79,7 +77,7 @@ def test_source_replay_commits_raises_when_reverse_listing_fails(tmp_path: Path)
 
 
 def test_source_replay_commits_skips_patch_equivalent_commits(tmp_path: Path) -> None:
-    calls: List[List[str]] = []
+    calls: list[list[str]] = []
     results = iter(
         [
             _completed(stdout=''),
@@ -90,7 +88,7 @@ def test_source_replay_commits_skips_patch_equivalent_commits(tmp_path: Path) ->
 
     def _fake_run_git(
         _root: Path,
-        args: List[str],
+        args: list[str],
         *,
         capture_output: bool,
         disable_hooks: bool = False,
@@ -123,7 +121,7 @@ def test_source_replay_commits_raises_when_cherry_inspection_fails(tmp_path: Pat
 
     def _fake_run_git(
         _root: Path,
-        _args: List[str],
+        _args: list[str],
         *,
         capture_output: bool,
         disable_hooks: bool = False,
@@ -143,7 +141,7 @@ def test_source_replay_commits_raises_when_cherry_inspection_fails(tmp_path: Pat
 
 
 def test_cherry_pick_commits_aborts_and_raises_on_failure(tmp_path: Path) -> None:
-    calls: List[Tuple[List[str], bool]] = []
+    calls: list[tuple[list[str], bool]] = []
     results = iter(
         [
             _completed(returncode=1, stderr='conflict'),
@@ -153,7 +151,7 @@ def test_cherry_pick_commits_aborts_and_raises_on_failure(tmp_path: Path) -> Non
 
     def _fake_run_git(
         _root: Path,
-        args: List[str],
+        args: list[str],
         *,
         capture_output: bool,
         disable_hooks: bool = False,

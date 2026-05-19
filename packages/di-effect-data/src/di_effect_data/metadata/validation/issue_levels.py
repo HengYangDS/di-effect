@@ -9,7 +9,7 @@ Boundary: contract constants only; no registry loading or validation logic.
 # Imports
 # ============================================================================
 
-from typing_extensions import Final
+from typing import Final
 
 # ============================================================================
 # Types and Constants

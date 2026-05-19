@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-
 import di_effect_tooling.repo.chronicle.envelopes as module
 import di_effect_tooling.repo.chronicle.normalization as chronicle_normalization
 from di_effect_contracts.repo.events.lease import LEASE_ACQUIRE_EVENT_TYPE
@@ -15,7 +13,7 @@ from di_effect_contracts.repo.events.lease import LEASE_ACQUIRE_EVENT_TYPE
 # ============================================================================
 
 
-def _sample_governance_plan() -> Dict[str, object]:
+def _sample_governance_plan() -> dict[str, object]:
     return {
         'stage': 'commit',
         'mode': 'observe',

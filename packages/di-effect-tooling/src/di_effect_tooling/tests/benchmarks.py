@@ -10,10 +10,8 @@ Boundary: CLI/reporting plus subprocess execution only; public invocation stays 
 # ============================================================================
 
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 from di_effect_stdlib.io.paths import format_path
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -68,7 +66,7 @@ def build_benchmark_command(
     benchmark_only: bool,
     pytest_args: Sequence[str],
     remainder: Sequence[str],
-) -> List[str]:
+) -> list[str]:
     """Build the canonical pytest-benchmark argv."""
     command = [
         sys.executable,
@@ -89,7 +87,7 @@ def build_benchmark_command(
     return command
 
 
-def normalize_remainder(raw_args: Sequence[str]) -> List[str]:
+def normalize_remainder(raw_args: Sequence[str]) -> list[str]:
     """Normalize extra CLI remainder args."""
     remainder = [str(item) for item in raw_args]
     if remainder and remainder[0] == 'run':
@@ -104,11 +102,11 @@ def normalize_remainder(raw_args: Sequence[str]) -> List[str]:
 # ============================================================================
 
 
-def _resolve_output_path(output: Optional[Path]) -> Path:
+def _resolve_output_path(output: Path | None) -> Path:
     return ensure_output_file(output or DEFAULT_OUTPUT)
 
 
-def _normalize_list(values: Optional[Sequence[object]]) -> List[str]:
+def _normalize_list(values: Sequence[object] | None) -> list[str]:
     if not values:
         return []
     return [str(item) for item in values]

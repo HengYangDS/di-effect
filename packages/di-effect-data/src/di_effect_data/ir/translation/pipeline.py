@@ -9,8 +9,7 @@ Boundary: No execution or orchestration side effects.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
+from collections.abc import Mapping
 from typing import cast
 
 from di_effect_data.ir.storage.canonical import canonicalize_value
@@ -26,7 +25,7 @@ from di_effect_data.pipeline.spec.core import StepSpec
 def build_pipeline_ir(spec: PipelineSpec) -> Mapping[str, object]:
     """Build a canonical pipeline IR payload."""
     graph_projection = spec.graph_projection()
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'schema_version': PIPELINE_IR_SCHEMA_VERSION,
         'name': spec.name,
         'mode': spec.mode,
@@ -50,7 +49,7 @@ def build_pipeline_ir(spec: PipelineSpec) -> Mapping[str, object]:
 
 
 def _step_payload(step: StepSpec) -> Mapping[str, object]:
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'name': step.name,
         'inputs': list(step.inputs),
         'outputs': list(step.outputs),

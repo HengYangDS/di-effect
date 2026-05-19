@@ -10,14 +10,13 @@ Boundary: optional dependency handling only; server checkout and routing live el
 # ============================================================================
 
 import importlib
-from typing import Callable
+from collections.abc import Callable
+from typing import Protocol
 from typing import TypeVar
 from typing import cast
 
-from typing_extensions import Protocol
-
 # ============================================================================
-# Types and Constants
+# Definition Support
 # ============================================================================
 
 _ToolFunc = TypeVar('_ToolFunc', bound=Callable[..., object])

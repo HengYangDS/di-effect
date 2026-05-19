@@ -10,9 +10,6 @@ Boundary: build-manifest include parsing only; package selection and module payl
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Set
 
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_tooling.repo.package.inventory.records import PackageRecord
@@ -30,10 +27,10 @@ from .module_scan import _contains_payload_files
 def _collect_package_data_wheel_include_issues(
     package: PackageRecord,
     root: Path,
-    tracked: Optional[Set[str]],
+    tracked: set[str] | None,
     *,
     policy: PackageDataLayoutPolicy,
-) -> List[str]:
+) -> list[str]:
     module_root = package.module_path
     package_data_dir = module_root / policy.pkgdata_dir
     if not _contains_payload_files(package_data_dir, root, tracked, policy=policy):
@@ -50,7 +47,7 @@ def _collect_package_data_wheel_include_issues(
     ]
 
 
-def _wheel_include_entries(pyproject_path: Path) -> List[str]:
+def _wheel_include_entries(pyproject_path: Path) -> list[str]:
     try:
         payload = load_toml_mapping(pyproject_path, encoding='utf-8')
     except (OSError, TypeError, ValueError):

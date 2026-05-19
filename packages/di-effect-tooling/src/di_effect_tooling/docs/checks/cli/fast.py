@@ -5,8 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 from di_effect_tooling.cli.runtime_support.command import run_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -73,17 +71,17 @@ AUTO_OPTIMIZE_OPTION = typer.Option(
 @app.command()
 def run(
     ctx: typer.Context,
-    paths: List[Path] = PATHS_ARGUMENT,
-    base: Optional[str] = BASE_OPTION,
-    head: Optional[str] = HEAD_OPTION,
-    doc_jobs: Optional[int] = DOC_JOBS_OPTION,
-    jobs: Optional[int] = JOBS_OPTION,
-    mermaid_jobs: Optional[int] = MERMAID_JOBS_OPTION,
-    mermaid_cache: Optional[bool] = MERMAID_CACHE_OPTION,
-    mermaid_config: Optional[str] = MERMAID_CONFIG_OPTION,
+    paths: list[Path] = PATHS_ARGUMENT,
+    base: str | None = BASE_OPTION,
+    head: str | None = HEAD_OPTION,
+    doc_jobs: int | None = DOC_JOBS_OPTION,
+    jobs: int | None = JOBS_OPTION,
+    mermaid_jobs: int | None = MERMAID_JOBS_OPTION,
+    mermaid_cache: bool | None = MERMAID_CACHE_OPTION,
+    mermaid_config: str | None = MERMAID_CONFIG_OPTION,
     auto_optimize: bool = AUTO_OPTIMIZE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run fast doc checks on selected Markdown files."""

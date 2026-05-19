@@ -9,9 +9,6 @@ Boundary: pure rendering policy; does not read or mutate control-plane storage.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-
 from di_effect_cli.control_plane.state.views.coordination.awareness.observation import (
     explicit_progress_pulse_followup_payload,
 )
@@ -34,10 +31,10 @@ from di_effect_core.normalize.tokens.numbers import non_negative_int_token
 def observation_gate_blocking_reasons(
     *,
     agent_id: str,
-    agent_view: Dict[str, object],
+    agent_view: dict[str, object],
     blocking_state: str,
     action_label: str,
-) -> List[str]:
+) -> list[str]:
     """Return normalized blocking reasons for one gate result."""
     summary = _observation_gate_state_summary(
         agent_view,
@@ -51,10 +48,10 @@ def observation_gate_error_message(
     *,
     agent_id: str,
     action_label: str,
-    agent_view: Dict[str, object],
+    agent_view: dict[str, object],
     blocking_state: str,
-    coordination_task_ids: List[str],
-    extra_context_refs: List[str],
+    coordination_task_ids: list[str],
+    extra_context_refs: list[str],
     force_available: bool,
 ) -> str:
     """Return one user-facing observation-gate error message."""
@@ -80,7 +77,7 @@ def observation_gate_error_message(
     )
 
 
-def observed_marker(agent_view: Dict[str, object]) -> str:
+def observed_marker(agent_view: dict[str, object]) -> str:
     """Return the compact observed event/timestamp marker for reports."""
     event_id = str(agent_view.get('observed_event_id') or '').strip()
     observed_ts = str(agent_view.get('observed_ts') or '').strip()
@@ -91,11 +88,11 @@ def observed_marker(agent_view: Dict[str, object]) -> str:
 
 def observation_gate_remediation(
     *,
-    agent_view: Dict[str, object],
+    agent_view: dict[str, object],
     blocking_state: str,
-    coordination_task_ids: List[str],
-    extra_context_refs: List[str],
-) -> List[Dict[str, object]]:
+    coordination_task_ids: list[str],
+    extra_context_refs: list[str],
+) -> list[dict[str, object]]:
     """Return canonical remediation payloads for one gate result."""
     if blocking_state == 'stale-progress':
         return [_explicit_progress_pulse_remediation(agent_view)]
@@ -112,7 +109,7 @@ def observation_gate_remediation(
     ]
 
 
-def pulse_remediation() -> Dict[str, object]:
+def pulse_remediation() -> dict[str, object]:
     """Return the canonical silent pulse remediation payload."""
     return _normalized_followup_payload(silent_pulse_followup_payload())
 
@@ -123,7 +120,7 @@ def pulse_remediation() -> Dict[str, object]:
 
 
 def _observation_gate_state_summary(
-    agent_view: Dict[str, object],
+    agent_view: dict[str, object],
     *,
     blocking_state: str,
 ) -> str:
@@ -139,7 +136,7 @@ def _observation_gate_state_summary(
     return 'lagging on unread coordination updates'
 
 
-def _stale_progress_summary(agent_view: Dict[str, object]) -> str:
+def _stale_progress_summary(agent_view: dict[str, object]) -> str:
     progress_age_seconds = non_negative_int_token(agent_view.get('progress_age_seconds'))
     if progress_age_seconds > 0:
         return f'publishing stale progress; last live progress update was {progress_age_seconds} seconds ago'
@@ -154,10 +151,10 @@ def _observation_gate_requirement(blocking_state: str) -> str:
 
 def _observation_gate_followup_command(
     *,
-    agent_view: Dict[str, object],
+    agent_view: dict[str, object],
     blocking_state: str,
-    coordination_task_ids: List[str],
-    extra_context_refs: List[str],
+    coordination_task_ids: list[str],
+    extra_context_refs: list[str],
 ) -> str:
     if blocking_state == 'stale-progress':
         return stale_progress_followup_command()
@@ -173,11 +170,11 @@ def _observation_gate_followup_command(
     )
 
 
-def _explicit_progress_pulse_remediation(agent_view: Dict[str, object]) -> Dict[str, object]:
+def _explicit_progress_pulse_remediation(agent_view: dict[str, object]) -> dict[str, object]:
     return _normalized_followup_payload(explicit_progress_pulse_followup_payload(agent_view))
 
 
-def _normalized_followup_payload(payload: Dict[str, object]) -> Dict[str, object]:
+def _normalized_followup_payload(payload: dict[str, object]) -> dict[str, object]:
     normalized = dict(payload)
     for key in ('agent_id', 'kind', 'priority', 'reasons'):
         normalized.pop(key, None)

@@ -9,9 +9,8 @@ Boundary: skill contract policy only; policy loading and repo path closure stay 
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import List
-from typing import Mapping
 
 from di_effect_core.normalize.tokens.text import text_token
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
@@ -66,13 +65,13 @@ def collect_module_layout_front_door_issues(
     *,
     skill_name: str,
     policy_path: Path,
-) -> List[str]:
+) -> list[str]:
     """Collect missing module-layout front-door commands for governed Python scopes."""
     if not _row_covers_module_layout_governed_python(row):
         return []
     post_checks = row.get('post_checks')
     post_check_values = set(post_checks) if isinstance(post_checks, tuple) else set()
-    issues: List[str] = []
+    issues: list[str] = []
     for command_group in _MODULE_LAYOUT_POST_CHECK_COMMAND_GROUPS:
         if post_check_values.intersection(command_group):
             continue

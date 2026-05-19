@@ -11,9 +11,6 @@ Boundary: path/name analysis only; no filesystem scanning or report rendering.
 
 import re
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.repo.module_layout.policy_parsing import as_level
 from di_effect_tooling.repo.module_layout.policy_parsing import as_limit
@@ -38,7 +35,7 @@ def module_name_shape_violations(
     schema: dict,
     *,
     targeted: bool,
-) -> Tuple[List[str], List[str]]:
+) -> tuple[list[str], list[str]]:
     """Return name-shape issues and warnings for one governed module path."""
     config = _name_shape_config(schema)
     if config is None:
@@ -58,7 +55,7 @@ def module_name_shape_violations(
 # ============================================================================
 
 
-def _name_shape_config(schema: dict) -> Optional[dict]:
+def _name_shape_config(schema: dict) -> dict | None:
     raw = schema.get('name_shape')
     if not isinstance(raw, dict):
         return None
@@ -68,7 +65,7 @@ def _name_shape_config(schema: dict) -> Optional[dict]:
     return raw
 
 
-def _contexts(config: dict) -> Tuple[str, ...]:
+def _contexts(config: dict) -> tuple[str, ...]:
     values = []
     for item in string_tuple(config.get('contexts')):
         if item not in values:
@@ -92,7 +89,7 @@ def _targeted_only(config: dict) -> bool:
     return True
 
 
-def _path_name_shape_message(path: Path, context: str, config: dict) -> Optional[str]:
+def _path_name_shape_message(path: Path, context: str, config: dict) -> str | None:
     if path.name in {'__init__.py', '__main__.py'}:
         return None
     if context not in _contexts(config):

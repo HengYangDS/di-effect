@@ -9,11 +9,9 @@ Boundary: Pure presentation only; no control-plane reads, writes, or subprocess 
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Sequence
 
 from di_effect_core.normalize.projection.mapping import mapping_list
 from di_effect_core.normalize.projection.mapping import mapping_payload
@@ -41,7 +39,7 @@ _WORKTREE_PREVIEW_LIMIT = 5
 # ============================================================================
 
 
-def convergence_report_section(convergence: Dict[str, object]) -> dict:
+def convergence_report_section(convergence: dict[str, object]) -> dict:
     """Return one human-readable kernel-convergence report section."""
     payload = mapping_payload(convergence)
     summary = mapping_payload(payload.get('summary'))
@@ -67,7 +65,7 @@ def convergence_report_section(convergence: Dict[str, object]) -> dict:
     )
 
 
-def convergence_board_lines(convergence: Dict[str, object]) -> List[str]:
+def convergence_board_lines(convergence: dict[str, object]) -> list[str]:
     """Return one board section that exposes live kernel-convergence truth."""
     payload = mapping_payload(convergence)
     if not payload:
@@ -101,13 +99,13 @@ def convergence_board_lines(convergence: Dict[str, object]) -> List[str]:
 # ============================================================================
 
 
-def _convergence_bullets(payload: Mapping[str, object]) -> List[str]:
+def _convergence_bullets(payload: Mapping[str, object]) -> list[str]:
     changed_scope = mapping_payload(payload.get('changed_scope'))
     peers = mapping_payload(payload.get('peers'))
     worktree_intent = mapping_payload(payload.get('worktree_intent'))
     repo_local_mcp = mapping_payload(payload.get('repo_local_mcp'))
     mcp_runtime = mapping_payload(payload.get('mcp_runtime'))
-    bullets: List[str] = []
+    bullets: list[str] = []
     changed_paths = text_tokens(changed_scope.get('paths_preview'), split_commas=True)
     if changed_paths:
         bullets.append(f'Changed paths: {_preview_tokens(changed_paths, _PATH_PREVIEW_LIMIT)}')
@@ -135,8 +133,8 @@ def _convergence_bullets(payload: Mapping[str, object]) -> List[str]:
     return bullets
 
 
-def _peer_lines(peers: Sequence[Mapping[str, object]]) -> List[str]:
-    lines: List[str] = []
+def _peer_lines(peers: Sequence[Mapping[str, object]]) -> list[str]:
+    lines: list[str] = []
     for peer in peers:
         agent_id = text_token(peer.get('agent_id')) or 'unknown'
         fragments = ['stale' if bool(peer.get('stale')) else 'active']
@@ -165,7 +163,7 @@ def _peer_lines(peers: Sequence[Mapping[str, object]]) -> List[str]:
     return lines
 
 
-def _activation_obligation_lines(payload: Mapping[str, object]) -> List[str]:
+def _activation_obligation_lines(payload: Mapping[str, object]) -> list[str]:
     obligations = collect_activation_obligations(payload)
     lines = []
     for key, label in (
@@ -181,7 +179,7 @@ def _activation_obligation_lines(payload: Mapping[str, object]) -> List[str]:
     return lines
 
 
-def _peer_activation_fragments(payload: Mapping[str, object]) -> List[str]:
+def _peer_activation_fragments(payload: Mapping[str, object]) -> list[str]:
     obligations = collect_activation_obligations(payload)
     fragments = []
     for key, label in (
@@ -264,11 +262,11 @@ def _worktree_intent_label(worktree_intent: Mapping[str, object]) -> str:
     )
 
 
-def _worktree_intent_lines(worktree_intent: Mapping[str, object]) -> List[str]:
+def _worktree_intent_lines(worktree_intent: Mapping[str, object]) -> list[str]:
     if not bool(worktree_intent.get('available')):
         return []
     rows = mapping_list(worktree_intent.get('worktrees'))
-    lines: List[str] = []
+    lines: list[str] = []
     for row in rows[:_WORKTREE_PREVIEW_LIMIT]:
         label = _worktree_row_label(row)
         if label:
@@ -314,11 +312,11 @@ def _readiness_label(payload: Mapping[str, object]) -> str:
     return state
 
 
-def _readiness_remediation_lines(readiness: Mapping[str, object]) -> List[str]:
+def _readiness_remediation_lines(readiness: Mapping[str, object]) -> list[str]:
     state = text_token(readiness.get('state'))
     if state == 'mcp_projection_drift':
         return []
-    lines: List[str] = []
+    lines: list[str] = []
     for entry in mapping_list(readiness.get('remediation'))[:2]:
         command = text_token(entry.get('command'))
         if not command:
@@ -353,11 +351,11 @@ def _repo_local_mcp_label(repo_local_mcp: Mapping[str, object]) -> str:
     return '; '.join(labels)
 
 
-def _repo_local_mcp_lines(repo_local_mcp: Mapping[str, object]) -> List[str]:
+def _repo_local_mcp_lines(repo_local_mcp: Mapping[str, object]) -> list[str]:
     remediation = mapping_list(repo_local_mcp.get('remediation'))
     if not remediation:
         return []
-    lines: List[str] = []
+    lines: list[str] = []
     for entry in remediation[:2]:
         command = text_token(entry.get('command'))
         message = text_token(entry.get('message'))
@@ -377,7 +375,7 @@ def _repo_local_mcp_lines(repo_local_mcp: Mapping[str, object]) -> List[str]:
     return lines
 
 
-def _mcp_runtime_lines(mcp_runtime: Mapping[str, object]) -> List[str]:
+def _mcp_runtime_lines(mcp_runtime: Mapping[str, object]) -> list[str]:
     stale_servers = int_token(mcp_runtime.get('stale_servers'))
     if not stale_servers:
         return []

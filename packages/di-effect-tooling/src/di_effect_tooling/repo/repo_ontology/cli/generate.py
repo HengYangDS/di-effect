@@ -9,10 +9,8 @@ Boundary: CLI option binding and host-env delegation only; generation logic live
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -71,8 +69,8 @@ def run(
     output: Path = OUTPUT_OPTION,
     output_md: Path = OUTPUT_MD_OPTION,
     check: bool = CHECK_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Generate RepoOS JSON and Markdown artifacts."""
@@ -122,7 +120,7 @@ def _run(args: RuntimeNamespace) -> int:
 
 
 def _build_reexec_argv(args: RuntimeNamespace) -> Sequence[str]:
-    tokens: List[str] = []
+    tokens: list[str] = []
     output = namespace_path(args, 'output')
     output_md = namespace_path(args, 'output_md')
     if output != DEFAULT_OUTPUT_JSON:

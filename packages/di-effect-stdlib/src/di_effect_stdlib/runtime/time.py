@@ -9,9 +9,9 @@ Boundary: No logging, persistence, scheduling, or external time sources.
 # Imports
 # ============================================================================
 
+from datetime import UTC
 from datetime import date
 from datetime import datetime
-from datetime import timezone
 
 # ============================================================================
 # Public API
@@ -20,7 +20,7 @@ from datetime import timezone
 
 def utc_datetime() -> datetime:
     """Return the current UTC datetime."""
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def format_utc_timestamp(value: datetime, *, suffix: str = 'Z') -> str:
@@ -65,5 +65,5 @@ def utc_now_token(*, separator: str = 'T', suffix: str = 'Z') -> str:
 
 def _resolve_utc_datetime(value: datetime) -> datetime:
     if value.tzinfo is None:
-        return value.replace(tzinfo=timezone.utc)
-    return value.astimezone(timezone.utc)
+        return value.replace(tzinfo=UTC)
+    return value.astimezone(UTC)

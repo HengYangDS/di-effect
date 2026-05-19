@@ -10,12 +10,9 @@ Boundary: advisory command planning and execution only; CLI parsing stays in wra
 # ============================================================================
 
 import sys
+from collections.abc import Callable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 import di_effect_tooling.repo.policy.contracts.quality_advisory as quality_advisory_policy
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -38,10 +35,10 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.workflow.execution.support.steps import run_labeled_command
 
 # ============================================================================
-# Types and Constants
+# Definition Support
 # ============================================================================
 
-_AuditPlanRow = Tuple[str, List[str], str]
+_AuditPlanRow = tuple[str, list[str], str]
 _EmitFn = Callable[[str], None]
 
 # ============================================================================
@@ -57,7 +54,7 @@ def get_defaults() -> RuntimeNamespace:
     )
 
 
-def build_module_command(module: str, *args: str) -> List[str]:
+def build_module_command(module: str, *args: str) -> list[str]:
     """Build a module command using the active interpreter for this surface."""
     return build_python_module_command(
         module,
@@ -69,12 +66,12 @@ def build_module_command(module: str, *args: str) -> List[str]:
 def run(
     args: RuntimeNamespace,
     *,
-    root: Optional[Path] = None,
+    root: Path | None = None,
     emit: _EmitFn = emit_line,
 ) -> int:
     """Execute advisory audits and honor warn-only vs strict mode."""
     base_root = root or repo_root()
-    failures: List[Tuple[str, int]] = []
+    failures: list[tuple[str, int]] = []
 
     for label, command, failure_name in _advisory_audits(
         base_root,
@@ -102,7 +99,7 @@ def run(
     return 1
 
 
-def optional_external_audits(root: Path, *, emit: _EmitFn = emit_line) -> List[_AuditPlanRow]:
+def optional_external_audits(root: Path, *, emit: _EmitFn = emit_line) -> list[_AuditPlanRow]:
     """Return optional mature-tool advisory audits and emit skip messages."""
     audits, skipped = plan_external_quality_tool_audits(root)
     for message in skipped:
@@ -110,7 +107,7 @@ def optional_external_audits(root: Path, *, emit: _EmitFn = emit_line) -> List[_
     return audits
 
 
-def root_doc_advisory_audits() -> List[_AuditPlanRow]:
+def root_doc_advisory_audits() -> list[_AuditPlanRow]:
     """Return targeted governance audits for shared root guidance docs."""
     targets = list(ROOT_GUIDANCE_DOC_TARGETS)
     return [
@@ -146,7 +143,7 @@ def _advisory_audits(
     diff_coverage_json: str,
     emit: _EmitFn,
 ) -> Sequence[_AuditPlanRow]:
-    audits: List[_AuditPlanRow] = [
+    audits: list[_AuditPlanRow] = [
         (
             'Advisory: commit message convention',
             _required_tool_command('repo.branch.commit-messages'),
@@ -174,7 +171,7 @@ def _diff_coverage_audit(
     *,
     diff_coverage_json: str,
     emit: _EmitFn,
-) -> List[_AuditPlanRow]:
+) -> list[_AuditPlanRow]:
     coverage_path = Path(diff_coverage_json)
     if not coverage_path.is_absolute():
         coverage_path = root / coverage_path
@@ -194,7 +191,7 @@ def _diff_coverage_audit(
     ]
 
 
-def _required_tool_command(tool_id: str, *args: str) -> List[str]:
+def _required_tool_command(tool_id: str, *args: str) -> list[str]:
     return build_required_command_plane_tool_command(
         tool_id,
         *args,

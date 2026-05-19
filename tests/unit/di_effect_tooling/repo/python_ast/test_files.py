@@ -4,10 +4,9 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Iterable
-from typing import Iterator
-from typing import Optional
 
 import pytest
 
@@ -93,7 +92,7 @@ def test_parsed_python_module_cache_reuses_source_for_later_parse(
         source: object,
         *,
         encoding: str = 'utf-8',
-        errors: Optional[str] = None,
+        errors: str | None = None,
     ) -> str:
         calls.append(source)
         return real_read_text(source, encoding=encoding, errors=errors)
@@ -120,7 +119,7 @@ def test_parsed_python_module_cache_reuses_source_for_token_checks(
         source: object,
         *,
         encoding: str = 'utf-8',
-        errors: Optional[str] = None,
+        errors: str | None = None,
     ) -> str:
         calls.append(source)
         return real_read_text(source, encoding=encoding, errors=errors)

@@ -10,10 +10,6 @@ Boundary: package-layout validation only; policy loading and root-guidance rules
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Set
-from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.package.inventory.loading import collect_package_records_strict
@@ -42,7 +38,7 @@ PACKAGE_ROOT_LAYOUT_HINT = f'{PACKAGE_ROOT_RELEASE_HISTORY_HINT}, and do not cre
 # ============================================================================
 
 
-def collect_package_root_layout_issues(root: Optional[Path] = None) -> List[str]:
+def collect_package_root_layout_issues(root: Path | None = None) -> list[str]:
     """Return package-root layout issues."""
     base = root or repo_root()
     policy = load_package_data_layout_policy(base if root is not None else None)
@@ -81,11 +77,11 @@ def _collect_forbidden_root_file_issues(
     package_dir: Path,
     base: Path,
     *,
-    forbidden_root_files: Tuple[str, ...],
-    forbidden_root_file_stems: Tuple[str, ...],
-) -> List[str]:
-    issues: List[str] = []
-    seen_rel_paths: Set[str] = set()
+    forbidden_root_files: tuple[str, ...],
+    forbidden_root_file_stems: tuple[str, ...],
+) -> list[str]:
+    issues: list[str] = []
+    seen_rel_paths: set[str] = set()
     if not package_dir.is_dir():
         return issues
     forbidden_names = {token.casefold() for token in forbidden_root_files if token.strip()}
@@ -109,7 +105,7 @@ def _collect_forbidden_root_file_issues(
 def _collect_readme_release_history_issues(
     package_dir: Path,
     base: Path,
-) -> List[str]:
+) -> list[str]:
     readme_path = package_dir / 'README.md'
     rel = readme_path.relative_to(base).as_posix()
     if not readme_path.is_file():
@@ -119,8 +115,8 @@ def _collect_readme_release_history_issues(
     except UnicodeDecodeError:
         return [f'{rel}: package root README must be UTF-8 text']
 
-    issues: List[str] = []
-    matched_lines: List[str] = []
+    issues: list[str] = []
+    matched_lines: list[str] = []
     for target, canonical_line in package_root_release_history_requirements():
         if canonical_line in payload:
             matched_lines.append(canonical_line)
@@ -143,10 +139,10 @@ def _collect_shadow_pair_issues(
     module_root: Path,
     base: Path,
     *,
-    python_module_suffixes: Tuple[str, ...],
-) -> List[str]:
-    issues: List[str] = []
-    seen_pairs: Set[Tuple[str, str]] = set()
+    python_module_suffixes: tuple[str, ...],
+) -> list[str]:
+    issues: list[str] = []
+    seen_pairs: set[tuple[str, str]] = set()
     if not module_root.is_dir():
         return issues
     suffixes = {token.casefold() for token in python_module_suffixes if token.strip()}
@@ -194,7 +190,7 @@ def _render_shadow_pair_issue(module_rel_path: str, package_init_rel_path: str) 
     )
 
 
-def _lines_appear_in_order(text: str, lines: List[str]) -> bool:
+def _lines_appear_in_order(text: str, lines: list[str]) -> bool:
     position = -1
     for line in lines:
         current = text.find(line)

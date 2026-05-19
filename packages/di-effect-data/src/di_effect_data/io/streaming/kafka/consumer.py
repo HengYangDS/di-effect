@@ -9,8 +9,7 @@ Boundary: Consumer construction only; source metadata parsing lives in sibling m
 # Imports
 # ============================================================================
 
-from typing import Iterable
-from typing import Optional
+from collections.abc import Iterable
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import require_callable
@@ -32,7 +31,7 @@ _KAFKA = data_runtime_optional_dependency(DEPENDENCY_KAFKA)
 def create_kafka_consumer(
     topics: Iterable[str],
     *,
-    module: Optional[object] = None,
+    module: object | None = None,
     **kwargs: object,
 ) -> object:
     """Create a Kafka consumer for the given topics."""

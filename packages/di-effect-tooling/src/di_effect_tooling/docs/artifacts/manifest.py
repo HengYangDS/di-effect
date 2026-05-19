@@ -11,10 +11,6 @@ Boundary: Reads repo metadata and writes generated JSON; no network or subproces
 
 from pathlib import Path
 from typing import Any
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_document
 from di_effect_stdlib.config.loaders.formats.toml import load_optional_toml_mapping
@@ -39,9 +35,9 @@ _MACHINE_DOC_SUFFIXES = {'.yaml', '.yml', '.toml', '.json'}
 def build_agent_manifest_payload(
     root: Path,
     *,
-    stable_paths_file: Optional[Path] = None,
-    registry_file: Optional[Path] = None,
-) -> Dict[str, Any]:
+    stable_paths_file: Path | None = None,
+    registry_file: Path | None = None,
+) -> dict[str, Any]:
     """Build one in-memory ``agent_manifest.json`` payload."""
     sp_file, reg_file, _out_file = _resolve_manifest_paths(
         root,
@@ -67,8 +63,8 @@ def build_agent_manifest_payload(
 def render_agent_manifest(
     root: Path,
     *,
-    stable_paths_file: Optional[Path] = None,
-    registry_file: Optional[Path] = None,
+    stable_paths_file: Path | None = None,
+    registry_file: Path | None = None,
 ) -> str:
     """Render ``agent_manifest.json`` as normalized JSON text."""
     manifest = build_agent_manifest_payload(
@@ -82,9 +78,9 @@ def render_agent_manifest(
 def generate_agent_manifest(
     root: Path,
     *,
-    stable_paths_file: Optional[Path] = None,
-    registry_file: Optional[Path] = None,
-    output_path: Optional[Path] = None,
+    stable_paths_file: Path | None = None,
+    registry_file: Path | None = None,
+    output_path: Path | None = None,
 ) -> Path:
     """Build ``agent_manifest.json`` and write it.
 
@@ -118,10 +114,10 @@ def generate_agent_manifest(
 def _resolve_manifest_paths(
     root: Path,
     *,
-    stable_paths_file: Optional[Path],
-    registry_file: Optional[Path],
-    output_path: Optional[Path],
-) -> Tuple[Path, Path, Path]:
+    stable_paths_file: Path | None,
+    registry_file: Path | None,
+    output_path: Path | None,
+) -> tuple[Path, Path, Path]:
     return (
         root / (stable_paths_file or _DEFAULT_STABLE_PATHS),
         root / (registry_file or _DEFAULT_REGISTRY),
@@ -131,12 +127,12 @@ def _resolve_manifest_paths(
 
 def _build_stable_entries(
     root: Path,
-    stable: Dict[str, Any],
-) -> List[Dict[str, Any]]:
-    stable_entries: List[Dict[str, Any]] = []
+    stable: dict[str, Any],
+) -> list[dict[str, Any]]:
+    stable_entries: list[dict[str, Any]] = []
     for sp in stable.get('stable_path', []):
         p = sp.get('path', '')
-        entry: Dict[str, Any] = {
+        entry: dict[str, Any] = {
             'path': p,
             'reason': sp.get('reason', ''),
             'consumers': sp.get('consumers', []),
@@ -152,9 +148,9 @@ def _build_stable_entries(
 def _build_machine_docs(
     root: Path,
     registry_path: Path,
-    registry: Dict[str, Any],
-) -> List[Dict[str, Any]]:
-    machine_docs: List[Dict[str, Any]] = []
+    registry: dict[str, Any],
+) -> list[dict[str, Any]]:
+    machine_docs: list[dict[str, Any]] = []
     for entry in iter_registry_documents(registry):
         p = entry.get('path', '')
         full = resolve_registry_document_path(root, registry_path, p)
@@ -164,7 +160,7 @@ def _build_machine_docs(
                 full = repo_relative
         if Path(p).suffix not in _MACHINE_DOC_SUFFIXES or not full.is_file():
             continue
-        md_entry: Dict[str, Any] = {
+        md_entry: dict[str, Any] = {
             'path': p,
             'zone': entry.get('zone', entry.get('domain', 'unknown')),
         }

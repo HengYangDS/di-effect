@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import List
-
 from examples.advanced_production._feature_store.model.types import TrainingRow
 
 # ============================================================================
@@ -13,7 +11,7 @@ from examples.advanced_production._feature_store.model.types import TrainingRow
 # ============================================================================
 
 
-def sample_training_rows() -> List[TrainingRow]:
+def sample_training_rows() -> list[TrainingRow]:
     """Sample training rows."""
     return [
         {

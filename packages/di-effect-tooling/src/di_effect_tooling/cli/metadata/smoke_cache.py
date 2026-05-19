@@ -11,11 +11,8 @@ Boundary: Cache metadata only; command execution and report rendering live elsew
 
 import sys
 import time
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import Optional
-from typing import Tuple
 
 import di_effect_tooling.cli.runtime_support.cache as workflow_cache
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
@@ -40,19 +37,19 @@ ENV_FINGERPRINT_SOURCES = (
     '.config/requirements/requirements-dev.txt',
     'pyproject.toml',
 )
-_ENV_FINGERPRINT = None  # type: Optional[str]
+_ENV_FINGERPRINT: str | None = None
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def resolve_smoke_cache_enabled(value: Optional[bool]) -> bool:
+def resolve_smoke_cache_enabled(value: bool | None) -> bool:
     """Resolve CLI smoke cache enablement."""
     return workflow_cache.resolve_cache_enabled(value=value, env_name=CACHE_ENV, default=False)
 
 
-def resolve_smoke_cache_path(root: Path, value: Optional[str]) -> Path:
+def resolve_smoke_cache_path(root: Path, value: str | None) -> Path:
     """Resolve the CLI smoke cache file path."""
     return workflow_cache.resolve_cache_path(
         root=root,
@@ -62,7 +59,7 @@ def resolve_smoke_cache_path(root: Path, value: Optional[str]) -> Path:
     )
 
 
-def load_smoke_cache(path: Optional[Path]) -> Dict[str, object]:
+def load_smoke_cache(path: Path | None) -> dict[str, object]:
     """Load CLI smoke cache entries."""
     return workflow_cache.load_cache_entries(path, expected_version=CACHE_VERSION)
 
@@ -72,12 +69,12 @@ def cache_entry_key(entry: CliEntry) -> str:
     return entry.command
 
 
-def cache_hit(entries: Optional[dict], *, key: str, fingerprint: Optional[str]) -> bool:
+def cache_hit(entries: dict | None, *, key: str, fingerprint: str | None) -> bool:
     """Return whether one CLI smoke cache entry is fresh."""
     return workflow_cache.cache_entry_matches_fingerprint(entries or {}, key, fingerprint)
 
 
-def entry_fingerprint(entry: CliEntry, root: Path) -> Optional[str]:
+def entry_fingerprint(entry: CliEntry, root: Path) -> str | None:
     """Compute a fingerprint for one CLI entry and runtime environment."""
     source_path = _entry_source_path(entry, root)
     if source_path is None or not source_path.is_file():
@@ -91,8 +88,8 @@ def entry_fingerprint(entry: CliEntry, root: Path) -> Optional[str]:
 
 def update_smoke_cache(
     *,
-    cache_path: Optional[Path],
-    cache_entries: Optional[dict],
+    cache_path: Path | None,
+    cache_entries: dict | None,
     timings: Iterable[dict],
 ) -> None:
     """Persist successful CLI smoke fingerprints."""
@@ -131,7 +128,7 @@ def _environment_fingerprint(root: Path) -> str:
     return _ENV_FINGERPRINT
 
 
-def _path_tokens(root: Path, paths: Iterable[Path]) -> Tuple[str, ...]:
+def _path_tokens(root: Path, paths: Iterable[Path]) -> tuple[str, ...]:
     tokens = []
     for path in paths:
         token = path_stat_token(path, label=_path_label(root, path))
@@ -147,7 +144,7 @@ def _path_label(root: Path, path: Path) -> str:
         return path.as_posix()
 
 
-def _existing_path_tokens(root: Path, paths: Iterable[str]) -> Tuple[str, ...]:
+def _existing_path_tokens(root: Path, paths: Iterable[str]) -> tuple[str, ...]:
     tokens = []
     for rel in paths:
         token = path_stat_token(root / rel, label=rel)
@@ -156,7 +153,7 @@ def _existing_path_tokens(root: Path, paths: Iterable[str]) -> Tuple[str, ...]:
     return tuple(tokens)
 
 
-def _entry_source_path(entry: CliEntry, root: Path) -> Optional[Path]:
+def _entry_source_path(entry: CliEntry, root: Path) -> Path | None:
     if entry.source == 'di_effect_cli.doctor':
         package_path = package_module_path(CLI_PACKAGE, root)
         return package_path / 'doctor' / '__main__.py'

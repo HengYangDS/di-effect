@@ -10,10 +10,8 @@ Boundary: Does not execute plans or mutate runtime state.
 # ============================================================================
 
 import sys
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Optional
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_stdlib.config.loaders.formats.json.parse import parse_json_mapping
@@ -23,7 +21,7 @@ from di_effect_stdlib.config.loaders.formats.json.parse import parse_json_mappin
 # ============================================================================
 
 
-def filter_plans(plans: Iterable[dict], filter_value: Optional[str]) -> List[dict]:
+def filter_plans(plans: Iterable[dict], filter_value: str | None) -> list[dict]:
     """Filter plan snapshots by status."""
     if filter_value is None:
         return list(plans)

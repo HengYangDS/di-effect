@@ -5,8 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
-from typing import Union
 
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.repo.runtime.artifacts.writing._payloads import _write_artifact_payload
@@ -19,7 +17,7 @@ from di_effect_tooling.repo.runtime.artifacts.writing._payloads import _write_pa
 
 
 def write_text_path(
-    path: Union[str, Path],
+    path: str | Path,
     payload: str,
     *,
     encoding: str = 'utf-8',
@@ -39,7 +37,7 @@ def write_text_path(
 
 def write_text_output(
     root: Path,
-    output_path: Union[str, Path],
+    output_path: str | Path,
     payload: str,
     *,
     encoding: str = 'utf-8',
@@ -59,14 +57,14 @@ def write_text_output(
 
 
 def write_text_artifact(
-    artifact_dir: Optional[Path],
-    filename: Union[str, Path],
+    artifact_dir: Path | None,
+    filename: str | Path,
     payload: str,
     *,
     encoding: str = 'utf-8',
     newline: str = '\n',
     ensure_parent: bool = True,
-) -> Optional[Path]:
+) -> Path | None:
     """Write one text artifact and return its path."""
     return _write_artifact_payload(
         artifact_dir,

@@ -4,9 +4,8 @@
 # Imports
 # ============================================================================
 
+from typing import Protocol
 from typing import TypeVar
-
-from typing_extensions import Protocol
 
 # ============================================================================
 # Types and Constants

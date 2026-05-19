@@ -7,9 +7,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Set
-from typing import Tuple
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.resources.index import ResourceRegistry
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
@@ -26,12 +23,12 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 # ============================================================================
 
 
-def _load_registry_entries(root: Path) -> Set[Tuple[str, str]]:
+def _load_registry_entries(root: Path) -> set[tuple[str, str]]:
     registry_path = root / RESOURCE_LOCATION_REGISTRY_PATH
     if not registry_path.exists():
         raise FileNotFoundError(RESOURCE_LOCATION_REGISTRY_PATH.as_posix())
     registry = ResourceRegistry.load_json(str(registry_path))
-    entries: Set[Tuple[str, str]] = set()
+    entries: set[tuple[str, str]] = set()
     for entry in registry.entries():
         if not entry.pack or not entry.path:
             continue
@@ -43,14 +40,14 @@ def _is_allowed_non_pack(rel: str) -> bool:
     return any(rel.startswith(prefix) for prefix in RESOURCE_LOCATION_ALLOWED_NON_PACK_PREFIXES)
 
 
-def _iter_resource_files(root: Path) -> List[Path]:
+def _iter_resource_files(root: Path) -> list[Path]:
     return sorted(
         iter_repo_paths_by_suffix(root, suffixes=RESOURCE_LOCATION_SUFFIXES),
         key=lambda path: path.as_posix(),
     )
 
 
-def _split_pack_rel(rel: str) -> Tuple[str, str]:
+def _split_pack_rel(rel: str) -> tuple[str, str]:
     rel_path = Path(rel)
     pack_rel = rel_path.relative_to(RESOURCE_LOCATION_PACKS_ROOT)
     parts = pack_rel.parts
@@ -77,7 +74,7 @@ def main() -> int:
             reason=f'resource registry not found: {exc}',
         )
         return 1
-    errors: List[str] = []
+    errors: list[str] = []
     packs_prefix = RESOURCE_LOCATION_PACKS_ROOT.as_posix() + '/'
 
     for path in _iter_resource_files(root):

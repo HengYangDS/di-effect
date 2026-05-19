@@ -10,11 +10,8 @@ Boundary: scans tracked package Python files and emits check reports only; no mu
 # ============================================================================
 
 import ast
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
 
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
 from di_effect_core.runtime.fingerprints.filesystem import append_path_stat_tokens
@@ -55,27 +52,25 @@ CACHE_VERSION = 1
 DEFAULT_CACHE_PATH = Path('var/cache/repo/private_import_boundary.json')
 CACHE_KEY = 'private-import-boundary'
 
+CHANGED_ONLY_OPT = changed_only_option('Check only changed files.')
+BASE_OPT = BASE_SCAN_OPTION
+HEAD_OPT = HEAD_SCAN_OPTION
+
 # ============================================================================
 # CLI
 # ============================================================================
 
 app = typer.Typer(help='Check for private module imports across packages.', add_completion=False)
 
-CHANGED_ONLY_OPT = changed_only_option('Check only changed files.')
-
-BASE_OPT = BASE_SCAN_OPTION
-
-HEAD_OPT = HEAD_SCAN_OPTION
-
 
 @app.command()
 def run(
     ctx: typer.Context,
     changed_only: bool = CHANGED_ONLY_OPT,
-    base: Optional[str] = BASE_OPT,
-    head: Optional[str] = HEAD_OPT,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    base: str | None = BASE_OPT,
+    head: str | None = HEAD_OPT,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the private import boundary check."""
@@ -84,6 +79,46 @@ def run(
 
 # ============================================================================
 # Public API
+# ============================================================================
+
+
+def compute_private_import_boundary_fingerprint(
+    root: Path,
+    *,
+    module_roots: dict[str, Path],
+    target_files: list[Path] | None,
+) -> str | None:
+    """Return a stat fingerprint for private-import boundary inputs."""
+    target_paths = _iter_targets(module_roots, target_files)
+    tokens = [
+        f'{CACHE_KEY}:v{CACHE_VERSION}',
+        'targets:'
+        + (
+            'full'
+            if target_files is None
+            else '\0'.join(
+                sorted(
+                    format_path(path, root, resolve=True, fallback_unresolved=True)
+                    for path in target_paths
+                )
+            )
+        ),
+        'modules:'
+        + '\0'.join(
+            f'{name}:{format_path(path, root, resolve=True, fallback_unresolved=True)}'
+            for name, path in sorted(module_roots.items())
+        ),
+    ]
+    inputs = [Path(__file__).resolve()]
+    inputs.extend(_package_pyproject_paths(module_roots.values()))
+    inputs.extend(target_paths)
+    if not append_path_stat_tokens(tokens, stable_paths(inputs)):
+        return None
+    return fingerprint_tokens(tokens)
+
+
+# ============================================================================
+# Private Helpers
 # ============================================================================
 
 
@@ -123,50 +158,10 @@ def _run_private_import_boundary_check(args: object) -> int:
     )
 
 
-def compute_private_import_boundary_fingerprint(
-    root: Path,
-    *,
-    module_roots: Dict[str, Path],
-    target_files: Optional[List[Path]],
-) -> Optional[str]:
-    """Return a stat fingerprint for private-import boundary inputs."""
-    target_paths = _iter_targets(module_roots, target_files)
-    tokens = [
-        f'{CACHE_KEY}:v{CACHE_VERSION}',
-        'targets:'
-        + (
-            'full'
-            if target_files is None
-            else '\0'.join(
-                sorted(
-                    format_path(path, root, resolve=True, fallback_unresolved=True)
-                    for path in target_paths
-                )
-            )
-        ),
-        'modules:'
-        + '\0'.join(
-            f'{name}:{format_path(path, root, resolve=True, fallback_unresolved=True)}'
-            for name, path in sorted(module_roots.items())
-        ),
-    ]
-    inputs = [Path(__file__).resolve()]
-    inputs.extend(_package_pyproject_paths(module_roots.values()))
-    inputs.extend(target_paths)
-    if not append_path_stat_tokens(tokens, stable_paths(inputs)):
-        return None
-    return fingerprint_tokens(tokens)
-
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
 def _run_private_import_boundary_scan(
     root: Path,
-    package_roots: Dict[str, Path],
-    targets: Optional[List[Path]],
+    package_roots: dict[str, Path],
+    targets: list[Path] | None,
 ) -> int:
     violations = _collect_violations(package_roots, targets)
     return emit_issue_check_outcome(
@@ -179,16 +174,14 @@ def _run_private_import_boundary_scan(
     )
 
 
-def _resolve_package_roots(root: Path) -> Optional[Dict[str, Path]]:
+def _resolve_package_roots(root: Path) -> dict[str, Path] | None:
     packages = collect_package_records_or_emit_check_error(CHECK_TITLE, root=root)
     if packages is None:
         return None
     return dict(package_module_roots(packages))
 
 
-def _resolve_target_files(
-    root: Path, *, base: Optional[str], head: Optional[str]
-) -> Optional[List[Path]]:
+def _resolve_target_files(root: Path, *, base: str | None, head: str | None) -> list[Path] | None:
     changed = git_changed_files(root, base, head)
     if changed is None:
         emit_check_notice(
@@ -214,12 +207,12 @@ def _has_private_segment(module: str) -> bool:
     return any(part.startswith('_') and not part.startswith('__') for part in parts[1:])
 
 
-def _import_target_root(module: str, module_roots: Dict[str, Path]) -> Optional[str]:
+def _import_target_root(module: str, module_roots: dict[str, Path]) -> str | None:
     head = module.split('.', 1)[0]
     return head if head in module_roots else None
 
 
-def _resolve_importer_root(path: Path, module_roots: Dict[str, Path]) -> Optional[str]:
+def _resolve_importer_root(path: Path, module_roots: dict[str, Path]) -> str | None:
     for module_root, module_path in module_roots.items():
         try:
             path.relative_to(module_path)
@@ -229,10 +222,10 @@ def _resolve_importer_root(path: Path, module_roots: Dict[str, Path]) -> Optiona
     return None
 
 
-def _iter_targets(module_roots: Dict[str, Path], target_files: Optional[List[Path]]) -> List[Path]:
+def _iter_targets(module_roots: dict[str, Path], target_files: list[Path] | None) -> list[Path]:
     if target_files is not None:
         return target_files
-    targets: List[Path] = []
+    targets: list[Path] = []
     for module_path in module_roots.values():
         for path in iter_repo_paths_by_suffix(module_path, suffixes=['.py']):
             if path.is_file():
@@ -240,8 +233,8 @@ def _iter_targets(module_roots: Dict[str, Path], target_files: Optional[List[Pat
     return targets
 
 
-def _package_pyproject_paths(module_paths: Iterable[Path]) -> List[Path]:
-    paths: List[Path] = []
+def _package_pyproject_paths(module_paths: Iterable[Path]) -> list[Path]:
+    paths: list[Path] = []
     for module_path in module_paths:
         package_dir = module_path.parent.parent
         pyproject_path = package_dir / 'pyproject.toml'
@@ -251,9 +244,9 @@ def _package_pyproject_paths(module_paths: Iterable[Path]) -> List[Path]:
 
 
 def _collect_violations(
-    module_roots: Dict[str, Path], target_files: Optional[List[Path]]
-) -> List[tuple]:
-    offenders: List[tuple] = []
+    module_roots: dict[str, Path], target_files: list[Path] | None
+) -> list[tuple]:
+    offenders: list[tuple] = []
     for path in _iter_targets(module_roots, target_files):
         importer_root = _resolve_importer_root(path, module_roots)
         if not importer_root:
@@ -264,7 +257,7 @@ def _collect_violations(
         except SyntaxError as exc:
             offenders.append((path, [f'Parse error: {exc.msg} (line {exc.lineno})']))
             continue
-        issues: List[str] = []
+        issues: list[str] = []
         for target in iter_import_targets(tree, include_private_from_aliases=True):
             if not _has_private_segment(target.module):
                 continue

@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Set
-
 from di_effect_tooling.repo.openspec_change.model.proposal_contract.model import (
     ProposalCapabilityEntry,
 )
@@ -19,7 +17,7 @@ from di_effect_tooling.repo.openspec_change.routing.entries.model import _RouteR
 def normalize_capability(
     entry: ProposalCapabilityEntry,
     *,
-    live_capabilities: Set[str],
+    live_capabilities: set[str],
 ) -> _RouteResolution:
     """Resolve one capability entry by exact live capability name only."""
     candidate = str(entry.capability or '').strip()

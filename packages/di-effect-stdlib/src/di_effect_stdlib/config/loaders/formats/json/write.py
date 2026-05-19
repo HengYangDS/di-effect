@@ -4,11 +4,9 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Callable
-from typing import Mapping
-from typing import Optional
-from typing import Union
 
 from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_document
@@ -21,18 +19,18 @@ from di_effect_stdlib.io.text import open_text
 
 
 def write_json_document(  # noqa: PLR0913
-    path: Union[str, Path],
+    path: str | Path,
     payload: object,
     *,
-    indent: Optional[int] = 2,
+    indent: int | None = 2,
     ensure_ascii: bool = True,
     sort_keys: bool = False,
-    default: Optional[Callable[[object], object]] = None,
+    default: Callable[[object], object] | None = None,
     encoding: str = DEFAULT_ENCODING,
     newline: str = '\n',
     mode: str = 'w',
     ensure_parent: bool = False,
-    dump_json_document_fn: Optional[Callable[..., str]] = None,
+    dump_json_document_fn: Callable[..., str] | None = None,
 ) -> None:
     """Write one JSON document with a trailing newline."""
     render_document = dump_json_document if dump_json_document_fn is None else dump_json_document_fn
@@ -56,18 +54,18 @@ def write_json_document(  # noqa: PLR0913
 
 
 def write_json_mapping(  # noqa: PLR0913
-    path: Union[str, Path],
+    path: str | Path,
     payload: Mapping[str, object],
     *,
-    indent: Optional[int] = 2,
+    indent: int | None = 2,
     ensure_ascii: bool = True,
     sort_keys: bool = True,
-    default: Optional[Callable[[object], object]] = None,
+    default: Callable[[object], object] | None = None,
     encoding: str = DEFAULT_ENCODING,
     newline: str = '\n',
     mode: str = 'w',
     ensure_parent: bool = False,
-    dump_json_mapping_fn: Optional[Callable[..., str]] = None,
+    dump_json_mapping_fn: Callable[..., str] | None = None,
 ) -> None:
     """Write one top-level JSON mapping with a trailing newline."""
     render_mapping = dump_json_mapping if dump_json_mapping_fn is None else dump_json_mapping_fn

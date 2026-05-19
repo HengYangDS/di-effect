@@ -9,13 +9,10 @@ Boundary: Pure selection logic only; no CLI output, observation gating, or mutat
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from inspect import Parameter
 from inspect import signature
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from di_effect_cli.control_plane.state.analysis.awareness.model import (
     coordination_action_is_actionable_for_agent,
@@ -56,18 +53,18 @@ _FOCUS_OVERRIDE_ACTION_KINDS = {
 
 
 def prioritize_focus_candidate_with_selector(
-    candidate: Optional[Dict[str, object]],
+    candidate: dict[str, object] | None,
     *,
-    snapshot: Optional[object],
-    awareness: Dict[str, object],
-    tasks: Dict[str, Dict[str, object]],
-    leases: Dict[str, Dict[str, object]],
+    snapshot: object | None,
+    awareness: dict[str, object],
+    tasks: dict[str, dict[str, object]],
+    leases: dict[str, dict[str, object]],
     include_stale: bool,
     avoid_overlap: bool,
-    score_config: Dict[str, object],
+    score_config: dict[str, object],
     agent_id: str,
-    select_candidate_fn: Callable[..., Optional[Dict[str, object]]],
-) -> Optional[Dict[str, object]]:
+    select_candidate_fn: Callable[..., dict[str, object] | None],
+) -> dict[str, object] | None:
     """Return one focus candidate after coordination-priority overrides are applied."""
     if not str(agent_id or '').strip():
         return dict(candidate) if isinstance(candidate, dict) else candidate
@@ -127,10 +124,10 @@ def prioritize_focus_candidate_with_selector(
 
 
 def focus_coordination_summary(
-    actions: List[Dict[str, object]],
+    actions: list[dict[str, object]],
     *,
     overridden: bool,
-    priority_kinds: List[str],
+    priority_kinds: list[str],
 ) -> str:
     """Return one stable summary for coordination-driven focus priority."""
     prefix = 'coordination override' if overridden else 'coordination priority'
@@ -142,15 +139,15 @@ def focus_coordination_summary(
 
 
 def focus_coordination_actions(
-    awareness: Dict[str, object],
+    awareness: dict[str, object],
     *,
     agent_id: str,
     task_id: str = '',
-) -> List[Dict[str, object]]:
+) -> list[dict[str, object]]:
     """Return coordination actions relevant to one agent and optional task."""
     agent_token = str(agent_id or '').strip()
     task_token = str(task_id or '').strip()
-    actions: List[Dict[str, object]] = []
+    actions: list[dict[str, object]] = []
     for action in _dict_items(awareness.get('coordination_actions')):
         agent_ids = list_tokens(action.get('agent_ids'))
         if agent_token and agent_token not in agent_ids:
@@ -179,7 +176,7 @@ def focus_coordination_actions(
 # ============================================================================
 
 
-def _dict_items(value: object) -> List[Dict[str, object]]:
+def _dict_items(value: object) -> list[dict[str, object]]:
     """Return dictionary items from one dynamic JSON-like list."""
     if not isinstance(value, list):
         return []
@@ -190,7 +187,7 @@ def _dict_items(value: object) -> List[Dict[str, object]]:
     ]
 
 
-def _focus_priority_label(priority_kinds: List[str]) -> str:
+def _focus_priority_label(priority_kinds: list[str]) -> str:
     """Return the summary label for one set of fallback coordination priorities."""
     if 'break-glass' in priority_kinds and 'closeout-gap' in priority_kinds:
         return 'tail close'
@@ -202,20 +199,20 @@ def _focus_priority_label(priority_kinds: List[str]) -> str:
 
 
 def _focus_priority_task_ids(
-    actions: List[Dict[str, object]],
+    actions: list[dict[str, object]],
     *,
     agent_id: str,
-) -> List[str]:
+) -> list[str]:
     return list(_focus_priority_task_kinds(actions, agent_id=agent_id))
 
 
 def _focus_priority_task_kinds(
-    actions: List[Dict[str, object]],
+    actions: list[dict[str, object]],
     *,
     agent_id: str,
-) -> Dict[str, List[str]]:
-    task_ids: List[str] = []
-    task_kinds: Dict[str, List[str]] = {}
+) -> dict[str, list[str]]:
+    task_ids: list[str] = []
+    task_kinds: dict[str, list[str]] = {}
     for action in actions:
         kind = str(action.get('kind') or '').strip()
         reclaimable_claim = coordination_action_takeover_allowed(action, agent_id=agent_id)
@@ -235,7 +232,7 @@ def _focus_priority_task_kinds(
 
 
 def _coordination_action_claim_rank(
-    action: Dict[str, object],
+    action: dict[str, object],
     *,
     agent_id: str,
 ) -> int:
@@ -251,7 +248,7 @@ def _coordination_action_claim_rank(
 
 
 def _coordination_action_claimed_by_other(
-    action: Dict[str, object],
+    action: dict[str, object],
     *,
     agent_id: str,
 ) -> bool:
@@ -259,20 +256,20 @@ def _coordination_action_claimed_by_other(
 
 
 def _priority_subset_candidate(  # noqa: PLR0913
-    candidate: Optional[Dict[str, object]],
+    candidate: dict[str, object] | None,
     *,
-    priority_task_ids: List[str],
-    priority_task_kinds: Dict[str, List[str]],
-    tasks: Dict[str, Dict[str, object]],
-    leases: Dict[str, Dict[str, object]],
-    task_executions: Optional[Dict[str, Dict[str, object]]],
-    root: Optional[Path],
-    handoffs_dir: Optional[Path],
+    priority_task_ids: list[str],
+    priority_task_kinds: dict[str, list[str]],
+    tasks: dict[str, dict[str, object]],
+    leases: dict[str, dict[str, object]],
+    task_executions: dict[str, dict[str, object]] | None,
+    root: Path | None,
+    handoffs_dir: Path | None,
     include_stale: bool,
     avoid_overlap: bool,
-    score_config: Dict[str, object],
-    select_candidate_fn: Callable[..., Optional[Dict[str, object]]],
-) -> Optional[Dict[str, object]]:
+    score_config: dict[str, object],
+    select_candidate_fn: Callable[..., dict[str, object] | None],
+) -> dict[str, object] | None:
     payload = dict(candidate) if isinstance(candidate, dict) else None
     if not priority_task_ids:
         return payload
@@ -343,11 +340,11 @@ def _priority_subset_candidate(  # noqa: PLR0913
 
 def _direct_priority_candidate(
     *,
-    priority_task_ids: List[str],
-    priority_task_kinds: Dict[str, List[str]],
-    tasks: Dict[str, Dict[str, object]],
-    leases: Dict[str, Dict[str, object]],
-) -> Optional[Dict[str, object]]:
+    priority_task_ids: list[str],
+    priority_task_kinds: dict[str, list[str]],
+    tasks: dict[str, dict[str, object]],
+    leases: dict[str, dict[str, object]],
+) -> dict[str, object] | None:
     """Return one synthetic candidate when priority routing targets score-ineligible debt."""
     for task_id in priority_task_ids:
         task = tasks.get(task_id)
@@ -371,11 +368,11 @@ def _direct_priority_candidate(
 
 
 def _attach_task_convergence_profile(
-    candidate: Optional[Dict[str, object]],
+    candidate: dict[str, object] | None,
     *,
-    snapshot: Optional[object],
+    snapshot: object | None,
     agent_id: str,
-) -> Optional[Dict[str, object]]:
+) -> dict[str, object] | None:
     """Attach the canonical task convergence profile to the selected candidate."""
     if not isinstance(candidate, dict):
         return candidate
@@ -393,17 +390,17 @@ def _attach_task_convergence_profile(
     return payload
 
 
-def _focus_priority_reason(priority_kinds: List[str]) -> str:
+def _focus_priority_reason(priority_kinds: list[str]) -> str:
     """Return one machine-readable reason string for a priority-routed candidate."""
     label = _focus_priority_label(priority_kinds)
     return f'{label} debt' if label else 'coordination priority'
 
 
 def _tail_close_priority_task_kinds(
-    entries: List[Dict[str, object]],
-) -> Dict[str, List[str]]:
-    task_kinds: Dict[str, List[str]] = {}
-    task_ids: List[str] = []
+    entries: list[dict[str, object]],
+) -> dict[str, list[str]]:
+    task_kinds: dict[str, list[str]] = {}
+    task_ids: list[str] = []
     for entry in entries:
         task_id = str(entry.get('task_id') or '').strip()
         if not task_id:
@@ -419,9 +416,9 @@ def _tail_close_priority_task_kinds(
 
 
 def _priority_kinds_for_task(
-    priority_task_kinds: Dict[str, List[str]],
+    priority_task_kinds: dict[str, list[str]],
     task_id: str,
-) -> List[str]:
+) -> list[str]:
     return [
         str(kind).strip()
         for kind in list(priority_task_kinds.get(str(task_id or '').strip()) or [])
@@ -430,11 +427,11 @@ def _priority_kinds_for_task(
 
 
 def _merge_priority_task_kinds(
-    candidate: Optional[Dict[str, object]],
+    candidate: dict[str, object] | None,
     *,
     task_id: str,
-    task_kinds: List[str],
-) -> List[str]:
+    task_kinds: list[str],
+) -> list[str]:
     merged = []
     if (
         isinstance(candidate, dict)
@@ -445,11 +442,11 @@ def _merge_priority_task_kinds(
 
 
 def _merge_task_priority_ids(
-    candidate: Optional[Dict[str, object]],
+    candidate: dict[str, object] | None,
     *,
     current_task_id: str,
-    priority_task_ids: List[str],
-) -> List[str]:
+    priority_task_ids: list[str],
+) -> list[str]:
     merged = []
     if (
         isinstance(candidate, dict)
@@ -460,19 +457,19 @@ def _merge_task_priority_ids(
 
 
 def _select_candidate_with_task_executions(
-    select_candidate_fn: Callable[..., Optional[Dict[str, object]]],
-    tasks: Dict[str, Dict[str, object]],
-    leases: Dict[str, Dict[str, object]],
+    select_candidate_fn: Callable[..., dict[str, object] | None],
+    tasks: dict[str, dict[str, object]],
+    leases: dict[str, dict[str, object]],
     *,
-    task_executions: Optional[Dict[str, Dict[str, object]]],
-    root: Optional[Path],
-    handoffs_dir: Optional[Path],
+    task_executions: dict[str, dict[str, object]] | None,
+    root: Path | None,
+    handoffs_dir: Path | None,
     include_stale: bool,
     avoid_overlap: bool,
-    score_config: Dict[str, object],
-) -> Optional[Dict[str, object]]:
+    score_config: dict[str, object],
+) -> dict[str, object] | None:
     """Call the injected selector with execution facts only when it supports them."""
-    kwargs: Dict[str, object] = {
+    kwargs: dict[str, object] = {
         'include_stale': include_stale,
         'avoid_overlap': avoid_overlap,
         'score_config': score_config,

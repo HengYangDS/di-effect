@@ -7,8 +7,6 @@
 import shutil
 import tempfile
 from pathlib import Path
-from typing import Dict
-from typing import Optional
 
 from di_effect_data.artifacts.snapshots.data_map import build_data_map_snapshot
 from di_effect_data.io.runtime.execution.pipeline import run_pipeline_with_io
@@ -37,9 +35,9 @@ from examples.quant_scenarios._fundamental_pit.runtime.sqlite import _bootstrap_
 
 def run_a_share_fundamental_pit(
     *,
-    base_dir: Optional[Path] = None,
+    base_dir: Path | None = None,
     keep_artifacts: bool = False,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Run the fundamental PIT pipeline and return the execution payload."""
     if base_dir is None:
         tmpdir = tempfile.mkdtemp()
@@ -145,6 +143,6 @@ def run_a_share_fundamental_pit(
             shutil.rmtree(str(base_dir), ignore_errors=True)
 
 
-def build_a_share_fundamental_payload() -> Dict[str, object]:
+def build_a_share_fundamental_payload() -> dict[str, object]:
     """Build the demo payload for the fundamental PIT example."""
     return run_a_share_fundamental_pit()

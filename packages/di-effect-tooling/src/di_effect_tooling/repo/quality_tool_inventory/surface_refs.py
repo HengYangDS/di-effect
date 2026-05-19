@@ -5,8 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
-from typing import Set
 
 from ._surface_core import _clean_token
 from ._surface_core import _extract_repo_refs
@@ -24,9 +22,9 @@ from .surface_paths import resolve_repo_surface_path
 def extract_repo_residue_refs(
     value: str,
     *,
-    root: Optional[Path] = None,
-    known_paths: Optional[Set[str]] = None,
-) -> Set[str]:
+    root: Path | None = None,
+    known_paths: set[str] | None = None,
+) -> set[str]:
     """Extract repo-relative residue paths from one text payload."""
     text = _clean_token(value)
     if not text:
@@ -58,9 +56,9 @@ def extract_repo_residue_refs(
 def extract_repo_surface_refs(
     value: str,
     *,
-    root: Optional[Path] = None,
-    known_paths: Optional[Set[str]] = None,
-) -> Set[str]:
+    root: Path | None = None,
+    known_paths: set[str] | None = None,
+) -> set[str]:
     """Extract canonical repo surface paths from one text payload."""
     text = _clean_token(value)
     if not text:
@@ -97,8 +95,8 @@ def extract_repo_surface_refs(
 def _resolve_repo_residue_ref(
     token: str,
     *,
-    known_paths: Optional[Set[str]],
-    root: Optional[Path],
+    known_paths: set[str] | None,
+    root: Path | None,
 ) -> str:
     del root
     return resolve_repo_residue_path(token, known_paths=known_paths)

@@ -10,10 +10,6 @@ Boundary: Pure read-model derivation only; no persistence or side effects.
 # ============================================================================
 
 from typing import Any
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_contracts.repo.events.lease import is_lease_release_event_type
 from di_effect_contracts.repo.events.rows import event_text
@@ -56,13 +52,13 @@ _NOTE_CONTAINS_SIGNALS = (
 
 
 def build_state_projection(
-    tasks: Dict[str, Dict[str, Any]],
-    leases: Dict[str, Dict[str, Any]],
-    events: List[Dict[str, Any]],
-) -> Dict[str, Dict[str, Any]]:
+    tasks: dict[str, dict[str, Any]],
+    leases: dict[str, dict[str, Any]],
+    events: list[dict[str, Any]],
+) -> dict[str, dict[str, Any]]:
     """Project task states for each task."""
     signals_by_task = _collect_signals(events)
-    projected: Dict[str, Dict[str, Any]] = {}
+    projected: dict[str, dict[str, Any]] = {}
     for task_id in sorted(tasks):
         task = tasks[task_id]
         lease = leases.get(task_id)
@@ -84,7 +80,7 @@ def build_state_projection(
     return projected
 
 
-def state_projection_counts(projection: Dict[str, Dict[str, Any]]) -> Dict[str, int]:
+def state_projection_counts(projection: dict[str, dict[str, Any]]) -> dict[str, int]:
     """Return counts by projected task state."""
     counts = dict.fromkeys(STATE_PROJECTION_ORDER, 0)
     for entry in projection.values():
@@ -95,11 +91,11 @@ def state_projection_counts(projection: Dict[str, Dict[str, Any]]) -> Dict[str, 
 
 
 def state_projection_warnings(
-    tasks: Dict[str, Dict[str, Any]],
-    projection: Dict[str, Dict[str, Any]],
-) -> List[str]:
+    tasks: dict[str, dict[str, Any]],
+    projection: dict[str, dict[str, Any]],
+) -> list[str]:
     """Return warnings derived from task-state projection."""
-    warnings: List[str] = []
+    warnings: list[str] = []
     for task_id in sorted(projection):
         task_projection = projection[task_id]
         state = str(task_projection.get('state') or '')
@@ -126,12 +122,12 @@ def state_projection_warnings(
 
 
 def _project_task_state(
-    task: Dict[str, Any],
-    lease: Optional[Dict[str, Any]],
-    signals: Dict[str, bool],
+    task: dict[str, Any],
+    lease: dict[str, Any] | None,
+    signals: dict[str, bool],
     *,
-    blocked_dependencies: List[str],
-) -> Tuple[str, str, List[str]]:
+    blocked_dependencies: list[str],
+) -> tuple[str, str, list[str]]:
     status = str(task.get('status') or 'next')
     missing_fields = _missing_contract_fields(task)
     priority_state = _project_priority_task_state(
@@ -153,10 +149,10 @@ def _project_task_state(
 def _project_priority_task_state(
     *,
     status: str,
-    signals: Dict[str, bool],
-    blocked_dependencies: List[str],
-    missing_fields: List[str],
-) -> Optional[Tuple[str, str]]:
+    signals: dict[str, bool],
+    blocked_dependencies: list[str],
+    missing_fields: list[str],
+) -> tuple[str, str] | None:
     state_rules = (
         (bool(signals.get('learned')), 'learned', 'learned signal observed'),
         (
@@ -189,7 +185,7 @@ def _project_execution_task_state(
     *,
     status: str,
     has_active_lease: bool,
-) -> Tuple[str, str]:
+) -> tuple[str, str]:
     if has_active_lease and status == 'next':
         return 'leased', 'active lease on next task'
     if has_active_lease:
@@ -199,8 +195,8 @@ def _project_execution_task_state(
     return 'ready', 'task contract complete and ready'
 
 
-def _missing_contract_fields(task: Dict[str, Any]) -> List[str]:
-    missing: List[str] = []
+def _missing_contract_fields(task: dict[str, Any]) -> list[str]:
+    missing: list[str] = []
     for field in _REQUIRED_CONTRACT_FIELDS:
         value = task.get(field)
         if field == 'acceptance':
@@ -213,10 +209,10 @@ def _missing_contract_fields(task: Dict[str, Any]) -> List[str]:
 
 
 def _unresolved_dependency_ids(
-    task: Dict[str, Any],
-    tasks: Dict[str, Dict[str, Any]],
-) -> List[str]:
-    blocked: List[str] = []
+    task: dict[str, Any],
+    tasks: dict[str, dict[str, Any]],
+) -> list[str]:
+    blocked: list[str] = []
     for dependency_id in task.get('depends_on_task_ids') or []:
         dependency_task = tasks.get(str(dependency_id)) or {}
         dependency_status = str(dependency_task.get('status') or 'missing').strip() or 'missing'
@@ -226,8 +222,8 @@ def _unresolved_dependency_ids(
     return blocked
 
 
-def _collect_signals(events: List[Dict[str, Any]]) -> Dict[str, Dict[str, bool]]:
-    signals_by_task: Dict[str, Dict[str, bool]] = {}
+def _collect_signals(events: list[dict[str, Any]]) -> dict[str, dict[str, bool]]:
+    signals_by_task: dict[str, dict[str, bool]] = {}
     for event in events:
         task_id, event_type = _event_signal_identity(event)
         if not task_id or not event_type:
@@ -248,7 +244,7 @@ def _collect_signals(events: List[Dict[str, Any]]) -> Dict[str, Dict[str, bool]]
     return signals_by_task
 
 
-def _event_signal_identity(event: Dict[str, Any]) -> Tuple[str, str]:
+def _event_signal_identity(event: dict[str, Any]) -> tuple[str, str]:
     return (
         event_text(event, 'task_id').strip(),
         event_text(event, 'type').strip(),
@@ -256,9 +252,9 @@ def _event_signal_identity(event: Dict[str, Any]) -> Tuple[str, str]:
 
 
 def _apply_structured_event_signals(
-    signal: Dict[str, bool],
+    signal: dict[str, bool],
     *,
-    event: Dict[str, Any],
+    event: dict[str, Any],
     event_type: str,
     result: str,
 ) -> None:
@@ -277,7 +273,7 @@ def _apply_structured_event_signals(
 
 
 def _is_done_lease_release_event(
-    event: Dict[str, Any],
+    event: dict[str, Any],
     *,
     event_type: str,
 ) -> bool:
@@ -287,7 +283,7 @@ def _is_done_lease_release_event(
 
 
 def _apply_note_event_signals(
-    signal: Dict[str, bool],
+    signal: dict[str, bool],
     *,
     message: str,
 ) -> None:
@@ -298,7 +294,7 @@ def _apply_note_event_signals(
 
 
 def _apply_note_prefix_signals(
-    signal: Dict[str, bool],
+    signal: dict[str, bool],
     *,
     message: str,
 ) -> None:
@@ -308,7 +304,7 @@ def _apply_note_prefix_signals(
 
 
 def _apply_note_contains_signals(
-    signal: Dict[str, bool],
+    signal: dict[str, bool],
     *,
     message: str,
 ) -> None:
@@ -317,7 +313,7 @@ def _apply_note_contains_signals(
             signal[signal_name] = True
 
 
-def _empty_signals() -> Dict[str, bool]:
+def _empty_signals() -> dict[str, bool]:
     return {
         'validating': False,
         'review_required': False,

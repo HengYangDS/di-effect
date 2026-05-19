@@ -9,11 +9,8 @@ Boundary: authority/binding semantics only; raw env tokens and values live in pr
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import MutableMapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
+from collections.abc import MutableMapping
 
 import di_effect_tooling.process.control_plane_env as control_plane_env
 
@@ -22,7 +19,7 @@ import di_effect_tooling.process.control_plane_env as control_plane_env
 # ============================================================================
 
 
-def governance_facts_binding_env(manifest_path: object) -> Dict[str, str]:
+def governance_facts_binding_env(manifest_path: object) -> dict[str, str]:
     """Return canonical governance-facts transport bindings for one manifest path."""
     manifest_token = _normalized_token(manifest_path)
     if not manifest_token:
@@ -39,7 +36,7 @@ def governance_facts_authoritative(
     *,
     authority: object = None,
     governance_facts_manifest: object = None,
-    env: Optional[Mapping[str, str]] = None,
+    env: Mapping[str, str] | None = None,
 ) -> bool:
     """Return whether governance facts currently own changed-scope authority."""
     authority_token, manifest_token = _resolve_changed_scope_authority_inputs(
@@ -54,7 +51,7 @@ def governance_facts_authoritative(
 
 
 def governance_facts_authority_required(
-    env: Optional[Mapping[str, str]] = None,
+    env: Mapping[str, str] | None = None,
 ) -> bool:
     """Return whether the env requires governance-facts as changed-scope authority."""
     return (
@@ -67,7 +64,7 @@ def canonical_changed_scope_authority(
     *,
     authority: object = None,
     governance_facts_manifest: object = None,
-    env: Optional[Mapping[str, str]] = None,
+    env: Mapping[str, str] | None = None,
 ) -> str:
     """Return the canonical changed-scope authority token for one binding set."""
     authority_token, manifest_token = _resolve_changed_scope_authority_inputs(
@@ -99,8 +96,8 @@ def _resolve_changed_scope_authority_inputs(
     *,
     authority: object,
     governance_facts_manifest: object,
-    env: Optional[Mapping[str, str]],
-) -> Tuple[str, str]:
+    env: Mapping[str, str] | None,
+) -> tuple[str, str]:
     authority_token = _normalized_token(authority)
     manifest_token = _normalized_token(governance_facts_manifest)
     if authority is None:

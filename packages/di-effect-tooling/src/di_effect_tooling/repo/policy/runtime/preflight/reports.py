@@ -9,9 +9,8 @@ Boundary: Report cache probing only; concrete report construction stays in repor
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Sequence
 
 import di_effect_tooling.repo.compliance.reporting.format_migration_cache as format_migration_cache
 from di_effect_tooling.cli.runtime_support.cache import load_cache_entries
@@ -36,7 +35,7 @@ _FORMAT_MIGRATION_CACHE_BINDING = PreflightCacheBindingSpec.from_authority(forma
 def format_migration_report_preflight_cache_hit(
     root: Path,
     step: dict,
-    step_env: Dict[str, str],
+    step_env: dict[str, str],
 ) -> bool:
     """Return whether format-migration report generation can be skipped from cache."""
     command = step_command(step)

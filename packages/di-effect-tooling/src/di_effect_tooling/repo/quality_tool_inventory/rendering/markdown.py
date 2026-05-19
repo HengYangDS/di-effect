@@ -4,12 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
-from typing import Union
+from collections.abc import Callable
 from typing import cast
 
 from di_effect_core.normalize.numbers import normalize_int
@@ -28,18 +23,18 @@ from di_effect_tooling.repo.tool_stack.runtime_surface import TOOL_STACK_LAUNCHE
 # Types and Constants
 # ============================================================================
 
-Selector = Union[str, Callable[[Dict[str, object]], object]]
-MetricSpec = Tuple[str, str, str]
-ColumnSpec = Tuple[str, str, Selector, str, bool, str]
+Selector = str | Callable[[dict[str, object]], object]
+MetricSpec = tuple[str, str, str]
+ColumnSpec = tuple[str, str, Selector, str, bool, str]
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def render_quality_tool_inventory_markdown(payload: Dict[str, object]) -> str:
+def render_quality_tool_inventory_markdown(payload: dict[str, object]) -> str:
     """Render a quality-tool inventory payload into canonical Markdown."""
-    lines: List[str] = []
+    lines: list[str] = []
     for field, pieces in _SECTIONS:
         if lines:
             lines.extend(['', '---', ''])
@@ -52,8 +47,8 @@ def render_quality_tool_inventory_markdown(payload: Dict[str, object]) -> str:
 # ============================================================================
 
 
-def _select(mapping: Dict[str, object], selector: Optional[Selector]) -> object:
-    selector_fn = cast(Callable[[Dict[str, object]], object], selector)
+def _select(mapping: dict[str, object], selector: Selector | None) -> object:
+    selector_fn = cast(Callable[[dict[str, object]], object], selector)
     return (
         mapping
         if selector is None
@@ -83,7 +78,7 @@ def _detail_token(value: object) -> str:
     )
 
 
-def _detail_selector(*fields: Tuple[str, str, str]) -> Callable[[Dict[str, object]], str]:
+def _detail_selector(*fields: tuple[str, str, str]) -> Callable[[dict[str, object]], str]:
     return lambda row: (
         '; '.join(
             f'{label}={token}'
@@ -99,17 +94,17 @@ def _detail_selector(*fields: Tuple[str, str, str]) -> Callable[[Dict[str, objec
     )
 
 
-def _titled_lines(title: str, body: List[str]) -> List[str]:
+def _titled_lines(title: str, body: list[str]) -> list[str]:
     return [*([title, ''] if title else []), *body]
 
 
 def _render_metrics(
     title: str,
-    summary: Dict[str, object],
-    metrics: Tuple[MetricSpec, ...],
+    summary: dict[str, object],
+    metrics: tuple[MetricSpec, ...],
     *,
     table: bool,
-) -> List[str]:
+) -> list[str]:
     values = [
         (label, _format_value(summary.get(field, 0), kind=metric_kind))
         for label, field, metric_kind in metrics
@@ -126,7 +121,7 @@ def _render_metrics(
     )
 
 
-def _table_lines(rows: List[Dict[str, object]], columns: Tuple[ColumnSpec, ...]) -> List[str]:
+def _table_lines(rows: list[dict[str, object]], columns: tuple[ColumnSpec, ...]) -> list[str]:
     return [
         '| ' + ' | '.join(header for header, *_ in columns) + ' |',
         '| ' + ' | '.join(align for _, align, *_ in columns) + ' |',
@@ -147,15 +142,15 @@ def _table_lines(rows: List[Dict[str, object]], columns: Tuple[ColumnSpec, ...])
     ]
 
 
-def _bullet_lines(value: object, *, code: bool) -> List[str]:
+def _bullet_lines(value: object, *, code: bool) -> list[str]:
     return [('- `{0}`' if code else '- {0}').format(item) for item in string_list(value)]
 
 
-def _count_rows(counts: Dict[str, object], keys: Tuple[str, ...]) -> List[Dict[str, object]]:
+def _count_rows(counts: dict[str, object], keys: tuple[str, ...]) -> list[dict[str, object]]:
     return [{'value': key, 'count': counts.get(key, 0)} for key in keys]
 
 
-def _tool_stack_profile_rows(tool_stacks: Dict[str, object]) -> List[Dict[str, object]]:
+def _tool_stack_profile_rows(tool_stacks: dict[str, object]) -> list[dict[str, object]]:
     return [
         {
             'stack_name': safe_string(stack.get('name')),
@@ -171,7 +166,7 @@ def _tool_stack_profile_rows(tool_stacks: Dict[str, object]) -> List[Dict[str, o
     ]
 
 
-def _justfile_command_rows(justfile: Dict[str, object]) -> List[Dict[str, object]]:
+def _justfile_command_rows(justfile: dict[str, object]) -> list[dict[str, object]]:
     return [
         {
             'name': name,
@@ -188,15 +183,15 @@ def _justfile_command_rows(justfile: Dict[str, object]) -> List[Dict[str, object
 def _render_table(
     title: str,
     rows: object,
-    columns: Tuple[ColumnSpec, ...],
+    columns: tuple[ColumnSpec, ...],
     *,
     skip_empty: bool,
-) -> List[str]:
+) -> list[str]:
     rows = mapping_rows(rows)
     return [] if skip_empty and not rows else _titled_lines(title, _table_lines(rows, columns))
 
 
-def _render_piece(payload: Dict[str, object], piece: Tuple[object, ...]) -> List[str]:
+def _render_piece(payload: dict[str, object], piece: tuple[object, ...]) -> list[str]:
     kind, title = (safe_string(part) for part in piece[:2])
     selector, spec, option = (*piece, None, (), False)[2:5]
     value = _select(payload, selector)
@@ -214,7 +209,7 @@ def _render_piece(payload: Dict[str, object], piece: Tuple[object, ...]) -> List
         return _titled_lines(title, _bullet_lines(value, code=bool(spec)))
     if kind == 'group-lists':
         lines = [title, '']
-        group_selector = cast(Tuple[Tuple[str, Selector], ...], selector)
+        group_selector = cast(tuple[tuple[str, Selector], ...], selector)
         for index, (heading, item_selector) in enumerate(group_selector):
             if index:
                 lines.append('')
@@ -225,9 +220,9 @@ def _render_piece(payload: Dict[str, object], piece: Tuple[object, ...]) -> List
 
 
 def _render_section(
-    payload: Dict[str, object], pieces: Tuple[Tuple[object, ...], ...]
-) -> List[str]:
-    lines: List[str] = []
+    payload: dict[str, object], pieces: tuple[tuple[object, ...], ...]
+) -> list[str]:
+    lines: list[str] = []
     for piece in pieces:
         part = _render_piece(payload, piece)
         if not part:
@@ -242,15 +237,15 @@ def _render_section(
 # Module State
 # ============================================================================
 
-_COUNT_COLUMNS: Tuple[ColumnSpec, ...] = (
+_COUNT_COLUMNS: tuple[ColumnSpec, ...] = (
     ('Value', '---', 'value', 'text', True, ','),
     ('Count', '---:', 'count', 'int', False, ','),
 )
-_SUMMARY_METRICS: Tuple[MetricSpec, ...] = tuple(
+_SUMMARY_METRICS: tuple[MetricSpec, ...] = tuple(
     (label, target, kind)
     for label, target, _source, _path, kind in QUALITY_TOOL_INVENTORY_SUMMARY_METRICS
 )
-_PRINCIPLE_SUMMARY_METRICS: Tuple[MetricSpec, ...] = (
+_PRINCIPLE_SUMMARY_METRICS: tuple[MetricSpec, ...] = (
     ('Principles', 'principle_count', 'int'),
     ('Declared backends', 'declared_backend_count', 'int'),
     ('Active backends', 'active_backend_count', 'int'),
@@ -263,19 +258,19 @@ _PRINCIPLE_SUMMARY_METRICS: Tuple[MetricSpec, ...] = (
     ('Partially covered principles', 'partially_covered_principle_count', 'int'),
     ('Uncovered principles', 'uncovered_principle_count', 'int'),
 )
-_POLICY_MODE_COLUMNS: Tuple[ColumnSpec, ...] = (
+_POLICY_MODE_COLUMNS: tuple[ColumnSpec, ...] = (
     ('Mode', '---', 'mode', 'text', False, ','),
     ('Listed Steps', '---:', 'step_count', 'int', False, ','),
     ('Will Run Steps', '---:', 'will_run_count', 'int', False, ','),
 )
-_POLICY_STEP_COLUMNS: Tuple[ColumnSpec, ...] = (
+_POLICY_STEP_COLUMNS: tuple[ColumnSpec, ...] = (
     ('Label', '---', 'label', 'text', False, ','),
     ('Tool', '---', 'tool', 'text', True, ','),
     ('Will Run Modes', '---', 'modes_will_run', 'join', True, ','),
     ('Requires', '---', 'requires', 'join', True, ','),
     ('Command', '---', 'command', 'join', True, ' '),
 )
-_EXTERNAL_QUALITY_COLUMNS: Tuple[ColumnSpec, ...] = (
+_EXTERNAL_QUALITY_COLUMNS: tuple[ColumnSpec, ...] = (
     ('Tool', '---', 'name', 'text', True, ','),
     ('Category', '---', 'category', 'text', True, ','),
     ('Target', '---', 'target_kind', 'text', True, ','),
@@ -294,7 +289,7 @@ _EXTERNAL_QUALITY_COLUMNS: Tuple[ColumnSpec, ...] = (
         ',',
     ),
 )
-_BACKEND_COLUMNS: Tuple[ColumnSpec, ...] = (
+_BACKEND_COLUMNS: tuple[ColumnSpec, ...] = (
     ('Backend', '---', 'id', 'text', True, ','),
     ('State', '---', 'state', 'text', True, ','),
     ('Principles', '---', 'principle_ids', 'join', True, ','),
@@ -302,7 +297,7 @@ _BACKEND_COLUMNS: Tuple[ColumnSpec, ...] = (
     ('Repo Paths', '---', 'observed_repo_paths', 'join', True, ','),
     ('Exceptions', '---', 'exception_ids', 'join', True, ','),
 )
-_PRINCIPLE_COLUMNS: Tuple[ColumnSpec, ...] = (
+_PRINCIPLE_COLUMNS: tuple[ColumnSpec, ...] = (
     ('Principle', '---', 'id', 'text', True, ','),
     ('Status', '---', 'status', 'text', True, ','),
     ('Coverage', '---:', 'coverage_pct', 'pct', False, ','),
@@ -311,7 +306,7 @@ _PRINCIPLE_COLUMNS: Tuple[ColumnSpec, ...] = (
     ('Excepted', '---', 'excepted_backends', 'join', True, ','),
     ('Missing', '---', 'missing_backends', 'join', True, ','),
 )
-_TOOL_STACK_COLUMNS: Tuple[ColumnSpec, ...] = (
+_TOOL_STACK_COLUMNS: tuple[ColumnSpec, ...] = (
     ('Stack', '---', 'name', 'text', True, ','),
     ('Tier', '---', 'tier', 'text', True, ','),
     ('Proof Lane', '---', 'proof_lane', 'text', True, ','),
@@ -338,7 +333,7 @@ _TOOL_STACK_COLUMNS: Tuple[ColumnSpec, ...] = (
         ',',
     ),
 )
-_DELEGATED_PROFILE_COLUMNS: Tuple[ColumnSpec, ...] = (
+_DELEGATED_PROFILE_COLUMNS: tuple[ColumnSpec, ...] = (
     ('Stack', '---', 'stack_name', 'text', True, ','),
     ('Variant', '---', 'variant', 'text', True, ','),
     ('Target', '---', 'target', 'text', True, ','),
@@ -356,14 +351,14 @@ _DELEGATED_PROFILE_COLUMNS: Tuple[ColumnSpec, ...] = (
         ',',
     ),
 )
-_PRE_COMMIT_COLUMNS: Tuple[ColumnSpec, ...] = (
+_PRE_COMMIT_COLUMNS: tuple[ColumnSpec, ...] = (
     ('Repo', '---', 'repo', 'text', False, ','),
     ('Hook', '---', 'id', 'text', True, ','),
     ('Tool', '---', 'tool', 'text', True, ','),
     ('Stages', '---', 'stages', 'join', True, ','),
     ('Entry', '---', 'entry', 'text', True, ','),
 )
-_JUSTFILE_COLUMNS: Tuple[ColumnSpec, ...] = (
+_JUSTFILE_COLUMNS: tuple[ColumnSpec, ...] = (
     ('Recipe', '---', 'name', 'text', True, ','),
     ('Command', '---', 'command', 'text', True, ','),
     ('Tool', '---', 'tool', 'text', True, ','),

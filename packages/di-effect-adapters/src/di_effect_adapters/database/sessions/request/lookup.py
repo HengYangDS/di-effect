@@ -9,8 +9,6 @@ Boundary: Lookup only; no session lifecycle or lease management.
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 from di_effect_adapters.database.sessions.keys import DEFAULT_CONNECTION_KEY
 from di_effect_adapters.database.sessions.keys import DEFAULT_SESSION_KEY
 from di_effect_core.scope.builder import context_builder
@@ -20,11 +18,11 @@ from di_effect_core.scope.builder import context_builder
 # ============================================================================
 
 
-def get_session(key: str = DEFAULT_SESSION_KEY) -> Optional[object]:
+def get_session(key: str = DEFAULT_SESSION_KEY) -> object | None:
     """Return the current session from the request scope."""
     return context_builder(key).get()
 
 
-def get_connection(key: str = DEFAULT_CONNECTION_KEY) -> Optional[object]:
+def get_connection(key: str = DEFAULT_CONNECTION_KEY) -> object | None:
     """Return the current connection from the request scope."""
     return context_builder(key).get()

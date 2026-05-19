@@ -12,7 +12,6 @@ Boundary: subprocess re-exec plus repo-root detection only; command registration
 import os
 import sys
 from pathlib import Path
-from typing import Optional
 
 from di_effect_tooling.process.commands.argv import build_repo_local_di_effect_command
 from di_effect_tooling.process.commands.execution.run import run_command
@@ -73,7 +72,7 @@ def route_current_checkout(
     module_root: Path,
     *,
     module_name: str = 'di_effect_cli.doctor',
-) -> Optional[int]:
+) -> int | None:
     """Route execution to the current checkout when the imported module came from elsewhere."""
     if repo_root == module_root:
         return None

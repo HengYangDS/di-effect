@@ -9,9 +9,6 @@ Boundary: command binding only; resource behavior lives in catalog, pack, source
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Optional
-
 import di_effect_tooling.repo.resource.catalog.generation.defaults as defaults
 from di_effect_stdlib.resources.paths import SQL_RESOURCE_TYPE
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -123,8 +120,8 @@ def _lock(
     registry: str = REGISTRY_OPTION,
     lock_path: str = LOCK_OPTION,
     release: str = RELEASE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_local_prepared_command(
@@ -138,8 +135,8 @@ def _check(
     registry: str = REGISTRY_OPTION,
     lock_path: str = LOCK_OPTION,
     release: str = RELEASE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_local_prepared_command(
@@ -153,19 +150,19 @@ def _add(
     resource_type: str = ADD_TYPE_OPTION,
     pack: str = ADD_PACK_OPTION,
     scope: str = ADD_SCOPE_OPTION,
-    domain: List[str] = ADD_DOMAIN_OPTION,
-    dialect: Optional[str] = ADD_DIALECT_OPTION,
+    domain: list[str] = ADD_DOMAIN_OPTION,
+    dialect: str | None = ADD_DIALECT_OPTION,
     version: str = ADD_VERSION_OPTION,
-    filename: Optional[str] = ADD_FILENAME_OPTION,
-    content: Optional[str] = ADD_CONTENT_OPTION,
+    filename: str | None = ADD_FILENAME_OPTION,
+    content: str | None = ADD_CONTENT_OPTION,
     overwrite: bool = ADD_OVERWRITE_OPTION,
     no_lock: bool = ADD_NO_LOCK_OPTION,
     packs_root: str = PACKS_ROOT_OPTION,
     registry: str = REGISTRY_OPTION,
     lock_path: str = LOCK_OPTION,
     release: str = RELEASE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_local_prepared_command(
@@ -182,15 +179,15 @@ def _init_pack(
     org: str = INIT_ORG_OPTION,
     version: str = INIT_VERSION_OPTION,
     description: str = INIT_DESCRIPTION_OPTION,
-    types: Optional[List[str]] = INIT_TYPES_OPTION,
-    owners: Optional[List[str]] = INIT_OWNERS_OPTION,
-    tags: Optional[List[str]] = INIT_TAGS_OPTION,
+    types: list[str] | None = INIT_TYPES_OPTION,
+    owners: list[str] | None = INIT_OWNERS_OPTION,
+    tags: list[str] | None = INIT_TAGS_OPTION,
     registry: str = INIT_REGISTRY_OPTION,
     packs_root: str = PACKS_ROOT_OPTION,
     with_metadata: bool = INIT_WITH_METADATA_OPTION,
     overwrite: bool = INIT_OVERWRITE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_local_prepared_command(
@@ -204,14 +201,14 @@ def _metadata(
     ctx: typer.Context,
     uri: str = METADATA_URI_OPTION,
     pack: str = METADATA_PACK_OPTION,
-    path: Optional[str] = METADATA_PATH_OPTION,
-    owner: Optional[str] = METADATA_OWNER_OPTION,
-    tags: Optional[List[str]] = METADATA_TAGS_OPTION,
-    add_tags: Optional[List[str]] = METADATA_ADD_TAGS_OPTION,
-    deprecated: Optional[bool] = METADATA_DEPRECATED_OPTION,
+    path: str | None = METADATA_PATH_OPTION,
+    owner: str | None = METADATA_OWNER_OPTION,
+    tags: list[str] | None = METADATA_TAGS_OPTION,
+    add_tags: list[str] | None = METADATA_ADD_TAGS_OPTION,
+    deprecated: bool | None = METADATA_DEPRECATED_OPTION,
     packs_root: str = PACKS_ROOT_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_local_prepared_command(locals(), runner=run_resource_metadata)
@@ -219,9 +216,9 @@ def _metadata(
 
 def _sources_list(
     ctx: typer.Context,
-    path: Optional[str] = SOURCES_PATH_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    path: str | None = SOURCES_PATH_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_local_prepared_command(locals(), runner=run_resource_sources_list)
@@ -230,14 +227,14 @@ def _sources_list(
 def _sources_add(
     ctx: typer.Context,
     root: str = SOURCES_ROOT_OPTION,
-    name: Optional[str] = SOURCES_NAME_OPTION,
-    path: Optional[str] = SOURCES_PATH_OPTION,
-    mode: Optional[str] = SOURCES_MODE_OPTION,
-    trust: Optional[str] = SOURCES_TRUST_OPTION,
-    readonly: Optional[bool] = SOURCES_READONLY_OPTION,
-    notes: Optional[str] = SOURCES_NOTES_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    name: str | None = SOURCES_NAME_OPTION,
+    path: str | None = SOURCES_PATH_OPTION,
+    mode: str | None = SOURCES_MODE_OPTION,
+    trust: str | None = SOURCES_TRUST_OPTION,
+    readonly: bool | None = SOURCES_READONLY_OPTION,
+    notes: str | None = SOURCES_NOTES_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_local_prepared_command(locals(), runner=run_resource_sources_add)
@@ -245,11 +242,11 @@ def _sources_add(
 
 def _audit(
     ctx: typer.Context,
-    path: Optional[str] = AUDIT_PATH_OPTION,
+    path: str | None = AUDIT_PATH_OPTION,
     group_by: str = AUDIT_GROUP_BY_OPTION,
     top: int = AUDIT_TOP_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_local_prepared_command(locals(), runner=run_resource_audit)
@@ -258,8 +255,8 @@ def _audit(
 def _health(
     ctx: typer.Context,
     packs_root: str = PACKS_ROOT_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_local_prepared_command(locals(), runner=run_resource_health)

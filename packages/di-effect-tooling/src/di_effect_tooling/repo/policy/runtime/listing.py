@@ -10,9 +10,6 @@ Boundary: listing and rendering only; no policy-step execution.
 # ============================================================================
 
 import sys
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_document
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -26,14 +23,14 @@ from .program import group_policy_steps_with_decisions
 
 
 def _print_steps(
-    steps: List[dict],
+    steps: list[dict],
     *,
     changed_only: bool,
-    flags: Dict[str, bool],
-    changed_files: Optional[List[str]],
+    flags: dict[str, bool],
+    changed_files: list[str] | None,
     policy_mode: str,
     list_verbose: bool,
-    profile_name: Optional[str],
+    profile_name: str | None,
     profile_description: str,
 ) -> None:
     emit_line(f'Policy gates: mode={policy_mode}')
@@ -78,7 +75,7 @@ def _print_steps(
         emit_line('Use --list-verbose to show skipped gates and full commands.')
 
 
-def _emit_group_verbose_steps(group_steps: List[dict]) -> None:
+def _emit_group_verbose_steps(group_steps: list[dict]) -> None:
     for step in group_steps:
         status = 'run' if step['will_run'] else 'skip'
         requires = step.get('requires') or []
@@ -96,7 +93,7 @@ def _emit_group_verbose_steps(group_steps: List[dict]) -> None:
         emit_line('  {}'.format(' '.join(step['command'])))
 
 
-def _emit_profile_header(profile_name: Optional[str], profile_description: str) -> None:
+def _emit_profile_header(profile_name: str | None, profile_description: str) -> None:
     if not profile_name:
         return
     suffix = f': {profile_description}' if profile_description else ''
@@ -104,13 +101,13 @@ def _emit_profile_header(profile_name: Optional[str], profile_description: str) 
 
 
 def _list_steps_payload(
-    steps: List[dict],
+    steps: list[dict],
     *,
     changed_only: bool,
-    flags: Dict[str, bool],
-    changed_files: Optional[List[str]],
+    flags: dict[str, bool],
+    changed_files: list[str] | None,
     policy_mode: str,
-    profile_name: Optional[str],
+    profile_name: str | None,
     profile_description: str,
 ) -> dict:
     payload = {
@@ -168,15 +165,15 @@ def _list_steps_payload(
 
 
 def _emit_gate_list(
-    steps: List[dict],
+    steps: list[dict],
     *,
     changed_only: bool,
-    change_flags: Dict[str, bool],
-    changed_files: Optional[List[str]],
+    change_flags: dict[str, bool],
+    changed_files: list[str] | None,
     list_json: bool,
     policy_mode: str,
     list_verbose: bool,
-    profile_name: Optional[str] = None,
+    profile_name: str | None = None,
     profile_description: str = '',
 ) -> None:
     if list_json:

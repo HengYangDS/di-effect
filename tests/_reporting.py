@@ -1,13 +1,6 @@
 """Report rendering helpers for pytest summary output."""
 
 # ============================================================================
-# Imports
-# ============================================================================
-
-from typing import Dict
-from typing import List
-
-# ============================================================================
 # Test Data
 # ============================================================================
 
@@ -18,7 +11,7 @@ REPORT_OUTCOMES = ('passed', 'failed', 'skipped', 'xfailed', 'xpassed', 'error')
 # ============================================================================
 
 
-def render_report_markdown(payload: Dict[str, object]) -> str:
+def render_report_markdown(payload: dict[str, object]) -> str:
     """Render one markdown report from summary payload data."""
     lines = ['# Test Summary', '']
     _append_summary(lines, payload)
@@ -38,7 +31,7 @@ def render_report_markdown(payload: Dict[str, object]) -> str:
 # ============================================================================
 
 
-def _append_summary(lines: List[str], payload: Dict[str, object]) -> None:
+def _append_summary(lines: list[str], payload: dict[str, object]) -> None:
     """Append summary metadata to report lines."""
     run = payload.get('run', {})
     collection = payload.get('collection', {})
@@ -75,7 +68,7 @@ def _append_summary(lines: List[str], payload: Dict[str, object]) -> None:
         lines.append(f'- {label}: {value}')
 
 
-def _append_artifacts(lines: List[str], artifacts: Dict[str, object]) -> None:
+def _append_artifacts(lines: list[str], artifacts: dict[str, object]) -> None:
     """Append artifact paths to report lines."""
     if not artifacts:
         return
@@ -93,7 +86,7 @@ def _append_artifacts(lines: List[str], artifacts: Dict[str, object]) -> None:
             lines.append(f'- {label}: {value}')
 
 
-def _append_outcomes(lines: List[str], outcomes: Dict[str, int]) -> None:
+def _append_outcomes(lines: list[str], outcomes: dict[str, int]) -> None:
     """Append outcome counts to report lines."""
     lines.append('')
     lines.append('## Outcomes')
@@ -102,9 +95,9 @@ def _append_outcomes(lines: List[str], outcomes: Dict[str, int]) -> None:
 
 
 def _append_group_table(
-    lines: List[str],
+    lines: list[str],
     title: str,
-    groups: Dict[str, Dict[str, int]],
+    groups: dict[str, dict[str, int]],
     limit: int,
 ) -> None:
     """Append one grouped outcome table to report lines."""
@@ -130,7 +123,7 @@ def _append_group_table(
         lines.append(f'- Note: showing top {limit} groups by total tests.')
 
 
-def _append_label_audit(lines: List[str], label_audit: Dict[str, object]) -> None:
+def _append_label_audit(lines: list[str], label_audit: dict[str, object]) -> None:
     """Append label audit details to report lines."""
     if not label_audit:
         return
@@ -164,7 +157,7 @@ def _append_label_audit(lines: List[str], label_audit: Dict[str, object]) -> Non
     )
 
 
-def _append_slow_tests(lines: List[str], slow_tests: List[Dict[str, object]]) -> None:
+def _append_slow_tests(lines: list[str], slow_tests: list[dict[str, object]]) -> None:
     """Append slow-test ranking to report lines."""
     if not slow_tests:
         return

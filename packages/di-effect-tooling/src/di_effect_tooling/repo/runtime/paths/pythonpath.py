@@ -14,9 +14,6 @@ import sys
 from contextlib import suppress
 from pathlib import Path
 from pathlib import PurePosixPath
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from di_effect_tooling.python.version import is_python_at_least
 from di_effect_tooling.repo.layout.spec import RepoLayout
@@ -32,7 +29,7 @@ from .root import repo_root
 # ============================================================================
 
 
-def build_pythonpath(root: Optional[Path] = None, include_root: bool = True) -> str:
+def build_pythonpath(root: Path | None = None, include_root: bool = True) -> str:
     """Build the PYTHONPATH string for the repo."""
     base = root or repo_root()
     return os.pathsep.join(
@@ -41,7 +38,7 @@ def build_pythonpath(root: Optional[Path] = None, include_root: bool = True) -> 
 
 
 def build_mapped_pythonpath(
-    root: Optional[Path],
+    root: Path | None,
     target_root: str,
     *,
     include_root: bool = True,
@@ -56,7 +53,7 @@ def build_mapped_pythonpath(
     return pathsep.join(entries)
 
 
-def apply_sys_path(root: Optional[Path] = None, include_root: bool = True) -> None:
+def apply_sys_path(root: Path | None = None, include_root: bool = True) -> None:
     """Apply repo pythonpath entries to sys.path."""
     base = root or repo_root()
     for entry in _pythonpath_entries(base, include_root=include_root):
@@ -66,12 +63,12 @@ def apply_sys_path(root: Optional[Path] = None, include_root: bool = True) -> No
 
 
 def apply_pythonpath(
-    env: Optional[Dict[str, str]] = None,
-    root: Optional[Path] = None,
+    env: dict[str, str] | None = None,
+    root: Path | None = None,
     *,
-    layout: Optional[RepoLayout] = None,
+    layout: RepoLayout | None = None,
     bind_current_python: bool = True,
-) -> Dict[str, str]:
+) -> dict[str, str]:
     """Return an env mapping with repo PYTHONPATH applied."""
     target_env = dict(os.environ if env is None else env)
     base = root or repo_root()
@@ -117,8 +114,8 @@ def needs_hypothesis_storage_override(value: str) -> bool:
 # ============================================================================
 
 
-def _pythonpath_entries(base: Path, *, include_root: bool) -> List[Path]:
-    paths: List[Path] = []
+def _pythonpath_entries(base: Path, *, include_root: bool) -> list[Path]:
+    paths: list[Path] = []
     if include_root:
         paths.append(base)
     paths.extend(package_src_paths(base))
@@ -141,7 +138,7 @@ def _ensure_directory(path: Path) -> bool:
     return True
 
 
-def _prepend_env_path(current: Optional[str], entry: str) -> str:
+def _prepend_env_path(current: str | None, entry: str) -> str:
     token = str(entry or '').strip()
     if not token:
         return str(current or '')
@@ -149,7 +146,7 @@ def _prepend_env_path(current: Optional[str], entry: str) -> str:
     return os.pathsep.join([token, *[part for part in parts if part != token]])
 
 
-def _add_warning_filter(target_env: Dict[str, str]) -> None:
+def _add_warning_filter(target_env: dict[str, str]) -> None:
     if not is_python_at_least(3, 14):
         return
     entry = 'ignore::SyntaxWarning'

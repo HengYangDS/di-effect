@@ -10,13 +10,10 @@ Boundary: No registry mutation.
 # ============================================================================
 
 import time
+from collections.abc import Callable
+from collections.abc import Mapping
 from typing import TYPE_CHECKING
 from typing import Any
-from typing import Callable
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
-from typing import Union
 
 from di_effect_core.computation.core import Computation
 from di_effect_core.injector.plan_cache.core import PlanCacheEntry
@@ -43,7 +40,7 @@ if TYPE_CHECKING:
 
 def run(
     injector: 'InjectorContext',
-    computation: Union[Computation, Callable[..., Any]],
+    computation: Computation | Callable[..., Any],
     overrides: Mapping[str, Any],
 ) -> Result:
     """Run a computation with plan caching enabled."""
@@ -56,9 +53,9 @@ def run(
 
 def run_with_metrics(
     injector: 'InjectorContext',
-    computation: Union[Computation, Callable[..., Any]],
+    computation: Computation | Callable[..., Any],
     overrides: Mapping[str, Any],
-) -> Tuple[Result, ResolutionMetrics]:
+) -> tuple[Result, ResolutionMetrics]:
     """Run a computation and return resolution metrics."""
     computation = prepare_computation(injector, computation)
     comp_key = comp_cache_key(injector, computation)
@@ -98,8 +95,8 @@ def run_computation(
     overrides: Mapping[str, Any],
     *,
     comp_key: object,
-    entry: Optional[PlanCacheEntry] = None,
-) -> Tuple[Result, float]:
+    entry: PlanCacheEntry | None = None,
+) -> tuple[Result, float]:
     """Run a computation using cache when available."""
     cache_entry = entry or injector._plan_cache.get(comp_key)
     if cache_entry and cache_entry.plan.is_valid(injector._registry):

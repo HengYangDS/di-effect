@@ -7,7 +7,6 @@
 import shutil
 import tempfile
 from pathlib import Path
-from typing import Dict
 
 from di_effect_data.io.runtime.execution.pipeline import run_pipeline_with_io
 from di_effect_data.pipeline.plan.render import export_mermaid
@@ -23,7 +22,7 @@ from examples.cdc_and_pit._cdc_to_pit.sqlite import _bootstrap_sqlite
 # ============================================================================
 
 
-def _run_cdc_pit_etl() -> Dict[str, object]:
+def _run_cdc_pit_etl() -> dict[str, object]:
     """Run cdc pit etl."""
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)
@@ -55,7 +54,7 @@ def _run_cdc_pit_etl() -> Dict[str, object]:
         shutil.rmtree(str(base_dir), ignore_errors=True)
 
 
-def _build_cdc_pit_payload() -> Dict[str, object]:
+def _build_cdc_pit_payload() -> dict[str, object]:
     """Build cdc pit payload."""
     payload = _run_cdc_pit_etl()
     payload['steps'] = (

@@ -4,9 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-
 from di_effect_data.runtime.cost import CostProfile
 from di_effect_data.runtime.cost import build_cost_snapshot
 from di_effect_data.runtime.cost import estimate_run_cost
@@ -44,7 +41,7 @@ from examples.advanced_production._compliance.types import Row
 # ============================================================================
 
 
-def build_stage4_compliance_payload() -> Dict[str, object]:
+def build_stage4_compliance_payload() -> dict[str, object]:
     """Build the stage 4 compliance payload with access, redaction, and cost checks."""
     metadata = {
         'catalog.tier': CATALOG_TIER,
@@ -148,7 +145,7 @@ def build_stage4_compliance_payload() -> Dict[str, object]:
     }
 
 
-def build_stage4_compliance_payload_summary() -> Dict[str, object]:
+def build_stage4_compliance_payload_summary() -> dict[str, object]:
     """Build the stage 4 compliance payload with the stage tag applied."""
     payload = build_stage4_compliance_payload()
     payload['stage'] = 'stage4'
@@ -160,7 +157,7 @@ def build_stage4_compliance_payload_summary() -> Dict[str, object]:
 # ============================================================================
 
 
-def _sample_rows() -> List[Row]:
+def _sample_rows() -> list[Row]:
     """Sample rows."""
     return [
         {

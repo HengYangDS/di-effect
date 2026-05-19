@@ -9,8 +9,7 @@ Boundary: No public registration API ownership.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 from di_effect_data.io.connectors.database.rdbms.sink import write_rdbms_sink
 from di_effect_data.io.runtime.handlers import SinkHandler
@@ -22,8 +21,8 @@ from di_effect_data.io.runtime.handlers import SinkHandler
 
 def build_rdbms_sink_handler(
     *,
-    executor: Optional[object] = None,
-    sqlalchemy_module: Optional[object] = None,
+    executor: object | None = None,
+    sqlalchemy_module: object | None = None,
 ) -> SinkHandler:
     """Build one RDBMS sink handler."""
 

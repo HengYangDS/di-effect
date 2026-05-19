@@ -10,11 +10,9 @@ Boundary: resource URI check only; registry generation and pack mutation live el
 # ============================================================================
 
 import re
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.resources.index import ResourceRegistry
@@ -54,10 +52,10 @@ def iter_uris(line: str) -> Iterable[str]:
 def collect_uri_scan_errors(
     root: Path,
     known_uris: set,
-    targets: Optional[Sequence[Path]] = None,
-) -> List[str]:
+    targets: Sequence[Path] | None = None,
+) -> list[str]:
     """Collect resource URI validation errors from scan targets."""
-    errors: List[str] = []
+    errors: list[str] = []
     for path in _iter_scan_paths(root, targets):
         errors.extend(_scan_path(path, root, known_uris))
     return errors
@@ -90,7 +88,7 @@ def run_resource_uri_check(paths: Sequence[Path] = ()) -> int:
 # ============================================================================
 
 
-def _resolve_scan_targets(root: Path, requested_paths: Sequence[Path]) -> List[Path]:
+def _resolve_scan_targets(root: Path, requested_paths: Sequence[Path]) -> list[Path]:
     targets = []
     seen = set()
     for raw in requested_paths:
@@ -105,7 +103,7 @@ def _resolve_scan_targets(root: Path, requested_paths: Sequence[Path]) -> List[P
     return targets
 
 
-def _iter_scan_paths(root: Path, targets: Optional[Sequence[Path]] = None) -> Iterable[Path]:
+def _iter_scan_paths(root: Path, targets: Sequence[Path] | None = None) -> Iterable[Path]:
     if not targets:
         candidates = iter_repo_paths_by_suffix(root, suffixes=RESOURCE_URI_SCAN_SUFFIXES)
         return sorted(candidates, key=lambda path: path.as_posix())
@@ -137,7 +135,7 @@ def _iter_scan_paths(root: Path, targets: Optional[Sequence[Path]] = None) -> It
     return sorted(files, key=lambda path: path.as_posix())
 
 
-def _scan_path(path: Path, root: Path, known_uris: set) -> List[str]:
+def _scan_path(path: Path, root: Path, known_uris: set) -> list[str]:
     try:
         rel = path.relative_to(root).as_posix()
     except ValueError:
@@ -145,7 +143,7 @@ def _scan_path(path: Path, root: Path, known_uris: set) -> List[str]:
     text = _read_text_if_resource_uri_candidate(path)
     if text is None:
         return []
-    errors: List[str] = []
+    errors: list[str] = []
     for line_number, line in enumerate(text.splitlines(), 1):
         for raw in iter_uris(line):
             error = _validate_resource_uri(raw, rel, line_number, known_uris)
@@ -154,7 +152,7 @@ def _scan_path(path: Path, root: Path, known_uris: set) -> List[str]:
     return errors
 
 
-def _read_text_if_resource_uri_candidate(path: Path) -> Optional[str]:
+def _read_text_if_resource_uri_candidate(path: Path) -> str | None:
     try:
         payload = path.read_bytes()
     except OSError:

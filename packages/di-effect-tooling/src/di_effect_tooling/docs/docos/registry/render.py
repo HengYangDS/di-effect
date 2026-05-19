@@ -5,11 +5,8 @@
 # ============================================================================
 
 from collections import defaultdict
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_document
 from di_effect_tooling.docs.docos.runtime.clock import utc_today_iso
@@ -48,7 +45,7 @@ def render_registry_toml(
     *,
     documents: Sequence[Mapping[str, object]],
     domains: Sequence[Mapping[str, object]],
-    updated: Optional[str] = None,
+    updated: str | None = None,
 ) -> str:
     """Render the machine registry TOML payload."""
     payload = {
@@ -69,7 +66,7 @@ def render_registry_md(
     *,
     documents: Sequence[Mapping[str, object]],
     domains: Sequence[Mapping[str, object]],
-    updated: Optional[str] = None,
+    updated: str | None = None,
 ) -> str:
     """Render the human registry guide Markdown."""
     today = updated or utc_today_iso()
@@ -205,7 +202,7 @@ def render_registry_md(
 # ============================================================================
 
 
-def _registry_domain(domain: Mapping[str, object]) -> Dict[str, object]:
+def _registry_domain(domain: Mapping[str, object]) -> dict[str, object]:
     prefixes = _domain_prefixes(domain)
     return {
         'code': str(domain.get('code', 'ROOT')),
@@ -214,7 +211,7 @@ def _registry_domain(domain: Mapping[str, object]) -> Dict[str, object]:
     }
 
 
-def _domain_prefixes(domain: Mapping[str, object]) -> List[str]:
+def _domain_prefixes(domain: Mapping[str, object]) -> list[str]:
     prefixes = string_sequence(domain.get('prefixes', ['']))
     return prefixes or ['']
 
@@ -231,8 +228,8 @@ def _domain_example(prefix: str, documents: Sequence[Mapping[str, object]]) -> s
     return ''
 
 
-def _documents_by_domain(documents: Sequence[Mapping[str, object]]) -> Dict[str, List[dict]]:
-    by_domain: Dict[str, List[dict]] = defaultdict(list)
+def _documents_by_domain(documents: Sequence[Mapping[str, object]]) -> dict[str, list[dict]]:
+    by_domain: dict[str, list[dict]] = defaultdict(list)
     for row in documents:
         by_domain[str(row.get('domain', 'ROOT'))].append(dict(row))
     for rows in by_domain.values():
@@ -267,7 +264,7 @@ def _display_role_label(value: str, domain: str) -> str:
 
 
 def _render_registry_toml_payload(payload: Mapping[str, object]) -> str:
-    lines: List[str] = []
+    lines: list[str] = []
     _extend_meta_toml(lines, payload.get('meta', {}))
     for domain in mapping_sequence(payload.get('domains')):
         _extend_domain_toml(lines, domain)
@@ -276,7 +273,7 @@ def _render_registry_toml_payload(payload: Mapping[str, object]) -> str:
     return '\n'.join(lines).rstrip() + '\n'
 
 
-def _extend_meta_toml(lines: List[str], meta: object) -> None:
+def _extend_meta_toml(lines: list[str], meta: object) -> None:
     meta_mapping = mapping_or_empty(meta)
     if not meta_mapping:
         return
@@ -287,7 +284,7 @@ def _extend_meta_toml(lines: List[str], meta: object) -> None:
     lines.append('')
 
 
-def _extend_domain_toml(lines: List[str], domain: object) -> None:
+def _extend_domain_toml(lines: list[str], domain: object) -> None:
     domain_mapping = mapping_or_empty(domain)
     if not domain_mapping:
         return
@@ -299,7 +296,7 @@ def _extend_domain_toml(lines: List[str], domain: object) -> None:
     lines.append('')
 
 
-def _extend_document_toml(lines: List[str], document: object) -> None:
+def _extend_document_toml(lines: list[str], document: object) -> None:
     document_mapping = mapping_or_empty(document)
     if not document_mapping:
         return

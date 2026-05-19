@@ -10,9 +10,6 @@ Boundary: Does not mutate repository state.
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
 
 import di_effect_cli.doctor.extensions.scaffold as scaffold
 from di_effect_cli.console import rich_print
@@ -72,7 +69,7 @@ def register_format_command(doctor: TyperApp, typer: TyperModule) -> None:
         recommendation = _recommend_format(rel, ext)
         violations = _policy_violations(rel, ext)
         steps = _next_steps(rel, ext, violations)
-        payload: Dict[str, object] = {
+        payload: dict[str, object] = {
             'path': rel,
             'absolute_path': target.as_posix(),
             'repo_root': root.as_posix() if root else None,
@@ -104,7 +101,7 @@ def register_format_command(doctor: TyperApp, typer: TyperModule) -> None:
 # ============================================================================
 
 
-def _format_rel(path: Path, root: Optional[Path]) -> str:
+def _format_rel(path: Path, root: Path | None) -> str:
     if root is None:
         return path.as_posix()
     try:
@@ -119,7 +116,7 @@ def _is_tool_bound(rel: str, ext: str) -> bool:
     return any(rel.startswith(prefix) for prefix in TOOL_PREFIXES)
 
 
-def _recommend_format(rel: str, ext: str) -> Dict[str, str]:
+def _recommend_format(rel: str, ext: str) -> dict[str, str]:
     if ext == '.toml':
         return {'format': 'toml', 'rationale': 'Repo default for human-authored config.'}
     if ext == '.txt':
@@ -166,8 +163,8 @@ def _recommend_format(rel: str, ext: str) -> Dict[str, str]:
     return {'format': 'toml', 'rationale': 'Default repo format for human-authored config.'}
 
 
-def _policy_violations(rel: str, ext: str) -> List[str]:
-    violations: List[str] = []
+def _policy_violations(rel: str, ext: str) -> list[str]:
+    violations: list[str] = []
     if ext == '.txt' and not is_txt_allowed(rel):
         violations.append(
             '.txt only allowed for requirements manifests, snapshots, runtime evidence, '
@@ -189,10 +186,10 @@ def _policy_violations(rel: str, ext: str) -> List[str]:
     return violations
 
 
-def _next_steps(rel: str, ext: str, violations: List[str]) -> List[str]:
+def _next_steps(rel: str, ext: str, violations: list[str]) -> list[str]:
     if not violations:
         return ['No action required.']
-    steps: List[str] = []
+    steps: list[str] = []
     if ext == '.json':
         if rel in DISALLOWED_JSON:
             if rel == '.config/ci/test-impact-map.json':
@@ -220,7 +217,7 @@ def _next_steps(rel: str, ext: str, violations: List[str]) -> List[str]:
     return steps
 
 
-def _render_text_report(payload: Dict[str, object]) -> str:
+def _render_text_report(payload: dict[str, object]) -> str:
     allowlist = object_dict(payload.get('allowlist'))
     sections = [
         section_payload(

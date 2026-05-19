@@ -10,8 +10,6 @@ Boundary: Reads tracked repo files only; no process or network access.
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
-from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.runtime.paths.root import repo_root
@@ -30,7 +28,7 @@ _QUOTE_PAIR_MIN_LEN = 2
 # ============================================================================
 
 
-def compose_declared_name(compose_rel: str, *, root: Optional[Path] = None) -> Optional[str]:
+def compose_declared_name(compose_rel: str, *, root: Path | None = None) -> str | None:
     """Return the declared top-level compose name when present."""
     base_root = _resolve_root(root)
     try:
@@ -48,13 +46,13 @@ def compose_project_name(
     compose_rel: str,
     *,
     fallback: str,
-    root: Optional[Path] = None,
+    root: Path | None = None,
 ) -> str:
     """Return the compose project name from file declaration or fallback."""
     return compose_declared_name(compose_rel, root=root) or str(fallback).strip()
 
 
-def compose_declared_images(compose_rel: str, *, root: Optional[Path] = None) -> Tuple[str, ...]:
+def compose_declared_images(compose_rel: str, *, root: Path | None = None) -> tuple[str, ...]:
     """Return declared compose image values in source order without duplicates."""
     base_root = _resolve_root(root)
     values = []
@@ -68,7 +66,7 @@ def compose_declared_images(compose_rel: str, *, root: Optional[Path] = None) ->
     return tuple(values)
 
 
-def autonomy_gate_image(*, root: Optional[Path] = None) -> str:
+def autonomy_gate_image(*, root: Path | None = None) -> str:
     """Return the canonical autonomy gate image from tracked compose assets.
 
     The autonomy compose stack is the primary source of truth and must declare exactly one image.
@@ -94,7 +92,7 @@ def autonomy_gate_image(*, root: Optional[Path] = None) -> str:
 # ============================================================================
 
 
-def _resolve_root(root: Optional[Path]) -> Path:
+def _resolve_root(root: Path | None) -> Path:
     return Path(root).resolve() if root is not None else repo_root()
 
 
@@ -111,7 +109,7 @@ def _normalize_compose_scalar(value: str) -> str:
     return text
 
 
-def _compose_key_value(line: str, key: str) -> Optional[str]:
+def _compose_key_value(line: str, key: str) -> str | None:
     stripped = str(line).strip()
     prefix = f'{str(key).strip()}:'
     if not stripped or stripped.startswith('#') or not stripped.startswith(prefix):

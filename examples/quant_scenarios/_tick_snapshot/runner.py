@@ -7,7 +7,6 @@
 import shutil
 import tempfile
 from pathlib import Path
-from typing import Dict
 
 from di_effect_data.io.runtime.execution.pipeline import run_pipeline_with_io
 from di_effect_data.pipeline.plan.render import export_mermaid
@@ -22,7 +21,7 @@ from examples.quant_scenarios._tick_snapshot.pipeline import build_a_share_tick_
 # ============================================================================
 
 
-def run_a_share_tick_snapshot_poc() -> Dict[str, object]:
+def run_a_share_tick_snapshot_poc() -> dict[str, object]:
     """Run the tick snapshot pipeline and return the execution payload."""
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)
@@ -46,6 +45,6 @@ def run_a_share_tick_snapshot_poc() -> Dict[str, object]:
         shutil.rmtree(str(base_dir), ignore_errors=True)
 
 
-def build_a_share_tick_snapshot_payload() -> Dict[str, object]:
+def build_a_share_tick_snapshot_payload() -> dict[str, object]:
     """Build the demo payload for the tick snapshot example."""
     return run_a_share_tick_snapshot_poc()

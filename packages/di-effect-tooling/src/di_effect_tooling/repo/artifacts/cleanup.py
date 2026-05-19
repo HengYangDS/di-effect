@@ -12,11 +12,8 @@ Boundary: cleanup target selection and filesystem deletion only; layout policy l
 
 import shutil
 import sys
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.artifacts.policy import REPO_POLICY
 from di_effect_tooling.artifacts.policy import TOOLS_POLICY
@@ -69,8 +66,8 @@ def run(
         '--include-tools',
         help='Include registered tool state roots under tools/.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Clean disposable repository artifacts."""
@@ -114,8 +111,8 @@ def _collect_cleanup_targets(
     *,
     include_var: bool,
     include_tools: bool,
-) -> List[Path]:
-    targets: List[Path] = []
+) -> list[Path]:
+    targets: list[Path] = []
     targets.extend(_paths_for_patterns(root, REPO_POLICY.cache_patterns))
     targets.extend(_paths_for_patterns(root, TOOLS_POLICY.cache_patterns))
     if include_tools:
@@ -126,8 +123,8 @@ def _collect_cleanup_targets(
     return _dedupe_parent_targets(root, targets)
 
 
-def _paths_for_patterns(root: Path, patterns: Iterable[str]) -> List[Path]:
-    paths: List[Path] = []
+def _paths_for_patterns(root: Path, patterns: Iterable[str]) -> list[Path]:
+    paths: list[Path] = []
     for pattern in patterns:
         token = str(pattern or '').strip()
         if not token:
@@ -138,7 +135,7 @@ def _paths_for_patterns(root: Path, patterns: Iterable[str]) -> List[Path]:
     return paths
 
 
-def _existing_paths(root: Path, paths: Iterable[Path]) -> List[Path]:
+def _existing_paths(root: Path, paths: Iterable[Path]) -> list[Path]:
     existing = []
     for relative in paths:
         path = root / relative
@@ -147,7 +144,7 @@ def _existing_paths(root: Path, paths: Iterable[Path]) -> List[Path]:
     return existing
 
 
-def _unregistered_artifact_paths(root: Path) -> List[Path]:
+def _unregistered_artifact_paths(root: Path) -> list[Path]:
     artifacts_root = root / 'var' / 'artifacts'
     if not artifacts_root.is_dir():
         return []
@@ -158,9 +155,9 @@ def _unregistered_artifact_paths(root: Path) -> List[Path]:
 def _split_preserve_first_targets(
     root: Path,
     paths: Iterable[Path],
-) -> Tuple[List[Path], List[Path]]:
-    cleanable: List[Path] = []
-    preserve_first: List[Path] = []
+) -> tuple[list[Path], list[Path]]:
+    cleanable: list[Path] = []
+    preserve_first: list[Path] = []
     for path in _dedupe_parent_targets(root, paths):
         if _is_preserved_var_path(root, path):
             continue
@@ -183,7 +180,7 @@ def _matches_prefix(root: Path, path: Path, prefixes: Iterable[Path]) -> bool:
     return any(relative == prefix or _is_relative_to(relative, prefix) for prefix in prefixes)
 
 
-def _dedupe_parent_targets(root: Path, paths: Iterable[Path]) -> List[Path]:
+def _dedupe_parent_targets(root: Path, paths: Iterable[Path]) -> list[Path]:
     resolved = []
     seen = set()
     for path in paths:
@@ -192,7 +189,7 @@ def _dedupe_parent_targets(root: Path, paths: Iterable[Path]) -> List[Path]:
             continue
         seen.add(candidate)
         resolved.append(candidate)
-    selected: List[Path] = []
+    selected: list[Path] = []
     for path in sorted(resolved, key=lambda item: len(item.parts)):
         if any(_is_relative_to(path, parent) for parent in selected):
             continue
@@ -216,7 +213,7 @@ def _is_relative_to(path: Path, parent: Path) -> bool:
     return True
 
 
-def _remove_targets(paths: Iterable[Path], *, root: Path) -> List[str]:
+def _remove_targets(paths: Iterable[Path], *, root: Path) -> list[str]:
     failures = []
     for path in paths:
         if not _is_under_root(root, path):

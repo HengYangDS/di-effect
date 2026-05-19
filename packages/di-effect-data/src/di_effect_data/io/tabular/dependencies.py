@@ -9,7 +9,6 @@ Boundary: Dependency discovery only; no tabular IO or data-model behavior.
 # Imports
 # ============================================================================
 
-from typing import Optional
 from typing import cast
 
 from di_effect_core.exceptions.resolution.optional import DependencyError
@@ -31,7 +30,7 @@ _PYARROW = data_runtime_optional_dependency(DEPENDENCY_PYARROW)
 # ============================================================================
 
 
-def resolve_pandas(module: Optional[object]) -> Optional[object]:
+def resolve_pandas(module: object | None) -> object | None:
     """Resolve pandas when available."""
     if module is not None:
         return module
@@ -41,7 +40,7 @@ def resolve_pandas(module: Optional[object]) -> Optional[object]:
         return None
 
 
-def resolve_polars(module: Optional[object]) -> Optional[object]:
+def resolve_polars(module: object | None) -> object | None:
     """Resolve polars when available."""
     if module is not None:
         return module
@@ -51,7 +50,7 @@ def resolve_polars(module: Optional[object]) -> Optional[object]:
         return None
 
 
-def resolve_pyarrow(module: Optional[object]) -> Optional[object]:
+def resolve_pyarrow(module: object | None) -> object | None:
     """Resolve pyarrow when available."""
     if module is not None:
         return module

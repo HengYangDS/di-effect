@@ -10,15 +10,11 @@ Boundary: read-only decision-record analysis; CLI binding lives in docs.checks.c
 # ============================================================================
 
 import re
+from collections.abc import Iterable
+from collections.abc import Sequence
 from collections.abc import Sequence as RuntimeSequence
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Pattern
-from typing import Sequence
-from typing import Tuple
+from re import Pattern
 
 from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
@@ -66,7 +62,7 @@ def run_decision_record_metadata(
     all_primary_files = _all_primary_record_files(root, spec)
     all_ids = _ids_from_primary_files(all_primary_files, spec.prefix)
 
-    findings: List[str] = []
+    findings: list[str] = []
     for path in primary_files:
         findings.extend(_primary_record_findings(root, spec, path))
 
@@ -125,10 +121,10 @@ def _primary_record_findings(
     root: Path,
     spec: DecisionRecordMetadataSpec,
     path: Path,
-) -> List[str]:
+) -> list[str]:
     rel = _format_path(root, path)
     text = read_text(path, encoding='utf-8')
-    findings: List[str] = []
+    findings: list[str] = []
     filename_match = _filename_re(spec.prefix).match(path.name)
     if not filename_match:
         return [f'{rel}: {spec.prefix} primary filename must be {spec.prefix.lower()}-###-slug.md']
@@ -171,8 +167,8 @@ def _primary_record_findings(
     return findings
 
 
-def _metadata_fields(text: str) -> Dict[str, str]:
-    fields: Dict[str, str] = {}
+def _metadata_fields(text: str) -> dict[str, str]:
+    fields: dict[str, str] = {}
     for match in _FIELD_RE.finditer(text):
         name = match.group('name').strip()
         value = match.group('value').strip()
@@ -185,7 +181,7 @@ def _metadata_order_findings(
     rel: str,
     spec: DecisionRecordMetadataSpec,
     text: str,
-) -> List[str]:
+) -> list[str]:
     expected = decision_metadata_field_order(spec.prefix)
     if not expected:
         return []
@@ -202,17 +198,17 @@ def _metadata_order_findings(
 def _required_field_findings(
     rel: str,
     required_fields: Sequence[str],
-    fields: Dict[str, str],
-) -> List[str]:
-    findings: List[str] = []
+    fields: dict[str, str],
+) -> list[str]:
+    findings: list[str] = []
     for field in required_fields:
         if not fields.get(field):
             findings.append(f'{rel}: missing required metadata field "{field}"')
     return findings
 
 
-def _deprecated_field_findings(rel: str, fields: Dict[str, str]) -> List[str]:
-    findings: List[str] = []
+def _deprecated_field_findings(rel: str, fields: dict[str, str]) -> list[str]:
+    findings: list[str] = []
     for field in _DEPRECATED_FIELDS:
         if field in fields:
             findings.append(
@@ -221,8 +217,8 @@ def _deprecated_field_findings(rel: str, fields: Dict[str, str]) -> List[str]:
     return findings
 
 
-def _date_field_findings(rel: str, fields: Dict[str, str]) -> List[str]:
-    findings: List[str] = []
+def _date_field_findings(rel: str, fields: dict[str, str]) -> list[str]:
+    findings: list[str] = []
     for field in ('Decision Date', 'Decision Change Date', 'Record Review Date'):
         value = fields.get(field, '')
         if value and not _DATE_RE.match(value):
@@ -244,8 +240,8 @@ def _status_findings(
     rel: str,
     path: Path,
     spec: DecisionRecordMetadataSpec,
-    fields: Dict[str, str],
-) -> List[str]:
+    fields: dict[str, str],
+) -> list[str]:
     status = _normalize_status(fields.get('Status', ''))
     parts = path.parts
     if spec.accepted_root.name in parts and status != 'Accepted':
@@ -268,7 +264,7 @@ def _coverage_findings(
     ids: Sequence[str],
     label: str,
     prefix: str,
-) -> List[str]:
+) -> list[str]:
     if not path.is_file():
         return [f'{_format_path(repo_root(), path)}: missing {label}']
     text = read_text(path, encoding='utf-8')
@@ -280,12 +276,12 @@ def _coverage_findings(
     return findings
 
 
-def _dependency_map_findings(path: Path, ids: Sequence[str], *, prefix: str) -> List[str]:
+def _dependency_map_findings(path: Path, ids: Sequence[str], *, prefix: str) -> list[str]:
     root = repo_root()
     rel = _format_path(root, path)
     if not path.is_file():
         return [f'{rel}: missing {prefix} dependency map']
-    row_ids: List[str] = []
+    row_ids: list[str] = []
     referenced_ids = set()
     for line in read_lines(path, encoding='utf-8'):
         row_id, references = _dependency_map_row(line, prefix)
@@ -306,7 +302,7 @@ def _dependency_map_findings(path: Path, ids: Sequence[str], *, prefix: str) -> 
     return findings
 
 
-def _dependency_map_row(line: str, prefix: str) -> Tuple[Optional[str], List[str]]:
+def _dependency_map_row(line: str, prefix: str) -> tuple[str | None, list[str]]:
     if not line.startswith('|') or set(line.replace('|', '').strip()) <= {'-', ' ', ':'}:
         return None, []
     cells = [cell.strip() for cell in line.strip().strip('|').split('|')]
@@ -324,7 +320,7 @@ def _selected_primary_record_files(
     spec: DecisionRecordMetadataSpec,
     selected_paths: Sequence[Path],
     raw_paths: object,
-) -> List[Path]:
+) -> list[Path]:
     if not raw_paths:
         return _all_primary_record_files(root, spec)
     selected_set = {path.resolve() for path in selected_paths}
@@ -340,17 +336,17 @@ def _selected_primary_record_files(
     ]
 
 
-def _all_primary_record_files(root: Path, spec: DecisionRecordMetadataSpec) -> List[Path]:
+def _all_primary_record_files(root: Path, spec: DecisionRecordMetadataSpec) -> list[Path]:
     files = list((root / spec.accepted_root).glob(f'{spec.prefix.lower()}-*.md'))
     files.extend((root / spec.archive_root).glob(f'{spec.prefix.lower()}-*.md'))
     return sorted(path for path in files if path.is_file())
 
 
-def _ids_from_files(directory: Path, prefix: str) -> List[str]:
+def _ids_from_files(directory: Path, prefix: str) -> list[str]:
     return _ids_from_primary_files(sorted(directory.glob(f'{prefix.lower()}-*.md')), prefix)
 
 
-def _ids_from_primary_files(files: Iterable[Path], prefix: str) -> List[str]:
+def _ids_from_primary_files(files: Iterable[Path], prefix: str) -> list[str]:
     ids = []
     filename_re = _filename_re(prefix)
     for path in files:
@@ -367,7 +363,7 @@ def _should_check_navigation(raw_paths: object, selected_paths: Sequence[Path], 
     return resolved in {item.resolve() for item in selected_paths}
 
 
-def _resolved_selectors(root: Path, raw_paths: object) -> List[Path]:
+def _resolved_selectors(root: Path, raw_paths: object) -> list[Path]:
     selectors = []
     for raw_path in _raw_path_items(raw_paths):
         path = raw_path if isinstance(raw_path, Path) else Path(str(raw_path))
@@ -378,7 +374,7 @@ def _resolved_selectors(root: Path, raw_paths: object) -> List[Path]:
     return selectors
 
 
-def _raw_path_items(raw_paths: object) -> Tuple[object, ...]:
+def _raw_path_items(raw_paths: object) -> tuple[object, ...]:
     if raw_paths is None:
         return ()
     if isinstance(raw_paths, (str, bytes, Path)):
@@ -388,11 +384,11 @@ def _raw_path_items(raw_paths: object) -> Tuple[object, ...]:
     return (raw_paths,)
 
 
-def _canonical_record_ids(text: str, prefix: str) -> List[str]:
+def _canonical_record_ids(text: str, prefix: str) -> list[str]:
     return [f'{prefix}-{match.group(1)}' for match in _record_id_re(prefix).finditer(text)]
 
 
-def _first_record_id(text: str, prefix: str) -> Optional[str]:
+def _first_record_id(text: str, prefix: str) -> str | None:
     match = _record_id_re(prefix).search(text)
     if match is None:
         return None

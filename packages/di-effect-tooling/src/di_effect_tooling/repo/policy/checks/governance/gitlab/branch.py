@@ -9,13 +9,9 @@ Boundary: Parse policy TOML with strict validation and render local JSON/Markdow
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
 from typing import cast
 
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_document
@@ -29,6 +25,34 @@ from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_bool_fields
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_string_fields
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
+
+# ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    GITLAB_BRANCH_GOVERNANCE_LOCAL_ONLY_TASK_PREFIXES: tuple[str, ...]
+    GITLAB_BRANCH_GOVERNANCE_LOCAL_ONLY_PROOF_PREFIXES: tuple[str, ...]
+    GITLAB_BRANCH_GOVERNANCE_LOCAL_ONLY_REMOTE_PUSH_ALLOWED: bool
+    GITLAB_BRANCH_GOVERNANCE_LOCAL_ONLY_REMOTE_MERGE_ALLOWED: bool
+    GITLAB_BRANCH_GOVERNANCE_REVIEW_PREFIXES: tuple[str, ...]
+    GITLAB_BRANCH_GOVERNANCE_REVIEW_DEVELOPER_PUSH_ALLOWED: bool
+    GITLAB_BRANCH_REVIEW_INTEGRATION_APPROVAL_REQUIRED: bool
+    GITLAB_BRANCH_GOVERNANCE_INTEGRATION_BRANCHES: tuple[str, ...]
+    GITLAB_BRANCH_GOVERNANCE_CANONICAL_INTEGRATION_BRANCH: str
+    GITLAB_BRANCH_GOVERNANCE_INTEGRATION_DIRECT_PUSH_ALLOWED: bool
+    GITLAB_BRANCH_INTEGRATION_SOURCE_PREFIXES: tuple[str, ...]
+    GITLAB_BRANCH_GOVERNANCE_INTEGRATION_MERGE_AUTHORITY: str
+    GITLAB_BRANCH_GOVERNANCE_INTEGRATION_APPROVAL_REQUIRED: bool
+    GITLAB_BRANCH_GOVERNANCE_RELEASE_BRANCHES: tuple[str, ...]
+    GITLAB_BRANCH_GOVERNANCE_RELEASE_DIRECT_PUSH_ALLOWED: bool
+    GITLAB_BRANCH_GOVERNANCE_RELEASE_ALLOWED_SOURCE_BRANCHES: tuple[str, ...]
+    GITLAB_BRANCH_GOVERNANCE_RELEASE_MERGE_AUTHORITY: str
+    GITLAB_BRANCH_GOVERNANCE_RELEASE_APPROVAL_REQUIRED: bool
+    GITLAB_BRANCH_GOVERNANCE_PIPELINE_MUST_PASS: bool
+    GITLAB_BRANCH_GOVERNANCE_DISCUSSIONS_MUST_BE_RESOLVED: bool
+    GITLAB_BRANCH_GOVERNANCE_SQUASH_POLICY: str
+    GITLAB_BRANCH_GOVERNANCE_DELETE_SOURCE_BRANCH_POLICY: str
 
 # ============================================================================
 # Types and Constants
@@ -70,30 +94,6 @@ _PUBLIC_POLICY_ATTRIBUTE_NAMES = (
     'GITLAB_BRANCH_GOVERNANCE_DELETE_SOURCE_BRANCH_POLICY',
 )
 _SUPPORTED_EXPORT_FORMATS = ('markdown', 'json')
-
-if TYPE_CHECKING:
-    GITLAB_BRANCH_GOVERNANCE_LOCAL_ONLY_TASK_PREFIXES: Tuple[str, ...]
-    GITLAB_BRANCH_GOVERNANCE_LOCAL_ONLY_PROOF_PREFIXES: Tuple[str, ...]
-    GITLAB_BRANCH_GOVERNANCE_LOCAL_ONLY_REMOTE_PUSH_ALLOWED: bool
-    GITLAB_BRANCH_GOVERNANCE_LOCAL_ONLY_REMOTE_MERGE_ALLOWED: bool
-    GITLAB_BRANCH_GOVERNANCE_REVIEW_PREFIXES: Tuple[str, ...]
-    GITLAB_BRANCH_GOVERNANCE_REVIEW_DEVELOPER_PUSH_ALLOWED: bool
-    GITLAB_BRANCH_REVIEW_INTEGRATION_APPROVAL_REQUIRED: bool
-    GITLAB_BRANCH_GOVERNANCE_INTEGRATION_BRANCHES: Tuple[str, ...]
-    GITLAB_BRANCH_GOVERNANCE_CANONICAL_INTEGRATION_BRANCH: str
-    GITLAB_BRANCH_GOVERNANCE_INTEGRATION_DIRECT_PUSH_ALLOWED: bool
-    GITLAB_BRANCH_INTEGRATION_SOURCE_PREFIXES: Tuple[str, ...]
-    GITLAB_BRANCH_GOVERNANCE_INTEGRATION_MERGE_AUTHORITY: str
-    GITLAB_BRANCH_GOVERNANCE_INTEGRATION_APPROVAL_REQUIRED: bool
-    GITLAB_BRANCH_GOVERNANCE_RELEASE_BRANCHES: Tuple[str, ...]
-    GITLAB_BRANCH_GOVERNANCE_RELEASE_DIRECT_PUSH_ALLOWED: bool
-    GITLAB_BRANCH_GOVERNANCE_RELEASE_ALLOWED_SOURCE_BRANCHES: Tuple[str, ...]
-    GITLAB_BRANCH_GOVERNANCE_RELEASE_MERGE_AUTHORITY: str
-    GITLAB_BRANCH_GOVERNANCE_RELEASE_APPROVAL_REQUIRED: bool
-    GITLAB_BRANCH_GOVERNANCE_PIPELINE_MUST_PASS: bool
-    GITLAB_BRANCH_GOVERNANCE_DISCUSSIONS_MUST_BE_RESOLVED: bool
-    GITLAB_BRANCH_GOVERNANCE_SQUASH_POLICY: str
-    GITLAB_BRANCH_GOVERNANCE_DELETE_SOURCE_BRANCH_POLICY: str
 
 # ============================================================================
 # Public API
@@ -312,7 +312,7 @@ def render_gitlab_admin_export(format_name: str) -> str:
     return dump_json_document(payload, indent=2, sort_keys=True) + '\n'
 
 
-def resolve_gitlab_admin_output_path(root: Path, output: Optional[Path]) -> Optional[Path]:
+def resolve_gitlab_admin_output_path(root: Path, output: Path | None) -> Path | None:
     """Resolve one optional output path relative to repo root."""
     return None if output is None else output if output.is_absolute() else (root / output).resolve()
 
@@ -340,7 +340,7 @@ def _normalize_export_format(value: str) -> str:
     return export_format
 
 
-def _as_prefix_tuple(raw: object, *, label: str) -> Tuple[str, ...]:
+def _as_prefix_tuple(raw: object, *, label: str) -> tuple[str, ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected {label} list, got {type(raw).__name__}')
     values = tuple(
@@ -358,7 +358,7 @@ def _bind_tuple_fields(
     table: dict,
     *,
     section: str,
-    bindings: Tuple[Tuple[str, str], ...],
+    bindings: tuple[tuple[str, str], ...],
     prefix: bool = False,
 ) -> None:
     for target_name, key in bindings:
@@ -370,26 +370,26 @@ def _bind_tuple_fields(
         )
 
 
-def _format_code_list(values: Tuple[str, ...]) -> str:
+def _format_code_list(values: tuple[str, ...]) -> str:
     return ', '.join(f'`{value}`' for value in values)
 
 
-def _pattern_list(prefixes: Tuple[str, ...]) -> List[str]:
+def _pattern_list(prefixes: tuple[str, ...]) -> list[str]:
     return [f'{prefix}*' for prefix in prefixes]
 
 
 def _policy_payload_section(
-    policy: Dict[str, object],
-    fields: Tuple[Tuple[str, str, str], ...],
-    extras: Tuple[Tuple[str, object], ...] = (),
-) -> Dict[str, object]:
-    payload: Dict[str, object] = {}
+    policy: dict[str, object],
+    fields: tuple[tuple[str, str, str], ...],
+    extras: tuple[tuple[str, object], ...] = (),
+) -> dict[str, object]:
+    payload: dict[str, object] = {}
     for output_key, value_kind, policy_key in fields:
         value = policy[_policy_key(policy_key)]
         if value_kind == 'patterns':
-            payload[output_key] = _pattern_list(cast(Tuple[str, ...], value))
+            payload[output_key] = _pattern_list(cast(tuple[str, ...], value))
         elif value_kind == 'list':
-            payload[output_key] = list(cast(Tuple[str, ...], value))
+            payload[output_key] = list(cast(tuple[str, ...], value))
         elif value_kind == 'bool':
             payload[output_key] = cast(bool, value)
         elif value_kind == 'str':
@@ -410,14 +410,14 @@ def _bool_word(value: bool) -> str:
     return 'yes' if value else 'no'
 
 
-def _policy_table(payload: Dict[str, object], key: str) -> Dict[str, object]:
+def _policy_table(payload: dict[str, object], key: str) -> dict[str, object]:
     raw = payload[key]
     if not isinstance(raw, Mapping):
         raise TypeError(f'Expected {key} table, got {type(raw).__name__}')
     return {str(table_key): value for table_key, value in raw.items()}
 
 
-def _policy_bindings(bindings: Tuple[Tuple[str, str], ...]) -> Tuple[Tuple[str, str], ...]:
+def _policy_bindings(bindings: tuple[tuple[str, str], ...]) -> tuple[tuple[str, str], ...]:
     return tuple((_policy_key(target_name), key) for target_name, key in bindings)
 
 
@@ -426,10 +426,10 @@ def _bind_policy_table_fields(
     table: dict,
     *,
     section: str,
-    prefixes: Tuple[Tuple[str, str], ...] = (),
-    branches: Tuple[Tuple[str, str], ...] = (),
-    bools: Tuple[Tuple[str, str], ...] = (),
-    strings: Tuple[Tuple[str, str], ...] = (),
+    prefixes: tuple[tuple[str, str], ...] = (),
+    branches: tuple[tuple[str, str], ...] = (),
+    bools: tuple[tuple[str, str], ...] = (),
+    strings: tuple[tuple[str, str], ...] = (),
 ) -> None:
     for bindings, prefix in ((prefixes, True), (branches, False)):
         if bindings:
@@ -446,10 +446,10 @@ def _bind_policy_table_fields(
 
 
 def _apply_payload(
-    namespace_or_payload: Dict[str, object],
-    payload: Optional[Dict[str, object]] = None,
+    namespace_or_payload: dict[str, object],
+    payload: dict[str, object] | None = None,
 ) -> None:
-    namespace: Dict[str, object] = globals() if payload is None else namespace_or_payload
+    namespace: dict[str, object] = globals() if payload is None else namespace_or_payload
     policy_payload = namespace_or_payload if payload is None else payload
     local_only = _policy_table(policy_payload, 'local_only')
     _bind_policy_table_fields(
@@ -495,7 +495,7 @@ def _apply_payload(
         canonical_integration_branch
     )
     integration_branches = cast(
-        Tuple[str, ...],
+        tuple[str, ...],
         namespace['GITLAB_BRANCH_GOVERNANCE_INTEGRATION_BRANCHES'],
     )
     if canonical_integration_branch not in integration_branches:

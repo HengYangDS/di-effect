@@ -13,8 +13,7 @@ import datetime
 import decimal
 import pathlib
 import uuid
-
-from typing_extensions import Final
+from typing import Final
 
 # ============================================================================
 # Types and Constants

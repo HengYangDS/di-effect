@@ -10,10 +10,8 @@ Boundary: no package-specific default tables or coercion policy.
 # ============================================================================
 
 import os
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import Mapping
-from typing import Optional
 
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_tooling.repo.env.files import load_repo_env_values
@@ -25,13 +23,13 @@ from di_effect_tooling.runtime.shape import mapping_or_empty
 # ============================================================================
 
 
-def optional_profile_text(value: object) -> Optional[str]:
+def optional_profile_text(value: object) -> str | None:
     """Normalize one profile string field to ``None`` when blank."""
     text = str(value or '').strip()
     return text or None
 
 
-def optional_profile_int(value: object, *, field: str) -> Optional[int]:
+def optional_profile_int(value: object, *, field: str) -> int | None:
     """Normalize one profile integer field to ``None`` when blank."""
     text = str(value or '').strip()
     if not text:
@@ -42,7 +40,7 @@ def optional_profile_int(value: object, *, field: str) -> Optional[int]:
         raise ValueError(f'{field} must be an integer string or blank') from exc
 
 
-def optional_profile_bool(value: object, *, field: str) -> Optional[bool]:
+def optional_profile_bool(value: object, *, field: str) -> bool | None:
     """Normalize one profile boolean field, with ``auto`` treated as unset."""
     text = str(value or '').strip().lower()
     if not text or text == 'auto':
@@ -62,7 +60,7 @@ def required_profile_bool(value: object, *, field: str) -> bool:
     return resolved
 
 
-def load_repo_env_defaults() -> Dict[str, str]:
+def load_repo_env_defaults() -> dict[str, str]:
     """Load tracked repo env defaults for fallback resolution."""
     try:
         loaded = load_repo_env_values(repo_root())
@@ -71,7 +69,7 @@ def load_repo_env_defaults() -> Dict[str, str]:
     return {str(key): str(value) for key, value in loaded.items()}
 
 
-def resolve_profile_override_path(*, env_key: str, default_rel: Path) -> Optional[Path]:
+def resolve_profile_override_path(*, env_key: str, default_rel: Path) -> Path | None:
     """Resolve the active override-profile path, if any."""
     raw = optional_profile_text(os.environ.get(env_key))
     if raw is not None:
@@ -83,7 +81,7 @@ def resolve_profile_override_path(*, env_key: str, default_rel: Path) -> Optiona
     return candidate if candidate.is_file() else None
 
 
-def load_profile_override_defaults(*, env_key: str, default_rel: Path) -> Dict[str, object]:
+def load_profile_override_defaults(*, env_key: str, default_rel: Path) -> dict[str, object]:
     """Load only the override defaults table for precedence decisions."""
     path = resolve_profile_override_path(env_key=env_key, default_rel=default_rel)
     if path is None or not path.is_file():
@@ -97,9 +95,9 @@ def load_profile_override_defaults(*, env_key: str, default_rel: Path) -> Dict[s
 
 
 def env_default_value(
-    *env_keys: Optional[str],
-    repo_env: Optional[Mapping[str, str]] = None,
-) -> Optional[str]:
+    *env_keys: str | None,
+    repo_env: Mapping[str, str] | None = None,
+) -> str | None:
     """Resolve one env-backed default from process env or tracked repo env."""
     active_keys = [str(key) for key in env_keys if key]
     for env_key in active_keys:

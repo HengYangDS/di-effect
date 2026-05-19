@@ -9,9 +9,6 @@ Boundary: static package metadata only; no optional package imports or package-l
 # Imports
 # ============================================================================
 
-from typing import Optional
-from typing import Tuple
-
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional._catalog.packages import _PACKAGES
 from di_effect_core.optional.dependencies import OptionalDependencyDescriptor
@@ -21,7 +18,7 @@ from di_effect_core.optional.dependencies import OptionalDependencyDescriptor
 # ============================================================================
 
 
-def ecosystem_package_ids() -> Tuple[str, ...]:
+def ecosystem_package_ids() -> tuple[str, ...]:
     """Return canonical external package ids."""
     return tuple(_PACKAGES)
 
@@ -38,12 +35,12 @@ def ecosystem_package_record(package: str) -> OptionalDependencyDescriptor:
 def ecosystem_optional_dependency_descriptor(
     package: str,
     *,
-    dependency_id: Optional[str] = None,
-    import_path: Optional[str] = None,
-    optional_extra: Optional[str] = None,
-    requirement: Optional[str] = None,
-    runtime_version_spec: Optional[str] = None,
-    selection_rationale: Optional[str] = None,
+    dependency_id: str | None = None,
+    import_path: str | None = None,
+    optional_extra: str | None = None,
+    requirement: str | None = None,
+    runtime_version_spec: str | None = None,
+    selection_rationale: str | None = None,
 ) -> OptionalDependencyDescriptor:
     """Bind one external package record to a package-local optional dependency id."""
     record = ecosystem_package_record(package)

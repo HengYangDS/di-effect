@@ -10,10 +10,9 @@ Boundary: changelog artifact only; primary ledger semantics remain in ADR/DEC re
 # ============================================================================
 
 import os
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
 from typing import NamedTuple
-from typing import Sequence
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.docs.decisions.ledger.evidence import evidence_type_summary
@@ -62,7 +61,7 @@ def decision_ledger_events_from_records(
     records: Sequence[DecisionRecord],
     *,
     root: Path = Path(),
-) -> List[DecisionLedgerEvent]:
+) -> list[DecisionLedgerEvent]:
     """Return normalized ADR/DEC ledger events from primary decision records."""
     events = []
     for record in records:
@@ -203,7 +202,7 @@ def _format_markdown(root: Path, path: Path, text: str) -> str:
     )
 
 
-def _markdown_table(headers: Sequence[str], rows: Sequence[Sequence[str]]) -> List[str]:
+def _markdown_table(headers: Sequence[str], rows: Sequence[Sequence[str]]) -> list[str]:
     all_rows = [list(headers), *[list(row) for row in rows]]
     widths = [
         max(_MIN_TABLE_COLUMN_WIDTH, *(len(row[index]) for row in all_rows))

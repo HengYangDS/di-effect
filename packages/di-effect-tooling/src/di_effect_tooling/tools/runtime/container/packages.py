@@ -13,9 +13,8 @@ import importlib.util
 import shlex
 import subprocess
 import sys
-from typing import Mapping
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 from di_effect_core.normalize.tokens.sequences.text import collect_text_tokens
 
@@ -49,7 +48,7 @@ def package_tokens_from_env(
     key: str,
     *,
     defaults: Sequence[str] = (),
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     """Return normalized package tokens from defaults plus one env var."""
     raw = str(env.get(key, '') or '').strip()
     return tuple(collect_text_tokens((*defaults, *shlex.split(raw))))

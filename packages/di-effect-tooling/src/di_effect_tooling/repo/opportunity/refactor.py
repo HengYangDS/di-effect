@@ -12,13 +12,9 @@ Boundary: read-only source scanning and deterministic report projection only.
 import ast
 from collections import Counter
 from collections import defaultdict
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import DefaultDict
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text_lines
 from di_effect_tooling.runtime.shape import mapping_sequence
@@ -111,7 +107,7 @@ _PROTOCOL_PATTERNS = (
 # ============================================================================
 
 
-def build_refactor_opportunity_report(root: Path) -> Dict[str, object]:
+def build_refactor_opportunity_report(root: Path) -> dict[str, object]:
     """Build a deterministic whole-repository refactor opportunity report."""
     files = _source_files(root)
     opportunities = []
@@ -163,7 +159,7 @@ def render_refactor_opportunity_markdown(payload: Mapping[str, object]) -> str:
 
 def build_refactor_recommendation_report(
     opportunities: Mapping[str, object],
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Build ranked recommendations from a refactor opportunity report."""
     rows = list(mapping_sequence(opportunities.get('opportunities')))
     recommendations = [
@@ -187,10 +183,10 @@ def build_refactor_recommendation_report(
 
 def build_refactor_destructive_lane(
     opportunities: Mapping[str, object],
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Build an ordered destructive-refactor lane plan from discovered opportunities."""
     rows = list(mapping_sequence(opportunities.get('opportunities')))
-    grouped: DefaultDict[str, List[Mapping[str, object]]] = defaultdict(list)
+    grouped: defaultdict[str, list[Mapping[str, object]]] = defaultdict(list)
     for row in rows:
         grouped[str(row.get('lane') or 'governance')].append(row)
     stages = []
@@ -213,7 +209,7 @@ def build_refactor_destructive_lane(
     }
 
 
-def build_refactor_graph_index(opportunities: Mapping[str, object]) -> Dict[str, object]:
+def build_refactor_graph_index(opportunities: Mapping[str, object]) -> dict[str, object]:
     """Build a small graph index for opportunity families and affected paths."""
     rows = list(mapping_sequence(opportunities.get('opportunities')))
     nodes = []
@@ -244,7 +240,7 @@ def build_refactor_task_projection(
     opportunities: Mapping[str, object],
     *,
     provider: str,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Build local task rows for refactor opportunities."""
     tasks = []
     for row in mapping_sequence(opportunities.get('opportunities')):
@@ -262,12 +258,12 @@ def build_refactor_task_projection(
     return {'version': 1, 'provider': provider, 'task_count': len(tasks), 'tasks': tasks}
 
 
-def refactor_opportunity_weights() -> Dict[str, object]:
+def refactor_opportunity_weights() -> dict[str, object]:
     """Return deterministic refactor opportunity scoring weights."""
     return {'version': 1, 'weights': dict(_DEFAULT_WEIGHTS)}
 
 
-def refactor_sync_policy() -> Dict[str, object]:
+def refactor_sync_policy() -> dict[str, object]:
     """Return deterministic refactor opportunity sync policy."""
     return {'version': 1, 'policy': dict(_DEFAULT_SYNC_POLICY)}
 
@@ -277,7 +273,7 @@ def refactor_sync_policy() -> Dict[str, object]:
 # ============================================================================
 
 
-def _source_files(root: Path) -> Tuple[Tuple[Path, str, Tuple[str, ...]], ...]:
+def _source_files(root: Path) -> tuple[tuple[Path, str, tuple[str, ...]], ...]:
     files = []
     for rel_root in _SCAN_ROOTS:
         start = root / rel_root
@@ -302,8 +298,8 @@ def _skip_python_file(path: Path) -> bool:
 
 def _large_file_opportunities(
     root: Path,
-    files: Sequence[Tuple[Path, str, Tuple[str, ...]]],
-) -> List[Dict[str, object]]:
+    files: Sequence[tuple[Path, str, tuple[str, ...]]],
+) -> list[dict[str, object]]:
     rows = []
     for path, _text, lines in files:
         line_count = len(lines)
@@ -326,9 +322,9 @@ def _large_file_opportunities(
 
 def _duplicate_helper_opportunities(
     root: Path,
-    files: Sequence[Tuple[Path, str, Tuple[str, ...]]],
-) -> List[Dict[str, object]]:
-    helper_paths: DefaultDict[str, List[str]] = defaultdict(list)
+    files: Sequence[tuple[Path, str, tuple[str, ...]]],
+) -> list[dict[str, object]]:
+    helper_paths: defaultdict[str, list[str]] = defaultdict(list)
     for path, text, _lines in files:
         try:
             tree = ast.parse(text)
@@ -359,9 +355,9 @@ def _duplicate_helper_opportunities(
 
 def _duplicate_helper_shape_opportunities(
     root: Path,
-    files: Sequence[Tuple[Path, str, Tuple[str, ...]]],
-) -> List[Dict[str, object]]:
-    shape_members: DefaultDict[str, List[Tuple[str, str]]] = defaultdict(list)
+    files: Sequence[tuple[Path, str, tuple[str, ...]]],
+) -> list[dict[str, object]]:
+    shape_members: defaultdict[str, list[tuple[str, str]]] = defaultdict(list)
     for path, text, _lines in files:
         try:
             tree = ast.parse(text)
@@ -396,8 +392,8 @@ def _duplicate_helper_shape_opportunities(
 
 def _protocol_opportunities(
     root: Path,
-    files: Sequence[Tuple[Path, str, Tuple[str, ...]]],
-) -> List[Dict[str, object]]:
+    files: Sequence[tuple[Path, str, tuple[str, ...]]],
+) -> list[dict[str, object]]:
     rows = []
     for kind, lane, tokens, recommendation in _PROTOCOL_PATTERNS:
         matches = [
@@ -428,7 +424,7 @@ def _row(
     score: int,
     evidence: str,
     recommendation: str,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     return {
         'id': _row_id(kind, lane, evidence),
         'kind': kind,
@@ -529,7 +525,7 @@ def _lane_focus(lane: str) -> str:
     return focus.get(lane, 'semantic convergence')
 
 
-def _lane_item(row: Mapping[str, object]) -> Dict[str, object]:
+def _lane_item(row: Mapping[str, object]) -> dict[str, object]:
     return {
         'id': row.get('id'),
         'kind': row.get('kind'),
@@ -543,11 +539,11 @@ def _recommendation_title(row: Mapping[str, object]) -> str:
     return '{} {}: {}'.format(row.get('lane'), row.get('kind'), row.get('evidence'))
 
 
-def _lane_counts(rows: Sequence[Mapping[str, object]]) -> Dict[str, int]:
+def _lane_counts(rows: Sequence[Mapping[str, object]]) -> dict[str, int]:
     return dict(sorted(Counter(str(row.get('lane')) for row in rows).items()))
 
 
-def _kind_counts(rows: Sequence[Mapping[str, object]]) -> Dict[str, int]:
+def _kind_counts(rows: Sequence[Mapping[str, object]]) -> dict[str, int]:
     return dict(sorted(Counter(str(row.get('kind')) for row in rows).items()))
 
 

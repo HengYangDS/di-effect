@@ -12,9 +12,6 @@ live in sibling modules.
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Tuple
-
 from di_effect_tooling.repo.module_layout.rules.constants import DIVIDER_LINE
 
 # ============================================================================
@@ -23,11 +20,11 @@ from di_effect_tooling.repo.module_layout.rules.constants import DIVIDER_LINE
 
 
 def extract_section_partition(
-    lines: List[str],
-) -> Tuple[List[str], List[Tuple[str, List[str]]], List[str]]:
+    lines: list[str],
+) -> tuple[list[str], list[tuple[str, list[str]]], list[str]]:
     """Return prefix, canonical sections, and trailing suffix from divider-marked text."""
-    sections: List[Tuple[str, List[str]]] = []
-    suffix: List[str] = []
+    sections: list[tuple[str, list[str]]] = []
+    suffix: list[str] = []
     idx = 0
 
     while idx < len(lines) and lines[idx].rstrip() != DIVIDER_LINE:
@@ -59,9 +56,9 @@ def extract_section_partition(
     return prefix, sections, suffix
 
 
-def strip_divider_artifacts(lines: List[str], *, strip_edges: bool = True) -> List[str]:
+def strip_divider_artifacts(lines: list[str], *, strip_edges: bool = True) -> list[str]:
     """Return section content with embedded divider and section-header artifacts removed."""
-    cleaned: List[str] = []
+    cleaned: list[str] = []
     idx = 0
     while idx < len(lines):
         if lines[idx].rstrip() == DIVIDER_LINE:
@@ -83,7 +80,7 @@ def strip_divider_artifacts(lines: List[str], *, strip_edges: bool = True) -> Li
     return strip_blank_edges(cleaned) if strip_edges else cleaned
 
 
-def strip_blank_edges(lines: List[str]) -> List[str]:
+def strip_blank_edges(lines: list[str]) -> list[str]:
     """Return one line list without leading or trailing blank lines."""
     start = 0
     end = len(lines)
@@ -94,7 +91,7 @@ def strip_blank_edges(lines: List[str]) -> List[str]:
     return lines[start:end]
 
 
-def has_real_content(lines: List[str]) -> bool:
+def has_real_content(lines: list[str]) -> bool:
     """Return whether one section body contains non-comment content."""
     for line in lines:
         stripped = line.strip()

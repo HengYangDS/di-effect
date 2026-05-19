@@ -9,11 +9,9 @@ Boundary: repo path closure only; contract loading and phase checks stay in thei
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Mapping
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_core.normalize.tokens.text import text_token
 from di_effect_tooling.git.commands.files import git_ls_files
@@ -33,7 +31,7 @@ def collect_repo_path_contract_issues(
     rows: Sequence[Mapping[str, object]],
     *,
     policy_path: Path,
-) -> List[str]:
+) -> list[str]:
     """Return tracked repo-path closure issues for activation contract rows."""
     try:
         tracked_paths = _tracked_repo_paths(root)
@@ -49,7 +47,7 @@ def collect_repo_path_contract_issues(
 # ============================================================================
 
 
-def _tracked_repo_paths(root: Path) -> Tuple[str, ...]:
+def _tracked_repo_paths(root: Path) -> tuple[str, ...]:
     tracked = git_ls_files(root, ['.'], include_untracked=False, suffixes=None)
     if tracked is None:
         raise RuntimeError('unable to collect tracked repo paths via `git ls-files -- .`')
@@ -59,8 +57,8 @@ def _tracked_repo_paths(root: Path) -> Tuple[str, ...]:
 def _collect_uncovered_tracked_path_issues(
     rows: Sequence[Mapping[str, object]],
     tracked_paths: Sequence[str],
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     for rel_path in tracked_paths:
         if match_skill_names(rows, rel_path, matches_any_path_glob_fn=matches_any_path_glob):
             continue
@@ -75,8 +73,8 @@ def _collect_stale_path_glob_issues(
     tracked_paths: Sequence[str],
     *,
     policy_path: Path,
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     for row in rows:
         skill_name = text_token(row.get('name'))
         if not skill_name:

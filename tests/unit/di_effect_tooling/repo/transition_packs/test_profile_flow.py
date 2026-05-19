@@ -5,10 +5,10 @@
 # ============================================================================
 
 import sys
+from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
 from pathlib import Path
 from typing import Any
-from typing import Mapping
 from typing import cast
 
 import pytest

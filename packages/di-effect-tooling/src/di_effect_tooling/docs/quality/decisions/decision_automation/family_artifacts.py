@@ -11,12 +11,9 @@ Boundary: family-scoped Markdown projections only; graph, manifest, and changelo
 
 import os
 import re
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Pattern
-from typing import Sequence
-from typing import Tuple
+from re import Pattern
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.docs.quality.decisions.decision_automation.changelog import (
@@ -61,10 +58,10 @@ def planned_family_updates(
     root: Path,
     spec: DecisionRecordFamilySpec,
     records: Sequence[DecisionRecord],
-) -> Tuple[List[DecisionArtifactUpdate], List[str]]:
+) -> tuple[list[DecisionArtifactUpdate], list[str]]:
     """Return generated family artifact writes without mutating the filesystem."""
-    updates: List[DecisionArtifactUpdate] = []
-    findings: List[str] = []
+    updates: list[DecisionArtifactUpdate] = []
+    findings: list[str] = []
     readme_path = root / spec.metadata.readme_path
     readme_text = read_text(readme_path, encoding='utf-8')
     next_readme = _replace_or_insert_block(
@@ -138,10 +135,10 @@ def _artifact_boundary_findings(
     spec: DecisionRecordFamilySpec,
     path: Path,
     text: str,
-) -> List[str]:
+) -> list[str]:
     rel = _format_path(root, path)
     readme_text = read_text(root / spec.metadata.readme_path, encoding='utf-8')
-    findings: List[str] = []
+    findings: list[str] = []
     if _INDEX_BEGIN in readme_text or _MAP_BEGIN in readme_text:
         findings.append(
             f'{_format_path(root, root / spec.metadata.readme_path)}: README must remain a landing guide, not a generated decision artifact'
@@ -223,8 +220,8 @@ def _replace_or_insert_block(
     insert_before: str,
     rendered: str,
     path: Path,
-    findings: List[str],
-) -> Optional[str]:
+    findings: list[str],
+) -> str | None:
     block = f'{begin}\n\n{rendered.rstrip()}\n\n{end}'
     if begin in text or end in text:
         if begin not in text or end not in text:
@@ -296,7 +293,7 @@ def _index_cells(
     index_path: Path,
     spec: DecisionRecordMetadataSpec,
     record: DecisionRecord,
-) -> List[str]:
+) -> list[str]:
     return [
         _record_link(index_path, record),
         _escape_cell(record.title),
@@ -354,7 +351,7 @@ def _list_or_dash(items: Sequence[str]) -> str:
     return ', '.join(items) if items else _NO_REFERENCES
 
 
-def _markdown_table(headers: Sequence[str], rows: Sequence[Sequence[str]]) -> List[str]:
+def _markdown_table(headers: Sequence[str], rows: Sequence[Sequence[str]]) -> list[str]:
     all_rows = [list(headers), *[list(row) for row in rows]]
     widths = [
         max(_MIN_TABLE_COLUMN_WIDTH, *(len(row[index]) for row in all_rows))
@@ -374,7 +371,7 @@ def _markdown_table_row(cells: Sequence[str], widths: Sequence[int]) -> str:
     return '| {} |'.format(' | '.join(padded))
 
 
-def _references(text: str, record_id_re: Pattern[str]) -> List[str]:
+def _references(text: str, record_id_re: Pattern[str]) -> list[str]:
     seen = set()
     references = []
     for match in record_id_re.finditer(text):

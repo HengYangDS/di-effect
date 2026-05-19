@@ -9,7 +9,7 @@ Boundary: protocol declarations only; no adapter invocation, provider execution,
 # Imports
 # ============================================================================
 
-from typing_extensions import Protocol
+from typing import Protocol
 
 # ============================================================================
 # Protocols

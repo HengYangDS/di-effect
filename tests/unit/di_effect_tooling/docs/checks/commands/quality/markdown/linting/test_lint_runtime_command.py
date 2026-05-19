@@ -4,9 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-
 import pytest
 
 import di_effect_tooling.docs.quality.markdown.lint_runtime as lint_runtime
@@ -19,9 +16,9 @@ import di_effect_tooling.docs.quality.markdown.lint_runtime as lint_runtime
 def test_build_markdownlint_command_uses_tracked_npx_fallback(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    captured: Dict[str, object] = {}
+    captured: dict[str, object] = {}
 
-    def fake_build_npx_command(*args: object, **kwargs: object) -> List[str]:
+    def fake_build_npx_command(*args: object, **kwargs: object) -> list[str]:
         captured['args'] = args
         captured['kwargs'] = kwargs
         return ['/usr/bin/npx', '--yes', 'markdownlint-cli2@0.16.0']

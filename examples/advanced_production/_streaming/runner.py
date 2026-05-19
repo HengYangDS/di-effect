@@ -4,10 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Tuple
+from collections.abc import Mapping
 
 from di_effect_core.exceptions.resolution.optional import DependencyError
 from di_effect_data.artifacts.snapshots.monitoring import build_monitoring_snapshot
@@ -37,15 +34,15 @@ from examples.advanced_production._streaming.types import Event
 # ============================================================================
 
 
-def _build_stage3_streaming_payload() -> Dict[str, object]:
+def _build_stage3_streaming_payload() -> dict[str, object]:
     """Build stage3 streaming payload."""
     spec = build_stage3_streaming_spec()
     events, streaming_used = _load_stream_events()
     batches = (events[:2], events[2:])
-    log: List[Event] = []
-    zipper_rows: List[Mapping[str, object]] = []
-    checkpoint: Dict[str, object] = {}
-    watermark: Dict[str, object] = {}
+    log: list[Event] = []
+    zipper_rows: list[Mapping[str, object]] = []
+    checkpoint: dict[str, object] = {}
+    watermark: dict[str, object] = {}
     for batch in batches:
         log.extend(batch)
         zipper_rows = merge_cdc_events(log)
@@ -81,14 +78,14 @@ def _build_stage3_streaming_payload() -> Dict[str, object]:
     }
 
 
-def _build_stage3_streaming_payload_summary() -> Dict[str, object]:
+def _build_stage3_streaming_payload_summary() -> dict[str, object]:
     """Build stage3 streaming payload summary."""
     payload = _build_stage3_streaming_payload()
     payload['stage'] = 'stage3'
     return payload
 
 
-def _sample_events() -> List[Event]:
+def _sample_events() -> list[Event]:
     """Sample events."""
     return [
         {
@@ -126,7 +123,7 @@ def _sample_events() -> List[Event]:
     ]
 
 
-def _load_stream_events() -> Tuple[List[Event], bool]:
+def _load_stream_events() -> tuple[list[Event], bool]:
     """Load stream events."""
     bootstrap = get_env(KAFKA_BOOTSTRAP_ENV)
     if not bootstrap:

@@ -11,12 +11,9 @@ Boundary: repo-local validation only; no official OpenSpec lifecycle mutation or
 # ============================================================================
 
 import re
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
@@ -62,8 +59,8 @@ app = typer.Typer(
 @app.command()
 def run(
     ctx: typer.Context,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the live-spec diff guard."""
@@ -87,9 +84,9 @@ def run(
 def collect_live_spec_diff_issues(
     root: Path,
     *,
-    diff_text: Optional[str] = None,
-    delta_texts: Optional[Sequence[str]] = None,
-) -> Tuple[str, ...]:
+    diff_text: str | None = None,
+    delta_texts: Sequence[str] | None = None,
+) -> tuple[str, ...]:
     """Return blocking live-spec diff issues for one checkout."""
     diff = _changed_live_spec_diff(root) if diff_text is None else str(diff_text)
     removed = removed_scenario_rows(diff)
@@ -105,9 +102,9 @@ def collect_live_spec_diff_issues(
     )
 
 
-def removed_scenario_rows(diff_text: str) -> Tuple[Tuple[str, str], ...]:
+def removed_scenario_rows(diff_text: str) -> tuple[tuple[str, str], ...]:
     """Return removed live spec scenario headings from a unified diff."""
-    rows: List[Tuple[str, str]] = []
+    rows: list[tuple[str, str]] = []
     current_path = ''
     for line in str(diff_text or '').splitlines():
         path_match = _DIFF_SPEC_PATH_RE.match(line)
@@ -185,14 +182,14 @@ def _changed_live_spec_diff(root: Path) -> str:
     )
 
 
-def _changed_live_spec_paths(root: Path) -> Tuple[str, ...]:
+def _changed_live_spec_paths(root: Path) -> tuple[str, ...]:
     rows = _changed_paths(root)
     return tuple(
         path for path in rows if path.startswith('openspec/specs/') and path.endswith('/spec.md')
     )
 
 
-def _changed_delta_texts(root: Path) -> Tuple[str, ...]:
+def _changed_delta_texts(root: Path) -> tuple[str, ...]:
     texts = []
     for path in _changed_paths(root):
         if not path.startswith('openspec/changes/') or not path.endswith('.md'):
@@ -203,8 +200,8 @@ def _changed_delta_texts(root: Path) -> Tuple[str, ...]:
     return tuple(texts)
 
 
-def _changed_paths(root: Path) -> Tuple[str, ...]:
-    rows: List[str] = []
+def _changed_paths(root: Path) -> tuple[str, ...]:
+    rows: list[str] = []
     rows.extend(
         _git_diff_lines(
             root,
@@ -217,7 +214,7 @@ def _changed_paths(root: Path) -> Tuple[str, ...]:
     return tuple(_dedupe(rows))
 
 
-def _base_range_args(root: Path) -> Tuple[str, ...]:
+def _base_range_args(root: Path) -> tuple[str, ...]:
     branch = git_head_branch(root) or ''
     upstream = resolve_upstream(root)
     base = upstream or ('dev' if branch.startswith('task/') else '')
@@ -228,7 +225,7 @@ def _declares_explicit_removal_or_rename(texts: Iterable[str]) -> bool:
     return any(marker in text for text in texts for marker in _EXPLICIT_REMOVAL_MARKERS)
 
 
-def _git_diff_lines(root: Path, args: Sequence[str]) -> Tuple[str, ...]:
+def _git_diff_lines(root: Path, args: Sequence[str]) -> tuple[str, ...]:
     return tuple(line.strip() for line in _git_diff_text(root, args).splitlines() if line.strip())
 
 
@@ -236,12 +233,12 @@ def _git_diff_text(root: Path, args: Sequence[str]) -> str:
     return git_diff_text(root, args) or ''
 
 
-def _untracked_change_markdown_paths(root: Path) -> Tuple[str, ...]:
+def _untracked_change_markdown_paths(root: Path) -> tuple[str, ...]:
     paths = git_untracked_files(root, ('openspec/changes',), suffixes=('.md',)) or []
     return tuple(path.relative_to(root).as_posix() for path in paths)
 
 
-def _dedupe(values: Iterable[str]) -> Tuple[str, ...]:
+def _dedupe(values: Iterable[str]) -> tuple[str, ...]:
     rows = []
     seen = set()
     for value in values:

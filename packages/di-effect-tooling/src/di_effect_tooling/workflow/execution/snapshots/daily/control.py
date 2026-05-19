@@ -9,12 +9,10 @@ Boundary: workflow orchestration and evidence lifecycle only; step planning live
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
 
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
 from di_effect_stdlib.runtime.time import utc_now
@@ -53,34 +51,34 @@ app = typer.Typer(help='Run daily evidence snapshots.', add_completion=False)
 @app.command(help='Run daily evidence snapshots.')
 def run(  # noqa: PLR0913
     ctx: typer.Context,
-    snapshot_id: Optional[str] = typer.Option(DEFAULTS.snapshot_id, '--snapshot-id'),
-    evidence_tag: Optional[str] = evidence_tag_option(default=DEFAULTS.evidence_tag),
+    snapshot_id: str | None = typer.Option(DEFAULTS.snapshot_id, '--snapshot-id'),
+    evidence_tag: str | None = evidence_tag_option(default=DEFAULTS.evidence_tag),
     skip_policy: bool = typer.Option(DEFAULTS.skip_policy, '--skip-policy'),
     include_work_tracking_sync: bool = typer.Option(
         DEFAULTS.include_work_tracking_sync,
         '--include-work-tracking-sync',
     ),
-    work_tracking_source_provider: Optional[str] = typer.Option(
+    work_tracking_source_provider: str | None = typer.Option(
         DEFAULTS.work_tracking_source_provider,
         '--work-tracking-source-provider',
     ),
-    work_tracking_target_provider: Optional[str] = typer.Option(
+    work_tracking_target_provider: str | None = typer.Option(
         DEFAULTS.work_tracking_target_provider,
         '--work-tracking-target-provider',
     ),
     skip_golden_path: bool = typer.Option(DEFAULTS.skip_golden_path, '--skip-golden-path'),
     include_examples: bool = typer.Option(DEFAULTS.include_examples, '--include-examples'),
     include_e2e: bool = typer.Option(DEFAULTS.include_e2e, '--include-e2e'),
-    env_file: Optional[str] = env_file_option(default=DEFAULTS.env_file),
+    env_file: str | None = env_file_option(default=DEFAULTS.env_file),
     artifacts_dir: str = typer.Option(DEFAULTS.artifacts_dir, '--artifacts-dir'),
     continue_on_failure: bool = typer.Option(
         DEFAULTS.continue_on_failure,
         '--continue-on-failure/--fail-fast',
     ),
     verbose_output: bool = typer.Option(DEFAULTS.verbose_output, '--verbose-output'),
-    evidence_dir: Optional[str] = evidence_dir_option(default=DEFAULTS.evidence_dir),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    evidence_dir: str | None = evidence_dir_option(default=DEFAULTS.evidence_dir),
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run daily evidence snapshots."""
@@ -92,7 +90,7 @@ def run(  # noqa: PLR0913
 # ============================================================================
 
 
-def run_daily_snapshots(args: object, *, root: Optional[Path] = None) -> int:
+def run_daily_snapshots(args: object, *, root: Path | None = None) -> int:
     """Execute the daily snapshot workflow."""
     runtime_args = require_runtime_namespace(args)
     validate_evidence_options(
@@ -124,7 +122,7 @@ def run_daily_snapshots(args: object, *, root: Optional[Path] = None) -> int:
             evidence.emit(f'evidence_dir={evidence.evidence_dir}')
     env = apply_pythonpath(root=root_path)
     planned_steps = build_snapshot_steps(runtime_args, snapshot_id=snapshot_id)
-    step_records: List[dict] = []
+    step_records: list[dict] = []
     exit_code = _run_snapshot_steps(
         planned_steps,
         base_evidence_dir=evidence.evidence_dir,
@@ -152,11 +150,11 @@ def run_daily_snapshots(args: object, *, root: Optional[Path] = None) -> int:
 def _run_snapshot_steps(
     planned_steps: Sequence[DailySnapshotStep],
     *,
-    base_evidence_dir: Optional[Path],
+    base_evidence_dir: Path | None,
     evidence: EvidenceSession,
     env: Mapping[str, str],
     root: Path,
-    steps: List[dict],
+    steps: list[dict],
     continue_on_failure: bool,
 ) -> int:
     execute = make_evidence_execute(evidence)
@@ -181,12 +179,12 @@ def _run_snapshot_steps(
 def _run_step(
     step: DailySnapshotStep,
     *,
-    base_evidence_dir: Optional[Path],
+    base_evidence_dir: Path | None,
     evidence: object,
     env: Mapping[str, str],
     root: Path,
-    steps: List[dict],
-    execute: Callable[[Sequence[str], Optional[Mapping[str, str]], Path], int],
+    steps: list[dict],
+    execute: Callable[[Sequence[str], Mapping[str, str] | None, Path], int],
 ) -> int:
     step_dir = base_evidence_dir / step.evidence_suffix if base_evidence_dir else None
     command = list(step.command)
@@ -215,9 +213,7 @@ def _run_step(
     return exit_code
 
 
-def _write_summary(
-    evidence_dir: Optional[Path], *, snapshot_id: str, steps: Sequence[dict]
-) -> None:
+def _write_summary(evidence_dir: Path | None, *, snapshot_id: str, steps: Sequence[dict]) -> None:
     if evidence_dir is None:
         return
     path = evidence_dir / 'daily-snapshot.json'

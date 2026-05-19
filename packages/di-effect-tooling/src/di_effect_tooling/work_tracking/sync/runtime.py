@@ -11,13 +11,9 @@ Boundary: provider-neutral sync logic only; CLI binding and artifact publication
 # ============================================================================
 
 import os
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 from di_effect_contracts.repo.metadata.task_kernel import TASK_KERNEL_METADATA_BOOL_FIELDS
 from di_effect_contracts.repo.metadata.task_kernel import TASK_KERNEL_METADATA_FIELDS
@@ -37,11 +33,11 @@ from di_effect_tooling.work_tracking.tasks.routing import update_work_item
 # Types and Constants
 # ============================================================================
 
-TaskRows = Dict[str, Dict[str, object]]
-TaskStateSnapshot = Tuple[TaskRows, Dict[str, object]]
-TaskDiff = Dict[str, object]
-ProjectionAction = Dict[str, object]
-ActionRecord = Dict[str, object]
+TaskRows = dict[str, dict[str, object]]
+TaskStateSnapshot = tuple[TaskRows, dict[str, object]]
+TaskDiff = dict[str, object]
+ProjectionAction = dict[str, object]
+ActionRecord = dict[str, object]
 TASK_SYNC_COMPARE_FIELDS = (
     'status',
     'title',
@@ -77,9 +73,9 @@ def load_task_state_snapshot(provider: str) -> TaskStateSnapshot:
 
 def state_error_records(
     provider_metadata: Mapping[str, Mapping[str, object]],
-) -> List[Dict[str, object]]:
+) -> list[dict[str, object]]:
     """Return state-load errors from provider metadata keyed by provider name."""
-    errors: List[Dict[str, object]] = []
+    errors: list[dict[str, object]] = []
     for provider, metadata in provider_metadata.items():
         message = str(metadata.get('state_error') or '').strip()
         if not message:
@@ -99,9 +95,9 @@ def compare_task_states(
     source_tasks: Mapping[str, Mapping[str, object]],
     target_tasks: Mapping[str, Mapping[str, object]],
     max_diffs: int,
-) -> List[TaskDiff]:
+) -> list[TaskDiff]:
     """Compare source and target task states across canonical projection fields."""
-    diffs: List[TaskDiff] = []
+    diffs: list[TaskDiff] = []
     for task_id in _ordered_union(source_tasks, target_tasks):
         if task_id not in source_tasks:
             diffs.append(_presence_diff(task_id, kind='missing_in_source'))
@@ -125,9 +121,9 @@ def build_projection_plan(
     source_tasks: Mapping[str, Mapping[str, object]],
     target_tasks: Mapping[str, Mapping[str, object]],
     prune_stale: bool,
-) -> List[ProjectionAction]:
+) -> list[ProjectionAction]:
     """Build provider-neutral projection actions from source authority into target state."""
-    actions: List[ProjectionAction] = []
+    actions: list[ProjectionAction] = []
     for task_id in sorted(source_tasks):
         source = source_tasks[task_id]
         target = target_tasks.get(task_id)
@@ -164,12 +160,12 @@ def changed_task_fields(
     *,
     current: Mapping[str, object],
     desired: Mapping[str, object],
-) -> List[str]:
+) -> list[str]:
     """Return canonical task fields whose normalized values differ."""
     return _changed_fields(desired, current)
 
 
-def preview_projection_actions(plan: Sequence[Mapping[str, object]]) -> List[ActionRecord]:
+def preview_projection_actions(plan: Sequence[Mapping[str, object]]) -> list[ActionRecord]:
     """Return action records for a dry-run projection plan."""
     return [_action_record(action, status='planned', exit_code=0) for action in plan]
 
@@ -179,9 +175,9 @@ def apply_projection_actions(
     *,
     target_provider: str,
     responsible_agent_id: str,
-) -> List[ActionRecord]:
+) -> list[ActionRecord]:
     """Apply a projection plan to one target provider."""
-    records: List[ActionRecord] = []
+    records: list[ActionRecord] = []
     for action in plan:
         records.append(
             _apply_projection_action(
@@ -208,7 +204,7 @@ def _normalize_task_rows(rows: Mapping[str, Mapping[str, object]]) -> TaskRows:
     return normalized
 
 
-def _state_error_metadata(*, provider: str, exc: Exception) -> Dict[str, object]:
+def _state_error_metadata(*, provider: str, exc: Exception) -> dict[str, object]:
     return {
         'provider': str(provider),
         'state_error': str(exc),
@@ -220,7 +216,7 @@ def _task_id(key: object, row: Mapping[str, object]) -> str:
     return str(row.get('task_id') or row.get('id') or key or '').strip()
 
 
-def _canonical_task_row(task_id: str, row: Mapping[str, object]) -> Dict[str, object]:
+def _canonical_task_row(task_id: str, row: Mapping[str, object]) -> dict[str, object]:
     payload = {field: _field_value(row, field) for field in TASK_SYNC_COMPARE_FIELDS}
     payload['task_id'] = task_id
     payload['id'] = str(row.get('id') or task_id)
@@ -265,8 +261,8 @@ def _field_diffs(
     *,
     source: Mapping[str, object],
     target: Mapping[str, object],
-) -> List[TaskDiff]:
-    diffs: List[TaskDiff] = []
+) -> list[TaskDiff]:
+    diffs: list[TaskDiff] = []
     for field in TASK_SYNC_COMPARE_FIELDS:
         source_value = _field_value(source, field)
         target_value = _field_value(target, field)
@@ -287,7 +283,7 @@ def _field_diffs(
 def _changed_fields(
     source: Mapping[str, object],
     target: Mapping[str, object],
-) -> List[str]:
+) -> list[str]:
     return [
         field
         for field in TASK_SYNC_COMPARE_FIELDS
@@ -299,9 +295,9 @@ def _projection_action(
     operation: str,
     task_id: str,
     *,
-    source: Optional[Mapping[str, object]] = None,
-    target: Optional[Mapping[str, object]] = None,
-    fields: Optional[Sequence[str]] = None,
+    source: Mapping[str, object] | None = None,
+    target: Mapping[str, object] | None = None,
+    fields: Sequence[str] | None = None,
 ) -> ProjectionAction:
     return {
         'operation': operation,
@@ -387,7 +383,7 @@ def _mutation_payload(
 ) -> RuntimeNamespace:
     source = _mapping(action.get('source')) or _mapping(action.get('target'))
     agent_id = _responsible_agent_id(responsible_agent_id)
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'agent': agent_id,
         'task_id': str(action.get('task_id') or source.get('task_id') or ''),
         'title': str(source.get('title') or source.get('task_id') or action.get('task_id') or ''),
@@ -449,20 +445,20 @@ def _action_record(
     }
 
 
-def _mapping(value: object) -> Dict[str, object]:
+def _mapping(value: object) -> dict[str, object]:
     if not isinstance(value, Mapping):
         return {}
     return {str(key): item for key, item in value.items()}
 
 
-def _string_list(value: object) -> List[str]:
+def _string_list(value: object) -> list[str]:
     if isinstance(value, str):
         rows = value.split(',')
     elif isinstance(value, (list, tuple)):
         rows = list(value)
     else:
         rows = []
-    normalized: List[str] = []
+    normalized: list[str] = []
     seen = set()
     for item in rows:
         token = str(item).strip()
@@ -473,7 +469,7 @@ def _string_list(value: object) -> List[str]:
     return normalized
 
 
-def _mapping_list(value: object) -> List[Dict[str, object]]:
+def _mapping_list(value: object) -> list[dict[str, object]]:
     if not isinstance(value, (list, tuple)):
         return []
     return [_mapping(item) for item in value if isinstance(item, Mapping)]

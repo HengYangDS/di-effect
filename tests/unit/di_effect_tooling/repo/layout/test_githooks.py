@@ -5,8 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Tuple
-from typing import Union
 
 import pytest
 
@@ -249,8 +247,8 @@ def test_githook_private_namespace_path_matches_only_tracked_namespaces() -> Non
     ],
 )
 def test_githook_surface_tags_classify_tracked_paths(
-    path: Union[Path, str],
-    expected: Tuple[str, ...],
+    path: Path | str,
+    expected: tuple[str, ...],
 ) -> None:
     assert githooks_layout.githook_surface_tags(path) == expected
 
@@ -262,5 +260,5 @@ def test_githook_surface_tags_classify_tracked_paths(
         Path('docs/README.md'),
     ],
 )
-def test_githook_surface_tags_ignore_non_githook_paths(path: Union[Path, str]) -> None:
+def test_githook_surface_tags_ignore_non_githook_paths(path: Path | str) -> None:
     assert githooks_layout.githook_surface_tags(path) == ()

@@ -154,13 +154,16 @@ def test_list_git_worktrees_marks_missing_paths_prunable(tmp_path: Path) -> None
 def test_list_git_worktrees_raises_when_git_command_fails(tmp_path: Path) -> None:
     primary = make_primary_checkout(tmp_path / 'di-effect')
 
-    with patch.object(
-        module,
-        'run_command',
-        return_value=completed(returncode=128, stderr='fatal: worktree metadata unavailable'),
-    ), pytest.raises(
-        RuntimeError,
-        match='Failed to run git worktree list --porcelain: fatal: worktree metadata unavailable',
+    with (
+        patch.object(
+            module,
+            'run_command',
+            return_value=completed(returncode=128, stderr='fatal: worktree metadata unavailable'),
+        ),
+        pytest.raises(
+            RuntimeError,
+            match='Failed to run git worktree list --porcelain: fatal: worktree metadata unavailable',
+        ),
     ):
         module.list_git_worktrees(primary)
 
@@ -187,10 +190,13 @@ def test_evaluate_primary_worktree_branch_uses_first_primary_entry(tmp_path: Pat
         ),
     )
 
-    with patch.object(module, 'list_git_worktrees', return_value=worktrees), patch.object(
-        module,
-        'git_is_dirty',
-        return_value=False,
+    with (
+        patch.object(module, 'list_git_worktrees', return_value=worktrees),
+        patch.object(
+            module,
+            'git_is_dirty',
+            return_value=False,
+        ),
     ):
         status = module.evaluate_primary_worktree_branch(
             task,

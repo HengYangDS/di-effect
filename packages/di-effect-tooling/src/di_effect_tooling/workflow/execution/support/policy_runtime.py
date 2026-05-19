@@ -9,17 +9,14 @@ Boundary: Pure step metadata logic without direct process execution.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Set
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-DEFAULT_FAST_STEP_ENV_OVERRIDES: Dict[str, Dict[str, str]] = {
+DEFAULT_FAST_STEP_ENV_OVERRIDES: dict[str, dict[str, str]] = {
     'Check CLI smoke': {
         'DI_EFFECT_CLI_SMOKE_VERSION': '0',
         'DI_EFFECT_CLI_SMOKE_CACHE': '1',
@@ -113,16 +110,16 @@ def build_step(
     *,
     label: str,
     command: Sequence[str],
-    step_id: Optional[str] = None,
-    requires: Optional[Sequence[str]] = None,
-    modes: Optional[Sequence[str]] = None,
-    env: Optional[Mapping[str, str]] = None,
+    step_id: str | None = None,
+    requires: Sequence[str] | None = None,
+    modes: Sequence[str] | None = None,
+    env: Mapping[str, str] | None = None,
     skip_when_no_changed_files: bool = False,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Build a normalized policy-step mapping."""
     if command is None:
         raise ValueError(f'policy step command is not resolved: {label}')
-    step: Dict[str, object] = {
+    step: dict[str, object] = {
         'label': label,
         'command': list(command),
         'requires': list(requires or ()),
@@ -142,7 +139,7 @@ def should_run_step(
     *,
     changed_only: bool,
     flags: Mapping[str, bool],
-    changed_files: Optional[Sequence[str]],
+    changed_files: Sequence[str] | None,
     policy_mode: str,
 ) -> bool:
     """Return whether a policy step should run."""
@@ -170,13 +167,13 @@ def resolve_step_env(
     label: str,
     env: Mapping[str, str],
     policy_mode: str,
-    fast_modes: Set[str],
-    fast_env_overrides: Optional[Mapping[str, Mapping[str, str]]] = None,
-    fast_env_updates: Optional[Mapping[str, str]] = None,
-    clear_pythonpath_labels: Optional[Set[str]] = None,
+    fast_modes: set[str],
+    fast_env_overrides: Mapping[str, Mapping[str, str]] | None = None,
+    fast_env_updates: Mapping[str, str] | None = None,
+    clear_pythonpath_labels: set[str] | None = None,
     clear_pythonpath: bool = False,
-    step_env_overrides: Optional[Mapping[str, str]] = None,
-) -> Dict[str, str]:
+    step_env_overrides: Mapping[str, str] | None = None,
+) -> dict[str, str]:
     """Resolve per-step environment overrides."""
     step_env = dict(env)
     if clear_pythonpath or (clear_pythonpath_labels and label in clear_pythonpath_labels):

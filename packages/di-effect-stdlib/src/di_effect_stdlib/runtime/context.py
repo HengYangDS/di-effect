@@ -9,15 +9,10 @@ Boundary: No transport or framework integration.
 # Imports
 # ============================================================================
 
+from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
-from typing import Dict
-from typing import Generic
-from typing import Iterator
-from typing import Optional
 from typing import cast
-
-from di_effect_core.types import T
 
 # ============================================================================
 # Public API
@@ -50,16 +45,16 @@ def scoped_context(**kwargs: object) -> Iterator[None]:
         _GLOBAL_CONTEXT.reset(token)
 
 
-class ScopedContextVar(Generic[T]):
+class ScopedContextVar[T]:
     """Thread-safe, context-aware variable wrapper."""
 
     __slots__ = ('_var',)
 
-    def __init__(self, name: str, *, default: Optional[T] = None) -> None:
+    def __init__(self, name: str, *, default: T | None = None) -> None:
         """Initialize the scoped context variable."""
-        self._var = ContextVar(name, default=default)  # type: ContextVar[Optional[T]]
+        self._var = ContextVar(name, default=default)  # type: ContextVar[T | None]
 
-    def get(self) -> Optional[T]:
+    def get(self) -> T | None:
         """Return the current value."""
         return self._var.get()
 
@@ -77,12 +72,11 @@ class ScopedContextVar(Generic[T]):
 # Module State
 # ============================================================================
 
-_ContextDict = Dict[str, object]
-
+_ContextDict = dict[str, object]
 # Single contextvar holding a dictionary of scoped settings.
 # Use None as default to avoid mutable default issues (B039).
 _GLOBAL_CONTEXT = cast(
-    'ContextVar[Optional[_ContextDict]]',
+    'ContextVar[_ContextDict | None]',
     ContextVar(
         'global_context',
         default=None,

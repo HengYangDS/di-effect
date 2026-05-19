@@ -9,10 +9,8 @@ Boundary: pure in-memory filtering only; no filesystem access, mutation, process
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from itertools import zip_longest
-from typing import List
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_tooling.repo.runtime.paths.globs import matches_path_glob
 from di_effect_tooling.repo.section_governance.model.exception import SectionException
@@ -26,16 +24,16 @@ from di_effect_tooling.repo.section_governance.model.results import FileResult
 def apply_exceptions(
     results: Sequence[FileResult],
     exceptions: Sequence[SectionException],
-) -> Tuple[List[FileResult], int]:
+) -> tuple[list[FileResult], int]:
     """Apply scoped exceptions and return filtered results."""
     if not exceptions:
         return list(results), 0
 
-    filtered: List[FileResult] = []
+    filtered: list[FileResult] = []
     suppressed_total = 0
     for result in results:
-        kept_issues: List[str] = []
-        kept_codes: List[str] = []
+        kept_issues: list[str] = []
+        kept_codes: list[str] = []
         suppressed = 0
         for issue, code in zip_longest(result.issues, result.issue_codes, fillvalue='unknown'):
             normalized_code = str(code).lower()

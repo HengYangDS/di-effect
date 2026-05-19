@@ -9,11 +9,7 @@ Boundary: Presentation and filtering only; callers provide projection and report
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
+from collections.abc import Callable
 
 from di_effect_cli.control_plane.payload.coercion import object_dict
 from di_effect_cli.control_plane.payload.coercion import object_list
@@ -41,12 +37,12 @@ from di_effect_core.normalize.tokens.numbers import int_token
 def emit_candidate_coordination_report(
     prefix: str,
     *,
-    snapshot: Optional[object],
-    candidate: Optional[Dict[str, object]],
+    snapshot: object | None,
+    candidate: dict[str, object] | None,
     agent_id: str,
-    awareness_override: Optional[Dict[str, object]] = None,
+    awareness_override: dict[str, object] | None = None,
     emit_runtime_report_fn: Callable[..., None],
-    resolve_report_awareness_fn: Callable[..., Dict[str, object]],
+    resolve_report_awareness_fn: Callable[..., dict[str, object]],
 ) -> None:
     """Emit one candidate-specific coordination report when actionable context exists."""
     if snapshot is None or not candidate or not str(agent_id or '').strip():
@@ -78,7 +74,7 @@ def emit_candidate_coordination_report(
     )
     if not actions and not observation_lines and not closeout_lines:
         return
-    rows: List[Tuple[str, object]] = [('Task', task_id)]
+    rows: list[tuple[str, object]] = [('Task', task_id)]
     if actions:
         kinds = sorted(
             {
@@ -139,8 +135,8 @@ def candidate_coordination_actions(
     *,
     task_id: str,
     agent_id: str,
-    resolve_report_awareness_fn: Callable[..., Dict[str, object]],
-) -> List[Dict[str, object]]:
+    resolve_report_awareness_fn: Callable[..., dict[str, object]],
+) -> list[dict[str, object]]:
     """Return candidate-scoped coordination actions visible to one agent."""
     awareness = resolve_report_awareness_fn(
         snapshot,
@@ -176,7 +172,7 @@ def emit_autopilot_observation_block_report(
 
 
 def candidate_coordination_line(
-    action: Dict[str, object],
+    action: dict[str, object],
     *,
     agent_id: str = '',
 ) -> str:
@@ -201,12 +197,12 @@ def candidate_coordination_line(
 
 
 def _candidate_coordination_actions_from_awareness(
-    awareness: Dict[str, object],
+    awareness: dict[str, object],
     *,
     task_id: str,
     agent_id: str,
-) -> List[Dict[str, object]]:
-    actions: List[Dict[str, object]] = []
+) -> list[dict[str, object]]:
+    actions: list[dict[str, object]] = []
     for raw_action in object_list(awareness.get('coordination_actions')):
         action = dict(raw_action) if isinstance(raw_action, dict) else {}
         if not action:
@@ -223,11 +219,11 @@ def _candidate_coordination_actions_from_awareness(
 
 
 def _candidate_observation_lines(
-    agent_view: Dict[str, object],
+    agent_view: dict[str, object],
     *,
     task_id: str,
-) -> List[str]:
-    lines: List[str] = []
+) -> list[str]:
+    lines: list[str] = []
     summary = str(agent_view.get('observation_summary') or '').strip()
     if summary:
         lines.append(f'observation: {summary}')
@@ -240,11 +236,11 @@ def _candidate_observation_lines(
 
 
 def _candidate_closeout_lines(
-    candidate: Dict[str, object],
+    candidate: dict[str, object],
     *,
-    agent_view: Dict[str, object],
+    agent_view: dict[str, object],
     task_id: str,
-) -> List[str]:
+) -> list[str]:
     token = str(task_id or '').strip()
     if not token:
         return []
@@ -267,7 +263,7 @@ def _candidate_closeout_lines(
         for item in object_list(candidate.get('coordination_priority_kinds'))
         if str(item).strip()
     }
-    lines: List[str] = []
+    lines: list[str] = []
     if token in break_glass_task_ids or 'break-glass' in priority_kinds:
         lines.append('break-glass: close the active forced lease before opening new scope')
     if token in closeout_gap_task_ids or 'closeout-gap' in priority_kinds:
@@ -279,7 +275,7 @@ def _candidate_closeout_lines(
     return lines
 
 
-def _candidate_closeout_plan_lines(closeout_plan: Dict[str, object]) -> List[str]:
+def _candidate_closeout_plan_lines(closeout_plan: dict[str, object]) -> list[str]:
     """Return actionable quiet-mode lines from one attached closeout plan."""
     state = str(closeout_plan.get('state') or '').strip()
     if not closeout_plan or state == 'handoff-ready':
@@ -287,7 +283,7 @@ def _candidate_closeout_plan_lines(closeout_plan: Dict[str, object]) -> List[str
     return closeout_plan_summary_lines(closeout_plan)
 
 
-def _candidate_tail_close_label(candidate: Dict[str, object]) -> str:
+def _candidate_tail_close_label(candidate: dict[str, object]) -> str:
     closeout_plan = object_dict(candidate.get('closeout_plan'))
     label = str(closeout_plan.get('label') or '').strip()
     if label and str(closeout_plan.get('state') or '').strip() != 'handoff-ready':
@@ -305,12 +301,12 @@ def _candidate_tail_close_label(candidate: Dict[str, object]) -> str:
 
 
 def _coordination_claim_details(
-    action: Dict[str, object],
+    action: dict[str, object],
     *,
     agent_id: str,
-) -> List[str]:
+) -> list[str]:
     claim_status = coordination_action_claim_status(action, agent_id=agent_id)
-    details: List[str] = []
+    details: list[str] = []
     claimed_by_agent_id = str(claim_status.get('claimed_by_agent_id') or '').strip()
     if claimed_by_agent_id:
         details.append(f'claimed by {claimed_by_agent_id}')
@@ -323,12 +319,12 @@ def _coordination_claim_details(
 
 
 def _coordination_takeover_details(
-    action: Dict[str, object],
+    action: dict[str, object],
     *,
     agent_id: str,
-) -> List[str]:
+) -> list[str]:
     claim_status = coordination_action_claim_status(action, agent_id=agent_id)
-    details: List[str] = []
+    details: list[str] = []
     if bool(claim_status.get('takeover_now')):
         details.append('takeover now')
     else:
@@ -341,7 +337,7 @@ def _coordination_takeover_details(
     return details
 
 
-def _coordination_escalation_detail(action: Dict[str, object]) -> str:
+def _coordination_escalation_detail(action: dict[str, object]) -> str:
     if bool(action.get('escalated')):
         return 'escalated'
     escalation_in_seconds = int_token(action.get('blocking_escalation_in_seconds'))
@@ -350,7 +346,7 @@ def _coordination_escalation_detail(action: Dict[str, object]) -> str:
     return ''
 
 
-def _coordination_cycle_detail(action: Dict[str, object]) -> str:
+def _coordination_cycle_detail(action: dict[str, object]) -> str:
     cycle = int_token(action.get('coordination_cycle'))
     if cycle > 1:
         return f'cycle {cycle}'

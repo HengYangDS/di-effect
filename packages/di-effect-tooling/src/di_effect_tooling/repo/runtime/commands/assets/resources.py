@@ -9,8 +9,6 @@ Boundary: argv construction only; execution and command registration stay elsewh
 # Imports
 # ============================================================================
 
-from typing import List
-
 from di_effect_tooling.repo.runtime.command_plane_registry.model.constants import (
     COMMAND_PLANE_PUBLIC_ENTRYPOINT,
 )
@@ -19,7 +17,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.model.constants impor
 # Types and Constants
 # ============================================================================
 
-Command = List[str]
+Command = list[str]
 
 # ============================================================================
 # Public API

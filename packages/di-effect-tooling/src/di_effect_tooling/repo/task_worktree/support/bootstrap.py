@@ -9,10 +9,8 @@ Boundary: bootstrap orchestration only; branch-specific planning and upstream hy
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
-from typing import List
-from typing import Optional
 
 from di_effect_tooling.process.commands.results.checked import require_command_ok
 from di_effect_tooling.repo.task_worktree.primary.status import PrimaryWorktreeStatus
@@ -26,18 +24,27 @@ from di_effect_tooling.repo.task_worktree.support.paths import same_path
 from di_effect_tooling.repo.task_worktree.support.runtime import LinkedWorktreeBootstrapRuntime
 
 # ============================================================================
-# Public API
+# Types and Constants
+# ============================================================================
+
+_CommandRunner = Callable[..., object]
+
+# ============================================================================
+# Definition Support
 # ============================================================================
 
 _PrimaryStatusResolver = Callable[..., PrimaryWorktreeStatus]
-_CommandRunner = Callable[..., object]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def resolve_bootstrap_primary_status(
     root: Path,
     *,
-    current_root: Optional[Path],
-    expected_branch: Optional[str],
+    current_root: Path | None,
+    expected_branch: str | None,
     repair_primary: bool,
     repair_primary_worktree: _PrimaryStatusResolver,
     evaluate_primary_worktree: _PrimaryStatusResolver,
@@ -59,9 +66,9 @@ def resolve_bootstrap_primary_status(
 def ensure_linked_worktree(
     root: Path,
     *,
-    current_root: Optional[Path],
-    target_path: Optional[Path],
-    expected_branch: Optional[str],
+    current_root: Path | None,
+    target_path: Path | None,
+    expected_branch: str | None,
     repair_primary: bool,
     plan: LinkedWorktreeBootstrapPlan,
     runtime: LinkedWorktreeBootstrapRuntime,
@@ -151,7 +158,7 @@ def _assert_non_conflicting_branch_target(
 def _run_worktree_add(
     root: Path,
     *,
-    command: List[str],
+    command: list[str],
     command_runner: _CommandRunner,
 ) -> None:
     result = command_runner(

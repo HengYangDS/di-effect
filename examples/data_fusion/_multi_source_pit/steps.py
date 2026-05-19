@@ -4,9 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Mapping
+from collections.abc import Mapping
 
 from di_effect_data.cdc.multi_source import build_multi_source_cdc_payload
 from di_effect_data.cdc.state.checkpoint import build_checkpoint
@@ -21,7 +19,7 @@ from examples.data_fusion._multi_source_pit.types import Row
 
 
 @step(name='normalize_events', inputs=('bars_rdbms', 'bars_csv'), outputs=('cdc_payload',))
-def normalize_events(rdbms_rows: List[Row], csv_rows: List[Row]) -> Dict[str, object]:
+def normalize_events(rdbms_rows: list[Row], csv_rows: list[Row]) -> dict[str, object]:
     """Normalize multi-source bars into CDC payload."""
     return build_multi_source_cdc_payload(
         rdbms_rows,
@@ -42,19 +40,19 @@ def normalize_events(rdbms_rows: List[Row], csv_rows: List[Row]) -> Dict[str, ob
 
 
 @step(name='select_events', inputs=('cdc_payload',), outputs=('bars_cdc',))
-def select_events(payload: Mapping[str, object]) -> List[Event]:
+def select_events(payload: Mapping[str, object]) -> list[Event]:
     """Select CDC events."""
     return list(payload.get('events') or [])
 
 
 @step(name='select_metrics', inputs=('cdc_payload',), outputs=('cdc_metrics',))
-def select_metrics(payload: Mapping[str, object]) -> Dict[str, object]:
+def select_metrics(payload: Mapping[str, object]) -> dict[str, object]:
     """Select CDC metrics payload."""
     return dict(payload.get('metrics') or {})
 
 
 @step(name='merge_zipper', inputs=('bars_cdc',), outputs=('merge_output',))
-def merge_zipper(events: List[Event]) -> Dict[str, object]:
+def merge_zipper(events: list[Event]) -> dict[str, object]:
     """Merge CDC events into zipper snapshot."""
     return {
         'zipper': merge_cdc_events(events),
@@ -63,12 +61,12 @@ def merge_zipper(events: List[Event]) -> Dict[str, object]:
 
 
 @step(name='select_zipper', inputs=('merge_output',), outputs=('bars_zipper',))
-def select_zipper(payload: Mapping[str, object]) -> List[Row]:
+def select_zipper(payload: Mapping[str, object]) -> list[Row]:
     """Select zipper rows from merge payload."""
     return list(payload.get('zipper') or [])
 
 
 @step(name='select_checkpoint', inputs=('merge_output',), outputs=('cdc_checkpoint',))
-def select_checkpoint(payload: Mapping[str, object]) -> Dict[str, object]:
+def select_checkpoint(payload: Mapping[str, object]) -> dict[str, object]:
     """Select checkpoint payload from merge output."""
     return dict(payload.get('checkpoint') or {})

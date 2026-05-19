@@ -9,9 +9,9 @@ Boundary: CLI declarations only; package metadata semantics stay in package meta
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Sequence
 
 from di_effect_tooling.cli.metadata.package import PACKAGE_METADATA_ERROR_EXIT_CODE
 from di_effect_tooling.cli.metadata.package import collect_package_records_or_emit_check_error
@@ -130,6 +130,10 @@ DEPLOYMENT_CHECK = _check(
     collect_package_deployment_contract_issues,
     hint=DEPLOYMENT_HINT,
 )
+
+# ============================================================================
+# Main
+# ============================================================================
 
 main = issue_check_dispatch_main(
     {

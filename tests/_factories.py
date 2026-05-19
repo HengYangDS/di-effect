@@ -6,17 +6,15 @@
 
 import importlib
 import sys
+from collections.abc import Callable
+from collections.abc import Mapping
+from collections.abc import MutableMapping
+from collections.abc import Sequence
+from datetime import UTC
 from datetime import datetime
-from datetime import timezone
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Callable
-from typing import Mapping
-from typing import MutableMapping
 from typing import Optional
-from typing import Sequence
-from typing import Tuple
-from typing import Union
 
 from di_effect_stdlib.io.text import write_text
 from tests._namespace import TestNamespace
@@ -36,7 +34,7 @@ if TYPE_CHECKING:
 # ============================================================================
 
 
-def write_text_fixture(path: Union[str, Path], content: str = 'VALUE = 1\n') -> Path:
+def write_text_fixture(path: str | Path, content: str = 'VALUE = 1\n') -> Path:
     """Write one UTF-8 fixture file and return its path."""
     target = Path(path)
     write_text(target, content, ensure_parent=True)
@@ -122,24 +120,13 @@ def capture_run_local_prepared_command(
     return _run_local_prepared_command
 
 
-def _infer_runner_script_path(runner: object) -> Optional[Path]:
-    module_name = str(getattr(runner, '__module__', '') or '').strip()
-    if not module_name:
-        return None
-    module = sys.modules.get(module_name)
-    module_file = getattr(module, '__file__', None)
-    if not module_file:
-        return None
-    return Path(str(module_file)).resolve()
-
-
 def run_context_factory(**overrides: object) -> 'RunContext':
     from di_effect_data.runtime.context import RunContext
 
     defaults = {
         'run_id': 'run_20260205_001',
         'mode': 'backfill',
-        'as_of': datetime(2024, 12, 31, tzinfo=timezone.utc),
+        'as_of': datetime(2024, 12, 31, tzinfo=UTC),
         'market': 'CN-A',
         'asset_class': 'equity',
         'frequency': '1d',
@@ -170,13 +157,13 @@ def adapter_context_factory(**overrides: object) -> 'AdapterContext':
 def step_spec_factory(
     *,
     name: str = 'step',
-    fn: Optional[Callable[..., object]] = None,
-    inputs: Optional[Sequence[str]] = None,
-    outputs: Optional[Sequence[str]] = None,
+    fn: Callable[..., object] | None = None,
+    inputs: Sequence[str] | None = None,
+    outputs: Sequence[str] | None = None,
     retries: int = 0,
-    timeout_s: Optional[int] = None,
-    tags: Optional[Sequence[str]] = None,
-    metadata: Optional[Mapping[str, object]] = None,
+    timeout_s: int | None = None,
+    tags: Sequence[str] | None = None,
+    metadata: Mapping[str, object] | None = None,
     run_context: Optional['RunContext'] = None,
 ) -> 'StepSpec':
     from di_effect_data.pipeline.spec.core import StepSpec
@@ -197,14 +184,14 @@ def step_spec_factory(
 def pipeline_spec_factory(
     *,
     name: str = 'pipeline',
-    steps: Optional[Sequence['StepSpec']] = None,
-    edges: Optional[Sequence[Tuple[str, str]]] = None,
-    metadata: Optional[Mapping[str, object]] = None,
+    steps: Sequence['StepSpec'] | None = None,
+    edges: Sequence[tuple[str, str]] | None = None,
+    metadata: Mapping[str, object] | None = None,
     run_context: Optional['RunContext'] = None,
-    schedule: Optional[str] = None,
+    schedule: str | None = None,
     mode: str = 'batch',
-    owner: Optional[str] = None,
-    tags: Optional[Sequence[str]] = None,
+    owner: str | None = None,
+    tags: Sequence[str] | None = None,
 ) -> 'PipelineSpec':
     from di_effect_data.pipeline.spec.core import PipelineSpec
 
@@ -226,6 +213,17 @@ def pipeline_spec_factory(
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _infer_runner_script_path(runner: object) -> Path | None:
+    module_name = str(getattr(runner, '__module__', '') or '').strip()
+    if not module_name:
+        return None
+    module = sys.modules.get(module_name)
+    module_file = getattr(module, '__file__', None)
+    if not module_file:
+        return None
+    return Path(str(module_file)).resolve()
 
 
 def _noop(*_args: object, **_kwargs: object) -> None:

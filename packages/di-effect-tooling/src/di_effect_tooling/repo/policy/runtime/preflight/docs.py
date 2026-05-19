@@ -9,13 +9,9 @@ Boundary: Probe documentation caches only; concrete validation stays in docs pac
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 import di_effect_tooling.docs.content.markdown.line_breaks.validation as line_break_validation
 import di_effect_tooling.docs.quality.markdown.cache as markdown_check_cache
@@ -55,8 +51,8 @@ _COMMAND_PLANE_PREFIX_TOKEN_LIMIT = 3
 
 def _bind_markdown_check_preflight_cache_hit(
     key: str,
-) -> Callable[[Path, dict, Dict[str, str]], bool]:
-    def _preflight_cache_hit(root: Path, step: dict, step_env: Dict[str, str]) -> bool:
+) -> Callable[[Path, dict, dict[str, str]], bool]:
+    def _preflight_cache_hit(root: Path, step: dict, step_env: dict[str, str]) -> bool:
         return _markdown_check_preflight_cache_hit(root, step, step_env, key=key)
 
     return _preflight_cache_hit
@@ -65,7 +61,7 @@ def _bind_markdown_check_preflight_cache_hit(
 def _markdown_check_preflight_cache_hit(
     root: Path,
     step: dict,
-    step_env: Dict[str, str],
+    step_env: dict[str, str],
     *,
     key: str,
 ) -> bool:
@@ -102,8 +98,8 @@ def _markdown_check_preflight_cache_hit(
     )
 
 
-def _path_arguments(command: Sequence[str]) -> Tuple[str, ...]:
-    paths: List[str] = []
+def _path_arguments(command: Sequence[str]) -> tuple[str, ...]:
+    paths: list[str] = []
     index = 0
     while index < len(command):
         token = str(command[index])
@@ -124,7 +120,7 @@ def _path_arguments(command: Sequence[str]) -> Tuple[str, ...]:
     return tuple(paths)
 
 
-def _option_tokens_for_command(key: str, command: Sequence[str]) -> Tuple[str, ...]:
+def _option_tokens_for_command(key: str, command: Sequence[str]) -> tuple[str, ...]:
     tokens = [
         cache_token
         for option, cache_token in sorted(_FLAG_OPTION_TOKENS.items())
@@ -140,7 +136,7 @@ def _option_tokens_for_command(key: str, command: Sequence[str]) -> Tuple[str, .
     return tuple(tokens)
 
 
-def _option_value(command: Sequence[str], option: str) -> Optional[str]:
+def _option_value(command: Sequence[str], option: str) -> str | None:
     prefixed = option + '='
     for index, token in enumerate(command):
         value = str(token)
@@ -151,7 +147,7 @@ def _option_value(command: Sequence[str], option: str) -> Optional[str]:
     return None
 
 
-def _extra_input_paths_for_key(key: str) -> Tuple[Path, ...]:
+def _extra_input_paths_for_key(key: str) -> tuple[Path, ...]:
     if key == markdown_check_cache.KEY_MARKDOWN_LINE_BREAKS:
         return (Path(line_break_validation.__file__).resolve(),)
     return ()

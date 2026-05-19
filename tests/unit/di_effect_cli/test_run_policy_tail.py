@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import sys
 from pathlib import Path
 
 import pytest
@@ -70,8 +69,6 @@ def test_policy_steps_section_governance_full_stage(
 
 
 def test_policy_steps_include_ty_gate_when_supported(tmp_path: Path) -> None:
-    if sys.version_info < (3, 8):
-        pytest.skip('ty gate requires Python 3.8+')
     target = tmp_path / 'packages' / 'demo' / 'src' / 'demo.py'
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text('x = 1\n', encoding='utf-8')

@@ -13,9 +13,6 @@ import json
 import subprocess
 import sys
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from di_effect_core.events.stream.descriptor import apply_event_stream_poll_contract
 from di_effect_core.normalize.tokens.sequences.text import collect_text_tokens
@@ -100,13 +97,13 @@ app = typer.Typer(help='di-effect control-plane MCP server.', add_completion=Fal
 @app.callback(invoke_without_command=True)
 def run(
     ctx: typer.Context,
-    root: Optional[str] = typer.Option(
+    root: str | None = typer.Option(
         None,
         '--root',
         help='Repo root (default: auto-detected).',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> None:
     """Run the MCP server."""
@@ -130,7 +127,7 @@ def run(
 
 
 @mcp.tool(name='control_plane_doctor')
-def _control_plane_doctor(json_lines: bool = True) -> Dict[str, object]:
+def _control_plane_doctor(json_lines: bool = True) -> dict[str, object]:
     args = ['doctor']
     _append_json_output_arg(args, json_lines=json_lines)
     return _project_structured_surface(
@@ -143,7 +140,7 @@ def _control_plane_focus(
     json_lines: bool = True,
     lease: bool = False,
     explain: bool = False,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     args = ['focus']
     if lease:
         args.append('--lease')
@@ -168,10 +165,10 @@ def _control_plane_focus(
 
 @mcp.tool(name='control_plane_observe')
 def _control_plane_observe(
-    task_ids: Optional[List[str]] = None,
-    refs: Optional[List[str]] = None,
+    task_ids: list[str] | None = None,
+    refs: list[str] | None = None,
     json_lines: bool = False,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     args = ['observe']
     _extend_text_options(args, '--task', task_ids)
     _extend_text_options(args, '--ref', refs)
@@ -182,7 +179,7 @@ def _control_plane_observe(
 
 
 @mcp.tool(name='control_plane_status')
-def _control_plane_status(json_output: bool = True, include_text: bool = True) -> Dict[str, object]:
+def _control_plane_status(json_output: bool = True, include_text: bool = True) -> dict[str, object]:
     if not json_output and not include_text:
         include_text = True
     text_result = _run_control_plane(['status']) if include_text else {}
@@ -193,7 +190,7 @@ def _control_plane_status(json_output: bool = True, include_text: bool = True) -
 
 
 @mcp.tool(name='control_plane_sync_state')
-def _control_plane_sync_state(since_token: str = '') -> Dict[str, object]:
+def _control_plane_sync_state(since_token: str = '') -> dict[str, object]:
     args = ['sync-state']
     token = str(since_token or '').strip()
     if token:
@@ -207,10 +204,10 @@ def _control_plane_pulse(
     phase: str = '',
     summary: str = '',
     next_step: str = '',
-    blockers: Optional[List[str]] = None,
-    owned_paths: Optional[List[str]] = None,
-    evidence_refs: Optional[List[str]] = None,
-) -> Dict[str, object]:
+    blockers: list[str] | None = None,
+    owned_paths: list[str] | None = None,
+    evidence_refs: list[str] | None = None,
+) -> dict[str, object]:
     args = ['pulse']
     if silent:
         args.append('--silent')
@@ -228,7 +225,7 @@ def _control_plane_pulse(
 
 
 @mcp.tool(name='control_plane_task_add')
-def _control_plane_task_add(task_id: str, title: str, priority: int = 2) -> Dict[str, object]:
+def _control_plane_task_add(task_id: str, title: str, priority: int = 2) -> dict[str, object]:
     args = ['task', 'add', task_id, title, '--priority', str(priority)]
     return _run_task_mutation(args, f'task creation for {task_id}', task_id)
 
@@ -236,9 +233,9 @@ def _control_plane_task_add(task_id: str, title: str, priority: int = 2) -> Dict
 @mcp.tool(name='control_plane_task_update')
 def _control_plane_task_update(
     task_id: str,
-    title: Optional[str] = None,
-    priority: Optional[int] = None,
-) -> Dict[str, object]:
+    title: str | None = None,
+    priority: int | None = None,
+) -> dict[str, object]:
     args = ['task', 'update', task_id]
     if title:
         args.extend(['--title', title])
@@ -248,7 +245,7 @@ def _control_plane_task_update(
 
 
 @mcp.tool(name='control_plane_lease_acquire')
-def _control_plane_lease_acquire(task_id: str, sync_files: bool = True) -> Dict[str, object]:
+def _control_plane_lease_acquire(task_id: str, sync_files: bool = True) -> dict[str, object]:
     args = ['lease-acquire', task_id]
     if sync_files:
         args.append('--sync-files')
@@ -262,7 +259,7 @@ def _control_plane_lease_acquire(task_id: str, sync_files: bool = True) -> Dict[
 
 
 @mcp.tool(name='control_plane_lease_release')
-def _control_plane_lease_release(task_id: str, status: str = 'done') -> Dict[str, object]:
+def _control_plane_lease_release(task_id: str, status: str = 'done') -> dict[str, object]:
     args = ['lease-release', task_id, '--status', status]
     return _run_task_mutation(args, f'lease release for task {task_id}', task_id, remediate=True)
 
@@ -272,9 +269,9 @@ def _control_plane_note(
     task_id: str,
     message: str,
     kind: str = 'note',
-    related_task_ids: Optional[List[str]] = None,
-    refs: Optional[List[str]] = None,
-) -> Dict[str, object]:
+    related_task_ids: list[str] | None = None,
+    refs: list[str] | None = None,
+) -> dict[str, object]:
     args = ['note', message, '--task', task_id]
     _extend_text_options(args, '--kind', kind)
     _extend_text_options(args, '--related-task', related_task_ids)
@@ -283,7 +280,7 @@ def _control_plane_note(
 
 
 @mcp.tool(name='control_plane_commit_plan')
-def _control_plane_commit_plan(json_lines: bool = False, json_tag: str = '') -> Dict[str, object]:
+def _control_plane_commit_plan(json_lines: bool = False, json_tag: str = '') -> dict[str, object]:
     args = _commit_args(plan=True, json_lines=json_lines, json_tag=json_tag)
     return _run_control_plane_mutation(
         args,
@@ -295,7 +292,7 @@ def _control_plane_commit_plan(json_lines: bool = False, json_tag: str = '') -> 
 @mcp.tool(name='control_plane_commit_execute')
 def _control_plane_commit_execute(
     json_lines: bool = False, json_tag: str = ''
-) -> Dict[str, object]:
+) -> dict[str, object]:
     args = _commit_args(plan=False, json_lines=json_lines, json_tag=json_tag)
     return _run_preflighted_mutation(
         args,
@@ -308,7 +305,7 @@ def _control_plane_commit_execute(
 @mcp.tool(name='control_plane_autopilot')
 def _control_plane_autopilot(
     json_lines: bool = True, auto_commit: bool = False
-) -> Dict[str, object]:
+) -> dict[str, object]:
     args = ['autopilot']
     if auto_commit:
         args.append('--auto-commit')
@@ -321,12 +318,12 @@ def _control_plane_autopilot(
     )
 
 
-def _append_json_output_arg(args: List[str], *, json_lines: bool) -> None:
+def _append_json_output_arg(args: list[str], *, json_lines: bool) -> None:
     args.append('--json-lines' if json_lines else '--json')
 
 
 def _extend_text_options(
-    args: List[str],
+    args: list[str],
     option: str,
     values: object,
     *,
@@ -338,15 +335,15 @@ def _extend_text_options(
 
 
 def _run_task_mutation(
-    args: List[str],
+    args: list[str],
     action_label: str,
     task_id: str,
     *,
     remediate: bool = False,
     focus_result: bool = False,
-    leased: Optional[bool] = None,
+    leased: bool | None = None,
     require_peer_convergence: bool = True,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     return _run_preflighted_mutation(
         args,
         action_label=action_label,
@@ -358,7 +355,7 @@ def _run_task_mutation(
     )
 
 
-def _commit_args(*, plan: bool, json_lines: bool, json_tag: str) -> List[str]:
+def _commit_args(*, plan: bool, json_lines: bool, json_tag: str) -> list[str]:
     args = ['commit']
     if plan:
         args.append('--plan')
@@ -369,11 +366,11 @@ def _commit_args(*, plan: bool, json_lines: bool, json_tag: str) -> List[str]:
 
 
 def _run_control_plane(
-    args: List[str],
+    args: list[str],
     json_lines: bool = False,
     json_output: bool = False,
-    extra_env: Optional[dict] = None,
-) -> Dict[str, object]:
+    extra_env: dict | None = None,
+) -> dict[str, object]:
     blocked = _server_checkout_drift_block(args)
     if blocked is not None:
         return blocked
@@ -415,11 +412,11 @@ def _run_control_plane(
 
 
 def _run_control_plane_mutation(
-    args: List[str],
+    args: list[str],
     json_lines: bool = False,
     json_output: bool = False,
-    extra_env: Optional[dict] = None,
-) -> Dict[str, object]:
+    extra_env: dict | None = None,
+) -> dict[str, object]:
     result = _run_control_plane(
         args,
         json_lines=json_lines,
@@ -431,7 +428,7 @@ def _run_control_plane_mutation(
     return _attach_post_mutation_sync_state(result)
 
 
-def _attach_post_mutation_sync_state(result: Dict[str, object]) -> Dict[str, object]:
+def _attach_post_mutation_sync_state(result: dict[str, object]) -> dict[str, object]:
     sync_result = _run_control_plane(['sync-state'], json_output=True)
     payload = _extract_structured_payload(sync_result.get('stdout'))
     attached = dict(result)
@@ -448,7 +445,7 @@ def _attach_post_mutation_sync_state(result: Dict[str, object]) -> Dict[str, obj
     return attached
 
 
-def _server_checkout_drift_block(args: List[str]) -> Optional[Dict[str, object]]:
+def _server_checkout_drift_block(args: list[str]) -> dict[str, object] | None:
     request_label = _server_request_label(args)
     payload = server_repo_paths_checkout_drift_payload(
         repo_paths=REPO_PATHS,
@@ -469,14 +466,14 @@ def _server_checkout_drift_block(args: List[str]) -> Optional[Dict[str, object]]
     )
 
 
-def _server_request_label(args: List[str]) -> str:
+def _server_request_label(args: list[str]) -> str:
     tokens = [str(token or '').strip() for token in args if str(token or '').strip()]
     return (
         'control-plane request `{}`'.format(' '.join(tokens)) if tokens else 'control-plane request'
     )
 
 
-def _event_tool_name(args: List[str]) -> str:
+def _event_tool_name(args: list[str]) -> str:
     tokens = [str(token or '').strip() for token in args if str(token or '').strip()]
     return 'control_plane:{}'.format(' '.join(tokens)) if tokens else 'control_plane'
 
@@ -485,7 +482,7 @@ def _record_tool_invocation(
     tool: str,
     *,
     ok: bool,
-    payload: Optional[Dict[str, object]] = None,
+    payload: dict[str, object] | None = None,
 ) -> None:
     append_mcp_tool_invocation_event(
         REPO_PATHS.root,
@@ -497,9 +494,9 @@ def _record_tool_invocation(
 
 
 def _merge_status_surfaces(
-    text_result: Dict[str, object],
-    json_result: Dict[str, object],
-) -> Dict[str, object]:
+    text_result: dict[str, object],
+    json_result: dict[str, object],
+) -> dict[str, object]:
     result = dict(text_result or json_result)
     structured = _extract_structured_payload(json_result.get('stdout'))
     text_ok = bool((text_result or {}).get('ok')) if text_result else True
@@ -526,17 +523,17 @@ def _merge_status_surfaces(
 
 
 def _run_preflighted_mutation(
-    args: List[str],
+    args: list[str],
     *,
     action_label: str,
     payload_task_id: str = '',
     remediation_task_id: str = '',
     focus_result: bool = False,
-    leased: Optional[bool] = None,
+    leased: bool | None = None,
     require_peer_convergence: bool = True,
     json_lines: bool = False,
     json_output: bool = False,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     blocked = _mutation_preflight_block(
         args=args,
         action_label=action_label,
@@ -553,14 +550,14 @@ def _run_preflighted_mutation(
 
 def _mutation_preflight_block(
     *,
-    args: List[str],
+    args: list[str],
     action_label: str,
     payload_task_id: str = '',
     remediation_task_id: str = '',
     focus_result: bool = False,
-    leased: Optional[bool] = None,
+    leased: bool | None = None,
     require_peer_convergence: bool = True,
-) -> Optional[Dict[str, object]]:
+) -> dict[str, object] | None:
     status_result = _run_control_plane(['status', '--json'], json_output=True)
     payload = mutation_preflight_payload(
         status_result=status_result,
@@ -585,7 +582,7 @@ def _mutation_preflight_block(
     )
 
 
-def _project_structured_surface(result: Dict[str, object]) -> Dict[str, object]:
+def _project_structured_surface(result: dict[str, object]) -> dict[str, object]:
     structured = _extract_structured_payload(result.get('stdout'))
     if not isinstance(structured, dict):
         return result
@@ -624,7 +621,7 @@ def _coerce_exit_code(*values: object) -> int:
     return 1
 
 
-def _extract_structured_payload(payload: object) -> Optional[Dict[str, object]]:
+def _extract_structured_payload(payload: object) -> dict[str, object] | None:
     if isinstance(payload, dict):
         return {str(key): value for key, value in payload.items()}
     if not isinstance(payload, list):
@@ -635,8 +632,8 @@ def _extract_structured_payload(payload: object) -> Optional[Dict[str, object]]:
     return None
 
 
-def _json_loads_lines(payload: str) -> List[object]:
-    results: List[object] = []
+def _json_loads_lines(payload: str) -> list[object]:
+    results: list[object] = []
     for line in payload.splitlines():
         if not line.strip():
             continue
@@ -659,7 +656,7 @@ def _activate_repo_paths(repo_paths: RepoPaths) -> None:
 # ============================================================================
 
 REPO_PATHS = build_repo_paths()  # type: RepoPaths
-_SERVER_BOOT_CHECKOUT = {}  # type: Dict[str, str]
+_SERVER_BOOT_CHECKOUT: dict[str, str] = {}
 
 # ============================================================================
 # Main

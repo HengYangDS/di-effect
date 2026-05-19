@@ -6,8 +6,6 @@
 
 import ast
 from pathlib import Path
-from typing import List
-from typing import Tuple
 
 from tests._factories import repository_root
 
@@ -15,10 +13,10 @@ from tests._factories import repository_root
 # Test Data
 # ============================================================================
 
-_PACKAGE_BOUNDARIES: Tuple[Path, ...] = (
+_PACKAGE_BOUNDARIES: tuple[Path, ...] = (
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/chronicle/__init__.py'),
 )
-_IMPLEMENTATION_MODULES: Tuple[Path, ...] = (
+_IMPLEMENTATION_MODULES: tuple[Path, ...] = (
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/chronicle/envelopes.py'),
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/chronicle/loading.py'),
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/chronicle/normalization.py'),
@@ -27,7 +25,7 @@ _IMPLEMENTATION_MODULES: Tuple[Path, ...] = (
 _DELETED_SHARED_MODULE = Path(
     'packages/di-effect-tooling/src/di_effect_tooling/repo/chronicle/shared.py'
 )
-_RESIDUAL_SCAN_ROOTS: Tuple[Path, ...] = (
+_RESIDUAL_SCAN_ROOTS: tuple[Path, ...] = (
     Path('packages/di-effect-tooling/src'),
     Path('packages/di-effect-cli/src'),
     Path('tests'),
@@ -57,7 +55,7 @@ def test_chronicle_package_boundaries_remain_docstring_only() -> None:
 
 def test_chronicle_shared_shell_stays_deleted_and_unreferenced() -> None:
     root = repository_root()
-    violations: List[str] = []
+    violations: list[str] = []
     self_path = Path(__file__).resolve().relative_to(root)
 
     assert not (root / _DELETED_SHARED_MODULE).exists()

@@ -11,10 +11,6 @@ Boundary: Pure scoring logic; no persistence or I/O.
 
 from datetime import datetime
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from typing_extensions import TypedDict
 
@@ -42,13 +38,13 @@ from di_effect_tooling.repo.control_plane.checkout import same_worktree_root
 class StateAnalysis(TypedDict):
     """Structured diagnostics analysis output."""
 
-    warnings: List[str]
-    suggestions: List[str]
+    warnings: list[str]
+    suggestions: list[str]
 
 
 def analyze_state(
-    tasks: Dict[str, Dict],
-    leases: Dict[str, Dict],
+    tasks: dict[str, dict],
+    leases: dict[str, dict],
 ) -> StateAnalysis:
     """Analyze control-plane state and return warnings/suggestions."""
     coordination = build_coordination_state(tasks, leases)
@@ -72,16 +68,16 @@ def analyze_state(
 
 
 def select_candidate(
-    tasks: Dict[str, Dict],
-    leases: Dict[str, Dict],
+    tasks: dict[str, dict],
+    leases: dict[str, dict],
     include_stale: bool,
     avoid_overlap: bool,
-    score_config: Dict[str, object],
+    score_config: dict[str, object],
     *,
-    task_executions: Optional[Dict[str, Dict[str, object]]] = None,
-    root: Optional[Path] = None,
-    handoffs_dir: Optional[Path] = None,
-) -> Optional[Dict]:
+    task_executions: dict[str, dict[str, object]] | None = None,
+    root: Path | None = None,
+    handoffs_dir: Path | None = None,
+) -> dict | None:
     """Select the highest scoring candidate task."""
     active_files = set()
     coordination = build_coordination_state(tasks, leases)
@@ -102,7 +98,7 @@ def select_candidate(
         root=root,
         handoffs_dir=handoffs_dir,
     )
-    candidates: List[Dict] = []
+    candidates: list[dict] = []
     for task in tasks.values():
         unresolved_dependencies = unresolved_dependency_entries(task, tasks)
         scored = _score_task(
@@ -139,12 +135,12 @@ def select_candidate(
 
 
 def _initial_analysis_lines(
-    coordination: Dict[str, object],
-    leases: Dict[str, Dict],
-) -> Tuple[List[str], List[str]]:
+    coordination: dict[str, object],
+    leases: dict[str, dict],
+) -> tuple[list[str], list[str]]:
     """Return top-level analysis lines prior to per-task evaluation."""
-    warnings: List[str] = text_tokens(coordination.get('warnings'))
-    suggestions: List[str] = []
+    warnings: list[str] = text_tokens(coordination.get('warnings'))
+    suggestions: list[str] = []
     shared_worktree_warnings, shared_worktree_suggestions = _shared_worktree_lease_warnings(leases)
     warnings.extend(shared_worktree_warnings)
     suggestions.extend(shared_worktree_suggestions)
@@ -153,17 +149,17 @@ def _initial_analysis_lines(
 
 def _task_analysis_lines(
     *,
-    task: Dict[str, object],
-    lease: Optional[Dict[str, object]],
-    task_coordination: Dict[str, object],
-    tasks: Dict[str, Dict],
+    task: dict[str, object],
+    lease: dict[str, object] | None,
+    task_coordination: dict[str, object],
+    tasks: dict[str, dict],
     now: datetime,
-) -> Tuple[List[str], List[str]]:
+) -> tuple[list[str], list[str]]:
     """Return warnings and suggestions for one task."""
     task_id = str(task.get('id') or '').strip()
     status = str(task.get('status') or '').strip()
-    warnings: List[str] = []
-    suggestions: List[str] = []
+    warnings: list[str] = []
+    suggestions: list[str] = []
     unresolved_dependencies = unresolved_dependency_entries(task, tasks)
     if task.get('title') == 'UNDEFINED':
         warnings.append(f'Task {task_id} has no title.')
@@ -186,9 +182,9 @@ def _task_analysis_lines(
 
 def _append_dependency_analysis(
     task_id: str,
-    unresolved_dependencies: List[Dict[str, object]],
-    warnings: List[str],
-    suggestions: List[str],
+    unresolved_dependencies: list[dict[str, object]],
+    warnings: list[str],
+    suggestions: list[str],
 ) -> None:
     """Append dependency-derived warnings and suggestions for one task."""
     if not unresolved_dependencies:
@@ -206,12 +202,12 @@ def _append_dependency_analysis(
 
 
 def _append_commit_cadence_analysis(
-    task: Dict[str, object],
+    task: dict[str, object],
     task_id: str,
-    lease: Optional[Dict[str, object]],
+    lease: dict[str, object] | None,
     now: datetime,
-    warnings: List[str],
-    suggestions: List[str],
+    warnings: list[str],
+    suggestions: list[str],
 ) -> None:
     """Append commit-cadence warnings and suggestions for one task."""
     commit_cadence_minutes = int_token(task.get('commit_cadence_minutes'))
@@ -230,9 +226,9 @@ def _append_commit_cadence_analysis(
 
 
 def _append_shared_ownership_suggestion(
-    task_coordination: Dict[str, object],
+    task_coordination: dict[str, object],
     task_id: str,
-    suggestions: List[str],
+    suggestions: list[str],
 ) -> None:
     """Append shared-file ownership guidance for one task."""
     invalid_shared_ownership_files = text_tokens(
@@ -249,12 +245,12 @@ def _append_shared_ownership_suggestion(
 
 def _lease_analysis_lines(
     task_id: str,
-    lease: Dict[str, object],
-    tasks: Dict[str, Dict],
-) -> Tuple[List[str], List[str]]:
+    lease: dict[str, object],
+    tasks: dict[str, dict],
+) -> tuple[list[str], list[str]]:
     """Return warnings and suggestions for one lease row."""
-    warnings: List[str] = []
-    suggestions: List[str] = []
+    warnings: list[str] = []
+    suggestions: list[str] = []
     if lease.get('stale'):
         warnings.append('Lease for {} is stale (agent: {}).'.format(task_id, lease['agent']))
         suggestions.append(f'Take over stale lease {task_id} with --force.')
@@ -265,17 +261,17 @@ def _lease_analysis_lines(
 
 def _score_task(
     *,
-    task: Dict[str, object],
-    lease: Optional[Dict[str, object]],
-    convergence_profile: Dict[str, object],
+    task: dict[str, object],
+    lease: dict[str, object] | None,
+    convergence_profile: dict[str, object],
     include_stale: bool,
     avoid_overlap: bool,
     active_files: set,
-    task_coordination: Dict[str, object],
-    unresolved_dependencies: List[Dict[str, object]],
-    score_config: Dict[str, object],
+    task_coordination: dict[str, object],
+    unresolved_dependencies: list[dict[str, object]],
+    score_config: dict[str, object],
     now: datetime,
-) -> Optional[Dict[str, object]]:
+) -> dict[str, object] | None:
     task_id = str(task.get('id') or '').strip()
     status = str(task.get('status') or 'next').strip() or 'next'
     if not _candidate_is_eligible(status, lease, include_stale, unresolved_dependencies):
@@ -321,9 +317,9 @@ def _score_task(
 
 def _candidate_is_eligible(
     status: str,
-    lease: Optional[Dict[str, object]],
+    lease: dict[str, object] | None,
     include_stale: bool,
-    unresolved_dependencies: List[Dict[str, object]],
+    unresolved_dependencies: list[dict[str, object]],
 ) -> bool:
     """Return whether one task qualifies for candidate scoring."""
     if status == 'done':
@@ -339,14 +335,14 @@ def _candidate_is_eligible(
 
 def _collect_overlap_files(
     *,
-    task: Dict[str, object],
-    task_coordination: Dict[str, object],
+    task: dict[str, object],
+    task_coordination: dict[str, object],
     active_files: set,
     avoid_overlap: bool,
-) -> Tuple[List[str], List[str]]:
+) -> tuple[list[str], list[str]]:
     """Return blocked and shared overlap files for one task."""
-    blocked_overlap_files: List[str] = []
-    shared_overlap_files: List[str] = []
+    blocked_overlap_files: list[str] = []
+    shared_overlap_files: list[str] = []
     if not avoid_overlap:
         return blocked_overlap_files, shared_overlap_files
     shared_files = set(text_tokens(task_coordination.get('owned_shared_files')))
@@ -363,9 +359,9 @@ def _collect_overlap_files(
 
 def _base_score(
     status: str,
-    lease: Optional[Dict[str, object]],
-    score_config: Dict[str, object],
-) -> Tuple[float, List[str]]:
+    lease: dict[str, object] | None,
+    score_config: dict[str, object],
+) -> tuple[float, list[str]]:
     """Return the base score and reasons derived from task status and lease state."""
     reasons = [f'status {status}']
     status_weight = object_dict(score_config.get('status_weight'))
@@ -384,10 +380,10 @@ def _base_score(
 
 def _apply_overlap_penalties(
     score: float,
-    reasons: List[str],
-    blocked_overlap_files: List[str],
-    shared_overlap_files: List[str],
-    score_config: Dict[str, object],
+    reasons: list[str],
+    blocked_overlap_files: list[str],
+    shared_overlap_files: list[str],
+    score_config: dict[str, object],
 ) -> float:
     """Apply overlap penalties to one candidate score."""
     if blocked_overlap_files:
@@ -403,9 +399,9 @@ def _apply_overlap_penalties(
 
 def _apply_priority_weight(
     score: float,
-    reasons: List[str],
-    task: Dict[str, object],
-    score_config: Dict[str, object],
+    reasons: list[str],
+    task: dict[str, object],
+    score_config: dict[str, object],
 ) -> float:
     """Apply priority weight to one candidate score."""
     priority_value = int_token(task.get('priority'))
@@ -417,10 +413,10 @@ def _apply_priority_weight(
 
 def _apply_quality_penalties(
     score: float,
-    reasons: List[str],
-    task: Dict[str, object],
+    reasons: list[str],
+    task: dict[str, object],
     status: str,
-    score_config: Dict[str, object],
+    score_config: dict[str, object],
 ) -> float:
     """Apply metadata-quality penalties to one candidate score."""
     if task.get('title') == 'UNDEFINED':
@@ -437,10 +433,10 @@ def _apply_quality_penalties(
 
 def _apply_age_bonus(
     score: float,
-    reasons: List[str],
-    task: Dict[str, object],
+    reasons: list[str],
+    task: dict[str, object],
     now: datetime,
-    score_config: Dict[str, object],
+    score_config: dict[str, object],
 ) -> float:
     """Apply age bonus to one candidate score when task staleness warrants it."""
     updated = parse_ts(text_token(task.get('updated')) or None)
@@ -457,14 +453,14 @@ def _apply_age_bonus(
     return score
 
 
-def _minutes_since(value: object, now: datetime) -> Optional[float]:
+def _minutes_since(value: object, now: datetime) -> float | None:
     parsed = parse_ts(str(value or ''))
     if not parsed:
         return None
     return max(0.0, (now - parsed).total_seconds() / 60.0)
 
 
-def _push_pending(task: Dict[str, object]) -> bool:
+def _push_pending(task: dict[str, object]) -> bool:
     last_commit = parse_ts(str(task.get('last_commit_ts') or ''))
     if not last_commit:
         return False
@@ -474,15 +470,15 @@ def _push_pending(task: Dict[str, object]) -> bool:
     return last_commit > last_push
 
 
-def _score_float(score_config: Dict[str, object], key: str) -> float:
+def _score_float(score_config: dict[str, object], key: str) -> float:
     return normalize_float(score_config.get(key))
 
 
 def _shared_worktree_lease_warnings(
-    leases: Dict[str, Dict[str, object]],
-) -> Tuple[List[str], List[str]]:
-    warnings: List[str] = []
-    suggestions: List[str] = []
+    leases: dict[str, dict[str, object]],
+) -> tuple[list[str], list[str]]:
+    warnings: list[str] = []
+    suggestions: list[str] = []
     active_leases = [lease for lease in leases.values() if not lease.get('stale')]
     active_lease_metadata = [(lease, canonical_checkout_metadata(lease)) for lease in active_leases]
     for lease, checkout_metadata in active_lease_metadata:
@@ -508,7 +504,7 @@ def _shared_worktree_lease_warnings(
                     checkout_branch,
                 )
             )
-    seen_roots: List[str] = []
+    seen_roots: list[str] = []
     for _lease, checkout_metadata in active_lease_metadata:
         root = text_token(checkout_metadata.get('checkout_root'))
         if not root or root in seen_roots:

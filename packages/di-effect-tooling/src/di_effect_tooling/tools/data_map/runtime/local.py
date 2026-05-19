@@ -13,8 +13,6 @@ import importlib.util
 import os
 import sys
 from pathlib import Path
-from typing import Dict
-from typing import Optional
 
 # isort: split
 from di_effect_stdlib.config.defaults import resolve_default_bind_host
@@ -74,8 +72,8 @@ def run(  # noqa: PLR0913 - CLI options surface
     data_map_path: str = typer.Option(
         '', '--data-map-path', help='Snapshot path for the API server.'
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run local data map snapshot generation."""
@@ -87,7 +85,7 @@ def run(  # noqa: PLR0913 - CLI options surface
 # ============================================================================
 
 
-def _load_tools_env_defaults(root: Path) -> Dict[str, str]:
+def _load_tools_env_defaults(root: Path) -> dict[str, str]:
     env_path = resolve_tools_env_file(root)
     if env_path is None or not env_path.is_file():
         return {}
@@ -119,7 +117,7 @@ def _resolve_port(raw: int) -> int:
     )
 
 
-def _resolve_path(raw: Optional[str], default: Path) -> Path:
+def _resolve_path(raw: str | None, default: Path) -> Path:
     if raw:
         path = Path(raw)
         if not path.is_absolute():
@@ -128,7 +126,7 @@ def _resolve_path(raw: Optional[str], default: Path) -> Path:
     return default
 
 
-def _run_overrides(args: RuntimeNamespace, out_dir: Path) -> Optional[Path]:
+def _run_overrides(args: RuntimeNamespace, out_dir: Path) -> Path | None:
     import di_effect_tooling.tools.data_map.generation.health_overrides as health_overrides
 
     if args.skip_overrides:
@@ -145,7 +143,7 @@ def _run_overrides(args: RuntimeNamespace, out_dir: Path) -> Optional[Path]:
     return health_out
 
 
-def _run_snapshot(out_dir: Path, health_path: Optional[Path]) -> Path:
+def _run_snapshot(out_dir: Path, health_path: Path | None) -> Path:
     import di_effect_tooling.tools.data_map.generation.snapshot as snapshot
 
     os.environ['DI_EFFECT_DATA_MAP_OUT_DIR'] = str(out_dir)

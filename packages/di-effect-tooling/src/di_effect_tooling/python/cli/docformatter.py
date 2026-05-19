@@ -10,8 +10,6 @@ Boundary: CLI binding plus command execution only.
 # ============================================================================
 
 import sys
-from typing import List
-from typing import Optional
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -44,8 +42,8 @@ app = typer.Typer(
 @app.command('run')
 def run_command(
     ctx: typer.Context,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run docformatter with environment guards."""
@@ -84,7 +82,7 @@ def run(args: object) -> int:
 # ============================================================================
 
 
-def _build_command(argv_tail: Optional[List[str]]) -> List[str]:
+def _build_command(argv_tail: list[str] | None) -> list[str]:
     command = [
         sys.executable,
         '-m',

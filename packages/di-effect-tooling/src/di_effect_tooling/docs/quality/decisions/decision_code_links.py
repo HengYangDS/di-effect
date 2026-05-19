@@ -11,14 +11,10 @@ Boundary: registry parsing/rendering only; CLI wiring lives in docs.checks.comma
 
 import os
 import re
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
+from re import Pattern
 from typing import NamedTuple
-from typing import Optional
-from typing import Pattern
-from typing import Sequence
-from typing import Set
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
@@ -70,7 +66,7 @@ def run_decision_code_links(args: object, *, spec: DecisionCodeLinkSpec) -> int:
     """Run one decision-record implementation-link registry validation."""
     root = repo_root()
     registry_path = root / spec.registry_path
-    findings: List[str] = []
+    findings: list[str] = []
     if not registry_path.is_file():
         return emit_findings(spec.display_name, [f'{spec.registry_path}: missing registry'])
     text = read_text(registry_path, encoding='utf-8')
@@ -119,8 +115,8 @@ def run_decision_code_links(args: object, *, spec: DecisionCodeLinkSpec) -> int:
 
 
 class _ReverseRows(NamedTuple):
-    rows: Dict[str, Set[str]]
-    order: List[str]
+    rows: dict[str, set[str]]
+    order: list[str]
 
 
 def _parse_forward_rows(
@@ -128,9 +124,9 @@ def _parse_forward_rows(
     spec: DecisionCodeLinkSpec,
     registry_path: Path,
     text: str,
-    findings: List[str],
-) -> Dict[str, Set[str]]:
-    rows: Dict[str, Set[str]] = {}
+    findings: list[str],
+) -> dict[str, set[str]]:
+    rows: dict[str, set[str]] = {}
     for line in _section_lines(text, spec.forward_heading, spec.reverse_heading):
         record_id, cell, impact = _forward_row_cells(line, spec.prefix)
         if record_id is None:
@@ -151,10 +147,10 @@ def _parse_reverse_rows(
     spec: DecisionCodeLinkSpec,
     registry_path: Path,
     text: str,
-    findings: List[str],
+    findings: list[str],
 ) -> _ReverseRows:
-    rows: Dict[str, Set[str]] = {}
-    order: List[str] = []
+    rows: dict[str, set[str]] = {}
+    order: list[str] = []
     for line in _section_lines(text, spec.reverse_heading, spec.end_heading):
         cells = _table_cells(line)
         if len(cells) < _MIN_TABLE_CELLS:
@@ -184,9 +180,9 @@ def _registry_paths(
     spec: DecisionCodeLinkSpec,
     registry_path: Path,
     cell: str,
-    findings: List[str],
-) -> Set[str]:
-    paths: Set[str] = set()
+    findings: list[str],
+) -> set[str]:
+    paths: set[str] = set()
     for target in _LINK_RE.findall(cell):
         if target.startswith('#') or '://' in target:
             continue
@@ -199,7 +195,7 @@ def _registry_paths(
     return paths
 
 
-def _section_lines(text: str, start: str, end: str) -> List[str]:
+def _section_lines(text: str, start: str, end: str) -> list[str]:
     if start not in text:
         return []
     section = text.split(start, 1)[1]
@@ -229,7 +225,7 @@ def _is_placeholder_impact(impact: str, record_id: str) -> bool:
     return match.group('record').upper() == record_id
 
 
-def _table_cells(line: str) -> List[str]:
+def _table_cells(line: str) -> list[str]:
     if not line.startswith('|') or set(line.replace('|', '').strip()) <= {'-', ' ', ':'}:
         return []
     return [cell.strip() for cell in line.strip().strip('|').split('|')]
@@ -238,8 +234,8 @@ def _table_cells(line: str) -> List[str]:
 def _coverage_findings(
     spec: DecisionCodeLinkSpec,
     accepted_ids: Sequence[str],
-    forward: Dict[str, Set[str]],
-) -> List[str]:
+    forward: dict[str, set[str]],
+) -> list[str]:
     findings = []
     row_ids = set(forward)
     for record_id in accepted_ids:
@@ -252,10 +248,10 @@ def _coverage_findings(
 
 def _bidirectional_findings(
     spec: DecisionCodeLinkSpec,
-    forward: Dict[str, Set[str]],
-    reverse: Dict[str, Set[str]],
-) -> List[str]:
-    findings: List[str] = []
+    forward: dict[str, set[str]],
+    reverse: dict[str, set[str]],
+) -> list[str]:
+    findings: list[str] = []
     for record_id, paths in sorted(forward.items()):
         for path in sorted(paths):
             reverse_ids = reverse.get(path, set())
@@ -275,12 +271,12 @@ def _bidirectional_findings(
 
 def _derived_reverse_findings(
     spec: DecisionCodeLinkSpec,
-    forward: Dict[str, Set[str]],
+    forward: dict[str, set[str]],
     reverse: _ReverseRows,
-) -> List[str]:
+) -> list[str]:
     expected = _reverse_from_forward(forward)
     expected_order = sorted(expected)
-    findings: List[str] = []
+    findings: list[str] = []
     if reverse.order != expected_order:
         findings.append(
             f'{spec.registry_path}: reverse rows must be derived from forward rows in canonical path order; run '
@@ -309,8 +305,8 @@ def _replace_reverse_section(
     spec: DecisionCodeLinkSpec,
     registry_path: Path,
     text: str,
-    forward: Dict[str, Set[str]],
-) -> Optional[str]:
+    forward: dict[str, set[str]],
+) -> str | None:
     if spec.reverse_heading not in text:
         return None
     prefix, remainder = text.split(spec.reverse_heading, 1)
@@ -325,7 +321,7 @@ def _render_reverse_section(
     root: Path,
     spec: DecisionCodeLinkSpec,
     registry_path: Path,
-    forward: Dict[str, Set[str]],
+    forward: dict[str, set[str]],
 ) -> str:
     reverse = _reverse_from_forward(forward)
     lines = [
@@ -344,8 +340,8 @@ def _render_reverse_section(
     return '\n'.join(lines) + '\n'
 
 
-def _reverse_from_forward(forward: Dict[str, Set[str]]) -> Dict[str, Set[str]]:
-    reverse: Dict[str, Set[str]] = {}
+def _reverse_from_forward(forward: dict[str, set[str]]) -> dict[str, set[str]]:
+    reverse: dict[str, set[str]] = {}
     for record_id, paths in forward.items():
         for path in paths:
             reverse.setdefault(path, set()).add(record_id)
@@ -357,7 +353,7 @@ def _path_link(root: Path, registry_path: Path, path: str) -> str:
     return '[`{}`]({})'.format(path, target.replace(os.sep, '/'))
 
 
-def _markdown_table(headers: Sequence[str], rows: Sequence[Sequence[str]]) -> List[str]:
+def _markdown_table(headers: Sequence[str], rows: Sequence[Sequence[str]]) -> list[str]:
     all_rows = [list(headers), *[list(row) for row in rows]]
     widths = [
         max(_MIN_TABLE_COLUMN_WIDTH, *(len(row[index]) for row in all_rows))
@@ -377,7 +373,7 @@ def _markdown_table_row(cells: Sequence[str], widths: Sequence[int]) -> str:
     return '| {} |'.format(' | '.join(padded))
 
 
-def _accepted_record_ids(root: Path, spec: DecisionCodeLinkSpec) -> List[str]:
+def _accepted_record_ids(root: Path, spec: DecisionCodeLinkSpec) -> list[str]:
     filename_re = _filename_re(spec.prefix)
     return sorted(
         {
@@ -391,11 +387,11 @@ def _accepted_record_ids(root: Path, spec: DecisionCodeLinkSpec) -> List[str]:
     )
 
 
-def _canonical_record_ids(text: str, prefix: str) -> List[str]:
+def _canonical_record_ids(text: str, prefix: str) -> list[str]:
     return [f'{prefix}-{match.group(1)}' for match in _record_id_re(prefix).finditer(text)]
 
 
-def _first_record_id(text: str, prefix: str) -> Optional[str]:
+def _first_record_id(text: str, prefix: str) -> str | None:
     match = _record_id_re(prefix).search(text)
     if match is None:
         return None

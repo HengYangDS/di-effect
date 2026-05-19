@@ -9,11 +9,8 @@ Boundary: Control only; policy parsing and concept analysis stay in sibling modu
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Sequence
-from typing import Set
-from typing import Tuple
 
 from di_effect_stdlib.io.paths import stable_paths
 from di_effect_tooling.repo.module_layout.topology.subpackages.flat_directories import (
@@ -43,12 +40,12 @@ def expand_module_layout_subpackage_targets(
     root: Path,
     paths: Sequence[Path],
     policy: dict,
-) -> List[Path]:
+) -> list[Path]:
     """Expand targeted paths to the full touched semantic-subpackage candidates."""
     config = _subpackage_config(policy)
     if config is None or not paths:
         return stable_paths(paths)
-    expanded: Set[Path] = {path.resolve() for path in paths}
+    expanded: set[Path] = {path.resolve() for path in paths}
     touched = set(expanded)
     for _prefix, members in candidate_namespace_families(root, paths, policy, config):
         if touched.intersection(members):
@@ -65,13 +62,13 @@ def collect_module_layout_subpackage_results(
     policy: dict,
     *,
     targeted: bool,
-) -> Tuple[List[Tuple[Path, List[str]]], List[Tuple[Path, List[str]]]]:
+) -> tuple[list[tuple[Path, list[str]]], list[tuple[Path, list[str]]]]:
     """Return semantic-subpackage module-layout findings for one path scope."""
     config = _subpackage_config(policy)
     if config is None or not paths:
         return [], []
-    offenders: List[Tuple[Path, List[str]]] = []
-    warnings: List[Tuple[Path, List[str]]] = []
+    offenders: list[tuple[Path, list[str]]] = []
+    warnings: list[tuple[Path, list[str]]] = []
     if not (_targeted_only(config) and not targeted):
         append_namespace_family_findings(
             offenders,

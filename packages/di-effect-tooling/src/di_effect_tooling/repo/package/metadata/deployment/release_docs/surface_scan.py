@@ -10,8 +10,6 @@ Boundary: file reading and issue collection only; path-rule definitions live in 
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.package.release_history import PACKAGE_RELEASE_HISTORY_HUB_PATH
@@ -30,15 +28,15 @@ from .surface_rules import _required_tokens_for_path
 # ============================================================================
 
 
-def collect_release_doc_contract_issues(root: Path) -> List[str]:
+def collect_release_doc_contract_issues(root: Path) -> list[str]:
     """Collect direct release-doc surface issues from tracked target files."""
-    issues: List[str] = []
+    issues: list[str] = []
     for rel_path in _target_paths(root):
         issues.extend(_scan_target_file(root, rel_path))
     return issues
 
 
-def collect_release_hub_current_example_issues(root: Path) -> List[str]:
+def collect_release_hub_current_example_issues(root: Path) -> list[str]:
     """Validate release hub README points its current example at the latest release-notes file."""
     issue = _current_example_drift_issue(root)
     if issue is None:
@@ -51,7 +49,7 @@ def collect_release_hub_current_example_issues(root: Path) -> List[str]:
 # ============================================================================
 
 
-def _current_example_drift_issue(root: Path) -> Optional[str]:
+def _current_example_drift_issue(root: Path) -> str | None:
     latest_rel_path = _latest_versioned_release_notes_path(root)
     if latest_rel_path is None:
         return None
@@ -71,7 +69,7 @@ def _current_example_drift_issue(root: Path) -> Optional[str]:
     return f'{readme_rel_path}: current example points to {target} but latest versioned release notes file is {latest_name}'
 
 
-def _scan_target_file(root: Path, rel_path: str) -> List[str]:
+def _scan_target_file(root: Path, rel_path: str) -> list[str]:
     path = root / rel_path
     if not path.is_file():
         return [f'missing target file: {rel_path}']
@@ -85,8 +83,8 @@ def _scan_target_file(root: Path, rel_path: str) -> List[str]:
     return issues
 
 
-def _required_token_issues(rel_path: str, text: str) -> List[str]:
-    issues: List[str] = []
+def _required_token_issues(rel_path: str, text: str) -> list[str]:
+    issues: list[str] = []
     normalized = _normalize_contract_text(text)
     for token in _required_tokens_for_path(rel_path):
         if _normalize_contract_text(token) in normalized:
@@ -95,16 +93,16 @@ def _required_token_issues(rel_path: str, text: str) -> List[str]:
     return issues
 
 
-def _forbidden_pattern_issues(rel_path: str, text: str) -> List[str]:
-    issues: List[str] = []
+def _forbidden_pattern_issues(rel_path: str, text: str) -> list[str]:
+    issues: list[str] = []
     for pattern, label in _forbidden_patterns_for_path(rel_path):
         if pattern.search(text):
             issues.append(f'{rel_path}: forbidden deployment surface {label}')
     return issues
 
 
-def _ordered_token_issues(rel_path: str, text: str) -> List[str]:
-    issues: List[str] = []
+def _ordered_token_issues(rel_path: str, text: str) -> list[str]:
+    issues: list[str] = []
     for first, second in _ordered_tokens_for_path(rel_path):
         if first not in text or second not in text:
             continue

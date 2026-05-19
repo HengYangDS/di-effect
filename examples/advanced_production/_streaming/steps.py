@@ -4,8 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Mapping
+from collections.abc import Mapping
 
 from di_effect_data.cdc.state.zipper import merge_cdc_events
 from di_effect_data.pipeline.dsl.steps import step
@@ -43,7 +42,7 @@ from examples.advanced_production._streaming.types import Event
         'checkpoint.key': CHECKPOINT_KEY,
     },
 )
-def apply_stream_events(events: List[Event]) -> List[Mapping[str, object]]:
+def apply_stream_events(events: list[Event]) -> list[Mapping[str, object]]:
     """Apply CDC events to the PIT zipper table.
 
     Inputs:

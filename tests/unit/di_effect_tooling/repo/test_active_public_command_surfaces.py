@@ -6,7 +6,6 @@
 
 import re
 from pathlib import Path
-from typing import List
 
 from di_effect_tooling.repo.runtime.paths.root import resolve_repo_root
 
@@ -40,9 +39,9 @@ _REPO_OWNED_MODULE_PATTERN = re.compile(
 # ============================================================================
 
 
-def _collect_repo_owned_module_command_hits() -> List[str]:
+def _collect_repo_owned_module_command_hits() -> list[str]:
     """Return active public-surface residue hits for repo-owned module commands."""
-    hits: List[str] = []
+    hits: list[str] = []
     for target in _ACTIVE_SURFACE_ROOTS:
         abs_target = _REPO_ROOT / target
         paths = (

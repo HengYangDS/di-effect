@@ -9,12 +9,9 @@ Boundary: event projection only; contract loading and authority selection stay e
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Iterable
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 from di_effect_core.diagnostics.validation import ValidationReport
 from di_effect_core.events.constants import SEVERITY_ERROR
@@ -49,10 +46,10 @@ def emit_contract_report(
     normalized_paths: Sequence[str],
     require_repo_closure: bool,
     policy_path: str,
-    contract: Optional[Mapping[str, object]] = None,
+    contract: Mapping[str, object] | None = None,
 ) -> ValidationReport:
     """Emit one canonical hook event for contract evaluation and return the report."""
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'ok': report.ok,
         'policy_path': text_token(policy_path),
         'paths': list(normalized_paths),
@@ -74,13 +71,13 @@ def emit_contract_report(
 
 
 def emit_authority_result(
-    result: Result[RuntimeError, Tuple[Dict[str, object], str]],
+    result: Result[RuntimeError, tuple[dict[str, object], str]],
     *,
     normalized_paths: Sequence[str],
     authority_required: bool,
-) -> Result[RuntimeError, Tuple[Dict[str, object], str]]:
+) -> Result[RuntimeError, tuple[dict[str, object], str]]:
     """Emit one canonical hook event for scope-authority evaluation and return the result."""
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'paths': list(normalized_paths),
         'path_count': len(tuple(normalized_paths)),
         'authority_required': bool(authority_required),
@@ -161,7 +158,7 @@ def _correlation_id(owner: str, normalized_paths: Sequence[str]) -> str:
     return f'skill_activation.{owner}:{scope_token}'
 
 
-def _contract_skill_count(contract: Optional[Mapping[str, object]]) -> int:
+def _contract_skill_count(contract: Mapping[str, object] | None) -> int:
     if not isinstance(contract, Mapping):
         return 0
     rows = contract.get('skills')

@@ -9,8 +9,6 @@ Boundary: Does not implement plan inspection logic.
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 import di_effect_cli.doctor.output.formatters as formatters
 import di_effect_cli.doctor.output.writers as output_writers
 import di_effect_cli.doctor.runtime.command_support as command_support
@@ -79,14 +77,14 @@ def register_plan_command(doctor: TyperApp, typer: TyperModule) -> None:  # noqa
 
     @doctor.command('plan')
     def plan(  # noqa: C901, PLR0912
-        factory: Optional[str] = factory_option,
-        import_path: Optional[str] = import_path_option,
+        factory: str | None = factory_option,
+        import_path: str | None = import_path_option,
         json_output: bool = json_output_option,
-        limit: Optional[int] = limit_option,
-        plan_filter: Optional[str] = plan_filter_option,
+        limit: int | None = limit_option,
+        plan_filter: str | None = plan_filter_option,
         prune: bool = prune_option,
         prune_strict: bool = prune_strict_option,
-        export_path: Optional[str] = export_path_option,
+        export_path: str | None = export_path_option,
         strict: bool = strict_option_value,
     ) -> None:
         if import_path:

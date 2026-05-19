@@ -9,8 +9,6 @@ Boundary: pure string matching only; no filesystem access, process execution, or
 # Imports
 # ============================================================================
 
-from typing import Tuple
-
 from di_effect_tooling.repo.runtime.paths.globs import matches_any_path_glob
 
 # ============================================================================
@@ -20,11 +18,11 @@ from di_effect_tooling.repo.runtime.paths.globs import matches_any_path_glob
 
 def matches_path_selector(
     rel_path: str,
-    files: Tuple[str, ...],
-    patterns: Tuple[str, ...],
+    files: tuple[str, ...],
+    patterns: tuple[str, ...],
     *,
-    exclude_files: Tuple[str, ...] = (),
-    exclude_patterns: Tuple[str, ...] = (),
+    exclude_files: tuple[str, ...] = (),
+    exclude_patterns: tuple[str, ...] = (),
 ) -> bool:
     """Return whether one selector applies to a repository-relative path."""
     if rel_path in exclude_files:

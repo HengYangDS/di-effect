@@ -4,10 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Tuple
-
 import pytest
 
 from di_effect_data.artifacts.data_asset import DataAsset
@@ -22,7 +18,7 @@ from di_effect_data.io.tabular.frames.arrow import polars_to_arrow
 
 def test_polars_to_arrow_success() -> None:
     class FakeFrame:
-        def to_arrow(self) -> Tuple[str, int]:
+        def to_arrow(self) -> tuple[str, int]:
             return ('arrow', 1)
 
     assert polars_to_arrow(FakeFrame()) == ('arrow', 1)
@@ -39,7 +35,7 @@ def test_polars_to_arrow_missing_method() -> None:
 def test_create_arrow_table_success() -> None:
     class FakeTable:
         @staticmethod
-        def from_pydict(data: Dict[str, List[int]]) -> Tuple[str, Dict[str, List[int]]]:
+        def from_pydict(data: dict[str, list[int]]) -> tuple[str, dict[str, list[int]]]:
             return ('table', data)
 
     class FakeArrow:
@@ -60,7 +56,7 @@ def test_create_arrow_table_missing_factory() -> None:
 def test_asset_to_arrow_table_success() -> None:
     class FakeTable:
         @staticmethod
-        def from_pydict(data: Dict[str, List[int]]) -> Tuple[str, Dict[str, List[int]]]:
+        def from_pydict(data: dict[str, list[int]]) -> tuple[str, dict[str, list[int]]]:
             return ('table', data)
 
     class FakeArrow:

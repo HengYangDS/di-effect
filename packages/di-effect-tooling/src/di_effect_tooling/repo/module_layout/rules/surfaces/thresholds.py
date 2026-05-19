@@ -10,8 +10,6 @@ Boundary: threshold analysis only; no AST bootstrap classification, IO, or repor
 # ============================================================================
 
 import ast
-from typing import List
-from typing import Tuple
 
 from di_effect_tooling.repo.module_layout.context.size import context_size_levels
 from di_effect_tooling.repo.module_layout.context.size import context_size_limits
@@ -26,18 +24,18 @@ from di_effect_tooling.repo.module_layout.rules.definitions import _public_funct
 
 
 def module_size_violations(
-    lines: List[str],
+    lines: list[str],
     context: str,
     schema: dict,
     *,
     targeted: bool,
-) -> Tuple[List[str], List[str]]:
+) -> tuple[list[str], list[str]]:
     """Return size-threshold issues and warnings."""
     soft_limit, hard_limit = context_size_limits(schema, context)
     soft_level, hard_level = context_size_levels(schema, context)
     line_count = _non_empty_line_count(lines)
-    issues: List[str] = []
-    warnings: List[str] = []
+    issues: list[str] = []
+    warnings: list[str] = []
     if hard_limit and line_count > hard_limit:
         _append_severity_message(
             issues,
@@ -60,15 +58,15 @@ def module_surface_violations(
     tree: ast.Module,
     context: str,
     schema: dict,
-) -> Tuple[List[str], List[str]]:
+) -> tuple[list[str], list[str]]:
     """Return split-trigger issues and warnings for one module surface."""
     max_public_classes, max_public_functions = context_split_trigger_limits(
         schema,
         context,
     )
     level = context_split_trigger_level(schema, context) or 'error'
-    issues: List[str] = []
-    warnings: List[str] = []
+    issues: list[str] = []
+    warnings: list[str] = []
     public_classes = _public_class_defs(tree)
     if max_public_classes and len(public_classes) > max_public_classes:
         _append_severity_message(
@@ -93,13 +91,13 @@ def module_surface_violations(
 # ============================================================================
 
 
-def _non_empty_line_count(lines: List[str]) -> int:
+def _non_empty_line_count(lines: list[str]) -> int:
     return sum(1 for line in lines if line.strip())
 
 
 def _append_severity_message(
-    issues: List[str],
-    warnings: List[str],
+    issues: list[str],
+    warnings: list[str],
     *,
     level: str,
     message: str,

@@ -12,9 +12,8 @@ Boundary: DolphinDB admin credential bootstrap only; stack lifecycle stays under
 
 import sys
 import time
-from typing import Iterable
-from typing import Optional
-from typing import Sequence
+from collections.abc import Iterable
+from collections.abc import Sequence
 
 from di_effect_adapters.database.dolphindb.sessions.factory import create_dolphindb_session
 from di_effect_core.exceptions.resolution.optional import DependencyError
@@ -118,7 +117,7 @@ def _iter_passwords(primary: str, bootstrap_raw: str) -> Iterable[str]:
 
 
 def main(  # noqa: C901 - explicit bootstrap flow
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
     command_name: str = build_command_plane_tool_text('tools.dolphindb.bootstrap-admin'),
 ) -> int:

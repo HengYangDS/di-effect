@@ -10,12 +10,7 @@ Boundary: symbol inspection only; no bootstrap classification, section parsing, 
 # ============================================================================
 
 import ast
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
-from typing import Union
+from collections.abc import Sequence
 
 from .ast_nodes import decorator_base_name
 from .ast_nodes import is_docstring
@@ -26,7 +21,7 @@ from .constants import TYPE_STUB_DECORATORS
 # Types and Constants
 # ============================================================================
 
-_DefinitionNode = Union[ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef]
+_DefinitionNode = ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef
 
 # ============================================================================
 # Private Helpers
@@ -46,7 +41,7 @@ def _is_constant_style_name(name: str) -> bool:
     return has_alpha
 
 
-def _last_import_line(tree: ast.Module) -> Optional[int]:
+def _last_import_line(tree: ast.Module) -> int | None:
     lines = [
         int(getattr(node, 'lineno', 1))
         for node in tree.body
@@ -55,12 +50,12 @@ def _last_import_line(tree: ast.Module) -> Optional[int]:
     return max(lines) if lines else None
 
 
-def _first_public_def_line(tree: ast.Module) -> Optional[int]:
+def _first_public_def_line(tree: ast.Module) -> int | None:
     records = _collect_public_definition_records(tree.body)
     return records[0][1] if records else None
 
 
-def _first_public_symbol_line(tree: ast.Module) -> Optional[int]:
+def _first_public_symbol_line(tree: ast.Module) -> int | None:
     records = [
         (name, lineno)
         for name, lineno in _direct_public_symbol_records(tree.body)
@@ -69,15 +64,15 @@ def _first_public_symbol_line(tree: ast.Module) -> Optional[int]:
     return records[0][1] if records else None
 
 
-def _public_defs(tree: ast.Module) -> List[str]:
+def _public_defs(tree: ast.Module) -> list[str]:
     return [name for name, _lineno in _collect_public_definition_records(tree.body)]
 
 
-def _public_definition_records(tree: ast.Module) -> List[Tuple[str, int]]:
+def _public_definition_records(tree: ast.Module) -> list[tuple[str, int]]:
     return _collect_public_definition_records(tree.body)
 
 
-def _public_reference_binding_records(tree: ast.Module) -> List[Tuple[str, int]]:
+def _public_reference_binding_records(tree: ast.Module) -> list[tuple[str, int]]:
     return [
         (name, lineno)
         for name, lineno in _collect_reference_binding_records(tree.body)
@@ -85,23 +80,23 @@ def _public_reference_binding_records(tree: ast.Module) -> List[Tuple[str, int]]
     ]
 
 
-def _public_class_defs(tree: ast.Module) -> List[str]:
-    names: List[str] = []
+def _public_class_defs(tree: ast.Module) -> list[str]:
+    names: list[str] = []
     for node in _iter_public_definition_nodes(tree.body):
         if isinstance(node, ast.ClassDef):
             names.append(node.name)
     return names
 
 
-def _public_function_defs(tree: ast.Module) -> List[str]:
-    names: List[str] = []
+def _public_function_defs(tree: ast.Module) -> list[str]:
+    names: list[str] = []
     for node in _iter_public_definition_nodes(tree.body):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             names.append(node.name)
     return names
 
 
-def _public_symbol_records(tree: ast.Module) -> List[Tuple[str, int]]:
+def _public_symbol_records(tree: ast.Module) -> list[tuple[str, int]]:
     return [
         (name, lineno)
         for name, lineno in _collect_binding_records(tree.body)
@@ -109,17 +104,17 @@ def _public_symbol_records(tree: ast.Module) -> List[Tuple[str, int]]:
     ]
 
 
-def _public_symbol_names(tree: ast.Module) -> List[str]:
+def _public_symbol_names(tree: ast.Module) -> list[str]:
     return [name for name, _lineno in _public_symbol_records(tree)]
 
 
-def _definition_time_private_names(tree: ast.Module) -> List[str]:
+def _definition_time_private_names(tree: ast.Module) -> list[str]:
     private_bindings = {
         name for name, _lineno in _collect_binding_records(tree.body) if name.startswith('_')
     }
     if not private_bindings:
         return []
-    names: Set[str] = set()
+    names: set[str] = set()
     for node in tree.body:
         if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             continue
@@ -131,25 +126,25 @@ def _definition_time_private_names(tree: ast.Module) -> List[str]:
     return sorted(name for name in names if name in private_bindings)
 
 
-def _collect_defined_names(tree: ast.Module) -> List[str]:
+def _collect_defined_names(tree: ast.Module) -> list[str]:
     return [name for name, _lineno in _collect_binding_records(tree.body)]
 
 
-def _collect_imported_names(tree: ast.Module) -> List[str]:
+def _collect_imported_names(tree: ast.Module) -> list[str]:
     return [name for name, _lineno in _collect_import_records(tree.body)]
 
 
-def _collect_binding_records(nodes: Sequence[ast.AST]) -> List[Tuple[str, int]]:
-    records: List[Tuple[str, int]] = []
-    seen: Set[str] = set()
+def _collect_binding_records(nodes: Sequence[ast.AST]) -> list[tuple[str, int]]:
+    records: list[tuple[str, int]] = []
+    seen: set[str] = set()
     for node in nodes:
         _extend_binding_records(node, records, seen)
     return records
 
 
-def _direct_public_symbol_records(nodes: Sequence[ast.AST]) -> List[Tuple[str, int]]:
-    records: List[Tuple[str, int]] = []
-    seen: Set[str] = set()
+def _direct_public_symbol_records(nodes: Sequence[ast.AST]) -> list[tuple[str, int]]:
+    records: list[tuple[str, int]] = []
+    seen: set[str] = set()
     for node in nodes:
         direct_records = _direct_binding_records(node)
         if direct_records is None:
@@ -159,24 +154,24 @@ def _direct_public_symbol_records(nodes: Sequence[ast.AST]) -> List[Tuple[str, i
     return records
 
 
-def _collect_import_records(nodes: Sequence[ast.AST]) -> List[Tuple[str, int]]:
-    records: List[Tuple[str, int]] = []
-    seen: Set[str] = set()
+def _collect_import_records(nodes: Sequence[ast.AST]) -> list[tuple[str, int]]:
+    records: list[tuple[str, int]] = []
+    seen: set[str] = set()
     for node in nodes:
         _extend_import_records(node, records, seen)
     return records
 
 
-def _collect_public_definition_records(nodes: Sequence[ast.AST]) -> List[Tuple[str, int]]:
-    records: List[Tuple[str, int]] = []
+def _collect_public_definition_records(nodes: Sequence[ast.AST]) -> list[tuple[str, int]]:
+    records: list[tuple[str, int]] = []
     for node in _iter_public_definition_nodes(nodes):
         records.append((node.name, int(getattr(node, 'lineno', 1))))
     return records
 
 
-def _collect_reference_binding_records(nodes: Sequence[ast.AST]) -> List[Tuple[str, int]]:
-    records: List[Tuple[str, int]] = []
-    seen: Set[str] = set()
+def _collect_reference_binding_records(nodes: Sequence[ast.AST]) -> list[tuple[str, int]]:
+    records: list[tuple[str, int]] = []
+    seen: set[str] = set()
     for node in nodes:
         _extend_reference_binding_records(node, records, seen)
     return records
@@ -184,8 +179,8 @@ def _collect_reference_binding_records(nodes: Sequence[ast.AST]) -> List[Tuple[s
 
 def _iter_public_definition_nodes(
     nodes: Sequence[ast.AST],
-) -> List[_DefinitionNode]:
-    collected: List[_DefinitionNode] = []
+) -> list[_DefinitionNode]:
+    collected: list[_DefinitionNode] = []
     for node in nodes:
         if is_docstring(node):
             continue
@@ -200,8 +195,8 @@ def _iter_public_definition_nodes(
 
 def _extend_binding_records(
     node: ast.AST,
-    records: List[Tuple[str, int]],
-    seen: Set[str],
+    records: list[tuple[str, int]],
+    seen: set[str],
 ) -> None:
     if is_docstring(node):
         return
@@ -216,8 +211,8 @@ def _extend_binding_records(
 
 def _extend_import_records(
     node: ast.AST,
-    records: List[Tuple[str, int]],
-    seen: Set[str],
+    records: list[tuple[str, int]],
+    seen: set[str],
 ) -> None:
     if is_docstring(node):
         return
@@ -245,8 +240,8 @@ def _extend_import_records(
 
 def _extend_reference_binding_records(
     node: ast.AST,
-    records: List[Tuple[str, int]],
-    seen: Set[str],
+    records: list[tuple[str, int]],
+    seen: set[str],
 ) -> None:
     if is_docstring(node):
         return
@@ -269,7 +264,7 @@ def _iter_module_scope_children(node: ast.AST) -> Sequence[ast.AST]:
     if isinstance(node, (ast.With, ast.AsyncWith)):
         return list(node.body)
     if isinstance(node, ast.Try):
-        children: List[ast.AST] = list(node.body)
+        children: list[ast.AST] = list(node.body)
         for handler in node.handlers:
             children.extend(handler.body)
         children.extend(node.orelse)
@@ -290,8 +285,8 @@ def _is_type_checking_guard(node: ast.If) -> bool:
 
 
 def _append_record(
-    records: List[Tuple[str, int]],
-    seen: Set[str],
+    records: list[tuple[str, int]],
+    seen: set[str],
     name: str,
     lineno: int,
 ) -> None:
@@ -301,24 +296,24 @@ def _append_record(
     records.append((name, lineno))
 
 
-def _binding_target_records(target: ast.AST, *, default_lineno: int) -> List[Tuple[str, int]]:
+def _binding_target_records(target: ast.AST, *, default_lineno: int) -> list[tuple[str, int]]:
     if isinstance(target, ast.Name):
         return [(target.id, int(getattr(target, 'lineno', default_lineno)))]
     if isinstance(target, (ast.Tuple, ast.List)):
-        records: List[Tuple[str, int]] = []
+        records: list[tuple[str, int]] = []
         for item in target.elts:
             records.extend(_binding_target_records(item, default_lineno=default_lineno))
         return records
     return []
 
 
-def _direct_binding_records(node: ast.AST) -> Optional[List[Tuple[str, int]]]:
+def _direct_binding_records(node: ast.AST) -> list[tuple[str, int]] | None:
     if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
         if _is_type_stub_definition(node):
             return []
         return [(node.name, int(getattr(node, 'lineno', 1)))]
     if isinstance(node, ast.Assign) and not is_all_assign(node):
-        records: List[Tuple[str, int]] = []
+        records: list[tuple[str, int]] = []
         for target in node.targets:
             records.extend(_binding_target_records(target, default_lineno=node.lineno))
         return records
@@ -333,9 +328,9 @@ def _direct_binding_records(node: ast.AST) -> Optional[List[Tuple[str, int]]]:
     return [(alias_name.id, int(getattr(alias_name, 'lineno', getattr(node, 'lineno', 1))))]
 
 
-def _reference_binding_records(node: ast.AST) -> Optional[List[Tuple[str, int]]]:
+def _reference_binding_records(node: ast.AST) -> list[tuple[str, int]] | None:
     if isinstance(node, ast.Assign) and not is_all_assign(node) and _is_reference_value(node.value):
-        records: List[Tuple[str, int]] = []
+        records: list[tuple[str, int]] = []
         for target in node.targets:
             records.extend(_binding_target_records(target, default_lineno=node.lineno))
         return records
@@ -348,7 +343,7 @@ def _reference_binding_records(node: ast.AST) -> Optional[List[Tuple[str, int]]]
     return None
 
 
-def _is_reference_value(node: Optional[ast.AST]) -> bool:
+def _is_reference_value(node: ast.AST | None) -> bool:
     return isinstance(node, ast.Attribute)
 
 
@@ -360,8 +355,8 @@ def _is_type_stub_definition(node: ast.AST) -> bool:
     )
 
 
-def _definition_time_load_names(node: ast.AST) -> Set[str]:
-    names: Set[str] = set()
+def _definition_time_load_names(node: ast.AST) -> set[str]:
+    names: set[str] = set()
     if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
         for child in _function_definition_time_nodes(node):
             names.update(_load_names(child))
@@ -376,10 +371,10 @@ def _definition_time_load_names(node: ast.AST) -> Set[str]:
 
 def _function_definition_time_nodes(
     node: ast.AST,
-) -> List[ast.AST]:
+) -> list[ast.AST]:
     if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
         return []
-    children: List[ast.AST] = list(node.decorator_list)
+    children: list[ast.AST] = list(node.decorator_list)
     children.extend(node.args.defaults)
     children.extend(default for default in node.args.kw_defaults if default is not None)
     children.extend(
@@ -390,18 +385,18 @@ def _function_definition_time_nodes(
     return children
 
 
-def _class_definition_time_nodes(node: ast.AST) -> List[ast.AST]:
+def _class_definition_time_nodes(node: ast.AST) -> list[ast.AST]:
     if not isinstance(node, ast.ClassDef):
         return [node]
-    children: List[ast.AST] = list(node.decorator_list)
+    children: list[ast.AST] = list(node.decorator_list)
     children.extend(node.bases)
     children.extend(keyword.value for keyword in node.keywords)
     children.extend(node.body)
     return children
 
 
-def _argument_annotations(args: ast.arguments) -> List[Optional[ast.AST]]:
-    annotations: List[Optional[ast.AST]] = []
+def _argument_annotations(args: ast.arguments) -> list[ast.AST | None]:
+    annotations: list[ast.AST | None] = []
     annotations.extend(arg.annotation for arg in args.args)
     annotations.extend(arg.annotation for arg in getattr(args, 'posonlyargs', []))
     annotations.extend(arg.annotation for arg in args.kwonlyargs)
@@ -412,8 +407,8 @@ def _argument_annotations(args: ast.arguments) -> List[Optional[ast.AST]]:
     return annotations
 
 
-def _load_names(node: ast.AST) -> Set[str]:
-    names: Set[str] = set()
+def _load_names(node: ast.AST) -> set[str]:
+    names: set[str] = set()
     if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
         for child in _function_definition_time_nodes(node):
             names.update(_load_names(child))

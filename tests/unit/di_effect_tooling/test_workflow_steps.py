@@ -5,12 +5,9 @@
 # ============================================================================
 
 import time
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 import pytest
 
@@ -26,9 +23,9 @@ from di_effect_tooling.workflow.execution.support.steps import run_labeled_steps
 
 
 def test_run_labeled_steps_serial_stops_on_failure() -> None:
-    calls: List[Tuple[str, ...]] = []
+    calls: list[tuple[str, ...]] = []
 
-    def execute(command: Sequence[str], env: Optional[Mapping[str, str]], cwd: Path) -> int:
+    def execute(command: Sequence[str], env: Mapping[str, str] | None, cwd: Path) -> int:
         del env, cwd
         calls.append(tuple(command))
         return 2 if command[0] == 'fail' else 0
@@ -49,9 +46,9 @@ def test_run_labeled_steps_serial_stops_on_failure() -> None:
 
 
 def test_run_labeled_steps_partitioned_short_circuits_after_primary_failure() -> None:
-    calls: List[Tuple[str, ...]] = []
+    calls: list[tuple[str, ...]] = []
 
-    def execute(command: Sequence[str], env: Optional[Mapping[str, str]], cwd: Path) -> int:
+    def execute(command: Sequence[str], env: Mapping[str, str] | None, cwd: Path) -> int:
         del env, cwd
         calls.append(tuple(command))
         return 3 if command[0] == 'primary-fail' else 0
@@ -74,9 +71,9 @@ def test_run_labeled_steps_partitioned_short_circuits_after_primary_failure() ->
 
 
 def test_run_labeled_steps_partitioned_returns_secondary_failure() -> None:
-    calls: List[Tuple[str, ...]] = []
+    calls: list[tuple[str, ...]] = []
 
-    def execute(command: Sequence[str], env: Optional[Mapping[str, str]], cwd: Path) -> int:
+    def execute(command: Sequence[str], env: Mapping[str, str] | None, cwd: Path) -> int:
         del env, cwd
         calls.append(tuple(command))
         return 5 if command[0] == 'secondary-fail' else 0
@@ -100,7 +97,7 @@ def test_run_labeled_steps_partitioned_returns_secondary_failure() -> None:
 
 
 def test_run_labeled_steps_partitioned_prefers_input_order_failure() -> None:
-    calls: List[Tuple[str, ...]] = []
+    calls: list[tuple[str, ...]] = []
     delays = {
         'secondary-first': 0.03,
         'secondary-second': 0.01,
@@ -110,7 +107,7 @@ def test_run_labeled_steps_partitioned_prefers_input_order_failure() -> None:
         'secondary-second': 9,
     }
 
-    def execute(command: Sequence[str], env: Optional[Mapping[str, str]], cwd: Path) -> int:
+    def execute(command: Sequence[str], env: Mapping[str, str] | None, cwd: Path) -> int:
         del env, cwd
         calls.append(tuple(command))
         time.sleep(delays.get(command[0], 0.0))
@@ -152,9 +149,9 @@ def test_run_labeled_steps_serial_requires_command_key() -> None:
 
 
 def test_run_labeled_steps_with_records_collects_and_returns_required_failure() -> None:
-    calls: List[Tuple[str, ...]] = []
+    calls: list[tuple[str, ...]] = []
 
-    def execute(command: Sequence[str], env: Optional[Mapping[str, str]], cwd: Path) -> int:
+    def execute(command: Sequence[str], env: Mapping[str, str] | None, cwd: Path) -> int:
         del env, cwd
         calls.append(tuple(command))
         if command[0] == 'required-fail':
@@ -184,7 +181,7 @@ def test_run_labeled_steps_with_records_collects_and_returns_required_failure() 
 def test_run_labeled_command_emits_failure_with_exit_code() -> None:
     emitted = []
 
-    def execute(command: Sequence[str], env: Optional[Mapping[str, str]], cwd: Path) -> int:
+    def execute(command: Sequence[str], env: Mapping[str, str] | None, cwd: Path) -> int:
         del command, env, cwd
         return 3
 

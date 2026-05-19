@@ -11,8 +11,6 @@ Boundary: Parse policy file with strict validation.
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Dict
-from typing import Tuple
 from typing import cast
 
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
@@ -55,7 +53,7 @@ def load_agent_guide_contract_policy() -> RuntimeNamespace:
 # ============================================================================
 
 
-def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
+def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
     module_globals = namespace
     root_agents = payload['root_agents']
     rules_root = payload['rules_root']
@@ -141,7 +139,7 @@ def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
     module_globals['RULE_SURFACE_CONTRACTS'] = _load_rule_surface_contracts(rule_surfaces)
 
 
-def _bind_rule_contracts(namespace: Dict[str, object], raw: object) -> None:
+def _bind_rule_contracts(namespace: dict[str, object], raw: object) -> None:
     if raw is None:
         raw = {}
     table = _require_string_keyed_table(raw, 'rule_contracts')
@@ -182,7 +180,7 @@ def _bind_rule_contracts(namespace: Dict[str, object], raw: object) -> None:
     )
 
 
-def _load_rule_surface_contracts(raw: object) -> Tuple[RuntimeNamespace, ...]:
+def _load_rule_surface_contracts(raw: object) -> tuple[RuntimeNamespace, ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected rule_surfaces list, got {type(raw).__name__}')
     contracts = []
@@ -212,18 +210,18 @@ def _load_rule_surface_contracts(raw: object) -> Tuple[RuntimeNamespace, ...]:
     return tuple(contracts)
 
 
-def _require_string_keyed_table(raw: object, field: str) -> Dict[str, object]:
+def _require_string_keyed_table(raw: object, field: str) -> dict[str, object]:
     if not isinstance(raw, dict):
         raise TypeError(f'Expected {field} table, got {type(raw).__name__}')
-    table: Dict[str, object] = {}
-    for key, value in cast(Dict[object, object], raw).items():
+    table: dict[str, object] = {}
+    for key, value in cast(dict[object, object], raw).items():
         if not isinstance(key, str):
             raise TypeError(f'Expected {field} string keys, got {type(key).__name__}')
         table[key] = value
     return table
 
 
-def _table_value(table: Dict[str, object], key: str, *, default: object = ()) -> object:
+def _table_value(table: dict[str, object], key: str, *, default: object = ()) -> object:
     if key in table:
         return table[key]
     return default

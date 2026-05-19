@@ -11,11 +11,9 @@ Boundary: Dagster container environment projection only; repository stack lifecy
 
 import os
 import sys
+from collections.abc import MutableMapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import MutableMapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_core.normalize.tokens.sequences.text import collect_text_tokens
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -29,7 +27,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 # ============================================================================
 
 
-def _normalize_command(tokens: Sequence[str]) -> Tuple[str, ...]:
+def _normalize_command(tokens: Sequence[str]) -> tuple[str, ...]:
     if tokens and tokens[0] == '--':
         return tuple(tokens[1:])
     return tuple(tokens)
@@ -56,7 +54,7 @@ def _prepend_repo_pythonpath(root: Path, env: MutableMapping[str, str]) -> None:
 
 
 def main(
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
     command_name: str = build_command_plane_tool_text('tools.dagster.exec'),
 ) -> int:

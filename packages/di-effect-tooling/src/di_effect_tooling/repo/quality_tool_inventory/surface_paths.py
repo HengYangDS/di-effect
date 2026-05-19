@@ -5,8 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
-from typing import Set
 
 from di_effect_tooling.repo.runtime.surface_registry.catalog import (
     TRACKED_CANONICAL_SURFACE_SOURCE_PATHS,
@@ -43,8 +41,8 @@ def normalize_residue_token(token: str) -> str:
 def module_token_to_residue_path(
     token: str,
     *,
-    known_paths: Optional[Set[str]] = None,
-    root: Optional[Path] = None,
+    known_paths: set[str] | None = None,
+    root: Path | None = None,
 ) -> str:
     """Convert one repo module token into its canonical repo-relative executable path."""
     return _first_allowed_path(
@@ -62,7 +60,7 @@ def residue_path_to_module_token(token: str) -> str:
     return _residue_path_to_module_token(token)
 
 
-def collect_repo_residue_paths(_root: Path) -> Set[str]:
+def collect_repo_residue_paths(_root: Path) -> set[str]:
     """Return noncanonical projection residues.
 
     The root command tree is no longer an active surface, so the inventory
@@ -71,7 +69,7 @@ def collect_repo_residue_paths(_root: Path) -> Set[str]:
     return set()
 
 
-def collect_repo_surface_paths(root: Path) -> Set[str]:
+def collect_repo_surface_paths(root: Path) -> set[str]:
     """Return tracked executable command-plane surface paths."""
     surface_paths = {
         source_path
@@ -87,8 +85,8 @@ def collect_repo_surface_paths(root: Path) -> Set[str]:
 def resolve_repo_residue_path(
     token: str,
     *,
-    known_paths: Optional[Set[str]] = None,
-    root: Optional[Path] = None,
+    known_paths: set[str] | None = None,
+    root: Path | None = None,
 ) -> str:
     """Resolve one module or path token to a repo-relative executable source path."""
     return _first_repo_source_path(
@@ -104,8 +102,8 @@ def resolve_repo_residue_path(
 def resolve_repo_surface_path(
     token: str,
     *,
-    known_paths: Optional[Set[str]] = None,
-    root: Optional[Path] = None,
+    known_paths: set[str] | None = None,
+    root: Path | None = None,
 ) -> str:
     """Resolve one module, tool id, surface id, or path token to a repo-relative surface path."""
     cleaned = _clean_token(token)

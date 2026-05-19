@@ -10,10 +10,9 @@ Boundary: runtime execution only; replay and promotion policy stay in sibling mo
 # ============================================================================
 
 import subprocess
+from collections.abc import Callable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Optional
-from typing import Sequence
 
 from di_effect_stdlib.io.text import read_text
 
@@ -26,9 +25,9 @@ _GITDIR_FILE_PREFIX = 'gitdir:'
 RunGit = Callable[..., subprocess.CompletedProcess]
 RunCommand = Callable[..., subprocess.CompletedProcess]
 GitRefExists = Callable[[Path, str], bool]
-GitIsDirty = Callable[[Path], Optional[bool]]
+GitIsDirty = Callable[[Path], bool | None]
 IsAncestor = Callable[..., bool]
-RevParse = Callable[..., Optional[str]]
+RevParse = Callable[..., str | None]
 
 # ============================================================================
 # Public API

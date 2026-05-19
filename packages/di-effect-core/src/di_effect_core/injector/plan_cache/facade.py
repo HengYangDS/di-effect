@@ -9,9 +9,6 @@ Boundary: No plan compilation or execution.
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Optional
-
 from di_effect_core.injector.plan_cache.core import PlanCacheStats
 from di_effect_core.injector.plan_cache.ops import diagnostics
 from di_effect_core.injector.plan_cache.ops import plan_cache_clear
@@ -42,11 +39,11 @@ class PlanCacheFacade:
         """Clear the plan cache."""
         return plan_cache_clear(self._ctx)
 
-    def prune(self, *, strict: Optional[bool] = None) -> dict:
+    def prune(self, *, strict: bool | None = None) -> dict:
         """Prune the plan cache based on policy."""
         return plan_cache_prune(self._ctx, strict=strict)
 
-    def entries(self) -> List[dict]:
+    def entries(self) -> list[dict]:
         """Return a list of plan cache entries."""
         return plan_cache_entries(self._ctx)
 
@@ -58,6 +55,6 @@ class PlanCacheFacade:
         """Return a diagnostic snapshot for debugging."""
         return diagnostics(self._ctx)
 
-    def prune_internal(self, *, strict: Optional[bool], reason: str) -> dict:
+    def prune_internal(self, *, strict: bool | None, reason: str) -> dict:
         """Prune the plan cache with an explicit reason."""
         return plan_cache_prune_with_reason(self._ctx, strict=strict, reason=reason)

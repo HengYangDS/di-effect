@@ -11,13 +11,10 @@ Boundary: only touches heartbeat files; semantic payload shaping lives in repo.c
 
 import os
 import socket
+from collections.abc import Mapping
 from datetime import datetime
 from pathlib import Path
 from typing import Any
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
 
 from di_effect_cli.control_plane.core.time import now_ts
 from di_effect_cli.control_plane.core.worktree import current_checkout_metadata
@@ -53,8 +50,8 @@ _PRESENCE_RETIRE_AFTER_SECONDS = 7 * 24 * 60 * 60
 def write_agent_heartbeat(
     agent_id: str,
     *,
-    paths: Optional[object] = None,
-    updates: Optional[Mapping[str, object]] = None,
+    paths: object | None = None,
+    updates: Mapping[str, object] | None = None,
     enforce_single_writer: bool = True,
 ) -> None:
     """Write a control-plane heartbeat file for the agent."""
@@ -98,13 +95,13 @@ def write_agent_heartbeat(
     write_json(path, payload)
 
 
-def load_agent_heartbeats(*, paths: Optional[object] = None) -> List[Dict[str, Any]]:
+def load_agent_heartbeats(*, paths: object | None = None) -> list[dict[str, Any]]:
     """Load heartbeat metadata from file-backed presence and standardized pulses."""
     runtime_paths = resolve_runtime_paths(paths)
     prune_stale_pulses(root=runtime_paths.root)
     presence_dir = runtime_paths.base_dir / _PRESENCE_DIR_NAME
     now = utc_datetime()
-    heartbeats: List[Dict[str, Any]] = []
+    heartbeats: list[dict[str, Any]] = []
 
     if presence_dir.exists():
         for path in sorted(presence_dir.glob('*.json')):
@@ -130,7 +127,7 @@ def load_agent_heartbeats(*, paths: Optional[object] = None) -> List[Dict[str, A
 # ============================================================================
 
 
-def _live_presence_payload(path: Path, *, now: datetime) -> Optional[Dict[str, Any]]:
+def _live_presence_payload(path: Path, *, now: datetime) -> dict[str, Any] | None:
     payload = project_file_presence_payload(
         read_json(path) or {},
         path=path,
@@ -157,7 +154,7 @@ def _presence_age_seconds(
     *,
     presence_path: Path,
     now: datetime,
-) -> Optional[int]:
+) -> int | None:
     payload_age = payload.get('age_seconds')
     if isinstance(payload_age, int) and not isinstance(payload_age, bool):
         return max(0, payload_age)

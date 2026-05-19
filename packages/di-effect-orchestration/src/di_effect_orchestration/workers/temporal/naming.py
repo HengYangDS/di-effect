@@ -9,8 +9,7 @@ Boundary: naming only; no trigger, contract, or runtime-fact logic.
 # Imports
 # ============================================================================
 
-from typing import Iterable
-from typing import List
+from collections.abc import Iterable
 
 from .registry import JOB_RECONCILE_WORKFLOW_NAMES
 from .registry import JOB_WORKFLOW_NAMES
@@ -46,9 +45,9 @@ def normalize_job_name(raw: object) -> str:
     return str(aliased).strip().lower().replace('_', '-')
 
 
-def normalize_job_names(values: Iterable[object]) -> List[str]:
+def normalize_job_names(values: Iterable[object]) -> list[str]:
     """Normalize and de-duplicate job tokens in a stable order."""
-    rows: List[str] = []
+    rows: list[str] = []
     for value in values:
         normalized = normalize_job_name(value)
         if normalized and normalized not in rows:

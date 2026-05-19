@@ -9,12 +9,10 @@ Boundary: manifest parsing and validation only; registry data authority lives un
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Mapping
 from functools import lru_cache
 from pathlib import Path
-from typing import Iterable
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
 from typing import cast
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
@@ -66,7 +64,7 @@ def resolve_cli_command_plane_registry_manifest_path() -> Path:
     raise FileNotFoundError(message)
 
 
-def iter_cli_command_plane_registry_payload_paths() -> Tuple[Path, ...]:
+def iter_cli_command_plane_registry_payload_paths() -> tuple[Path, ...]:
     """Return manifest and extension payload files that define public commands."""
     manifest_path = resolve_cli_command_plane_registry_manifest_path()
     paths = [manifest_path]
@@ -78,7 +76,7 @@ def iter_cli_command_plane_registry_payload_paths() -> Tuple[Path, ...]:
 
 def load_command_plane_registry_payloads(
     path: Path,
-) -> Tuple[Tuple[Path, Mapping[str, object]], ...]:
+) -> tuple[tuple[Path, Mapping[str, object]], ...]:
     """Load one registry manifest and extension JSON payload set once."""
     return _load_command_plane_registry_payloads_cached(_resolved_path(path))
 
@@ -90,7 +88,7 @@ def clear_command_plane_registry_payload_cache() -> None:
 
 def load_command_plane_manifest(
     path: Path,
-) -> Tuple[Tuple[CommandPlaneGroupSpec, ...], Tuple[CommandPlaneCommandSpec, ...]]:
+) -> tuple[tuple[CommandPlaneGroupSpec, ...], tuple[CommandPlaneCommandSpec, ...]]:
     """Load command-plane group and command specs from one registry manifest."""
     payload_entries = load_command_plane_registry_payloads(path)
     manifest_path, payload = payload_entries[0]
@@ -117,7 +115,7 @@ def load_command_plane_manifest(
 
 def validate_command_plane_command_specs(
     specs: Iterable[CommandPlaneCommandSpec],
-) -> Tuple[CommandPlaneCommandSpec, ...]:
+) -> tuple[CommandPlaneCommandSpec, ...]:
     """Return validated immutable command-plane specs."""
     validated = tuple(specs)
     _validate_unique_command_specs(validated)
@@ -132,7 +130,7 @@ def validate_command_plane_command_specs(
 # ============================================================================
 
 
-def _candidate_repo_roots() -> Tuple[Path, ...]:
+def _candidate_repo_roots() -> tuple[Path, ...]:
     candidates = []
     for start in (Path.cwd(), Path(__file__).resolve()):
         for candidate in (start, *start.parents):
@@ -152,7 +150,7 @@ def _resolved_path(path: Path) -> Path:
 @lru_cache(maxsize=8)
 def _load_command_plane_registry_payloads_cached(
     path: Path,
-) -> Tuple[Tuple[Path, Mapping[str, object]], ...]:
+) -> tuple[tuple[Path, Mapping[str, object]], ...]:
     payloads = [(path, _load_manifest_payload(path))]
     extension_dir = path.parent / 'extensions'
     if extension_dir.is_dir():
@@ -253,7 +251,7 @@ def _command_spec_from_mapping(item: Mapping[str, object]) -> CommandPlaneComman
     )
 
 
-def _optional_guidance_spec(raw: object) -> Optional[ChangedScopeGuidanceSpec]:
+def _optional_guidance_spec(raw: object) -> ChangedScopeGuidanceSpec | None:
     if raw is None:
         return None
     if not isinstance(raw, dict):
@@ -278,7 +276,7 @@ def _optional_guidance_spec(raw: object) -> Optional[ChangedScopeGuidanceSpec]:
 
 def _require_mapping_list(
     payload: Mapping[str, object], field: str
-) -> Tuple[Mapping[str, object], ...]:
+) -> tuple[Mapping[str, object], ...]:
     raw = payload.get(field)
     if not isinstance(raw, list):
         raise TypeError(f'{field} must be a list')
@@ -293,7 +291,7 @@ def _require_mapping_list(
 def _command_rows_from_payload(
     payload: Mapping[str, object],
     defaults: Mapping[str, object],
-) -> Tuple[Mapping[str, object], ...]:
+) -> tuple[Mapping[str, object], ...]:
     return tuple(
         _merge_mapping(defaults, item) for item in _require_mapping_list(payload, 'commands')
     )
@@ -301,7 +299,7 @@ def _command_rows_from_payload(
 
 def _optional_mapping_list(
     payload: Mapping[str, object], field: str
-) -> Tuple[Mapping[str, object], ...]:
+) -> tuple[Mapping[str, object], ...]:
     if field not in payload:
         return ()
     return _require_mapping_list(payload, field)
@@ -348,7 +346,7 @@ def _require_bool(item: Mapping[str, object], field: str) -> bool:
     return value
 
 
-def _require_string_tuple(item: Mapping[str, object], field: str) -> Tuple[str, ...]:
+def _require_string_tuple(item: Mapping[str, object], field: str) -> tuple[str, ...]:
     raw = item.get(field)
     if not isinstance(raw, list):
         raise TypeError(f'{field} must be a list')
@@ -362,7 +360,7 @@ def _require_string_tuple(item: Mapping[str, object], field: str) -> Tuple[str, 
 
 def _require_string_tuple_tuple(
     item: Mapping[str, object], field: str
-) -> Tuple[Tuple[str, ...], ...]:
+) -> tuple[tuple[str, ...], ...]:
     raw = item.get(field)
     if not isinstance(raw, list):
         raise TypeError(f'{field} must be a list')
@@ -379,7 +377,7 @@ def _require_string_tuple_tuple(
     return tuple(groups)
 
 
-def _validate_unique_command_specs(specs: Tuple[CommandPlaneCommandSpec, ...]) -> None:
+def _validate_unique_command_specs(specs: tuple[CommandPlaneCommandSpec, ...]) -> None:
     paths = {}
     tool_ids = {}
     for spec in specs:
@@ -397,7 +395,7 @@ def _validate_unique_command_specs(specs: Tuple[CommandPlaneCommandSpec, ...]) -
         tool_ids[spec.tool_id] = spec.module
 
 
-def _validate_unique_group_specs(specs: Tuple[CommandPlaneGroupSpec, ...]) -> None:
+def _validate_unique_group_specs(specs: tuple[CommandPlaneGroupSpec, ...]) -> None:
     paths = {}
     for spec in specs:
         previous_owner = paths.get(spec.path)

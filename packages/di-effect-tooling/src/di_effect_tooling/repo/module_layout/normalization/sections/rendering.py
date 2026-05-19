@@ -12,9 +12,6 @@ whitespace belongs to the Python formatter rather than module-layout normalizati
 # ============================================================================
 
 import ast
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.repo.module_layout.normalization.sections.partition import has_real_content
 from di_effect_tooling.repo.module_layout.normalization.sections.partition import strip_blank_edges
@@ -42,19 +39,19 @@ _MIN_SPACING_BLOCK_COUNT = 2
 
 
 def render_sections(
-    prefix: List[str],
-    sections: List[Tuple[str, List[str]]],
-    suffix: List[str],
+    prefix: list[str],
+    sections: list[tuple[str, list[str]]],
+    suffix: list[str],
     *,
     normalize_top_level_spacing: bool = False,
-) -> List[str]:
+) -> list[str]:
     """Render canonical divider sections back to normalized source lines."""
-    output: List[str] = []
+    output: list[str] = []
     prefix = strip_blank_edges(prefix)
     if prefix:
         output.extend(prefix)
 
-    previous_section_lines: List[str] = []
+    previous_section_lines: list[str] = []
     for name, section_lines in sections:
         if name == 'Imports':
             normalized_lines = strip_blank_edges(section_lines)
@@ -91,8 +88,8 @@ def render_sections(
 # ============================================================================
 
 
-def _reattach_decorator_blocks(lines: List[str]) -> List[str]:
-    output: List[str] = []
+def _reattach_decorator_blocks(lines: list[str]) -> list[str]:
+    output: list[str] = []
     idx = 0
     while idx < len(lines):
         line = lines[idx]
@@ -115,7 +112,7 @@ def _reattach_decorator_blocks(lines: List[str]) -> List[str]:
     return output
 
 
-def _previous_block_is_top_level_decorator(lines: List[str], index: int) -> bool:
+def _previous_block_is_top_level_decorator(lines: list[str], index: int) -> bool:
     cursor = index - 1
     while cursor >= 0:
         line = lines[cursor]
@@ -134,7 +131,7 @@ def _previous_block_is_top_level_decorator(lines: List[str], index: int) -> bool
     return False
 
 
-def _next_nonblank_continues_top_level_definition(lines: List[str], index: int) -> bool:
+def _next_nonblank_continues_top_level_definition(lines: list[str], index: int) -> bool:
     cursor = index + 1
     while cursor < len(lines):
         line = lines[cursor]
@@ -147,10 +144,10 @@ def _next_nonblank_continues_top_level_definition(lines: List[str], index: int) 
 
 
 def _normalize_section_lines(
-    lines: List[str],
+    lines: list[str],
     *,
     normalize_top_level_spacing: bool,
-) -> List[str]:
+) -> list[str]:
     normalized = strip_blank_edges(lines)
     if not normalized:
         return []
@@ -160,7 +157,7 @@ def _normalize_section_lines(
     return _normalize_top_level_block_spacing(normalized)
 
 
-def _normalize_top_level_block_spacing(lines: List[str]) -> List[str]:
+def _normalize_top_level_block_spacing(lines: list[str]) -> list[str]:
     source = '\n'.join(lines) + '\n'
     try:
         tree = ast.parse(source)
@@ -170,8 +167,8 @@ def _normalize_top_level_block_spacing(lines: List[str]) -> List[str]:
     if len(blocks) < _MIN_SPACING_BLOCK_COUNT:
         return lines
 
-    output: List[str] = []
-    previous_node: Optional[ast.AST] = None
+    output: list[str] = []
+    previous_node: ast.AST | None = None
     for index, (_start, _end, node, block_lines) in enumerate(blocks):
         if index > 0 and _definition_spacing_required(previous_node, node):
             cleaned = strip_blank_edges(block_lines)
@@ -188,12 +185,12 @@ def _normalize_top_level_block_spacing(lines: List[str]) -> List[str]:
     return strip_blank_edges(output)
 
 
-def _definition_spacing_required(previous_node: Optional[ast.AST], current_node: ast.AST) -> bool:
+def _definition_spacing_required(previous_node: ast.AST | None, current_node: ast.AST) -> bool:
     definition_types = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
     return isinstance(previous_node, definition_types) or isinstance(current_node, definition_types)
 
 
-def _normalize_cli_section_lines(lines: List[str]) -> List[str]:
+def _normalize_cli_section_lines(lines: list[str]) -> list[str]:
     if not lines:
         return lines
     source = '\n'.join(lines) + '\n'
@@ -211,7 +208,7 @@ def _normalize_cli_section_lines(lines: List[str]) -> List[str]:
     if not other_blocks:
         return lines
     ordered = cli_assignment_blocks + other_blocks
-    output: List[str] = []
+    output: list[str] = []
     for _start, _end, _node, block_lines in ordered:
         cleaned = strip_blank_edges(block_lines)
         if not cleaned:
@@ -223,10 +220,10 @@ def _normalize_cli_section_lines(lines: List[str]) -> List[str]:
 
 
 def _top_level_blocks(
-    lines: List[str],
+    lines: list[str],
     tree: ast.Module,
-) -> List[Tuple[int, int, ast.AST, List[str]]]:
-    blocks: List[Tuple[int, int, ast.AST, List[str]]] = []
+) -> list[tuple[int, int, ast.AST, list[str]]]:
+    blocks: list[tuple[int, int, ast.AST, list[str]]] = []
     cursor = 0
     for node, start_index, end_index in top_level_statement_spans(tree.body, len(lines)):
         blocks.append((start_index, end_index, node, lines[start_index:end_index]))
@@ -249,8 +246,8 @@ def _is_cli_assignment_node(node: ast.AST) -> bool:
     return any(name.endswith(('_OPTION', '_ARGUMENT')) for name in _assignment_target_names(node))
 
 
-def _assignment_target_names(node: ast.AST) -> Tuple[str, ...]:
-    names: List[str] = []
+def _assignment_target_names(node: ast.AST) -> tuple[str, ...]:
+    names: list[str] = []
     if isinstance(node, ast.Assign):
         for target in node.targets:
             if isinstance(target, ast.Name):

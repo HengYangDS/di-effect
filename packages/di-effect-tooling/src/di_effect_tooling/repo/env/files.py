@@ -10,10 +10,8 @@ Boundary: No env-file path resolution policy or runtime env assembly.
 # ============================================================================
 
 import os
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import Mapping
-from typing import Optional
 
 from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.repo.env.resolution import repo_env_candidate_paths
@@ -23,9 +21,9 @@ from di_effect_tooling.repo.env.resolution import repo_env_candidate_paths
 # ============================================================================
 
 
-def load_env_file(path: Path) -> Dict[str, str]:
+def load_env_file(path: Path) -> dict[str, str]:
     """Load key-value pairs from a .env file."""
-    values: Dict[str, str] = {}
+    values: dict[str, str] = {}
     if not path.exists():
         return values
     stdlib_values = _load_env_file_stdlib(path)
@@ -40,7 +38,7 @@ def load_env_file(path: Path) -> Dict[str, str]:
     return values
 
 
-def load_repo_env_values(root: Path) -> Dict[str, str]:
+def load_repo_env_values(root: Path) -> dict[str, str]:
     """Load repo env defaults from portable repo env surfaces.
 
     Earlier files win so one key has one repo-level fallback contract:
@@ -52,7 +50,7 @@ def load_repo_env_values(root: Path) -> Dict[str, str]:
     machine-local integration settings must opt in through ``load_runtime_env`` /
     ``resolve_env_file`` instead of leaking untracked local values into repo-wide defaults.
     """
-    values: Dict[str, str] = {}
+    values: dict[str, str] = {}
     for env_path in repo_env_candidate_paths(root):
         loaded = load_env_file(env_path)
         if not loaded:
@@ -63,9 +61,9 @@ def load_repo_env_values(root: Path) -> Dict[str, str]:
     return values
 
 
-def string_env_map(raw: Optional[Mapping[str, str]]) -> Dict[str, str]:
+def string_env_map(raw: Mapping[str, str] | None) -> dict[str, str]:
     """Normalize one env mapping to string keys and values."""
-    env: Dict[str, str] = {}
+    env: dict[str, str] = {}
     if raw is None:
         return env
     for key, value in raw.items():
@@ -74,11 +72,11 @@ def string_env_map(raw: Optional[Mapping[str, str]]) -> Dict[str, str]:
 
 
 def merge_process_env(
-    overrides: Optional[Mapping[str, str]] = None,
+    overrides: Mapping[str, str] | None = None,
     *,
-    defaults: Optional[Mapping[str, str]] = None,
-    source_env: Optional[Mapping[str, str]] = None,
-) -> Dict[str, str]:
+    defaults: Mapping[str, str] | None = None,
+    source_env: Mapping[str, str] | None = None,
+) -> dict[str, str]:
     """Merge process env with explicit overrides and fallback defaults."""
     env = string_env_map(source_env if source_env is not None else os.environ)
     if overrides:
@@ -94,7 +92,7 @@ def merge_process_env(
 # ============================================================================
 
 
-def _load_env_file_stdlib(path: Path) -> Optional[Dict[str, str]]:
+def _load_env_file_stdlib(path: Path) -> dict[str, str] | None:
     try:
         from di_effect_stdlib.config.loaders.formats.dotenv import load_env_file_fallback
     except ImportError:

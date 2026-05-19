@@ -9,11 +9,8 @@ Boundary: read-only task selection across snapshot, awareness, and continuity st
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from di_effect_cli.control_plane.payload.coercion import object_dict
 from di_effect_cli.control_plane.payload.coercion import object_list
@@ -39,11 +36,11 @@ _TAIL_CLOSE_PRIORITY_KIND_ORDER = {
 
 
 def agent_closeout_priority_task_ids(
-    snapshot: Optional[object],
+    snapshot: object | None,
     *,
-    awareness: Optional[Dict[str, object]],
+    awareness: dict[str, object] | None,
     agent_id: str,
-) -> List[str]:
+) -> list[str]:
     """Return one agent's closeout-gap task ids from continuity truth."""
     return [
         str(entry.get('task_id') or '').strip()
@@ -58,11 +55,11 @@ def agent_closeout_priority_task_ids(
 
 
 def agent_tail_close_priority_entries(
-    snapshot: Optional[object],
+    snapshot: object | None,
     *,
-    awareness: Optional[Dict[str, object]],
+    awareness: dict[str, object] | None,
     agent_id: str,
-) -> List[Dict[str, object]]:
+) -> list[dict[str, object]]:
     """Return one agent's tail-close priority entries from continuity and active lease truth."""
     token = str(agent_id or '').strip()
     if snapshot is None or not token:
@@ -84,7 +81,7 @@ def agent_tail_close_priority_entries(
         ),
         _snapshot_scoped_task_ids(snapshot, agent_id=token),
     )
-    entries: List[Dict[str, object]] = []
+    entries: list[dict[str, object]] = []
     for task_id in scoped_task_ids:
         task = tasks.get(task_id)
         if not isinstance(task, dict):
@@ -130,7 +127,7 @@ def agent_tail_close_priority_entries(
     return entries
 
 
-def tail_close_debt_label(entries: List[Dict[str, object]]) -> str:
+def tail_close_debt_label(entries: list[dict[str, object]]) -> str:
     """Return the shared label for one set of tail-close priority entries."""
     priority_kinds = {
         str(kind).strip()
@@ -146,11 +143,11 @@ def tail_close_debt_label(entries: List[Dict[str, object]]) -> str:
 
 
 def tail_close_entry_detail_text(
-    entry: Optional[Dict[str, object]],
+    entry: dict[str, object] | None,
     *,
-    snapshot: Optional[object] = None,
+    snapshot: object | None = None,
     agent_id: str = '',
-    resolve_task_closeout_plan_fn: Optional[Callable[..., Dict[str, object]]] = None,
+    resolve_task_closeout_plan_fn: Callable[..., dict[str, object]] | None = None,
 ) -> str:
     """Return one actionable detail sentence block for one tail-close entry."""
     payload = entry if isinstance(entry, dict) else {}
@@ -170,10 +167,10 @@ def tail_close_entry_detail_text(
 
 
 def _awareness_scoped_task_ids(
-    awareness: Optional[Dict[str, object]],
+    awareness: dict[str, object] | None,
     *,
     agent_id: str,
-) -> List[str]:
+) -> list[str]:
     if not isinstance(awareness, dict):
         return []
     agents = object_dict(awareness.get('agents'))
@@ -191,7 +188,7 @@ def _snapshot_scoped_task_ids(
     snapshot: object,
     *,
     agent_id: str,
-) -> List[str]:
+) -> list[str]:
     tasks = object_record_map(getattr(snapshot, 'tasks', {}))
     leases = object_record_map(getattr(snapshot, 'leases', {}))
     executions = object_record_map(getattr(snapshot, 'task_executions', {}))
@@ -218,11 +215,11 @@ def _snapshot_scoped_task_ids(
     )
 
 
-def _task_responsible_agent_id(task: Dict[str, object]) -> str:
+def _task_responsible_agent_id(task: dict[str, object]) -> str:
     return str(task.get('responsible_agent_id') or '').strip()
 
 
-def _execution_agent_id(execution: Dict[str, object]) -> str:
+def _execution_agent_id(execution: dict[str, object]) -> str:
     agent_id = str(execution.get('agent_id') or execution.get('actor_id') or '').strip()
     if agent_id:
         return agent_id
@@ -233,11 +230,11 @@ def _execution_agent_id(execution: Dict[str, object]) -> str:
 
 
 def _heartbeat_task_ids(
-    heartbeats: List[object],
+    heartbeats: list[object],
     *,
     agent_id: str,
-) -> List[str]:
-    scoped_task_ids: List[str] = []
+) -> list[str]:
+    scoped_task_ids: list[str] = []
     for raw_heartbeat in heartbeats:
         heartbeat = object_dict(raw_heartbeat)
         if str(heartbeat.get('agent_id') or '').strip() != agent_id:
@@ -253,11 +250,11 @@ def _heartbeat_task_ids(
 def _tail_close_entry(
     *,
     task_id: str,
-    closeout_plan: Dict[str, object],
-    lease: Dict[str, object],
-    priority_kinds: List[str],
-) -> Dict[str, object]:
-    entry: Dict[str, object] = {
+    closeout_plan: dict[str, object],
+    lease: dict[str, object],
+    priority_kinds: list[str],
+) -> dict[str, object]:
+    entry: dict[str, object] = {
         'task_id': task_id,
         'priority_kinds': priority_kinds,
         'state': str(closeout_plan.get('state') or '').strip(),
@@ -274,13 +271,13 @@ def _tail_close_entry(
     return entry
 
 
-def _tail_close_plan_detail_text(closeout_plan: Dict[str, object]) -> str:
+def _tail_close_plan_detail_text(closeout_plan: dict[str, object]) -> str:
     from di_effect_cli.control_plane.state.analysis.closeout.plan import closeout_plan_summary_text
 
     return closeout_plan_summary_text(closeout_plan, include_operator_hint=False)
 
 
-def _sorted_priority_kinds(values: object) -> List[str]:
+def _sorted_priority_kinds(values: object) -> list[str]:
     kinds = merge_list_tokens(values)
     return sorted(
         kinds,

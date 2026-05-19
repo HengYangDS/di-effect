@@ -12,7 +12,6 @@ Boundary: readiness and gate helpers only; no lane orchestration.
 import os
 import sys
 from pathlib import Path
-from typing import Dict
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.process.commands.discovery import find_executable
@@ -45,7 +44,7 @@ DOCKER_GATE_MARKER_ENV = 'DI_EFFECT_IN_DOCKER_GATE'
 # ============================================================================
 
 
-def collect_readiness(*, root: Path) -> Dict[str, object]:
+def collect_readiness(*, root: Path) -> dict[str, object]:
     """Collect tool readiness for repo-local CI emulation lanes."""
     docker_available = bool(find_executable('docker'))
     docker_daemon_ready = False
@@ -88,7 +87,7 @@ def collect_readiness(*, root: Path) -> Dict[str, object]:
     }
 
 
-def emit_readiness(readiness: Dict[str, object]) -> None:
+def emit_readiness(readiness: dict[str, object]) -> None:
     """Emit one concise readiness summary."""
     raw_validator_backends = readiness.get('gitlab_validator_backends')
     if isinstance(raw_validator_backends, (list, tuple)):

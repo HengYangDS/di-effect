@@ -11,9 +11,6 @@ Boundary: Filesystem/config loading only; normalization and model logic live in 
 
 import os
 from pathlib import Path
-from typing import Dict
-from typing import Optional
-from typing import Union
 
 from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_tooling.config.files import load_config_mapping
@@ -33,9 +30,9 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 
 def resolve_assembly_config_path(
-    path: Optional[Union[str, Path]] = None,
+    path: str | Path | None = None,
     *,
-    root: Optional[Path] = None,
+    root: Path | None = None,
     env_key: str = DEFAULT_ASSEMBLY_CONFIG_ENV,
     default_rel: Path = DEFAULT_ASSEMBLY_CONFIG_REL,
 ) -> Path:
@@ -59,10 +56,10 @@ def resolve_assembly_config_path(
 
 
 def load_assembly_mapping(
-    path: Optional[Union[str, Path]] = None,
+    path: str | Path | None = None,
     *,
-    root: Optional[Path] = None,
-) -> Dict[str, object]:
+    root: Path | None = None,
+) -> dict[str, object]:
     """Load MCP assembly mapping and inject tracked catalog components."""
     config_path = resolve_assembly_config_path(path, root=root)
     mapping = load_config_mapping(config_path, section=None, base=root)
@@ -78,9 +75,9 @@ def load_assembly_mapping(
 
 
 def load_mcp_assembly(
-    path: Optional[Union[str, Path]] = None,
+    path: str | Path | None = None,
     *,
-    root: Optional[Path] = None,
+    root: Path | None = None,
 ) -> McpAssembly:
     """Load and validate MCP assembly configuration."""
     return McpAssembly.from_mapping(load_assembly_mapping(path, root=root))

@@ -11,9 +11,6 @@ Boundary: read-only closeout planning only; no control-plane mutation or CLI out
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from di_effect_cli.control_plane.payload.coercion import object_dict
 from di_effect_cli.control_plane.state.analysis.closeout.contract import (
@@ -32,15 +29,15 @@ from di_effect_core.normalize.tokens.sequences.lists import list_tokens
 
 
 def closeout_plan_summary_lines(
-    closeout_plan: Optional[Dict[str, object]],
+    closeout_plan: dict[str, object] | None,
     *,
     include_operator_hint: bool = True,
-) -> List[str]:
+) -> list[str]:
     """Return one bounded actionable summary for closeout-plan-like payloads."""
     plan = closeout_plan if isinstance(closeout_plan, dict) else {}
     if not plan:
         return []
-    lines: List[str] = []
+    lines: list[str] = []
     operator_hint = str(plan.get('operator_hint') or '').strip()
     if include_operator_hint and operator_hint:
         lines.append(f'closeout: {operator_hint}')
@@ -63,12 +60,12 @@ def closeout_plan_summary_lines(
 
 
 def closeout_plan_summary_text(
-    closeout_plan: Optional[Dict[str, object]],
+    closeout_plan: dict[str, object] | None,
     *,
     include_operator_hint: bool = True,
 ) -> str:
     """Return one sentence-joined actionable closeout summary text."""
-    sentences: List[str] = []
+    sentences: list[str] = []
     for line in closeout_plan_summary_lines(
         closeout_plan,
         include_operator_hint=include_operator_hint,
@@ -80,11 +77,11 @@ def closeout_plan_summary_text(
 
 
 def resolve_task_closeout_plan(
-    snapshot: Optional[object],
+    snapshot: object | None,
     *,
     task_id: str,
     agent_id: str = '',
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return one actionable closeout plan for one task from continuity and lease truth."""
     token = str(task_id or '').strip()
     if snapshot is None or not token:
@@ -113,16 +110,16 @@ def resolve_task_closeout_plan(
 
 
 def resolve_task_closeout_plan_sources(
-    task: Optional[Dict[str, object]],
+    task: dict[str, object] | None,
     *,
     task_id: str = '',
-    lease: Optional[Dict[str, object]] = None,
-    execution: Optional[Dict[str, object]] = None,
-    root: Optional[Path] = None,
-    handoffs_dir: Optional[Path] = None,
+    lease: dict[str, object] | None = None,
+    execution: dict[str, object] | None = None,
+    root: Path | None = None,
+    handoffs_dir: Path | None = None,
     agent_id: str = '',
-    continuity: Optional[object] = None,
-) -> Dict[str, object]:
+    continuity: object | None = None,
+) -> dict[str, object]:
     """Return one actionable closeout plan for direct task/lease/execution sources."""
     resolved_task = task if isinstance(task, dict) else {}
     resolved_execution = execution if isinstance(execution, dict) else {}
@@ -176,15 +173,15 @@ def resolve_task_closeout_plan_sources(
 
 
 def resolve_transition_closeout_plan(
-    transition_capsule: Optional[Dict[str, object]],
+    transition_capsule: dict[str, object] | None,
     *,
-    task: Optional[Dict[str, object]] = None,
+    task: dict[str, object] | None = None,
     task_id: str = '',
-    lease: Optional[Dict[str, object]] = None,
+    lease: dict[str, object] | None = None,
     handoff_json_ref: str = '',
     handoff_ready: bool = False,
     agent_id: str = '',
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return one actionable closeout plan for one transition-capsule-like source."""
     resolved_task = task if isinstance(task, dict) else {}
     resolved_lease = lease if isinstance(lease, dict) else {}
@@ -240,7 +237,7 @@ def resolve_transition_closeout_plan(
 
 
 def _lease_is_active_break_glass(
-    lease: Dict[str, object],
+    lease: dict[str, object],
     *,
     agent_id: str,
 ) -> bool:

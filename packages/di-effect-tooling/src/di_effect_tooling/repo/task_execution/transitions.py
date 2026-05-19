@@ -9,10 +9,8 @@ Boundary: Delegates registry storage to the shared execution store under the loc
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from typing import Any
-from typing import Dict
-from typing import Mapping
-from typing import Optional
 
 from di_effect_contracts.repo.transitions.capsule.normalization import (
     resolve_transition_capsule_snapshot,
@@ -37,21 +35,21 @@ def record_task_execution_state(
     task_id: str,
     *,
     disposition: str,
-    binding: Optional[TaskExecutionBinding] = None,
+    binding: TaskExecutionBinding | None = None,
     handoff_json_ref: str = '',
-    transition_capsule: Optional[Mapping[str, object]] = None,
+    transition_capsule: Mapping[str, object] | None = None,
     transitions: object = None,
-    replay: Optional[TaskExecutionReplayState] = None,
+    replay: TaskExecutionReplayState | None = None,
     explicit_execution_id: str = '',
     create_missing: bool = True,
-    store: Optional[TaskExecutionStorePaths] = None,
-) -> Optional[Dict[str, Any]]:
+    store: TaskExecutionStorePaths | None = None,
+) -> dict[str, Any] | None:
     """Persist one execution transition with the shared execution-state schema."""
     normalized_binding = normalize_task_execution_binding(binding)
     normalized_replay = normalize_task_execution_replay_state(replay)
     normalized_store = normalize_task_execution_store_paths(store)
     normalized_transitions = normalize_transition_contract_rows(transitions)
-    payload: Dict[str, Any] = {
+    payload: dict[str, Any] = {
         'task_branch': normalized_binding.task_branch,
         'agent_id': normalized_binding.agent_id,
         'checkout_root': normalized_binding.checkout_root,
@@ -98,8 +96,8 @@ def _build_execution_transition_capsule(
     disposition: str,
     binding: TaskExecutionBinding,
     explicit_execution_id: str,
-    transition_capsule: Optional[Mapping[str, object]],
-) -> Dict[str, object]:
+    transition_capsule: Mapping[str, object] | None,
+) -> dict[str, object]:
     return resolve_transition_capsule_snapshot(
         {
             'transition_capsule': transition_capsule,

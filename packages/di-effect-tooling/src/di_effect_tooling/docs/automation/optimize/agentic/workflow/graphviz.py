@@ -8,9 +8,6 @@ import os
 import sys
 from pathlib import Path
 from pathlib import PosixPath
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from di_effect_tooling.process.commands.discovery import find_executable
 
@@ -29,7 +26,7 @@ _COMMON_GRAPHVIZ_BIN_CANDIDATES = (
 # ============================================================================
 
 
-def resolve_graphviz_bin_dir() -> Optional[Path]:
+def resolve_graphviz_bin_dir() -> Path | None:
     """Resolve a Graphviz bin directory containing dot and unflatten."""
     override = _resolve_graphviz_bin_override(os.getenv('DI_EFFECT_GRAPHVIZ_BIN', ''))
     if override is not None:
@@ -45,7 +42,7 @@ def resolve_graphviz_bin_dir() -> Optional[Path]:
     return None
 
 
-def build_env_with_graphviz_bin(graphviz_bin: Path) -> Dict[str, str]:
+def build_env_with_graphviz_bin(graphviz_bin: Path) -> dict[str, str]:
     """Build environment with Graphviz bin prepended to PATH once."""
     env = dict(os.environ)
     current_path = env.get('PATH', '')
@@ -61,7 +58,7 @@ def build_env_with_graphviz_bin(graphviz_bin: Path) -> Dict[str, str]:
 # ============================================================================
 
 
-def _resolve_graphviz_bin_override(raw: str) -> Optional[Path]:
+def _resolve_graphviz_bin_override(raw: str) -> Path | None:
     token = str(raw or '').strip()
     if not token:
         return None
@@ -74,14 +71,14 @@ def _resolve_graphviz_bin_override(raw: str) -> Optional[Path]:
     return None
 
 
-def _iter_graphviz_bin_candidates() -> List[Path]:
-    candidates: List[Path] = []
+def _iter_graphviz_bin_candidates() -> list[Path]:
+    candidates: list[Path] = []
     for env_key in ('ProgramW6432', 'PROGRAMFILES', 'ProgramFiles(x86)'):
         raw = str(os.environ.get(env_key) or '').strip()
         if raw:
             candidates.append(_path_from_text(raw) / 'Graphviz' / 'bin')
     candidates.extend(_COMMON_GRAPHVIZ_BIN_CANDIDATES)
-    unique: List[Path] = []
+    unique: list[Path] = []
     for candidate in candidates:
         if candidate not in unique:
             unique.append(candidate)
@@ -94,7 +91,7 @@ def _path_from_text(raw: str) -> Path:
     return Path(raw)
 
 
-def _resolve_graphviz_bin_candidate(candidate: Path) -> Optional[Path]:
+def _resolve_graphviz_bin_candidate(candidate: Path) -> Path | None:
     if candidate.is_file():
         candidate = candidate.parent
     try:

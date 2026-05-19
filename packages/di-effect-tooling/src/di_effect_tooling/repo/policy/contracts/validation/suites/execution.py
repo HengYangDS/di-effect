@@ -9,10 +9,8 @@ Boundary: pure validation orchestration only; no filesystem, policy loading, or 
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Sequence
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 from di_effect_tooling.repo.policy.contracts.validation.mappings import collect_alignment_issues
 from di_effect_tooling.repo.policy.contracts.validation.mappings import (
@@ -31,11 +29,11 @@ from di_effect_tooling.repo.policy.contracts.validation.suites.text import TextV
 
 
 def collect_mapping_suite_issues(
-    payloads: Mapping[str, Dict[str, object]],
+    payloads: Mapping[str, dict[str, object]],
     suite: MappingValidationSuite,
-) -> List[str]:
+) -> list[str]:
     """Return validation issues for one declared mapping-payload suite."""
-    issues: List[str] = []
+    issues: list[str] = []
     for rule in suite.expected_value_rules:
         payload = payloads.get(rule.payload_key)
         if payload is None:
@@ -79,9 +77,9 @@ def collect_mapping_suite_issues(
 def collect_text_suite_issues(
     contents: Mapping[str, Sequence[str]],
     suite: TextValidationSuite,
-) -> List[str]:
+) -> list[str]:
     """Return validation issues for one declared text-surface suite."""
-    issues: List[str] = []
+    issues: list[str] = []
     for rule in suite.marker_rules:
         content_set = contents.get(rule.content_key)
         if content_set is None:

@@ -11,9 +11,6 @@ Boundary: CLI schema only; runtime execution and subprocess orchestration stay i
 
 import inspect
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.cli.runtime_support.binding import option_from_defaults
 from di_effect_tooling.cli.runtime_support.binding import toggle_from_defaults
@@ -71,7 +68,7 @@ def build_layout_compare_command_signature(
             _option_parameter(
                 defaults,
                 'jobs',
-                Optional[int],
+                int | None,
                 help_text='Override Mermaid render parallelism.',
                 option_names=('--jobs', '-j'),
             ),
@@ -93,14 +90,14 @@ def build_layout_compare_command_signature(
                 '--strip-default-renderer/--keep-default-renderer',
                 help_text='Strip inline flowchart.defaultRenderer during A/B rendering.',
             ),
-            _parameter('config_path', annotation=Optional[str], default=config_option),
+            _parameter('config_path', annotation=str | None, default=config_option),
             _parameter(
                 'config_section',
-                annotation=Optional[str],
+                annotation=str | None,
                 default=config_section_option,
             ),
             _parameter('log_json', annotation=bool, default=log_json_option),
-            _parameter('paths', annotation=List[Path], default=paths_argument),
+            _parameter('paths', annotation=list[Path], default=paths_argument),
         ],
         return_annotation=int,
     )
@@ -126,7 +123,7 @@ def build_render_command_signature(
             _option_parameter(
                 defaults,
                 'jobs',
-                Optional[int],
+                int | None,
                 help_text='Override Mermaid render parallelism.',
                 option_names=('--jobs', '-j'),
             ),
@@ -139,7 +136,7 @@ def build_render_command_signature(
             _option_parameter(
                 defaults,
                 'mermaid_config',
-                Optional[str],
+                str | None,
                 help_text='Mermaid CLI config file path override.',
             ),
             _toggle_parameter(
@@ -154,14 +151,14 @@ def build_render_command_signature(
                 '--strip-default-renderer/--keep-default-renderer',
                 help_text='Strip inline flowchart.defaultRenderer before rendering blocks.',
             ),
-            _parameter('config_path', annotation=Optional[str], default=config_option),
+            _parameter('config_path', annotation=str | None, default=config_option),
             _parameter(
                 'config_section',
-                annotation=Optional[str],
+                annotation=str | None,
                 default=config_section_option,
             ),
             _parameter('log_json', annotation=bool, default=log_json_option),
-            _parameter('paths', annotation=List[Path], default=paths_argument),
+            _parameter('paths', annotation=list[Path], default=paths_argument),
         ],
         return_annotation=int,
     )
@@ -192,7 +189,7 @@ def _option_parameter(
     annotation: object,
     *,
     help_text: str,
-    option_names: Optional[Tuple[str, ...]] = None,
+    option_names: tuple[str, ...] | None = None,
     **kwargs: object,
 ) -> inspect.Parameter:
     if option_names is None:

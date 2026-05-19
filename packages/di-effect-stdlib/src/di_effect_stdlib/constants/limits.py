@@ -9,7 +9,7 @@ Boundary: No runtime logic.
 # Imports
 # ============================================================================
 
-from typing_extensions import Final
+from typing import Final
 
 # ============================================================================
 # Types and Constants

@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import List
-
 from di_effect_governance.catalog.assets import DataAssetRef
 from di_effect_governance.catalog.core import CatalogEntry
 from examples.governance_and_quality._datahub_integration.constants import DATASETS
@@ -15,7 +13,7 @@ from examples.governance_and_quality._datahub_integration.constants import DATAS
 # ============================================================================
 
 
-def build_catalog_entries() -> List[CatalogEntry]:
+def build_catalog_entries() -> list[CatalogEntry]:
     """Build catalog entries."""
     entries = []
     for item in DATASETS:

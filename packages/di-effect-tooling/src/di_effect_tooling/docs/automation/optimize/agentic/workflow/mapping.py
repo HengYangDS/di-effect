@@ -7,9 +7,6 @@
 import hashlib
 import re
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.docs.runtime.paths import resolve_doc_paths
@@ -37,11 +34,11 @@ def build_replacement_manifest(
     *,
     compare_output_root: Path,
     compare_root: Path,
-    compare_scope: List[Path],
+    compare_scope: list[Path],
     repo: Path,
-    renderer_quality: Dict[str, object],
-    source_index: Optional[Dict[str, Dict[str, object]]] = None,
-) -> Dict[str, object]:
+    renderer_quality: dict[str, object],
+    source_index: dict[str, dict[str, object]] | None = None,
+) -> dict[str, object]:
     """Build a manifest mapping selected SVG artifacts to source Mermaid blocks."""
     if source_index is None:
         source_index = build_artifact_source_index(
@@ -49,7 +46,7 @@ def build_replacement_manifest(
             compare_scope=compare_scope,
             repo=repo,
         )
-    entries: Dict[str, Dict[str, object]] = {}
+    entries: dict[str, dict[str, object]] = {}
     mapped = 0
     unmapped = 0
     files = mapping_or_empty(renderer_quality.get('files'))
@@ -87,11 +84,11 @@ def build_replacement_manifest(
 def build_artifact_source_index(
     *,
     compare_root: Path,
-    compare_scope: List[Path],
+    compare_scope: list[Path],
     repo: Path,
-) -> Dict[str, Dict[str, object]]:
+) -> dict[str, dict[str, object]]:
     """Build index from rendered SVG filename to source block metadata."""
-    source_index: Dict[str, Dict[str, object]] = {}
+    source_index: dict[str, dict[str, object]] = {}
     for markdown_path in _resolve_compare_markdown_files(
         compare_root=compare_root,
         compare_scope=compare_scope,
@@ -115,20 +112,20 @@ def build_artifact_source_index(
 
 
 def _resolve_compare_markdown_files(
-    *, compare_root: Path, compare_scope: List[Path], repo: Path
-) -> List[Path]:
+    *, compare_root: Path, compare_scope: list[Path], repo: Path
+) -> list[Path]:
     normalized_scope = [path if path.is_absolute() else repo / path for path in compare_scope]
     if not normalized_scope:
         normalized_scope = [compare_root]
     return resolve_doc_paths(repo, paths=normalized_scope, repo_root=repo)
 
 
-def _extract_mermaid_block_start_lines(path: Path) -> List[int]:
+def _extract_mermaid_block_start_lines(path: Path) -> list[int]:
     try:
         lines = read_lines(path, encoding='utf-8')
     except OSError:
         return []
-    start_lines: List[int] = []
+    start_lines: list[int] = []
     in_mermaid = False
     fence_char = ''
     fence_len = 0

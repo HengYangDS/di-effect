@@ -10,11 +10,8 @@ Boundary: Python source reads only; no policy loading or diagnostics formatting.
 # ============================================================================
 
 import ast
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.python_ast.resolution.imports import collect_relative_import_modules
@@ -24,7 +21,7 @@ from di_effect_tooling.repo.python_ast.resolution.imports import collect_relativ
 # ============================================================================
 
 
-def parse_python_file(path: Path, *, root: Optional[Path] = None) -> Optional[ast.Module]:
+def parse_python_file(path: Path, *, root: Path | None = None) -> ast.Module | None:
     """Parse one Python file, returning ``None`` when the source is unavailable or invalid."""
     try:
         filename = path.relative_to(root).as_posix() if root is not None else path.as_posix()
@@ -36,7 +33,7 @@ def parse_python_file(path: Path, *, root: Optional[Path] = None) -> Optional[as
         return None
 
 
-def strip_module_docstring(body: Sequence[ast.stmt]) -> List[ast.stmt]:
+def strip_module_docstring(body: Sequence[ast.stmt]) -> list[ast.stmt]:
     """Return module body statements after an optional leading docstring."""
     statements = list(body)
     if (
@@ -54,7 +51,7 @@ def resolve_absolute_importfrom_path(
     node: ast.ImportFrom,
     *,
     module_root: Path,
-) -> Optional[Path]:
+) -> Path | None:
     """Resolve one absolute ``from module import ...`` node to a repo file path."""
     if node.level != 0 or node.module is None:
         return None
@@ -67,12 +64,12 @@ def collect_top_level_absolute_importfrom_paths(
     source_path: Path,
     *,
     module_root: Path,
-) -> Tuple[Path, ...]:
+) -> tuple[Path, ...]:
     """Return direct top-level absolute import paths beneath one repo module root."""
     tree = parse_python_file(source_path, root=root)
     if tree is None:
         return ()
-    paths: List[Path] = []
+    paths: list[Path] = []
     for node in strip_module_docstring(tree.body):
         if not isinstance(node, ast.ImportFrom):
             continue
@@ -83,7 +80,7 @@ def collect_top_level_absolute_importfrom_paths(
     return tuple(paths)
 
 
-def collect_package_relative_import_paths(root: Path, module_path: Path) -> Tuple[Path, ...]:
+def collect_package_relative_import_paths(root: Path, module_path: Path) -> tuple[Path, ...]:
     """Return sibling file paths imported through package-relative imports."""
     tree = parse_python_file(module_path, root=root)
     if tree is None:

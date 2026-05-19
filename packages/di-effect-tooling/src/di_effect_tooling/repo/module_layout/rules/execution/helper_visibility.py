@@ -11,8 +11,6 @@ Boundary: script helper visibility only; section naming and public-in-section ru
 
 import ast
 from pathlib import Path
-from typing import List
-from typing import Set
 
 from .entrypoints.typer import is_app_decorator
 from .entrypoints.typer import is_mcp_tool_decorator
@@ -27,20 +25,20 @@ def script_public_helper_violations(
     context: str,
     path: Path,
     root: Path,
-) -> List[str]:
+) -> list[str]:
     """Return public-helper violations for script-like contexts."""
     if context not in ('script', 'tool'):
         return []
     rel_parts = path.relative_to(root).parts
     if '_shared' in rel_parts:
         return []
-    cli_names: Set[str] = set()
+    cli_names: set[str] = set()
     for node in tree.body:
         if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             continue
         if any(is_app_decorator(dec) or is_mcp_tool_decorator(dec) for dec in node.decorator_list):
             cli_names.add(node.name)
-    issues: List[str] = []
+    issues: list[str] = []
     for node in tree.body:
         if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             continue

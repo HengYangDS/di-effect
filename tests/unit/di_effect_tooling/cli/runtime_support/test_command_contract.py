@@ -5,8 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Set
-from typing import Tuple
 
 from di_effect_tooling.repo.runtime.command_plane_registry.catalog import (
     iter_command_plane_command_specs,
@@ -18,7 +16,7 @@ from tests._factories import repository_root
 # ============================================================================
 
 
-def _single_command_entrypoint_modules(root: Path) -> Tuple[Path, ...]:
+def _single_command_entrypoint_modules(root: Path) -> tuple[Path, ...]:
     source_root = root / 'packages/di-effect-tooling/src/di_effect_tooling'
     return tuple(
         path
@@ -28,7 +26,7 @@ def _single_command_entrypoint_modules(root: Path) -> Tuple[Path, ...]:
     )
 
 
-def _registered_modules() -> Set[str]:
+def _registered_modules() -> set[str]:
     return {
         bound_module
         for spec in iter_command_plane_command_specs()

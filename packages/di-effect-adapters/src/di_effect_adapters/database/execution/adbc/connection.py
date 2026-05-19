@@ -9,9 +9,8 @@ Boundary: No cursor lifecycle or SQL execution logic.
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Mapping
-from typing import Optional
+from collections.abc import Callable
+from collections.abc import Mapping
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import OptionalDependency
@@ -24,7 +23,7 @@ from di_effect_core.optional.core import require_callable
 
 def load_optional_dbapi(
     *,
-    module: Optional[object],
+    module: object | None,
     dependency: OptionalDependency,
     feature: str,
     missing_attr_message: str,
@@ -41,12 +40,12 @@ def load_optional_dbapi(
 
 def connect_adbc_dbapi(
     *,
-    driver: Optional[str],
-    uri: Optional[str],
-    db_kwargs: Optional[Mapping[str, object]],
-    conn_kwargs: Optional[Mapping[str, object]],
-    dbapi: Optional[object],
-    dbapi_loader: Callable[[Optional[object]], object],
+    driver: str | None,
+    uri: str | None,
+    db_kwargs: Mapping[str, object] | None,
+    conn_kwargs: Mapping[str, object] | None,
+    dbapi: object | None,
+    dbapi_loader: Callable[[object | None], object],
     autocommit: bool,
 ) -> object:
     """Open a connection using an ADBC-compatible DBAPI module."""

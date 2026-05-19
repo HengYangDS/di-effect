@@ -6,12 +6,8 @@
 
 import re
 import sys
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
 from di_effect_stdlib.io.text import open_text
@@ -67,7 +63,7 @@ def _update_table_line_count(line: str, new_count: object, column_index: int = 1
     return '| ' + ' | '.join(parts) + ' |'
 
 
-def _align_markdown_table(lines: List[str], header_prefix: str) -> None:
+def _align_markdown_table(lines: list[str], header_prefix: str) -> None:
     bounds = _table_bounds(lines, header_prefix)
     if bounds is None:
         return
@@ -79,7 +75,7 @@ def _align_markdown_table(lines: List[str], header_prefix: str) -> None:
     data_rows = [[cell.strip() for cell in row.strip('|').split('|')] for row in table_lines[2:]]
     widths = [max(len(row[idx]) for row in [header, *data_rows]) for idx in range(len(header))]
     widths = [max(width, 3) for width in widths]
-    aligned: List[str] = []
+    aligned: list[str] = []
     aligned.append(
         '| ' + ' | '.join(header[idx].ljust(widths[idx]) for idx in range(len(widths))) + ' |'
     )
@@ -91,7 +87,7 @@ def _align_markdown_table(lines: List[str], header_prefix: str) -> None:
     lines[start:end] = aligned
 
 
-def _table_bounds(lines: List[str], header_prefix: str) -> Optional[Tuple[int, int]]:
+def _table_bounds(lines: list[str], header_prefix: str) -> tuple[int, int] | None:
     start = None
     for idx, line in enumerate(lines):
         if line.strip().startswith(header_prefix):
@@ -105,7 +101,7 @@ def _table_bounds(lines: List[str], header_prefix: str) -> Optional[Tuple[int, i
     return start, end
 
 
-def _detect_section(line: str, section: Optional[str]) -> Optional[str]:
+def _detect_section(line: str, section: str | None) -> str | None:
     if f'{BRANCH} core/' in line:
         return 'core'
     if f'{BRANCH} guides/' in line:
@@ -124,7 +120,7 @@ def _is_tree_line(line: str) -> bool:
     return stripped.startswith((f'{PIPE} {BRANCH}', f'{PIPE} {END}'))
 
 
-def _extract_tree_token(line: str) -> Optional[Tuple[int, str]]:
+def _extract_tree_token(line: str) -> tuple[int, str] | None:
     tree_match = re.search(
         r'^(?P<prefix>(?:\s*\u2502\s*)*)(?:\u251c\u2500\u2500|\u2514\u2500\u2500)\s+(?P<token>[^\s]+)',
         line,
@@ -141,9 +137,9 @@ def _extract_tree_token(line: str) -> Optional[Tuple[int, str]]:
 def _update_tree_line(
     line: str,
     *,
-    stack: List[str],
-    counts: Dict[str, int],
-) -> Tuple[str, List[str]]:
+    stack: list[str],
+    counts: dict[str, int],
+) -> tuple[str, list[str]]:
     token_info = _extract_tree_token(line)
     if token_info is None:
         return line, stack
@@ -163,10 +159,10 @@ def _update_tree_line(
     return line, stack
 
 
-def _update_tree_block(lines: List[str], counts: Dict[str, Dict[str, int]]) -> None:
-    section: Optional[str] = None
-    core_stack: List[str] = []
-    guide_stack: List[str] = []
+def _update_tree_block(lines: list[str], counts: dict[str, dict[str, int]]) -> None:
+    section: str | None = None
+    core_stack: list[str] = []
+    guide_stack: list[str] = []
     totals = counts['totals']
     for idx, line in enumerate(lines):
         section = _detect_section(line, section)
@@ -194,7 +190,7 @@ def _update_tree_block(lines: List[str], counts: Dict[str, Dict[str, int]]) -> N
             lines[idx] = updated
 
 
-def _update_explicit_refs(lines: List[str], counts: Dict[str, Dict[str, int]]) -> None:
+def _update_explicit_refs(lines: list[str], counts: dict[str, dict[str, int]]) -> None:
     core_counts = counts['core']
     guide_counts = counts['guides']
     for idx, line in enumerate(lines):
@@ -208,7 +204,7 @@ def _update_explicit_refs(lines: List[str], counts: Dict[str, Dict[str, int]]) -
                 lines[idx] = _replace_first_line_marker(lines[idx], 'lines', count)
 
 
-def _update_stats_table(lines: List[str], totals: Dict[str, int]) -> None:
+def _update_stats_table(lines: list[str], totals: dict[str, int]) -> None:
     for idx, line in enumerate(lines):
         if line.startswith('| Core design (core/)'):
             lines[idx] = _update_table_line_count(line, totals['core_files'], column_index=1)
@@ -237,7 +233,7 @@ def _update_stats_table(lines: List[str], totals: Dict[str, int]) -> None:
 
 def _update_readme(
     readme_path: Path,
-    counts: Dict[str, Dict[str, int]],
+    counts: dict[str, dict[str, int]],
     write: bool,
 ) -> bool:
     if not readme_path.exists():
@@ -258,7 +254,7 @@ def _update_readme(
 
 
 def _update_framework_overview(
-    overview_path: Path, counts: Dict[str, Dict[str, int]], write: bool
+    overview_path: Path, counts: dict[str, dict[str, int]], write: bool
 ) -> bool:
     if not overview_path.exists():
         return False
@@ -267,7 +263,7 @@ def _update_framework_overview(
     core_counts = counts['core']
     totals = counts['totals']
 
-    row_counts: Dict[str, Optional[int]] = {
+    row_counts: dict[str, int | None] = {
         'framework-overview.md': core_counts.get('framework-overview.md'),
         'architecture-layers.md': core_counts.get('architecture-layers.md'),
         'type-system.md': core_counts.get('type-system.md'),
@@ -323,7 +319,7 @@ def _matches_all(line: str, tokens: Iterable[str]) -> bool:
     return all(token in line for token in tokens)
 
 
-def _iter_markdown_files(root: Path, docs_root: Path) -> List[Path]:
+def _iter_markdown_files(root: Path, docs_root: Path) -> list[Path]:
     if not docs_root.exists():
         return []
     return resolve_doc_paths(docs_root, repo_root=root)

@@ -10,7 +10,6 @@ Boundary: repository issue collection only; no CLI bootstrap or terminal emissio
 # ============================================================================
 
 from pathlib import Path
-from typing import List
 
 from di_effect_tooling.cli.metadata.package import collect_package_records_or_raise
 from di_effect_tooling.repo.config.pyproject import find_repo_pyproject_mapping
@@ -35,7 +34,7 @@ _REQUIRED_FALSE_FLAGS = ('package', 'managed')
 # ============================================================================
 
 
-def collect_root_pyproject_contract_issues(root: Path) -> List[str]:
+def collect_root_pyproject_contract_issues(root: Path) -> list[str]:
     """Collect repo-root ``pyproject.toml`` contract issues."""
     issues = []
     tool_uv = find_repo_pyproject_mapping(root, path=_TOOL_UV_PATH)

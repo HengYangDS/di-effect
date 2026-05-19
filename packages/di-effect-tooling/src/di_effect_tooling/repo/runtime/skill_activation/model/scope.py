@@ -9,13 +9,10 @@ Boundary: path normalization and contract matching only; policy loading and mani
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_core.normalize.tokens.text import text_token
 from di_effect_tooling.process.changed_scope import is_volatile_changed_scope_artifact_path
@@ -24,7 +21,7 @@ from di_effect_tooling.repo.paths.strings import normalize_repo_paths
 from di_effect_tooling.repo.runtime.paths.globs import matches_any_path_glob
 
 # ============================================================================
-# Types and Constants
+# Definition Support
 # ============================================================================
 
 _PathGlobMatcher = Callable[[str, Sequence[str]], bool]
@@ -39,11 +36,11 @@ def resolve_requested_paths(
     *,
     explicit_paths: Sequence[str],
     use_changed_scope: bool,
-    git_changed_files_fn: Callable[..., Optional[Sequence[str]]],
+    git_changed_files_fn: Callable[..., Sequence[str] | None],
     include_untracked: bool = False,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     """Resolve one ordered path set from explicit args and optional changed-scope routing."""
-    merged_paths: List[str] = list(explicit_paths)
+    merged_paths: list[str] = list(explicit_paths)
     if use_changed_scope:
         changed_paths = git_changed_files_fn(
             root,
@@ -57,7 +54,7 @@ def resolve_requested_paths(
     return normalize_paths(merged_paths)
 
 
-def activation_scope_paths(paths: Sequence[object]) -> Tuple[str, ...]:
+def activation_scope_paths(paths: Sequence[object]) -> tuple[str, ...]:
     """Return normalized scope paths after dropping volatile changed-scope artifacts."""
     return tuple(
         path for path in normalize_paths(paths) if not is_volatile_changed_scope_artifact_path(path)
@@ -69,7 +66,7 @@ def match_skill_names(
     rel_path: str,
     *,
     matches_any_path_glob_fn: _PathGlobMatcher = matches_any_path_glob,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     """Return ordered skill names that match one repo-relative path."""
     normalized_path = normalize_repo_path(rel_path)
     matches = []
@@ -92,9 +89,9 @@ def path_match_lines(
     paths: Sequence[str],
     *,
     matches_any_path_glob_fn: _PathGlobMatcher = matches_any_path_glob,
-) -> List[str]:
+) -> list[str]:
     """Return human-readable skill-activation match lines for one path set."""
-    lines: List[str] = []
+    lines: list[str] = []
     for path in normalize_paths(paths):
         skill_names = match_skill_names(
             rows,
@@ -107,6 +104,6 @@ def path_match_lines(
     return lines
 
 
-def normalize_paths(paths: Sequence[object]) -> Tuple[str, ...]:
+def normalize_paths(paths: Sequence[object]) -> tuple[str, ...]:
     """Return ordered unique normalized repo-relative paths."""
     return normalize_repo_paths(paths)

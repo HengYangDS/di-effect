@@ -4,12 +4,11 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
+from collections.abc import Mapping
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
 Row = Mapping[str, object]
-TrainingRow = Dict[str, object]
+TrainingRow = dict[str, object]

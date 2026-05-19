@@ -5,11 +5,8 @@
 # ============================================================================
 
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 from di_effect_stdlib.io.text import read_text_lines
 from di_effect_tooling.cli.metadata.package import collect_package_records_or_raise
@@ -82,14 +79,14 @@ PATHS_ARGUMENT = typer.Argument(
 @app.command()
 def run(
     ctx: typer.Context,
-    paths: Optional[List[str]] = PATHS_ARGUMENT,
+    paths: list[str] | None = PATHS_ARGUMENT,
     check: bool = check_option(help_text='Check without writing changes.'),
     changed_only: bool = changed_only_option('Limit check to changed package metadata/doc inputs.'),
-    base: Optional[str] = base_ref_option('Base git ref for changed-only mode.'),
-    head: Optional[str] = head_ref_option('Head git ref for changed-only mode.'),
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    base: str | None = base_ref_option('Base git ref for changed-only mode.'),
+    head: str | None = head_ref_option('Head git ref for changed-only mode.'),
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Sync package metadata policy tables."""
@@ -106,13 +103,13 @@ def run(
 # ============================================================================
 
 
-def _extract_extras(package: PackageRecord) -> List[str]:
+def _extract_extras(package: PackageRecord) -> list[str]:
     extras = [key for key in extract_package_optional_dependencies(package) if key != 'all']
     return sorted(extras)
 
 
-def _collect_extras(root: Path) -> Dict[str, List[str]]:
-    extras_by_package: Dict[str, List[str]] = {}
+def _collect_extras(root: Path) -> dict[str, list[str]]:
+    extras_by_package: dict[str, list[str]] = {}
     for package in collect_package_records_or_raise(root=root):
         extras_by_package[package.name] = _extract_extras(package)
     return extras_by_package
@@ -128,10 +125,10 @@ def _is_relevant_changed_path(rel_path: str) -> bool:
 def _resolve_relevant_changed_paths(
     root: Path,
     *,
-    base: Optional[str],
-    head: Optional[str],
-    paths: Optional[Sequence[str]] = None,
-) -> Optional[List[str]]:
+    base: str | None,
+    head: str | None,
+    paths: Sequence[str] | None = None,
+) -> list[str] | None:
     changed = (
         list(paths)
         if paths
@@ -147,23 +144,23 @@ def _resolve_relevant_changed_paths(
     return [path for path in changed if _is_relevant_changed_path(path)]
 
 
-def _build_shared_extras(extras_by_package: Dict[str, List[str]]) -> Dict[str, List[str]]:
-    extras_to_packages: Dict[str, List[str]] = {}
+def _build_shared_extras(extras_by_package: dict[str, list[str]]) -> dict[str, list[str]]:
+    extras_to_packages: dict[str, list[str]] = {}
     for package, extras in extras_by_package.items():
         for extra in extras:
             extras_to_packages.setdefault(extra, []).append(package)
-    shared: Dict[str, List[str]] = {}
+    shared: dict[str, list[str]] = {}
     for extra, packages in extras_to_packages.items():
         if len(packages) > 1:
             shared[extra] = sorted(packages)
     return shared
 
 
-def _format_list(values: List[str]) -> str:
+def _format_list(values: list[str]) -> str:
     return ', '.join(values) if values else 'none'
 
 
-def _format_shared_table(shared: Dict[str, List[str]]) -> List[str]:
+def _format_shared_table(shared: dict[str, list[str]]) -> list[str]:
     lines = ['| Extra | Packages | Notes |', '| --- | --- | --- |']
     if not shared:
         lines.append('| none | none | none |')
@@ -180,8 +177,8 @@ def _format_shared_table(shared: Dict[str, List[str]]) -> List[str]:
 
 
 def _format_package_table(
-    extras_by_package: Dict[str, List[str]], shared_extras: List[str]
-) -> List[str]:
+    extras_by_package: dict[str, list[str]], shared_extras: list[str]
+) -> list[str]:
     shared_set = set(shared_extras)
     lines = ['| Package | Shared extras | Unique extras |', '| --- | --- | --- |']
     for package in sorted(extras_by_package.keys()):
@@ -195,18 +192,18 @@ def _format_package_table(
 def _format_owned_table_block(
     *,
     path: Path,
-    config_dir: Optional[Path],
-    table_lines: List[str],
-) -> List[str]:
+    config_dir: Path | None,
+    table_lines: list[str],
+) -> list[str]:
     block = '\n'.join(table_lines) + '\n'
     formatted = format_strict_markdown(path, block, config_dir=config_dir).splitlines()
     return ['', *formatted, '']
 
 
 def _replace_block(
-    lines: List[str], start_marker: str, end_marker: str, block_lines: List[str]
-) -> List[str]:
-    output: List[str] = []
+    lines: list[str], start_marker: str, end_marker: str, block_lines: list[str]
+) -> list[str]:
+    output: list[str] = []
     in_block = False
     replaced = False
     for line in lines:

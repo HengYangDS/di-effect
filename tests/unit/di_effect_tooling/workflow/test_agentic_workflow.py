@@ -9,9 +9,6 @@ Boundary: Focus on planning leaves rather than full end-to-end command execution
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Optional
-
 import pytest
 
 import di_effect_tooling.workflow.execution.planning.commands as runtime_command_kernel
@@ -65,7 +62,7 @@ def _step_plan_options(**overrides: object) -> runtime_step_kernel.StepPlanOptio
     return runtime_step_kernel.StepPlanOptions(**payload)
 
 
-def _provider_status_command() -> List[str]:
+def _provider_status_command() -> list[str]:
     return build_required_command_plane_tool_command(
         'repo.check.runtime.work-tracking.provider-status',
         '--provider',
@@ -128,7 +125,7 @@ def test_build_steps_skips_mcp_gates_when_disabled() -> None:
 )
 def test_resolve_runtime_provider(
     work_provider: str,
-    runtime_provider: Optional[str],
+    runtime_provider: str | None,
     expected_provider: str,
     expected_native: bool,
     expected_strategy: str,
@@ -194,7 +191,7 @@ def test_build_runtime_execution_steps_rejects_unsupported_runtime_provider() ->
 )
 def test_build_runtime_steps_for_supported_provider(
     provider: str,
-    expected_head: List[str],
+    expected_head: list[str],
     expect_require_ready: bool,
 ) -> None:
     init_step = runtime_command_kernel.build_runtime_init_step(runtime_provider=provider)
@@ -275,7 +272,7 @@ def test_build_commit_command_rejects_unsupported_runtime_provider() -> None:
 )
 def test_build_commit_command_for_supported_provider(
     provider: str,
-    expected_command: List[str],
+    expected_command: list[str],
 ) -> None:
     command = runtime_command_kernel.build_commit_command(
         plan=True,
@@ -298,7 +295,7 @@ def test_build_commit_command_for_supported_provider(
         ('full', '--fallback-full-scope'),
     ],
 )
-def test_build_docs_auto_optimize_command(mode: str, flag: Optional[str]) -> None:
+def test_build_docs_auto_optimize_command(mode: str, flag: str | None) -> None:
     command = runtime_step_kernel.build_docs_auto_optimize_command(mode)
     assert command is not None
     assert command == runtime_step_kernel.docs_command_kernel.build_docs_automation_command(

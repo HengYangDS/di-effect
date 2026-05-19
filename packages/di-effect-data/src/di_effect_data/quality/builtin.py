@@ -10,13 +10,11 @@ Boundary: Does not execute checks, store reports, or call external engines.
 # ============================================================================
 
 import math
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from collections.abc import Sized
-from typing import Callable
-from typing import Iterable
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 from typing import cast
 
 from di_effect_data.quality.definitions import DataQualityCheck
@@ -35,7 +33,7 @@ _MIN_PSI_BINS = 2
 def check_row_count(
     *,
     min_rows: int = 1,
-    max_rows: Optional[int] = None,
+    max_rows: int | None = None,
     name: str = 'row_count',
 ) -> DataQualityCheck:
     """Create a row count check."""
@@ -136,9 +134,9 @@ def check_drift_ks(
 def resolve_quality_checks(
     names: Iterable[str],
     *,
-    params: Optional[Mapping[str, Mapping[str, object]]] = None,
-    registry: Optional[Mapping[str, Callable[..., DataQualityCheck]]] = None,
-) -> Tuple[DataQualityCheck, ...]:
+    params: Mapping[str, Mapping[str, object]] | None = None,
+    registry: Mapping[str, Callable[..., DataQualityCheck]] | None = None,
+) -> tuple[DataQualityCheck, ...]:
     """Resolve named checks into DataQualityCheck instances."""
     mapping: Mapping[str, Callable[..., DataQualityCheck]] = registry or _BUILTIN_CHECKS
     params_map = dict(params or {})
@@ -170,7 +168,7 @@ def _iter_values(data: object) -> Iterable[object]:
     return (data,)
 
 
-def _coerce_floats(values: Iterable[object]) -> Tuple[float, ...]:
+def _coerce_floats(values: Iterable[object]) -> tuple[float, ...]:
     """Coerce floats."""
     items = []
     for value in values:
@@ -195,7 +193,7 @@ def _row_count(data: object) -> int:
     raise TypeError('row_count requires __len__ or shape')
 
 
-def _columns(data: object) -> Tuple[str, ...]:
+def _columns(data: object) -> tuple[str, ...]:
     """Return columns."""
     if isinstance(data, Mapping):
         return tuple(str(item) for item in data)
@@ -241,7 +239,7 @@ def _psi(current: Sequence[float], reference: Sequence[float], bins: int) -> flo
     total_current = float(len(current))
     total_reference = float(len(reference))
     score = 0.0
-    for c_count, r_count in zip(counts_current, counts_reference):
+    for c_count, r_count in zip(counts_current, counts_reference, strict=False):
         p = c_count / total_current if c_count else eps
         q = r_count / total_reference if r_count else eps
         score += (p - q) * math.log(p / q)

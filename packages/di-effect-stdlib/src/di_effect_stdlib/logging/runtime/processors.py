@@ -10,10 +10,8 @@ Boundary: No logger configuration side effects.
 # ============================================================================
 
 import json
-from typing import Callable
-from typing import List
-
-from typing_extensions import Protocol
+from collections.abc import Callable
+from typing import Protocol
 
 from di_effect_core.serde.core import safe_encode
 from di_effect_stdlib.logging.runtime.identity import get_node_name
@@ -118,7 +116,7 @@ def build_default_processors(
     json_output: bool,
     pretty: bool,
     safe_encode_values: bool,
-) -> List[Processor]:
+) -> list[Processor]:
     """Build default processor chain.
 
     Processor order matters:
@@ -131,7 +129,7 @@ def build_default_processors(
     7. format_exc_info: Format exception info
     8. Renderer: JSON or Console
     """
-    processors: List[Processor] = [
+    processors: list[Processor] = [
         structlog_mod.contextvars.merge_contextvars,
         structlog_mod.processors.add_log_level,
         add_logger_name,

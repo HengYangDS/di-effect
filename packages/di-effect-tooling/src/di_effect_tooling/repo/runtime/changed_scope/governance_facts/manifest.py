@@ -4,13 +4,9 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
-from typing import Union
 
 import di_effect_tooling.repo.runtime.skill_activation.model.contracts as activation_contracts_model
 import di_effect_tooling.repo.runtime.skill_activation.model.payload as activation_payload_model
@@ -54,10 +50,10 @@ def materialize_governance_facts_manifest(
     root: Path,
     *,
     paths: Sequence[object],
-    activation_payload: Optional[Mapping[str, object]],
-    output_path: Union[str, Path],
-    directive_payload: Optional[Mapping[str, object]] = None,
-) -> Tuple[Dict[str, object], str]:
+    activation_payload: Mapping[str, object] | None,
+    output_path: str | Path,
+    directive_payload: Mapping[str, object] | None = None,
+) -> tuple[dict[str, object], str]:
     """Persist one governance-facts payload and return payload plus repo-relative path."""
     payload = build_governance_facts_payload(
         paths=paths,
@@ -80,9 +76,9 @@ def materialize_resolved_governance_facts_manifest(
     root: Path,
     *,
     paths: Sequence[object],
-    output_path: Union[str, Path],
-    enforce_repo_closure: Optional[bool] = None,
-) -> Tuple[Dict[str, object], str]:
+    output_path: str | Path,
+    enforce_repo_closure: bool | None = None,
+) -> tuple[dict[str, object], str]:
     """Validate scope contracts, resolve activation, and persist governance facts."""
     normalized_paths = normalize_paths(paths)
     issues = activation_contracts_model.collect_contract_issues(
@@ -106,9 +102,9 @@ def materialize_resolved_governance_facts_manifest(
 def load_governance_facts_payload(
     root: Path,
     *,
-    manifest_path: Optional[Union[str, Path]] = None,
-    env: Optional[Mapping[str, str]] = None,
-) -> Optional[Dict[str, object]]:
+    manifest_path: str | Path | None = None,
+    env: Mapping[str, str] | None = None,
+) -> dict[str, object] | None:
     """Load one optional governance-facts payload from explicit path or env."""
     return load_bound_manifest_payload(
         root,
@@ -121,9 +117,9 @@ def load_governance_facts_payload(
 def load_governance_fact_paths(
     root: Path,
     *,
-    manifest_path: Optional[Union[str, Path]] = None,
-    env: Optional[Mapping[str, str]] = None,
-) -> Optional[Tuple[str, ...]]:
+    manifest_path: str | Path | None = None,
+    env: Mapping[str, str] | None = None,
+) -> tuple[str, ...] | None:
     """Load normalized changed-scope paths from one optional governance-facts manifest."""
     payload = load_governance_facts_payload(root, manifest_path=manifest_path, env=env)
     if payload is None:
@@ -134,9 +130,9 @@ def load_governance_fact_paths(
 def load_governance_facts_control_plane_facts(
     root: Path,
     *,
-    manifest_path: Optional[Union[str, Path]] = None,
-    env: Optional[Mapping[str, str]] = None,
-) -> Optional[Dict[str, object]]:
+    manifest_path: str | Path | None = None,
+    env: Mapping[str, str] | None = None,
+) -> dict[str, object] | None:
     """Load canonical control-plane facts from one optional governance-facts manifest."""
     payload = load_governance_facts_payload(root, manifest_path=manifest_path, env=env)
     if payload is None:
@@ -159,7 +155,7 @@ def governance_facts_manifest_spec() -> ManifestBindingSpec:
 
 def default_governance_facts_manifest_path(
     root: Path,
-    env: Optional[Mapping[str, str]],
-) -> Optional[Path]:
+    env: Mapping[str, str] | None,
+) -> Path | None:
     """Resolve the default governance-facts manifest path for one bound runtime env."""
     return resolve_governance_facts_manifest_path(root, env=env, require_file=False)

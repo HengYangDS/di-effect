@@ -10,13 +10,10 @@ Boundary: Parse policy file with strict validation.
 # ============================================================================
 
 import re
+from collections.abc import Mapping
 from pathlib import Path
+from re import Pattern
 from typing import TYPE_CHECKING
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Pattern
-from typing import Tuple
 
 from di_effect_tooling.repo.runtime.command_plane_registry.model.constants import (
     COMMAND_PLANE_PUBLIC_ENTRYPOINT,
@@ -26,13 +23,36 @@ from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_string_tup
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 
 # ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    COMMAND_LITERALS_SCAN_SUFFIXES: tuple[str, ...]
+    COMMAND_LITERALS_SCAN_EXACT_PATHS: tuple[str, ...]
+    COMMAND_LITERALS_ALLOWED_PATHS: tuple[str, ...]
+    COMMAND_LITERALS_KEY_PATTERNS: tuple[tuple[str, Pattern[str]], ...]
+    COMMAND_LITERALS_PATH_PATTERNS: tuple[tuple[str, Pattern[str]], ...]
+    COMMAND_LITERALS_COMMAND_PLANE_ENTRYPOINT: str
+    COMMAND_LITERALS_ALLOWED_PREBUILT_PREFIXES: tuple[tuple[str, ...], ...]
+    COMMAND_LITERALS_COMMAND_PLANE_VALIDATED_PATHS: tuple[str, ...]
+    COMMAND_LITERALS_COMMAND_PLANE_NONCANONICAL_VALIDATED_PATHS: tuple[str, ...]
+    COMMAND_LITERALS_COMMAND_PLANE_NONCANONICAL_PATTERNS: tuple[
+        tuple[str, Pattern[str], str],
+        ...,
+    ]
+    COMMAND_LITERALS_COMMAND_PLANE_DERIVED_TEXT_VALIDATED_PATHS: tuple[str, ...]
+    COMMAND_LITERALS_COMMAND_PLANE_DERIVED_TEXT_PATTERNS: tuple[
+        tuple[str, Pattern[str], str],
+        ...,
+    ]
+
+# ============================================================================
 # Types and Constants
 # ============================================================================
 
 COMMAND_LITERALS_POLICY_ENV = 'DI_EFFECT_COMMAND_LITERALS_POLICY_PATH'
 COMMAND_LITERALS_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/command_literals.toml')
 COMMAND_LITERALS_POLICY_PATH = COMMAND_LITERALS_POLICY_DEFAULT_PATH.as_posix()
-
 _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'COMMAND_LITERALS_SCAN_SUFFIXES',
     'COMMAND_LITERALS_SCAN_EXACT_PATHS',
@@ -48,26 +68,6 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'COMMAND_LITERALS_COMMAND_PLANE_DERIVED_TEXT_PATTERNS',
 )
 
-if TYPE_CHECKING:
-    COMMAND_LITERALS_SCAN_SUFFIXES: Tuple[str, ...]
-    COMMAND_LITERALS_SCAN_EXACT_PATHS: Tuple[str, ...]
-    COMMAND_LITERALS_ALLOWED_PATHS: Tuple[str, ...]
-    COMMAND_LITERALS_KEY_PATTERNS: Tuple[Tuple[str, Pattern[str]], ...]
-    COMMAND_LITERALS_PATH_PATTERNS: Tuple[Tuple[str, Pattern[str]], ...]
-    COMMAND_LITERALS_COMMAND_PLANE_ENTRYPOINT: str
-    COMMAND_LITERALS_ALLOWED_PREBUILT_PREFIXES: Tuple[Tuple[str, ...], ...]
-    COMMAND_LITERALS_COMMAND_PLANE_VALIDATED_PATHS: Tuple[str, ...]
-    COMMAND_LITERALS_COMMAND_PLANE_NONCANONICAL_VALIDATED_PATHS: Tuple[str, ...]
-    COMMAND_LITERALS_COMMAND_PLANE_NONCANONICAL_PATTERNS: Tuple[
-        Tuple[str, Pattern[str], str],
-        ...,
-    ]
-    COMMAND_LITERALS_COMMAND_PLANE_DERIVED_TEXT_VALIDATED_PATHS: Tuple[str, ...]
-    COMMAND_LITERALS_COMMAND_PLANE_DERIVED_TEXT_PATTERNS: Tuple[
-        Tuple[str, Pattern[str], str],
-        ...,
-    ]
-
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -75,7 +75,7 @@ if TYPE_CHECKING:
 
 def _compile_patterns(
     raw: object,
-) -> Tuple[Tuple[str, Pattern[str]], ...]:
+) -> tuple[tuple[str, Pattern[str]], ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
     rows = []
@@ -96,7 +96,7 @@ def _compile_patterns(
 
 def _compile_guided_patterns(
     raw: object,
-) -> Tuple[Tuple[str, Pattern[str], str], ...]:
+) -> tuple[tuple[str, Pattern[str], str], ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
     rows = []
@@ -120,7 +120,7 @@ def _compile_guided_patterns(
     return tuple(rows)
 
 
-def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
+def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
     module_globals = namespace
     scan = payload['scan']
     bind_string_tuple_fields(
@@ -183,11 +183,11 @@ def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
 def _require_nested_strings(
     item: Mapping[str, object],
     field: str,
-) -> Tuple[Tuple[str, ...], ...]:
+) -> tuple[tuple[str, ...], ...]:
     raw = item.get(field)
     if not isinstance(raw, list):
         raise TypeError(f'{field} must be a list')
-    rows: List[Tuple[str, ...]] = []
+    rows: list[tuple[str, ...]] = []
     for index, row in enumerate(raw):
         if not isinstance(row, list):
             raise TypeError(f'{field}[{index}] must be a list')
@@ -205,10 +205,10 @@ def _require_nested_strings(
     return tuple(rows)
 
 
-def _string_key_mapping(raw: object, *, label: str) -> Dict[str, object]:
+def _string_key_mapping(raw: object, *, label: str) -> dict[str, object]:
     if not isinstance(raw, dict):
         raise TypeError(f'Expected {label} dict, got {type(raw).__name__}')
-    parsed: Dict[str, object] = {}
+    parsed: dict[str, object] = {}
     for key, value in raw.items():
         if not isinstance(key, str):
             raise TypeError(f'{label} keys must be strings')

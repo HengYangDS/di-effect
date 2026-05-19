@@ -4,12 +4,8 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Iterable
+from collections.abc import Mapping
 
 from di_effect_data.pipeline.dsl.steps import step
 from di_effect_data.quality.builtin import check_drift_psi
@@ -29,9 +25,9 @@ def merge_fundamentals(
     income: Iterable[Row],
     balance: Iterable[Row],
     cashflow: Iterable[Row],
-) -> List[Row]:
+) -> list[Row]:
     """Merge income, balance, and cashflow rows into a fundamentals view."""
-    merged: Dict[Tuple[str, str, str], Row] = {}
+    merged: dict[tuple[str, str, str], Row] = {}
     for row in income:
         key = _pit_key(row)
         merged[key] = {
@@ -66,13 +62,13 @@ def merge_fundamentals(
 
 
 @step(inputs=('fundamentals',), outputs=('fundamentals_pit',))
-def build_fundamental_pit(rows: Iterable[Row]) -> List[Row]:
+def build_fundamental_pit(rows: Iterable[Row]) -> list[Row]:
     """Build PIT-aligned fundamentals with validity windows."""
-    grouped: Dict[str, List[Row]] = {}
+    grouped: dict[str, list[Row]] = {}
     for row in rows:
         grouped.setdefault(str(row['symbol']), []).append(dict(row))
 
-    output: List[Row] = []
+    output: list[Row] = []
     for symbol, items in grouped.items():
         items.sort(key=lambda r: str(r['ann_date']))
         for idx, row in enumerate(items):
@@ -100,15 +96,15 @@ def validate_prices_quality(prices: Iterable[Row]) -> Mapping[str, object]:
 
 
 @step(inputs=('prices', 'fundamentals_pit'), outputs=('factors',))
-def compute_factors(prices: Iterable[Row], fundamentals_pit: Iterable[Row]) -> List[Row]:
+def compute_factors(prices: Iterable[Row], fundamentals_pit: Iterable[Row]) -> list[Row]:
     """Compute PIT-aligned factor rows from prices and fundamentals."""
-    pit_index: Dict[str, List[Row]] = {}
+    pit_index: dict[str, list[Row]] = {}
     for row in fundamentals_pit:
         pit_index.setdefault(str(row['symbol']), []).append(dict(row))
     for rows in pit_index.values():
         rows.sort(key=lambda r: str(r['valid_from']))
 
-    output: List[Row] = []
+    output: list[Row] = []
     for price in prices:
         symbol = str(price['symbol'])
         trade_date = str(price['trade_date'])
@@ -136,14 +132,14 @@ def compute_factors(prices: Iterable[Row], fundamentals_pit: Iterable[Row]) -> L
 
 
 @step(inputs=('factors', 'prices'), outputs=('backtest',))
-def simple_backtest(factors: Iterable[Row], prices: Iterable[Row]) -> Dict[str, List[Row]]:
+def simple_backtest(factors: Iterable[Row], prices: Iterable[Row]) -> dict[str, list[Row]]:
     """Run a toy factor backtest to generate signals and PnL."""
-    by_date: Dict[str, List[Row]] = {}
+    by_date: dict[str, list[Row]] = {}
     for row in factors:
         by_date.setdefault(str(row['trade_date']), []).append(dict(row))
 
-    price_index: Dict[Tuple[str, str], float] = {}
-    dates: List[str] = []
+    price_index: dict[tuple[str, str], float] = {}
+    dates: list[str] = []
     for row in prices:
         trade_date = str(row['trade_date'])
         symbol = str(row['symbol'])
@@ -152,8 +148,8 @@ def simple_backtest(factors: Iterable[Row], prices: Iterable[Row]) -> Dict[str, 
             dates.append(trade_date)
     dates.sort()
 
-    signals: List[Row] = []
-    pnl: List[Row] = []
+    signals: list[Row] = []
+    pnl: list[Row] = []
     for idx, trade_date in enumerate(dates[:-1]):
         rows = by_date.get(trade_date, [])
         if not rows:
@@ -219,9 +215,9 @@ def validate_factors_quality(factors: Iterable[Row]) -> Mapping[str, object]:
 
 
 @step(inputs=('backtest',), outputs=('orders',))
-def generate_orders(backtest: Mapping[str, List[Row]]) -> List[Row]:
+def generate_orders(backtest: Mapping[str, list[Row]]) -> list[Row]:
     """Generate toy orders from backtest signals."""
-    orders: List[Row] = []
+    orders: list[Row] = []
     signals = backtest.get('signals', [])
     for signal in signals:
         orders.append(
@@ -236,7 +232,7 @@ def generate_orders(backtest: Mapping[str, List[Row]]) -> List[Row]:
 
 
 @step(inputs=('backtest',), outputs=('pnl',))
-def extract_pnl(backtest: Mapping[str, List[Row]]) -> List[Row]:
+def extract_pnl(backtest: Mapping[str, list[Row]]) -> list[Row]:
     """Extract PnL rows from the backtest output."""
     return list(backtest.get('pnl', []))
 
@@ -246,15 +242,15 @@ def extract_pnl(backtest: Mapping[str, List[Row]]) -> List[Row]:
 # ============================================================================
 
 
-def _pit_key(row: Mapping[str, object]) -> Tuple[str, str, str]:
+def _pit_key(row: Mapping[str, object]) -> tuple[str, str, str]:
     """Build pit key."""
     return (str(row['symbol']), str(row['report_end']), str(row['ann_date']))
 
 
 def _select_pit(
-    rows: List[Row],
+    rows: list[Row],
     trade_date: str,
-) -> Optional[Row]:
+) -> Row | None:
     """Select pit."""
     for row in rows:
         valid_from = str(row['valid_from'])

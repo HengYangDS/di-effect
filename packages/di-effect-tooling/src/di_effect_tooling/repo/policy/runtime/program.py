@@ -10,9 +10,6 @@ Boundary: Program shaping only; command execution and rendering stay in sibling 
 # ============================================================================
 
 from collections import OrderedDict
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from di_effect_tooling.workflow.execution.support.policy_runtime import (
     should_run_step as should_run_policy_step,
@@ -24,15 +21,15 @@ from di_effect_tooling.workflow.execution.support.policy_runtime import (
 
 
 def group_policy_steps_with_decisions(
-    steps: List[dict],
+    steps: list[dict],
     *,
     changed_only: bool,
-    flags: Dict[str, bool],
-    changed_files: Optional[List[str]],
+    flags: dict[str, bool],
+    changed_files: list[str] | None,
     policy_mode: str,
-) -> 'OrderedDict[str, List[dict]]':
+) -> 'OrderedDict[str, list[dict]]':
     """Return the grouped policy step program with resolved run/skip decisions."""
-    grouped: OrderedDict[str, List[dict]] = OrderedDict()
+    grouped: OrderedDict[str, list[dict]] = OrderedDict()
     for step in steps:
         group = str(step.get('group', 'Misc'))
         decorated = dict(step)

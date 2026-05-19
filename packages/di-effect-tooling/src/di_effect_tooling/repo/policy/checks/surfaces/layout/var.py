@@ -10,7 +10,6 @@ Boundary: repository issue collection only; no CLI bootstrap or terminal emissio
 # ============================================================================
 
 from pathlib import Path
-from typing import List
 
 from di_effect_tooling.artifacts.policy import VAR_POLICY
 from di_effect_tooling.repo.layout.dirnames import ARTIFACTS_DIRNAME
@@ -33,10 +32,10 @@ _NONCANONICAL_AGENTS_RUNTIME_ROOT = 'var/tools/agents'
 # ============================================================================
 
 
-def collect_var_layout_issues(root: Path) -> List[str]:
+def collect_var_layout_issues(root: Path) -> list[str]:
     """Collect unexpected ``var/`` layout entries for one repository root."""
     var_root = root / VAR_DIRNAME
-    offenders: List[Path] = []
+    offenders: list[Path] = []
     for entry in sorted(var_root.iterdir()):
         name = entry.name
         if name in VAR_POLICY.canonical_dirs:
@@ -54,7 +53,7 @@ def collect_var_layout_issues(root: Path) -> List[str]:
     return sorted(issues)
 
 
-def render_var_layout_failure_hint(issues: List[str]) -> str:
+def render_var_layout_failure_hint(issues: list[str]) -> str:
     """Return the remediation hint for one failing ``var/`` layout result."""
     if any(
         issue == _NONCANONICAL_VENV_ALIAS_ROOT
@@ -93,7 +92,7 @@ def render_var_layout_failure_hint(issues: List[str]) -> str:
 # ============================================================================
 
 
-def _collect_artifacts_root_issues(root: Path, var_root: Path) -> List[str]:
+def _collect_artifacts_root_issues(root: Path, var_root: Path) -> list[str]:
     artifacts_root = var_root / ARTIFACTS_DIRNAME
     if not artifacts_root.is_dir():
         return []
@@ -107,7 +106,7 @@ def _collect_artifacts_root_issues(root: Path, var_root: Path) -> List[str]:
     return issues
 
 
-def _collect_reports_root_issues(root: Path, var_root: Path) -> List[str]:
+def _collect_reports_root_issues(root: Path, var_root: Path) -> list[str]:
     reports_root = var_root / REPORTS_DIRNAME
     if not reports_root.is_dir():
         return []
@@ -124,7 +123,7 @@ def _collect_reports_root_issues(root: Path, var_root: Path) -> List[str]:
     return issues
 
 
-def _collect_report_singleton_issues(root: Path, var_root: Path) -> List[str]:
+def _collect_report_singleton_issues(root: Path, var_root: Path) -> list[str]:
     reports_root = var_root / REPORTS_DIRNAME
     if not reports_root.is_dir():
         return []
@@ -147,7 +146,7 @@ def _collect_report_singleton_issues(root: Path, var_root: Path) -> List[str]:
     return issues
 
 
-def _collect_evidence_root_issues(root: Path, var_root: Path) -> List[str]:
+def _collect_evidence_root_issues(root: Path, var_root: Path) -> list[str]:
     evidence_root = var_root / EVIDENCE_DIRNAME
     if not evidence_root.is_dir():
         return []
@@ -163,7 +162,7 @@ def _collect_evidence_root_issues(root: Path, var_root: Path) -> List[str]:
     return issues
 
 
-def _collect_tools_root_issues(root: Path, var_root: Path) -> List[str]:
+def _collect_tools_root_issues(root: Path, var_root: Path) -> list[str]:
     tools_root = var_root / TOOLS_STATE_DIRNAME
     if not tools_root.is_dir():
         return []

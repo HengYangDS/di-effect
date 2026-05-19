@@ -12,13 +12,9 @@ the sibling changed-scope runtime modules.
 # Imports
 # ============================================================================
 
+from collections.abc import MutableMapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import MutableMapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
-from typing import Union
 
 import di_effect_tooling.process.control_plane_env as control_plane_env
 from di_effect_tooling.repo.runtime.changed_scope.binding.control import bind_active_skill_names_env
@@ -78,9 +74,9 @@ def clear_changed_scope_control_plane_env(env: MutableMapping[str, str]) -> None
 
 def bind_frontloaded_governance_facts_env(
     env: MutableMapping[str, str],
-    manifest_path: Optional[Union[str, Path]],
+    manifest_path: str | Path | None,
     *,
-    root: Optional[Path] = None,
+    root: Path | None = None,
 ) -> None:
     """Bind one governance-facts manifest as the authoritative changed-scope control plane."""
     clear_changed_scope_control_plane_env(env)
@@ -103,13 +99,13 @@ def materialize_changed_scope_governance_facts_and_bind_env(
     env: MutableMapping[str, str],
     *,
     root: Path,
-    output_path: Union[str, Path],
+    output_path: str | Path,
     paths: Sequence[object] = (),
-    base: Optional[str] = None,
-    head: Optional[str] = None,
+    base: str | None = None,
+    head: str | None = None,
     working_tree_scope: bool = False,
     include_untracked: bool = False,
-) -> Tuple[Dict[str, object], str]:
+) -> tuple[dict[str, object], str]:
     """Materialize one changed-scope governance manifest and bind it authoritatively."""
     payload, manifest_rel = materialize_changed_scope_governance_facts(
         root,
@@ -129,9 +125,9 @@ def materialize_resolved_governance_facts_and_bind_env(
     *,
     root: Path,
     paths: Sequence[object],
-    output_path: Union[str, Path],
-    enforce_repo_closure: Optional[bool] = None,
-) -> Tuple[Dict[str, object], str]:
+    output_path: str | Path,
+    enforce_repo_closure: bool | None = None,
+) -> tuple[dict[str, object], str]:
     """Materialize one already-resolved governance manifest and bind it authoritatively."""
     payload, manifest_rel = materialize_resolved_governance_facts_manifest(
         root,

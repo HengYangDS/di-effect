@@ -10,7 +10,6 @@ Boundary: Local git branch cleanup only; remote publication state is untouched.
 # ============================================================================
 
 from pathlib import Path
-from typing import Set
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.process.commands.execution.run import run_command
@@ -71,13 +70,13 @@ def run_branch_cleanup(
 # ============================================================================
 
 
-def _protected_branches(root: Path) -> Set[str]:
+def _protected_branches(root: Path) -> set[str]:
     protected = {primary_integration_branch(), 'dev', 'main', 'master'}
     protected.update(_active_worktree_branches(root))
     return {branch for branch in protected if branch}
 
 
-def _active_worktree_branches(root: Path) -> Set[str]:
+def _active_worktree_branches(root: Path) -> set[str]:
     result = run_command(
         ['git', 'worktree', 'list', '--porcelain'],
         cwd=root,
@@ -98,7 +97,7 @@ def _active_worktree_branches(root: Path) -> Set[str]:
     return branches
 
 
-def _merged_local_branches(root: Path) -> Set[str]:
+def _merged_local_branches(root: Path) -> set[str]:
     result = run_command(
         ['git', 'branch', '--merged'],
         cwd=root,

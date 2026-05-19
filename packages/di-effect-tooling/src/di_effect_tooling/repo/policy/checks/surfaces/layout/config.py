@@ -9,11 +9,8 @@ Boundary: filesystem shape validation only; policy loading lives in `repo.config
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Tuple
 
 from di_effect_stdlib.io.paths import format_path
 from di_effect_tooling.repo.config.layout_policy import CONFIG_ALLOWED_DIRS
@@ -41,9 +38,9 @@ _REQUIRED_ENTRY_PARTS = 2
 # ============================================================================
 
 
-def collect_config_layout_issues(root: Path) -> List[str]:
+def collect_config_layout_issues(root: Path) -> list[str]:
     """Collect config-layout policy issues for one repository root."""
-    issues: List[str] = []
+    issues: list[str] = []
     config_root = root / '.config'
     if not config_root.is_dir():
         return ['.config directory is required']
@@ -65,7 +62,7 @@ def collect_config_layout_issues(root: Path) -> List[str]:
 # ============================================================================
 
 
-def _check_lint_layout(issues: List[str], root: Path, lint_root: Path) -> None:
+def _check_lint_layout(issues: list[str], root: Path, lint_root: Path) -> None:
     if not lint_root.is_dir():
         issues.append('.config/lint directory is required')
         return
@@ -92,7 +89,7 @@ def _check_lint_layout(issues: List[str], root: Path, lint_root: Path) -> None:
             )
 
 
-def _check_tooling_repo_required(issues: List[str], root: Path) -> None:
+def _check_tooling_repo_required(issues: list[str], root: Path) -> None:
     tooling_root = root / _path_value(TOOLING_REPO_DIR)
     if not tooling_root.is_dir():
         issues.append(f'{format_path(tooling_root, root, resolve=True)} directory is required')
@@ -107,12 +104,12 @@ def _check_tooling_repo_required(issues: List[str], root: Path) -> None:
 
 
 def _check_directory_entries(
-    issues: List[str],
+    issues: list[str],
     directory: Path,
     *,
     label: str,
-    allowed_dirs: Tuple[str, ...],
-    allowed_files: Tuple[str, ...],
+    allowed_dirs: tuple[str, ...],
+    allowed_files: tuple[str, ...],
 ) -> None:
     allowed_dir_names = set(allowed_dirs)
     allowed_file_names = set(allowed_files)
@@ -129,7 +126,7 @@ def _check_directory_entries(
 
 
 def _check_required_paths(
-    issues: List[str],
+    issues: list[str],
     root: Path,
     paths: Iterable[str],
     *,
@@ -140,13 +137,13 @@ def _check_required_paths(
             issues.append(f'{label} path is missing: {rel_path}')
 
 
-def _check_forbidden_paths(issues: List[str], root: Path, paths: Iterable[str]) -> None:
+def _check_forbidden_paths(issues: list[str], root: Path, paths: Iterable[str]) -> None:
     for rel_path in paths:
         if (root / rel_path).exists():
             issues.append(f'forbidden config path exists: {rel_path}')
 
 
-def _required_entries() -> Tuple[Tuple[str, str], ...]:
+def _required_entries() -> tuple[tuple[str, str], ...]:
     value = TOOLING_REPO_REQUIRED_FILES
     if not isinstance(value, tuple):
         return ()
@@ -160,7 +157,7 @@ def _required_entries() -> Tuple[Tuple[str, str], ...]:
     return tuple(rows)
 
 
-def _subdir_allowed_files() -> Dict[str, Tuple[str, ...]]:
+def _subdir_allowed_files() -> dict[str, tuple[str, ...]]:
     value = LINT_ALLOWED_SUBDIR_FILES
     if not isinstance(value, dict):
         return {}
@@ -169,7 +166,7 @@ def _subdir_allowed_files() -> Dict[str, Tuple[str, ...]]:
     }
 
 
-def _string_tuple(value: object) -> Tuple[str, ...]:
+def _string_tuple(value: object) -> tuple[str, ...]:
     if isinstance(value, tuple):
         return tuple(str(item) for item in value if isinstance(item, str))
     if isinstance(value, list):

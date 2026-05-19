@@ -13,7 +13,6 @@ import gc
 import sys
 import threading
 import time
-from typing import List
 
 import pytest
 
@@ -74,8 +73,8 @@ def test_singleton_uniqueness_under_contention() -> None:
     CountingService.reset_count()
     injector.register(CountingService, CountingService, scope=Scope.SINGLETON)
 
-    results: List[CountingService] = []
-    errors: List[Exception] = []
+    results: list[CountingService] = []
+    errors: list[Exception] = []
 
     def worker() -> None:
         try:
@@ -110,7 +109,7 @@ def test_request_scope_isolation_across_threads() -> None:
     injector = ThreadSafeInjector()
     injector.register(Service, Service, scope=Scope.REQUEST)
 
-    results: List[tuple] = []
+    results: list[tuple] = []
 
     def worker() -> None:
         with injector.scope():
@@ -143,7 +142,7 @@ def test_session_scope_sharing_across_threads() -> None:
     injector = ThreadSafeInjector()
     injector.register(Service, Service, scope=Scope.SESSION)
 
-    results: List[Service] = []
+    results: list[Service] = []
 
     def worker(token: object) -> None:
         with injector.bind_session(token):
@@ -170,7 +169,7 @@ def test_transient_scope_creates_new_instances() -> None:
     injector = ThreadSafeInjector()
     injector.register(Service, Service, scope=Scope.TRANSIENT)
 
-    results: List[Service] = []
+    results: list[Service] = []
 
     def worker() -> None:
         for _ in range(10):
@@ -206,7 +205,7 @@ def test_mixed_scope_correctness() -> None:
     injector.register(SingletonService, SingletonService, scope=Scope.SINGLETON)
     injector.register(RequestService, scope=Scope.REQUEST)
 
-    results: List[tuple] = []
+    results: list[tuple] = []
 
     def worker() -> None:
         with injector.scope():
@@ -245,7 +244,7 @@ def test_race_condition_in_lazy_initialization() -> None:
     assert CountingService._count == 1
 
     # Concurrent resolutions should not trigger re-initialization
-    results: List[CountingService] = []
+    results: list[CountingService] = []
 
     def worker() -> None:
         for _ in range(100):
@@ -289,8 +288,8 @@ def test_no_deadlock_under_complex_dependency_graph() -> None:
     injector.register(CacheService)
     injector.register(APIService)
 
-    results: List[APIService] = []
-    errors: List[Exception] = []
+    results: list[APIService] = []
+    errors: list[Exception] = []
 
     def worker() -> None:
         try:
@@ -371,7 +370,7 @@ def test_performance_does_not_degrade_under_contention() -> None:
     # Warm up
     injector.resolve(HeavyService)
 
-    latencies: List[float] = []
+    latencies: list[float] = []
     lock = threading.Lock()
 
     def worker() -> None:

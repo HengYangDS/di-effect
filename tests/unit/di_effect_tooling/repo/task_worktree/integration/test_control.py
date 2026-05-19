@@ -76,17 +76,21 @@ def test_ensure_integration_worktree_reuses_existing_active_branch(tmp_path: Pat
         ),
     )
 
-    with patch.object(
-        module,
-        'repair_primary_worktree_branch',
-        return_value=current_status,
-    ), patch.object(
-        module,
-        'list_git_worktrees',
-        return_value=worktrees,
-    ), patch.object(
-        module,
-        'repair_integration_branch_upstream',
+    with (
+        patch.object(
+            module,
+            'repair_primary_worktree_branch',
+            return_value=current_status,
+        ),
+        patch.object(
+            module,
+            'list_git_worktrees',
+            return_value=worktrees,
+        ),
+        patch.object(
+            module,
+            'repair_integration_branch_upstream',
+        ),
     ):
         result = module.ensure_integration_worktree(primary, current_root=primary)
 
@@ -104,26 +108,32 @@ def test_ensure_integration_worktree_creates_new_branch_from_authoritative_ref(
     current_status = status(primary, primary)
     command = ['git', 'worktree', 'add', str(target.resolve()), 'integration/dev']
 
-    with patch.object(
-        module,
-        'repair_primary_worktree_branch',
-        side_effect=[current_status, current_status],
-    ), patch.object(
-        module,
-        'list_git_worktrees',
-        return_value=(current_status.primary_worktree,),
-    ), patch.object(
-        module,
-        'build_integration_worktree_add_command',
-        return_value=command,
-    ), patch.object(
-        module,
-        'run_command',
-        return_value=completed(),
-    ) as run_command, patch.object(
-        module,
-        'repair_integration_branch_upstream',
-    ) as repair_upstream:
+    with (
+        patch.object(
+            module,
+            'repair_primary_worktree_branch',
+            side_effect=[current_status, current_status],
+        ),
+        patch.object(
+            module,
+            'list_git_worktrees',
+            return_value=(current_status.primary_worktree,),
+        ),
+        patch.object(
+            module,
+            'build_integration_worktree_add_command',
+            return_value=command,
+        ),
+        patch.object(
+            module,
+            'run_command',
+            return_value=completed(),
+        ) as run_command,
+        patch.object(
+            module,
+            'repair_integration_branch_upstream',
+        ) as repair_upstream,
+    ):
         result = module.ensure_integration_worktree(
             primary,
             current_root=primary,
@@ -160,15 +170,19 @@ def test_ensure_integration_worktree_rejects_conflicting_existing_target(
         ),
     )
 
-    with patch.object(
-        module,
-        'repair_primary_worktree_branch',
-        return_value=current_status,
-    ), patch.object(
-        module,
-        'list_git_worktrees',
-        return_value=worktrees,
-    ), pytest.raises(RuntimeError, match='refusing conflicting target'):
+    with (
+        patch.object(
+            module,
+            'repair_primary_worktree_branch',
+            return_value=current_status,
+        ),
+        patch.object(
+            module,
+            'list_git_worktrees',
+            return_value=worktrees,
+        ),
+        pytest.raises(RuntimeError, match='refusing conflicting target'),
+    ):
         module.ensure_integration_worktree(
             primary,
             current_root=primary,
@@ -184,25 +198,32 @@ def test_ensure_integration_worktree_uses_evaluate_when_repair_disabled(
     current_status = status(primary, primary)
     command = ['git', 'worktree', 'add', str(target.resolve()), 'integration/dev']
 
-    with patch.object(module, 'repair_primary_worktree_branch') as repair_primary, patch.object(
-        module,
-        'evaluate_primary_worktree_branch',
-        side_effect=[current_status, current_status],
-    ) as evaluate_primary, patch.object(
-        module,
-        'list_git_worktrees',
-        return_value=(current_status.primary_worktree,),
-    ), patch.object(
-        module,
-        'build_integration_worktree_add_command',
-        return_value=command,
-    ), patch.object(
-        module,
-        'run_command',
-        return_value=completed(),
-    ) as run_command, patch.object(
-        module,
-        'repair_integration_branch_upstream',
+    with (
+        patch.object(module, 'repair_primary_worktree_branch') as repair_primary,
+        patch.object(
+            module,
+            'evaluate_primary_worktree_branch',
+            side_effect=[current_status, current_status],
+        ) as evaluate_primary,
+        patch.object(
+            module,
+            'list_git_worktrees',
+            return_value=(current_status.primary_worktree,),
+        ),
+        patch.object(
+            module,
+            'build_integration_worktree_add_command',
+            return_value=command,
+        ),
+        patch.object(
+            module,
+            'run_command',
+            return_value=completed(),
+        ) as run_command,
+        patch.object(
+            module,
+            'repair_integration_branch_upstream',
+        ),
     ):
         result = module.ensure_integration_worktree(
             primary,
@@ -224,23 +245,29 @@ def test_ensure_integration_worktree_raises_when_worktree_add_fails(
     target = tmp_path / 'di-effect-integration-dev'
     current_status = status(primary, primary)
 
-    with patch.object(
-        module,
-        'repair_primary_worktree_branch',
-        side_effect=[current_status],
-    ), patch.object(
-        module,
-        'list_git_worktrees',
-        return_value=(current_status.primary_worktree,),
-    ), patch.object(
-        module,
-        'build_integration_worktree_add_command',
-        return_value=['git', 'worktree', 'add', str(target.resolve()), 'integration/dev'],
-    ), patch.object(
-        module,
-        'run_command',
-        return_value=completed(returncode=1, stderr='boom'),
-    ), pytest.raises(RuntimeError, match='Failed to run git worktree add: boom'):
+    with (
+        patch.object(
+            module,
+            'repair_primary_worktree_branch',
+            side_effect=[current_status],
+        ),
+        patch.object(
+            module,
+            'list_git_worktrees',
+            return_value=(current_status.primary_worktree,),
+        ),
+        patch.object(
+            module,
+            'build_integration_worktree_add_command',
+            return_value=['git', 'worktree', 'add', str(target.resolve()), 'integration/dev'],
+        ),
+        patch.object(
+            module,
+            'run_command',
+            return_value=completed(returncode=1, stderr='boom'),
+        ),
+        pytest.raises(RuntimeError, match='Failed to run git worktree add: boom'),
+    ):
         module.ensure_integration_worktree(
             primary,
             current_root=primary,

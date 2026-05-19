@@ -9,12 +9,10 @@ Boundary: contract logic only; no schedule payload shaping or runtime-fact parsi
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Collection
+from collections.abc import Mapping
 from typing import Any
-from typing import Callable
-from typing import Collection
-from typing import Dict
-from typing import Mapping
-from typing import Optional
 from typing import cast
 
 from di_effect_core.normalize.numbers import normalize_float
@@ -44,8 +42,8 @@ def resolve_job_temporal_contract(
     *,
     job_name: str,
     execution_timeout_seconds: int,
-    default_contracts: Optional[Mapping[str, Mapping[str, Any]]] = None,
-) -> Dict[str, object]:
+    default_contracts: Mapping[str, Mapping[str, Any]] | None = None,
+) -> dict[str, object]:
     """Resolve per-job Temporal contract defaults."""
     contract_map = default_contracts if default_contracts is not None else JOB_TEMPORAL_CONTRACTS
     normalized_job = normalize_job_name(job_name)
@@ -133,16 +131,16 @@ def resolve_job_temporal_contract(
 def build_retry_policy(
     *,
     temporal_contract: Mapping[str, object],
-    retry_policy_cls: Optional[Callable[..., object]],
+    retry_policy_cls: Callable[..., object] | None,
     timedelta_factory: Callable[..., object],
-) -> Optional[object]:
+) -> object | None:
     """Build Temporal retry policy from resolved contract."""
     if retry_policy_cls is None:
         return None
     retry = temporal_contract.get('retry')
     if not isinstance(retry, dict):
         return None
-    retry_values = cast(Dict[str, object], retry)
+    retry_values = cast(dict[str, object], retry)
     initial_interval_seconds = max(
         1, int(cast(Any, retry_values.get('initial_interval_seconds') or 30))
     )
@@ -169,13 +167,13 @@ def build_retry_policy(
 def build_retryable_failure_exception(
     *,
     result: object,
-    application_error_cls: Optional[Callable[..., BaseException]] = None,
-    retryable_reasons: Optional[Collection[str]] = None,
-) -> Optional[BaseException]:
+    application_error_cls: Callable[..., BaseException] | None = None,
+    retryable_reasons: Collection[str] | None = None,
+) -> BaseException | None:
     """Build retryable workflow exception for transient command failures."""
     if not isinstance(result, dict):
         return None
-    result_values = cast(Dict[str, object], result)
+    result_values = cast(dict[str, object], result)
     if str(result_values.get('status') or '').strip().lower() != 'failed':
         return None
     reason = str(result_values.get('reason') or '').strip().lower()
@@ -198,7 +196,7 @@ def build_retryable_failure_exception(
 # ============================================================================
 
 
-def _mapping_payload(value: object) -> Dict[str, object]:
+def _mapping_payload(value: object) -> dict[str, object]:
     if not isinstance(value, Mapping):
         return {}
     return {str(key): item for key, item in value.items()}

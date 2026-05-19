@@ -4,10 +4,8 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Mapping
 
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.spec.core import StepSpec
@@ -32,7 +30,7 @@ from examples.quant_scenarios._daily_factor_pipeline.mysql import _connect_mysql
 # ============================================================================
 
 
-def _export_airflow_payload(spec: PipelineSpec) -> Dict[str, object]:
+def _export_airflow_payload(spec: PipelineSpec) -> dict[str, object]:
     """Build export airflow payload."""
     compiled = compile_orchestration_source(spec, None)
     bundle = build_airflow_projection_bundle(compiled, include_dag=False)
@@ -76,15 +74,15 @@ def _step_output_key(step: StepSpec) -> str:
     return getattr(step, 'name', 'step')
 
 
-def _build_dataset_producers(spec: PipelineSpec) -> Dict[str, str]:
+def _build_dataset_producers(spec: PipelineSpec) -> dict[str, str]:
     """Build dataset producers."""
-    producers: Dict[str, str] = {}
+    producers: dict[str, str] = {}
     for step_spec in spec.ordered_steps():
         producers[_step_output_key(step_spec)] = step_spec.name
     return producers
 
 
-def _resolve_sink_meta(meta: Mapping[str, object], *, base_dir: Path) -> Dict[str, object]:
+def _resolve_sink_meta(meta: Mapping[str, object], *, base_dir: Path) -> dict[str, object]:
     """Resolve sink meta."""
     resolved = dict(meta)
     if 'sink.path' in resolved:
@@ -93,7 +91,7 @@ def _resolve_sink_meta(meta: Mapping[str, object], *, base_dir: Path) -> Dict[st
     return resolved
 
 
-def _run_airflow_cleanup(step_ctx: _AirflowStepContext) -> Dict[str, object]:
+def _run_airflow_cleanup(step_ctx: _AirflowStepContext) -> dict[str, object]:
     """Run airflow cleanup."""
     removed = cleanup_external_payloads(base_dir=step_ctx.base_dir, run_id=step_ctx.run_id)
     return {'removed': removed}
@@ -171,9 +169,9 @@ def _pull_inputs_from_xcom(
     step: StepSpec,
     dataset_producers: Mapping[str, str],
     context: Mapping[str, object],
-) -> List[object]:
+) -> list[object]:
     """Pull inputs from xcom."""
-    inputs: List[object] = []
+    inputs: list[object] = []
     ti = context.get('ti')
     if ti is None:
         raise RuntimeError('Airflow task instance not found in context')

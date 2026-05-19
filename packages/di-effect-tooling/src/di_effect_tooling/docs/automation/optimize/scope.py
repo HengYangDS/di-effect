@@ -4,12 +4,9 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Set
 
 from di_effect_tooling.git.commands.changes import git_changed_files
 
@@ -28,10 +25,10 @@ def resolve_scope(
     *,
     root: Path,
     explicit_paths: Sequence[Path],
-    base: Optional[str],
-    head: Optional[str],
+    base: str | None,
+    head: str | None,
     fallback_full_scope: bool,
-) -> Optional[List[Path]]:
+) -> list[Path] | None:
     """Resolve the Markdown files selected for auto optimization."""
     if explicit_paths:
         return _collect_markdown_files(root, explicit_paths)
@@ -51,9 +48,9 @@ def resolve_scope(
 # ============================================================================
 
 
-def _collect_markdown_files(root: Path, paths: Iterable[Path]) -> List[Path]:
-    selected: List[Path] = []
-    seen: Set[Path] = set()
+def _collect_markdown_files(root: Path, paths: Iterable[Path]) -> list[Path]:
+    selected: list[Path] = []
+    seen: set[Path] = set()
     for raw in paths:
         path = raw if raw.is_absolute() else root / raw
         candidates = (
@@ -69,9 +66,9 @@ def _collect_markdown_files(root: Path, paths: Iterable[Path]) -> List[Path]:
     return sorted(selected, key=lambda item: item.relative_to(root).as_posix())
 
 
-def _dedupe_existing_markdown(root: Path, rel_paths: Iterable[Path]) -> List[Path]:
-    selected: List[Path] = []
-    seen: Set[Path] = set()
+def _dedupe_existing_markdown(root: Path, rel_paths: Iterable[Path]) -> list[Path]:
+    selected: list[Path] = []
+    seen: set[Path] = set()
     for rel in rel_paths:
         if rel.suffix.lower() != '.md':
             continue

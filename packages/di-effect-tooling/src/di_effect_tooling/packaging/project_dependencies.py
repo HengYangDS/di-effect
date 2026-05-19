@@ -9,10 +9,8 @@ Boundary: Pure metadata normalization only; no filesystem access.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
-from typing import Dict
-from typing import List
-from typing import Mapping
 
 # ============================================================================
 # Public API
@@ -23,7 +21,7 @@ def extract_project_dependencies(
     project: Mapping[str, object],
     *,
     source_label: str,
-) -> List[str]:
+) -> list[str]:
     """Return validated ``project.dependencies`` requirements in source order."""
     return _normalize_dependency_entries(
         project.get('dependencies'),
@@ -36,7 +34,7 @@ def extract_project_optional_dependencies(
     project: Mapping[str, object],
     *,
     source_label: str,
-) -> Dict[str, List[str]]:
+) -> dict[str, list[str]]:
     """Return validated ``project.optional-dependencies`` groups."""
     optional_dependencies = project.get('optional-dependencies')
     if optional_dependencies is None:
@@ -45,7 +43,7 @@ def extract_project_optional_dependencies(
         message = f'Invalid optional-dependencies in {source_label}'
         raise TypeError(message)
 
-    groups: Dict[str, List[str]] = {}
+    groups: dict[str, list[str]] = {}
     for group_name, dependencies in optional_dependencies.items():
         if not isinstance(group_name, str):
             message = f'Invalid optional dependency group in {source_label}: {group_name!r}'
@@ -63,7 +61,7 @@ def collect_project_requirements(
     *,
     source_label: str,
     include_optional: bool = False,
-) -> List[str]:
+) -> list[str]:
     """Return validated dependency requirements, optionally including optional groups."""
     requirements = list(extract_project_dependencies(project, source_label=source_label))
     if not include_optional:
@@ -88,14 +86,14 @@ def _normalize_dependency_entries(
     *,
     source_label: str,
     field_label: str,
-) -> List[str]:
+) -> list[str]:
     if raw_dependencies is None:
         return []
     if not isinstance(raw_dependencies, list):
         message = f'Invalid {field_label} in {source_label}'
         raise TypeError(message)
 
-    requirements: List[str] = []
+    requirements: list[str] = []
     for dependency in raw_dependencies:
         if not isinstance(dependency, str):
             message = f'Invalid dependency entry in {source_label}: {dependency!r}'

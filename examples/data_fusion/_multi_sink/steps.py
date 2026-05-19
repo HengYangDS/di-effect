@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import List
-
 from di_effect_data.pipeline.dsl.steps import step
 from examples.data_fusion._multi_sink.types import Row
 
@@ -15,7 +13,7 @@ from examples.data_fusion._multi_sink.types import Row
 
 
 @step(name='transform_bars', inputs=('bars_raw',), outputs=('bars_features',))
-def transform_bars(rows: List[Row]) -> List[Row]:
+def transform_bars(rows: list[Row]) -> list[Row]:
     """Transform raw bars into feature rows."""
     return [
         {

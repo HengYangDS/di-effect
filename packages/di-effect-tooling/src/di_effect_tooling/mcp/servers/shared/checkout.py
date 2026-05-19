@@ -10,10 +10,8 @@ Boundary: checkout drift only; runtime-state persistence and CLI routing live in
 # ============================================================================
 
 import sys
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import Mapping
-from typing import Optional
 
 from di_effect_tooling.git.commands.refs import git_head_branch
 from di_effect_tooling.git.commands.refs import git_head_sha
@@ -40,7 +38,7 @@ SERVER_CONVERGENCE_EXIT_CODE = 3
 # ============================================================================
 
 
-def activate_server_checkout(repo_paths: RepoPaths, *, server_name: str) -> Dict[str, str]:
+def activate_server_checkout(repo_paths: RepoPaths, *, server_name: str) -> dict[str, str]:
     """Converge repo-local MCP projection and return one server boot fingerprint."""
     _bootstrap_current_checkout_repo_local_mcp(repo_paths.root, server_name=server_name)
     boot = capture_server_checkout_state(repo_paths.root)
@@ -54,7 +52,7 @@ def activate_server_checkout(repo_paths: RepoPaths, *, server_name: str) -> Dict
     return boot
 
 
-def capture_server_checkout_state(root: Path) -> Dict[str, str]:
+def capture_server_checkout_state(root: Path) -> dict[str, str]:
     """Return one lightweight checkout fingerprint for a running MCP server."""
     root_path = Path(root).resolve()
     return {
@@ -70,7 +68,7 @@ def server_checkout_drift_payload(
     boot_checkout: Mapping[str, object],
     action_label: str,
     server_name: str = '',
-) -> Optional[Dict[str, object]]:
+) -> dict[str, object] | None:
     """Return a fail-closed payload when a long-lived MCP server trails checkout HEAD."""
     boot = dict(boot_checkout) if isinstance(boot_checkout, dict) else {}
     if not boot:
@@ -91,7 +89,7 @@ def server_checkout_drift_payload(
         str(current.get('branch') or 'detached').strip() or 'detached',
         action,
     )
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'ok': False,
         'exit_code': SERVER_CONVERGENCE_EXIT_CODE,
         'action': action,
@@ -123,7 +121,7 @@ def server_repo_paths_checkout_drift_payload(
     boot_checkout: Mapping[str, object],
     action_label: str,
     server_name: str = '',
-) -> Optional[Dict[str, object]]:
+) -> dict[str, object] | None:
     """Return a checkout drift payload for a server's active repo paths."""
     boot = dict(boot_checkout) if isinstance(boot_checkout, dict) else {}
     if not boot:
@@ -177,7 +175,7 @@ def _bootstrap_current_checkout_repo_local_mcp(repo_root: Path, *, server_name: 
     raise SystemExit(message)
 
 
-def _server_restart_remediation() -> Dict[str, object]:
+def _server_restart_remediation() -> dict[str, object]:
     return {
         'tool': 'restart_mcp_server',
         'restart_required': True,
@@ -193,7 +191,7 @@ def _missing_active_root_payload(
     boot_checkout: Mapping[str, object],
     action_label: str,
     server_name: str = '',
-) -> Dict[str, object]:
+) -> dict[str, object]:
     action = str(action_label or '').strip() or 'MCP request'
     server = str(server_name or boot_checkout.get('server_name') or 'mcp-server')
     message = (

@@ -10,11 +10,6 @@ Boundary: workflow control only; pack loading, entry parsing, and artifact rende
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Set
-from typing import Tuple
 
 import di_effect_tooling.repo.resource.catalog.generation.defaults as defaults
 from di_effect_stdlib.runtime.time import utc_now
@@ -105,13 +100,13 @@ def run_registry(args: object) -> int:
 
 
 def _collect_registry_data(
-    packs: List[PackSpec],
+    packs: list[PackSpec],
     registry_path: Path,
-) -> Tuple[List[dict], Dict[str, str], List[str]]:
-    errors: List[str] = []
-    entries: List[dict] = []
-    pack_versions: Dict[str, str] = {}
-    seen_uris: Set[str] = set()
+) -> tuple[list[dict], dict[str, str], list[str]]:
+    errors: list[str] = []
+    entries: list[dict] = []
+    pack_versions: dict[str, str] = {}
+    seen_uris: set[str] = set()
     for pack in packs:
         registry_error = _validate_manifest_registry(pack, registry_path)
         if registry_error:
@@ -125,7 +120,7 @@ def _collect_registry_data(
     return entries, pack_versions, errors
 
 
-def _validate_manifest_registry(pack: PackSpec, registry_path: Path) -> Optional[str]:
+def _validate_manifest_registry(pack: PackSpec, registry_path: Path) -> str | None:
     if pack.registry is None:
         return None
     declared = (pack.root_path / pack.registry).resolve()
@@ -137,7 +132,7 @@ def _validate_manifest_registry(pack: PackSpec, registry_path: Path) -> Optional
     return None
 
 
-def _register_pack_version(pack: PackSpec, pack_versions: Dict[str, str]) -> Optional[str]:
+def _register_pack_version(pack: PackSpec, pack_versions: dict[str, str]) -> str | None:
     existing = pack_versions.get(pack.name)
     if existing and existing != pack.version:
         return f'pack version mismatch for {pack.name}'
@@ -146,10 +141,10 @@ def _register_pack_version(pack: PackSpec, pack_versions: Dict[str, str]) -> Opt
 
 
 def _append_entries(
-    pack_entries: List[dict],
-    entries: List[dict],
-    seen_uris: Set[str],
-    errors: List[str],
+    pack_entries: list[dict],
+    entries: list[dict],
+    seen_uris: set[str],
+    errors: list[str],
 ) -> None:
     for entry in pack_entries:
         uri = entry['uri']
@@ -160,7 +155,7 @@ def _append_entries(
         entries.append(entry)
 
 
-def _emit_error_block(title: str, errors: List[str]) -> None:
+def _emit_error_block(title: str, errors: list[str]) -> None:
     emit_line(title)
     for error in errors:
         emit_line(f'- {error}')

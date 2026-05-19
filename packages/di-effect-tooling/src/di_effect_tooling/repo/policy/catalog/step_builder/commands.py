@@ -10,8 +10,6 @@ Boundary: command argument mutation only; no step assembly, scope discovery, or 
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 import di_effect_tooling.repo.policy.scope.text_targets as policy_text_targets
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -23,10 +21,10 @@ from di_effect_tooling.repo.python.target_files import write_scoped_targets_file
 
 
 def _append_diff_window(
-    command: List[str],
+    command: list[str],
     *,
-    base: Optional[str],
-    head: Optional[str],
+    base: str | None,
+    head: str | None,
 ) -> None:
     if base:
         command.extend(['--base', base])
@@ -35,22 +33,22 @@ def _append_diff_window(
 
 
 def _append_changed_scope(
-    command: List[str],
+    command: list[str],
     *,
-    base: Optional[str],
-    head: Optional[str],
+    base: str | None,
+    head: str | None,
 ) -> None:
     command.append('--changed-only')
     _append_diff_window(command, base=base, head=head)
 
 
 def _extend_inline_targets(
-    command: List[str],
-    targets: List[str],
+    command: list[str],
+    targets: list[str],
     *,
     too_long_message: str,
     label: str = '',
-    root: Optional[Path] = None,
+    root: Path | None = None,
 ) -> bool:
     if not targets:
         return False
@@ -70,13 +68,13 @@ def _extend_inline_targets(
 
 
 def _extend_scoped_targets(
-    command: List[str],
-    targets: Optional[List[str]],
+    command: list[str],
+    targets: list[str] | None,
     *,
     full_scan_required: bool = False,
     too_long_message: str = '',
     label: str = '',
-    root: Optional[Path] = None,
+    root: Path | None = None,
 ) -> bool:
     if full_scan_required:
         return False

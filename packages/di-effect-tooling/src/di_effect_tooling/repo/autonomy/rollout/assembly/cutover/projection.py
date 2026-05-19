@@ -10,8 +10,6 @@ Boundary: command-row construction only; execution and report writing stay outsi
 # ============================================================================
 
 import os
-from typing import Dict
-from typing import List
 
 import di_effect_tooling.repo.autonomy.rollout.assembly.cutover.context as context
 from di_effect_tooling.process.commands.rows import build_command_row
@@ -53,7 +51,7 @@ _OPTIONAL_CUTOVER_GATES = (
 # ============================================================================
 
 
-def build_cutover_stage_commands(*, fast: bool) -> List[Dict[str, object]]:
+def build_cutover_stage_commands(*, fast: bool) -> list[dict[str, object]]:
     """Build cutover-stage rollout command rows."""
     provider = context.default_master_provider()
     adapter = context.default_adapter_provider(provider)
@@ -84,7 +82,7 @@ def build_cutover_stage_commands(*, fast: bool) -> List[Dict[str, object]]:
 # ============================================================================
 
 
-def _residue_marker_row(*, fast: bool) -> Dict[str, object]:
+def _residue_marker_row(*, fast: bool) -> dict[str, object]:
     scope_arg = '--changed-only' if fast else '--full-scope'
     command = build_repo_governance_check_command('residue-boundary', scope_arg)
     if not fast:
@@ -92,8 +90,8 @@ def _residue_marker_row(*, fast: bool) -> Dict[str, object]:
     return build_command_row(command, stage='cutover', label='residue boundary gate')
 
 
-def _docos_rollout_row(*, fast: bool) -> Dict[str, object]:
-    metadata: Dict[str, object] = {'stage': 'cutover', 'label': 'docos rollout check lane'}
+def _docos_rollout_row(*, fast: bool) -> dict[str, object]:
+    metadata: dict[str, object] = {'stage': 'cutover', 'label': 'docos rollout check lane'}
     if fast:
         metadata['expected_exit_codes'] = [0, 1]
     return build_command_row(
@@ -102,7 +100,7 @@ def _docos_rollout_row(*, fast: bool) -> Dict[str, object]:
     )
 
 
-def _optional_cutover_rows() -> List[Dict[str, object]]:
+def _optional_cutover_rows() -> list[dict[str, object]]:
     rows = []
     for env_key, tool_id, label in _OPTIONAL_CUTOVER_GATES:
         if not _enabled(env_key):

@@ -9,8 +9,6 @@ Boundary: Pure payload coercion only; no HTTP transport, environment loading, or
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
 from typing import cast
 
 # ============================================================================
@@ -18,15 +16,15 @@ from typing import cast
 # ============================================================================
 
 
-def coerce_dict_items(raw: object) -> List[Dict[str, object]]:
+def coerce_dict_items(raw: object) -> list[dict[str, object]]:
     """Normalize one list payload into dictionary rows only."""
     if not isinstance(raw, list):
         return []
-    rows: List[Dict[str, object]] = []
+    rows: list[dict[str, object]] = []
     for item in raw:
         if not isinstance(item, dict):
             continue
-        rows.append(cast(Dict[str, object], item))
+        rows.append(cast(dict[str, object], item))
     return rows
 
 

@@ -6,7 +6,6 @@
 
 from pathlib import Path
 from subprocess import CompletedProcess
-from typing import List
 
 import pytest
 
@@ -27,7 +26,7 @@ def _completed(*, returncode: int = 0, stdout: str = '', stderr: str = '') -> Co
 
 
 def test_assert_push_remote_exists_raises_when_remote_missing(tmp_path: Path) -> None:
-    def _fake_run_git(_root: Path, _args: List[str], *, capture_output: bool) -> CompletedProcess:
+    def _fake_run_git(_root: Path, _args: list[str], *, capture_output: bool) -> CompletedProcess:
         assert capture_output is True
         return _completed(returncode=1, stderr='missing remote')
 

@@ -9,9 +9,7 @@ Boundary: presentation only; contract loading and manifest I/O stay elsewhere.
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 from di_effect_core.normalize.tokens.sequences.text import text_values
 from di_effect_core.normalize.tokens.text import text_token
@@ -30,10 +28,10 @@ from .projection import activation_skill_names
 def activation_summary_lines(
     payload: Mapping[str, object],
     *,
-    activation_source: Optional[str] = None,
-) -> List[str]:
+    activation_source: str | None = None,
+) -> list[str]:
     """Return stable human-readable summary lines for one activation payload."""
-    lines: List[str] = []
+    lines: list[str] = []
     if activation_source is not None:
         token = text_token(activation_source) or 'resolved_paths'
         lines.append(f'Skill activation: {token}')
@@ -55,12 +53,12 @@ def activation_summary_lines(
 def activation_brief_summary_lines(
     payload: Mapping[str, object],
     *,
-    activation_source: Optional[str] = None,
-    detail_hint: Optional[str] = None,
+    activation_source: str | None = None,
+    detail_hint: str | None = None,
     max_skill_names: int = 8,
-) -> List[str]:
+) -> list[str]:
     """Return bounded operator-facing summary lines for one activation payload."""
-    lines: List[str] = []
+    lines: list[str] = []
     if activation_source is not None:
         token = text_token(activation_source) or 'resolved_paths'
         lines.append(f'Skill activation: {token}')
@@ -127,7 +125,7 @@ def _join_values(values: object) -> str:
     return ', '.join(normalized) if normalized else 'none'
 
 
-def _join_limited_values(values: List[str], *, max_items: int) -> str:
+def _join_limited_values(values: list[str], *, max_items: int) -> str:
     normalized = text_values(values)
     if not normalized:
         return 'none'

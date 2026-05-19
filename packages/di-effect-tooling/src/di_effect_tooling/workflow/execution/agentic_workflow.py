@@ -11,8 +11,6 @@ Boundary: CLI binding and high-level orchestration only; command/step/summary le
 
 import os
 from pathlib import Path
-from typing import Dict
-from typing import Optional
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -52,7 +50,7 @@ def command(  # noqa: PLR0913
     docs_mode: str = typer.Option('fast', '--docs-mode', help='Docs gate mode.'),
     git_config: str = typer.Option('', '--git-config', help='Optional git policy config.'),
     evidence_tag: str = evidence_tag_option(default='agentic-workflow', help_text='Evidence tag.'),
-    mcp_profile: Optional[str] = typer.Option(
+    mcp_profile: str | None = typer.Option(
         WORK_TRACKING_DEFAULT_MCP_PROFILE,
         '--mcp-profile',
         help='MCP profile.',
@@ -62,12 +60,12 @@ def command(  # noqa: PLR0913
         '--work-provider',
         help='Work-tracking provider.',
     ),
-    runtime_provider: Optional[str] = typer.Option(
+    runtime_provider: str | None = typer.Option(
         None,
         '--runtime-provider',
         help='Runtime provider override.',
     ),
-    agent_id: Optional[str] = typer.Option(None, '--agent-id', help='Responsible agent id.'),
+    agent_id: str | None = typer.Option(None, '--agent-id', help='Responsible agent id.'),
     continue_on_failure: bool = typer.Option(
         False,
         '--continue-on-failure/--stop-on-failure',
@@ -116,8 +114,8 @@ def command(  # noqa: PLR0913
         '--autopilot-sync-files/--no-autopilot-sync-files',
         help='Synchronize files during autopilot.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the agentic workflow lane."""
@@ -208,7 +206,7 @@ def run(args: RuntimeNamespace, *, root: Path) -> int:
     return exit_code
 
 
-def resolve_mcp_profile(value: Optional[str], *, root: Path) -> str:
+def resolve_mcp_profile(value: str | None, *, root: Path) -> str:
     """Resolve a required MCP profile token."""
     _ = root
     profile_name = str(value or WORK_TRACKING_DEFAULT_MCP_PROFILE).strip()
@@ -231,7 +229,7 @@ def resolve_agent_id(args: RuntimeNamespace, evidence: object) -> str:
     return fallback
 
 
-def resolve_work_provider(provider: str, *, mcp_profile: str, root: Path) -> Dict[str, object]:
+def resolve_work_provider(provider: str, *, mcp_profile: str, root: Path) -> dict[str, object]:
     """Resolve and validate the work provider/MCP profile pairing."""
     _ = root
     provider_token = str(provider or '').strip().lower()
@@ -257,7 +255,7 @@ def build_execution_env(
     mcp_profile: str,
     work_provider: str,
     runtime_provider: str,
-) -> Dict[str, str]:
+) -> dict[str, str]:
     """Build the environment for agentic workflow subprocesses."""
     env = apply_pythonpath(root=root)
     env['AGENT_ID'] = agent_id

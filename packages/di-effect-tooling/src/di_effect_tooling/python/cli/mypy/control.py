@@ -62,8 +62,6 @@ _SCRIPT_PATH = Path(__file__).resolve().with_name('__main__.py')
 
 MYPY_ENV_OVERRIDE = 'DI_EFFECT_MYPY_PYTHON'
 MYPY_ENV_ROOTS_ENV = 'DI_EFFECT_MYPY_ENV_ROOTS'
-MYPY_TYPED_AST_FALLBACK_ENV = 'DI_EFFECT_MYPY_ALLOW_TYPED_AST_FALLBACK'
-MYPY_TYPED_AST_FALLBACK_NOTICE_ENV = 'DI_EFFECT_MYPY_TYPED_AST_FALLBACK_NOTICE'
 _PREFERRED_ENV_NAMES = (
     'py312',
     'py313',
@@ -72,7 +70,6 @@ _PREFERRED_ENV_NAMES = (
 _DMYPY_FALLBACK_CODE = 2
 _DMYPY_MIN_TARGETS_ENV = 'DI_EFFECT_MYPY_DAEMON_MIN_TARGETS'
 _DMYPY_MIN_TARGETS_DEFAULT = 25
-_TYPED_AST_FALLBACK_TARGET = (3, 8)
 CACHE_ENV = 'DI_EFFECT_MYPY_CACHE'
 CACHE_PATH_ENV = 'DI_EFFECT_MYPY_CACHE_PATH'
 CACHE_VERSION = 1
@@ -142,11 +139,7 @@ def run(args: object) -> int:
     """Execute one prepared mypy payload."""
     root = repo_root()
     target = _parse_python_version(_load_target(root))
-    allow_typed_ast_fallback = get_env_bool(MYPY_TYPED_AST_FALLBACK_ENV, default=True)
-    effective_target, python_exe = _resolve_execution_context(
-        target,
-        allow_typed_ast_fallback=allow_typed_ast_fallback,
-    )
+    effective_target, python_exe = _resolve_execution_context(target)
     env = _build_run_env()
     targets = _resolve_run_targets(root, args)
     use_daemon = _resolve_daemon(getattr(args, 'daemon', None), targets)
@@ -156,9 +149,7 @@ def run(args: object) -> int:
         python_exe,
         targets,
         use_daemon=use_daemon,
-        requested_target=target,
         effective_target=effective_target,
-        allow_typed_ast_fallback=allow_typed_ast_fallback,
     )
     if cached_code is not None:
         return cast(int, cached_code)
@@ -200,16 +191,6 @@ def _parse_python_version(value: str) -> tuple[int, int]:
         raise SystemExit(1) from exc
 
 
-def _requires_typed_ast(target: tuple[int, int]) -> bool:
-    return target < (3, 8)
-
-
-def _typed_ast_fallback_target(target: tuple[int, int]) -> tuple[int, int]:
-    if target >= _TYPED_AST_FALLBACK_TARGET:
-        return target
-    return _TYPED_AST_FALLBACK_TARGET
-
-
 def _resolve_run_targets(root: Path, args: object) -> list[str]:
     explicit_paths = list(getattr(args, 'paths', None) or [])
     if explicit_paths:
@@ -219,19 +200,8 @@ def _resolve_run_targets(root: Path, args: object) -> list[str]:
 
 def _can_cache_context(
     python_exe: Path,
-    requested_target: tuple[int, int],
-    effective_target: tuple[int, int],
-    *,
-    allow_typed_ast_fallback: bool,
 ) -> bool:
-    if _current_mypy_module_path(python_exe) is None:
-        return False
-    return requested_target == effective_target or (
-        allow_typed_ast_fallback
-        and _requires_typed_ast(requested_target)
-        and effective_target == _typed_ast_fallback_target(requested_target)
-        and not _has_typed_ast(python_exe)
-    )
+    return _current_mypy_module_path(python_exe) is not None
 
 
 def _resolve_default_targets(root: Path) -> list[str]:
@@ -305,19 +275,13 @@ _PRIVATE_HELPER_BINDINGS = (
     run_scoped_batch_cache_if_possible,
 )
 _resolve_execution_context = _bind_helper(context_runtime, 'resolve_execution_context')
-_emit_missing_typed_ast_error = _bind_helper(
-    context_runtime,
-    '_emit_missing_typed_ast_error',
-)
 _emit_no_compatible_python_error = _bind_helper(
     context_runtime,
     '_emit_no_compatible_python_error',
 )
-_emit_typed_ast_fallback = _bind_helper(context_runtime, '_emit_typed_ast_fallback')
 _build_run_env = _bind_helper(context_runtime, '_build_run_env')
 _is_current_python = _bind_helper(context_runtime, '_is_current_python')
 _current_process_has_module = _bind_helper(context_runtime, '_current_process_has_module')
-_has_typed_ast = _bind_helper(context_runtime, '_has_typed_ast')
 _python_env_executable = _bind_helper(context_runtime, '_python_env_executable')
 _primary_candidate_env_roots = _bind_helper(
     context_runtime,

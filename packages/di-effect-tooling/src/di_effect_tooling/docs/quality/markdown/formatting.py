@@ -5,8 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 import di_effect_tooling.docs.quality.markdown.cache as markdown_check_cache
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
@@ -41,16 +39,16 @@ PATHS_ARGUMENT = typer.Argument(None, help='Markdown files or directories to che
 @app.command()
 def run(
     ctx: typer.Context,
-    paths: List[Path] = PATHS_ARGUMENT,
+    paths: list[Path] = PATHS_ARGUMENT,
     check: bool = check_option(help_text=None),
     include_ssot: bool = typer.Option(False, '--include-ssot'),
-    cache: Optional[bool] = cache_option(
+    cache: bool | None = cache_option(
         'Use cache to skip markdown format checks when inputs are unchanged.',
     ),
-    cache_path: Optional[str] = CACHE_PATH_OPTION,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    cache_path: str | None = CACHE_PATH_OPTION,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command workflow."""

@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
 
 import di_effect_tooling.repo.policy.checks.cli.portability.cross_platform as check_cross_platform_portability
 
@@ -14,7 +13,7 @@ import di_effect_tooling.repo.policy.checks.cli.portability.cross_platform as ch
 # ============================================================================
 
 
-def _collect_issues(tmp_path: Path, content: str) -> List[str]:
+def _collect_issues(tmp_path: Path, content: str) -> list[str]:
     path = tmp_path / 'README.md'
     path.write_text(content, encoding='utf-8')
     return check_cross_platform_portability._collect_file_issues(path, tmp_path)  # noqa: SLF001

@@ -10,18 +10,16 @@ Boundary: reporting/projection only; execution and raw result access stay in sib
 # ============================================================================
 
 import json
+from collections.abc import Mapping
+from collections.abc import Sequence
 from contextlib import suppress
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def parse_json_text(text: str) -> Optional[object]:
+def parse_json_text(text: str) -> object | None:
     """Return parsed JSON when one text blob is valid JSON."""
     candidate = str(text or '').strip()
     if not candidate:
@@ -34,8 +32,8 @@ def parse_json_text(text: str) -> Optional[object]:
 def tail_text(
     text: str,
     *,
-    max_lines: Optional[int] = None,
-    max_chars: Optional[int] = None,
+    max_lines: int | None = None,
+    max_chars: int | None = None,
 ) -> str:
     """Return a normalized tail slice for one text blob."""
     normalized = str(text or '')
@@ -52,11 +50,11 @@ def build_process_result(
     stdout: str,
     stderr: str,
     *,
-    ok: Optional[bool] = None,
-    static_fields: Optional[Mapping[str, object]] = None,
+    ok: bool | None = None,
+    static_fields: Mapping[str, object] | None = None,
     stdout_field: str = 'stdout',
     stderr_field: str = 'stderr',
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return one normalized process-result payload."""
     exit_code = int(exit_code)
     return {
@@ -74,8 +72,8 @@ def build_command_payload(
     stdout: str,
     stderr: str,
     *,
-    static_fields: Optional[Mapping[str, object]] = None,
-) -> Dict[str, object]:
+    static_fields: Mapping[str, object] | None = None,
+) -> dict[str, object]:
     """Return one JSON-friendly command payload with full captured output."""
     payload = {
         'command': [str(part) for part in command],
@@ -91,12 +89,12 @@ def build_command_payload_from_mapping(
     command: Sequence[str],
     result: Mapping[str, object],
     *,
-    static_fields: Optional[Mapping[str, object]] = None,
+    static_fields: Mapping[str, object] | None = None,
     code_field: str = 'exit_code',
     stdout_field: str = 'stdout',
     stderr_field: str = 'stderr',
     strip_output: bool = False,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return one JSON-friendly command payload from one mapping result surface."""
     stdout = str(result.get(stdout_field) or '')
     stderr = str(result.get(stderr_field) or '')
@@ -117,11 +115,11 @@ def build_command_result_row(
     stdout: str,
     stderr: str,
     *,
-    ok: Optional[bool] = None,
-    static_fields: Optional[Mapping[str, object]] = None,
-    max_tail_lines: Optional[int] = None,
-    max_tail_chars: Optional[int] = None,
-) -> Dict[str, object]:
+    ok: bool | None = None,
+    static_fields: Mapping[str, object] | None = None,
+    max_tail_lines: int | None = None,
+    max_tail_chars: int | None = None,
+) -> dict[str, object]:
     """Return one stable command-result row with tailed output fields."""
     return {
         'command': [str(part) for part in command],

@@ -10,7 +10,6 @@ Boundary: shell-token extraction only; registry lookup and command execution liv
 # ============================================================================
 
 import shlex
-from typing import Tuple
 
 from di_effect_tooling.repo.runtime.command_plane_registry.model.constants import (
     COMMAND_PLANE_PUBLIC_ENTRYPOINT,
@@ -27,7 +26,7 @@ _SHELL_COMMAND_SEPARATORS = {'&&', '||', ';'}
 # ============================================================================
 
 
-def extract_di_effect_command_tokens(value: str) -> Tuple[str, ...]:
+def extract_di_effect_command_tokens(value: str) -> tuple[str, ...]:
     """Return one embedded ``di-effect`` command token sequence, including ``di-effect``."""
     try:
         tokens = tuple(shlex.split(value))
@@ -44,7 +43,7 @@ def extract_di_effect_command_tokens(value: str) -> Tuple[str, ...]:
     return tuple(command_tokens)
 
 
-def extract_di_effect_command_path(value: str) -> Tuple[str, ...]:
+def extract_di_effect_command_path(value: str) -> tuple[str, ...]:
     """Return embedded command-plane path tokens after ``di-effect``."""
     tokens = extract_di_effect_command_tokens(value)
     return tokens[1:] if tokens else ()

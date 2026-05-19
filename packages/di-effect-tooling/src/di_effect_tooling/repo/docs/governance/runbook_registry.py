@@ -11,8 +11,6 @@ Boundary: Read curated runbook inventory content only; does not render or mutate
 
 import re
 from pathlib import Path
-from typing import Dict
-from typing import List
 
 from di_effect_stdlib.io.text import read_text
 
@@ -37,7 +35,7 @@ def resolve_runbook_registry(root: Path) -> Path:
     return root / RUNBOOK_REGISTRY_PATH
 
 
-def load_runbook_cli_inventory(runbook: Path) -> List[Dict[str, str]]:
+def load_runbook_cli_inventory(runbook: Path) -> list[dict[str, str]]:
     """Parse the runbook registry CLI inventory block into rows."""
     if not runbook.exists():
         return []
@@ -49,7 +47,7 @@ def load_runbook_cli_inventory(runbook: Path) -> List[Dict[str, str]]:
     block = text.split(RUNBOOK_CLI_INVENTORY_START_MARKER, 1)[1]
     block = block.split(RUNBOOK_CLI_INVENTORY_END_MARKER, 1)[0]
     lines = [line.strip() for line in block.splitlines() if line.strip().startswith('|')]
-    rows: List[Dict[str, str]] = []
+    rows: list[dict[str, str]] = []
     for line in lines[2:]:
         parts = _split_runbook_row(line)
         if len(parts) < _MIN_RUNBOOK_COLUMNS:
@@ -78,6 +76,6 @@ def load_runbook_cli_inventory(runbook: Path) -> List[Dict[str, str]]:
 # ============================================================================
 
 
-def _split_runbook_row(line: str) -> List[str]:
+def _split_runbook_row(line: str) -> list[str]:
     parts = _SPLIT_RUNBOOK_ROW_RE.split(line.strip().strip('|'))
     return [part.strip().replace('\\|', '|') for part in parts]

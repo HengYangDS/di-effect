@@ -9,9 +9,7 @@ Boundary: Pure payload construction only; no provider API requests or socket pro
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 from di_effect_tooling.work_tracking.runtime.provider import resolve_work_provider_name
 
@@ -21,11 +19,11 @@ from di_effect_tooling.work_tracking.runtime.provider import resolve_work_provid
 
 
 def resolve_work_provider_runtime_probe(
-    provider: Optional[str] = None,
+    provider: str | None = None,
     *,
-    environ: Optional[Mapping[str, str]] = None,
+    environ: Mapping[str, str] | None = None,
     timeout_seconds: float = 1.0,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Resolve one provider runtime reachability payload."""
     del timeout_seconds
     del environ

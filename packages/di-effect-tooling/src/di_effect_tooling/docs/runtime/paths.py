@@ -9,13 +9,9 @@ Boundary: No doc build execution; path filtering only.
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
 
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
@@ -37,12 +33,12 @@ DOC_EXTENSIONS = ('.md',)
 def resolve_doc_paths(
     docs_root: Path,
     *,
-    paths: Optional[Sequence[Path]] = None,
-    repo_root: Optional[Path] = None,
+    paths: Sequence[Path] | None = None,
+    repo_root: Path | None = None,
     extensions: Sequence[str] = DOC_EXTENSIONS,
-    skip_roots: Optional[Set[str]] = None,
-    skip_parts: Optional[Set[str]] = None,
-) -> List[Path]:
+    skip_roots: set[str] | None = None,
+    skip_parts: set[str] | None = None,
+) -> list[Path]:
     """Resolve documentation paths under a root with optional filtering."""
     base = repo_root or docs_root
     normalized_exts = {ext.lower() for ext in extensions}
@@ -59,11 +55,11 @@ def resolve_doc_paths(
     return _filter_under_root(candidates, docs_root)
 
 
-def partition_docs(root: Path, paths: Sequence[Path]) -> Tuple[List[Path], List[Path]]:
+def partition_docs(root: Path, paths: Sequence[Path]) -> tuple[list[Path], list[Path]]:
     """Partition docs paths into docs and ssot subsets."""
     docs_root = root / DOCS_DIRNAME
-    docs: List[Path] = []
-    ssot: List[Path] = []
+    docs: list[Path] = []
+    ssot: list[Path] = []
     for path in paths:
         try:
             path.relative_to(docs_root)
@@ -75,7 +71,7 @@ def partition_docs(root: Path, paths: Sequence[Path]) -> Tuple[List[Path], List[
     return docs, ssot
 
 
-def rel_paths(root: Path, paths: Sequence[Path]) -> List[str]:
+def rel_paths(root: Path, paths: Sequence[Path]) -> list[str]:
     """Return posix relative paths for display or CLI arguments."""
     return [path.relative_to(root).as_posix() for path in paths]
 
@@ -107,9 +103,9 @@ def _filter_under_root(
     candidates: Iterable[Path],
     docs_root: Path,
     *,
-    seen: Optional[set] = None,
-) -> List[Path]:
-    filtered: List[Path] = []
+    seen: set | None = None,
+) -> list[Path]:
+    filtered: list[Path] = []
     seen_paths = seen if seen is not None else set()
     for candidate in candidates:
         try:
@@ -123,7 +119,7 @@ def _filter_under_root(
     return filtered
 
 
-def _read_env_jobs() -> Optional[int]:
+def _read_env_jobs() -> int | None:
     raw = get_env('DI_EFFECT_DOC_JOBS', default=None)
     if not raw:
         return None

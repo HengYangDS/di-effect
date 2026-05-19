@@ -10,16 +10,16 @@ Boundary: pure string/regex matching only; no filesystem access, process executi
 # ============================================================================
 
 import re
-from functools import lru_cache
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Sequence
+
+from di_effect_foundation.runtime.cache import cache
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-@lru_cache(maxsize=None)
+@cache
 def glob_pattern_to_regex(pattern: str) -> str:
     """Return one anchored regex for a repo-relative glob pattern.
 
@@ -75,7 +75,7 @@ def matches_any_path_glob(rel_path: str, patterns: Sequence[str]) -> bool:
 # ============================================================================
 
 
-def _translate_character_class(pattern: str) -> Tuple[str, int]:
+def _translate_character_class(pattern: str) -> tuple[str, int]:
     closing = pattern.find(']', 1)
     if closing < 0:
         return r'\[', 1

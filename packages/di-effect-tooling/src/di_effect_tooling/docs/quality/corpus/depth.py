@@ -5,8 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Tuple
 
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.docs.quality.scan_runtime import emit_findings
@@ -17,7 +15,7 @@ from di_effect_tooling.docs.quality.scan_runtime import emit_findings
 
 DEFAULT_ROOT = 'docs'
 DEFAULT_MAX_DEPTH = 3
-EXEMPT_DIRS: Tuple[str, ...] = ('_build', '_generated', '_static', '_templates', 'research')
+EXEMPT_DIRS: tuple[str, ...] = ('_build', '_generated', '_static', '_templates', 'research')
 
 # ============================================================================
 # Public API
@@ -47,9 +45,9 @@ def run(args: object) -> int:
 
 
 def _find_deep_directories(
-    root: Path, max_depth: int = DEFAULT_MAX_DEPTH, exempt: Tuple[str, ...] = EXEMPT_DIRS
-) -> List[Tuple[Path, int]]:
-    violations: List[Tuple[Path, int]] = []
+    root: Path, max_depth: int = DEFAULT_MAX_DEPTH, exempt: tuple[str, ...] = EXEMPT_DIRS
+) -> list[tuple[Path, int]]:
+    violations: list[tuple[Path, int]] = []
     if not root.is_dir():
         return violations
     for dirpath in sorted(root.rglob('*')):

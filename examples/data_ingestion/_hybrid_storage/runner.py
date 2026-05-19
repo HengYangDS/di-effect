@@ -7,7 +7,6 @@
 import shutil
 import tempfile
 from pathlib import Path
-from typing import Dict
 
 from di_effect_data.io.runtime.execution.pipeline import run_pipeline_with_io
 from di_effect_data.pipeline.plan.render import export_mermaid
@@ -24,7 +23,7 @@ from examples.data_ingestion._hybrid_storage.s3 import _build_io_manager
 # ============================================================================
 
 
-def _run_db_object_store_etl() -> Dict[str, object]:
+def _run_db_object_store_etl() -> dict[str, object]:
     """Run db object store etl."""
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)
@@ -63,7 +62,7 @@ def _run_db_object_store_etl() -> Dict[str, object]:
         shutil.rmtree(str(base_dir), ignore_errors=True)
 
 
-def _build_db_object_store_payload() -> Dict[str, object]:
+def _build_db_object_store_payload() -> dict[str, object]:
     """Build db object store payload."""
     payload = _run_db_object_store_etl()
     payload['object_to_db']['steps'] = (

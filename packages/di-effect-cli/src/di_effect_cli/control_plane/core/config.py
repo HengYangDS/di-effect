@@ -11,9 +11,6 @@ Boundary: Reads TOML files only; no CLI wiring or persistence.
 
 from pathlib import Path
 from typing import Any
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from di_effect_cli.control_plane.core.constants import DEFAULT_GIT_CONFIG
 from di_effect_cli.control_plane.core.constants import DEFAULT_SCORE_CONFIG
@@ -26,7 +23,7 @@ from di_effect_tooling.config.files import load_config_mapping
 # ============================================================================
 
 
-def load_score_config(config_path: Optional[str]) -> Dict[str, Any]:
+def load_score_config(config_path: str | None) -> dict[str, Any]:
     """Load control-plane score configuration."""
     return _load_agent_config(
         config_path=config_path,
@@ -36,7 +33,7 @@ def load_score_config(config_path: Optional[str]) -> Dict[str, Any]:
     )
 
 
-def load_git_config(config_path: Optional[str]) -> Dict[str, Any]:
+def load_git_config(config_path: str | None) -> dict[str, Any]:
     """Load control-plane git configuration."""
     return _load_agent_config(
         config_path=config_path,
@@ -53,13 +50,13 @@ def load_git_config(config_path: Optional[str]) -> Dict[str, Any]:
 
 def _load_agent_config(
     *,
-    config_path: Optional[str],
+    config_path: str | None,
     fallback_path: Path,
-    defaults: Dict[str, Any],
+    defaults: dict[str, Any],
     invalid_extension_error: str,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Load and merge agent config from override and fallback TOML files."""
-    candidate_paths: List[Path] = []
+    candidate_paths: list[Path] = []
     if config_path:
         candidate = Path(config_path).expanduser()
         if candidate.suffix.lower() != '.toml':
@@ -84,8 +81,8 @@ def _load_agent_config(
     return dict(defaults)
 
 
-def _merge_config(base: Dict[str, Any], override: Dict[str, Any]) -> Dict[str, Any]:
-    merged: Dict[str, Any] = dict(base)
+def _merge_config(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
+    merged: dict[str, Any] = dict(base)
     for key, value in override.items():
         if isinstance(value, dict) and isinstance(base.get(key), dict):
             merged[key] = _merge_config(base[key], value)

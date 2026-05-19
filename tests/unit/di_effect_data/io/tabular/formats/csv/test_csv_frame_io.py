@@ -4,10 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Tuple
-
 import pytest
 
 import di_effect_data.io.tabular.dependencies as dependencies_module
@@ -23,7 +19,7 @@ from di_effect_data.io.tabular.formats.csv.frame import write_csv
 def test_read_csv_uses_pandas() -> None:
     class FakePandas:
         @staticmethod
-        def read_csv(path: str, **kwargs: object) -> Tuple[str, str, Dict[str, object]]:
+        def read_csv(path: str, **kwargs: object) -> tuple[str, str, dict[str, object]]:
             return ('pandas', path, kwargs)
 
     result = read_csv('data.csv', pandas_module=FakePandas, sep='|')
@@ -33,7 +29,7 @@ def test_read_csv_uses_pandas() -> None:
 def test_read_csv_uses_polars() -> None:
     class FakePolars:
         @staticmethod
-        def read_csv(path: str, **kwargs: object) -> Tuple[str, str, Dict[str, object]]:
+        def read_csv(path: str, **kwargs: object) -> tuple[str, str, dict[str, object]]:
             return ('polars', path, kwargs)
 
     result = read_csv('data.csv', polars_module=FakePolars, ignore_errors=True)
@@ -46,7 +42,7 @@ def test_read_csv_falls_back_when_pandas_missing_reader() -> None:
 
     class FakePolars:
         @staticmethod
-        def read_csv(path: str, **kwargs: object) -> Tuple[str, str, Dict[str, object]]:
+        def read_csv(path: str, **kwargs: object) -> tuple[str, str, dict[str, object]]:
             return ('polars', path, kwargs)
 
     result = read_csv(
@@ -76,7 +72,7 @@ def test_read_csv_raises_when_modules_missing_readers(
 def test_read_csv_uses_optional_pandas(monkeypatch: pytest.MonkeyPatch) -> None:
     class FakePandas:
         @staticmethod
-        def read_csv(path: str, **kwargs: object) -> Tuple[str, str, Dict[str, object]]:
+        def read_csv(path: str, **kwargs: object) -> tuple[str, str, dict[str, object]]:
             return ('pandas', path, kwargs)
 
     monkeypatch.setattr(
@@ -91,7 +87,7 @@ def test_read_csv_uses_optional_pandas(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_read_csv_uses_optional_polars(monkeypatch: pytest.MonkeyPatch) -> None:
     class FakePolars:
         @staticmethod
-        def read_csv(path: str, **kwargs: object) -> Tuple[str, str, Dict[str, object]]:
+        def read_csv(path: str, **kwargs: object) -> tuple[str, str, dict[str, object]]:
             return ('polars', path, kwargs)
 
     monkeypatch.setattr(dependencies_module._PANDAS, 'require', lambda *_args, **_kwargs: None)
@@ -107,7 +103,7 @@ def test_read_csv_uses_optional_polars(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_write_csv_prefers_dataframe_method() -> None:
     class FakeFrame:
         def __init__(self) -> None:
-            self.calls: List[Tuple[str, Dict[str, object]]] = []
+            self.calls: list[tuple[str, dict[str, object]]] = []
 
         def to_csv(self, path: str, **kwargs: object) -> str:
             self.calls.append((path, dict(kwargs)))
@@ -122,7 +118,7 @@ def test_write_csv_prefers_dataframe_method() -> None:
 def test_write_csv_prefers_polars_method() -> None:
     class FakeFrame:
         def __init__(self) -> None:
-            self.calls: List[Tuple[str, Dict[str, object]]] = []
+            self.calls: list[tuple[str, dict[str, object]]] = []
 
         def write_csv(self, path: str, **kwargs: object) -> str:
             self.calls.append((path, dict(kwargs)))
@@ -139,7 +135,7 @@ def test_write_csv_builds_pandas_frame_when_needed() -> None:
         def __init__(self, data: object) -> None:
             self.data = data
 
-        def to_csv(self, path: str, **kwargs: object) -> Tuple[str, object, str, Dict[str, object]]:
+        def to_csv(self, path: str, **kwargs: object) -> tuple[str, object, str, dict[str, object]]:
             return ('pandas', self.data, path, kwargs)
 
     class FakePandas:
@@ -158,7 +154,7 @@ def test_write_csv_builds_polars_frame_when_needed() -> None:
             self,
             path: str,
             **kwargs: object,
-        ) -> Tuple[str, object, str, Dict[str, object]]:
+        ) -> tuple[str, object, str, dict[str, object]]:
             return ('polars', self.data, path, kwargs)
 
     class FakePolars:
@@ -173,7 +169,7 @@ def test_write_csv_uses_optional_pandas(monkeypatch: pytest.MonkeyPatch) -> None
         def __init__(self, data: object) -> None:
             self.data = data
 
-        def to_csv(self, path: str, **kwargs: object) -> Tuple[str, object, str, Dict[str, object]]:
+        def to_csv(self, path: str, **kwargs: object) -> tuple[str, object, str, dict[str, object]]:
             return ('pandas', self.data, path, kwargs)
 
     class FakePandas:
@@ -197,7 +193,7 @@ def test_write_csv_uses_optional_polars(monkeypatch: pytest.MonkeyPatch) -> None
             self,
             path: str,
             **kwargs: object,
-        ) -> Tuple[str, object, str, Dict[str, object]]:
+        ) -> tuple[str, object, str, dict[str, object]]:
             return ('polars', self.data, path, kwargs)
 
     class FakePolars:

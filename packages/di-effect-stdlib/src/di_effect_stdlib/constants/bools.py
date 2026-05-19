@@ -9,15 +9,13 @@ Boundary: No runtime logic.
 # Imports
 # ============================================================================
 
-from typing import Dict
-
-from typing_extensions import Final
+from typing import Final
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-STR_TO_BOOL: Final[Dict[str, bool]] = {
+STR_TO_BOOL: Final[dict[str, bool]] = {
     '1': True,
     'true': True,
     'yes': True,

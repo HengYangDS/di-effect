@@ -9,16 +9,13 @@ Boundary: Does not connect to databases.
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
+from datetime import UTC
 from datetime import datetime
 from datetime import timedelta
-from datetime import timezone
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Sequence
-from typing import Tuple
 from typing import cast
 
 from di_effect_core.normalize.numbers import normalize_int
@@ -29,7 +26,6 @@ from di_effect_stdlib.config.loaders.formats.jsonl.load import load_jsonl_mappin
 # Types and Constants
 # ============================================================================
 
-_Event = Dict[str, object]
 BINLOG_SEQ_MULTIPLIER = 1_000_000
 _BINLOG_EVENT_MAP = {
     'write_rows': 'c',
@@ -41,11 +37,17 @@ _BINLOG_EVENT_MAP = {
 }
 
 # ============================================================================
+# Definition Support
+# ============================================================================
+
+_Event = dict[str, object]
+
+# ============================================================================
 # Public API
 # ============================================================================
 
 
-def read_binlog_jsonl(path: Path, *, encoding: str = 'utf-8') -> List[Mapping[str, object]]:
+def read_binlog_jsonl(path: Path, *, encoding: str = 'utf-8') -> list[Mapping[str, object]]:
     """Read JSONL binlog records from a file."""
     return list(load_jsonl_mappings(path, encoding=encoding))
 
@@ -56,9 +58,9 @@ def binlog_events_to_cdc(
     pk_spec: object,
     ingest_lag_s: int = 1,
     seq_multiplier: int = BINLOG_SEQ_MULTIPLIER,
-) -> List[_Event]:
+) -> list[_Event]:
     """Normalize binlog row events into CDC events."""
-    output: List[_Event] = []
+    output: list[_Event] = []
     for event in events:
         event_type = event.get('event') or event.get('type')
         if not event_type:
@@ -118,7 +120,7 @@ def binlog_events_to_cdc(
 
 def _parse_ts(value: str) -> datetime:
     """Parse ts."""
-    return datetime.strptime(value, '%Y-%m-%dT%H:%M:%S').replace(tzinfo=timezone.utc)
+    return datetime.strptime(value, '%Y-%m-%dT%H:%M:%S').replace(tzinfo=UTC)
 
 
 def _shift_ts(value: str, seconds: int) -> str:
@@ -134,13 +136,13 @@ def _resolve_source_ts(event: Mapping[str, object]) -> str:
     raise ValueError('binlog event missing source_ts')
 
 
-def _normalize_pk_fields(value: object) -> Tuple[str, ...]:
+def _normalize_pk_fields(value: object) -> tuple[str, ...]:
     """Normalize pk fields."""
     fields = value if isinstance(value, (list, tuple)) else (value,)
     return tuple(normalize_non_empty_str(field, field='source.pk') for field in fields)
 
 
-def _resolve_pk_fields(pk_spec: object, table: str) -> Tuple[str, ...]:
+def _resolve_pk_fields(pk_spec: object, table: str) -> tuple[str, ...]:
     """Resolve pk fields."""
     if pk_spec is None:
         raise ValueError('source.pk is required for binlog')

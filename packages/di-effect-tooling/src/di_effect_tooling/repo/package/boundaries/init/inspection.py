@@ -11,8 +11,6 @@ Boundary: pure AST inspection only; no git diff resolution or CLI reporting.
 
 import ast
 from pathlib import Path
-from typing import List
-from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.package.boundaries.init.messages import DOCSTRING_ONLY_MESSAGE
@@ -37,7 +35,7 @@ def scan_package_init_text(
     text: str,
     *,
     filename: str = '<string>',
-) -> List[Tuple[int, str]]:
+) -> list[tuple[int, str]]:
     """Return package-init boundary issues for one source string."""
     tree = ast.parse(text, filename=filename)
     body = list(tree.body)
@@ -48,7 +46,7 @@ def scan_package_init_text(
     return [(line_no, DOCSTRING_ONLY_MESSAGE) for line_no in _runtime_statement_lines(body)]
 
 
-def scan_package_init_path(path: Path) -> List[Tuple[int, str]]:
+def scan_package_init_path(path: Path) -> list[tuple[int, str]]:
     """Return package-init boundary issues for one file path."""
     return scan_package_init_text(
         _read_python_text(path),
@@ -92,10 +90,10 @@ def _read_python_text(path: Path) -> str:
         return read_text(path, encoding='utf-8', errors='ignore')
 
 
-def _runtime_statement_lines(body: List[ast.stmt]) -> List[int]:
+def _runtime_statement_lines(body: list[ast.stmt]) -> list[int]:
     body = body[1:]
     return _statement_lines(body)
 
 
-def _statement_lines(body: List[ast.stmt]) -> List[int]:
+def _statement_lines(body: list[ast.stmt]) -> list[int]:
     return sorted({int(getattr(node, 'lineno', 1)) for node in body})

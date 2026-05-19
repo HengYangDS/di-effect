@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-
 from di_effect_core.graph.lineage import LineageGraph
 from di_effect_data.artifacts.bi_contract import build_bi_contract
 from di_effect_data.artifacts.data_api_contract import data_api_contract_from_spec
@@ -41,7 +39,7 @@ from examples.advanced_production._governance.pipeline import build_stage2_gover
 # ============================================================================
 
 
-def _build_stage2_governance_payload() -> Dict[str, object]:
+def _build_stage2_governance_payload() -> dict[str, object]:
     """Build stage2 governance payload."""
     spec = build_stage2_governance_spec()
     ir_envelope = emit_pipeline_ir(spec)['envelope']
@@ -123,7 +121,7 @@ def _build_stage2_governance_payload() -> Dict[str, object]:
     }
 
 
-def _build_stage2_governance_payload_summary() -> Dict[str, object]:
+def _build_stage2_governance_payload_summary() -> dict[str, object]:
     """Build stage2 governance payload summary."""
     payload = _build_stage2_governance_payload()
     payload['stage'] = 'stage2'

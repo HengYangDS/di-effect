@@ -9,10 +9,8 @@ Boundary: routing-signal markdown assembly plus owner-local coercion and section
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Sequence
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 from di_effect_tooling.runtime.shape import optional_text
 
@@ -21,7 +19,7 @@ from di_effect_tooling.runtime.shape import optional_text
 # ============================================================================
 
 
-def render_routing_signal_markdown(snapshot: Dict[str, object]) -> str:
+def render_routing_signal_markdown(snapshot: dict[str, object]) -> str:
     """Render one markdown summary for a routing-signal snapshot."""
     summary = _as_dict(snapshot.get('summary'))
     signals = _as_dict_list(snapshot.get('signals'))
@@ -88,30 +86,30 @@ def _dict_int(mapping: Mapping[str, object], key: str) -> int:
     return 0
 
 
-def _as_dict(value: object) -> Dict[str, object]:
+def _as_dict(value: object) -> dict[str, object]:
     if not isinstance(value, dict):
         return {}
-    result: Dict[str, object] = {}
+    result: dict[str, object] = {}
     for key, item in value.items():
         if isinstance(key, str):
             result[key] = item
     return result
 
 
-def _as_dict_list(value: object) -> List[Dict[str, object]]:
+def _as_dict_list(value: object) -> list[dict[str, object]]:
     if not isinstance(value, list):
         return []
-    result: List[Dict[str, object]] = []
+    result: list[dict[str, object]] = []
     for item in value:
         if isinstance(item, dict):
             result.append(_as_dict(item))
     return result
 
 
-def _as_string_list(value: object) -> List[str]:
+def _as_string_list(value: object) -> list[str]:
     if not isinstance(value, list):
         return []
-    result: List[str] = []
+    result: list[str] = []
     for item in value:
         text = str(item or '').strip()
         if text:
@@ -124,7 +122,7 @@ def _or_not_applicable(value: object) -> str:
     return text or 'n/a'
 
 
-def _render_signal_table(signals: Sequence[Dict[str, object]]) -> List[str]:
+def _render_signal_table(signals: Sequence[dict[str, object]]) -> list[str]:
     lines = [
         '## Live Coverage',
         '',
@@ -150,8 +148,8 @@ def _render_signal_table(signals: Sequence[Dict[str, object]]) -> List[str]:
     return lines
 
 
-def _render_routing_aids(signals: Sequence[Dict[str, object]]) -> List[str]:
-    lines: List[str] = []
+def _render_routing_aids(signals: Sequence[dict[str, object]]) -> list[str]:
+    lines: list[str] = []
     for signal in signals:
         capability = str(signal.get('capability') or '')
         decision_axes = _as_string_list(signal.get('decision_axes'))
@@ -164,7 +162,7 @@ def _render_routing_aids(signals: Sequence[Dict[str, object]]) -> List[str]:
     return lines
 
 
-def _render_family_coverage(rows: Sequence[Dict[str, object]]) -> List[str]:
+def _render_family_coverage(rows: Sequence[dict[str, object]]) -> list[str]:
     if not rows:
         return ['No family coverage data was generated.']
     lines = [
@@ -184,7 +182,7 @@ def _render_family_coverage(rows: Sequence[Dict[str, object]]) -> List[str]:
     return lines
 
 
-def _render_facet_coverage(axes: Sequence[Dict[str, object]]) -> List[str]:
+def _render_facet_coverage(axes: Sequence[dict[str, object]]) -> list[str]:
     if not axes or not any(_dict_int(axis, 'entry_count') > 0 for axis in axes):
         return ['No dynamic facet metadata was present in the scanned proposal history.']
     lines = [
@@ -209,7 +207,7 @@ def _render_facet_coverage(axes: Sequence[Dict[str, object]]) -> List[str]:
     return lines
 
 
-def _render_metadata_gaps(rows: Sequence[Dict[str, object]]) -> List[str]:
+def _render_metadata_gaps(rows: Sequence[dict[str, object]]) -> list[str]:
     if not rows:
         return ['No `change=` metadata gaps were found.']
     return [
@@ -222,10 +220,10 @@ def _render_metadata_gaps(rows: Sequence[Dict[str, object]]) -> List[str]:
     ]
 
 
-def _render_facet_issues(rows: Sequence[Dict[str, object]]) -> List[str]:
+def _render_facet_issues(rows: Sequence[dict[str, object]]) -> list[str]:
     if not rows:
         return ['No invalid facet metadata was recorded.']
-    lines: List[str] = []
+    lines: list[str] = []
     for row in rows:
         issues = '; '.join(_as_string_list(row.get('issues'))) or 'unknown facet issue'
         lines.append(
@@ -239,10 +237,10 @@ def _render_facet_issues(rows: Sequence[Dict[str, object]]) -> List[str]:
     return lines
 
 
-def _render_unresolved_routes(rows: Sequence[Dict[str, object]]) -> List[str]:
+def _render_unresolved_routes(rows: Sequence[dict[str, object]]) -> list[str]:
     if not rows:
         return ['No unresolved routes were found.']
-    rendered: List[str] = []
+    rendered: list[str] = []
     for row in rows:
         category = str(row.get('category') or 'unknown')
         rendered.append(
@@ -256,7 +254,7 @@ def _render_unresolved_routes(rows: Sequence[Dict[str, object]]) -> List[str]:
     return rendered
 
 
-def _render_topology_health(payload: Mapping[str, object]) -> List[str]:
+def _render_topology_health(payload: Mapping[str, object]) -> list[str]:
     no_history = _as_string_list(payload.get('live_capabilities_without_history'))
     active_only = _as_dict_list(payload.get('active_only_capabilities'))
     issue_counts = _as_dict(payload.get('resolution_issue_counts'))

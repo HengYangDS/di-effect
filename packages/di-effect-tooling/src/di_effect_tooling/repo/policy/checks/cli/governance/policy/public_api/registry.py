@@ -10,13 +10,10 @@ Boundary: registry coverage only; symbol-level import contracts stay in public i
 # ============================================================================
 
 import ast
+from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 from typing import cast
 
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
@@ -60,8 +57,8 @@ POLICY_OPTION = typer.Option(
 def run(
     ctx: typer.Context,
     policy: str = POLICY_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the public API registry coverage check."""
@@ -101,7 +98,7 @@ def _resolve_policy_path(root: Path, raw_path: str) -> Path:
 
 def _collect_registry_issues(
     root: Path, policy: Mapping[str, object], packages: Sequence[PackageRecord]
-) -> List[str]:
+) -> list[str]:
     issues = []
     package_modules = _string_tuple(_mapping(policy, 'registry').get('package_modules'))
     package_roots = package_module_roots(packages)
@@ -121,7 +118,7 @@ def _mapping(payload: Mapping[str, object], key: str) -> Mapping[str, object]:
     return cast(Mapping[str, object], value)
 
 
-def _string_tuple(value: object) -> Tuple[str, ...]:
+def _string_tuple(value: object) -> tuple[str, ...]:
     if not isinstance(value, list):
         return ()
     output = []
@@ -132,7 +129,7 @@ def _string_tuple(value: object) -> Tuple[str, ...]:
     return tuple(output)
 
 
-def _exporting_python_files(root: Path) -> List[Path]:
+def _exporting_python_files(root: Path) -> list[Path]:
     files = []
     for path in iter_repo_paths_by_suffix(root / 'packages', suffixes=['.py']):
         if _has_all_assignment(path):

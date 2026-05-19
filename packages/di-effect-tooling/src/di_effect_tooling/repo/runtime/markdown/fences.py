@@ -10,8 +10,6 @@ Boundary: Fence detection only; no document rewriting.
 # ============================================================================
 
 import re
-from typing import Optional
-from typing import Tuple
 
 # ============================================================================
 # Types and Constants
@@ -26,9 +24,9 @@ FENCE_RE = re.compile(r'^\s*([`~]{3,})(.*)$')
 
 def update_fence_state(
     line: str,
-    fence: Optional[str],
+    fence: str | None,
     fence_len: int,
-) -> Tuple[Optional[str], int, bool]:
+) -> tuple[str | None, int, bool]:
     """Return the next fenced-code state for one markdown line."""
     match = FENCE_RE.match(line)
     if not match:

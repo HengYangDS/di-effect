@@ -9,8 +9,6 @@ Boundary: command vector construction only; no subprocess execution or workflow 
 # Imports
 # ============================================================================
 
-from typing import List
-
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_required_prefixed_command_plane_tool_command,
 )
@@ -19,7 +17,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 # Types and Constants
 # ============================================================================
 
-Command = List[str]
+Command = list[str]
 
 # ============================================================================
 # Public API

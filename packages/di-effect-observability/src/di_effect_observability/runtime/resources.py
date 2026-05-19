@@ -12,7 +12,6 @@ Boundary: Does not emit telemetry.
 import os
 import threading
 from contextlib import suppress
-from typing import Optional
 
 from di_effect_core.exceptions.resolution.optional import DependencyError
 from di_effect_core.optional.core import optional_available
@@ -45,7 +44,7 @@ def cpu_count() -> int:
     return os.cpu_count() or 0
 
 
-def memory_rss() -> Optional[int]:
+def memory_rss() -> int | None:
     """Return process RSS in bytes if available."""
     if optional_available(_PSUTIL):
         try:

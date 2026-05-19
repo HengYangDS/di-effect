@@ -9,8 +9,6 @@ Boundary: No file-format IO or orchestration behavior.
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 import di_effect_data.io.tabular.assets as tabular_assets
 import di_effect_data.io.tabular.dependencies as tabular_dependencies
 from di_effect_core.exceptions.resolution.optional import DependencyError
@@ -24,8 +22,8 @@ from di_effect_core.optional.core import require_callable
 def create_polars_frame(
     data: object,
     *,
-    schema: Optional[object] = None,
-    polars_module: Optional[object] = None,
+    schema: object | None = None,
+    polars_module: object | None = None,
     **kwargs: object,
 ) -> object:
     """Create a Polars DataFrame from data."""
@@ -42,7 +40,7 @@ def create_polars_frame(
     return frame_factory(data, **kwargs)
 
 
-def arrow_to_polars(table: object, *, polars_module: Optional[object] = None) -> object:
+def arrow_to_polars(table: object, *, polars_module: object | None = None) -> object:
     """Convert a PyArrow Table to a Polars DataFrame."""
     module = (
         polars_module if polars_module is not None else tabular_dependencies.resolve_polars(None)
@@ -57,8 +55,8 @@ def arrow_to_polars(table: object, *, polars_module: Optional[object] = None) ->
 def asset_to_polars(
     asset: object,
     *,
-    schema: Optional[object] = None,
-    polars_module: Optional[object] = None,
+    schema: object | None = None,
+    polars_module: object | None = None,
     **kwargs: object,
 ) -> object:
     """Create a Polars DataFrame from a data asset or raw payload."""

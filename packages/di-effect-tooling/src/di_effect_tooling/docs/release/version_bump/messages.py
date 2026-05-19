@@ -10,8 +10,6 @@ Boundary: message construction only; planning and file mutation live elsewhere.
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Tuple
 
 from di_effect_stdlib.io.paths import format_path
 from di_effect_stdlib.io.text import read_text
@@ -42,9 +40,9 @@ def render_package_update_messages(
     *,
     root: Path,
     prefix: str,
-) -> List[str]:
+) -> list[str]:
     """Return one package update as ordered user-facing messages."""
-    messages: List[str] = []
+    messages: list[str] = []
     if update.old_version != update.new_version:
         messages.append(
             render_edit(
@@ -67,12 +65,12 @@ def render_package_update_messages(
     return messages
 
 
-def collect_follow_up_messages(root: Path, *, version: str) -> Tuple[str, ...]:
+def collect_follow_up_messages(root: Path, *, version: str) -> tuple[str, ...]:
     """Return post-bump follow-up messages for the next release flow step."""
     release_notes_rel_path = CHANGELOG_REL_PATH.parent / RELEASE_NOTES_FILENAME.format(
         version=version
     )
-    messages: List[str] = []
+    messages: list[str] = []
     if (root / release_notes_rel_path).is_file():
         messages.append(
             f'Notice: {release_notes_rel_path.as_posix()} already exists; rerun prepare with --force or --no-scaffold if needed.'

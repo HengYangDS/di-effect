@@ -11,13 +11,11 @@ Boundary: CLI binding, command execution, and scoped cache logic only.
 
 import sys
 import tempfile
+from collections.abc import Iterator
+from collections.abc import Sequence
 from contextlib import contextmanager
 from functools import partial
 from pathlib import Path
-from typing import Iterator
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 import di_effect_tooling.repo.python.targets as python_targets
 from di_effect_stdlib.io.paths import format_path
@@ -102,12 +100,12 @@ EXPLAIN_POLICY_OPTION = typer.Option(
 @app.command('run')
 def command(
     ctx: typer.Context,
-    paths: Optional[List[Path]] = PATHS_ARGUMENT,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
+    paths: list[Path] | None = PATHS_ARGUMENT,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
     config: Path = DOCSTR_CONFIG_OPTION,
-    output: Optional[Path] = OUTPUT_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    output: Path | None = OUTPUT_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
     explain_policy: bool = EXPLAIN_POLICY_OPTION,
 ) -> int:
@@ -216,7 +214,7 @@ def _format_policy_path(root: Path, path: Path) -> str:
     return format_path(path if path.is_absolute() else root / path, root)
 
 
-def _target_validation_error(root: Path, paths: List[Path]) -> str:
+def _target_validation_error(root: Path, paths: list[Path]) -> str:
     invalid_targets = [
         normalized
         for normalized in [_normalize_target(root, path) for path in paths]
@@ -250,7 +248,7 @@ def _normalize_target(root: Path, path: Path) -> str:
     return normalized
 
 
-def _resolve_output_path(output: Optional[Path]) -> Optional[Path]:
+def _resolve_output_path(output: Path | None) -> Path | None:
     return ensure_output_file(output) if output else None
 
 
@@ -262,8 +260,8 @@ def _default_output_path(root: Path) -> Path:
 def _run_docstr_coverage_miss(
     root: Path,
     config_file: Path,
-    paths: List[Path],
-    output_path: Optional[Path],
+    paths: list[Path],
+    output_path: Path | None,
 ) -> int:
     command = _resolve_docstr_coverage_command()
     if not command:
@@ -278,11 +276,11 @@ def _run_docstr_coverage_miss(
     )
 
 
-def _cache_hit_has_output(output_path: Optional[Path]) -> bool:
+def _cache_hit_has_output(output_path: Path | None) -> bool:
     return output_path is None or output_path.exists()
 
 
-def _emit_cache_hit(root: Path, output_path: Optional[Path]) -> None:
+def _emit_cache_hit(root: Path, output_path: Path | None) -> None:
     emit_check_skip('Docstring coverage', reason='cache hit')
     if output_path is not None:
         emit_line(f'Output: {format_path(output_path, root)}')
@@ -292,8 +290,8 @@ def _run_docstr_coverage(
     root: Path,
     command: str,
     config_file: Path,
-    paths: List[Path],
-    output_path: Optional[Path],
+    paths: list[Path],
+    output_path: Path | None,
     *,
     env: dict,
 ) -> int:
@@ -310,7 +308,7 @@ def _run_docstr_coverage(
 
 
 @contextmanager
-def _resolve_command_config(config_file: Path, *, paths: Optional[List[Path]]) -> Iterator[Path]:
+def _resolve_command_config(config_file: Path, *, paths: list[Path] | None) -> Iterator[Path]:
     if not paths:
         yield config_file
         return
@@ -326,7 +324,7 @@ def _resolve_command_config(config_file: Path, *, paths: Optional[List[Path]]) -
 
 
 def _strip_top_level_paths_block(raw: str) -> str:
-    output: List[str] = []
+    output: list[str] = []
     skipping_paths = False
     for line in raw.splitlines(keepends=True):
         stripped = line.lstrip()
@@ -342,11 +340,11 @@ def _strip_top_level_paths_block(raw: str) -> str:
     return ''.join(output)
 
 
-def _run_with_stdout(command: List[str], *, env: dict, cwd: Path, handle: object) -> int:
+def _run_with_stdout(command: list[str], *, env: dict, cwd: Path, handle: object) -> int:
     return command_exit_code(run_command(command, cwd=cwd, env=env, stdout=handle))
 
 
-def _resolve_docstr_coverage_command() -> Optional[str]:
+def _resolve_docstr_coverage_command() -> str | None:
     resolved = find_executable('docstr-coverage')
     if resolved:
         return resolved
@@ -361,21 +359,21 @@ def _resolve_docstr_coverage_command() -> Optional[str]:
     )
 
 
-def _cache_key(config_file: Path, paths: Optional[List[Path]] = None) -> str:
+def _cache_key(config_file: Path, paths: list[Path] | None = None) -> str:
     config_key = config_file.resolve().as_posix()
     if not paths:
         return config_key
     return f'{config_key}::{compute_target_cache_key([str(path) for path in paths])}'
 
 
-def _resolve_cache_paths(config_file: Path, paths: List[Path], root: Path) -> List[Path]:
+def _resolve_cache_paths(config_file: Path, paths: list[Path], root: Path) -> list[Path]:
     if paths:
         return list(paths)
     _ = root
     return _load_config_paths(config_file)
 
 
-def _load_config_paths(config_file: Path) -> List[Path]:
+def _load_config_paths(config_file: Path) -> list[Path]:
     try:
         import yaml
     except ImportError:
@@ -394,8 +392,8 @@ def _load_config_paths(config_file: Path) -> List[Path]:
     return []
 
 
-def _path_list_from_strings(values: List[object]) -> List[Path]:
-    paths: List[Path] = []
+def _path_list_from_strings(values: list[object]) -> list[Path]:
+    paths: list[Path] = []
     seen = set()
     for raw in values:
         if not isinstance(raw, str):
@@ -410,9 +408,9 @@ def _path_list_from_strings(values: List[object]) -> List[Path]:
 
 def _compute_fingerprint(
     config_file: Path,
-    paths: Optional[List[Path]],
+    paths: list[Path] | None,
     root: Path,
-) -> Optional[str]:
+) -> str | None:
     target_paths = _resolve_fingerprint_targets(root, paths or [])
     if not target_paths:
         return None
@@ -423,7 +421,7 @@ def _compute_fingerprint(
     )
 
 
-def _resolve_fingerprint_targets(root: Path, paths: List[Path]) -> List[str]:
+def _resolve_fingerprint_targets(root: Path, paths: list[Path]) -> list[str]:
     return python_targets.resolve_python_targets(root, paths, expand_directories=True)
 
 

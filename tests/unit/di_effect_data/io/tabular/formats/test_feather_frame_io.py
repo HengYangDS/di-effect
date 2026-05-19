@@ -4,10 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Tuple
-
 import pytest
 
 import di_effect_data.io.tabular.dependencies as dependencies_module
@@ -23,7 +19,7 @@ from di_effect_data.io.tabular.formats.feather import write_feather
 def test_read_feather_uses_pandas() -> None:
     class FakePandas:
         @staticmethod
-        def read_feather(path: str, **kwargs: object) -> Tuple[str, str, Dict[str, object]]:
+        def read_feather(path: str, **kwargs: object) -> tuple[str, str, dict[str, object]]:
             return ('pandas', path, kwargs)
 
     result = read_feather('data.feather', pandas_module=FakePandas, columns=['x'])
@@ -33,7 +29,7 @@ def test_read_feather_uses_pandas() -> None:
 def test_read_feather_uses_polars() -> None:
     class FakePolars:
         @staticmethod
-        def read_ipc(path: str, **kwargs: object) -> Tuple[str, str, Dict[str, object]]:
+        def read_ipc(path: str, **kwargs: object) -> tuple[str, str, dict[str, object]]:
             return ('polars', path, kwargs)
 
     result = read_feather('data.feather', polars_module=FakePolars, memory_map=True)
@@ -46,7 +42,7 @@ def test_read_feather_falls_back_when_pandas_missing_reader() -> None:
 
     class FakePolars:
         @staticmethod
-        def read_ipc(path: str, **kwargs: object) -> Tuple[str, str, Dict[str, object]]:
+        def read_ipc(path: str, **kwargs: object) -> tuple[str, str, dict[str, object]]:
             return ('polars', path, kwargs)
 
     result = read_feather(
@@ -61,7 +57,7 @@ def test_read_feather_falls_back_when_pandas_missing_reader() -> None:
 def test_read_feather_uses_optional_pandas(monkeypatch: pytest.MonkeyPatch) -> None:
     class FakePandas:
         @staticmethod
-        def read_feather(path: str, **kwargs: object) -> Tuple[str, str, Dict[str, object]]:
+        def read_feather(path: str, **kwargs: object) -> tuple[str, str, dict[str, object]]:
             return ('pandas', path, kwargs)
 
     monkeypatch.setattr(
@@ -76,7 +72,7 @@ def test_read_feather_uses_optional_pandas(monkeypatch: pytest.MonkeyPatch) -> N
 def test_read_feather_uses_optional_polars(monkeypatch: pytest.MonkeyPatch) -> None:
     class FakePolars:
         @staticmethod
-        def read_ipc(path: str, **kwargs: object) -> Tuple[str, str, Dict[str, object]]:
+        def read_ipc(path: str, **kwargs: object) -> tuple[str, str, dict[str, object]]:
             return ('polars', path, kwargs)
 
     monkeypatch.setattr(dependencies_module._PANDAS, 'require', lambda *_args, **_kwargs: None)
@@ -98,7 +94,7 @@ def test_read_feather_falls_back_to_optional_arrow(monkeypatch: pytest.MonkeyPat
 
     class FakeFeather:
         @staticmethod
-        def read_table(path: str, **kwargs: object) -> Tuple[str, str, Dict[str, object]]:
+        def read_table(path: str, **kwargs: object) -> tuple[str, str, dict[str, object]]:
             return ('arrow', path, kwargs)
 
     class FakeArrow:
@@ -131,7 +127,7 @@ def test_read_feather_optional_arrow_missing_reader(monkeypatch: pytest.MonkeyPa
 def test_read_feather_falls_back_to_pyarrow() -> None:
     class FakeFeather:
         @staticmethod
-        def read_table(path: str, **kwargs: object) -> Tuple[str, str, Dict[str, object]]:
+        def read_table(path: str, **kwargs: object) -> tuple[str, str, dict[str, object]]:
             return ('arrow', path, kwargs)
 
     class FakeArrow:
@@ -144,7 +140,7 @@ def test_read_feather_falls_back_to_pyarrow() -> None:
 def test_write_feather_prefers_dataframe_method() -> None:
     class FakeFrame:
         def __init__(self) -> None:
-            self.calls: List[Tuple[str, Dict[str, object]]] = []
+            self.calls: list[tuple[str, dict[str, object]]] = []
 
         def to_feather(self, path: str, **kwargs: object) -> str:
             self.calls.append((path, dict(kwargs)))
@@ -159,7 +155,7 @@ def test_write_feather_prefers_dataframe_method() -> None:
 def test_write_feather_prefers_polars_method() -> None:
     class FakeFrame:
         def __init__(self) -> None:
-            self.calls: List[Tuple[str, Dict[str, object]]] = []
+            self.calls: list[tuple[str, dict[str, object]]] = []
 
         def write_ipc(self, path: str, **kwargs: object) -> str:
             self.calls.append((path, dict(kwargs)))
@@ -178,7 +174,7 @@ def test_write_feather_uses_pyarrow_when_no_dataframe_method() -> None:
             table: object,
             path: str,
             **kwargs: object,
-        ) -> Tuple[str, object, str, Dict[str, object]]:
+        ) -> tuple[str, object, str, dict[str, object]]:
             return ('arrow', table, path, kwargs)
 
     class FakeArrow:

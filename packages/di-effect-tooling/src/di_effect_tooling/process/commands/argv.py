@@ -11,8 +11,6 @@ Boundary: command construction only; execution and reporting stay in sibling mod
 
 import sys
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 from di_effect_tooling.process.commands.rendering import format_command
 from di_effect_tooling.repo.runtime.command_plane_registry.model.constants import (
@@ -37,7 +35,7 @@ def build_module_command(
     module: str,
     *args: str,
     python_executable: str = sys.executable,
-) -> List[str]:
+) -> list[str]:
     """Build a command for one module, routing repo-owned modules through ``di-effect``."""
     module_token = str(module or '').strip()
     public_command = _build_repo_owned_public_command(module_token, *args)
@@ -54,7 +52,7 @@ def build_module_command(
 def build_di_effect_command(
     *parts: str,
     executable: str = COMMAND_PLANE_PUBLIC_ENTRYPOINT,
-) -> List[str]:
+) -> list[str]:
     """Build a public ``di-effect`` command-plane invocation."""
     return [executable, *parts]
 
@@ -64,7 +62,7 @@ def repo_local_di_effect_executable(root: Path) -> Path:
     return root / COMMAND_PLANE_PUBLIC_ENTRYPOINT
 
 
-def build_repo_local_di_effect_command(root: Path, *parts: str) -> List[str]:
+def build_repo_local_di_effect_command(root: Path, *parts: str) -> list[str]:
     """Build a repo-local public command-plane invocation."""
     return build_di_effect_command(*parts, executable=str(repo_local_di_effect_executable(root)))
 
@@ -80,7 +78,7 @@ def build_di_effect_command_text(
 def build_control_plane_cli_command(
     *parts: str,
     python_executable: str = sys.executable,
-) -> List[str]:
+) -> list[str]:
     """Build a public control-plane CLI command."""
     _ = python_executable
     return build_di_effect_command('control-plane', *parts)
@@ -96,7 +94,7 @@ def build_control_plane_cli_command_text(*parts: str) -> str:
 # ============================================================================
 
 
-def _build_repo_owned_public_command(module: str, *args: str) -> Optional[List[str]]:
+def _build_repo_owned_public_command(module: str, *args: str) -> list[str] | None:
     root_command = _ROOT_MODULE_COMMANDS.get(module)
     if root_command is not None:
         return [*root_command, *args]

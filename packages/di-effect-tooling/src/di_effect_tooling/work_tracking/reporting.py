@@ -9,10 +9,8 @@ Boundary: payload shaping only; file IO and runtime diagnostics stay in caller-o
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 from di_effect_tooling.workflow.opportunity.reporting import build_report_payload
 
@@ -25,22 +23,22 @@ def build_work_tracking_report_payload(  # noqa: PLR0913
     source: Mapping[str, object],
     *,
     generated_at: object = None,
-    static_fields: Optional[Mapping[str, object]] = None,
+    static_fields: Mapping[str, object] | None = None,
     str_fields: Sequence[str] = (),
     int_fields: Sequence[str] = (),
     float_fields: Sequence[str] = (),
     bool_fields: Sequence[str] = (),
     list_fields: Sequence[str] = (),
     mapping_fields: Sequence[str] = (),
-    input_source: Optional[Mapping[str, object]] = None,
-    input_static_fields: Optional[Mapping[str, object]] = None,
+    input_source: Mapping[str, object] | None = None,
+    input_static_fields: Mapping[str, object] | None = None,
     input_str_fields: Sequence[str] = (),
     input_int_fields: Sequence[str] = (),
     input_float_fields: Sequence[str] = (),
     input_bool_fields: Sequence[str] = (),
     input_list_fields: Sequence[str] = (),
     input_mapping_fields: Sequence[str] = (),
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Build one work-tracking report envelope from the shared reporting projection laws."""
     return build_report_payload(
         source,

@@ -10,9 +10,9 @@ Boundary: No registry mutation.
 # ============================================================================
 
 import time
+from collections.abc import Mapping
 from typing import TYPE_CHECKING
 from typing import Any
-from typing import Mapping
 
 from di_effect_core.compiler.core import ExecutionPlan
 from di_effect_core.computation.core import Computation

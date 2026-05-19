@@ -9,12 +9,9 @@ Exit codes:
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
 from di_effect_tooling.mcp.runtime.assembly.load import load_mcp_assembly
@@ -58,8 +55,8 @@ MCP_PROVIDER_SELECTION_BY_WORK_TRACKING_PROVIDER = {
 # ============================================================================
 
 
-def _collect_issues(root: Path) -> List[str]:
-    issues: List[str] = []
+def _collect_issues(root: Path) -> list[str]:
+    issues: list[str] = []
 
     allowed = tuple(str(item) for item in WORK_TRACKING_ALLOWED_PROVIDERS)
     adapter_only = tuple(str(item) for item in WORK_TRACKING_ADAPTER_ONLY_PROVIDERS)
@@ -94,12 +91,12 @@ def _collect_issues(root: Path) -> List[str]:
 
 def _validate_policy_contract(
     *,
-    allowed: Tuple[str, ...],
-    adapter_only: Tuple[str, ...],
+    allowed: tuple[str, ...],
+    adapter_only: tuple[str, ...],
     master: str,
-    expected_adapters: Tuple[str, ...],
+    expected_adapters: tuple[str, ...],
     default_provider: str,
-    issues: List[str],
+    issues: list[str],
 ) -> None:
     for provider in REQUIRED_CORE_PROVIDERS:
         if provider not in allowed:
@@ -126,10 +123,10 @@ def _validate_policy_contract(
 
 def _validate_provider_lock_behaviors(
     *,
-    allowed: Tuple[str, ...],
-    adapter_only: Tuple[str, ...],
+    allowed: tuple[str, ...],
+    adapter_only: tuple[str, ...],
     master: str,
-    issues: List[str],
+    issues: list[str],
 ) -> None:
     master_payload = resolve_control_plane_lock_status(
         master,
@@ -230,7 +227,7 @@ def _validate_provider_lock_behaviors(
             )
 
 
-def _validate_env_example_keys(*, root: Path, allowed: Tuple[str, ...], issues: List[str]) -> None:
+def _validate_env_example_keys(*, root: Path, allowed: tuple[str, ...], issues: list[str]) -> None:
     env_path = root / ENV_TOOLS_EXAMPLE_REL
     if not env_path.is_file():
         issues.append(f'missing env tools example file: {ENV_TOOLS_EXAMPLE_REL.as_posix()}')
@@ -249,14 +246,14 @@ def _validate_env_example_keys(*, root: Path, allowed: Tuple[str, ...], issues: 
 def _validate_mcp_profile_contract(
     *,
     root: Path,
-    allowed: Tuple[str, ...],
+    allowed: tuple[str, ...],
     default_provider: str,
-    issues: List[str],
+    issues: list[str],
 ) -> None:
     assembly = load_mcp_assembly(root=root)
     allowed_selection = set(allowed)
     allowed_selection.add('none')
-    selected_by_profile: Dict[str, str] = {}
+    selected_by_profile: dict[str, str] = {}
 
     for profile in assembly.contract_profiles:
         selection = assembly.profile_provider_selection(profile)
@@ -304,11 +301,11 @@ def _validate_mcp_profile_contract(
 
 def _required_contract_profile_selection(
     *,
-    allowed: Tuple[str, ...],
+    allowed: tuple[str, ...],
     default_provider: str,
-    issues: List[str],
-) -> Dict[str, Tuple[str, ...]]:
-    required: Dict[str, Tuple[str, ...]] = {}
+    issues: list[str],
+) -> dict[str, tuple[str, ...]]:
+    required: dict[str, tuple[str, ...]] = {}
     for provider in allowed:
         profile = WORK_TRACKING_MCP_PROFILE_BY_PROVIDER.get(provider)
         if profile is None:
@@ -334,8 +331,8 @@ def _required_contract_profile_selection(
 def _validate_default_mcp_profile_mapping(
     *,
     default_provider: str,
-    selected_by_profile: Dict[str, str],
-    issues: List[str],
+    selected_by_profile: dict[str, str],
+    issues: list[str],
 ) -> None:
     mapped_default_profile = WORK_TRACKING_MCP_PROFILE_BY_PROVIDER.get(default_provider)
     default_profile = str(WORK_TRACKING_DEFAULT_MCP_PROFILE)
@@ -359,9 +356,9 @@ def _validate_default_mcp_profile_mapping(
 
 def _validate_provider_profile_mapping(
     *,
-    allowed: Tuple[str, ...],
-    selected_by_profile: Dict[str, str],
-    issues: List[str],
+    allowed: tuple[str, ...],
+    selected_by_profile: dict[str, str],
+    issues: list[str],
 ) -> None:
     for provider, profile in WORK_TRACKING_MCP_PROFILE_BY_PROVIDER.items():
         if provider not in allowed:
@@ -383,8 +380,8 @@ def _expect_profile_selection_for_provider(
     *,
     provider: str,
     profile: str,
-    selected_by_profile: Dict[str, str],
-    issues: List[str],
+    selected_by_profile: dict[str, str],
+    issues: list[str],
     context: str,
 ) -> None:
     expected_selection = MCP_PROVIDER_SELECTION_BY_WORK_TRACKING_PROVIDER.get(provider)
@@ -405,7 +402,7 @@ def _expect_profile_selection_for_provider(
         )
 
 
-def _expected_adapter_providers(*, master: str, allowed: Tuple[str, ...]) -> Tuple[str, ...]:
+def _expected_adapter_providers(*, master: str, allowed: tuple[str, ...]) -> tuple[str, ...]:
     values = []
     for provider in PRIMARY_TRACKER_PROVIDERS:
         if provider != master and provider in allowed:
@@ -417,7 +414,7 @@ def _expect_bool(
     payload: Mapping[str, object],
     key: str,
     expected: bool,
-    issues: List[str],
+    issues: list[str],
     *,
     context: str,
 ) -> None:
@@ -426,7 +423,7 @@ def _expect_bool(
         issues.append(f'{context} expected {key}={expected} but got {value}')
 
 
-def _violations(payload: Mapping[str, object]) -> List[str]:
+def _violations(payload: Mapping[str, object]) -> list[str]:
     raw = payload.get('violations')
     if not isinstance(raw, list):
         return []
@@ -435,7 +432,7 @@ def _violations(payload: Mapping[str, object]) -> List[str]:
 
 def _expect_empty_violations(
     payload: Mapping[str, object],
-    issues: List[str],
+    issues: list[str],
     *,
     context: str,
 ) -> None:
@@ -449,10 +446,10 @@ def _expect_empty_violations(
         )
 
 
-def _summary_rows(_root: Path) -> Sequence[Tuple[str, object]]:
+def _summary_rows(_root: Path) -> Sequence[tuple[str, object]]:
     allowed = tuple(str(item) for item in WORK_TRACKING_ALLOWED_PROVIDERS)
     adapter_only = tuple(str(item) for item in WORK_TRACKING_ADAPTER_ONLY_PROVIDERS)
-    rows: List[Tuple[str, object]] = [
+    rows: list[tuple[str, object]] = [
         ('Master provider', single_master_provider()),
         ('Allowed providers', len(allowed)),
     ]
@@ -462,7 +459,7 @@ def _summary_rows(_root: Path) -> Sequence[Tuple[str, object]]:
 
 
 # ============================================================================
-# Module State
+# Main
 # ============================================================================
 
 main = RootIssueCheck(

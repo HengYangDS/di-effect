@@ -4,8 +4,8 @@
 # Imports
 # ============================================================================
 
+from datetime import UTC
 from datetime import datetime
-from datetime import timezone
 
 from di_effect_contracts.repo.events.lease import LEASE_ACQUIRE_EVENT_TYPE
 from di_effect_contracts.repo.events.rows import event_has
@@ -40,7 +40,7 @@ def test_event_rows_normalize_chronicle_payload_fields() -> None:
     assert event_text(row, 'agent') == 'agent-a'
     assert event_text(row, 'ts') == '2099-01-02T03:04:05Z'
     assert event_timestamp_token(row) == '2099-01-02T03:04:05Z'
-    assert event_timestamp(row) == datetime(2099, 1, 2, 3, 4, 5, tzinfo=timezone.utc)
+    assert event_timestamp(row) == datetime(2099, 1, 2, 3, 4, 5, tzinfo=UTC)
 
 
 def test_event_rows_force_lease_acquire_status_to_now() -> None:

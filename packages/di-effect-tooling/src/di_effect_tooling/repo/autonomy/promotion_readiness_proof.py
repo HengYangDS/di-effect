@@ -10,12 +10,9 @@ execution, rollback, or OpenSpec mutation.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Sequence
-from typing import Tuple
 from typing import cast
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
@@ -118,7 +115,7 @@ def _proof_artifact_path(root: Path) -> Path:
     return root / PROMOTION_READINESS_PROOF_REF
 
 
-def _proof_payload(payload: Mapping[str, object], *, command_text: str) -> Dict[str, object]:
+def _proof_payload(payload: Mapping[str, object], *, command_text: str) -> dict[str, object]:
     workspace = _mapping(payload.get('workspace'))
     gate_results = [_proof_gate_row(row) for row in _sequence(payload.get('gate_results'))]
     blocking_gates = [str(row) for row in _sequence(payload.get('blocking_gates'))]
@@ -160,9 +157,9 @@ def _proof_payload(payload: Mapping[str, object], *, command_text: str) -> Dict[
     }
 
 
-def _proof_gate_row(value: object) -> Dict[str, object]:
+def _proof_gate_row(value: object) -> dict[str, object]:
     row = _mapping(value)
-    result: Dict[str, object] = {
+    result: dict[str, object] = {
         'gate_id': str(row.get('gate_id') or ''),
         'status': str(row.get('status') or 'unknown'),
         'failure_class': str(row.get('failure_class') or ''),
@@ -220,8 +217,8 @@ def _latest_proof_ref_from_payload(
 def _proof_staleness_reasons(
     proof: Mapping[str, object],
     payload: Mapping[str, object],
-) -> Tuple[str, ...]:
-    reasons: List[str] = []
+) -> tuple[str, ...]:
+    reasons: list[str] = []
     proof_workspace = _mapping(proof.get('workspace'))
     payload_workspace = _mapping(payload.get('workspace'))
     for field in ('stage', 'primary_root', 'promotion_root'):

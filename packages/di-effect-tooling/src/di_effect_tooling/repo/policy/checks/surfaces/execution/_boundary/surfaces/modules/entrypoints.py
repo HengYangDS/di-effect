@@ -12,14 +12,10 @@ Boundary: repository inspection only; no command execution or terminal emission.
 
 import ast
 import re
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 from typing import cast
 from xml.etree import ElementTree as StdlibElementTree
 
@@ -55,17 +51,17 @@ _GUIDANCE_MODULE_RE = re.compile(
     r'python -m ((?:[A-Za-z_][A-Za-z0-9_]*\.)*[A-Za-z_][A-Za-z0-9_]*)(?![A-Za-z0-9_.<])'
 )
 _CALLSITE_PREVIEW_LIMIT = 2
-_Callsite = Tuple[str, int, str]
-_ModuleReference = Tuple[str, _Callsite]
+_Callsite = tuple[str, int, str]
+_ModuleReference = tuple[str, _Callsite]
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def collect_module_execution_entrypoint_issues(root: Path) -> List[str]:
+def collect_module_execution_entrypoint_issues(root: Path) -> list[str]:
     """Collect repo-owned module targets that are invoked via ``python -m`` but not executable."""
-    issues: List[str] = []
+    issues: list[str] = []
     for module_name, callsites in _collect_module_references(root).items():
         if _is_repo_owned_module_name(module_name) and _has_command_builder_callsite(callsites):
             issues.append(_format_command_builder_issue(module_name, callsites))
@@ -127,8 +123,8 @@ def _is_main_guard(node: ast.AST) -> bool:
     return (_is_name(left) and _is_main(right)) or (_is_name(right) and _is_main(left))
 
 
-def _collect_module_references(root: Path) -> Dict[str, Tuple[_Callsite, ...]]:
-    findings: Dict[str, List[_Callsite]] = {}
+def _collect_module_references(root: Path) -> dict[str, tuple[_Callsite, ...]]:
+    findings: dict[str, list[_Callsite]] = {}
     for module_name, callsite in _iter_python_surface_module_references(root):
         _record_module_reference(findings, module_name, callsite)
     for module_name, callsite in _iter_operational_surface_module_references(root):
@@ -140,7 +136,7 @@ def _collect_module_references(root: Path) -> Dict[str, Tuple[_Callsite, ...]]:
 
 
 def _record_module_reference(
-    findings: Dict[str, List[_Callsite]],
+    findings: dict[str, list[_Callsite]],
     module_name: str,
     callsite: _Callsite,
 ) -> None:
@@ -182,23 +178,23 @@ def _iter_operational_surface_module_references(root: Path) -> Iterable[_ModuleR
         yield from _iter_run_configuration_module_references(root, path)
 
 
-def _parse_python(path: Path) -> Optional[ast.Module]:
+def _parse_python(path: Path) -> ast.Module | None:
     try:
         return ast.parse(read_text(path, encoding='utf-8'), filename=path.as_posix())
     except (FileNotFoundError, SyntaxError):
         return None
 
 
-def _iter_module_references(tree: ast.AST) -> Iterable[Tuple[int, str, str]]:
-    findings: List[Tuple[int, str, str]] = []
+def _iter_module_references(tree: ast.AST) -> Iterable[tuple[int, str, str]]:
+    findings: list[tuple[int, str, str]] = []
     findings.extend(_iter_builder_module_references(tree))
     findings.extend(_iter_command_array_module_references(tree))
     findings.extend(_iter_guidance_module_references(tree))
     return tuple(dict.fromkeys(findings))
 
 
-def _iter_builder_module_references(tree: ast.AST) -> Iterable[Tuple[int, str, str]]:
-    findings: List[Tuple[int, str, str]] = []
+def _iter_builder_module_references(tree: ast.AST) -> Iterable[tuple[int, str, str]]:
+    findings: list[tuple[int, str, str]] = []
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
             continue
@@ -213,8 +209,8 @@ def _iter_builder_module_references(tree: ast.AST) -> Iterable[Tuple[int, str, s
     return tuple(findings)
 
 
-def _iter_command_array_module_references(tree: ast.AST) -> Iterable[Tuple[int, str, str]]:
-    findings: List[Tuple[int, str, str]] = []
+def _iter_command_array_module_references(tree: ast.AST) -> Iterable[tuple[int, str, str]]:
+    findings: list[tuple[int, str, str]] = []
     for node in ast.walk(tree):
         if not isinstance(node, (ast.List, ast.Tuple)):
             continue
@@ -237,8 +233,8 @@ def _iter_command_array_module_references(tree: ast.AST) -> Iterable[Tuple[int, 
     return tuple(findings)
 
 
-def _iter_guidance_module_references(tree: ast.AST) -> Iterable[Tuple[int, str, str]]:
-    findings: List[Tuple[int, str, str]] = []
+def _iter_guidance_module_references(tree: ast.AST) -> Iterable[tuple[int, str, str]]:
+    findings: list[tuple[int, str, str]] = []
     for node in ast.walk(tree):
         text = string_literal_value(node)
         if text is None:
@@ -256,7 +252,7 @@ def _call_name(node: ast.AST) -> str:
     return ''
 
 
-def _literal_string(node: ast.AST) -> Optional[str]:
+def _literal_string(node: ast.AST) -> str | None:
     value = string_literal_value(node)
     if value is None:
         return None
@@ -273,7 +269,7 @@ def _looks_like_python_token(node: ast.AST) -> bool:
         name = node.id.strip().lower()
         return 'python' in name
     if isinstance(node, ast.Attribute):
-        parts: List[str] = []
+        parts: list[str] = []
         current: ast.AST = node
         while isinstance(current, ast.Attribute):
             parts.append(current.attr.strip().lower())
@@ -289,10 +285,10 @@ def _collect_globbed_paths(
     root: Path,
     *,
     patterns: Sequence[str],
-    suffix: Optional[str] = None,
+    suffix: str | None = None,
     include_directories: bool = False,
 ) -> Sequence[Path]:
-    found: List[Path] = []
+    found: list[Path] = []
     seen = set()
     for pattern in patterns:
         for path in root.glob(pattern):
@@ -318,7 +314,7 @@ def _collect_globbed_paths(
 def _expand_glob_candidate(
     path: Path,
     *,
-    suffix: Optional[str],
+    suffix: str | None,
     include_directories: bool,
 ) -> Sequence[Path]:
     if suffix is None:
@@ -370,7 +366,7 @@ def _iter_text_surface_module_references(
     if not path.is_file():
         return ()
     rel_path = path.relative_to(root).as_posix()
-    findings: List[_ModuleReference] = []
+    findings: list[_ModuleReference] = []
     for line_no, raw_line in enumerate(read_lines(path, encoding='utf-8'), start=1):
         stripped = raw_line.strip()
         if not stripped or stripped.startswith('#'):
@@ -388,7 +384,7 @@ def _iter_run_configuration_module_references(root: Path, path: Path) -> Iterabl
         return ()
 
     rel_path = path.relative_to(root).as_posix()
-    findings: List[_ModuleReference] = []
+    findings: list[_ModuleReference] = []
     for configuration in root_element.iter('configuration'):
         module_name = _extract_run_configuration_module_name(configuration)
         if module_name is None:
@@ -403,7 +399,7 @@ def _iter_run_configuration_module_references(root: Path, path: Path) -> Iterabl
 
 def _extract_run_configuration_module_name(
     configuration: StdlibElementTree.Element,
-) -> Optional[str]:
+) -> str | None:
     options = {
         str(option.get('name') or '').strip(): str(option.get('value') or '').strip()
         for option in configuration.findall('option')
@@ -422,7 +418,7 @@ def _find_text_line_number(text: str, token: str) -> int:
     return text.count('\n', 0, index) + 1
 
 
-def _resolve_repo_module_path(root: Path, module_name: str) -> Optional[Path]:
+def _resolve_repo_module_path(root: Path, module_name: str) -> Path | None:
     module_parts = Path(*module_name.split('.'))
     packages_root = root / 'packages'
     if not packages_root.is_dir():

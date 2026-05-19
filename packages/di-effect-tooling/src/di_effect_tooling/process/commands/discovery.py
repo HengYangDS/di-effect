@@ -12,14 +12,10 @@ Boundary: resolution only; command execution and human-facing reporting stay in 
 import os
 import shutil
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from typing import Literal
 from typing import overload
-
-from typing_extensions import Literal
 
 from di_effect_stdlib.io.paths import format_path
 from di_effect_tooling.cli.reporting.presentation import section_payload
@@ -35,7 +31,7 @@ def resolve_config_path(
     *,
     root: Path,
     label: str = 'Config',
-) -> Optional[Path]:
+) -> Path | None:
     """Resolve a config file path and report when missing."""
     config_file = Path(path).resolve()
     if config_file.exists():
@@ -47,7 +43,7 @@ def resolve_config_path(
     return None
 
 
-def require_executable(name: str, *, install_hint: str) -> Optional[str]:
+def require_executable(name: str, *, install_hint: str) -> str | None:
     """Return the executable path or emit an install hint."""
     executable = find_executable(name)
     if executable:
@@ -60,12 +56,12 @@ def require_executable(name: str, *, install_hint: str) -> Optional[str]:
     return None
 
 
-def find_executable(name: str) -> Optional[str]:
+def find_executable(name: str) -> str | None:
     """Return the executable path or ``None`` when missing."""
     return shutil.which(name) or _find_interpreter_sibling_executable(name)
 
 
-def resolve_windows_powershell_host(*, required: bool = True) -> Optional[str]:
+def resolve_windows_powershell_host(*, required: bool = True) -> str | None:
     """Return the preferred PowerShell host available on PATH."""
     for candidate in ('pwsh', 'powershell', 'powershell.exe'):
         resolved = find_executable(candidate)
@@ -81,7 +77,7 @@ def resolve_windows_powershell_host(*, required: bool = True) -> Optional[str]:
 def resolve_local_openspec_command(
     *,
     strict_powershell_host: bool = False,
-) -> Optional[List[str]]:
+) -> list[str] | None:
     """Resolve the local OpenSpec CLI command for the current host."""
     for candidate in ('openspec.cmd', 'openspec.exe', 'openspec'):
         resolved = find_executable(candidate)
@@ -101,7 +97,7 @@ def resolve_local_openspec_command(
     return None
 
 
-def resolve_openspec_command(*, strict_powershell_host: bool = False) -> List[str]:
+def resolve_openspec_command(*, strict_powershell_host: bool = False) -> list[str]:
     """Resolve the preferred OpenSpec CLI command for the current host."""
     resolved = resolve_local_openspec_command(strict_powershell_host=strict_powershell_host)
     if resolved is not None:
@@ -125,7 +121,7 @@ def resolve_openspec_command(*, strict_powershell_host: bool = False) -> List[st
 def build_npx_command(
     package: str,
     *,
-    exec_name: Optional[str] = None,
+    exec_name: str | None = None,
 ) -> Sequence[str]:
     """Build an npx-backed command without requiring the executable during planning."""
     if exec_name:
@@ -142,7 +138,7 @@ def build_npx_command(
 def resolve_npx_command(
     package: str,
     *,
-    exec_name: Optional[str] = ...,
+    exec_name: str | None = ...,
     install_hint: str,
     required: Literal[True] = ...,
 ) -> Sequence[str]:
@@ -153,20 +149,20 @@ def resolve_npx_command(
 def resolve_npx_command(
     package: str,
     *,
-    exec_name: Optional[str] = ...,
+    exec_name: str | None = ...,
     install_hint: str,
     required: Literal[False],
-) -> Optional[Sequence[str]]:
+) -> Sequence[str] | None:
     """Resolve an optional npx-backed command."""
 
 
 def resolve_npx_command(
     package: str,
     *,
-    exec_name: Optional[str] = None,
+    exec_name: str | None = None,
     install_hint: str,
     required: bool = True,
-) -> Optional[Sequence[str]]:
+) -> Sequence[str] | None:
     """Resolve an npx command for a package."""
     if exec_name:
         executable = shutil.which(exec_name)
@@ -196,8 +192,8 @@ def resolve_npx_command(
 def _emit_process_issue_report(
     title: str,
     *,
-    rows: Sequence[Tuple[str, object]],
-    hint: Optional[str] = None,
+    rows: Sequence[tuple[str, object]],
+    hint: str | None = None,
 ) -> None:
     sections = [
         section_payload('Summary', rows=rows),
@@ -211,7 +207,7 @@ def _emit_process_issue_report(
     )
 
 
-def _find_interpreter_sibling_executable(name: str) -> Optional[str]:
+def _find_interpreter_sibling_executable(name: str) -> str | None:
     executable_name = str(name or '').strip()
     if not executable_name:
         return None
@@ -231,7 +227,7 @@ def _find_interpreter_sibling_executable(name: str) -> Optional[str]:
     return None
 
 
-def _interpreter_sibling_candidate_names(name: str) -> Tuple[str, ...]:
+def _interpreter_sibling_candidate_names(name: str) -> tuple[str, ...]:
     candidates = [name]
     lowered = name.lower()
     if os.name == 'nt' and not lowered.endswith(('.exe', '.cmd', '.bat', '.com')):

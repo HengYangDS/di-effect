@@ -9,9 +9,7 @@ Boundary: CLI option binding and host-env delegation only; surface aggregation a
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Optional
-from typing import Sequence
+from collections.abc import Sequence
 
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.checks.report import emit_check_success
@@ -61,8 +59,8 @@ app = typer.Typer(
 @app.command()
 def run(
     ctx: typer.Context,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the OpenSpec change-completeness check."""
@@ -158,8 +156,8 @@ def _run(args: object) -> int:
         emit_check_skip('OpenSpec change completeness', reason='no active change folders found')
         return 0
 
-    all_errors: List[str] = []
-    all_warnings: List[str] = []
+    all_errors: list[str] = []
+    all_warnings: list[str] = []
     all_routing_entries = []
 
     for aggregate in aggregates:

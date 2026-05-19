@@ -11,15 +11,13 @@ Boundary: strict loading only; scalar coercion lives in sibling modules.
 
 import importlib.util
 import os
+from collections.abc import Callable
 from copy import deepcopy
 from functools import lru_cache
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Optional
-from typing import Tuple
 from typing import TypeVar
 
+from di_effect_foundation.runtime.cache import cache
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_stdlib.config.loaders.formats.toml import parse_toml_mapping
 from di_effect_tooling.package_resources import read_package_resource_text
@@ -45,7 +43,7 @@ def load_toml_policy_strict(
     *,
     env_key: str,
     default_rel: Path,
-    open_list_paths: Tuple[Tuple[str, ...], ...] = (),
+    open_list_paths: tuple[tuple[str, ...], ...] = (),
 ) -> dict:
     """Load strict policy payload from default config and optional env override."""
     default_path = resolve_default_policy_path(default_rel=default_rel)
@@ -83,13 +81,13 @@ def load_toml_policy_strict(
     return merged_payload
 
 
-def apply_toml_policy(
-    apply_payload: Callable[[dict], _PolicyT],
+def apply_toml_policy[PolicyT](
+    apply_payload: Callable[[dict], PolicyT],
     env_key: str,
     default_rel: Path,
     *,
-    open_list_paths: Tuple[Tuple[str, ...], ...] = (),
-) -> _PolicyT:
+    open_list_paths: tuple[tuple[str, ...], ...] = (),
+) -> PolicyT:
     """Load one strict TOML policy and project it through a module-owned parser."""
     return apply_payload(
         load_toml_policy_strict(
@@ -101,14 +99,14 @@ def apply_toml_policy(
 
 
 def toml_policy_values(
-    apply_payload: Callable[[Dict[str, object], dict], object],
+    apply_payload: Callable[[dict[str, object], dict], object],
     env_key: str,
     default_rel: Path,
     *,
-    open_list_paths: Tuple[Tuple[str, ...], ...] = (),
-) -> Dict[str, object]:
+    open_list_paths: tuple[tuple[str, ...], ...] = (),
+) -> dict[str, object]:
     """Load one strict TOML policy into a fresh string-keyed value namespace."""
-    values: Dict[str, object] = {}
+    values: dict[str, object] = {}
     apply_payload(
         values,
         load_toml_policy_strict(
@@ -120,15 +118,15 @@ def toml_policy_values(
     return values
 
 
-def load_parsed_toml_policy(
+def load_parsed_toml_policy[PolicyT](
     *,
-    root: Optional[Path],
+    root: Path | None,
     env_key: str,
     default_rel: Path,
-    parse_policy: Callable[[dict], _PolicyT],
+    parse_policy: Callable[[dict], PolicyT],
     error_label: str,
-    open_list_paths: Tuple[Tuple[str, ...], ...] = (),
-) -> _PolicyT:
+    open_list_paths: tuple[tuple[str, ...], ...] = (),
+) -> PolicyT:
     """Load, cache, and parse one TOML policy into a typed object."""
     if root is None:
         return _load_default_parsed_toml_policy(
@@ -149,13 +147,12 @@ def load_parsed_toml_policy(
 def load_toml_pkgdata_profile_strict(
     *,
     package: str,
-    pkgdata_rel: Tuple[str, ...],
+    pkgdata_rel: tuple[str, ...],
     default_rel: Path,
-    env_key: Optional[str] = None,
-    open_list_paths: Tuple[Tuple[str, ...], ...] = (),
-    normalize_override_payload: Optional[
-        Callable[[Dict[object, object]], Dict[object, object]]
-    ] = None,
+    env_key: str | None = None,
+    open_list_paths: tuple[tuple[str, ...], ...] = (),
+    normalize_override_payload: Callable[[dict[object, object]], dict[object, object]]
+    | None = None,
 ) -> dict:
     """Load one layered TOML profile from pkgdata baseline plus optional repo override."""
     try:
@@ -169,7 +166,7 @@ def load_toml_pkgdata_profile_strict(
             override_path = Path(raw).expanduser()
             if not override_path.is_absolute():
                 override_path = Path.cwd().resolve() / override_path
-            override_payload: Dict[object, object] = _load_toml_mapping_strict(
+            override_payload: dict[object, object] = _load_toml_mapping_strict(
                 override_path.resolve(),
                 label=f'override profile from {env_key}',
             )
@@ -202,7 +199,7 @@ def load_toml_pkgdata_profile_strict(
     return merged_payload
 
 
-def stabilize_current_module_spec(namespace: Dict[str, object]) -> None:
+def stabilize_current_module_spec(namespace: dict[str, object]) -> None:
     """Ensure the current module advertises a reloadable spec keyed by ``__name__``."""
     module_name = str(namespace.get('__name__') or '').strip()
     module_file = str(namespace.get('__file__') or '').strip()
@@ -221,18 +218,18 @@ def stabilize_current_module_spec(namespace: Dict[str, object]) -> None:
 
 
 def bind_lazy_policy_attributes(
-    namespace: Dict[str, object],
+    namespace: dict[str, object],
     *,
-    names: Tuple[str, ...],
-    values_loader: Callable[[], Dict[str, object]],
-) -> Callable[[], Dict[str, object]]:
+    names: tuple[str, ...],
+    values_loader: Callable[[], dict[str, object]],
+) -> Callable[[], dict[str, object]]:
     """Bind lazy policy module attributes through one shared module protocol."""
     attribute_names = tuple(names)
     for attribute_name in attribute_names:
         namespace.pop(attribute_name, None)
 
     @lru_cache(maxsize=1)
-    def _default_policy_values() -> Dict[str, object]:
+    def _default_policy_values() -> dict[str, object]:
         stabilize_current_module_spec(namespace)
         return dict(values_loader())
 
@@ -253,17 +250,17 @@ def bind_lazy_policy_attributes(
 
 
 def bind_lazy_toml_policy_attributes(
-    namespace: Dict[str, object],
+    namespace: dict[str, object],
     *,
-    names: Tuple[str, ...],
+    names: tuple[str, ...],
     env_key: str,
     default_rel: Path,
-    apply_payload: Callable[[Dict[str, object], dict], None],
-    open_list_paths: Tuple[Tuple[str, ...], ...] = (),
-) -> Callable[[], Dict[str, object]]:
+    apply_payload: Callable[[dict[str, object], dict], None],
+    open_list_paths: tuple[tuple[str, ...], ...] = (),
+) -> Callable[[], dict[str, object]]:
     """Bind lazy attributes loaded from one strict TOML policy file."""
 
-    def _load_policy_values() -> Dict[str, object]:
+    def _load_policy_values() -> dict[str, object]:
         return toml_policy_values(
             apply_payload,
             env_key,
@@ -283,15 +280,15 @@ def bind_lazy_toml_policy_attributes(
 # ============================================================================
 
 
-@lru_cache(maxsize=None)
-def _load_default_parsed_toml_policy(
+@cache
+def _load_default_parsed_toml_policy[PolicyT](
     *,
     env_key: str,
     default_rel: Path,
-    parse_policy: Callable[[dict], _PolicyT],
-    open_list_paths: Tuple[Tuple[str, ...], ...],
+    parse_policy: Callable[[dict], PolicyT],
+    open_list_paths: tuple[tuple[str, ...], ...],
     override_token: str,
-) -> _PolicyT:
+) -> PolicyT:
     _ = override_token
     payload = load_toml_policy_strict(
         env_key=env_key,
@@ -301,14 +298,14 @@ def _load_default_parsed_toml_policy(
     return parse_policy(payload)
 
 
-@lru_cache(maxsize=None)
-def _load_root_parsed_toml_policy(
+@cache
+def _load_root_parsed_toml_policy[PolicyT](
     *,
     root: Path,
     default_rel: Path,
-    parse_policy: Callable[[dict], _PolicyT],
+    parse_policy: Callable[[dict], PolicyT],
     error_label: str,
-) -> _PolicyT:
+) -> PolicyT:
     policy_path = root / default_rel
     try:
         payload = load_toml_mapping(policy_path, encoding='utf-8')
@@ -331,7 +328,7 @@ def _load_toml_mapping_strict(path: Path, *, label: str) -> dict:
         raise ValueError(f'{label} is invalid TOML: {path}') from exc
 
 
-def _load_toml_pkgdata_strict(*, package: str, rel_parts: Tuple[str, ...], label: str) -> dict:
+def _load_toml_pkgdata_strict(*, package: str, rel_parts: tuple[str, ...], label: str) -> dict:
     resource_id = render_package_resource_id(package, rel_parts)
     try:
         content = read_package_resource_text(

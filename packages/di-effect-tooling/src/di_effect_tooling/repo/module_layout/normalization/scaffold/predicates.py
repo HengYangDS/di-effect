@@ -10,10 +10,6 @@ Boundary: node-shape inspection only; section decisions stay in sibling modules.
 # ============================================================================
 
 import ast
-from typing import List
-from typing import Optional
-from typing import Tuple
-from typing import Union
 
 from di_effect_tooling.repo.module_layout.rules.bootstrap import top_level_call_name
 from di_effect_tooling.repo.module_layout.rules.definitions import _is_constant_style_name
@@ -23,7 +19,7 @@ from di_effect_tooling.repo.module_layout.rules.definitions import _is_constant_
 # ============================================================================
 
 
-def _decorator_name(node: ast.AST) -> Optional[str]:
+def _decorator_name(node: ast.AST) -> str | None:
     if isinstance(node, ast.Name):
         return node.id
     if isinstance(node, ast.Attribute):
@@ -34,8 +30,8 @@ def _decorator_name(node: ast.AST) -> Optional[str]:
     return None
 
 
-def _assignment_target_names(node: ast.AST) -> Tuple[str, ...]:
-    names: List[str] = []
+def _assignment_target_names(node: ast.AST) -> tuple[str, ...]:
+    names: list[str] = []
     if isinstance(node, ast.Assign):
         for target in node.targets:
             if isinstance(target, ast.Name):
@@ -81,7 +77,7 @@ def _is_cli_assignment(node: ast.AST) -> bool:
     return any(name.endswith(('_OPTION', '_ARGUMENT')) for name in target_names)
 
 
-def _assignment_value(node: Union[ast.Assign, ast.AnnAssign]) -> Optional[ast.AST]:
+def _assignment_value(node: ast.Assign | ast.AnnAssign) -> ast.AST | None:
     value = node.value
     return value if isinstance(value, ast.AST) else None
 
@@ -141,14 +137,14 @@ def _is_main_surface(node: ast.AST) -> bool:
     return 'main' in _assignment_target_names(node)
 
 
-def _is_pre_definition_node(node: ast.AST, first_def_line: Optional[int]) -> bool:
+def _is_pre_definition_node(node: ast.AST, first_def_line: int | None) -> bool:
     lineno = getattr(node, 'lineno', None)
     if lineno is None or first_def_line is None:
         return first_def_line is None
     return lineno < first_def_line
 
 
-def _call_name(value: ast.AST) -> Optional[str]:
+def _call_name(value: ast.AST) -> str | None:
     if not isinstance(value, ast.Call):
         return None
     return top_level_call_name(value.func)

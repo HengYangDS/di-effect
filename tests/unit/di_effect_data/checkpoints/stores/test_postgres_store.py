@@ -4,10 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Optional
-from typing import Tuple
-
 import pytest
 
 from di_effect_data.checkpoints.stores.postgres import PostgresCheckpointStore
@@ -18,11 +14,11 @@ from di_effect_data.checkpoints.stores.postgres import PostgresCheckpointStore
 
 
 class _FakeCursor:
-    def __init__(self, store: Dict[str, object]) -> None:
+    def __init__(self, store: dict[str, object]) -> None:
         self._store = store
-        self._result: Optional[Tuple[object]] = None
+        self._result: tuple[object] | None = None
 
-    def execute(self, query: str, params: Optional[Tuple[object, ...]] = None) -> None:
+    def execute(self, query: str, params: tuple[object, ...] | None = None) -> None:
         normalized = query.strip().lower()
         if params is None:
             return
@@ -36,7 +32,7 @@ class _FakeCursor:
             payload = params[1]
             self._store[key] = payload
 
-    def fetchone(self) -> Optional[Tuple[object]]:
+    def fetchone(self) -> tuple[object] | None:
         return self._result
 
     def close(self) -> None:
@@ -45,7 +41,7 @@ class _FakeCursor:
 
 class _FakeConnection:
     def __init__(self) -> None:
-        self._store: Dict[str, object] = {}
+        self._store: dict[str, object] = {}
         self.commits = 0
 
     def cursor(self) -> _FakeCursor:
@@ -58,11 +54,11 @@ class _FakeConnection:
 class _NoCloseCursor:
     close = None
 
-    def __init__(self, store: Dict[str, object]) -> None:
+    def __init__(self, store: dict[str, object]) -> None:
         self._store = store
-        self._result: Optional[Tuple[object]] = None
+        self._result: tuple[object] | None = None
 
-    def execute(self, query: str, params: Optional[Tuple[object, ...]] = None) -> None:
+    def execute(self, query: str, params: tuple[object, ...] | None = None) -> None:
         normalized = query.strip().lower()
         if params is None:
             return
@@ -76,13 +72,13 @@ class _NoCloseCursor:
             payload = params[1]
             self._store[key] = payload
 
-    def fetchone(self) -> Optional[Tuple[object]]:
+    def fetchone(self) -> tuple[object] | None:
         return self._result
 
 
 class _NoCommitConnection:
     def __init__(self) -> None:
-        self._store: Dict[str, object] = {}
+        self._store: dict[str, object] = {}
 
     def cursor(self) -> _NoCloseCursor:
         return _NoCloseCursor(self._store)
@@ -114,21 +110,21 @@ def test_postgres_checkpoint_store_rejects_invalid_table() -> None:
 
 def test_postgres_checkpoint_store_load_missing_and_mapping_payload() -> None:
     class _Cursor:
-        def __init__(self, row: Optional[Tuple[object]]) -> None:
+        def __init__(self, row: tuple[object] | None) -> None:
             self._row = row
 
-        def execute(self, query: str, params: Optional[Tuple[object, ...]] = None) -> None:
+        def execute(self, query: str, params: tuple[object, ...] | None = None) -> None:
             del query
             del params
 
-        def fetchone(self) -> Optional[Tuple[object]]:
+        def fetchone(self) -> tuple[object] | None:
             return self._row
 
         def close(self) -> None:
             return None
 
     class _Conn:
-        def __init__(self, row: Optional[Tuple[object]]) -> None:
+        def __init__(self, row: tuple[object] | None) -> None:
             self._row = row
 
         def cursor(self) -> _Cursor:
@@ -144,11 +140,11 @@ def test_postgres_checkpoint_store_load_missing_and_mapping_payload() -> None:
 
 def test_postgres_checkpoint_store_load_none_payload() -> None:
     class _Cursor:
-        def execute(self, query: str, params: Optional[Tuple[object, ...]] = None) -> None:
+        def execute(self, query: str, params: tuple[object, ...] | None = None) -> None:
             del query
             del params
 
-        def fetchone(self) -> Tuple[None]:
+        def fetchone(self) -> tuple[None]:
             return (None,)
 
         def close(self) -> None:
@@ -172,11 +168,11 @@ def test_postgres_checkpoint_store_load_none_payload() -> None:
 )
 def test_postgres_checkpoint_store_load_bytes_payload(payload: object) -> None:
     class _Cursor:
-        def execute(self, query: str, params: Optional[Tuple[object, ...]] = None) -> None:
+        def execute(self, query: str, params: tuple[object, ...] | None = None) -> None:
             del query
             del params
 
-        def fetchone(self) -> Tuple[object]:
+        def fetchone(self) -> tuple[object]:
             return (payload,)
 
         def close(self) -> None:
@@ -192,11 +188,11 @@ def test_postgres_checkpoint_store_load_bytes_payload(payload: object) -> None:
 
 def test_postgres_checkpoint_store_rejects_non_mapping_payload() -> None:
     class _Cursor:
-        def execute(self, query: str, params: Optional[Tuple[object, ...]] = None) -> None:
+        def execute(self, query: str, params: tuple[object, ...] | None = None) -> None:
             del query
             del params
 
-        def fetchone(self) -> Tuple[str]:
+        def fetchone(self) -> tuple[str]:
             return ('[1, 2]',)
 
         def close(self) -> None:

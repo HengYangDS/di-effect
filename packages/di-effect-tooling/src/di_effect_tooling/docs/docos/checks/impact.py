@@ -6,12 +6,9 @@
 
 import ast
 import re
+from collections.abc import Callable
 from datetime import date
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.docs.docos.runtime.history import resolve_last_modified_resolver
@@ -20,7 +17,7 @@ from di_effect_tooling.docs.docos.runtime.history import resolve_last_modified_r
 # Types and Constants
 # ============================================================================
 
-LastModifiedResolver = Callable[[str, Path], Optional[date]]
+LastModifiedResolver = Callable[[str, Path], date | None]
 _AFFECTED_RE = re.compile(r'^affected_doc_ids:\s*(.+?)\s*$', re.M)
 
 # ============================================================================
@@ -32,11 +29,11 @@ def check_doc_impact(
     *,
     root: Path,
     changes_dir: str = 'openspec/changes',
-    last_modified_resolver: Optional[LastModifiedResolver] = None,
-) -> Dict[str, object]:
+    last_modified_resolver: LastModifiedResolver | None = None,
+) -> dict[str, object]:
     """Validate that OpenSpec affected docs are present and newer than their proposals."""
     resolver = resolve_last_modified_resolver(last_modified_resolver)
-    violations: List[str] = []
+    violations: list[str] = []
     checked = 0
     for proposal in sorted((root / changes_dir).glob('*/proposal.md')):
         proposal_rel = proposal.relative_to(root).as_posix()
@@ -62,7 +59,7 @@ def check_doc_impact(
 # ============================================================================
 
 
-def _affected_doc_ids(proposal: Path) -> List[str]:
+def _affected_doc_ids(proposal: Path) -> list[str]:
     content = read_text(proposal, encoding='utf-8')
     match = _AFFECTED_RE.search(content)
     if match is None:

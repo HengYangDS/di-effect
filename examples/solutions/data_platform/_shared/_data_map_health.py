@@ -4,11 +4,10 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import MutableMapping
 from pathlib import Path
-from typing import Iterable
-from typing import Mapping
-from typing import MutableMapping
-from typing import Optional
 
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
 
@@ -50,7 +49,7 @@ def apply_health_template(
     snapshot: MutableMapping[str, object],
     dataset: str,
     *,
-    sla: Optional[Mapping[str, object]] = None,
+    sla: Mapping[str, object] | None = None,
 ) -> MutableMapping[str, object]:
     """Apply health metadata to a data map snapshot."""
     if not isinstance(snapshot, MutableMapping):
@@ -91,15 +90,13 @@ def write_data_map_snapshot(path: Path, snapshot: Mapping[str, object]) -> Path:
 # ============================================================================
 
 
-def _build_health_entry(
-    dataset_id: str, sla: Optional[Mapping[str, object]]
-) -> Mapping[str, object]:
+def _build_health_entry(dataset_id: str, sla: Mapping[str, object] | None) -> Mapping[str, object]:
     """Build a health entry payload for a dataset."""
     health_payload = _merge_sla(sla)
     return {'dataset': dataset_id, 'health': health_payload}
 
 
-def _merge_sla(sla: Optional[Mapping[str, object]]) -> Mapping[str, object]:
+def _merge_sla(sla: Mapping[str, object] | None) -> Mapping[str, object]:
     """Merge SLA overrides into the default health payload."""
     payload = {
         'health_score': DEFAULT_HOT_PATH_HEALTH['health_score'],

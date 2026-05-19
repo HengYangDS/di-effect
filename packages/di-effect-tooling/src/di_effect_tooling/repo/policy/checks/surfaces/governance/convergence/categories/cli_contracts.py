@@ -10,8 +10,6 @@ Boundary: AST predicates for CLI-contract copy categories only; reporting stays 
 # ============================================================================
 
 import ast
-from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.repo.python_ast.resolution.literals import string_literal_value
 
@@ -92,7 +90,7 @@ _CHANGED_SCOPE_OPTION_FLAGS = frozenset(
 # ============================================================================
 
 
-def cli_contract_copy_category_records(rel: str, tree: ast.AST) -> Tuple[Tuple[str, bool], ...]:
+def cli_contract_copy_category_records(rel: str, tree: ast.AST) -> tuple[tuple[str, bool], ...]:
     """Return CLI-contract convergence category records for one parsed module."""
     return (
         ('cache_cli_option_copies', _has_cache_cli_option_copy(rel, tree)),
@@ -220,7 +218,7 @@ def _is_typer_argument_call(node: ast.Call) -> bool:
     return isinstance(func, ast.Name) and func.id == 'Argument'
 
 
-def _keyword_string(node: ast.Call, name: str) -> Optional[str]:
+def _keyword_string(node: ast.Call, name: str) -> str | None:
     for keyword in node.keywords:
         if keyword.arg == name:
             return string_literal_value(keyword.value)

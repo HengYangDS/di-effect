@@ -10,8 +10,6 @@ Boundary: Reads policy and environment readiness only; no provider API calls or 
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
 
 from di_effect_cli.control_plane.io.paths import get_paths
 from di_effect_cli.control_plane.io.paths import path_ref
@@ -41,7 +39,7 @@ _LOCAL_RUNTIME_OPERATIONS = (
 # ============================================================================
 
 
-def build_execution_mode(*, local_task_count: int) -> Dict[str, object]:
+def build_execution_mode(*, local_task_count: int) -> dict[str, object]:
     """Return the current local-vs-authority execution mode."""
     runtime_state_root = _runtime_state_root_ref()
     runtime_surface = _runtime_surface_label(runtime_state_root)
@@ -98,7 +96,7 @@ def build_execution_mode(*, local_task_count: int) -> Dict[str, object]:
 # ============================================================================
 
 
-def _normalize_missing_env(raw: object) -> List[str]:
+def _normalize_missing_env(raw: object) -> list[str]:
     """Normalize missing-env payloads to a stable list of strings."""
     if not isinstance(raw, list):
         return []
@@ -109,11 +107,11 @@ def _build_execution_mode_warnings(
     *,
     authority_plane: str,
     aligned: bool,
-    missing_env: List[str],
+    missing_env: list[str],
     runtime_state_root: str,
-) -> List[str]:
+) -> list[str]:
     """Build stable execution-mode warning lines."""
-    warnings: List[str] = []
+    warnings: list[str] = []
     runtime_surface = _runtime_surface_label(runtime_state_root)
     if not aligned:
         warnings.append(

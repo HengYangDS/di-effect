@@ -12,10 +12,8 @@ Boundary: CLI and issue collection only; broader governance orchestration stays 
 import atexit
 import os
 import shutil
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 import di_effect_tooling.process.control_plane_env as control_plane_env
 import di_effect_tooling.repo.policy.model.constants as policy_constants
@@ -76,7 +74,7 @@ def _run_backup_residue_check(_args: object) -> int:
     return main(())
 
 
-def _tracked_paths(root: Path) -> List[str]:
+def _tracked_paths(root: Path) -> list[str]:
     result = run_command(
         ['git', 'ls-files', '-z'],
         cwd=root,
@@ -87,7 +85,7 @@ def _tracked_paths(root: Path) -> List[str]:
         return []
     raw = str(result.stdout or '')
     items = [token.strip().replace('\\', '/') for token in raw.split('\x00')]
-    existing: List[str] = []
+    existing: list[str] = []
     for item in items:
         if not item:
             continue
@@ -97,8 +95,8 @@ def _tracked_paths(root: Path) -> List[str]:
     return existing
 
 
-def _collect_issues(paths: Sequence[str]) -> List[str]:
-    issues: List[str] = []
+def _collect_issues(paths: Sequence[str]) -> list[str]:
+    issues: list[str] = []
     for raw in paths:
         path = str(raw or '').strip().replace('\\', '/')
         if not path:
@@ -116,7 +114,7 @@ def _collect_issues(paths: Sequence[str]) -> List[str]:
     return sorted(set(issues))
 
 
-def _collect_runtime_residue_dirs(root: Path) -> List[str]:
+def _collect_runtime_residue_dirs(root: Path) -> list[str]:
     labels = {
         path.relative_to(root).as_posix()
         for path in iter_paths_by_root_glob(root, REPO_POLICY.cache_patterns)
@@ -124,7 +122,7 @@ def _collect_runtime_residue_dirs(root: Path) -> List[str]:
     return sorted(labels)
 
 
-def _collect_disposable_var_residue_dirs(root: Path) -> List[str]:
+def _collect_disposable_var_residue_dirs(root: Path) -> list[str]:
     return sorted(
         path.relative_to(root).as_posix()
         for path in collect_disposable_var_paths(
@@ -134,7 +132,7 @@ def _collect_disposable_var_residue_dirs(root: Path) -> List[str]:
     )
 
 
-def _collect_git_stash_residue(root: Path) -> List[str]:
+def _collect_git_stash_residue(root: Path) -> list[str]:
     result = run_command(
         ['git', 'stash', 'list', '--date=iso'],
         cwd=root,
@@ -159,8 +157,8 @@ def _cleanup_disposable_var_residue(root: Path) -> None:
     _cleanup_runtime_residue_dirs(root, _collect_disposable_var_residue_dirs(root))
 
 
-def _protected_control_plane_paths(root: Path) -> List[Path]:
-    protected: List[Path] = []
+def _protected_control_plane_paths(root: Path) -> list[Path]:
+    protected: list[Path] = []
     manifest_token = control_plane_env.governance_facts_manifest_value()
     if manifest_token:
         manifest_path = Path(manifest_token)
@@ -171,15 +169,15 @@ def _protected_control_plane_paths(root: Path) -> List[Path]:
     return protected
 
 
-def _protected_runtime_paths(root: Path) -> List[Path]:
+def _protected_runtime_paths(root: Path) -> list[Path]:
     protected = _protected_control_plane_paths(root)
     protected.extend(_protected_active_test_paths(root))
     protected.extend(_protected_policy_runtime_paths(root))
     return protected
 
 
-def _protected_active_test_paths(root: Path) -> List[Path]:
-    protected: List[Path] = []
+def _protected_active_test_paths(root: Path) -> list[Path]:
+    protected: list[Path] = []
     for env_name in _ACTIVE_TEST_ARTIFACT_ENVS:
         raw = str(os.environ.get(env_name, '') or '').strip()
         if not raw:
@@ -189,7 +187,7 @@ def _protected_active_test_paths(root: Path) -> List[Path]:
     return protected
 
 
-def _protected_policy_runtime_paths(root: Path) -> List[Path]:
+def _protected_policy_runtime_paths(root: Path) -> list[Path]:
     raw_mode = str(os.environ.get(policy_constants.POLICY_MODE_ENV, '') or '').strip().lower()
     if raw_mode not in policy_constants.POLICY_MODES:
         return []
@@ -204,7 +202,7 @@ def _register_disposable_var_exit_cleanup(root: Path) -> None:
     atexit.register(_cleanup_disposable_var_residue, resolved)
 
 
-def _cleanup_after_check(argv: Optional[Sequence[str]]) -> bool:
+def _cleanup_after_check(argv: Sequence[str] | None) -> bool:
     tokens = tuple(() if argv is None else argv)
     return not tokens
 
@@ -217,7 +215,7 @@ def _cleanup_current_repo_disposable_var_residue() -> None:
     _cleanup_disposable_var_residue(root)
 
 
-def _collect_root_issues(root: Path) -> List[str]:
+def _collect_root_issues(root: Path) -> list[str]:
     _register_disposable_var_exit_cleanup(root)
     issues = _collect_issues(_tracked_paths(root))
     issues.extend(
@@ -254,7 +252,7 @@ _CHECK = RootIssueCheck(
 # ============================================================================
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     """CLI entrypoint."""
     try:
         return _CHECK.run(argv=argv)

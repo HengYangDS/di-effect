@@ -9,9 +9,7 @@ Boundary: one semantic owner for routing-finding projection; routing entry readi
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Sequence
 
 from di_effect_tooling.repo.openspec_change.metadata.capabilities import (
     MODIFIED_CAPABILITIES_SECTION,
@@ -44,7 +42,7 @@ from di_effect_tooling.repo.openspec_change.surface.changed import ARCHIVED_CHAN
 
 def routing_diagnostic_findings_for_entry(
     entry: ChangeRoutingEntry,
-) -> Tuple[OpenSpecRoutingFinding, ...]:
+) -> tuple[OpenSpecRoutingFinding, ...]:
     """Return normalized routing diagnostics for one routing entry."""
     findings = []
     findings.extend(_resolution_findings(entry))
@@ -54,7 +52,7 @@ def routing_diagnostic_findings_for_entry(
 
 def routing_governance_findings_for_entry(
     entry: ChangeRoutingEntry,
-) -> Tuple[OpenSpecRoutingFinding, ...]:
+) -> tuple[OpenSpecRoutingFinding, ...]:
     """Return governance findings for one routing entry."""
     if entry.state != ACTIVE_CHANGE_STATE:
         return ()
@@ -120,7 +118,7 @@ def routing_governance_findings_for_entry(
 
 def subject_owner_findings(
     entries: Sequence[ChangeRoutingEntry],
-) -> Tuple[OpenSpecRoutingFinding, ...]:
+) -> tuple[OpenSpecRoutingFinding, ...]:
     """Return same-change subject-owner split findings for active routing entries."""
     findings = []
     for subject, grouped in _active_subject_groups(entries).items():
@@ -151,7 +149,7 @@ def subject_owner_findings(
 
 def subject_overlap_findings(
     entries: Sequence[ChangeRoutingEntry],
-) -> Tuple[OpenSpecRoutingFinding, ...]:
+) -> tuple[OpenSpecRoutingFinding, ...]:
     """Return cross-change active subject overlap findings."""
     findings = []
     for subject, grouped in _active_subject_groups(entries).items():
@@ -191,7 +189,7 @@ def subject_overlap_findings(
 
 def routing_findings_for_entries(
     entries: Sequence[ChangeRoutingEntry],
-) -> Tuple[OpenSpecRoutingFinding, ...]:
+) -> tuple[OpenSpecRoutingFinding, ...]:
     """Return normalized routing findings for routing entries."""
     findings = []
     for entry in entries:
@@ -201,7 +199,7 @@ def routing_findings_for_entries(
 
 def routing_governance_findings_for_entries(
     entries: Sequence[ChangeRoutingEntry],
-) -> Tuple[OpenSpecRoutingFinding, ...]:
+) -> tuple[OpenSpecRoutingFinding, ...]:
     """Return active-route governance findings for routing entries."""
     findings = []
     for entry in entries:
@@ -212,7 +210,7 @@ def routing_governance_findings_for_entries(
 
 def routing_workspace_governance_findings_for_entries(
     entries: Sequence[ChangeRoutingEntry],
-) -> Tuple[OpenSpecRoutingFinding, ...]:
+) -> tuple[OpenSpecRoutingFinding, ...]:
     """Return workspace-scope governance findings for active routing entries."""
     return tuple(subject_overlap_findings(entries))
 
@@ -255,7 +253,7 @@ def _normalized_capability_text(entry: ChangeRoutingEntry) -> str:
     return entry.normalized_capability or '<unresolved>'
 
 
-def _facet_findings(entry: ChangeRoutingEntry) -> Tuple[OpenSpecRoutingFinding, ...]:
+def _facet_findings(entry: ChangeRoutingEntry) -> tuple[OpenSpecRoutingFinding, ...]:
     findings = []
     for issue in entry.facet_issues:
         findings.append(
@@ -270,7 +268,7 @@ def _facet_findings(entry: ChangeRoutingEntry) -> Tuple[OpenSpecRoutingFinding, 
     return tuple(findings)
 
 
-def _resolution_findings(entry: ChangeRoutingEntry) -> Tuple[OpenSpecRoutingFinding, ...]:
+def _resolution_findings(entry: ChangeRoutingEntry) -> tuple[OpenSpecRoutingFinding, ...]:
     if entry.route_resolution == 'unknown':
         return (
             _finding(
@@ -290,7 +288,7 @@ def _unknown_route_message(entry: ChangeRoutingEntry) -> str:
 
 def _active_subject_groups(
     entries: Sequence[ChangeRoutingEntry],
-) -> Dict[str, Tuple[ChangeRoutingEntry, ...]]:
+) -> dict[str, tuple[ChangeRoutingEntry, ...]]:
     grouped = {}
     for entry in entries:
         if entry.state != ACTIVE_CHANGE_STATE:
@@ -302,7 +300,7 @@ def _active_subject_groups(
     return {subject: tuple(items) for subject, items in grouped.items()}
 
 
-def _owner_tokens(entries: Sequence[ChangeRoutingEntry]) -> Tuple[str, ...]:
+def _owner_tokens(entries: Sequence[ChangeRoutingEntry]) -> tuple[str, ...]:
     owners = sorted({_owner_token(entry) for entry in entries})
     return tuple(owners)
 

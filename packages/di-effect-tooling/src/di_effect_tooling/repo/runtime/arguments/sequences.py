@@ -11,7 +11,6 @@ Boundary: sequence conversion only; scalar conversion lives in `arguments.access
 
 from collections.abc import Iterable
 from pathlib import Path
-from typing import List
 
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
@@ -20,7 +19,7 @@ from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 # ============================================================================
 
 
-def namespace_str_list(args: RuntimeNamespace, name: str) -> List[str]:
+def namespace_str_list(args: RuntimeNamespace, name: str) -> list[str]:
     """Return one namespace value as a string list."""
     value = getattr(args, name, None)
     if value is None:
@@ -32,7 +31,7 @@ def namespace_str_list(args: RuntimeNamespace, name: str) -> List[str]:
     return [str(value)]
 
 
-def namespace_path_list(args: RuntimeNamespace, name: str) -> List[Path]:
+def namespace_path_list(args: RuntimeNamespace, name: str) -> list[Path]:
     """Return one namespace value as a path list."""
     value = getattr(args, name, None)
     if value is None:

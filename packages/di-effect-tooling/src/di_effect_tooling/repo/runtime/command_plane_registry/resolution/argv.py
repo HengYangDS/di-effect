@@ -9,9 +9,7 @@ Boundary: argv interpretation only; command construction and command execution l
 # Imports
 # ============================================================================
 
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Sequence
 
 from di_effect_tooling.repo.runtime.command_plane_registry.model.command_spec import (
     CommandPlaneCommandSpec,
@@ -39,12 +37,12 @@ _COMMAND_PLANE_ROOT_MODULES = (DOCTOR_ROOT_MODULE, BOOTSTRAP_ROOT_MODULE)
 # ============================================================================
 
 
-def normalized_command_argv(command: Sequence[object]) -> Tuple[str, ...]:
+def normalized_command_argv(command: Sequence[object]) -> tuple[str, ...]:
     """Return non-empty string tokens from one argv-like command payload."""
     return tuple(str(token or '').strip() for token in command if str(token or '').strip())
 
 
-def command_plane_path_from_argv(command: Sequence[object]) -> Tuple[str, ...]:
+def command_plane_path_from_argv(command: Sequence[object]) -> tuple[str, ...]:
     """Return command-plane path tokens delegated by one public/root command argv."""
     tokens = normalized_command_argv(command)
     if tokens[:1] == (COMMAND_PLANE_PUBLIC_ENTRYPOINT,):
@@ -60,7 +58,7 @@ def command_plane_path_from_argv(command: Sequence[object]) -> Tuple[str, ...]:
 
 def resolve_command_plane_command_spec_from_argv(
     command: Sequence[object],
-) -> Optional[CommandPlaneCommandSpec]:
+) -> CommandPlaneCommandSpec | None:
     """Return the command-plane spec delegated by one argv vector, if any."""
     tokens = normalized_command_argv(command)
     path = command_plane_path_from_argv(tokens)
@@ -73,7 +71,7 @@ def resolve_command_plane_command_spec_from_argv(
 
 def resolve_command_plane_path_and_args_from_argv(
     command: Sequence[object],
-) -> Tuple[Tuple[str, ...], Tuple[str, ...]]:
+) -> tuple[tuple[str, ...], tuple[str, ...]]:
     """Return the canonical command-plane path and trailing args for one argv vector."""
     tokens = normalized_command_argv(command)
     path = command_plane_path_from_argv(tokens)

@@ -10,10 +10,8 @@ Boundary: CLI binding plus subprocess execution only.
 # ============================================================================
 
 import os
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -64,11 +62,11 @@ CHECK_OPTION = typer.Option(
 @app.command('format')
 def format_command(
     ctx: typer.Context,
-    files: List[str] = FILES_ARGUMENT,
+    files: list[str] = FILES_ARGUMENT,
     taplo_config: str = TAPLO_CONFIG_OPTION,
     check: bool = CHECK_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run taplo format."""
@@ -83,10 +81,10 @@ def format_command(
 @app.command('lint')
 def lint_command(
     ctx: typer.Context,
-    files: List[str] = FILES_ARGUMENT,
+    files: list[str] = FILES_ARGUMENT,
     taplo_config: str = TAPLO_CONFIG_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run taplo lint."""
@@ -142,7 +140,7 @@ def build_taplo_command(
     config_path: Path,
     files: Sequence[str],
     check: bool,
-) -> List[str]:
+) -> list[str]:
     """Build the canonical taplo argv for one mode."""
     command = [
         str(binary),
@@ -163,7 +161,7 @@ def build_taplo_command(
 # ============================================================================
 
 
-def _resolve_local_binary(root: Path) -> Optional[Path]:
+def _resolve_local_binary(root: Path) -> Path | None:
     env_override = os.getenv(TAPLO_BIN_ENV, '').strip()
     if env_override:
         candidate = Path(env_override).expanduser()
@@ -213,7 +211,7 @@ def _resolve_config_path(root: Path, value: object) -> Path:
     return root / path
 
 
-def _resolve_files(values: Sequence[object]) -> List[str]:
+def _resolve_files(values: Sequence[object]) -> list[str]:
     return [str(path) for path in values]
 
 

@@ -12,11 +12,8 @@ artifact buckets remain owned by their concrete runtime surfaces.
 
 import os
 import time
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 # ============================================================================
 # Types and Constants
@@ -46,7 +43,7 @@ def collect_disposable_var_paths(
     root: Path,
     *,
     preserve_paths: Iterable[Path] = (),
-) -> List[Path]:
+) -> list[Path]:
     """Return disposable ``var/`` paths for cleanup."""
     protected = _protected_paths(root, preserve_paths)
     paths = []
@@ -61,7 +58,7 @@ def collect_disposable_var_paths(
 # ============================================================================
 
 
-def _existing_paths(root: Path, paths: Iterable[Path]) -> List[Path]:
+def _existing_paths(root: Path, paths: Iterable[Path]) -> list[Path]:
     existing = []
     for relative in paths:
         path = root / relative
@@ -75,22 +72,22 @@ def _disposable_roots(
     paths: Iterable[Path],
     *,
     protected: Iterable[Path],
-) -> List[Path]:
+) -> list[Path]:
     protected_items = tuple(protected)
-    targets: List[Path] = []
+    targets: list[Path] = []
     for disposable_root in _existing_paths(root, paths):
         targets.extend(_collect_disposable_tree(disposable_root, protected=protected_items))
     return targets
 
 
-def _collect_disposable_tree(path: Path, *, protected: Iterable[Path]) -> List[Path]:
+def _collect_disposable_tree(path: Path, *, protected: Iterable[Path]) -> list[Path]:
     if _is_protected_or_descendant(path, protected):
         return []
     if not _is_protected_ancestor(path, protected):
         return [path]
     if not path.is_dir():
         return []
-    targets: List[Path] = []
+    targets: list[Path] = []
     try:
         children = sorted(path.iterdir())
     except OSError:
@@ -100,11 +97,11 @@ def _collect_disposable_tree(path: Path, *, protected: Iterable[Path]) -> List[P
     return targets
 
 
-def _existing_empty_dirs(root: Path, paths: Iterable[Path]) -> List[Path]:
+def _existing_empty_dirs(root: Path, paths: Iterable[Path]) -> list[Path]:
     return [path for path in _existing_paths(root, paths) if _is_empty_dir(path)]
 
 
-def _disposable_var_tmp_paths(root: Path, *, protected: Iterable[Path]) -> List[Path]:
+def _disposable_var_tmp_paths(root: Path, *, protected: Iterable[Path]) -> list[Path]:
     var_tmp = root / VAR_TEMP_PATH
     if not var_tmp.exists() or not _is_under_root(root, var_tmp):
         return []
@@ -113,7 +110,7 @@ def _disposable_var_tmp_paths(root: Path, *, protected: Iterable[Path]) -> List[
     if _is_protected_ancestor(var_tmp, protected):
         if not var_tmp.is_dir():
             return []
-        targets: List[Path] = []
+        targets: list[Path] = []
         for entry in sorted(var_tmp.iterdir()):
             if entry.name == PYTEST_TEMP_PATH.name and _has_protected_pytest_tmp_root(root):
                 continue
@@ -150,7 +147,7 @@ def _is_protected_pytest_run_dir(candidate: Path) -> bool:
     return not _is_stale(candidate, stale_after_seconds=PYTEST_RUN_STALE_SECONDS)
 
 
-def _pid_from_pytest_run_name(name: str) -> Optional[int]:
+def _pid_from_pytest_run_name(name: str) -> int | None:
     parts = name.split('-', 2)
     if len(parts) < PYTEST_RUN_PID_PARTS:
         return None
@@ -194,7 +191,7 @@ def _is_empty_dir(path: Path) -> bool:
     return path.is_dir() and not any(path.iterdir())
 
 
-def _protected_paths(root: Path, paths: Iterable[Path]) -> Tuple[Path, ...]:
+def _protected_paths(root: Path, paths: Iterable[Path]) -> tuple[Path, ...]:
     protected = []
     resolved_root = root.resolve()
     for raw in paths:

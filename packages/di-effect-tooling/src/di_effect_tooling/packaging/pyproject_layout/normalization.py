@@ -9,13 +9,10 @@ Boundary: reads pyproject, package topology policy, and docs; no build execution
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
 
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_stdlib.io.text import read_lines
@@ -42,12 +39,12 @@ _DEFAULT_INTERNAL_ORDER = list(load_package_topology_order())
 # ============================================================================
 
 
-def load_ecosystem_order(root: Optional[Path] = None) -> List[str]:
+def load_ecosystem_order(root: Path | None = None) -> list[str]:
     """Load package order from the ecosystem plan document."""
     base = root or repo_root()
     default_order = list(load_package_topology_order(base))
     plan_path = base / 'docs' / 'ssot' / 'planning' / '00' / '01-ecosystem-plan.md'
-    order: List[str] = []
+    order: list[str] = []
     if plan_path.exists():
         lines = read_lines(plan_path, encoding='utf-8')
         for name in _iter_package_table_rows(lines):
@@ -62,7 +59,7 @@ def render_pyproject(path: Path, internal_order: Sequence[str]) -> str:
     project = _project_table(data, path)
     name, version, description, requires_python = _project_core_fields(project, path)
 
-    lines: List[str] = []
+    lines: list[str] = []
     lines.extend(render_build_system(data, path))
     lines.extend(
         render_project_metadata(
@@ -87,7 +84,7 @@ def render_pyproject(path: Path, internal_order: Sequence[str]) -> str:
 # ============================================================================
 
 
-def _load_toml(path: Path) -> Dict[str, object]:
+def _load_toml(path: Path) -> dict[str, object]:
     try:
         return load_toml_mapping(path, encoding='utf-8')
     except (OSError, TypeError, ValueError) as exc:
@@ -145,8 +142,8 @@ def _iter_package_table_rows(lines: Sequence[str]) -> Iterable[str]:
 def _merge_plan_order(
     plan_order: Sequence[str],
     *,
-    default_order: Optional[Sequence[str]] = None,
-) -> List[str]:
+    default_order: Sequence[str] | None = None,
+) -> list[str]:
     canonical_order = list(default_order or _DEFAULT_INTERNAL_ORDER)
     if not plan_order:
         return canonical_order
@@ -177,7 +174,7 @@ def _next_canonical_position(
     order: Sequence[str],
     name: str,
     default_index: Mapping[str, int],
-) -> Optional[int]:
+) -> int | None:
     target_index = default_index[name]
     for idx, existing in enumerate(order):
         existing_index = default_index.get(existing)
@@ -198,7 +195,7 @@ def _append_after_last_known(
     return len(order)
 
 
-def _project_table(data: Mapping[str, object], path: Path) -> Dict[str, object]:
+def _project_table(data: Mapping[str, object], path: Path) -> dict[str, object]:
     if 'project' not in data:
         raise TypeError(f'Missing [project] table in {path}')
     project = data['project']

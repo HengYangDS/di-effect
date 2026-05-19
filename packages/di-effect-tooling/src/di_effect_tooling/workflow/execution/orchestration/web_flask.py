@@ -10,14 +10,10 @@ Boundary: service lifecycle and smoke probing only; CLI binding lives in ``cli/w
 # ============================================================================
 
 import sys
+from collections.abc import Callable
 from io import BytesIO
 from pathlib import Path
 from typing import Any
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 from typing import cast
 from wsgiref.simple_server import make_server
 
@@ -42,7 +38,7 @@ DEFAULTS = RuntimeNamespace(host='127.0.0.1', port=8000, timeout=5.0)
 # ============================================================================
 
 
-def run(args: RuntimeNamespace, *, root: Optional[Path] = None) -> int:
+def run(args: RuntimeNamespace, *, root: Path | None = None) -> int:
     """Run the WSGI service or its in-process smoke test."""
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
     root_path = Path(root).resolve() if root is not None else repo_root()
@@ -96,7 +92,7 @@ def run(args: RuntimeNamespace, *, root: Optional[Path] = None) -> int:
 # ============================================================================
 
 
-def _run_smoke_test(host: str, port: int, timeout: float) -> Tuple[int, str, int, str]:
+def _run_smoke_test(host: str, port: int, timeout: float) -> tuple[int, str, int, str]:
     _ = host, port, timeout
     health_status, health_body = _request_wsgi('/health')
     root_status, root_body = _request_wsgi(
@@ -113,12 +109,14 @@ def _run_smoke_test(host: str, port: int, timeout: float) -> Tuple[int, str, int
 def _serve_service(host: str, port: int, *, emit: Callable[[str], object]) -> None:
     with make_server(host, port, cast(Any, wsgi_app)) as server:
         actual_host, actual_port = server.server_address[:2]
+        if isinstance(actual_host, bytes):
+            actual_host = actual_host.decode()
         emit(f'Serving WSGI service on {actual_host}:{actual_port}')
         server.serve_forever()
 
 
-def _request_wsgi(path: str, *, headers: Optional[Dict[str, str]] = None) -> Tuple[int, str]:
-    captured: Dict[str, object] = {'status': '500 Internal Server Error'}
+def _request_wsgi(path: str, *, headers: dict[str, str] | None = None) -> tuple[int, str]:
+    captured: dict[str, object] = {'status': '500 Internal Server Error'}
 
     def _write_response_chunk(chunk: bytes) -> object:
         _ = chunk
@@ -126,7 +124,7 @@ def _request_wsgi(path: str, *, headers: Optional[Dict[str, str]] = None) -> Tup
 
     def _start_response(
         status: str,
-        response_headers: List[Tuple[str, str]],
+        response_headers: list[tuple[str, str]],
         exc_info: object = None,
     ) -> Callable[[bytes], object]:
         _ = exc_info
@@ -134,7 +132,7 @@ def _request_wsgi(path: str, *, headers: Optional[Dict[str, str]] = None) -> Tup
         captured['headers'] = response_headers
         return _write_response_chunk
 
-    environ: Dict[str, Any] = {
+    environ: dict[str, Any] = {
         'REQUEST_METHOD': 'GET',
         'PATH_INFO': path,
         'SERVER_NAME': 'localhost',

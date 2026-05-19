@@ -10,7 +10,6 @@ Boundary: path construction only; callback routing and checkout drift checks liv
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
 
 from di_effect_tooling.mcp.servers.shared.model import RepoPaths
 from di_effect_tooling.repo.runtime.paths.root import repo_root
@@ -20,7 +19,7 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 # ============================================================================
 
 
-def build_repo_paths(root: Optional[Path] = None) -> RepoPaths:
+def build_repo_paths(root: Path | None = None) -> RepoPaths:
     """Build repo path roots for MCP servers."""
     root_path = (root or repo_root()).resolve()
     return RepoPaths(

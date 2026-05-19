@@ -9,8 +9,7 @@ Boundary: No file-format IO or orchestration behavior.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 from typing import cast
 
 import di_effect_data.io.tabular.assets as tabular_assets
@@ -33,7 +32,7 @@ def polars_to_arrow(frame: object) -> object:
 def create_arrow_table(
     data: Mapping[str, object],
     *,
-    arrow_module: Optional[object] = None,
+    arrow_module: object | None = None,
 ) -> object:
     """Create a PyArrow Table from a mapping."""
     module = (
@@ -47,7 +46,7 @@ def create_arrow_table(
     return from_pydict(dict(data))
 
 
-def asset_to_arrow_table(asset: object, *, arrow_module: Optional[object] = None) -> object:
+def asset_to_arrow_table(asset: object, *, arrow_module: object | None = None) -> object:
     """Create a PyArrow Table from a data asset or mapping."""
     payload = tabular_assets.asset_payload(asset)
     if not isinstance(payload, Mapping):

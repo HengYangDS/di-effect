@@ -6,12 +6,6 @@ Boundary: No policy or IO.
 """
 
 # ============================================================================
-# Imports
-# ============================================================================
-
-from typing import Optional
-
-# ============================================================================
 # Public API
 # ============================================================================
 
@@ -26,7 +20,7 @@ def normalize_char(value: object, *, field: str = 'char') -> str:
     return text
 
 
-def normalize_optional_char(value: object, *, field: str = 'char') -> Optional[str]:
+def normalize_optional_char(value: object, *, field: str = 'char') -> str | None:
     """Normalize a single-character string or return None."""
     if value is None:
         return None

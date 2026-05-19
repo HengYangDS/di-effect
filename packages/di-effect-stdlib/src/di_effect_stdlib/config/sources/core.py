@@ -9,8 +9,8 @@ Boundary: No parsing implementation.
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from typing import NoReturn
-from typing import Sequence
 
 from di_effect_core.policy.strategies import StrategyRegistry
 from di_effect_stdlib.config.sources.contracts.layers import LayerSpec

@@ -6,17 +6,11 @@ Boundary: No dependency resolution or I/O.
 """
 
 # ============================================================================
-# Imports
-# ============================================================================
-
-from typing import Optional
-
-# ============================================================================
 # Public API
 # ============================================================================
 
 
-def parse_requirement_name(requirement: str) -> Optional[str]:
+def parse_requirement_name(requirement: str) -> str | None:
     """Return the normalized name for a requirement spec."""
     base = requirement.split(';', 1)[0].strip()
     if not base:

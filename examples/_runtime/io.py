@@ -9,7 +9,7 @@ Boundary: manager construction only; connector behavior stays in example or pack
 # Imports
 # ============================================================================
 
-from typing import Callable
+from collections.abc import Callable
 
 from di_effect_data.io.runtime.manager import IOManager
 

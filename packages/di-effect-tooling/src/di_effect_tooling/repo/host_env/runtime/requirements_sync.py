@@ -10,9 +10,7 @@ Boundary: requirements synchronization and proof management only.
 # ============================================================================
 
 import time
-from typing import Callable
-from typing import List
-from typing import Tuple
+from collections.abc import Callable
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_optional_json_mapping
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
@@ -46,7 +44,7 @@ def resolve_host_env_requirements_state(
     sync_requirements: bool,
     require_requirements_sync: bool,
     python_fingerprint_helper: Callable[[str], str],
-) -> Tuple[bool, Tuple[str, ...]]:
+) -> tuple[bool, tuple[str, ...]]:
     """Resolve requirements-sync state for the canonical host env."""
     requirements_synced, issues = _resolve_host_env_requirements_proof_state(
         contract,
@@ -91,8 +89,8 @@ def _resolve_host_env_requirements_proof_state(
     python_version: str,
     requirements_hash: str,
     python_fingerprint_helper: Callable[[str], str],
-) -> Tuple[bool, List[str]]:
-    issues: List[str] = []
+) -> tuple[bool, list[str]]:
+    issues: list[str] = []
     try:
         requirements_synced = _host_env_sync_proof_matches(
             contract,

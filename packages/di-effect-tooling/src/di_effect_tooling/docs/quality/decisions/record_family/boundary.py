@@ -9,9 +9,8 @@ Boundary: conservative family classification only; detailed metadata and graph c
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Sequence
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.docs.decisions.records.codec import DECISION_RECORDS
@@ -41,7 +40,7 @@ def run(args: object) -> int:
     """Run ADR/DEC authority-boundary validation."""
     del args
     root = repo_root()
-    findings: List[str] = []
+    findings: list[str] = []
     for spec in decision_record_metadata_specs(root):
         findings.extend(_family_boundary_findings(root, spec))
     return emit_findings(
@@ -52,9 +51,9 @@ def run(args: object) -> int:
     )
 
 
-def decision_boundary_findings(root: Path) -> List[str]:
+def decision_boundary_findings(root: Path) -> list[str]:
     """Return authority-boundary findings for all decision families."""
-    findings: List[str] = []
+    findings: list[str] = []
     for spec in decision_record_metadata_specs(root):
         findings.extend(_family_boundary_findings(root, spec))
     return findings
@@ -65,8 +64,8 @@ def decision_boundary_findings(root: Path) -> List[str]:
 # ============================================================================
 
 
-def _family_boundary_findings(root: Path, spec: DecisionRecordMetadataSpec) -> List[str]:
-    findings: List[str] = []
+def _family_boundary_findings(root: Path, spec: DecisionRecordMetadataSpec) -> list[str]:
+    findings: list[str] = []
     for path in DECISION_RECORDS.all_record_paths(root, spec):
         findings.extend(_record_boundary_findings(root, spec, path))
     return findings
@@ -74,11 +73,11 @@ def _family_boundary_findings(root: Path, spec: DecisionRecordMetadataSpec) -> L
 
 def _record_boundary_findings(
     root: Path, spec: DecisionRecordMetadataSpec, path: Path
-) -> List[str]:
+) -> list[str]:
     rel = DECISION_RECORDS.format_path(root, path)
     text = read_text(path, encoding='utf-8')
     fields = DECISION_RECORDS.metadata_fields(text)
-    findings: List[str] = []
+    findings: list[str] = []
     scope = fields.get('Scope', '')
     title = _title_text(text)
     decision_text = _decision_section_text(text)

@@ -9,9 +9,8 @@ Boundary: No registration side effects outside return values.
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Optional
-from typing import Sequence
+from collections.abc import Callable
+from collections.abc import Sequence
 
 from di_effect_core.policy.rule import PolicyHandler
 from di_effect_core.policy.rule import PolicyRule
@@ -22,7 +21,7 @@ from di_effect_core.policy.rule import PolicyRule
 
 
 def policy_rule(
-    name: str, *, scopes: Optional[Sequence[str]] = None
+    name: str, *, scopes: Sequence[str] | None = None
 ) -> Callable[[PolicyHandler], PolicyRule]:
     """Decorate a handler as a PolicyRule definition."""
 

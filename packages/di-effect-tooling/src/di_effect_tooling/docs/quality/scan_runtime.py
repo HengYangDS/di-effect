@@ -10,14 +10,10 @@ Boundary: helper logic only; no CLI registration or package-root exports.
 # ============================================================================
 
 import re
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
-from typing import Union
 
 import di_effect_tooling.docs.quality.markdown.cache as markdown_check_cache
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
@@ -45,12 +41,12 @@ PathGlobMatcher = Callable[[str, Sequence[str]], bool]
 
 
 def selected_markdown_paths(
-    paths: Optional[Sequence[Union[Path, str]]],
+    paths: Sequence[Path | str] | None,
     *,
     default_root: Path = Path('docs'),
-    root: Optional[Path] = None,
+    root: Path | None = None,
     path_glob_matcher: PathGlobMatcher = matches_any_path_glob,
-) -> List[Path]:
+) -> list[Path]:
     """Return selected Markdown paths for one documentation scan."""
     resolved_root = root or repo_root()
     scan_root = resolved_root / default_root if not default_root.is_absolute() else default_root
@@ -74,10 +70,10 @@ def expand_markdown_path_selectors(
     *,
     root: Path,
     path_glob_matcher: PathGlobMatcher = matches_any_path_glob,
-) -> List[Path]:
+) -> list[Path]:
     """Expand repo-relative glob selectors while preserving literal paths."""
-    literal_paths: List[Path] = []
-    glob_selectors: List[str] = []
+    literal_paths: list[Path] = []
+    glob_selectors: list[str] = []
     for path in paths:
         selector = format_path(path, root)
         if _is_path_glob_selector(selector):
@@ -99,8 +95,8 @@ def emit_findings(
     findings: Sequence[str],
     *,
     hint: str = '',
-    rows: Sequence[Tuple[str, object]] = (),
-    success_detail: Optional[str] = None,
+    rows: Sequence[tuple[str, object]] = (),
+    success_detail: str | None = None,
 ) -> int:
     """Emit a check report for one finding list."""
     return emit_issue_check_outcome(
@@ -112,9 +108,9 @@ def emit_findings(
     )
 
 
-def count_cjk_lines(paths: Iterable[Path]) -> List[str]:
+def count_cjk_lines(paths: Iterable[Path]) -> list[str]:
     """Return CJK-text findings for the selected paths."""
-    findings: List[str] = []
+    findings: list[str] = []
     for path in paths:
         try:
             lines = read_lines(path, encoding='utf-8')

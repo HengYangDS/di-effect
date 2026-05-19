@@ -9,8 +9,7 @@ Boundary: pure projection only; no runtime sync, archive mutation, or event writ
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
+from typing import cast
 
 from di_effect_core.normalize.tokens.numbers import int_token
 from di_effect_core.normalize.tokens.sequences.lists import list_tokens
@@ -37,10 +36,10 @@ _SUMMARY_FIELDS = (
 
 
 def coordination_brief_payload(
-    awareness: Dict[str, object],
+    awareness: dict[str, object],
     *,
     max_actions: int = DEFAULT_COORDINATION_BRIEF_ACTION_LIMIT,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return a bounded active coordination brief for low-token consumers."""
     awareness = mapping_or_empty(awareness)
     actions = _ranked_actions(_action_rows(awareness.get('coordination_actions')))
@@ -71,7 +70,7 @@ def coordination_brief_payload(
 # ============================================================================
 
 
-def _summary_payload(summary: Dict[str, object], action_count: int) -> Dict[str, object]:
+def _summary_payload(summary: dict[str, object], action_count: int) -> dict[str, object]:
     payload = {}
     for field_name in _SUMMARY_FIELDS:
         payload[field_name] = int_token(summary.get(field_name))
@@ -80,22 +79,22 @@ def _summary_payload(summary: Dict[str, object], action_count: int) -> Dict[str,
     return payload
 
 
-def _action_rows(value: object) -> List[Dict[str, object]]:
+def _action_rows(value: object) -> list[dict[str, object]]:
     if not isinstance(value, list):
         return []
-    rows = []
+    rows: list[dict[str, object]] = []
     for item in value:
         if not isinstance(item, dict):
             continue
-        rows.append(_action_row(item))
+        rows.append(_action_row(cast(dict[str, object], item)))
     return rows
 
 
-def _ranked_actions(actions: List[Dict[str, object]]) -> List[Dict[str, object]]:
+def _ranked_actions(actions: list[dict[str, object]]) -> list[dict[str, object]]:
     return sorted(actions, key=_action_rank)
 
 
-def _action_rank(action: Dict[str, object]) -> object:
+def _action_rank(action: dict[str, object]) -> tuple[int, int, int, int, str, str, str]:
     severity = text_token(action.get('severity'))
     severity_rank = {
         'action': 0,
@@ -114,9 +113,9 @@ def _action_rank(action: Dict[str, object]) -> object:
 
 
 def _attention_payload(
-    visible_actions: List[Dict[str, object]],
+    visible_actions: list[dict[str, object]],
     omitted_action_count: int,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     if not visible_actions:
         return {
             'state': 'clear',
@@ -139,7 +138,7 @@ def _attention_payload(
     }
 
 
-def _action_row(action: Dict[str, object]) -> Dict[str, object]:
+def _action_row(action: dict[str, object]) -> dict[str, object]:
     return {
         'kind': text_token(action.get('kind')),
         'severity': text_token(action.get('severity')),

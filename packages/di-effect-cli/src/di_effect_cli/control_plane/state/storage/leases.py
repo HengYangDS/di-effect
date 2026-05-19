@@ -14,9 +14,6 @@ import time
 from contextlib import suppress
 from pathlib import Path
 from typing import Any
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from di_effect_cli.control_plane.core.constants import DEFAULT_LEASE_TTL_MIN
 from di_effect_cli.control_plane.core.time import now_ts
@@ -39,12 +36,12 @@ from di_effect_tooling.repo.task_execution.store.registry import load_executions
 
 def load_leases(
     *,
-    paths: Optional[object] = None,
-    executions: Optional[Dict[str, Dict[str, Any]]] = None,
-    task_executions: Optional[Dict[str, Dict[str, Any]]] = None,
-) -> Dict[str, Dict]:
+    paths: object | None = None,
+    executions: dict[str, dict[str, Any]] | None = None,
+    task_executions: dict[str, dict[str, Any]] | None = None,
+) -> dict[str, dict]:
     """Load task leases from the control-plane leases directory."""
-    leases: Dict[str, Dict] = {}
+    leases: dict[str, dict] = {}
     runtime_paths = resolve_runtime_paths(paths)
     leases_dir = runtime_paths.leases_dir
     if not leases_dir.exists():
@@ -106,7 +103,7 @@ def load_leases(
     return leases
 
 
-def leases_for_agent(agent_id: str, leases: Dict[str, Dict]) -> List[Dict]:
+def leases_for_agent(agent_id: str, leases: dict[str, dict]) -> list[dict]:
     """Return lease records for a specific agent."""
     return [lease for lease in leases.values() if lease.get('agent') == agent_id]
 
@@ -114,8 +111,8 @@ def leases_for_agent(agent_id: str, leases: Dict[str, Dict]) -> List[Dict]:
 def touch_lease_file(
     path: Path,
     *,
-    checkout_metadata: Optional[Dict[str, Any]] = None,
-    paths: Optional[object] = None,
+    checkout_metadata: dict[str, Any] | None = None,
+    paths: object | None = None,
     current_agent_id: object = None,
 ) -> None:
     """Refresh a lease file timestamp and touched field."""

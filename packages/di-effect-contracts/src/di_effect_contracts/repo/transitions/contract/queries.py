@@ -9,8 +9,6 @@ Boundary: aggregation only; no contract construction, planning heuristics, or IO
 # Imports
 # ============================================================================
 
-from typing import List
-
 from .normalization import normalize_transition_contract_rows
 from .normalization import normalize_transition_contract_tokens
 
@@ -19,9 +17,9 @@ from .normalization import normalize_transition_contract_tokens
 # ============================================================================
 
 
-def transition_contract_value_tokens(rows: object, *, key: str) -> List[str]:
+def transition_contract_value_tokens(rows: object, *, key: str) -> list[str]:
     """Return ordered unique tokens from one field across normalized transition rows."""
-    values: List[str] = []
+    values: list[str] = []
     seen = set()
     for row in normalize_transition_contract_rows(rows):
         raw = row.get(key)

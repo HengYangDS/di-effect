@@ -10,9 +10,8 @@ Boundary: control-plane initialization only; MCP, IDE, and launcher behavior liv
 # ============================================================================
 
 import sys
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Mapping
-from typing import Optional
 
 from di_effect_tooling.process.commands.argv import build_control_plane_cli_command
 from di_effect_tooling.process.commands.argv import build_control_plane_cli_command_text
@@ -31,7 +30,7 @@ def initialize_control_plane_runtime(
     worktree_root: Path,
     *,
     python_executable: str = sys.executable,
-    env: Optional[Mapping[str, str]] = None,
+    env: Mapping[str, str] | None = None,
 ) -> None:
     """Initialize the shared control-plane runtime in one task worktree."""
     result = run_command(

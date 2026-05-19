@@ -9,13 +9,9 @@ Boundary: registry parsing and contract projection only; record scanning lives i
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_tooling.docs.quality.decisions._frontmatter_schema import (
@@ -37,7 +33,6 @@ from di_effect_tooling.runtime.shape import string_sequence
 DECISION_FAMILY_REGISTRY_PATH = Path('docs/_meta/decision_families.toml')
 DECISION_FAMILY_REGISTRY_SCHEMA_VERSION = 1
 EXPECTED_DECISION_FAMILY_PREFIXES = ('ADR', 'DEC')
-
 _COMMON_REQUIRED_FIELDS = (
     'Decision Makers',
     'Status',
@@ -83,13 +78,13 @@ _SEQUENCE_ROW_KEYS = (
 # ============================================================================
 
 
-def decision_family_registry_path(root: Optional[Path] = None) -> Path:
+def decision_family_registry_path(root: Path | None = None) -> Path:
     """Return the tracked decision-family registry path for ``root``."""
     active_root = repo_root() if root is None else root
     return active_root / DECISION_FAMILY_REGISTRY_PATH
 
 
-def decision_family_registry_rows(root: Optional[Path] = None) -> Tuple[Dict[str, object], ...]:
+def decision_family_registry_rows(root: Path | None = None) -> tuple[dict[str, object], ...]:
     """Return normalized decision-family registry rows."""
     path = decision_family_registry_path(root)
     if not path.is_file():
@@ -98,24 +93,24 @@ def decision_family_registry_rows(root: Optional[Path] = None) -> Tuple[Dict[str
     return tuple(dict(row) for row in mapping_sequence(payload.get('families')))
 
 
-def decision_record_families(root: Optional[Path] = None) -> Tuple[DecisionRecordFamilySpec, ...]:
+def decision_record_families(root: Path | None = None) -> tuple[DecisionRecordFamilySpec, ...]:
     """Return typed decision-record family specs loaded from the tracked registry."""
     return tuple(_family_spec_from_row(row) for row in decision_family_registry_rows(root))
 
 
-def decision_metadata_field_order(prefix: str, root: Optional[Path] = None) -> Tuple[str, ...]:
+def decision_metadata_field_order(prefix: str, root: Path | None = None) -> tuple[str, ...]:
     """Return the canonical body metadata field order for one decision family."""
     row = _row_for_prefix(prefix, decision_family_registry_rows(root))
     return tuple(string_sequence(row.get('metadata_field_order'))) if row else ()
 
 
-def decision_authority_terms(prefix: str, root: Optional[Path] = None) -> Tuple[str, ...]:
+def decision_authority_terms(prefix: str, root: Path | None = None) -> tuple[str, ...]:
     """Return registered authority terms for one decision family."""
     row = _row_for_prefix(prefix, decision_family_registry_rows(root))
     return tuple(string_sequence(row.get('authority_terms'))) if row else ()
 
 
-def decision_forbidden_fields(prefix: str, root: Optional[Path] = None) -> Tuple[str, ...]:
+def decision_forbidden_fields(prefix: str, root: Path | None = None) -> tuple[str, ...]:
     """Return registered forbidden body metadata fields for one decision family."""
     row = _row_for_prefix(prefix, decision_family_registry_rows(root))
     return tuple(string_sequence(row.get('forbidden_fields'))) if row else ()
@@ -123,14 +118,14 @@ def decision_forbidden_fields(prefix: str, root: Optional[Path] = None) -> Tuple
 
 def decision_cross_family_reference_roles(
     prefix: str,
-    root: Optional[Path] = None,
-) -> Tuple[str, ...]:
+    root: Path | None = None,
+) -> tuple[str, ...]:
     """Return registered cross-family reference roles for one decision family."""
     row = _row_for_prefix(prefix, decision_family_registry_rows(root))
     return tuple(string_sequence(row.get('cross_family_reference_roles'))) if row else ()
 
 
-def decision_family_registry_findings(root: Path) -> List[str]:
+def decision_family_registry_findings(root: Path) -> list[str]:
     """Return validation findings for the tracked decision-family registry."""
     path = decision_family_registry_path(root)
     if not path.is_file():
@@ -139,7 +134,7 @@ def decision_family_registry_findings(root: Path) -> List[str]:
         payload = load_toml_mapping(path, encoding='utf-8')
     except Exception as exc:  # noqa: BLE001
         return [f'{DECISION_FAMILY_REGISTRY_PATH}: cannot parse decision-family registry: {exc}']
-    findings: List[str] = []
+    findings: list[str] = []
     version = payload.get('schema_version')
     if version != DECISION_FAMILY_REGISTRY_SCHEMA_VERSION:
         findings.append(
@@ -195,10 +190,10 @@ def _family_spec_from_row(row: Mapping[str, object]) -> DecisionRecordFamilySpec
     )
 
 
-def _row_shape_findings(rows: Sequence[Mapping[str, object]]) -> List[str]:
-    findings: List[str] = []
-    prefixes: List[str] = []
-    ids: List[str] = []
+def _row_shape_findings(rows: Sequence[Mapping[str, object]]) -> list[str]:
+    findings: list[str] = []
+    prefixes: list[str] = []
+    ids: list[str] = []
     for index, row in enumerate(rows, start=1):
         label = f'{DECISION_FAMILY_REGISTRY_PATH}: families[{index}]'
         for key in _REQUIRED_ROW_KEYS:
@@ -223,10 +218,10 @@ def _field_contract_findings(
     label: str,
     prefix: str,
     row: Mapping[str, object],
-) -> List[str]:
+) -> list[str]:
     fields = tuple(string_sequence(row.get('required_fields')))
     order = tuple(string_sequence(row.get('metadata_field_order')))
-    findings: List[str] = []
+    findings: list[str] = []
     for field in _COMMON_REQUIRED_FIELDS:
         if field not in fields:
             findings.append(f'{label} missing shared required field {field}')
@@ -246,8 +241,8 @@ def _field_contract_findings(
     return findings
 
 
-def _unique_value_findings(label: str, values: Sequence[str]) -> List[str]:
-    findings: List[str] = []
+def _unique_value_findings(label: str, values: Sequence[str]) -> list[str]:
+    findings: list[str] = []
     seen = set()
     for value in values:
         if value in seen:
@@ -259,7 +254,7 @@ def _unique_value_findings(label: str, values: Sequence[str]) -> List[str]:
 def _row_for_prefix(
     prefix: str,
     rows: Sequence[Mapping[str, object]],
-) -> Optional[Mapping[str, object]]:
+) -> Mapping[str, object] | None:
     normalized = str(prefix or '').strip().upper()
     for row in rows:
         if _row_text(row, 'prefix').upper() == normalized:

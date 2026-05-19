@@ -9,9 +9,6 @@ Boundary: reads tracked directive JSON and writes one runtime projection file on
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Optional
-
 from di_effect_cli.control_plane.core.time import now_ts
 from di_effect_cli.control_plane.core.worktree import require_checkout_single_writer
 from di_effect_cli.control_plane.io.json import read_json
@@ -26,13 +23,13 @@ from di_effect_tooling.repo.control_plane.directives import load_active_command_
 # ============================================================================
 
 
-def load_active_directive(*, paths: Optional[object] = None) -> Dict[str, object]:
+def load_active_directive(*, paths: object | None = None) -> dict[str, object]:
     """Return the current tracked active directive for the checkout root."""
     runtime_paths = resolve_runtime_paths(paths)
     return load_active_command_plane_directive(runtime_paths.root)
 
 
-def load_runtime_directive(*, paths: Optional[object] = None) -> Dict[str, object]:
+def load_runtime_directive(*, paths: object | None = None) -> dict[str, object]:
     """Return the current runtime directive projection, materializing it if needed."""
     runtime_paths = resolve_runtime_paths(paths)
     payload = read_json(runtime_paths.directive_file) or {}
@@ -43,10 +40,10 @@ def load_runtime_directive(*, paths: Optional[object] = None) -> Dict[str, objec
 
 def sync_active_directive(
     *,
-    paths: Optional[object] = None,
+    paths: object | None = None,
     enforce_single_writer: bool = True,
     current_agent_id: object = None,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Sync the tracked directive into the runtime projection file and return the payload."""
     runtime_paths = resolve_runtime_paths(paths)
     if enforce_single_writer:
@@ -69,7 +66,7 @@ def sync_active_directive(
 # ============================================================================
 
 
-def _runtime_directive_payload(runtime_paths: object) -> Dict[str, object]:
+def _runtime_directive_payload(runtime_paths: object) -> dict[str, object]:
     directive = load_active_directive(paths=runtime_paths)
     if not directive:
         return {}

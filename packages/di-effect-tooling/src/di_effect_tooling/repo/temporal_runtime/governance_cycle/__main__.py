@@ -9,9 +9,6 @@ Boundary: local report evidence only; Temporal workflow execution remains in orc
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Optional
-
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -48,8 +45,8 @@ def command(
     dry_run: bool = dry_run_option(help_text='Record a dry-run cycle.'),
     report_path: str = report_path_option(AUTONOMY_TEMPORAL_CYCLE_REPORT_JSON),
     events_path: str = events_path_option(AUTONOMY_TEMPORAL_RUNTIME_FACTS_JSONL),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Materialize one Temporal governance cycle."""
@@ -66,7 +63,7 @@ def run(args: object) -> int:
     runtime_args = require_runtime_namespace(args)
     report_path = repo_path(str(runtime_args.report_path))
     dry_run = bool(runtime_args.dry_run)
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'command': build_command_plane_tool_text('repo.temporal.cycle'),
         'profile': normalize_token(str(runtime_args.profile), default='unattended'),
         'status': 'planned' if dry_run else 'materialized',

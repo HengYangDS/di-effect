@@ -10,14 +10,10 @@ Boundary: Local filesystem and process env only; no network access.
 # ============================================================================
 
 import os
+from collections.abc import Iterator
+from collections.abc import Mapping
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Dict
-from typing import Iterator
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.repo.env.files import load_env_file
 from di_effect_tooling.repo.env.paths import TOOLS_ENV_LOCAL_REL
@@ -39,11 +35,11 @@ WORK_TRACKING_MCP_FALLBACK_OPTION_HELP = (
 def load_work_tracking_env_overlay(
     *,
     root: Path,
-    env_file: Optional[str],
+    env_file: str | None,
     no_env_file: bool,
     use_mcp_auth_token_fallback: bool = True,
-    source_env: Optional[Mapping[str, str]] = None,
-) -> Tuple[Dict[str, str], Dict[str, bool]]:
+    source_env: Mapping[str, str] | None = None,
+) -> tuple[dict[str, str], dict[str, bool]]:
     """Load overlay-only env values."""
     del source_env
     del use_mcp_auth_token_fallback
@@ -54,11 +50,11 @@ def load_work_tracking_env_overlay(
 def load_work_tracking_env(
     *,
     root: Path,
-    env_file: Optional[str],
+    env_file: str | None,
     no_env_file: bool,
     use_mcp_auth_token_fallback: bool = True,
-    source_env: Optional[Mapping[str, str]] = None,
-) -> Tuple[Dict[str, str], Dict[str, bool]]:
+    source_env: Mapping[str, str] | None = None,
+) -> tuple[dict[str, str], dict[str, bool]]:
     """Load process env plus optional overlay."""
     del use_mcp_auth_token_fallback
     env = _string_env_map(source_env if source_env is not None else os.environ)
@@ -68,15 +64,13 @@ def load_work_tracking_env(
     return env, _fallback_metadata()
 
 
-def normalize_work_tracking_env_file_cli_value(env_file: Optional[str]) -> str:
+def normalize_work_tracking_env_file_cli_value(env_file: str | None) -> str:
     """Normalize one CLI env-file value to the canonical work-tracking default."""
     value = str(env_file or '').strip()
     return value or TOOLS_ENV_LOCAL_REL
 
 
-def build_work_tracking_env_file_cli_args(
-    *, env_file: Optional[str], no_env_file: bool
-) -> List[str]:
+def build_work_tracking_env_file_cli_args(*, env_file: str | None, no_env_file: bool) -> list[str]:
     """Build standard `--env-file/--no-env-file` flags for work-tracking commands."""
     if bool(no_env_file):
         return ['--no-env-file']
@@ -85,10 +79,10 @@ def build_work_tracking_env_file_cli_args(
 
 def build_work_tracking_env_cli_args(
     *,
-    env_file: Optional[str],
+    env_file: str | None,
     no_env_file: bool,
     use_mcp_auth_token_fallback: bool,
-) -> List[str]:
+) -> list[str]:
     """Build standard env-related CLI flags for work-tracking commands."""
     args = build_work_tracking_env_file_cli_args(env_file=env_file, no_env_file=no_env_file)
     args.append(
@@ -122,7 +116,7 @@ def temporary_env_overlay(overlay: Mapping[str, str]) -> Iterator[None]:
 # ============================================================================
 
 
-def _load_overlay_file(*, root: Path, env_file: Optional[str], no_env_file: bool) -> Dict[str, str]:
+def _load_overlay_file(*, root: Path, env_file: str | None, no_env_file: bool) -> dict[str, str]:
     if bool(no_env_file):
         return {}
     env_path = resolve_tools_env_cli_file(
@@ -134,14 +128,14 @@ def _load_overlay_file(*, root: Path, env_file: Optional[str], no_env_file: bool
     return _string_env_map(loaded)
 
 
-def _string_env_map(raw: Mapping[str, str]) -> Dict[str, str]:
+def _string_env_map(raw: Mapping[str, str]) -> dict[str, str]:
     env = {}
     for key, value in raw.items():
         env[str(key)] = str(value)
     return env
 
 
-def _fallback_metadata() -> Dict[str, bool]:
+def _fallback_metadata() -> dict[str, bool]:
     return {
         'token_fallback_applied': False,
         'url_fallback_applied': False,

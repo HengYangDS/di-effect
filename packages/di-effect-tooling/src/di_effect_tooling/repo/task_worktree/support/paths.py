@@ -10,12 +10,10 @@ Boundary: path and target checks only; upstream hygiene and bootstrap orchestrat
 # ============================================================================
 
 import os
+from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Callable
-from typing import List
 from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.git.commands.refs import git_ref_exists
 from di_effect_tooling.repo.branch_naming import branch_name_slug
@@ -50,7 +48,7 @@ def build_worktree_add_command(
     target_path: Path,
     resolve_start_ref: Callable[[Path], str],
     ref_exists: Callable[[Path, str], bool] = git_ref_exists,
-) -> List[str]:
+) -> list[str]:
     """Return one ``git worktree add`` command for a linked branch."""
     local_branch_ref = f'refs/heads/{branch_name}'
     if ref_exists(root, local_branch_ref):
@@ -60,7 +58,7 @@ def build_worktree_add_command(
 
 
 def assert_worktree_target_available(
-    worktrees: Tuple['WorktreeInfo', ...],
+    worktrees: tuple['WorktreeInfo', ...],
     target_path: Path,
 ) -> None:
     """Reject conflicting linked-worktree target paths."""
@@ -77,7 +75,7 @@ def assert_worktree_target_available(
 
 
 def assert_active_worktree_target_available(
-    worktrees: Tuple['WorktreeInfo', ...],
+    worktrees: tuple['WorktreeInfo', ...],
     target_path: Path,
 ) -> None:
     """Reject conflicting target paths against active non-prunable worktrees."""
@@ -88,7 +86,7 @@ def assert_active_worktree_target_available(
 
 
 def find_active_branch_worktree(
-    worktrees: Tuple['WorktreeInfo', ...],
+    worktrees: tuple['WorktreeInfo', ...],
     branch_name: str,
 ) -> Optional['WorktreeInfo']:
     """Return the active worktree row for one branch, if present."""

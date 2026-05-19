@@ -9,11 +9,6 @@ Boundary: Pure validation helpers only; no policy file IO.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Optional
-from typing import Set
-from typing import Tuple
-
 from di_effect_tooling.repo.repo_ontology.loading import load_repo_ontology_strict
 from di_effect_tooling.repo.repo_ontology.model.ontology import RepoOntology
 
@@ -22,20 +17,20 @@ from di_effect_tooling.repo.repo_ontology.model.ontology import RepoOntology
 # ============================================================================
 
 
-def repo_contract_binding_indexes() -> Tuple[Dict[str, str], Dict[str, Set[str]]]:
+def repo_contract_binding_indexes() -> tuple[dict[str, str], dict[str, set[str]]]:
     """Return RepoOS asset-kind prefixes and surface-role bindings."""
     ontology = load_repo_ontology_strict()
     asset_kind_prefixes = repo_asset_kind_prefixes(ontology=ontology)
-    role_asset_kinds: Dict[str, Set[str]] = {}
+    role_asset_kinds: dict[str, set[str]] = {}
     for surface in ontology.surface_roles:
         role_asset_kinds.setdefault(surface.role, set()).add(surface.primary_asset_kind)
     return asset_kind_prefixes, role_asset_kinds
 
 
-def repo_asset_kind_prefixes(*, ontology: Optional[RepoOntology] = None) -> Dict[str, str]:
+def repo_asset_kind_prefixes(*, ontology: RepoOntology | None = None) -> dict[str, str]:
     """Return RepoOS asset-kind prefixes keyed by asset-kind name."""
     loaded_ontology = load_repo_ontology_strict() if ontology is None else ontology
-    asset_kind_prefixes: Dict[str, str] = {}
+    asset_kind_prefixes: dict[str, str] = {}
     for asset_kind in loaded_ontology.asset_kinds:
         asset_kind_prefixes[asset_kind.name] = asset_kind.id_prefix
     return asset_kind_prefixes
@@ -44,7 +39,7 @@ def repo_asset_kind_prefixes(*, ontology: Optional[RepoOntology] = None) -> Dict
 def resolve_asset_kind_prefix(
     asset_kind: str,
     *,
-    asset_kind_prefixes: Dict[str, str],
+    asset_kind_prefixes: dict[str, str],
     field: str,
 ) -> str:
     """Return the RepoOS prefix for one known asset kind."""
@@ -58,8 +53,8 @@ def validate_repo_contract_binding(
     *,
     asset_kind: str,
     surface_role: str,
-    asset_kind_prefixes: Dict[str, str],
-    role_asset_kinds: Dict[str, Set[str]],
+    asset_kind_prefixes: dict[str, str],
+    role_asset_kinds: dict[str, set[str]],
     asset_field: str,
     role_field: str,
 ) -> str:

@@ -4,12 +4,9 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
-from typing import Type
 
 import pytest
 
@@ -27,11 +24,11 @@ def assert_run_prepares_cli_args_before_dispatch(
     *,
     run_kwargs: Mapping[str, object],
     expected_fields: Mapping[str, object],
-    expected_script_path: Optional[Path] = None,
+    expected_script_path: Path | None = None,
     ctx_args: Sequence[str] = (),
     expected_run_tail: Sequence[object] = (),
-    dispatch_attr: Optional[str] = None,
-    command_attr: Optional[str] = None,
+    dispatch_attr: str | None = None,
+    command_attr: str | None = None,
 ) -> None:
     """Assert that one `run()` wrapper prepares CLI args before dispatch."""
     calls = {}
@@ -104,11 +101,11 @@ def assert_run_passes_explicit_runner(
     expected_fields: Mapping[str, object],
     runner_attr: str,
     ctx_args: Sequence[str] = (),
-    expected_runner_args: Optional[Sequence[object]] = None,
-    expected_runner_kwargs: Optional[Mapping[str, object]] = None,
-    expected_overrides: Optional[Mapping[str, object]] = None,
-    expected_bad_parameter_errors: Optional[Sequence[Type[Exception]]] = None,
-    command_attr: Optional[str] = None,
+    expected_runner_args: Sequence[object] | None = None,
+    expected_runner_kwargs: Mapping[str, object] | None = None,
+    expected_overrides: Mapping[str, object] | None = None,
+    expected_bad_parameter_errors: Sequence[type[Exception]] | None = None,
+    command_attr: str | None = None,
 ) -> None:
     """Assert that one `run()` wrapper passes an explicit canonical runner."""
     calls = {}
@@ -241,7 +238,7 @@ def _resolve_dispatch_attr(module: object) -> str:
     return module_stem
 
 
-def _resolve_dispatch_target(module: object, dispatch_attr: str) -> Tuple[object, str]:
+def _resolve_dispatch_target(module: object, dispatch_attr: str) -> tuple[object, str]:
     """Return the owner object plus attribute name for one dispatch target path."""
     parts = [part for part in str(dispatch_attr).split('.') if part]
     if not parts:
@@ -255,7 +252,7 @@ def _resolve_dispatch_target(module: object, dispatch_attr: str) -> Tuple[object
 def _invoke_command_surface(
     module: object,
     *,
-    command_attr: Optional[str] = None,
+    command_attr: str | None = None,
     **kwargs: object,
 ) -> int:
     """Invoke one wrapper-style `run` surface or one named package-owned command surface."""

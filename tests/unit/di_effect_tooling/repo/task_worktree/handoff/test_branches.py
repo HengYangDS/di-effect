@@ -4,8 +4,8 @@
 # Imports
 # ============================================================================
 
+from datetime import UTC
 from datetime import datetime
-from datetime import timezone
 
 import pytest
 
@@ -22,7 +22,7 @@ def test_resolve_task_worktree_handoff_branch_collapses_existing_handoff_suffixe
     class _FixedDateTime:
         @staticmethod
         def now(_tz: object) -> object:
-            return datetime(2026, 4, 1, 15, 1, 2, tzinfo=timezone.utc)
+            return datetime(2026, 4, 1, 15, 1, 2, tzinfo=UTC)
 
     monkeypatch.setattr(module, 'datetime', _FixedDateTime)
 

@@ -10,9 +10,6 @@ Boundary: presentation assembly only; does not read, write, or mutate control-pl
 # ============================================================================
 
 from typing import Any
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from di_effect_cli.control_plane.state.analysis.closeout.plan import closeout_plan_summary_lines
 from di_effect_cli.control_plane.state.analysis.metrics.score import StateAnalysis
@@ -55,18 +52,18 @@ _COMMAND_PREVIEW_LIMIT = 2
 
 
 def doctor_report_sections(
-    counts: Dict[str, int],
-    leases: Dict[str, Dict[str, Any]],
-    projection_counts: Dict[str, int],
-    warnings: List[str],
+    counts: dict[str, int],
+    leases: dict[str, dict[str, Any]],
+    projection_counts: dict[str, int],
+    warnings: list[str],
     analysis: StateAnalysis,
-    execution_mode: Dict[str, Any],
-    convergence: Dict[str, Any],
-    directive_summary: Dict[str, Any],
-    awareness: Dict[str, Any],
+    execution_mode: dict[str, Any],
+    convergence: dict[str, Any],
+    directive_summary: dict[str, Any],
+    awareness: dict[str, Any],
     *,
     agent_id: str,
-) -> List[dict]:
+) -> list[dict]:
     """Return human-readable doctor report sections."""
     provider_status = execution_mode.get('provider_status')
     provider_status_dict = provider_status if isinstance(provider_status, dict) else {}
@@ -123,14 +120,14 @@ def doctor_report_sections(
 
 
 def focus_report_sections(
-    candidate: Dict[str, Any],
+    candidate: dict[str, Any],
     *,
     summary: str,
     explain: bool,
-    awareness: Dict[str, Any],
+    awareness: dict[str, Any],
     agent_id: str,
-    agent_view: Optional[Dict[str, Any]],
-) -> List[dict]:
+    agent_view: dict[str, Any] | None,
+) -> list[dict]:
     """Return human-readable focus recommendation report sections."""
     sections = [
         section_payload(
@@ -187,9 +184,9 @@ def focus_report_sections(
 def focus_warnings(
     snapshot: object,
     *,
-    awareness: Dict[str, Any],
+    awareness: dict[str, Any],
     agent_id: str,
-) -> List[str]:
+) -> list[str]:
     """Return stable focus warnings with convergence and selected-agent salience."""
     warnings = unique_rendered_values(
         list_tokens(getattr(snapshot, 'coordination', {}).get('warnings'))
@@ -203,7 +200,7 @@ def focus_warnings(
     return unique_rendered_values([*warnings, warning])
 
 
-def execution_mode_warnings(execution_mode: Dict[str, Any]) -> List[str]:
+def execution_mode_warnings(execution_mode: dict[str, Any]) -> list[str]:
     """Return normalized execution-mode warning strings."""
     raw = execution_mode.get('warnings')
     if not isinstance(raw, list):
@@ -212,10 +209,10 @@ def execution_mode_warnings(execution_mode: Dict[str, Any]) -> List[str]:
 
 
 def diagnostic_awareness_payload(
-    awareness: Dict[str, Any],
+    awareness: dict[str, Any],
     *,
     agent_id: str,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Return filtered awareness payload for diagnostic JSON output."""
     return filtered_awareness_payload(awareness, agent_id=agent_id)
 
@@ -225,7 +222,7 @@ def diagnostic_awareness_payload(
 # ============================================================================
 
 
-def _dict_items(value: object) -> List[Dict[str, Any]]:
+def _dict_items(value: object) -> list[dict[str, Any]]:
     """Return dictionary entries from one dynamic JSON-like list."""
     if not isinstance(value, list):
         return []
@@ -236,7 +233,7 @@ def _dict_items(value: object) -> List[Dict[str, Any]]:
     ]
 
 
-def _focus_start_contract_section(candidate: Dict[str, Any]) -> Optional[dict]:
+def _focus_start_contract_section(candidate: dict[str, Any]) -> dict | None:
     """Return one human-readable start-contract section for the selected focus candidate."""
     start_contract = candidate.get('start_contract')
     start_contract = start_contract if isinstance(start_contract, dict) else {}
@@ -272,7 +269,7 @@ def _focus_start_contract_section(candidate: Dict[str, Any]) -> Optional[dict]:
     return section_payload('Start Contract', rows=rows, bullets=bullets)
 
 
-def _focus_owner_wip_section(candidate: Dict[str, Any]) -> Optional[dict]:
+def _focus_owner_wip_section(candidate: dict[str, Any]) -> dict | None:
     """Return one human-readable owner-surface WIP section for the selected candidate."""
     owner_surface_wip = candidate.get('owner_surface_wip')
     owner_surface_wip = owner_surface_wip if isinstance(owner_surface_wip, dict) else {}
@@ -303,7 +300,7 @@ def _focus_owner_wip_section(candidate: Dict[str, Any]) -> Optional[dict]:
     return section_payload('Owner WIP', rows=rows, bullets=bullets)
 
 
-def _focus_owner_wip_entries(values: object) -> List[Dict[str, Any]]:
+def _focus_owner_wip_entries(values: object) -> list[dict[str, Any]]:
     if not isinstance(values, list):
         return []
     return [
@@ -313,15 +310,15 @@ def _focus_owner_wip_entries(values: object) -> List[Dict[str, Any]]:
     ]
 
 
-def _focus_owner_wip_close_first_required(entries: List[Dict[str, Any]]) -> bool:
+def _focus_owner_wip_close_first_required(entries: list[dict[str, Any]]) -> bool:
     return any(str(entry.get('state') or '').strip() != 'live-unreplayed' for entry in entries)
 
 
 def _focus_owner_wip_blocking_bullets(
-    entries: List[Dict[str, Any]],
+    entries: list[dict[str, Any]],
     *,
-    blocking_task_ids: List[str],
-) -> List[str]:
+    blocking_task_ids: list[str],
+) -> list[str]:
     if not entries:
         return (
             ['Same-owner close-first blockers remain: {}'.format(', '.join(blocking_task_ids))]
@@ -331,7 +328,7 @@ def _focus_owner_wip_blocking_bullets(
     entry = entries[0]
     task_id = str(entry.get('task_id') or '').strip()
     label = str(entry.get('label') or '').strip()
-    bullets: List[str] = []
+    bullets: list[str] = []
     if task_id:
         summary = f'{task_id} ({label})' if label else task_id
         bullets.append(f'close-first: {summary}')
@@ -341,7 +338,7 @@ def _focus_owner_wip_blocking_bullets(
     return bullets
 
 
-def _focus_closeout_plan_section(candidate: Dict[str, Any]) -> Optional[dict]:
+def _focus_closeout_plan_section(candidate: dict[str, Any]) -> dict | None:
     """Return one human-readable closeout plan section for the selected focus candidate."""
     closeout_plan = candidate.get('closeout_plan')
     closeout_plan = closeout_plan if isinstance(closeout_plan, dict) else {}
@@ -373,9 +370,9 @@ def _focus_closeout_plan_section(candidate: Dict[str, Any]) -> Optional[dict]:
     return section_payload('Close Plan', rows=rows, bullets=bullets or ['(none)'])
 
 
-def _focus_closeout_plan_bullets(closeout_plan: Dict[str, Any]) -> List[str]:
+def _focus_closeout_plan_bullets(closeout_plan: dict[str, Any]) -> list[str]:
     """Return one bounded closeout plan bullet list for the focus human report."""
-    bullets: List[str] = closeout_plan_summary_lines(closeout_plan)
+    bullets: list[str] = closeout_plan_summary_lines(closeout_plan)
     break_glass_reasons = list_tokens(closeout_plan.get('break_glass_reasons'))
     if break_glass_reasons:
         bullets.append('break-glass reasons: {}'.format(', '.join(break_glass_reasons)))
@@ -407,7 +404,7 @@ def _focus_closeout_command_bullets(
     values: object,
     *,
     skip_first: int = 0,
-) -> List[str]:
+) -> list[str]:
     """Return one bounded list of command bullets for a closeout-plan command family."""
     commands = list_tokens(values)[skip_first:]
     if not commands:
@@ -418,11 +415,11 @@ def _focus_closeout_command_bullets(
     return bullets
 
 
-def _directive_report_section(directive_summary: Dict[str, Any]) -> dict:
+def _directive_report_section(directive_summary: dict[str, Any]) -> dict:
     """Return one human-readable report section for directive compliance."""
     end_state = _dict_mapping(directive_summary.get('end_state'))
     compliance = _dict_mapping(directive_summary.get('compliance'))
-    bullets: List[str] = []
+    bullets: list[str] = []
     task_drift = _dict_items(directive_summary.get('task_drift'))
     agent_drift = _dict_items(directive_summary.get('agent_drift'))
     if task_drift:
@@ -468,7 +465,7 @@ def _directive_report_section(directive_summary: Dict[str, Any]) -> dict:
     )
 
 
-def _dict_mapping(value: object) -> Dict[str, Any]:
+def _dict_mapping(value: object) -> dict[str, Any]:
     """Return one string-keyed mapping from a dynamic JSON-like object."""
     if not isinstance(value, dict):
         return {}

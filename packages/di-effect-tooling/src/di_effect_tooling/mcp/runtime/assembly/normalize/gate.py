@@ -9,10 +9,7 @@ Boundary: Pure config normalization only; no filesystem loading.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 
 from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_tooling.mcp.runtime.assembly.constants import ASSEMBLY_GATE_KEYS
@@ -33,14 +30,14 @@ from di_effect_tooling.mcp.runtime.configuration.schema.requirements import requ
 def normalize_gate(
     value: object,
     *,
-    gate_stages: Tuple[str, ...],
-    capabilities: Mapping[str, Dict[str, object]],
-    providers: Mapping[str, Mapping[str, Dict[str, object]]],
-    profiles: Mapping[str, Dict[str, object]],
-) -> Tuple[
-    Dict[str, Tuple[str, ...]],
-    Dict[str, Dict[str, Dict[str, Tuple[str, ...]]]],
-    Dict[str, Dict[str, Dict[str, Tuple[str, ...]]]],
+    gate_stages: tuple[str, ...],
+    capabilities: Mapping[str, dict[str, object]],
+    providers: Mapping[str, Mapping[str, dict[str, object]]],
+    profiles: Mapping[str, dict[str, object]],
+) -> tuple[
+    dict[str, tuple[str, ...]],
+    dict[str, dict[str, dict[str, tuple[str, ...]]]],
+    dict[str, dict[str, dict[str, tuple[str, ...]]]],
 ]:
     """Normalize gate requirements and profile-stage edits."""
     payload = require_mapping(value, key='gate')
@@ -79,11 +76,11 @@ def _normalize_gate_stage_name(
     raw_stage: object,
     *,
     key: str,
-    gate_stages: Tuple[str, ...],
+    gate_stages: tuple[str, ...],
     error_message: str,
-    capability: Optional[str] = None,
-    provider: Optional[str] = None,
-    profile: Optional[str] = None,
+    capability: str | None = None,
+    provider: str | None = None,
+    profile: str | None = None,
 ) -> str:
     stage = require_non_empty_str(raw_stage, key=key).lower()
     if stage not in gate_stages:
@@ -109,10 +106,10 @@ def _normalize_gate_stage_name(
 def _normalize_gate_stage_required(
     value: object,
     *,
-    gate_stages: Tuple[str, ...],
-) -> Dict[str, Tuple[str, ...]]:
+    gate_stages: tuple[str, ...],
+) -> dict[str, tuple[str, ...]]:
     payload = require_mapping(value, key='gate.base')
-    required: Dict[str, Tuple[str, ...]] = {}
+    required: dict[str, tuple[str, ...]] = {}
     for stage_name, raw_required in payload.items():
         stage = _normalize_gate_stage_name(
             stage_name,
@@ -134,14 +131,14 @@ def _normalize_gate_stage_required(
 def _normalize_gate_provider_required(
     value: object,
     *,
-    gate_stages: Tuple[str, ...],
-    capabilities: Mapping[str, Dict[str, object]],
-    providers: Mapping[str, Mapping[str, Dict[str, object]]],
-) -> Dict[str, Dict[str, Dict[str, Tuple[str, ...]]]]:
+    gate_stages: tuple[str, ...],
+    capabilities: Mapping[str, dict[str, object]],
+    providers: Mapping[str, Mapping[str, dict[str, object]]],
+) -> dict[str, dict[str, dict[str, tuple[str, ...]]]]:
     if value is None:
         return {}
     payload = require_mapping(value, key='gate.provider')
-    normalized: Dict[str, Dict[str, Dict[str, Tuple[str, ...]]]] = {}
+    normalized: dict[str, dict[str, dict[str, tuple[str, ...]]]] = {}
     for capability_name, raw_provider_group in payload.items():
         capability = require_non_empty_str(capability_name, key='gate.provider').lower()
         if capability not in capabilities:
@@ -151,7 +148,7 @@ def _normalize_gate_provider_required(
                 capability=capability,
             )
         group_payload = require_mapping(raw_provider_group, key='gate.provider')
-        normalized_group: Dict[str, Dict[str, Tuple[str, ...]]] = {}
+        normalized_group: dict[str, dict[str, tuple[str, ...]]] = {}
         for provider_name, raw_stage_map in group_payload.items():
             provider = require_non_empty_str(provider_name, key='gate.provider').lower()
             if provider not in providers[capability]:
@@ -162,7 +159,7 @@ def _normalize_gate_provider_required(
                     provider=provider,
                 )
             stage_payload = require_mapping(raw_stage_map, key='gate.provider')
-            stage_map: Dict[str, Tuple[str, ...]] = {}
+            stage_map: dict[str, tuple[str, ...]] = {}
             for stage_name, raw_required in stage_payload.items():
                 stage = _normalize_gate_stage_name(
                     stage_name,
@@ -181,13 +178,13 @@ def _normalize_gate_provider_required(
 def _normalize_gate_profile_edits(
     value: object,
     *,
-    gate_stages: Tuple[str, ...],
-    profiles: Mapping[str, Dict[str, object]],
-) -> Dict[str, Dict[str, Dict[str, Tuple[str, ...]]]]:
+    gate_stages: tuple[str, ...],
+    profiles: Mapping[str, dict[str, object]],
+) -> dict[str, dict[str, dict[str, tuple[str, ...]]]]:
     if value is None:
         return {}
     payload = require_mapping(value, key='gate.profile')
-    normalized: Dict[str, Dict[str, Dict[str, Tuple[str, ...]]]] = {}
+    normalized: dict[str, dict[str, dict[str, tuple[str, ...]]]] = {}
     for profile_name, raw_stage_group in payload.items():
         profile = require_non_empty_str(profile_name, key='gate.profile').lower()
         if profile not in profiles:
@@ -197,7 +194,7 @@ def _normalize_gate_profile_edits(
                 profile=profile,
             )
         stage_group = require_mapping(raw_stage_group, key='gate.profile')
-        normalized_stages: Dict[str, Dict[str, Tuple[str, ...]]] = {}
+        normalized_stages: dict[str, dict[str, tuple[str, ...]]] = {}
         for stage_name, raw_stage_edit in stage_group.items():
             stage = _normalize_gate_stage_name(
                 stage_name,

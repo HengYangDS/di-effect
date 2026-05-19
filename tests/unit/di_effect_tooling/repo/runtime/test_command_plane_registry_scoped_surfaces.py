@@ -7,8 +7,6 @@
 import importlib
 import inspect
 from pathlib import Path
-from typing import Optional
-from typing import Tuple
 
 import pytest
 
@@ -52,9 +50,9 @@ from tests._namespace import TestNamespace
 def _tool_spec(
     tool_id: str,
     *,
-    path: Optional[Tuple[str, ...]] = None,
-    module: Optional[str] = None,
-    safe_example: Optional[str] = None,
+    path: tuple[str, ...] | None = None,
+    module: str | None = None,
+    safe_example: str | None = None,
     importable: bool = False,
 ) -> object:
     """Return one registered tool spec after asserting common metadata."""
@@ -74,8 +72,8 @@ def _tool_spec(
 def _module_spec(
     module_name: str,
     *,
-    tool_id: Optional[str] = None,
-    path: Optional[Tuple[str, ...]] = None,
+    tool_id: str | None = None,
+    path: tuple[str, ...] | None = None,
 ) -> object:
     """Return one module lookup spec after asserting common metadata."""
     spec = resolve_command_plane_command_spec_for_module(module_name)

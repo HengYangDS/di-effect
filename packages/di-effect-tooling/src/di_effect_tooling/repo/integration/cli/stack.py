@@ -10,9 +10,8 @@ Boundary: CLI binding only; compose orchestration stays in ``repo.integration.ru
 # ============================================================================
 
 import os
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional
-from typing import Sequence
 
 import di_effect_tooling.repo.integration.runtime.stack as integration_stack
 from di_effect_tooling.cli.runtime_support.command import build_single_command_entrypoint
@@ -33,7 +32,7 @@ from di_effect_tooling.evidence.location import evidence_tag_option
 def command(
     ctx: typer.Context,
     action: str = typer.Argument(..., help='Action to run.'),
-    env_file: Optional[str] = env_file_option(default=integration_stack.DEFAULTS.env_file),
+    env_file: str | None = env_file_option(default=integration_stack.DEFAULTS.env_file),
     compose_file: str = typer.Option(
         integration_stack.DEFAULTS.compose_file,
         '--compose-file',
@@ -59,16 +58,16 @@ def command(
         '--auto-down',
         help='Auto-down stack after action.',
     ),
-    evidence_dir: Optional[str] = evidence_dir_option(
+    evidence_dir: str | None = evidence_dir_option(
         default=integration_stack.DEFAULTS.evidence_dir,
         help_text='Evidence directory override.',
     ),
-    evidence_tag: Optional[str] = evidence_tag_option(
+    evidence_tag: str | None = evidence_tag_option(
         default=integration_stack.DEFAULTS.evidence_tag,
         help_text='Evidence tag override.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run one integration-stack action."""
@@ -95,9 +94,9 @@ app, _run_command, _entrypoint_script_path = build_single_command_entrypoint(
 
 
 def main(
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
-    entrypoint_path: Optional[Path] = None,
+    entrypoint_path: Path | None = None,
 ) -> int:
     """CLI entrypoint."""
     os.environ.setdefault('PYTHONIOENCODING', 'utf-8')

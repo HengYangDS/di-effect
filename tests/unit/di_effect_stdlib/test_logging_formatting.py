@@ -6,6 +6,7 @@
 
 import importlib
 from collections import OrderedDict
+from datetime import UTC
 from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
@@ -35,8 +36,8 @@ def _reload_formatting() -> None:
 
 def test_utc_now_format() -> None:
     value = runtime_time.utc_now()
-    parsed = datetime.strptime(value, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
-    assert parsed.tzinfo is timezone.utc
+    parsed = datetime.strptime(value, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=UTC)
+    assert parsed.tzinfo is UTC
 
 
 def test_format_utc_timestamp_normalizes_offset_value() -> None:
@@ -53,8 +54,8 @@ def test_format_utc_timestamp_assumes_naive_utc() -> None:
 
 def test_utc_now_token_format() -> None:
     value = runtime_time.utc_now_token()
-    parsed = datetime.strptime(value, '%Y%m%dT%H%M%SZ').replace(tzinfo=timezone.utc)
-    assert parsed.tzinfo is timezone.utc
+    parsed = datetime.strptime(value, '%Y%m%dT%H%M%SZ').replace(tzinfo=UTC)
+    assert parsed.tzinfo is UTC
 
 
 def test_format_utc_token_normalizes_offset_value() -> None:
@@ -87,7 +88,7 @@ def test_format_fields_quotes_ambiguous_values() -> None:
 
 
 def test_format_json_message_encodes_fields() -> None:
-    when = datetime(2025, 1, 1, tzinfo=timezone.utc)
+    when = datetime(2025, 1, 1, tzinfo=UTC)
     payload = parse_json_mapping_text(log_format.format_json_message('hi', 'info', {'when': when}))
     assert payload['message'] == 'hi'
     assert payload['level'] == 'info'

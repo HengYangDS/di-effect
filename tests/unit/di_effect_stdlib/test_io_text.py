@@ -7,7 +7,6 @@
 import io
 from pathlib import Path
 from typing import NoReturn
-from typing import Optional
 
 import pytest
 
@@ -79,7 +78,7 @@ def test_read_text_supports_text_resource_objects() -> None:
 def test_read_text_supports_text_resource_open_fallback() -> None:
     class _Resource:
         @staticmethod
-        def open(mode: str, *, encoding: str, errors: Optional[str] = None) -> object:
+        def open(mode: str, *, encoding: str, errors: str | None = None) -> object:
             assert mode == 'r'
             assert encoding == 'utf-8'
             assert errors == 'ignore'
@@ -112,9 +111,12 @@ def test_open_text_rejects_utf8_bom_during_iteration(tmp_path: Path) -> None:
     path = tmp_path / 'open_bom.txt'
     path.write_bytes(b'\xef\xbb\xbfhello\n')
 
-    with text_io.open_text(path) as handle, pytest.raises(
-        UnicodeDecodeError,
-        match='UTF-8 BOM',
+    with (
+        text_io.open_text(path) as handle,
+        pytest.raises(
+            UnicodeDecodeError,
+            match='UTF-8 BOM',
+        ),
     ):
         next(handle)
 

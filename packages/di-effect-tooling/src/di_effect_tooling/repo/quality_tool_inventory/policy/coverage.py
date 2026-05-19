@@ -6,11 +6,6 @@
 
 import json
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Set
-from typing import Tuple
 from typing import cast
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
@@ -100,11 +95,11 @@ def group_quality_tool_inventory_path(path: str) -> str:
 
 
 def find_unknown_quality_tool_inventory_paths(
-    paths: List[str],
+    paths: list[str],
     *,
-    allowed_paths: Set[str],
-    allowed_groups: Set[str],
-) -> List[str]:
+    allowed_paths: set[str],
+    allowed_groups: set[str],
+) -> list[str]:
     """Return uncovered paths not allowed by explicit path or semantic group."""
     return [
         path
@@ -118,13 +113,13 @@ def render_quality_tool_inventory_coverage_failure_report(  # noqa: PLR0913
     *,
     inventory_path: Path,
     root: Path,
-    uncovered_checks: List[str],
-    uncovered_runs: List[str],
-    missing_backend_ids: List[str],
-    excepted_backend_ids: List[str],
-    unknown_checks: List[str],
-    unknown_runs: List[str],
-    violations: List[str],
+    uncovered_checks: list[str],
+    uncovered_runs: list[str],
+    missing_backend_ids: list[str],
+    excepted_backend_ids: list[str],
+    unknown_checks: list[str],
+    unknown_runs: list[str],
+    violations: list[str],
     max_uncovered_checks: int,
     max_uncovered_runs: int,
     warn_only: bool,
@@ -183,7 +178,7 @@ def render_quality_tool_inventory_coverage_failure_report(  # noqa: PLR0913
 def run_quality_tool_inventory_coverage_check(
     args: RuntimeNamespace,
     *,
-    root: Optional[Path] = None,
+    root: Path | None = None,
 ) -> int:
     """Execute quality-tool inventory coverage checks."""
     current_root = repo_root() if root is None else root
@@ -261,19 +256,19 @@ def run_quality_tool_inventory_coverage_check(
 # ============================================================================
 
 
-def _coverage_payload(path: Path) -> Tuple[Dict[str, object], Dict[str, object]]:
+def _coverage_payload(path: Path) -> tuple[dict[str, object], dict[str, object]]:
     if not path.exists():
         raise FileNotFoundError(str(path))
     payload = load_json_mapping(path)
     coverage = payload.get('surface_coverage')
     if not isinstance(coverage, dict):
         raise KeyError('surface_coverage')
-    coverage_mapping = cast(Dict[str, object], coverage)
+    coverage_mapping = cast(dict[str, object], coverage)
     summary = payload.get('principle_tool_backends')
     if isinstance(summary, dict):
-        summary_mapping = cast(Dict[str, object], summary)
+        summary_mapping = cast(dict[str, object], summary)
         summary = summary_mapping.get('summary')
-    return coverage_mapping, cast(Dict[str, object], summary) if isinstance(summary, dict) else {}
+    return coverage_mapping, cast(dict[str, object], summary) if isinstance(summary, dict) else {}
 
 
 def _emit_coverage_error(reason: str) -> int:
@@ -284,9 +279,9 @@ def _emit_coverage_error(reason: str) -> int:
 def _coverage_lane(
     lane: str,
     *,
-    uncovered: List[str],
+    uncovered: list[str],
     max_uncovered: int,
-    unknown: Optional[List[str]] = None,
+    unknown: list[str] | None = None,
 ) -> RuntimeNamespace:
     path_field, default_paths, group_field, default_groups = _LANE_ALLOWLIST_FIELDS[lane]
     unknown_paths = (
@@ -298,7 +293,7 @@ def _coverage_lane(
             allowed_groups=string_set(globals().get(group_field, default_groups)),
         )
     )
-    grouped: Dict[str, List[str]] = {}
+    grouped: dict[str, list[str]] = {}
     for path in sorted(uncovered):
         grouped.setdefault(group_quality_tool_inventory_path(path), []).append(path)
     uncovered_title = f'Uncovered {lane} surfaces'

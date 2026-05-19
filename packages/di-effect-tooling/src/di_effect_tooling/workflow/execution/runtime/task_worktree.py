@@ -11,9 +11,6 @@ Boundary: Uses control-plane commands and worktree helpers; no CLI registration 
 
 import json
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from di_effect_contracts.repo.events.rows import event_task_id
 from di_effect_contracts.repo.events.rows import event_text
@@ -42,10 +39,10 @@ def _maybe_bootstrap_task(
     args: RuntimeNamespace,
     *,
     root: Path,
-    env: Dict[str, str],
+    env: dict[str, str],
     evidence: EvidenceSession,
     runtime_provider: str,
-) -> Optional[str]:
+) -> str | None:
     runtime_caps = runtime_provider_capabilities(runtime_provider)
     if not bool(runtime_caps.get('task_bootstrap_supported')):
         evidence.emit(
@@ -113,7 +110,7 @@ def _resolve_runtime_execution_root(
     args: RuntimeNamespace,
     *,
     root: Path,
-    env: Dict[str, str],
+    env: dict[str, str],
     evidence: EvidenceSession,
     runtime_provider: str,
 ) -> Path:
@@ -152,7 +149,7 @@ def _resolve_runtime_execution_root(
     return bootstrap.worktree_path
 
 
-def _select_control_plane_task_id(*, root: Path, env: Dict[str, str]) -> Optional[str]:
+def _select_control_plane_task_id(*, root: Path, env: dict[str, str]) -> str | None:
     result = run_command(
         build_control_plane_cli_command('focus', '--json-lines'),
         cwd=root,
@@ -180,14 +177,14 @@ def _resolve_control_plane_task_branch(
     task_id: str,
     *,
     root: Path,
-    env: Dict[str, str],
+    env: dict[str, str],
 ) -> str:
     token = _find_task_branch(task_id, root=root, env=env) or task_id
     return normalize_task_branch_name(token)
 
 
 def _initialize_control_plane_runtime(
-    *, root: Path, env: Dict[str, str], evidence: EvidenceSession
+    *, root: Path, env: dict[str, str], evidence: EvidenceSession
 ) -> None:
     result = run_command(
         build_control_plane_cli_command('init'), cwd=root, env=env, capture_output=True
@@ -207,7 +204,7 @@ def _find_task_branch(
     task_id: str,
     *,
     root: Path,
-    env: Dict[str, str],
+    env: dict[str, str],
 ) -> str:
     latest = ''
     for event in _load_control_plane_events(root=root, env=env):
@@ -219,13 +216,13 @@ def _find_task_branch(
     return latest
 
 
-def _load_control_plane_events(*, root: Path, env: Dict[str, str]) -> List[Dict[str, object]]:
+def _load_control_plane_events(*, root: Path, env: dict[str, str]) -> list[dict[str, object]]:
     _ = env
     chronicle_file = resolve_shared_chronicle_file(root)
     return load_transition_chronicle_rows(chronicle_file)
 
 
-def _has_any_tasks(*, root: Path, env: Dict[str, str], runtime_provider: str) -> bool:
+def _has_any_tasks(*, root: Path, env: dict[str, str], runtime_provider: str) -> bool:
     runtime_caps = runtime_provider_capabilities(runtime_provider)
     if not bool(runtime_caps.get('execution_supported')):
         return False
@@ -255,7 +252,7 @@ def _has_any_tasks(*, root: Path, env: Dict[str, str], runtime_provider: str) ->
     return total > 0
 
 
-def _git_has_changes(*, root: Path, env: Dict[str, str]) -> bool:
+def _git_has_changes(*, root: Path, env: dict[str, str]) -> bool:
     result = run_command(
         ['git', 'status', '--porcelain'],
         cwd=root,

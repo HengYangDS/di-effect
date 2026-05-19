@@ -10,13 +10,10 @@ Boundary: repository inspection only; no terminal emission or mutation.
 # ============================================================================
 
 import ast
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 from typing import cast
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
@@ -122,9 +119,9 @@ _SYNC_STATE_RUNTIME_GATE_TOKENS = {
 # ============================================================================
 
 
-def collect_agent_directive_issues(root: Path) -> List[str]:
+def collect_agent_directive_issues(root: Path) -> list[str]:
     """Collect tracked agent-directive payload and projection issues."""
-    issues: List[str] = []
+    issues: list[str] = []
     payloads = _load_directive_payloads(root, issues)
     rules_text = read_rules_projection(root, issues)
     for rel_path, payload in payloads:
@@ -162,10 +159,10 @@ def collect_agent_directive_issues(root: Path) -> List[str]:
 
 def _load_directive_payloads(
     root: Path,
-    issues: List[str],
-) -> List[Tuple[Path, Mapping[str, object]]]:
+    issues: list[str],
+) -> list[tuple[Path, Mapping[str, object]]]:
     directive_root = root / _DIRECTIVE_ROOT
-    payloads: List[Tuple[Path, Mapping[str, object]]] = []
+    payloads: list[tuple[Path, Mapping[str, object]]] = []
     if not directive_root.is_dir():
         issues.append(f'{_DIRECTIVE_ROOT.as_posix()}: missing directive payload directory')
         return payloads
@@ -181,8 +178,8 @@ def _load_directive_payloads(
 def _collect_runtime_projection_boundary_issues(
     root: Path,
     payload: Mapping[str, object],
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     module_boundaries = _mapping_at(payload, ('runtime_projection', 'module_boundaries'))
     if module_boundaries is None:
         return issues
@@ -202,13 +199,13 @@ def _collect_sync_state_contract_issues(
     root: Path,
     rel_path: Path,
     payload: Mapping[str, object],
-) -> List[str]:
+) -> list[str]:
     if payload.get('directive_id') != _COMMAND_PLANE_DIRECTIVE_ID:
         return []
     contract = _mapping_at(payload, ('runtime_projection', 'sync_state_contract'))
     if contract is None:
         return [f'{rel_path.as_posix()}: missing runtime_projection.sync_state_contract']
-    issues: List[str] = []
+    issues: list[str] = []
     for field, expected_tokens in _SYNC_STATE_CONTRACT_REQUIRED_TOKENS.items():
         missing = [
             token for token in expected_tokens if token not in _string_sequence(contract.get(field))
@@ -233,10 +230,10 @@ def _collect_sync_state_contract_issues(
 def _collect_python_module_governance_issues(
     rel_path: Path,
     payload: Mapping[str, object],
-) -> List[str]:
+) -> list[str]:
     if payload.get('directive_id') != _COMMAND_PLANE_DIRECTIVE_ID:
         return []
-    issues: List[str] = []
+    issues: list[str] = []
     governed_prefixes = _string_sequence(payload.get('governed_path_prefixes'))
     if _GITHOOKS_GOVERNED_PREFIX not in governed_prefixes:
         issues.append(
@@ -269,8 +266,8 @@ def _is_githooks_parity_rule(rule: str) -> bool:
     return has_required_tokens and has_layout_token
 
 
-def _collect_sync_state_runtime_gate_issues(root: Path, rel_path: Path) -> List[str]:
-    issues: List[str] = []
+def _collect_sync_state_runtime_gate_issues(root: Path, rel_path: Path) -> list[str]:
+    issues: list[str] = []
     for gate_path, function_tokens in _SYNC_STATE_RUNTIME_GATE_TOKENS.items():
         path = root / gate_path
         try:
@@ -306,7 +303,7 @@ def _collect_module_boundary_issues(
     root: Path,
     boundary_label: str,
     boundary: Mapping[str, object],
-) -> List[str]:
+) -> list[str]:
     owner_seams = _string_sequence(boundary.get('owner_seams'))
     deleted_modules = _string_sequence(boundary.get('deleted_modules'))
     deleted_paths = _string_sequence(boundary.get('deleted_paths'))
@@ -314,7 +311,7 @@ def _collect_module_boundary_issues(
     owner_surfaces = _owner_surface_sequence(boundary)
     import_scan_roots, import_scan_issues = _import_scan_roots(root, boundary_label, boundary)
 
-    issues: List[str] = []
+    issues: list[str] = []
     issues.extend(import_scan_issues)
     issues.extend(_collect_owner_seam_issues(root, boundary_label, owner_seams, deleted_modules))
     issues.extend(_collect_deleted_module_issues(root, boundary_label, deleted_modules))
@@ -337,8 +334,8 @@ def _collect_owner_seam_issues(
     boundary_label: str,
     owner_seams: Sequence[str],
     deleted_modules: Sequence[str],
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     overlap = sorted(set(owner_seams).intersection(deleted_modules))
     for module_name in overlap:
         issues.append(f'{boundary_label}: owner seam is also deleted: {module_name}')
@@ -352,8 +349,8 @@ def _collect_deleted_module_issues(
     root: Path,
     boundary_label: str,
     deleted_modules: Sequence[str],
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     for module_name in deleted_modules:
         existing = _source_module_path(root, module_name)
         if existing is not None:
@@ -367,8 +364,8 @@ def _collect_deleted_path_issues(
     root: Path,
     boundary_label: str,
     deleted_paths: Sequence[str],
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     for rel in deleted_paths:
         path = root / rel
         if path.exists():
@@ -380,8 +377,8 @@ def _collect_owner_surface_issues(
     root: Path,
     boundary_label: str,
     owner_surfaces: Sequence[str],
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     for owner_surface in owner_surfaces:
         surface_issue = _owner_surface_issue(root, owner_surface)
         if surface_issue:
@@ -394,8 +391,8 @@ def _collect_deleted_import_issues(
     boundary_label: str,
     deleted_imports: Sequence[str],
     import_scan_roots: Sequence[Path],
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     for path in _iter_python_files(import_scan_roots):
         try:
             tree = ast.parse(read_text(path, encoding='utf-8'), filename=path.as_posix())
@@ -416,7 +413,7 @@ def _collect_deleted_import_issues(
 def _mapping_at(
     payload: Mapping[str, object],
     keys: Sequence[str],
-) -> Optional[Mapping[str, object]]:
+) -> Mapping[str, object] | None:
     current: object = payload
     for key in keys:
         if not isinstance(current, Mapping):
@@ -439,7 +436,7 @@ def _boundary_name(value: object) -> str:
     return text or 'unnamed_boundary'
 
 
-def _string_sequence(value: object) -> Tuple[str, ...]:
+def _string_sequence(value: object) -> tuple[str, ...]:
     if not isinstance(value, (list, tuple)):
         return ()
     return tuple(item.strip() for item in value if isinstance(item, str) and item.strip())
@@ -451,8 +448,8 @@ def _optional_string(value: object) -> str:
     return ''
 
 
-def _owner_surface_sequence(boundary: Mapping[str, object]) -> Tuple[str, ...]:
-    values: List[str] = []
+def _owner_surface_sequence(boundary: Mapping[str, object]) -> tuple[str, ...]:
+    values: list[str] = []
     singular = _optional_string(boundary.get('owner_surface'))
     if singular:
         values.append(singular)
@@ -466,9 +463,9 @@ def _import_scan_roots(
     root: Path,
     boundary_label: str,
     boundary: Mapping[str, object],
-) -> Tuple[Tuple[Path, ...], List[str]]:
-    issues: List[str] = []
-    paths: List[Path] = []
+) -> tuple[tuple[Path, ...], list[str]]:
+    issues: list[str] = []
+    paths: list[Path] = []
     for rel in _string_sequence(boundary.get('import_scan_roots')):
         path = root / rel
         if not path.exists():
@@ -488,7 +485,7 @@ def _source_roots(root: Path) -> Iterable[Path]:
             yield src_root
 
 
-def _source_module_path(root: Path, module_name: str) -> Optional[Path]:
+def _source_module_path(root: Path, module_name: str) -> Path | None:
     module_rel = Path(*module_name.split('.'))
     for source_root in _source_roots(root):
         module_file = source_root / module_rel.with_suffix('.py')

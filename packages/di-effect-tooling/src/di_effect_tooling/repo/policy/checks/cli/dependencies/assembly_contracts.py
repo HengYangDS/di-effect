@@ -10,12 +10,8 @@ Boundary: reads package metadata and emits one structured validation report; no 
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Set
 
 import di_effect_tooling.repo.policy.contracts.dependencies.assembly as assembly_dependency_policy
 from di_effect_stdlib.packaging.requirements import parse_requirement_name
@@ -48,7 +44,7 @@ CHECK_TITLE = 'Assembly dependency contracts'
 # ============================================================================
 
 
-def _allowed_dependency_map() -> Dict[str, Set[str]]:
+def _allowed_dependency_map() -> dict[str, set[str]]:
     return {
         assembly: set(dependencies)
         for assembly, dependencies in (
@@ -57,11 +53,11 @@ def _allowed_dependency_map() -> Dict[str, Set[str]]:
     }
 
 
-def _package_topology_by_name() -> Dict[str, PackageTopologyRecord]:
+def _package_topology_by_name() -> dict[str, PackageTopologyRecord]:
     return load_package_topology_policy().by_name
 
 
-def _package_source_label(package: PackageRecord, root: Optional[Path] = None) -> str:
+def _package_source_label(package: PackageRecord, root: Path | None = None) -> str:
     if root is None:
         return package.pyproject_path.as_posix()
     try:
@@ -74,8 +70,8 @@ def _collect_dependency_names(
     package: PackageRecord,
     *,
     source_label: str = 'project',
-) -> Set[str]:
-    names: Set[str] = set()
+) -> set[str]:
+    names: set[str] = set()
     for requirement in collect_project_requirements(
         package.project,
         source_label=source_label,
@@ -92,7 +88,7 @@ def _collect_internal_dependencies(
     package: PackageRecord,
     *,
     source_label: str = 'project',
-) -> Set[str]:
+) -> set[str]:
     return {
         name
         for name in _collect_dependency_names(package, source_label=source_label)
@@ -104,7 +100,7 @@ def _raw_python_portability_provider_dependencies(
     package: PackageRecord,
     *,
     source_label: str = 'project',
-) -> List[str]:
+) -> list[str]:
     names = _collect_dependency_names(package, source_label=source_label)
     return sorted(
         name
@@ -115,7 +111,7 @@ def _raw_python_portability_provider_dependencies(
 
 
 def _render_raw_python_portability_provider_violation(
-    package_name: str, dependencies: List[str]
+    package_name: str, dependencies: list[str]
 ) -> str:
     owner_packages = sorted(
         {
@@ -137,14 +133,14 @@ def _render_raw_python_portability_provider_violation(
 
 def _residue_dependency_violations(
     package_name: str,
-    dependencies: Set[str],
+    dependencies: set[str],
     *,
-    topology_by_name: Dict[str, PackageTopologyRecord],
-) -> List[str]:
+    topology_by_name: dict[str, PackageTopologyRecord],
+) -> list[str]:
     package_row = topology_by_name.get(package_name)
     if package_row is None or package_row.disposition != 'keep':
         return []
-    violations: List[str] = []
+    violations: list[str] = []
     for dependency_name in sorted(dependencies):
         dependency_row = topology_by_name.get(dependency_name)
         if dependency_row is None:
@@ -165,11 +161,11 @@ def _residue_dependency_violations(
 
 
 def _contract_topology_violations(
-    allowed_map: Dict[str, Set[str]],
+    allowed_map: dict[str, set[str]],
     *,
-    topology_by_name: Dict[str, PackageTopologyRecord],
-) -> List[str]:
-    violations: List[str] = []
+    topology_by_name: dict[str, PackageTopologyRecord],
+) -> list[str]:
+    violations: list[str] = []
     for assembly_name in sorted(allowed_map):
         assembly_row = topology_by_name.get(assembly_name)
         if assembly_row is None:
@@ -203,11 +199,11 @@ def _contract_topology_violations(
 def _failure_report_sections(
     *,
     package_count: int,
-    policy_violations: List[str],
-    missing_contracts: List[str],
-    stale_contracts: List[str],
-    dependency_violations: List[str],
-) -> List[dict]:
+    policy_violations: list[str],
+    missing_contracts: list[str],
+    stale_contracts: list[str],
+    dependency_violations: list[str],
+) -> list[dict]:
     issue_count = (
         len(policy_violations)
         + len(missing_contracts)
@@ -266,12 +262,12 @@ def _run() -> int:
         return PACKAGE_METADATA_ERROR_EXIT_CODE
     seen_packages = set()
 
-    dependency_violations: List[str] = []
-    policy_violations: List[str] = _contract_topology_violations(
+    dependency_violations: list[str] = []
+    policy_violations: list[str] = _contract_topology_violations(
         allowed_map,
         topology_by_name=topology_by_name,
     )
-    missing_contracts: List[str] = []
+    missing_contracts: list[str] = []
 
     try:
         for package in packages:
@@ -342,7 +338,7 @@ def _run() -> int:
 
 
 def main(
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
     command_name: str = build_command_plane_tool_text('repo.check.dependencies.assembly-contracts'),
 ) -> int:

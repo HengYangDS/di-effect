@@ -11,10 +11,18 @@ Boundary: Parse policy file with strict validation.
 
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Tuple
 
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.repo.runtime.policy.paths import normalize_rel_path
+
+# ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    SPEC_PREFIXES: tuple[str, ...]
+    CODE_PREFIXES: tuple[str, ...]
+    IGNORED_PREFIXES: tuple[str, ...]
 
 # ============================================================================
 # Types and Constants
@@ -28,24 +36,18 @@ _PREFIX_BINDINGS = (
     ('CODE_PREFIXES', 'code_prefixes'),
     ('IGNORED_PREFIXES', 'ignored_prefixes'),
 )
-
 _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'SPEC_PREFIXES',
     'CODE_PREFIXES',
     'IGNORED_PREFIXES',
 )
 
-if TYPE_CHECKING:
-    SPEC_PREFIXES: Tuple[str, ...]
-    CODE_PREFIXES: Tuple[str, ...]
-    IGNORED_PREFIXES: Tuple[str, ...]
-
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _as_prefix_tuple(raw: object) -> Tuple[str, ...]:
+def _as_prefix_tuple(raw: object) -> tuple[str, ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
     values = []
@@ -64,7 +66,7 @@ def _bind_prefix_tuple_fields(
     namespace: dict,
     table: dict,
     *,
-    bindings: Tuple[Tuple[str, str], ...],
+    bindings: tuple[tuple[str, str], ...],
 ) -> None:
     for target_name, key in bindings:
         namespace[target_name] = _as_prefix_tuple(table[key])

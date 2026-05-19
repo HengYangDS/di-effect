@@ -9,9 +9,8 @@ Boundary: No runtime behavior beyond definitions.
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from typing import TYPE_CHECKING
-from typing import Sequence
-from typing import Tuple
 
 # ============================================================================
 # Type Checking
@@ -36,7 +35,7 @@ def is_dataset_id(value: str) -> bool:
     return bool(value) and value.startswith(_DATASET_PREFIX)
 
 
-def collect_dataset_ids(steps: Sequence['StepSpec']) -> Tuple[str, ...]:
+def collect_dataset_ids(steps: Sequence['StepSpec']) -> tuple[str, ...]:
     """Collect dataset IDs referenced by steps."""
     dataset_ids = set()
     for step in steps:

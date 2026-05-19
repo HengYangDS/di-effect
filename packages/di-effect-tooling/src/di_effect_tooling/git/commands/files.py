@@ -10,10 +10,8 @@ Boundary: file-list queries only; no ref-resolution or diff-base policy.
 # ============================================================================
 
 import subprocess
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_ok
@@ -31,7 +29,7 @@ def git_diff_files(
     *,
     merge_base: bool = False,
     ignore_cr_at_eol: bool = True,
-) -> Optional[List[str]]:
+) -> list[str] | None:
     """Return git diff file list between two refs."""
     args = ['diff', '--name-only']
     if ignore_cr_at_eol:
@@ -43,7 +41,7 @@ def git_diff_files(
     return _git_lines(root, args)
 
 
-def git_diff_text(root: Path, args: Sequence[str]) -> Optional[str]:
+def git_diff_text(root: Path, args: Sequence[str]) -> str | None:
     """Return raw git diff text for read-only validation."""
     return _git_output(root, ['diff', *args])
 
@@ -53,8 +51,8 @@ def git_ls_files(
     pathspecs: Sequence[str],
     *,
     include_untracked: bool = False,
-    suffixes: Optional[Sequence[str]] = ('.py',),
-) -> Optional[List[Path]]:
+    suffixes: Sequence[str] | None = ('.py',),
+) -> list[Path] | None:
     """Return git ls-files results as absolute paths."""
     tracked = _git_lines(root, ['ls-files', '--', *pathspecs])
     if tracked is None:
@@ -68,7 +66,7 @@ def git_ls_files(
         if untracked is None:
             return None
         entries.extend(untracked)
-    filtered: List[str] = []
+    filtered: list[str] = []
     seen = set()
     for entry in entries:
         if not entry or entry in seen:
@@ -84,13 +82,13 @@ def git_untracked_files(
     root: Path,
     pathspecs: Sequence[str],
     *,
-    suffixes: Optional[Sequence[str]] = None,
-) -> Optional[List[Path]]:
+    suffixes: Sequence[str] | None = None,
+) -> list[Path] | None:
     """Return untracked git-visible files under pathspecs."""
     entries = _git_lines(root, ['ls-files', '--others', '--exclude-standard', '--', *pathspecs])
     if entries is None:
         return None
-    filtered: List[str] = []
+    filtered: list[str] = []
     seen = set()
     for entry in entries:
         if not entry or entry in seen:
@@ -107,7 +105,7 @@ def git_untracked_files(
 # ============================================================================
 
 
-def _git_output(root: Path, args: List[str]) -> Optional[str]:
+def _git_output(root: Path, args: list[str]) -> str | None:
     result = run_command(
         ['git', *args],
         cwd=root,
@@ -120,7 +118,7 @@ def _git_output(root: Path, args: List[str]) -> Optional[str]:
     return command_stdout(result)
 
 
-def _git_lines(root: Path, args: List[str]) -> Optional[List[str]]:
+def _git_lines(root: Path, args: list[str]) -> list[str] | None:
     output = _git_output(root, args)
     if output is None:
         return None

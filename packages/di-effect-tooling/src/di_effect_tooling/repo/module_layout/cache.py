@@ -9,12 +9,9 @@ Boundary: Fingerprint inputs only; generic cache lifecycle stays in the check-re
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
 
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
 from di_effect_core.runtime.fingerprints.filesystem import append_path_stat_tokens
@@ -38,13 +35,13 @@ CACHE_KEY = 'module_layout'
 
 
 def compute_fingerprint(
-    target_files: List[Path],
+    target_files: list[Path],
     schema: dict,
     *,
     command_path: Path,
     schema_path: Path,
     policy_paths: Sequence[Path] = (),
-) -> Optional[str]:
+) -> str | None:
     """Return a stable fingerprint for one module-layout target set."""
     tokens = [f'version:{CACHE_VERSION}']
     command_token = path_stat_token(command_path)
@@ -72,8 +69,8 @@ def compute_repo_state(
     command_path: Path,
     schema_path: Path,
     policy_paths: Sequence[Path] = (),
-    env: Optional[Mapping[str, str]] = None,
-) -> Optional[Dict[str, str]]:
+    env: Mapping[str, str] | None = None,
+) -> dict[str, str] | None:
     """Return a cheap repo-state summary for full module-layout cache hits."""
     return repo_state_scope(
         schema,
@@ -95,6 +92,11 @@ def repo_state_scope(
         path_globs=_schema_target_globs(schema),
         static_paths=(*tuple(policy_paths), command_path, schema_path),
     )
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _schema_target_globs(schema: Mapping[str, object]) -> Sequence[str]:

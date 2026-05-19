@@ -11,12 +11,8 @@ source reading stays in the sibling owner module.
 # ============================================================================
 
 import re
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.docs.runtime.mdformat import format_markdown
 from di_effect_tooling.docs.runtime.mdformat import resolve_mdformat_config_dir
@@ -47,7 +43,7 @@ _OVERVIEW_BLOCK_RE = re.compile(
 # ============================================================================
 
 
-def extract_generated_taxonomy_overview(text: str) -> Optional[str]:
+def extract_generated_taxonomy_overview(text: str) -> str | None:
     """Return the generated taxonomy overview body between README markers."""
     match = _OVERVIEW_BLOCK_RE.search(text)
     if match is None:
@@ -111,7 +107,7 @@ def _normalize_taxonomy_overview_markdown(root: Path, content: str) -> str:
 
 
 def _render_taxonomy_projection(
-    rows: Tuple[CapabilityOverview, ...],
+    rows: tuple[CapabilityOverview, ...],
     *,
     facet_catalog: Mapping[str, object],
 ) -> str:
@@ -131,7 +127,7 @@ def _render_taxonomy_projection(
     return '\n'.join(lines).rstrip() + '\n'
 
 
-def _coordinate_model_lines() -> List[str]:
+def _coordinate_model_lines() -> list[str]:
     return [
         'Taxonomy coordinates classify derived routing and review context. They do not replace live',
         '`openspec/specs/<capability>/spec.md` ownership or sibling `capability.toml` metadata.',
@@ -145,9 +141,9 @@ def _coordinate_model_lines() -> List[str]:
     ]
 
 
-def _family_catalog_lines(rows: Tuple[CapabilityOverview, ...]) -> List[str]:
-    grouped: Dict[str, List[str]] = {}
-    descriptions: Dict[str, str] = {}
+def _family_catalog_lines(rows: tuple[CapabilityOverview, ...]) -> list[str]:
+    grouped: dict[str, list[str]] = {}
+    descriptions: dict[str, str] = {}
     for row in rows:
         family = row.family or 'n/a'
         grouped.setdefault(family, []).append(row.capability)
@@ -171,7 +167,7 @@ def _family_catalog_lines(rows: Tuple[CapabilityOverview, ...]) -> List[str]:
     return lines
 
 
-def _capability_catalog_lines(rows: Tuple[CapabilityOverview, ...]) -> List[str]:
+def _capability_catalog_lines(rows: tuple[CapabilityOverview, ...]) -> list[str]:
     lines = [
         '| Capability | Family | Owner Object | Primary Invariant | Purpose |',
         '| --- | --- | --- | --- | --- |',
@@ -183,15 +179,15 @@ def _capability_catalog_lines(rows: Tuple[CapabilityOverview, ...]) -> List[str]
     return lines
 
 
-def _routing_question_lines(rows: Tuple[CapabilityOverview, ...]) -> List[str]:
-    lines: List[str] = []
+def _routing_question_lines(rows: tuple[CapabilityOverview, ...]) -> list[str]:
+    lines: list[str] = []
     for row in rows:
         question = row.routing_question or 'No tracked routing question.'
         lines.append(f'- `{row.capability}`: {question}')
     return lines
 
 
-def _axis_catalog_lines(facet_catalog: Mapping[str, object]) -> List[str]:
+def _axis_catalog_lines(facet_catalog: Mapping[str, object]) -> list[str]:
     if not facet_catalog:
         return ['No dynamic facet axis catalog was loaded.']
     lines = [
@@ -206,8 +202,8 @@ def _axis_catalog_lines(facet_catalog: Mapping[str, object]) -> List[str]:
     return lines
 
 
-def _decision_axes_lines(rows: Tuple[CapabilityOverview, ...]) -> List[str]:
-    lines: List[str] = []
+def _decision_axes_lines(rows: tuple[CapabilityOverview, ...]) -> list[str]:
+    lines: list[str] = []
     for row in rows:
         if not row.decision_axes:
             lines.append(f'- `{row.capability}`: none')
@@ -217,8 +213,8 @@ def _decision_axes_lines(rows: Tuple[CapabilityOverview, ...]) -> List[str]:
     return lines
 
 
-def _recommended_facet_lines(rows: Tuple[CapabilityOverview, ...]) -> List[str]:
-    lines: List[str] = []
+def _recommended_facet_lines(rows: tuple[CapabilityOverview, ...]) -> list[str]:
+    lines: list[str] = []
     for row in rows:
         if not row.recommended_facets:
             lines.append(f'- `{row.capability}`: none')
@@ -231,7 +227,7 @@ def _recommended_facet_lines(rows: Tuple[CapabilityOverview, ...]) -> List[str]:
     return lines
 
 
-def _profile_text(entry: object, field: str) -> Optional[str]:
+def _profile_text(entry: object, field: str) -> str | None:
     value = getattr(entry, field, None)
     if value is None:
         return None
@@ -239,7 +235,7 @@ def _profile_text(entry: object, field: str) -> Optional[str]:
     return text or None
 
 
-def _profile_tuple(entry: object, field: str) -> Tuple[str, ...]:
+def _profile_tuple(entry: object, field: str) -> tuple[str, ...]:
     value = getattr(entry, field, ())
     if not isinstance(value, tuple):
         return ()
@@ -250,6 +246,6 @@ def _escape_table_cell(text: str) -> str:
     return str(text).replace('|', r'\|').strip()
 
 
-def _or_not_applicable(value: Optional[str]) -> str:
+def _or_not_applicable(value: str | None) -> str:
     text = str(value or '').strip()
     return text or 'n/a'

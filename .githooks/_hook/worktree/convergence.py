@@ -5,8 +5,8 @@
 # ============================================================================
 
 import sys
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 from _hook.repo.surfaces.mcp import _load_repo_local_mcp_clients_module
 

@@ -9,8 +9,6 @@ Boundary: combines loaded policy state with path classification; no filesystem s
 # Imports
 # ============================================================================
 
-from typing import Set
-
 from . import paths
 from . import state
 
@@ -19,7 +17,7 @@ from . import state
 # ============================================================================
 
 
-def allowed_prefixes_for_extension(ext: str) -> Set[str]:
+def allowed_prefixes_for_extension(ext: str) -> set[str]:
     """Return allowed prefixes for an extension."""
     return set(state.EXT_ALLOWLIST.get(ext, set()))
 

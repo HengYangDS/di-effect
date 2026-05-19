@@ -11,10 +11,7 @@ their dedicated runtimes.
 # ============================================================================
 
 import re
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Sequence
 
 from di_effect_tooling.docs.quality.decisions.record_family.registry import (
     decision_metadata_field_order as registry_decision_metadata_field_order,
@@ -47,7 +44,7 @@ def normalize_decision_metadata_block(text: str, kind: str) -> str:
     start, end = block_range
     block = lines[start:end]
     by_field = {}
-    unknown: List[str] = []
+    unknown: list[str] = []
     for line in block:
         match = _FIELD_RE.match(line)
         if match is None:
@@ -76,15 +73,15 @@ def decision_metadata_field_order(kind: str) -> Sequence[str]:
 # ============================================================================
 
 
-def _h1_index(lines: List[str]) -> Optional[int]:
+def _h1_index(lines: list[str]) -> int | None:
     for index, line in enumerate(lines):
         if _HEADING_RE.match(line):
             return index
     return None
 
 
-def _metadata_block_range(lines: List[str], start_at: int) -> Optional[Tuple[int, int]]:
-    start: Optional[int] = None
+def _metadata_block_range(lines: list[str], start_at: int) -> tuple[int, int] | None:
+    start: int | None = None
     for index in range(start_at, len(lines)):
         line = lines[index]
         if start is None:

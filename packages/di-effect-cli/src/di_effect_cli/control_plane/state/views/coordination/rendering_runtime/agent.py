@@ -4,10 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Optional
-
 from di_effect_cli.control_plane.state.views.coordination.awareness.observation import (
     observation_followup_command,
 )
@@ -28,13 +24,13 @@ _SYNC_TARGET_PREVIEW_LIMIT = 3
 
 
 def _candidate_coordination_lines(
-    agent_view: Dict[str, object],
+    agent_view: dict[str, object],
     candidate_task_id: str,
-) -> List[str]:
+) -> list[str]:
     task_id = str(candidate_task_id or '').strip()
     if not task_id:
         return []
-    lines: List[str] = []
+    lines: list[str] = []
     handoff_task_ids = list_tokens(agent_view.get('handoff_task_ids'))
     if task_id in handoff_task_ids:
         lines.append(f'Recommended task {task_id} already has a handoff capsule ready.')
@@ -55,7 +51,7 @@ def _candidate_coordination_lines(
     return lines
 
 
-def _sync_target_lines(sync_targets: List[Dict[str, object]]) -> List[str]:
+def _sync_target_lines(sync_targets: list[dict[str, object]]) -> list[str]:
     if not sync_targets:
         return []
     lines = [
@@ -72,11 +68,11 @@ def _sync_target_lines(sync_targets: List[Dict[str, object]]) -> List[str]:
     return lines
 
 
-def _agent_inbox_lines(agent_view: Dict[str, object]) -> List[str]:
+def _agent_inbox_lines(agent_view: dict[str, object]) -> list[str]:
     inbox = mapping_list(agent_view.get('inbox'))
     if not inbox:
         return []
-    lines: List[str] = []
+    lines: list[str] = []
     for item in inbox[:4]:
         summary = str(item.get('summary') or '').strip()
         if not summary:
@@ -89,10 +85,10 @@ def _agent_inbox_lines(agent_view: Dict[str, object]) -> List[str]:
 
 
 def _observation_lines(
-    agent_view: Dict[str, object],
+    agent_view: dict[str, object],
     *,
     candidate_task_id: str = '',
-) -> List[str]:
+) -> list[str]:
     summary = str(agent_view.get('observation_summary') or '').strip()
     if not summary:
         return []
@@ -106,9 +102,9 @@ def _observation_lines(
     return lines
 
 
-def _progress_lines(agent_view: Dict[str, object]) -> List[str]:
+def _progress_lines(agent_view: dict[str, object]) -> list[str]:
     """Return rendered live-progress lines for one agent view."""
-    lines: List[str] = []
+    lines: list[str] = []
     summary = str(agent_view.get('progress_summary') or '').strip()
     if summary:
         lines.append(f'Progress {summary.rstrip(".")}.')
@@ -130,18 +126,18 @@ def _progress_lines(agent_view: Dict[str, object]) -> List[str]:
 
 
 def _merge_agent_view(
-    agent_view: Optional[Dict[str, object]],
-    override: Dict[str, object],
+    agent_view: dict[str, object] | None,
+    override: dict[str, object],
     *,
     agent_id: str,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     merged = dict(agent_view or {'agent_id': str(agent_id or '').strip()})
     for key, value in override.items():
         merged[key] = value
     return merged
 
 
-def _observed_marker(agent_view: Dict[str, object]) -> str:
+def _observed_marker(agent_view: dict[str, object]) -> str:
     event_id = str(agent_view.get('observed_event_id') or '').strip()
     observed_ts = str(agent_view.get('observed_ts') or '').strip()
     if event_id and observed_ts:

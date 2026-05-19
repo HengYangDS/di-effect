@@ -6,17 +6,11 @@ Boundary: No casting or error construction.
 """
 
 # ============================================================================
-# Imports
-# ============================================================================
-
-from typing import Union
-
-# ============================================================================
 # Public API
 # ============================================================================
 
 
-def is_non_bool_instance(obj: object, types: Union[type, tuple]) -> bool:
+def is_non_bool_instance(obj: object, types: type | tuple) -> bool:
     """Return whether ``obj`` is an instance of ``types`` excluding bool."""
     return isinstance(obj, types) and not isinstance(obj, bool)
 

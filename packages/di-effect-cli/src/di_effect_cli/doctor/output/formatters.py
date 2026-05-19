@@ -10,7 +10,6 @@ Boundary: Does not collect diagnostics or mutate runtime state.
 # ============================================================================
 
 import time
-from typing import Optional
 
 from di_effect_tooling.cli.reporting.presentation import render_report_payload
 from di_effect_tooling.cli.reporting.presentation import section_payload
@@ -90,7 +89,7 @@ def format_diagnostics(payload: dict) -> str:
 def format_plan_snapshot(snapshot: dict) -> str:  # noqa: C901 - CLI formatting flow
     """Format plan cache snapshot for CLI output."""
 
-    def _format_timestamp(value: Optional[float]) -> str:
+    def _format_timestamp(value: float | None) -> str:
         """Format a plan timestamp for text output."""
         if value is None:
             return '-'

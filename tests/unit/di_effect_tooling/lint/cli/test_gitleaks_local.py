@@ -7,8 +7,6 @@
 import shlex
 from pathlib import Path
 from typing import Any
-from typing import Dict
-from typing import List
 
 import pytest
 import yaml
@@ -34,7 +32,7 @@ _HOSTED_GITLEAKS_SURFACES = (
 # ============================================================================
 
 
-def _load_pre_commit_hook(root: Path, *, hook_id: str) -> Dict[str, Any]:
+def _load_pre_commit_hook(root: Path, *, hook_id: str) -> dict[str, Any]:
     payload = yaml.safe_load((root / '.pre-commit-config.yaml').read_text(encoding='utf-8'))
     matches = []
     for repo in payload['repos']:
@@ -45,7 +43,7 @@ def _load_pre_commit_hook(root: Path, *, hook_id: str) -> Dict[str, Any]:
     return matches[0]
 
 
-def _extract_gitleaks_hook_invocations(content: str) -> List[Dict[str, str]]:
+def _extract_gitleaks_hook_invocations(content: str) -> list[dict[str, str]]:
     invocations = []
     for raw_line in content.splitlines():
         line = raw_line.strip()
@@ -65,7 +63,7 @@ def _extract_gitleaks_hook_invocations(content: str) -> List[Dict[str, str]]:
     return invocations
 
 
-def _token_after(tokens: List[str], option: str) -> str:
+def _token_after(tokens: list[str], option: str) -> str:
     index = tokens.index(option) + 1
     return tokens[index]
 

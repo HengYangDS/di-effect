@@ -9,11 +9,8 @@ Boundary: target scanning and report emission only; artifact policy constants st
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
@@ -35,7 +32,7 @@ _AUTONOMY_TARGETS: Sequence[str] = (
     'packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/schedules/__main__.py',
     'packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/worker/__main__.py',
 )
-_TARGET_POLICIES: Dict[str, Dict[str, Sequence[str]]] = {
+_TARGET_POLICIES: dict[str, dict[str, Sequence[str]]] = {
     **{
         rel: {
             'required_imports': (_AUTONOMY_IMPORT_TOKEN,),
@@ -59,7 +56,7 @@ def _run_artifact_path_defaults_check(_args: object) -> int:
     return _run_artifact_path_defaults()
 
 
-def _module_source_path(root: Path, module_name: str) -> Optional[Path]:
+def _module_source_path(root: Path, module_name: str) -> Path | None:
     module_rel = Path(*module_name.split('.'))
     candidates = [
         root / module_rel.with_suffix('.py'),
@@ -80,7 +77,7 @@ def _module_source_path(root: Path, module_name: str) -> Optional[Path]:
     return None
 
 
-def _target_scan_paths(root: Path, path: Path) -> List[Path]:
+def _target_scan_paths(root: Path, path: Path) -> list[Path]:
     if path.is_dir():
         return _package_source_paths(path)
     text = read_text(path, encoding='utf-8')
@@ -101,7 +98,7 @@ def _target_scan_paths(root: Path, path: Path) -> List[Path]:
     return [found[key] for key in sorted(found)]
 
 
-def _add_sibling_policy_sources(found: Dict[str, Path], path: Path) -> None:
+def _add_sibling_policy_sources(found: dict[str, Path], path: Path) -> None:
     for sibling_name in (
         'defaults.py',
         'contract.py',
@@ -118,8 +115,8 @@ def _add_sibling_policy_sources(found: Dict[str, Path], path: Path) -> None:
         found.setdefault(parent_contract_path.as_posix(), parent_contract_path)
 
 
-def _package_source_paths(path: Path) -> List[Path]:
-    found: Dict[str, Path] = {}
+def _package_source_paths(path: Path) -> list[Path]:
+    found: dict[str, Path] = {}
     for source_path in sorted(path.rglob('*.py')):
         if '__pycache__' in source_path.parts:
             continue
@@ -134,8 +131,8 @@ def _target_scan_text(root: Path, path: Path) -> str:
     return '\n'.join(parts)
 
 
-def _check_targets(root: Path) -> List[str]:
-    issues: List[str] = []
+def _check_targets(root: Path) -> list[str]:
+    issues: list[str] = []
     for rel, policy in sorted(_TARGET_POLICIES.items()):
         path = root / rel
         if not path.exists():
@@ -162,6 +159,6 @@ def _run_artifact_path_defaults() -> int:
 # ============================================================================
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     """CLI entrypoint."""
     return _run_app(argv)

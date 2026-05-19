@@ -9,10 +9,8 @@ Boundary: repository scanning plus issue collection only; CLI/report emission st
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Set
 
 from di_effect_tooling.repo.python_ast.toml_usage import collect_direct_toml_parser_usage_issues
 
@@ -44,7 +42,7 @@ DOCS_TOML_HELPER_HINT = (
 # ============================================================================
 
 
-def collect_docs_toml_helper_usage_issues(root: Path) -> List[str]:
+def collect_docs_toml_helper_usage_issues(root: Path) -> list[str]:
     """Collect direct TOML-parser usage issues from DocOS reader surfaces."""
     return collect_direct_toml_parser_usage_issues(
         root,
@@ -59,7 +57,7 @@ def collect_docs_toml_helper_usage_issues(root: Path) -> List[str]:
 
 
 def _iter_target_paths(root: Path) -> Iterable[Path]:
-    seen: Set[Path] = set()
+    seen: set[Path] = set()
     for pattern in _DOCS_TOML_HELPER_TARGET_GLOBS:
         for path in sorted(root.glob(pattern)):
             rel_path = path.relative_to(root)

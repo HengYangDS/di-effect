@@ -11,12 +11,9 @@ remains a review responsibility.
 # ============================================================================
 
 import re
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
 from typing import NamedTuple
-from typing import Optional
-from typing import Sequence
 
 from di_effect_tooling.docs.decisions.ledger.semantics import default_impact
 from di_effect_tooling.docs.decisions.ledger.semantics import impact_quality_findings
@@ -137,7 +134,7 @@ def run(args: object) -> int:
 
 
 class _InputValidation(NamedTuple):
-    findings: List[str]
+    findings: list[str]
     decision_date: str
     review_date: str
 
@@ -158,7 +155,7 @@ class _RecordDraft(NamedTuple):
     impact: str
 
 
-def _required_date(args: object, attr: str, option: str, findings: List[str]) -> str:
+def _required_date(args: object, attr: str, option: str, findings: list[str]) -> str:
     value = _date_arg(args, attr)
     if not value:
         findings.append(f'{option} is required')
@@ -168,7 +165,7 @@ def _required_date(args: object, attr: str, option: str, findings: List[str]) ->
 
 
 def _input_validation(args: object, kind: str, title: str, *, root: Path) -> _InputValidation:
-    findings: List[str] = []
+    findings: list[str] = []
     if DECISION_RECORDS.family_spec_for_prefix(kind, root=root) is None:
         findings.append('--kind must be a registered decision family')
     explicit_id = str(getattr(args, 'record_id', '') or '').strip()
@@ -199,7 +196,7 @@ def _date_arg(args: object, attr: str) -> str:
     return str(getattr(args, attr, '') or '').strip()
 
 
-def _generated_ledger_findings(root: Path, path: Path, record_id: str, text: str) -> List[str]:
+def _generated_ledger_findings(root: Path, path: Path, record_id: str, text: str) -> list[str]:
     ledger_findings = decision_change_ledger_findings(
         _format_path(root, path),
         text,
@@ -215,14 +212,14 @@ def _generated_ledger_findings(root: Path, path: Path, record_id: str, text: str
     ]
 
 
-def _metadata_fields(text: str) -> Dict[str, str]:
-    fields: Dict[str, str] = {}
+def _metadata_fields(text: str) -> dict[str, str]:
+    fields: dict[str, str] = {}
     for match in _FIELD_RE.finditer(text):
         fields.setdefault(match.group('name').strip(), match.group('value').strip())
     return fields
 
 
-def _record_id(root: Path, kind: str, explicit: Optional[str]) -> str:
+def _record_id(root: Path, kind: str, explicit: str | None) -> str:
     value = str(explicit or '').strip().upper()
     if value:
         return DECISION_RECORDS.normalize_record_id(value)
@@ -290,7 +287,7 @@ def _render_record(draft: _RecordDraft) -> str:
     return '\n'.join(lines)
 
 
-def _body_sections(draft: _RecordDraft) -> List[str]:
+def _body_sections(draft: _RecordDraft) -> list[str]:
     if draft.kind == 'ADR':
         sections = [
             ('Background', draft.summary),
@@ -334,7 +331,7 @@ def _body_sections(draft: _RecordDraft) -> List[str]:
                 'Primary evidence for the initial ruling is the decision and consequences body.',
             ),
         ]
-    lines: List[str] = []
+    lines: list[str] = []
     for heading, body in sections:
         lines.extend(
             [
@@ -369,7 +366,7 @@ def _refresh_label(args: object, artifact_updates: Sequence[object]) -> str:
     return f'{len(artifact_updates)} artifact update(s) planned'
 
 
-def _preflight_bullets(root: Path, artifact_updates: Sequence[object]) -> List[str]:
+def _preflight_bullets(root: Path, artifact_updates: Sequence[object]) -> list[str]:
     bullets = [
         'review generated artifact plan before rerunning without --dry-run',
         'add implementation-link impact text when this decision binds code, commands, specs, or configs',

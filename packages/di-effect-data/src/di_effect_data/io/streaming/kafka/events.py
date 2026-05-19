@@ -10,20 +10,22 @@ Boundary: Event decoding only; consumer management lives in sibling modules.
 # ============================================================================
 
 import json
+from collections.abc import Iterable
 from collections.abc import Mapping as MappingABC
+from datetime import UTC
 from datetime import datetime
-from datetime import timezone
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-_Event = Dict[str, object]
-_EventList = List[_Event]
+_Event = dict[str, object]
+
+# ============================================================================
+# Definition Support
+# ============================================================================
+
+_EventList = list[_Event]
 
 # ============================================================================
 # Public API
@@ -61,12 +63,12 @@ def _decode_value(value: object, *, value_format: str) -> object:
     return value
 
 
-def _format_kafka_timestamp(timestamp_ms: Optional[object]) -> Optional[str]:
+def _format_kafka_timestamp(timestamp_ms: object | None) -> str | None:
     if timestamp_ms is None:
         return None
     if not isinstance(timestamp_ms, (int, float)):
         return None
-    formatted = datetime.fromtimestamp(float(timestamp_ms) / 1000.0, tz=timezone.utc)
+    formatted = datetime.fromtimestamp(float(timestamp_ms) / 1000.0, tz=UTC)
     return formatted.strftime('%Y-%m-%dT%H:%M:%S')
 
 

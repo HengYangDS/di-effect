@@ -9,11 +9,8 @@ Boundary: pure state classification only; no filesystem, snapshot, or task selec
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
 
 from di_effect_contracts.repo.transitions.capsule.queries import transition_capsule_closeout_gaps
 from di_effect_core.normalize.tokens.text import text_token
@@ -64,7 +61,7 @@ def closeout_state_payload(
     handoff_ready: bool,
     break_glass_active: bool = False,
     live_unreplayed: bool = False,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return canonical closeout state fields for resolved continuity facts."""
     closeout_gap_fields = (
         transition_capsule_closeout_gaps(transition_capsule) if handoff_ready else []
@@ -77,7 +74,7 @@ def closeout_state_payload(
     )
     if not state:
         return {}
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'state': state,
         'label': _CLOSEOUT_STATE_LABELS[state],
         'operator_hint': _CLOSEOUT_STATE_HINTS[state],
@@ -108,7 +105,7 @@ def continuity_handoff_ready(
     execution: Mapping[str, object],
     *,
     handoff_json_ref: str = '',
-    transition_capsule: Optional[Mapping[str, object]] = None,
+    transition_capsule: Mapping[str, object] | None = None,
 ) -> bool:
     """Return whether task/execution continuity represents a handoff."""
     if text_token(task.get('handoff_json_ref')):
@@ -130,7 +127,7 @@ def _closeout_state(
     *,
     handoff_ready: bool,
     break_glass_active: bool,
-    closeout_gap_fields: List[str],
+    closeout_gap_fields: list[str],
     live_unreplayed: bool,
 ) -> str:
     if handoff_ready and break_glass_active:
@@ -150,9 +147,9 @@ def _closeout_priority_kinds(
     *,
     handoff_ready: bool,
     break_glass_active: bool,
-    closeout_gap_fields: List[str],
-) -> List[str]:
-    priority_kinds: List[str] = []
+    closeout_gap_fields: list[str],
+) -> list[str]:
+    priority_kinds: list[str] = []
     if break_glass_active:
         priority_kinds.append('break-glass')
     if handoff_ready and closeout_gap_fields:

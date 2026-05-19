@@ -10,12 +10,9 @@ Boundary: mutates root `pyproject.toml` only; package discovery and policy loadi
 # ============================================================================
 
 import shlex
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_stdlib.config.loaders.formats.toml import write_toml_text
 from di_effect_stdlib.io.text import read_text_lines
@@ -49,7 +46,7 @@ MYPY_FILES_GLOB = 'packages/*/src'
 # ============================================================================
 
 
-def _iter_packages(root: Path) -> Iterable[Tuple[str, str, str]]:
+def _iter_packages(root: Path) -> Iterable[tuple[str, str, str]]:
     for package in collect_package_records_or_raise(root=root):
         yield (
             package.name,
@@ -58,7 +55,7 @@ def _iter_packages(root: Path) -> Iterable[Tuple[str, str, str]]:
         )
 
 
-def _normalize_order(modules: List[str], preferred: Optional[List[str]]) -> List[str]:
+def _normalize_order(modules: list[str], preferred: list[str] | None) -> list[str]:
     if preferred:
         ordered = [item for item in preferred if item in modules]
         remaining = sorted(item for item in modules if item not in ordered)
@@ -67,7 +64,7 @@ def _normalize_order(modules: List[str], preferred: Optional[List[str]]) -> List
 
 
 def _format_addopts(tokens: Sequence[str]) -> str:
-    grouped: List[str] = []
+    grouped: list[str] = []
     skip_next = False
     for idx, token in enumerate(tokens):
         if skip_next:
@@ -83,7 +80,7 @@ def _format_addopts(tokens: Sequence[str]) -> str:
 
 def _build_addopts(existing: str, modules: Sequence[str]) -> str:
     tokens = shlex.split(existing)
-    cleaned: List[str] = []
+    cleaned: list[str] = []
     skip_next = False
     for arg_token in tokens:
         if skip_next:
@@ -111,7 +108,7 @@ def _build_addopts(existing: str, modules: Sequence[str]) -> str:
 
 
 def _replace_list(
-    lines: List[str],
+    lines: list[str],
     section: str,
     key: str,
     values: Sequence[str],
@@ -142,14 +139,14 @@ def _replace_list(
     lines[key_line_idx : close_idx + 1] = new_block
 
 
-def _detect_multiline_quote(line: str) -> Optional[str]:
+def _detect_multiline_quote(line: str) -> str | None:
     for quote in _TRIPLE_QUOTES:
         if quote in line:
             return quote
     return None
 
 
-def _find_multiline_end(lines: List[str], start: int, end: int, quote: str) -> int:
+def _find_multiline_end(lines: list[str], start: int, end: int, quote: str) -> int:
     if lines[start].count(quote) >= _MIN_QUOTE_COUNT:
         return start
     for idx in range(start + 1, end):
@@ -162,9 +159,9 @@ def _format_multiline_scalar_block(
     *,
     indent: str,
     key: str,
-    parts: List[str],
+    parts: list[str],
     quote: str,
-) -> List[str]:
+) -> list[str]:
     if not parts:
         return [f'{indent}{key} = ""']
     if len(parts) == 1:
@@ -176,7 +173,7 @@ def _format_multiline_scalar_block(
 
 
 def _replace_scalar(
-    lines: List[str],
+    lines: list[str],
     section: str,
     key: str,
     value: str,

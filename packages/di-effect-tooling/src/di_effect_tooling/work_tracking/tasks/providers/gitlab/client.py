@@ -10,10 +10,7 @@ Boundary: GitLab-specific HTTP and issue payload behavior only.
 # ============================================================================
 
 import json
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 from urllib.error import HTTPError
 from urllib.error import URLError
 from urllib.parse import quote
@@ -70,7 +67,7 @@ class GitLabTaskClient:
     def load_task_state(self) -> TaskState:
         """Load managed task state from GitLab."""
         issues = self._list_managed_issues(include_closed=True)
-        state: Dict[str, Dict] = {}
+        state: dict[str, dict] = {}
         for issue in issues:
             task_id = extract_task_id(issue)
             if not task_id:
@@ -144,7 +141,7 @@ class GitLabTaskClient:
             status=status,
             existing_labels=normalize_labels(issue.get('labels')),
         )
-        body: Dict[str, object] = {'labels': ','.join(labels)}
+        body: dict[str, object] = {'labels': ','.join(labels)}
         body['state_event'] = 'close' if status in DONE_STATUSES else 'reopen'
         self._request(method='PUT', path=f'issues/{iid}', body=body)
         reason = str(getattr(payload, 'reason', '') or '').strip()
@@ -160,8 +157,8 @@ class GitLabTaskClient:
         self,
         *,
         payload: object,
-        existing_labels: List[str],
-    ) -> Dict[str, str]:
+        existing_labels: list[str],
+    ) -> dict[str, str]:
         task_id = payload_task_id(payload)
         status = payload_status(payload)
         title = str(getattr(payload, 'title', '') or '').strip() or task_id
@@ -183,7 +180,7 @@ class GitLabTaskClient:
         *,
         task_id: str,
         include_closed: bool,
-    ) -> Optional[Dict[str, object]]:
+    ) -> dict[str, object] | None:
         issues = self._list_managed_issues(include_closed=include_closed, search=task_id)
         for issue in issues:
             if extract_task_id(issue) == task_id:
@@ -195,9 +192,9 @@ class GitLabTaskClient:
         *,
         include_closed: bool,
         search: str = '',
-    ) -> List[Dict[str, object]]:
+    ) -> list[dict[str, object]]:
         state = 'all' if include_closed else 'opened'
-        rows: List[Dict[str, object]] = []
+        rows: list[dict[str, object]] = []
         for page in range(1, _GITLAB_MAX_PAGES + 1):
             query = {
                 'state': state,
@@ -220,8 +217,8 @@ class GitLabTaskClient:
         *,
         method: str,
         path: str,
-        query: Optional[Mapping[str, str]] = None,
-        body: Optional[Mapping[str, object]] = None,
+        query: Mapping[str, str] | None = None,
+        body: Mapping[str, object] | None = None,
     ) -> object:
         base = '{}/api/v4/projects/{}/{}'.format(
             self.base_url,

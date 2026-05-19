@@ -54,7 +54,6 @@ def test_append_mypy_step_writes_targets_file_when_targets_are_too_long(
         'repo.check.quality.mypy',
         '--no-daemon',
         '--targets-file',
-        python_executable=module.sys.executable,
     )
     assert expected_prefix is not None
     assert steps[0]['command'][: len(expected_prefix)] == expected_prefix

@@ -10,13 +10,9 @@ Boundary: naming policy evaluation only; no script bootstrap or CLI report emiss
 # ============================================================================
 
 import re
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Pattern
-from typing import Sequence
-from typing import Set
-from typing import Tuple
+from re import Pattern
 
 from di_effect_tooling.repo.policy.checks.governance.semantic_naming.policy.loading import (
     EXCEPTIONS,
@@ -53,14 +49,14 @@ from di_effect_tooling.repo.policy.checks.governance.semantic_naming.policy.load
 # Types and Constants
 # ============================================================================
 
-DEFAULT_SCAN_ROOTS: Tuple[str, ...] = (
+DEFAULT_SCAN_ROOTS: tuple[str, ...] = (
     *SCAN_MARKDOWN_ROOTS,
     *SCAN_CODE_ROOTS,
     *SCAN_CHANGE_ROOTS,
 )
 _CHANGE_SCOPE_MIN_PARTS = 3
 _ARCHIVED_CHANGE_SCOPE_MIN_PARTS = 4
-FORBIDDEN_PATTERNS: Tuple[Tuple[str, Pattern[str]], ...] = tuple(
+FORBIDDEN_PATTERNS: tuple[tuple[str, Pattern[str]], ...] = tuple(
     (entry.name, re.compile(entry.regex, re.IGNORECASE)) for entry in POLICY_FORBIDDEN_PATTERNS
 )
 SERIES_PREFIX_RE = re.compile(SERIES_PREFIX_PATTERN, re.IGNORECASE)
@@ -82,7 +78,7 @@ def normalize_semantic_naming_path(path: str) -> str:
 
 def iter_default_semantic_naming_files(root: Path) -> Sequence[str]:
     """Yield repo-relative files for default scan roots."""
-    collected: List[str] = []
+    collected: list[str] = []
     for rel_root in DEFAULT_SCAN_ROOTS:
         abs_root = root / rel_root
         if not abs_root.exists():
@@ -97,9 +93,9 @@ def iter_default_semantic_naming_files(root: Path) -> Sequence[str]:
     return sorted(set(collected))
 
 
-def validate_semantic_naming_exception_inventory(root: Path) -> List[str]:
+def validate_semantic_naming_exception_inventory(root: Path) -> list[str]:
     """Return semantic naming policy drift errors for registered exceptions."""
-    issues: List[str] = []
+    issues: list[str] = []
     for normalized, entry in sorted(EXCEPTION_MAP.items()):
         issues.extend(_exception_inventory_issues(root, normalized, entry))
     return issues
@@ -107,9 +103,9 @@ def validate_semantic_naming_exception_inventory(root: Path) -> List[str]:
 
 def collect_semantic_naming_issues(
     root: Path, *, targets: Sequence[str], allow_exceptions: bool = True
-) -> List[str]:
+) -> list[str]:
     """Collect semantic naming violations across governed surfaces."""
-    issues: List[str] = []
+    issues: list[str] = []
     checked_scopes = set()
     checked_directories = set()
     for rel in sorted(set(targets)):
@@ -161,7 +157,7 @@ def _should_skip_path(path: str) -> bool:
     return any(part in SKIP_SEGMENTS for part in parts)
 
 
-def _match_forbidden_token(text: str) -> Optional[str]:
+def _match_forbidden_token(text: str) -> str | None:
     tokens = [token for token in re.split(r'[^a-z0-9]+', text.lower()) if token]
     for token in FORBIDDEN_TOKENS:
         if token in tokens:
@@ -169,12 +165,12 @@ def _match_forbidden_token(text: str) -> Optional[str]:
     return None
 
 
-def _find_forbidden_tokens(text: str) -> Tuple[str, ...]:
+def _find_forbidden_tokens(text: str) -> tuple[str, ...]:
     tokens = {token for token in re.split(r'[^a-z0-9]+', text.lower()) if token}
     return tuple(token for token in FORBIDDEN_TOKENS if token in tokens)
 
 
-def _match_forbidden_pattern(text: str) -> Optional[Tuple[str, str]]:
+def _match_forbidden_pattern(text: str) -> tuple[str, str] | None:
     for name, pattern in FORBIDDEN_PATTERNS:
         match = pattern.search(text)
         if match is not None:
@@ -182,13 +178,13 @@ def _match_forbidden_pattern(text: str) -> Optional[Tuple[str, str]]:
     return None
 
 
-def _find_forbidden_patterns(text: str) -> Tuple[str, ...]:
+def _find_forbidden_patterns(text: str) -> tuple[str, ...]:
     return tuple(name for name, pattern in FORBIDDEN_PATTERNS if pattern.search(text) is not None)
 
 
 def _allowed_exception_tokens(
     path: str, *, allow_exceptions: bool = True
-) -> Tuple[Tuple[str, ...], Tuple[str, ...]]:
+) -> tuple[tuple[str, ...], tuple[str, ...]]:
     if not allow_exceptions:
         return (), ()
     entry = EXCEPTION_MAP.get(normalize_semantic_naming_path(path))
@@ -197,7 +193,7 @@ def _allowed_exception_tokens(
     return entry.tokens, entry.patterns
 
 
-def _iter_parent_directories(path: str) -> Tuple[str, ...]:
+def _iter_parent_directories(path: str) -> tuple[str, ...]:
     normalized = normalize_semantic_naming_path(path)
     parent = Path(normalized).parent
     if str(parent) in {'', '.'}:
@@ -209,8 +205,8 @@ def _iter_parent_directories(path: str) -> Tuple[str, ...]:
     return tuple(collected)
 
 
-def _check_directory_name(path: str, *, allow_exceptions: bool = True) -> List[str]:
-    issues: List[str] = []
+def _check_directory_name(path: str, *, allow_exceptions: bool = True) -> list[str]:
+    issues: list[str] = []
     normalized = normalize_semantic_naming_path(path)
     name = Path(normalized).name.lower()
     allowed_tokens, allowed_patterns = _allowed_exception_tokens(
@@ -231,8 +227,8 @@ def _check_directory_name(path: str, *, allow_exceptions: bool = True) -> List[s
     return issues
 
 
-def _check_markdown_filename(path: str, *, allow_exceptions: bool = True) -> List[str]:
-    issues: List[str] = []
+def _check_markdown_filename(path: str, *, allow_exceptions: bool = True) -> list[str]:
+    issues: list[str] = []
     normalized = normalize_semantic_naming_path(path)
     stem = Path(normalized).stem.lower()
     allowed_tokens, allowed_patterns = _allowed_exception_tokens(
@@ -271,8 +267,8 @@ def _check_markdown_filename(path: str, *, allow_exceptions: bool = True) -> Lis
     return issues
 
 
-def _check_code_filename(path: str) -> List[str]:
-    issues: List[str] = []
+def _check_code_filename(path: str) -> list[str]:
+    issues: list[str] = []
     normalized = normalize_semantic_naming_path(path)
     filename = Path(normalized).name
     pattern_match = _match_forbidden_pattern(filename.lower())
@@ -285,8 +281,8 @@ def _check_code_filename(path: str) -> List[str]:
     return issues
 
 
-def _check_change_scope(change_scope: str, *, allow_exceptions: bool = True) -> List[str]:
-    issues: List[str] = []
+def _check_change_scope(change_scope: str, *, allow_exceptions: bool = True) -> list[str]:
+    issues: list[str] = []
     normalized = normalize_semantic_naming_path(change_scope)
     slug = normalized.rsplit('/', 1)[-1].lower()
     allowed_tokens, allowed_patterns = _allowed_exception_tokens(
@@ -324,10 +320,10 @@ def _declared_exception_coverage_issues(
     normalized: str,
     entry: object,
     *,
-    token_hits: Set[str],
-    pattern_hits: Set[str],
-) -> List[str]:
-    issues: List[str] = []
+    token_hits: set[str],
+    pattern_hits: set[str],
+) -> list[str]:
+    issues: list[str] = []
     for token in _exception_tokens(entry):
         if token not in token_hits:
             issues.append(
@@ -345,10 +341,10 @@ def _missing_exception_coverage_issues(
     normalized: str,
     entry: object,
     *,
-    token_hits: Set[str],
-    pattern_hits: Set[str],
-) -> List[str]:
-    issues: List[str] = []
+    token_hits: set[str],
+    pattern_hits: set[str],
+) -> list[str]:
+    issues: list[str] = []
     for token in sorted(token_hits):
         if token not in _exception_tokens(entry):
             issues.append(
@@ -362,7 +358,7 @@ def _missing_exception_coverage_issues(
     return issues
 
 
-def _exception_inventory_issues(root: Path, normalized: str, entry: object) -> List[str]:
+def _exception_inventory_issues(root: Path, normalized: str, entry: object) -> list[str]:
     target = root / normalized
     if not target.exists():
         return [f'Semantic naming exception path not found: {normalized}']
@@ -408,12 +404,12 @@ def _exception_inventory_issues(root: Path, normalized: str, entry: object) -> L
     return issues
 
 
-def _exception_tokens(entry: object) -> Tuple[str, ...]:
+def _exception_tokens(entry: object) -> tuple[str, ...]:
     value = getattr(entry, 'tokens', ())
     return tuple(str(item) for item in value) if isinstance(value, (list, tuple)) else ()
 
 
-def _exception_patterns(entry: object) -> Tuple[str, ...]:
+def _exception_patterns(entry: object) -> tuple[str, ...]:
     value = getattr(entry, 'patterns', ())
     return tuple(str(item) for item in value) if isinstance(value, (list, tuple)) else ()
 
@@ -422,9 +418,9 @@ def _exception_change_slug(entry: object) -> str:
     return str(getattr(entry, 'change_slug', '') or '')
 
 
-def _directory_target_issues(rel: str, *, allow_exceptions: bool) -> List[str]:
+def _directory_target_issues(rel: str, *, allow_exceptions: bool) -> list[str]:
     normalized = normalize_semantic_naming_path(rel)
-    issues: List[str] = []
+    issues: list[str] = []
     if _path_in_roots(normalized, SCAN_MARKDOWN_ROOTS) or _path_in_roots(
         normalized, SCAN_CODE_ROOTS
     ):
@@ -439,12 +435,12 @@ def _file_parent_directory_issues(
     rel: str,
     *,
     allow_exceptions: bool,
-    checked_directories: Set[str],
-) -> List[str]:
+    checked_directories: set[str],
+) -> list[str]:
     if not _path_in_roots(rel, SCAN_MARKDOWN_ROOTS) and not _path_in_roots(rel, SCAN_CODE_ROOTS):
         return []
 
-    issues: List[str] = []
+    issues: list[str] = []
     for directory in _iter_parent_directories(rel):
         if directory in checked_directories or _should_skip_path(directory):
             continue
@@ -456,7 +452,7 @@ def _file_parent_directory_issues(
     return issues
 
 
-def _file_target_issues(path: Path, rel: str, *, allow_exceptions: bool) -> List[str]:
+def _file_target_issues(path: Path, rel: str, *, allow_exceptions: bool) -> list[str]:
     if path.suffix.lower() == '.md' and _path_in_roots(rel, SCAN_MARKDOWN_ROOTS):
         return _check_markdown_filename(rel, allow_exceptions=allow_exceptions)
     if _path_in_roots(rel, SCAN_CODE_ROOTS):
@@ -468,8 +464,8 @@ def _change_scope_issues(
     rel: str,
     *,
     allow_exceptions: bool,
-    checked_scopes: Set[str],
-) -> List[str]:
+    checked_scopes: set[str],
+) -> list[str]:
     change_scope = _change_scope_from_path(rel)
     if not change_scope or change_scope in checked_scopes:
         return []
@@ -482,9 +478,9 @@ def _target_semantic_naming_issues(
     rel: str,
     *,
     allow_exceptions: bool,
-    checked_scopes: Set[str],
-    checked_directories: Set[str],
-) -> List[str]:
+    checked_scopes: set[str],
+    checked_directories: set[str],
+) -> list[str]:
     path = root / rel
     if not path.exists() or _should_skip_path(rel):
         return []

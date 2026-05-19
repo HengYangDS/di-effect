@@ -10,7 +10,6 @@ Boundary: Private glob and path matching plus lightweight file header inspection
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
 
 from di_effect_tooling.repo.module_layout.topology.targets.policy import _spec_paths
 from di_effect_tooling.repo.python_ast.files import has_python_shebang
@@ -21,7 +20,7 @@ from di_effect_tooling.repo.runtime.paths.globs import matches_any_path_glob
 # ============================================================================
 
 
-def _relative_posix(root: Path, path: Path) -> Optional[str]:
+def _relative_posix(root: Path, path: Path) -> str | None:
     try:
         rel = path.resolve().relative_to(root.resolve())
     except (OSError, ValueError):

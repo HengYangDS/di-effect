@@ -4,12 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Pattern
-from typing import Set
-from typing import Tuple
+from re import Pattern
 
 from di_effect_tooling.repo.openspec_change.model.proposal_contract.model import (
     ProposalCapabilityEntry,
@@ -38,11 +33,11 @@ from di_effect_tooling.repo.openspec_change.model.proposal_contract.patterns imp
 
 def parse_proposal_capability_sections(
     text: str,
-) -> Tuple[Dict[str, Tuple[ProposalCapabilityEntry, ...]], Tuple[str, ...], Tuple[str, ...]]:
+) -> tuple[dict[str, tuple[ProposalCapabilityEntry, ...]], tuple[str, ...], tuple[str, ...]]:
     """Parse proposal capability sections into structured entries."""
-    sections: Dict[str, Tuple[ProposalCapabilityEntry, ...]] = {}
-    seen_titles: List[str] = []
-    errors: List[str] = []
+    sections: dict[str, tuple[ProposalCapabilityEntry, ...]] = {}
+    seen_titles: list[str] = []
+    errors: list[str] = []
 
     for match in CAPABILITY_SECTION_RE.finditer(text):
         title = match.group('title').strip()
@@ -52,7 +47,7 @@ def parse_proposal_capability_sections(
         if not stripped or stripped.lower().startswith('none'):
             sections[title] = ()
             continue
-        entries: List[ProposalCapabilityEntry] = []
+        entries: list[ProposalCapabilityEntry] = []
         for bullet_text in _capability_bullet_blocks(body):
             bullet = CAPABILITY_BULLET_RE.match(bullet_text)
             if bullet is None:
@@ -77,9 +72,9 @@ def parse_proposal_capability_sections(
     return sections, tuple(seen_titles), tuple(errors)
 
 
-def parse_dynamic_facet_metadata(metadata: str) -> Dict[str, Tuple[str, ...]]:
+def parse_dynamic_facet_metadata(metadata: str) -> dict[str, tuple[str, ...]]:
     """Parse optional proposal dynamic facet metadata from one bullet."""
-    mapping: Dict[str, List[str]] = {}
+    mapping: dict[str, list[str]] = {}
     for match in FACET_METADATA_RE.finditer(str(metadata or '')):
         axis = str(match.group('axis') or '').strip().lower()
         if not axis:
@@ -99,9 +94,9 @@ def parse_dynamic_facet_metadata(metadata: str) -> Dict[str, Tuple[str, ...]]:
 # ============================================================================
 
 
-def _capability_bullet_blocks(body: str) -> Tuple[str, ...]:
-    bullets: List[str] = []
-    current: Optional[str] = None
+def _capability_bullet_blocks(body: str) -> tuple[str, ...]:
+    bullets: list[str] = []
+    current: str | None = None
     for raw_line in body.splitlines():
         stripped = raw_line.strip()
         if not stripped:
@@ -119,7 +114,7 @@ def _capability_bullet_blocks(body: str) -> Tuple[str, ...]:
     return tuple(bullets)
 
 
-def _optional_match_value(pattern: Pattern[str], text: str) -> Optional[str]:
+def _optional_match_value(pattern: Pattern[str], text: str) -> str | None:
     match = pattern.search(text)
     if match is None:
         return None
@@ -127,9 +122,9 @@ def _optional_match_value(pattern: Pattern[str], text: str) -> Optional[str]:
     return value or None
 
 
-def _split_facet_values(raw: str) -> Tuple[str, ...]:
-    ordered: List[str] = []
-    seen: Set[str] = set()
+def _split_facet_values(raw: str) -> tuple[str, ...]:
+    ordered: list[str] = []
+    seen: set[str] = set()
     for token in str(raw or '').split(','):
         value = token.strip().lower()
         if value and value not in seen:

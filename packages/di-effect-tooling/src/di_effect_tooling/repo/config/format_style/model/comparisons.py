@@ -9,7 +9,7 @@ Boundary: pure value comparison only; no filesystem reads.
 # Imports
 # ============================================================================
 
-from typing import Callable
+from collections.abc import Callable
 
 from di_effect_tooling.repo.config.format_style.engines.loading import bool_value
 from di_effect_tooling.repo.config.format_style.engines.loading import int_value

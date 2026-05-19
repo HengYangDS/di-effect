@@ -5,9 +5,9 @@
 # ============================================================================
 
 import importlib
+from datetime import UTC
 from datetime import datetime
 from datetime import timedelta
-from datetime import timezone
 from pathlib import Path
 
 import pytest
@@ -38,7 +38,7 @@ def test_defaults_are_loaded() -> None:
 
 def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     policy_path = tmp_path / 'execution_surface_private_access.toml'
-    expires_on = (datetime.now(timezone.utc).date() + timedelta(days=365)).isoformat()
+    expires_on = (datetime.now(UTC).date() + timedelta(days=365)).isoformat()
     write_toml_mapping_text_file(
         policy_path,
         '\n'.join(
@@ -85,7 +85,7 @@ def test_policy_rejects_pair_exception_inside_review_window(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     policy_path = tmp_path / 'execution_surface_private_access.toml'
-    expires_on = (datetime.now(timezone.utc).date() + timedelta(days=10)).isoformat()
+    expires_on = (datetime.now(UTC).date() + timedelta(days=10)).isoformat()
     write_toml_mapping_text_file(
         policy_path,
         '\n'.join(

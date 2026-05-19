@@ -9,11 +9,8 @@ Boundary: Envelope construction only; no filesystem IO or chronicle selection.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
+from collections.abc import Iterable
+from collections.abc import Mapping
 
 from di_effect_contracts.repo.chronicle.rows import chronicle_string_tokens
 from di_effect_contracts.repo.events.lease import LEASE_ACQUIRE_EVENT_TYPE
@@ -66,10 +63,10 @@ TRANSITION_CHRONICLE_INDEX_FIELDS = (
 
 
 def project_transition_chronicle_event(
-    event: Dict[str, object],
+    event: dict[str, object],
     *,
     source: str = 'control_plane',
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Project one transition event into the canonical chronicle envelope."""
     payload_dict = mapping_or_empty(event.get('payload'))
     event_type_token = normalize_lease_event_type(
@@ -87,7 +84,7 @@ def project_transition_chronicle_event(
         or payload_dict.get('ts')
         or ''
     ).strip()
-    chronicle: Dict[str, object] = {
+    chronicle: dict[str, object] = {
         'type': 'kernel.chronicle',
         'entry_kind': 'transition',
         'event_type': event_type_token,
@@ -128,11 +125,11 @@ def project_transition_chronicle_event(
 
 
 def project_plan_chronicle_event(
-    plan: Dict[str, object],
+    plan: dict[str, object],
     *,
     source: str,
     tao_ref: str = CHRONICLE_TAO_REF,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Project one governance plan into the canonical chronicle envelope."""
     event = _kernel_chronicle_base_event(
         plan,
@@ -160,11 +157,11 @@ def project_run_chronicle_event(
     mode: str,
     judgment: str,
     reason: str,
-    plan: Optional[Dict[str, object]] = None,
-    inscription_refs: Optional[Iterable[str]] = None,
+    plan: dict[str, object] | None = None,
+    inscription_refs: Iterable[str] | None = None,
     detail: str = '',
     tao_ref: str = CHRONICLE_TAO_REF,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Project one run outcome into the canonical chronicle envelope."""
     event = _kernel_chronicle_base_event(
         plan,
@@ -209,11 +206,11 @@ def project_execution_chronicle_event(
     *,
     runtime: str,
     source: str,
-    payload: Optional[Mapping[str, object]] = None,
-    result: Optional[Mapping[str, object]] = None,
-    runtime_fact: Optional[Mapping[str, object]] = None,
+    payload: Mapping[str, object] | None = None,
+    result: Mapping[str, object] | None = None,
+    runtime_fact: Mapping[str, object] | None = None,
     tao_ref: str = CHRONICLE_TAO_REF,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Project one runtime execution fact into the canonical chronicle envelope."""
     payload_mapping = mapping_or_empty(payload)
     result_mapping = mapping_or_empty(result)
@@ -410,9 +407,9 @@ def project_proof_chronicle_event(
     command: str,
     judgment: str,
     return_code: int,
-    plan: Optional[Dict[str, object]] = None,
+    plan: dict[str, object] | None = None,
     tao_ref: str = CHRONICLE_TAO_REF,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Project one proof execution outcome into the canonical chronicle envelope."""
     event = _kernel_chronicle_base_event(
         plan,
@@ -456,13 +453,13 @@ def project_proof_chronicle_event(
 
 
 def _kernel_chronicle_base_event(
-    plan: Optional[Dict[str, object]],
+    plan: dict[str, object] | None,
     *,
     source: str,
     entry_kind: str,
     mode: str,
     tao_ref: str,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     transition_rows = _plan_transition_rows(plan)
     kernel_metadata = _plan_task_kernel_metadata(plan)
     contract_ids = _plan_row_ids(plan, 'contracts')
@@ -496,7 +493,7 @@ def _kernel_chronicle_base_event(
     return payload
 
 
-def _plan_task_kernel_metadata(plan: Optional[Dict[str, object]]) -> Dict[str, object]:
+def _plan_task_kernel_metadata(plan: dict[str, object] | None) -> dict[str, object]:
     transition_rows = _plan_transition_rows(plan)
     return normalize_task_kernel_metadata_snapshot(
         {
@@ -511,7 +508,7 @@ def _plan_task_kernel_metadata(plan: Optional[Dict[str, object]]) -> Dict[str, o
     )
 
 
-def _plan_row_ids(plan: Optional[Dict[str, object]], key: str) -> List[str]:
+def _plan_row_ids(plan: dict[str, object] | None, key: str) -> list[str]:
     if not isinstance(plan, dict):
         return []
     rows = mapping_sequence(plan.get(key))
@@ -523,19 +520,19 @@ def _plan_row_ids(plan: Optional[Dict[str, object]], key: str) -> List[str]:
     return values
 
 
-def _plan_transition_rows(plan: Optional[Dict[str, object]]) -> List[Dict[str, object]]:
+def _plan_transition_rows(plan: dict[str, object] | None) -> list[dict[str, object]]:
     if not isinstance(plan, dict):
         return []
     return normalize_transition_contract_rows(plan.get('transitions'))
 
 
-def _plan_inscription_refs(plan: Optional[Dict[str, object]]) -> List[str]:
+def _plan_inscription_refs(plan: dict[str, object] | None) -> list[str]:
     if not isinstance(plan, dict):
         return []
     return chronicle_string_tokens(plan.get('paths'))
 
 
-def _attach_bounded_inscription_refs(target: Dict[str, object], refs: Iterable[str]) -> None:
+def _attach_bounded_inscription_refs(target: dict[str, object], refs: Iterable[str]) -> None:
     tokens = chronicle_string_tokens(refs)
     if not tokens:
         return
@@ -548,7 +545,7 @@ def _attach_bounded_inscription_refs(target: Dict[str, object], refs: Iterable[s
         target['inscription_ref_preview_limit'] = CHRONICLE_REF_PREVIEW_LIMIT
 
 
-def _plan_summary_value(plan: Optional[Dict[str, object]], key: str) -> int:
+def _plan_summary_value(plan: dict[str, object] | None, key: str) -> int:
     if not isinstance(plan, dict):
         return 0
     summary = mapping_or_empty(plan.get('summary'))

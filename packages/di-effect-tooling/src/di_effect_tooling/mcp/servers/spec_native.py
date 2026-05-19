@@ -11,12 +11,8 @@ Boundary: Executes local subprocess commands only.
 
 import shlex
 import subprocess
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Union
 
 from di_effect_stdlib.runtime.time import utc_now_iso
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -66,13 +62,13 @@ app = typer.Typer(help='di-effect native spec toolchain MCP server.', add_comple
 @app.callback(invoke_without_command=True)
 def run(
     ctx: typer.Context,
-    root: Optional[str] = typer.Option(
+    root: str | None = typer.Option(
         None,
         '--root',
         help='Repo root (default: auto-detected).',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> None:
     """Run the MCP server."""
@@ -97,9 +93,9 @@ def run(
 
 @mcp.tool(name='openspec')
 def openspec(
-    args: Optional[Union[Sequence[str], str]] = None,
+    args: Sequence[str] | str | None = None,
     timeout_seconds: int = DEFAULT_TIMEOUT_SECONDS,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Execute native OpenSpec CLI with local-first fallbacks."""
     blocked = _server_checkout_drift_block('openspec')
     if blocked is not None:
@@ -108,13 +104,13 @@ def openspec(
 
 
 @mcp.tool(name='spec_bridge_status')
-def spec_bridge_status() -> Dict[str, object]:
+def spec_bridge_status() -> dict[str, object]:
     """Return native spec toolchain bridge readiness without running commands."""
     blocked = _server_checkout_drift_block('spec_bridge_status')
     if blocked is not None:
         return blocked
     local_openspec = resolve_local_openspec_command()
-    result: Dict[str, object] = {
+    result: dict[str, object] = {
         'repo_root': REPO_PATHS.root.as_posix(),
         'executables': {
             'openspec': local_openspec is not None,
@@ -139,7 +135,7 @@ def spec_toolchain_probe(
     report_json: str = DEFAULT_PROBE_REPORT,
     continue_on_failure: bool = True,
     timeout_seconds: int = DEFAULT_TIMEOUT_SECONDS,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Run repository-native OpenSpec readiness probe."""
     blocked = _server_checkout_drift_block('spec_toolchain_probe')
     if blocked is not None:
@@ -164,9 +160,9 @@ def spec_toolchain_probe(
 
 def _run_openspec_command(
     *,
-    args: Optional[Union[Sequence[str], str]],
+    args: Sequence[str] | str | None,
     timeout_seconds: int,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     argv = _normalize_args(args)
     candidates = _build_openspec_candidates(argv)
     return _run_candidates(
@@ -176,8 +172,8 @@ def _run_openspec_command(
     )
 
 
-def _build_openspec_candidates(argv: Sequence[str]) -> List[List[str]]:
-    candidates: List[List[str]] = []
+def _build_openspec_candidates(argv: Sequence[str]) -> list[list[str]]:
+    candidates: list[list[str]] = []
     local_openspec = resolve_local_openspec_command()
     if local_openspec is not None:
         candidates.append([*local_openspec, *argv])
@@ -187,7 +183,7 @@ def _build_openspec_candidates(argv: Sequence[str]) -> List[List[str]]:
     return candidates
 
 
-def _resolve_openspec_npx_command() -> Optional[Sequence[str]]:
+def _resolve_openspec_npx_command() -> Sequence[str] | None:
     return resolve_npx_command(
         '@fission-ai/openspec',
         install_hint='Install Node.js/npm so npx is available on PATH.',
@@ -195,7 +191,7 @@ def _resolve_openspec_npx_command() -> Optional[Sequence[str]]:
     )
 
 
-def _normalize_args(args: Optional[Union[Sequence[str], str]]) -> List[str]:
+def _normalize_args(args: Sequence[str] | str | None) -> list[str]:
     if args is None:
         return ['--help']
     if isinstance(args, str):
@@ -214,8 +210,8 @@ def _run_candidates(
     tool: str,
     candidates: Sequence[Sequence[str]],
     timeout_seconds: int,
-) -> Dict[str, object]:
-    errors: List[str] = []
+) -> dict[str, object]:
+    errors: list[str] = []
     for index, candidate in enumerate(candidates):
         command = [str(part) for part in candidate if str(part).strip()]
         if not command:
@@ -255,7 +251,7 @@ def _run_command(
     command: Sequence[str],
     timeout_seconds: int,
     fallback_used: bool = False,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     env = apply_pythonpath(root=REPO_PATHS.root)
     result = run_command(
         list(command),
@@ -283,9 +279,9 @@ def _run_command(
     return payload
 
 
-def _append_tool_event(*, event: str, payload: Dict[str, object]) -> None:
+def _append_tool_event(*, event: str, payload: dict[str, object]) -> None:
     path = (REPO_PATHS.root / DEFAULT_EVENT_LOG).resolve()
-    envelope: Dict[str, object] = {
+    envelope: dict[str, object] = {
         'event': event,
         'timestamp_utc': utc_now_iso(),
         'server': APP_NAME,
@@ -304,7 +300,7 @@ def _activate_repo_paths(repo_paths: RepoPaths) -> None:
     _SERVER_BOOT_CHECKOUT = activate_server_checkout(REPO_PATHS, server_name=APP_NAME)
 
 
-def _server_checkout_drift_block(action_label: str) -> Optional[Dict[str, object]]:
+def _server_checkout_drift_block(action_label: str) -> dict[str, object] | None:
     return server_repo_paths_checkout_drift_payload(
         repo_paths=REPO_PATHS,
         boot_checkout=_SERVER_BOOT_CHECKOUT,
@@ -318,7 +314,7 @@ def _server_checkout_drift_block(action_label: str) -> Optional[Dict[str, object
 # ============================================================================
 
 REPO_PATHS = build_repo_paths()  # type: RepoPaths
-_SERVER_BOOT_CHECKOUT = {}  # type: Dict[str, str]
+_SERVER_BOOT_CHECKOUT: dict[str, str] = {}
 
 # ============================================================================
 # Main

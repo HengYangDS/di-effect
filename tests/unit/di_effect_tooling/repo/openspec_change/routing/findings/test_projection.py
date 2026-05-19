@@ -4,9 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Optional
-from typing import Tuple
-
 import di_effect_tooling.repo.openspec_change.routing.findings.model as finding_model
 import di_effect_tooling.repo.openspec_change.routing.findings.projection as module
 from di_effect_tooling.repo.openspec_change.routing.entries.model import ChangeRoutingEntry
@@ -23,11 +20,11 @@ def build_entry(
     state: str = 'active',
     section: str = 'Modified Capabilities',
     capability: str = 'quality',
-    normalized_capability: Optional[str] = 'quality',
-    subject: Optional[str] = None,
-    reuse: Optional[str] = 'extend',
+    normalized_capability: str | None = 'quality',
+    subject: str | None = None,
+    reuse: str | None = 'extend',
     route_resolution: str = 'direct',
-    facet_issues: Tuple[str, ...] = (),
+    facet_issues: tuple[str, ...] = (),
 ) -> ChangeRoutingEntry:
     """Build one routing entry test value."""
     resolved_subject = subject or f'{capability}-subject'

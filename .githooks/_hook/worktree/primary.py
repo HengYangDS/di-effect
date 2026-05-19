@@ -4,11 +4,9 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
-from typing import Callable
-from typing import Dict
-from typing import Tuple
 
 from _hook.repo.surfaces.command_plane import _build_public_tool_command
 from _hook.repo.surfaces.runtime import load_repo_pythonpath_module
@@ -60,7 +58,7 @@ def _run_guard(
     *,
     repo_root: Path,
     run_command: Callable[..., Any],
-    extra_args: Tuple[str, ...] = (),
+    extra_args: tuple[str, ...] = (),
 ) -> int:
     """Run one command-plane guard from a git hook context."""
     command = _build_public_tool_command(tool_id, *extra_args)
@@ -70,7 +68,7 @@ def _run_guard(
     return int(result.returncode)
 
 
-def _repo_python_env(repo_root: Path) -> Dict[str, str]:
+def _repo_python_env(repo_root: Path) -> dict[str, str]:
     """Return canonical repo Python env for command-plane guard subprocesses."""
     pythonpath_module = load_repo_pythonpath_module()
     return dict(pythonpath_module.apply_pythonpath(root=repo_root, bind_current_python=False))

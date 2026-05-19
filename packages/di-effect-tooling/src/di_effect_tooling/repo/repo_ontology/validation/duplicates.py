@@ -9,10 +9,8 @@ Boundary: pure in-memory comparison only; no path matching, rendering, or artifa
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Sequence
+from collections.abc import Iterable
+from collections.abc import Sequence
 
 # ============================================================================
 # Public API
@@ -24,10 +22,10 @@ def duplicate_value_issues(
     *,
     key: str,
     label: str,
-) -> List[str]:
+) -> list[str]:
     """Return duplicate-field issues for frozen row objects."""
-    seen: Dict[str, str] = {}
-    issues: List[str] = []
+    seen: dict[str, str] = {}
+    issues: list[str] = []
     for row in rows:
         value = str(getattr(row, key, '')).strip()
         if not value:
@@ -44,7 +42,7 @@ def duplicate_value_issues(
     return issues
 
 
-def duplicate_string_issues(values: Sequence[str], *, label: str) -> List[str]:
+def duplicate_string_issues(values: Sequence[str], *, label: str) -> list[str]:
     """Return duplicate string-value issues."""
     seen = set()
     issues = []

@@ -11,8 +11,7 @@ Boundary: Contract only; no backend-specific I/O or store validation helpers.
 
 from abc import ABC
 from abc import abstractmethod
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 # ============================================================================
 # Public API
@@ -23,7 +22,7 @@ class CheckpointStore(ABC):
     """Abstract checkpoint store interface."""
 
     @abstractmethod
-    def load(self, key: str) -> Optional[Mapping[str, object]]:
+    def load(self, key: str) -> Mapping[str, object] | None:
         """Load a checkpoint payload by key."""
 
     @abstractmethod

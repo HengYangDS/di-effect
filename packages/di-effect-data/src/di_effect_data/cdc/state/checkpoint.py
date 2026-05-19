@@ -9,10 +9,8 @@ Boundary: Does not store checkpoints or emit metrics.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Iterable
-from typing import Mapping
-from typing import Optional
+from collections.abc import Iterable
+from collections.abc import Mapping
 
 from di_effect_data.cdc.events.normalize import checkpoint_sort_key
 from di_effect_data.cdc.events.normalize import normalize_cdc_events
@@ -27,7 +25,7 @@ def build_checkpoint(
     events: Iterable[Mapping[str, object]],
     *,
     table: str = 'orders',
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Build a CDC checkpoint payload from events."""
     ordered = sorted(normalize_cdc_events(events), key=checkpoint_sort_key)
     if not ordered:
@@ -57,8 +55,8 @@ def build_watermark(
     *,
     job: str = 'cdc',
     table_name: str = 'orders',
-    updated_at: Optional[str] = None,
-) -> Dict[str, object]:
+    updated_at: str | None = None,
+) -> dict[str, object]:
     """Build a CDC watermark payload from events."""
     ordered = sorted(normalize_cdc_events(events), key=checkpoint_sort_key)
     if not ordered:

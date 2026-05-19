@@ -12,10 +12,9 @@ Boundary: No behavior changes beyond wrapping.
 import contextlib
 import functools
 import inspect
-from typing import Awaitable
-from typing import Callable
-from typing import Iterable
-from typing import Optional
+from collections.abc import Awaitable
+from collections.abc import Callable
+from collections.abc import Iterable
 from typing import cast
 
 from di_effect_core.optional.core import optional_available
@@ -97,7 +96,7 @@ def wraps_async_only(
     *,
     async_handler: Callable[..., Awaitable[object]],
     feature: str = 'wraps_async_only',
-    error_message: Optional[str] = None,
+    error_message: str | None = None,
 ) -> Callable[..., object]:
     """Wrap a callable, raising TypeError when applied to sync functions."""
     if error_message is None:

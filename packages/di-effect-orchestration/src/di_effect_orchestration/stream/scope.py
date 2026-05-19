@@ -9,11 +9,10 @@ Boundary: No message parsing or header extraction.
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Iterator
+from collections.abc import Mapping
 from contextlib import contextmanager
-from typing import Callable
-from typing import Iterator
-from typing import Mapping
-from typing import Optional
 
 from di_effect_core.scope.builder import context_builder
 from di_effect_orchestration.stream.core import DEFAULT_STREAM_KEY
@@ -26,18 +25,18 @@ from di_effect_orchestration.stream.core import StreamContext
 
 @contextmanager
 def stream_scope(
-    context: Optional[StreamContext] = None,
+    context: StreamContext | None = None,
     *,
     key: str = DEFAULT_STREAM_KEY,
-    bindings: Optional[Mapping[str, object]] = None,
-) -> Iterator[Optional[StreamContext]]:
+    bindings: Mapping[str, object] | None = None,
+) -> Iterator[StreamContext | None]:
     """Enter a message scope and bind the StreamContext if provided."""
     builder = context_builder(key, bindings)
     with builder.scope(context):
         yield context
 
 
-def get_stream_context(key: str = DEFAULT_STREAM_KEY) -> Optional[StreamContext]:
+def get_stream_context(key: str = DEFAULT_STREAM_KEY) -> StreamContext | None:
     """Return the current StreamContext from the request scope."""
     return context_builder(key).get()
 
@@ -45,9 +44,9 @@ def get_stream_context(key: str = DEFAULT_STREAM_KEY) -> Optional[StreamContext]
 def wrap_consumer(
     handler: Callable[..., object],
     *,
-    context_factory: Optional[Callable[[object], Optional[StreamContext]]] = None,
+    context_factory: Callable[[object], StreamContext | None] | None = None,
     key: str = DEFAULT_STREAM_KEY,
-    bindings: Optional[Mapping[str, object]] = None,
+    bindings: Mapping[str, object] | None = None,
 ) -> Callable[..., object]:
     """Wrap a consumer handler, ensuring message scope bindings for each call."""
     builder = context_builder(key, bindings)
@@ -55,7 +54,7 @@ def wrap_consumer(
     if context_factory is not None:
         ctx_factory = context_factory
 
-        def factory(message: object, *_args: object, **_kwargs: object) -> Optional[StreamContext]:
+        def factory(message: object, *_args: object, **_kwargs: object) -> StreamContext | None:
             return ctx_factory(message)
 
     return builder.wrap(handler, context_factory=factory)
@@ -64,9 +63,9 @@ def wrap_consumer(
 def wrap_async_consumer(
     handler: Callable[..., object],
     *,
-    context_factory: Optional[Callable[[object], Optional[StreamContext]]] = None,
+    context_factory: Callable[[object], StreamContext | None] | None = None,
     key: str = DEFAULT_STREAM_KEY,
-    bindings: Optional[Mapping[str, object]] = None,
+    bindings: Mapping[str, object] | None = None,
 ) -> Callable[..., object]:
     """Wrap an async consumer handler, ensuring message scope bindings for each call."""
     builder = context_builder(key, bindings)
@@ -74,7 +73,7 @@ def wrap_async_consumer(
     if context_factory is not None:
         ctx_factory = context_factory
 
-        def factory(message: object, *_args: object, **_kwargs: object) -> Optional[StreamContext]:
+        def factory(message: object, *_args: object, **_kwargs: object) -> StreamContext | None:
             return ctx_factory(message)
 
     return builder.wrap_async(handler, context_factory=factory)

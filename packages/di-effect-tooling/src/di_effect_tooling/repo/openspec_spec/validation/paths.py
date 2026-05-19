@@ -9,8 +9,6 @@ Boundary: one semantic owner for OpenSpec path rules.
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 from di_effect_tooling.repo.openspec_spec.validation.findings import OPENSPEC_SPEC_FINDING_ERROR
 from di_effect_tooling.repo.openspec_spec.validation.findings import OPENSPEC_SPEC_FINDING_LAYOUT
 from di_effect_tooling.repo.openspec_spec.validation.findings import OpenSpecSpecFinding
@@ -44,7 +42,7 @@ def is_change_delta_spec_path(path: str) -> bool:
     return str(path).startswith('openspec/changes/') and '/specs/' in str(path)
 
 
-def layout_finding_for_openspec_markdown(path: str) -> Optional[OpenSpecSpecFinding]:
+def layout_finding_for_openspec_markdown(path: str) -> OpenSpecSpecFinding | None:
     """Return a layout finding when OpenSpec markdown is in an invalid location."""
     if not path.endswith('.md') or not path.startswith(OPEN_SPEC_PREFIXES):
         return None

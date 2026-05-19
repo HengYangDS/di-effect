@@ -9,9 +9,6 @@ Boundary: pure scope derivation only; command mutation stays in ``command.py``.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-
 from di_effect_cli.control_plane.commands.operations.coordination.context_scope import (
     coordination_scope_refs,
 )
@@ -31,9 +28,9 @@ COORDINATION_PREVIEW_LIMIT = 2
 # ============================================================================
 
 
-def coordination_claim_scope_preview(actions: List[Dict[str, object]]) -> str:
+def coordination_claim_scope_preview(actions: list[dict[str, object]]) -> str:
     """Return one short human-readable claim scope summary."""
-    fragments: List[str] = []
+    fragments: list[str] = []
     task_ids = coordination_task_ids(actions)
     if task_ids:
         fragments.append(preview_tokens(task_ids))
@@ -46,7 +43,7 @@ def coordination_claim_scope_preview(actions: List[Dict[str, object]]) -> str:
     return '; '.join(fragments) or 'selected scope'
 
 
-def coordination_tail_close_task_ids(entries: List[Dict[str, object]]) -> List[str]:
+def coordination_tail_close_task_ids(entries: list[dict[str, object]]) -> list[str]:
     """Return task ids from tail-close priority entries."""
     return [
         str(entry.get('task_id') or '').strip()
@@ -56,9 +53,9 @@ def coordination_tail_close_task_ids(entries: List[Dict[str, object]]) -> List[s
 
 
 def coordination_action_matches_tail_close_scope(
-    action: Dict[str, object],
+    action: dict[str, object],
     *,
-    tail_close_task_ids: List[str],
+    tail_close_task_ids: list[str],
 ) -> bool:
     """Return whether one action is entirely within the active tail-close scope."""
     action_task_ids = list_tokens(action.get('task_ids'))
@@ -67,9 +64,9 @@ def coordination_action_matches_tail_close_scope(
     )
 
 
-def coordination_task_ids(actions: List[Dict[str, object]]) -> List[str]:
+def coordination_task_ids(actions: list[dict[str, object]]) -> list[str]:
     """Return stable unique task ids referenced by coordination actions."""
-    task_ids: List[str] = []
+    task_ids: list[str] = []
     seen = set()
     for action in actions:
         for task_id in list_tokens(action.get('task_ids')):
@@ -81,12 +78,12 @@ def coordination_task_ids(actions: List[Dict[str, object]]) -> List[str]:
 
 
 def coordination_peer_ids(
-    actions: List[Dict[str, object]],
+    actions: list[dict[str, object]],
     *,
     agent_id: str,
-) -> List[str]:
+) -> list[str]:
     """Return stable unique peer agent ids referenced by coordination actions."""
-    peer_agent_ids: List[str] = []
+    peer_agent_ids: list[str] = []
     seen = set()
     for action in actions:
         for peer_agent_id in list_tokens(action.get('agent_ids')):
@@ -97,7 +94,7 @@ def coordination_peer_ids(
     return peer_agent_ids
 
 
-def preview_tokens(values: List[str], *, fallback: str = '') -> str:
+def preview_tokens(values: list[str], *, fallback: str = '') -> str:
     """Return a bounded comma-separated token preview."""
     tokens = [str(value).strip() for value in values if str(value).strip()]
     if not tokens:
@@ -108,11 +105,11 @@ def preview_tokens(values: List[str], *, fallback: str = '') -> str:
     return preview
 
 
-def coordination_scope_fragment(action: Dict[str, object]) -> str:
+def coordination_scope_fragment(action: dict[str, object]) -> str:
     """Return non-task coordination scope details for report lines."""
     if list_tokens(action.get('task_ids')):
         return ''
-    details: List[str] = []
+    details: list[str] = []
     subject_ids = list_tokens(action.get('subject_ids'))
     if subject_ids:
         details.append('subjects {}'.format(', '.join(subject_ids)))

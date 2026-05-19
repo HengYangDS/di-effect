@@ -10,7 +10,6 @@ Boundary: Does not parse or validate payloads.
 # ============================================================================
 
 import sys
-from typing import Optional
 
 from di_effect_cli.console import rich_print
 from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path
@@ -28,7 +27,7 @@ def write_output(path: str, payload: str) -> None:
     write_text_path(path, payload, encoding='utf-8', ensure_parent=True)
 
 
-def write_plain_output(path: Optional[str], payload: str) -> None:
+def write_plain_output(path: str | None, payload: str) -> None:
     """Write plain text output to stdout or a file."""
     if path is None or path == '-':
         sys.stdout.write(payload)

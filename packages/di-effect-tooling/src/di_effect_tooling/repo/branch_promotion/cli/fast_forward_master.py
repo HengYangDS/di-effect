@@ -11,7 +11,6 @@ Boundary: CLI parsing, status reporting, and delegation to branch-promotion help
 
 import sys
 from pathlib import Path
-from typing import Optional
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -46,11 +45,11 @@ _PUSH_OPTION = typer.Option(True, '--push/--no-push', help='Push target update t
 @app.command()
 def run(
     ctx: typer.Context,
-    source: Optional[str] = _SOURCE_OPTION,
-    target: Optional[str] = _TARGET_OPTION,
+    source: str | None = _SOURCE_OPTION,
+    target: str | None = _TARGET_OPTION,
     push: bool = _PUSH_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the fast-forward synchronization CLI."""

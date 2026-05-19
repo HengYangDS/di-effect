@@ -9,8 +9,7 @@ Boundary: CLI wiring plus command resolution only; report assembly and command m
 # Imports
 # ============================================================================
 
-from typing import Optional
-from typing import Sequence
+from collections.abc import Sequence
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.reporting.structured import emit_structured_report
@@ -33,7 +32,7 @@ from .resolution import resolve_stack_command
 from .resolution import resolve_stack_entry
 
 # ============================================================================
-# Types and Constants
+# Definition Support
 # ============================================================================
 
 _PASSTHROUGH_CONTEXT = {
@@ -53,8 +52,8 @@ app = typer.Typer(
 @app.callback()
 def _callback(
     ctx: typer.Context,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> None:
     prepare_callback_args(locals())
@@ -62,8 +61,8 @@ def _callback(
 
 @app.command('list')
 def list_stacks(
-    area: Optional[str] = typer.Option(None, '--area', help='Filter by registry area.'),
-    tier: Optional[str] = typer.Option(None, '--tier', help='Filter by support tier.'),
+    area: str | None = typer.Option(None, '--area', help='Filter by registry area.'),
+    tier: str | None = typer.Option(None, '--tier', help='Filter by support tier.'),
     enabled_only: bool = typer.Option(
         False,
         '--enabled-only',
@@ -116,7 +115,7 @@ def command(
     ctx: typer.Context,
     stack: str = typer.Argument(..., help='Tool stack name.'),
     action: str = typer.Argument(..., help='Stack action or subcommand.'),
-    variant: Optional[str] = typer.Option(
+    variant: str | None = typer.Option(
         None,
         '--variant',
         '-v',
@@ -139,7 +138,7 @@ def run(
     ctx: typer.Context,
     stack: str = typer.Argument(..., help='Tool stack name.'),
     action: str = typer.Argument(..., help='Stack action or subcommand.'),
-    variant: Optional[str] = typer.Option(
+    variant: str | None = typer.Option(
         None,
         '--variant',
         '-v',
@@ -160,7 +159,7 @@ def run(
 def up(
     ctx: typer.Context,
     stack: str = typer.Argument(..., help='Tool stack name.'),
-    variant: Optional[str] = typer.Option(
+    variant: str | None = typer.Option(
         None,
         '--variant',
         '-v',
@@ -180,7 +179,7 @@ def up(
 def down(
     ctx: typer.Context,
     stack: str = typer.Argument(..., help='Tool stack name.'),
-    variant: Optional[str] = typer.Option(
+    variant: str | None = typer.Option(
         None,
         '--variant',
         '-v',
@@ -200,7 +199,7 @@ def down(
 def ps(
     ctx: typer.Context,
     stack: str = typer.Argument(..., help='Tool stack name.'),
-    variant: Optional[str] = typer.Option(
+    variant: str | None = typer.Option(
         None,
         '--variant',
         '-v',
@@ -225,7 +224,7 @@ def _execute_convenience_action(
     stack: str,
     action: str,
     *,
-    variant: Optional[str],
+    variant: str | None,
     extra_args: Sequence[str],
 ) -> int:
     entry = resolve_stack_entry(stack)

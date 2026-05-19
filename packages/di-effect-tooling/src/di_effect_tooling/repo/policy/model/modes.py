@@ -9,8 +9,6 @@ Boundary: mode normalization only; no step execution or reporting.
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 from di_effect_stdlib.config.env import get_env
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
 from di_effect_tooling.repo.policy.model.constants import POLICY_MODE_ENV
@@ -36,7 +34,7 @@ def _validate_list_mode(args: RuntimeNamespace) -> None:
         raise typer.BadParameter('--list-verbose requires --list.')
 
 
-def _normalize_policy_mode(raw: Optional[str]) -> Optional[str]:
+def _normalize_policy_mode(raw: str | None) -> str | None:
     if not raw:
         return None
     value = raw.strip().lower()
@@ -72,7 +70,7 @@ def _apply_policy_mode(args: RuntimeNamespace) -> None:
         args.policy_mode = POLICY_MODE_FULL
 
 
-def _normalize_section_governance_stage(raw: Optional[str]) -> Optional[str]:
+def _normalize_section_governance_stage(raw: str | None) -> str | None:
     if not raw:
         return None
     value = raw.strip().lower()
@@ -88,7 +86,7 @@ def _normalize_section_governance_stage(raw: Optional[str]) -> Optional[str]:
     raise typer.BadParameter(message)
 
 
-def _optional_env_text(name: str) -> Optional[str]:
+def _optional_env_text(name: str) -> str | None:
     raw = get_env(name, default=None)
     if raw is None:
         return None

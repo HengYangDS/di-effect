@@ -10,7 +10,6 @@ Boundary: Pure claim-status logic only; no runtime persistence or event side eff
 # ============================================================================
 
 from typing import Any
-from typing import Dict
 
 from di_effect_cli.control_plane.state.runtime._coordination_support import (
     _RECLAIMABLE_CLAIM_STATES,
@@ -26,7 +25,7 @@ from di_effect_core.normalize.tokens.sequences.lists import sorted_list_tokens
 # ============================================================================
 
 
-def coordination_action_key(action: Dict[str, Any]) -> str:
+def coordination_action_key(action: dict[str, Any]) -> str:
     """Return one stable identity key for a coordination action."""
     scope_key = _coordination_action_scope_key(action)
     if not scope_key:
@@ -38,7 +37,7 @@ def coordination_action_key(action: Dict[str, Any]) -> str:
 
 
 def coordination_action_blocking_claim_owner(
-    action: Dict[str, Any],
+    action: dict[str, Any],
     *,
     agent_id: str,
 ) -> str:
@@ -67,10 +66,10 @@ def coordination_action_claim_state_detail(claim_state: str) -> str:
 
 
 def coordination_action_claim_status(
-    action: Dict[str, Any],
+    action: dict[str, Any],
     *,
     agent_id: str,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return one normalized claim/takeover status projection for one action."""
     claim_state = str(action.get('claim_state') or '').strip()
     claimed_by_agent_id = str(action.get('claimed_by_agent_id') or '').strip()
@@ -93,7 +92,7 @@ def coordination_action_claim_status(
 
 
 def coordination_action_takeover_allowed(
-    action: Dict[str, Any],
+    action: dict[str, Any],
     *,
     agent_id: str,
 ) -> bool:
@@ -108,7 +107,7 @@ def coordination_action_takeover_allowed(
 
 
 def coordination_action_takeover_requires_force(
-    action: Dict[str, Any],
+    action: dict[str, Any],
     *,
     agent_id: str,
 ) -> bool:
@@ -127,7 +126,7 @@ def coordination_action_takeover_requires_force(
 # ============================================================================
 
 
-def _coordination_action_reclaimable_now(action: Dict[str, object]) -> bool:
+def _coordination_action_reclaimable_now(action: dict[str, object]) -> bool:
     """Return whether a peer-owned claim is presently reclaimable from observed facts."""
     claim_state = str(action.get('claim_state') or '').strip()
     if claim_state in _RECLAIMABLE_CLAIM_STATES:

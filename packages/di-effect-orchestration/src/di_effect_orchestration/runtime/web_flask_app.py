@@ -10,15 +10,10 @@ Boundary: No CLI parsing, server lifecycle management, or external framework int
 # ============================================================================
 
 import json
+from collections.abc import Callable
+from collections.abc import Iterable
 from typing import Any
-from typing import Callable
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Tuple
-
-from typing_extensions import Protocol
+from typing import Protocol
 
 # ============================================================================
 # Types and Constants
@@ -28,13 +23,15 @@ _CONTENT_TYPE = 'application/json'
 _OK = '200 OK'
 _NOT_FOUND = '404 Not Found'
 _METHOD_NOT_ALLOWED = '405 Method Not Allowed'
-_Environ = Dict[str, Any]
-_ExcInfo = Optional[Tuple[object, object, object]]
+
+_ExcInfo = tuple[object, object, object] | None
 _Write = Callable[[bytes], object]
 
 # ============================================================================
 # Definition Support
 # ============================================================================
+
+_Environ = dict[str, Any]
 
 
 class _StartResponse(Protocol):
@@ -43,7 +40,7 @@ class _StartResponse(Protocol):
     def __call__(
         self,
         status: str,
-        response_headers: List[Tuple[str, str]],
+        response_headers: list[tuple[str, str]],
         exc_info: _ExcInfo = None,
     ) -> _Write:
         """Start one WSGI response and return an optional body writer."""
@@ -86,9 +83,9 @@ def app(environ: _Environ, start_response: _StartResponse) -> Iterable[bytes]:
 
 
 def _json_response(
-    payload: Dict[str, object],
+    payload: dict[str, object],
     status: str,
-) -> Tuple[str, List[Tuple[str, str]], Iterable[bytes]]:
+) -> tuple[str, list[tuple[str, str]], Iterable[bytes]]:
     """Build one WSGI JSON response."""
     body = json.dumps(payload).encode('utf-8')
     headers = [

@@ -9,10 +9,8 @@ Boundary: trigger semantics only; no runtime-fact IO or Temporal retry construct
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from typing import Any
-from typing import Dict
-from typing import Mapping
-from typing import Optional
 
 from di_effect_orchestration.workers.temporal.naming import normalize_job_name
 from di_effect_orchestration.workers.temporal.registry import DEFAULT_PERIODIC_JOB_NAMES
@@ -59,7 +57,7 @@ def build_invocation_context(
     *,
     invocation_trigger: object,
     invocation_reason: object = '',
-) -> Dict[str, str]:
+) -> dict[str, str]:
     """Build one normalized concrete invocation context payload."""
     normalized_invocation_trigger = normalize_invocation_trigger(invocation_trigger)
     normalized_invocation_reason = str(invocation_reason or '').strip().lower()
@@ -80,9 +78,9 @@ def build_trigger_policy(
     *,
     primary_trigger: object,
     periodic_role: object = 'none',
-    supports_periodic_schedule: Optional[object] = None,
+    supports_periodic_schedule: object | None = None,
     periodic_justification: object = '',
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Build one normalized trigger policy payload."""
     normalized_primary_trigger = str(primary_trigger or '').strip().lower()
     if normalized_primary_trigger not in _VALID_PRIMARY_TRIGGERS:
@@ -123,8 +121,8 @@ def build_trigger_policy(
 def resolve_job_trigger_policy(
     *,
     job_name: str,
-    default_policies: Optional[Mapping[str, Mapping[str, Any]]] = None,
-) -> Dict[str, object]:
+    default_policies: Mapping[str, Mapping[str, Any]] | None = None,
+) -> dict[str, object]:
     """Resolve canonical trigger semantics for one managed Temporal job."""
     policy_map = default_policies if default_policies is not None else JOB_TRIGGER_POLICIES
     normalized_job = normalize_job_name(job_name)

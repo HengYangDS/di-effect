@@ -7,9 +7,7 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
+from collections.abc import Sequence
 from di_effect_tooling.cli.reporting.checks.command_lifecycle import run_parsed_check_cli
 from di_effect_tooling.cli.runtime_support.parsing.arguments import parse_compact_cli_args
 from di_effect_tooling.cli.runtime_support.parsing.compact import CompactCliArgs
@@ -41,7 +39,7 @@ _DESCRIPTION = 'Root config section governance check (root-critical profile).'
 # ============================================================================
 
 
-def _build_governance_args(root: Path, *, fix: bool, paths: Sequence[str]) -> List[str]:
+def _build_governance_args(root: Path, *, fix: bool, paths: Sequence[str]) -> list[str]:
     _env_exceptions_default, _env_trend_baseline_default, env_root_profile = (
         resolve_env_policy_defaults()
     )
@@ -83,7 +81,7 @@ def _run(parsed: CompactCliArgs) -> int:
 # ============================================================================
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     """Run root-critical governance check by delegating to section governance checker."""
     return run_parsed_check_cli(
         'Section headers',

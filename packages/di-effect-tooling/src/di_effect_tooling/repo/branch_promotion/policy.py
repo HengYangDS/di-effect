@@ -11,8 +11,6 @@ Boundary: Parse policy file with strict validation.
 
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Dict
-from typing import Tuple
 from typing import cast
 
 from di_effect_tooling.repo.branch_naming import has_branch_prefix
@@ -20,6 +18,18 @@ from di_effect_tooling.repo.branch_naming import normalize_branch_name
 from di_effect_tooling.repo.branch_naming import normalize_branch_prefix
 from di_effect_tooling.repo.branch_naming import normalize_branch_tuple
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
+
+# ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    BRANCH_PROMOTION_RELEASE_BRANCHES: tuple[str, ...]
+    BRANCH_PROMOTION_INTEGRATION_BRANCHES: tuple[str, ...]
+    BRANCH_PROMOTION_TASK_BRANCH_PREFIX: str
+    BRANCH_PROMOTION_PROOF_BRANCH_PREFIX: str
+    BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX: str
+    BRANCH_PROMOTION_LOCAL_ONLY_BRANCH_PREFIXES: tuple[str, ...]
 
 # ============================================================================
 # Types and Constants
@@ -37,7 +47,6 @@ _PREFIX_BINDINGS = (
     ('BRANCH_PROMOTION_PROOF_BRANCH_PREFIX', 'proof_prefix'),
     ('BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX', 'review_prefix'),
 )
-
 _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'BRANCH_PROMOTION_RELEASE_BRANCHES',
     'BRANCH_PROMOTION_INTEGRATION_BRANCHES',
@@ -46,14 +55,6 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX',
     'BRANCH_PROMOTION_LOCAL_ONLY_BRANCH_PREFIXES',
 )
-
-if TYPE_CHECKING:
-    BRANCH_PROMOTION_RELEASE_BRANCHES: Tuple[str, ...]
-    BRANCH_PROMOTION_INTEGRATION_BRANCHES: Tuple[str, ...]
-    BRANCH_PROMOTION_TASK_BRANCH_PREFIX: str
-    BRANCH_PROMOTION_PROOF_BRANCH_PREFIX: str
-    BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX: str
-    BRANCH_PROMOTION_LOCAL_ONLY_BRANCH_PREFIXES: Tuple[str, ...]
 
 # ============================================================================
 # Public API
@@ -108,7 +109,7 @@ def _bind_branch_tuple_fields(
     table: dict,
     *,
     section: str,
-    bindings: Tuple[Tuple[str, str], ...],
+    bindings: tuple[tuple[str, str], ...],
 ) -> None:
     for target_name, key in bindings:
         namespace[target_name] = normalize_branch_tuple(table[key], label=f'{section}.{key}')
@@ -119,21 +120,21 @@ def _bind_branch_prefix_fields(
     table: dict,
     *,
     section: str,
-    bindings: Tuple[Tuple[str, str], ...],
+    bindings: tuple[tuple[str, str], ...],
 ) -> None:
     for target_name, key in bindings:
         namespace[target_name] = normalize_branch_prefix(table[key], label=f'{section}.{key}')
 
 
-def _branch_policy_tuple(name: str) -> Tuple[str, ...]:
-    return cast(Tuple[str, ...], _BOUND_POLICY_VALUES()[name])
+def _branch_policy_tuple(name: str) -> tuple[str, ...]:
+    return cast(tuple[str, ...], _BOUND_POLICY_VALUES()[name])
 
 
 def _branch_policy_text(name: str) -> str:
     return str(_BOUND_POLICY_VALUES()[name])
 
 
-def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
+def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
     module_globals = namespace
     branches = payload['branches']
     _bind_branch_tuple_fields(

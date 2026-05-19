@@ -10,8 +10,6 @@ Boundary: docs command vector construction only; subprocess execution stays else
 # ============================================================================
 
 import sys
-from typing import List
-from typing import Optional
 
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_required_prefixed_command_plane_tool_command,
@@ -21,7 +19,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 # Types and Constants
 # ============================================================================
 
-Command = List[str]
+Command = list[str]
 
 # ============================================================================
 # Public API
@@ -46,10 +44,10 @@ def build_docs_tool_command(
 
 def build_docs_automation_command(
     *,
-    apply: Optional[bool] = None,
-    checks: Optional[bool] = None,
-    workflow_skip_likec4: Optional[bool] = None,
-    compare_cache: Optional[bool] = None,
+    apply: bool | None = None,
+    checks: bool | None = None,
+    workflow_skip_likec4: bool | None = None,
+    compare_cache: bool | None = None,
     fallback_full_scope: bool = False,
     fail_on_unfixed: bool = False,
 ) -> Command:
@@ -72,7 +70,7 @@ def build_docs_automation_command(
     return command
 
 
-def build_docs_checks_command(mode: str) -> Optional[Command]:
+def build_docs_checks_command(mode: str) -> Command | None:
     """Build the docs-check command for one mode."""
     if mode == 'none':
         return None

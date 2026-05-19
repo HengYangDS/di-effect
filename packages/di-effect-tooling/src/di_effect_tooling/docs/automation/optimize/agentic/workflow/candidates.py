@@ -5,9 +5,6 @@
 # ============================================================================
 
 import re
-from typing import Dict
-from typing import List
-from typing import Tuple
 
 from di_effect_tooling.runtime.shape import float_value
 
@@ -27,11 +24,11 @@ _HUB_DEGREE_THRESHOLD = 6
 # ============================================================================
 
 
-def score_mermaid_text(text: str) -> Dict[str, int]:
+def score_mermaid_text(text: str) -> dict[str, int]:
     """Extract graph quality metrics from Mermaid text."""
-    order: Dict[str, int] = {}
-    degree: Dict[str, int] = {}
-    edges: List[Tuple[str, str]] = []
+    order: dict[str, int] = {}
+    degree: dict[str, int] = {}
+    edges: list[tuple[str, str]] = []
     long_labels = 0
     for line in text.splitlines():
         node_match = _NODE_RE.match(line)
@@ -62,7 +59,7 @@ def score_mermaid_text(text: str) -> Dict[str, int]:
     }
 
 
-def select_candidate(scored: Dict[str, Dict[str, object]]) -> Tuple[str, bool]:
+def select_candidate(scored: dict[str, dict[str, object]]) -> tuple[str, bool]:
     """Select candidate by score, then deterministic preference for ties."""
     selected = max(
         scored,

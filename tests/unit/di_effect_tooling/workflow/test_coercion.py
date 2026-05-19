@@ -4,8 +4,8 @@
 # Imports
 # ============================================================================
 
+from datetime import UTC
 from datetime import datetime
-from datetime import timezone
 
 from di_effect_tooling.workflow.coercion import clamp_float
 from di_effect_tooling.workflow.coercion import parse_float
@@ -27,7 +27,7 @@ def test_parse_utc_timestamp_normalizes_zulu_timestamp() -> None:
         3,
         4,
         5,
-        tzinfo=timezone.utc,
+        tzinfo=UTC,
     )
 
 

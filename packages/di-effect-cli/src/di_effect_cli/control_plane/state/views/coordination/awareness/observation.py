@@ -9,8 +9,6 @@ Boundary: Pure payload projection only; no control-plane reads or mutation side 
 # Imports
 # ============================================================================
 
-from typing import Dict
-
 from di_effect_cli.control_plane.state.views.coordination.awareness.scope import (
     observation_followup_scope,
 )
@@ -42,7 +40,7 @@ def observe_command_for_scope(
 
 
 def observation_followup_command(
-    agent_view: Dict[str, object],
+    agent_view: dict[str, object],
     *,
     task_id: str = '',
     extra_task_ids: object = (),
@@ -64,7 +62,7 @@ def observation_followup_command(
 
 
 def observe_followup_payload(
-    agent_view: Dict[str, object],
+    agent_view: dict[str, object],
     *,
     task_ids: object = (),
     context_refs: object = (),
@@ -74,7 +72,7 @@ def observe_followup_payload(
     ),
     reasons: object = (),
     priority: str = 'required',
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return one canonical observe follow-up action payload."""
     explicit_context_refs = collect_value_tokens(context_refs)
     scope = observation_followup_scope(
@@ -92,7 +90,7 @@ def observe_followup_payload(
         task_ids=selected_task_ids,
         context_refs=selected_context_refs,
     )
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'kind': 'observe',
         'priority': text_token(priority) or 'required',
         'tool': 'control_plane_observe',
@@ -116,9 +114,9 @@ def silent_pulse_followup_payload(
     message: str = 'Refresh the current agent heartbeat before retrying.',
     reasons: object = (),
     priority: str = 'required',
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return one canonical silent pulse follow-up action payload."""
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'kind': 'pulse',
         'priority': text_token(priority) or 'required',
         'tool': 'control_plane_pulse',
@@ -150,12 +148,12 @@ def stale_progress_followup_command() -> str:
 
 
 def explicit_progress_pulse_followup_payload(
-    agent_view: Dict[str, object],
+    agent_view: dict[str, object],
     *,
     message: str = 'Publish a fresh live progress update before retrying.',
     reasons: object = (),
     priority: str = 'required',
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return one canonical explicit-progress pulse follow-up action payload."""
     payload = silent_pulse_followup_payload(
         agent_id=text_token(agent_view.get('agent_id')),

@@ -9,12 +9,11 @@ Boundary: Transport helpers only; the canonical invocation contract lives in inv
 # Imports
 # ============================================================================
 
+from collections.abc import Awaitable
+from collections.abc import Callable
+from collections.abc import Iterator
+from collections.abc import Mapping
 from contextlib import contextmanager
-from typing import Awaitable
-from typing import Callable
-from typing import Iterator
-from typing import Mapping
-from typing import Optional
 
 from di_effect_surface.context.invocation import DEFAULT_INVOCATION_KEY
 from di_effect_surface.context.invocation import InvocationContext
@@ -35,11 +34,11 @@ RequestContext = InvocationContext
 
 @contextmanager
 def request_scope(
-    context: Optional[RequestContext] = None,
+    context: RequestContext | None = None,
     *,
     key: str = DEFAULT_REQUEST_KEY,
-    bindings: Optional[Mapping[str, object]] = None,
-) -> Iterator[Optional[RequestContext]]:
+    bindings: Mapping[str, object] | None = None,
+) -> Iterator[RequestContext | None]:
     """Enter a request scope and bind the RequestContext if provided."""
     with invocation_context_scope(
         context,
@@ -50,7 +49,7 @@ def request_scope(
         yield context
 
 
-def get_request_context(key: str = DEFAULT_REQUEST_KEY) -> Optional[RequestContext]:
+def get_request_context(key: str = DEFAULT_REQUEST_KEY) -> RequestContext | None:
     """Return the current RequestContext from the request scope."""
     return get_invocation_context(key)
 
@@ -58,9 +57,9 @@ def get_request_context(key: str = DEFAULT_REQUEST_KEY) -> Optional[RequestConte
 def wrap_wsgi_app(
     app: Callable[..., object],
     *,
-    context_factory: Optional[Callable[[Mapping[str, object]], Optional[RequestContext]]] = None,
+    context_factory: Callable[[Mapping[str, object]], RequestContext | None] | None = None,
     key: str = DEFAULT_REQUEST_KEY,
-    bindings: Optional[Mapping[str, object]] = None,
+    bindings: Mapping[str, object] | None = None,
 ) -> Callable[..., object]:
     """Wrap a WSGI app, ensuring request scope bindings for each call."""
 
@@ -75,9 +74,9 @@ def wrap_wsgi_app(
 def wrap_asgi_app(
     app: Callable[..., Awaitable[object]],
     *,
-    context_factory: Optional[Callable[[Mapping[str, object]], Optional[RequestContext]]] = None,
+    context_factory: Callable[[Mapping[str, object]], RequestContext | None] | None = None,
     key: str = DEFAULT_REQUEST_KEY,
-    bindings: Optional[Mapping[str, object]] = None,
+    bindings: Mapping[str, object] | None = None,
 ) -> Callable[..., object]:
     """Wrap an ASGI app, ensuring request scope bindings for each call."""
 

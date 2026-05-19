@@ -10,7 +10,6 @@ Boundary: divider block structure only; requirement and section-content checks s
 # ============================================================================
 
 import ast
-from typing import List
 
 from di_effect_tooling.repo.module_layout.rules.constants import DIVIDER_BLANK_ADJACENT
 from di_effect_tooling.repo.module_layout.rules.constants import DIVIDER_LINE
@@ -35,9 +34,9 @@ from di_effect_tooling.repo.module_layout.rules.sections.parsing import skip_bla
 # ============================================================================
 
 
-def divider_pair_violations(lines: List[str]) -> List[str]:
+def divider_pair_violations(lines: list[str]) -> list[str]:
     """Return divider-pair violations."""
-    issues: List[str] = []
+    issues: list[str] = []
     idx = 0
     while idx < len(lines):
         if lines[idx].rstrip() != DIVIDER_LINE:
@@ -61,9 +60,9 @@ def divider_pair_violations(lines: List[str]) -> List[str]:
     return issues
 
 
-def divider_spacing_violations(lines: List[str], tree: ast.Module) -> List[str]:
+def divider_spacing_violations(lines: list[str], tree: ast.Module) -> list[str]:
     """Return divider-spacing violations."""
-    issues: List[str] = []
+    issues: list[str] = []
     definition_spans = top_level_definition_spans(tree, len(lines))
     idx = 0
     while idx < len(lines):
@@ -108,11 +107,11 @@ def _divider_spacing_message(position: str, expected: int) -> str:
 
 
 def _divider_spacing_before(
-    lines: List[str],
+    lines: list[str],
     idx: int,
-    definition_spans: List[DefinitionSpan],
-) -> List[str]:
-    issues: List[str] = []
+    definition_spans: list[DefinitionSpan],
+) -> list[str]:
+    issues: list[str] = []
     blank_before, before_idx = count_blank_before(lines, idx)
     if before_idx < 0:
         return issues
@@ -123,11 +122,11 @@ def _divider_spacing_before(
 
 
 def _divider_spacing_after(
-    lines: List[str],
+    lines: list[str],
     trailer_idx: int,
-    definition_spans: List[DefinitionSpan],
-) -> List[str]:
-    issues: List[str] = []
+    definition_spans: list[DefinitionSpan],
+) -> list[str]:
+    issues: list[str] = []
     blank_after, after_idx = count_blank_after(lines, trailer_idx)
     if after_idx >= len(lines):
         return issues

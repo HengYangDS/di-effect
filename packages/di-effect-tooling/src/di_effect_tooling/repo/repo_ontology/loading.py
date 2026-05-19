@@ -9,11 +9,8 @@ Boundary: local file reads and in-memory parsing only; no compiled-view renderin
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Optional
-from typing import Tuple
 
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_tooling.repo.repo_ontology.model.authority import RepoAuthorityContract
@@ -108,7 +105,7 @@ _STOP_KIND_BY_KEYWORDS = (
 # ============================================================================
 
 
-def load_repo_ontology(root: Optional[Path] = None) -> RepoOntology:
+def load_repo_ontology(root: Path | None = None) -> RepoOntology:
     """Load canonical RepoOS records from tracked RepoOS inputs."""
     resolved_root = (root or repo_root()).resolve()
     asset_payload = _load_toml_table(resolved_root / REPO_ASSET_KINDS_PATH)
@@ -132,7 +129,7 @@ def load_repo_ontology(root: Optional[Path] = None) -> RepoOntology:
     )
 
 
-def load_repo_ontology_strict(root: Optional[Path] = None) -> RepoOntology:
+def load_repo_ontology_strict(root: Path | None = None) -> RepoOntology:
     """Load RepoOS records and raise when semantic validation fails."""
     ontology = load_repo_ontology(root)
     issues = validate_repo_ontology(ontology)
@@ -146,7 +143,7 @@ def load_repo_ontology_strict(root: Optional[Path] = None) -> RepoOntology:
 # ============================================================================
 
 
-def _load_toml_table(path: Path) -> Dict[str, object]:
+def _load_toml_table(path: Path) -> dict[str, object]:
     try:
         return load_toml_mapping(path, encoding='utf-8')
     except FileNotFoundError:
@@ -157,7 +154,7 @@ def _load_toml_table(path: Path) -> Dict[str, object]:
         raise ValueError(f'invalid RepoOS TOML: {path.as_posix()}') from exc
 
 
-def _table_rows(raw: object, *, field: str) -> Tuple[Dict[str, object], ...]:
+def _table_rows(raw: object, *, field: str) -> tuple[dict[str, object], ...]:
     if not isinstance(raw, list):
         raise TypeError(f'RepoOS field `{field}` must be a list[table]')
     rows = []
@@ -186,7 +183,7 @@ def _string_tuple(
     *,
     field: str,
     normalize_paths: bool = False,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     if not isinstance(raw, list):
         raise TypeError(f'RepoOS field `{field}` must be a list[str]')
     values = []
@@ -209,9 +206,9 @@ def _coverage_kinds(
     raw: object,
     *,
     field: str,
-    values: Tuple[str, ...],
+    values: tuple[str, ...],
     infer_kind: Callable[[str], str],
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     kinds = _string_tuple(raw, field=field)
     if kinds:
         return kinds
@@ -251,7 +248,7 @@ def _infer_evidence_kind(value: str) -> str:
     return 'artifact_gate'
 
 
-def _infer_transition_kind(role: Optional[RepoSurfaceRole]) -> str:
+def _infer_transition_kind(role: RepoSurfaceRole | None) -> str:
     if role is None:
         return 'projection_transition'
     if role.role == 'generated_views' or role.primary_asset_kind == 'GeneratedView':
@@ -264,10 +261,10 @@ def _infer_stop_kind(value: str) -> str:
     return _kind_from_keywords(message, 'evidence_gap')
 
 
-def _string_keyed_table(raw: object, *, field: str) -> Dict[str, object]:
+def _string_keyed_table(raw: object, *, field: str) -> dict[str, object]:
     if not isinstance(raw, dict):
         raise TypeError(f'RepoOS field `{field}` must be a table')
-    values: Dict[str, object] = {}
+    values: dict[str, object] = {}
     for key, value in raw.items():
         if not isinstance(key, str):
             raise TypeError(f'RepoOS field `{field}` must use string keys')
@@ -275,7 +272,7 @@ def _string_keyed_table(raw: object, *, field: str) -> Dict[str, object]:
     return values
 
 
-def _load_asset_kinds(raw: object) -> Tuple[RepoAssetKind, ...]:
+def _load_asset_kinds(raw: object) -> tuple[RepoAssetKind, ...]:
     rows = _table_rows(raw, field='kind')
     return tuple(
         RepoAssetKind(
@@ -300,7 +297,7 @@ def _load_asset_kinds(raw: object) -> Tuple[RepoAssetKind, ...]:
     )
 
 
-def _load_relation_types(raw: object) -> Tuple[RepoRelationType, ...]:
+def _load_relation_types(raw: object) -> tuple[RepoRelationType, ...]:
     rows = _table_rows(raw, field='relation')
     return tuple(
         RepoRelationType(
@@ -311,7 +308,7 @@ def _load_relation_types(raw: object) -> Tuple[RepoRelationType, ...]:
     )
 
 
-def _load_surface_roles(raw: object) -> Tuple[RepoSurfaceRole, ...]:
+def _load_surface_roles(raw: object) -> tuple[RepoSurfaceRole, ...]:
     rows = _table_rows(raw, field='surface')
     return tuple(
         RepoSurfaceRole(
@@ -353,8 +350,8 @@ def _load_coverage_taxonomy(raw: object) -> RepoCoverageTaxonomy:
 def _load_surface_coverages(
     raw: object,
     *,
-    surface_roles: Tuple[RepoSurfaceRole, ...],
-) -> Tuple[RepoSurfaceCoverage, ...]:
+    surface_roles: tuple[RepoSurfaceRole, ...],
+) -> tuple[RepoSurfaceCoverage, ...]:
     rows = _table_rows(raw, field='coverage')
     roles_by_path = {role.path: role for role in surface_roles}
     coverages = []
@@ -371,10 +368,10 @@ def _load_surface_coverages(
 
 
 def _load_surface_coverage(
-    item: Dict[str, object],
+    item: dict[str, object],
     *,
     surface_path: str,
-    surface_role: Optional[RepoSurfaceRole],
+    surface_role: RepoSurfaceRole | None,
 ) -> RepoSurfaceCoverage:
     contracts = _string_tuple(
         item.get('contracts', []),
@@ -416,7 +413,7 @@ def _load_surface_coverage(
     )
 
 
-def _load_projection_contracts(raw: object) -> Tuple[RepoProjectionContract, ...]:
+def _load_projection_contracts(raw: object) -> tuple[RepoProjectionContract, ...]:
     rows = _table_rows(raw, field='projection')
     return tuple(
         RepoProjectionContract(
@@ -439,7 +436,7 @@ def _load_projection_contracts(raw: object) -> Tuple[RepoProjectionContract, ...
     )
 
 
-def _load_authority_contracts(raw: object) -> Tuple[RepoAuthorityContract, ...]:
+def _load_authority_contracts(raw: object) -> tuple[RepoAuthorityContract, ...]:
     rows = _table_rows(raw, field='authority')
     return tuple(
         RepoAuthorityContract(

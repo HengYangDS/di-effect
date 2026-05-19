@@ -10,7 +10,6 @@ Boundary: Uses git_run() to shell out to git only when called.
 # ============================================================================
 
 import re
-from typing import Optional
 
 from di_effect_cli.control_plane.git.run import git_run
 from di_effect_tooling.process.commands.results.access import command_ok
@@ -28,7 +27,7 @@ def normalize_branch_name(value: str) -> str:
     return safe or 'work'
 
 
-def git_current_branch(*, cwd: Optional[object] = None) -> Optional[str]:
+def git_current_branch(*, cwd: object | None = None) -> str | None:
     """Return the current git branch name."""
     result = git_run(['rev-parse', '--abbrev-ref', 'HEAD'], cwd=cwd)
     if result is None or not command_ok(result):
@@ -37,7 +36,7 @@ def git_current_branch(*, cwd: Optional[object] = None) -> Optional[str]:
     return value or None
 
 
-def git_head_sha(*, cwd: Optional[object] = None, short: bool = False) -> Optional[str]:
+def git_head_sha(*, cwd: object | None = None, short: bool = False) -> str | None:
     """Return the current HEAD commit SHA for a checkout."""
     args = ['rev-parse']
     if short:
@@ -50,7 +49,7 @@ def git_head_sha(*, cwd: Optional[object] = None, short: bool = False) -> Option
     return value or None
 
 
-def git_branch_exists(branch: str, *, cwd: Optional[object] = None) -> bool:
+def git_branch_exists(branch: str, *, cwd: object | None = None) -> bool:
     """Return True when the branch exists locally."""
     result = git_run(
         ['show-ref', '--verify', '--quiet', f'refs/heads/{branch}'],
@@ -59,7 +58,7 @@ def git_branch_exists(branch: str, *, cwd: Optional[object] = None) -> bool:
     return bool(result and command_ok(result))
 
 
-def git_checkout_branch(branch: str, *, cwd: Optional[object] = None) -> bool:
+def git_checkout_branch(branch: str, *, cwd: object | None = None) -> bool:
     """Checkout or create the specified branch."""
     if git_branch_exists(branch, cwd=cwd):
         result = git_run(['checkout', branch], cwd=cwd)

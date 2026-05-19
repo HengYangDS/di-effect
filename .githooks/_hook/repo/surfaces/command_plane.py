@@ -5,7 +5,6 @@
 # ============================================================================
 
 from types import ModuleType
-from typing import List
 
 import _hook.repo.loading as repo_loading
 
@@ -27,7 +26,7 @@ def _load_repo_command_plane_commands_module() -> ModuleType:
     return repo_loading._import_repo_module(_COMMAND_PLANE_COMMANDS_MODULE_NAME)
 
 
-def _build_public_tool_command(tool_id: str, *args: str) -> List[str]:
+def _build_public_tool_command(tool_id: str, *args: str) -> list[str]:
     """Return one public command-plane command for a registered tool."""
     command_module = _load_repo_command_plane_commands_module()
     return list(command_module.build_required_command_plane_tool_command(tool_id, *args))

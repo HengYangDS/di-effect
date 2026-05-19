@@ -9,8 +9,7 @@ Boundary: registration and app execution only; command callbacks live in semanti
 # Imports
 # ============================================================================
 
-from typing import Optional
-from typing import Sequence
+from collections.abc import Sequence
 
 import di_effect_tooling.repo.resource.cli.tool.commands as commands
 from di_effect_tooling.cli.runtime_support.command import prepare_callback_args
@@ -45,8 +44,8 @@ def register_resource_tool_commands(resources: object) -> None:
 
 def _callback(
     ctx: typer.Context,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> None:
     prepare_callback_args(locals())
@@ -57,6 +56,6 @@ def _callback(
 # ============================================================================
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     """CLI entrypoint."""
     return run_typer_app(build_resource_tool_app(), argv)

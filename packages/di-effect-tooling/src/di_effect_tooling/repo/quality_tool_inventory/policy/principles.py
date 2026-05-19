@@ -5,13 +5,8 @@
 # ============================================================================
 
 from collections import defaultdict
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
-from typing import DefaultDict
-from typing import Dict
-from typing import List
-from typing import Set
-from typing import Tuple
 from typing import cast
 
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
@@ -52,13 +47,13 @@ _ROUTING_PATH = Path('system/routing.toml')
 def collect_principle_backend_inventory(
     root: Path,
     *,
-    policy_inventory: Dict[str, object],
-    pre_commit_inventory: Dict[str, object],
-    justfile_inventory: Dict[str, object],
-    external_quality_tool_inventory: Dict[str, object],
+    policy_inventory: dict[str, object],
+    pre_commit_inventory: dict[str, object],
+    justfile_inventory: dict[str, object],
+    external_quality_tool_inventory: dict[str, object],
     load_principles_fn: object = None,
     load_exceptions_fn: object = None,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Collect deep evidence for principle-declared tool backends."""
     principle_entries, backend_exception_map = _load_inventory_payloads(
         root,
@@ -71,7 +66,7 @@ def collect_principle_backend_inventory(
         justfile_inventory=justfile_inventory,
         external_quality_tool_inventory=external_quality_tool_inventory,
     )
-    principle_ids_by_backend: DefaultDict[str, Set[str]] = defaultdict(set)
+    principle_ids_by_backend: defaultdict[str, set[str]] = defaultdict(set)
     for principle in principle_entries:
         principle_id = safe_string(principle.get('id'))
         if principle_id:
@@ -113,12 +108,12 @@ def collect_principle_backend_inventory(
 
 def _observed_backend_tokens(
     *,
-    policy_inventory: Dict[str, object],
-    pre_commit_inventory: Dict[str, object],
-    justfile_inventory: Dict[str, object],
-    external_quality_tool_inventory: Dict[str, object],
-) -> Dict[str, List[str]]:
-    grouped: DefaultDict[str, Set[str]] = defaultdict(set)
+    policy_inventory: dict[str, object],
+    pre_commit_inventory: dict[str, object],
+    justfile_inventory: dict[str, object],
+    external_quality_tool_inventory: dict[str, object],
+) -> dict[str, list[str]]:
+    grouped: defaultdict[str, set[str]] = defaultdict(set)
     for payload, (top_level_field, rows_field, value_field, nested_rows_field) in zip(
         (
             policy_inventory,
@@ -127,6 +122,7 @@ def _observed_backend_tokens(
             external_quality_tool_inventory,
         ),
         _OBSERVED_BACKEND_SOURCES,
+        strict=False,
     ):
         rows = mapping_rows(payload.get(rows_field))
         if nested_rows_field:
@@ -142,9 +138,9 @@ def _observed_backend_tokens(
 
 
 def _active_backend_exception_map(
-    exceptions_payload: Dict[str, object],
-) -> Dict[str, Dict[str, List[str]]]:
-    rows: DefaultDict[str, Dict[str, Set[str]]] = defaultdict(
+    exceptions_payload: dict[str, object],
+) -> dict[str, dict[str, list[str]]]:
+    rows: defaultdict[str, dict[str, set[str]]] = defaultdict(
         lambda: {'exception_ids': set(), 'principle_ids': set()}
     )
     for item in mapping_rows(exceptions_payload.get('entries')):
@@ -171,13 +167,13 @@ def _load_inventory_payloads(
     *,
     load_principles_fn: object = None,
     load_exceptions_fn: object = None,
-) -> Tuple[List[Dict[str, object]], Dict[str, Dict[str, List[str]]]]:
+) -> tuple[list[dict[str, object]], dict[str, dict[str, list[str]]]]:
     principle_loader = cast(
-        Callable[[Path], Dict[str, object]],
+        Callable[[Path], dict[str, object]],
         load_principles_fn if callable(load_principles_fn) else load_principles_payload,
     )
     exception_loader = cast(
-        Callable[[Path], Dict[str, object]],
+        Callable[[Path], dict[str, object]],
         load_exceptions_fn if callable(load_exceptions_fn) else _load_routing_exception_payload,
     )
     principles_payload = principle_loader(root)
@@ -190,15 +186,15 @@ def _load_inventory_payloads(
     )
 
 
-def _load_routing_exception_payload(root: Path) -> Dict[str, object]:
+def _load_routing_exception_payload(root: Path) -> dict[str, object]:
     payload = load_toml_mapping(root / _ROUTING_PATH, encoding='utf-8')
     return {'entries': _collect_routing_waivers(payload)}
 
 
-def _collect_routing_waivers(value: object) -> List[Dict[str, object]]:
-    rows: List[Dict[str, object]] = []
+def _collect_routing_waivers(value: object) -> list[dict[str, object]]:
+    rows: list[dict[str, object]] = []
     if isinstance(value, dict):
-        value_mapping = cast(Dict[str, object], value)
+        value_mapping = cast(dict[str, object], value)
         rows.extend(mapping_rows(value_mapping.get('waiver')))
         rows.extend(mapping_rows(value_mapping.get('waivers')))
         for item in value_mapping.values():
@@ -213,10 +209,10 @@ def _backend_row(
     root: Path,
     *,
     backend_id: str,
-    declared_principle_ids: Set[str],
-    observed_backend_tokens: Dict[str, List[str]],
-    backend_exception_map: Dict[str, Dict[str, List[str]]],
-) -> Dict[str, object]:
+    declared_principle_ids: set[str],
+    observed_backend_tokens: dict[str, list[str]],
+    backend_exception_map: dict[str, dict[str, list[str]]],
+) -> dict[str, object]:
     exception_payload = backend_exception_map.get(backend_id, {})
     observed_tokens = list(observed_backend_tokens.get(backend_id, []))
     observed_paths = backends.backend_path_hits(root, backend_id)
@@ -249,10 +245,10 @@ def _coverage_pct(supported_count: int, declared_count: int) -> float:
 
 
 def _principle_row(
-    principle: Dict[str, object],
+    principle: dict[str, object],
     *,
-    backend_states: Dict[str, str],
-) -> Dict[str, object]:
+    backend_states: dict[str, str],
+) -> dict[str, object]:
     declared_backends = sorted_unique_strings(string_list(principle.get('tool_backends')))
     backend_groups = {
         state: [
@@ -286,10 +282,10 @@ def _principle_row(
 
 def _principle_backend_summary(
     *,
-    backends: List[Dict[str, object]],
-    principles: List[Dict[str, object]],
-    backend_states: Dict[str, str],
-) -> Dict[str, object]:
+    backends: list[dict[str, object]],
+    principles: list[dict[str, object]],
+    backend_states: dict[str, str],
+) -> dict[str, object]:
     backend_ids_by_state = {
         state: sorted(backend_id for backend_id, value in backend_states.items() if value == state)
         for state in _BACKEND_STATES

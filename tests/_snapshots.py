@@ -5,11 +5,10 @@
 # ============================================================================
 
 import json
+from collections.abc import Callable
 from collections.abc import Mapping
 from datetime import datetime
 from pathlib import Path
-from typing import Callable
-from typing import Optional
 
 import pytest
 
@@ -42,9 +41,9 @@ class Snapshot:
         self,
         payload: object,
         *,
-        name: Optional[str] = None,
+        name: str | None = None,
         ext: str = 'json',
-        update: Optional[bool] = None,
+        update: bool | None = None,
     ) -> Path:
         path = _snapshot_path(self._request, name, ext)
         update_enabled = _truthy_env(_SNAPSHOT_ENV) if update is None else update
@@ -99,7 +98,7 @@ def _sanitize_name(value: str) -> str:
     return normalized or 'snapshot'
 
 
-def _snapshot_path(request: pytest.FixtureRequest, name: Optional[str], ext: str) -> Path:
+def _snapshot_path(request: pytest.FixtureRequest, name: str | None, ext: str) -> Path:
     """Return snapshot path."""
     rel_path = Path(str(request.fspath)).resolve()
     try:
@@ -147,7 +146,7 @@ def _to_jsonable(value: object) -> object:
 
 
 def _write_snapshot(
-    path: Path, payload: object, *, serializer: Optional[Callable[[object], str]] = None
+    path: Path, payload: object, *, serializer: Callable[[object], str] | None = None
 ) -> None:
     """Write snapshot."""
     if serializer:
@@ -166,7 +165,7 @@ def _write_snapshot(
     )
 
 
-def _read_snapshot(path: Path, *, parser: Optional[Callable[[str], object]] = None) -> object:
+def _read_snapshot(path: Path, *, parser: Callable[[str], object] | None = None) -> object:
     """Read snapshot."""
     raw = path.read_text(encoding='utf-8')
     if parser:

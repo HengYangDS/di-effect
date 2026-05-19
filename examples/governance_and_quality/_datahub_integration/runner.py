@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-
 from di_effect_governance.catalog.datahub import build_datahub_catalog_payload
 from di_effect_governance.catalog.datahub import datahub_available
 from di_effect_governance.catalog.datahub import emit_datahub_catalog
@@ -29,7 +27,7 @@ from examples.solutions.data_platform._shared._runtime_environment import resolv
 # ============================================================================
 
 
-def _run_datahub_emit_poc() -> Dict[str, object]:
+def _run_datahub_emit_poc() -> dict[str, object]:
     """Run datahub emit poc."""
     artifacts_dir, keep = resolve_e2e_artifacts_dir(ARTIFACTS_DIRNAME, keep_default=True)
     entries = build_catalog_entries()

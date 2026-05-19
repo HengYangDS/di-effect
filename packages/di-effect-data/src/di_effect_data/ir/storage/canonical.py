@@ -9,10 +9,8 @@ Boundary: Serialization only; no filesystem or network side effects.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Mapping
+from collections.abc import Sequence
 from typing import cast
 
 from di_effect_core.serde.core import safe_encode
@@ -47,8 +45,8 @@ def canonicalize_value(value: object) -> object:
 # ============================================================================
 
 
-def _canonicalize_mapping(value: Mapping[object, object]) -> Dict[str, object]:
-    payload: Dict[str, object] = {}
+def _canonicalize_mapping(value: Mapping[object, object]) -> dict[str, object]:
+    payload: dict[str, object] = {}
     for key in sorted(value.keys(), key=_sort_key):
         payload[str(key)] = canonicalize_value(value[key])
     return payload
@@ -58,5 +56,5 @@ def _canonicalize_sequence(value: Sequence[object]) -> Sequence[object]:
     return [canonicalize_value(item) for item in value]
 
 
-def _sort_key(value: object) -> Tuple[str, str]:
+def _sort_key(value: object) -> tuple[str, str]:
     return (str(type(value).__name__), str(value))

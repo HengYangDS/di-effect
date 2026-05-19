@@ -10,11 +10,10 @@ Boundary: inspects namespace metadata and builds Typer declarations; does not ex
 # ============================================================================
 
 import sys
+from collections.abc import Callable
+from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
 from pathlib import Path
-from typing import Callable
-from typing import Mapping
-from typing import Optional
 from typing import cast
 
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
@@ -49,14 +48,14 @@ def toggle_from_defaults(defaults: object, name: str, flag: str, help_text: str)
     )
 
 
-def resolve_callsite_namespace(*, namespace: Optional[object], stacklevel: int) -> object:
+def resolve_callsite_namespace(*, namespace: object | None, stacklevel: int) -> object:
     """Resolve runtime namespace, defaulting to caller module globals."""
     if namespace is not None:
         return namespace
     return sys._getframe(stacklevel + 1).f_globals
 
 
-def resolve_runtime_path(*, path: Optional[Path], namespace: object, role: str) -> Path:
+def resolve_runtime_path(*, path: Path | None, namespace: object, role: str) -> Path:
     """Resolve one runtime path from an explicit value or shared namespace conventions."""
     if path is not None:
         return path
@@ -73,9 +72,9 @@ def resolve_runtime_path(*, path: Optional[Path], namespace: object, role: str) 
 
 def resolve_runtime_callable(
     *,
-    namespace: Optional[object],
-    attr_name: Optional[str],
-    fallback: Optional[Callable[..., object]],
+    namespace: object | None,
+    attr_name: str | None,
+    fallback: Callable[..., object] | None,
     role: str,
 ) -> Callable[..., object]:
     """Resolve one callable from namespace state or a direct fallback."""

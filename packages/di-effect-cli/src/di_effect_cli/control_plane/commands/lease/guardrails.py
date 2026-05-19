@@ -11,9 +11,6 @@ Boundary: Reads only local control-plane lease and execution projections; no CLI
 
 import time
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from di_effect_cli.control_plane.core.constants import DEFAULT_LEASE_TTL_MIN
 from di_effect_cli.control_plane.core.worktree import checkout_single_writer_error
@@ -85,7 +82,7 @@ def lease_binding_error(task_id: str, binding: object, *, agent_id: str = '') ->
     return ''
 
 
-def lease_dependency_error(task: Dict, tasks: Dict[str, Dict]) -> str:
+def lease_dependency_error(task: dict, tasks: dict[str, dict]) -> str:
     """Return unresolved dependency errors for one lease-acquire attempt."""
     unresolved = []
     for dependency_id in task.get('depends_on_task_ids') or []:
@@ -100,12 +97,12 @@ def lease_dependency_error(task: Dict, tasks: Dict[str, Dict]) -> str:
 
 
 def lease_start_contract_error(
-    task: Dict,
+    task: dict,
     *,
-    execution: Optional[Dict[str, object]] = None,
-    root: Optional[Path] = None,
-    handoffs_dir: Optional[Path] = None,
-    task_convergence_profile: Optional[Dict[str, object]] = None,
+    execution: dict[str, object] | None = None,
+    root: Path | None = None,
+    handoffs_dir: Path | None = None,
+    task_convergence_profile: dict[str, object] | None = None,
 ) -> str:
     """Return missing start-contract errors for one lease-acquire attempt."""
     convergence_profile = _task_convergence_profile(
@@ -141,7 +138,7 @@ def lease_takeover_error(*, lease_path: Path, force: bool) -> str:
     return ''
 
 
-def lease_takeover_evidence(*, lease_path: Path, force: bool) -> Dict[str, object]:
+def lease_takeover_evidence(*, lease_path: Path, force: bool) -> dict[str, object]:
     """Return structured stale-lease takeover evidence for a validated forced acquire."""
     if not force or not lease_path.exists():
         return {}
@@ -167,15 +164,15 @@ def lease_takeover_evidence(*, lease_path: Path, force: bool) -> Dict[str, objec
 def lease_coordination_error(
     *,
     task_id: str,
-    task: Dict,
-    tasks: Dict[str, Dict],
-    leases: Dict[str, Dict],
-    task_executions: Optional[Dict[str, Dict]] = None,
+    task: dict,
+    tasks: dict[str, dict],
+    leases: dict[str, dict],
+    task_executions: dict[str, dict] | None = None,
     binding: object,
     force: bool = False,
-    root: Optional[Path] = None,
-    handoffs_dir: Optional[Path] = None,
-    task_convergence_profile: Optional[Dict[str, object]] = None,
+    root: Path | None = None,
+    handoffs_dir: Path | None = None,
+    task_convergence_profile: dict[str, object] | None = None,
 ) -> str:
     """Return coordination failures that must block a new lease acquisition."""
     checkout_conflicts = _active_checkout_conflict_task_ids(
@@ -228,14 +225,14 @@ def lease_coordination_error(
 def lease_owner_surface_wip_error(
     *,
     task_id: str,
-    task: Dict,
-    tasks: Dict[str, Dict],
-    leases: Dict[str, Dict],
-    task_executions: Optional[Dict[str, Dict]] = None,
+    task: dict,
+    tasks: dict[str, dict],
+    leases: dict[str, dict],
+    task_executions: dict[str, dict] | None = None,
     force: bool = False,
-    root: Optional[Path] = None,
-    handoffs_dir: Optional[Path] = None,
-    task_convergence_profile: Optional[Dict[str, object]] = None,
+    root: Path | None = None,
+    handoffs_dir: Path | None = None,
+    task_convergence_profile: dict[str, object] | None = None,
 ) -> str:
     """Return owner-surface WIP-cap failures for one lease-acquire attempt."""
     if force:
@@ -318,16 +315,16 @@ def lease_convergence_error(
 
 def _task_convergence_profile(
     *,
-    task: Dict,
+    task: dict,
     task_id: str = '',
-    tasks: Optional[Dict[str, Dict]] = None,
-    leases: Optional[Dict[str, Dict]] = None,
-    execution: Optional[Dict[str, object]] = None,
-    task_executions: Optional[Dict[str, Dict]] = None,
-    root: Optional[Path] = None,
-    handoffs_dir: Optional[Path] = None,
-    task_convergence_profile: Optional[Dict[str, object]] = None,
-) -> Dict[str, object]:
+    tasks: dict[str, dict] | None = None,
+    leases: dict[str, dict] | None = None,
+    execution: dict[str, object] | None = None,
+    task_executions: dict[str, dict] | None = None,
+    root: Path | None = None,
+    handoffs_dir: Path | None = None,
+    task_convergence_profile: dict[str, object] | None = None,
+) -> dict[str, object]:
     profile = task_convergence_profile if isinstance(task_convergence_profile, dict) else {}
     if profile:
         return profile
@@ -343,7 +340,7 @@ def _task_convergence_profile(
     )
 
 
-def _lease_is_stale(path: Path, data: Dict) -> bool:
+def _lease_is_stale(path: Path, data: dict) -> bool:
     """Return whether one lease file is older than its declared TTL."""
     ttl = int_value(data.get('ttl_minutes'), default=DEFAULT_LEASE_TTL_MIN)
     return _lease_age_seconds(path) > ttl * 60
@@ -360,14 +357,14 @@ def _lease_age_seconds(path: Path) -> int:
 def _active_checkout_conflict_task_ids(
     *,
     task_id: str,
-    leases: Dict[str, Dict],
+    leases: dict[str, dict],
     binding: object,
-) -> List[str]:
+) -> list[str]:
     """Return foreign active task ids already bound to the current checkout root."""
     checkout_root = _binding_checkout_root(binding)
     if not checkout_root:
         return []
-    conflicts: List[str] = []
+    conflicts: list[str] = []
     for other_task_id in sorted(leases):
         if other_task_id == task_id:
             continue
@@ -388,21 +385,21 @@ def _binding_checkout_root(binding: object) -> str:
     return path_token(current_root)
 
 
-def _normalized_report_list(report: object, key: str) -> List[str]:
+def _normalized_report_list(report: object, key: str) -> list[str]:
     """Return one report list field as unique ordered strings."""
     payload = mapping_payload(report)
     return collect_text_tokens(payload.get(key))
 
 
-def _normalized_task_ids(values: object) -> List[str]:
+def _normalized_task_ids(values: object) -> list[str]:
     """Return one ordered unique task-id list."""
     if not isinstance(values, list):
         return []
     return collect_text_tokens(values)
 
 
-def _normalized_blocking_entries(values: object) -> List[Dict[str, object]]:
-    normalized: List[Dict[str, object]] = []
+def _normalized_blocking_entries(values: object) -> list[dict[str, object]]:
+    normalized: list[dict[str, object]] = []
     for value in mapping_list(values):
         task_id = text_token(value.get('task_id'))
         if not task_id:
@@ -411,12 +408,12 @@ def _normalized_blocking_entries(values: object) -> List[Dict[str, object]]:
     return normalized
 
 
-def _owner_surface_close_first_required(entries: List[Dict[str, object]]) -> bool:
+def _owner_surface_close_first_required(entries: list[dict[str, object]]) -> bool:
     return any(not text_token_is(entry.get('state'), 'live-unreplayed') for entry in entries)
 
 
-def _owner_surface_blocking_preview(entries: List[Dict[str, object]]) -> str:
-    preview: List[str] = []
+def _owner_surface_blocking_preview(entries: list[dict[str, object]]) -> str:
+    preview: list[str] = []
     for entry in entries[:_OWNER_SURFACE_PREVIEW_LIMIT]:
         task_id = text_token(entry.get('task_id'))
         if not task_id:
@@ -430,7 +427,7 @@ def _owner_surface_blocking_preview(entries: List[Dict[str, object]]) -> str:
     return ', '.join(preview)
 
 
-def _owner_surface_blocking_detail_text(entries: List[Dict[str, object]]) -> str:
+def _owner_surface_blocking_detail_text(entries: list[dict[str, object]]) -> str:
     if not entries:
         return ''
     return closeout_plan_summary_text(entries[0], include_operator_hint=False)

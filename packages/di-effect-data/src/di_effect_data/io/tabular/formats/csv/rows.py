@@ -10,13 +10,12 @@ Boundary: Does not manage storage locations.
 # ============================================================================
 
 import csv
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from contextlib import suppress
 from io import StringIO
 from pathlib import Path
-from typing import Iterable
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
 
 import di_effect_data.io.tabular.formats.csv.options as csv_options
 from di_effect_stdlib.io.text import open_text
@@ -32,7 +31,7 @@ def read_csv_rows(
     *,
     infer_types: bool,
     encoding: str,
-    params: Optional[Mapping[str, object]] = None,
+    params: Mapping[str, object] | None = None,
 ) -> list:
     """Read CSV rows from disk."""
     with open_text(path, encoding=encoding, newline='') as handle:
@@ -44,7 +43,7 @@ def write_csv_rows(
     rows: Iterable[Mapping[str, object]],
     *,
     encoding: str = 'utf-8',
-    params: Optional[Mapping[str, object]] = None,
+    params: Mapping[str, object] | None = None,
 ) -> None:
     """Write CSV rows to disk."""
     write_text(path, _render_csv_rows(rows, params=params), encoding=encoding, newline='')
@@ -55,7 +54,7 @@ def read_csv_payload(
     *,
     infer_types: bool,
     encoding: str,
-    params: Optional[Mapping[str, object]] = None,
+    params: Mapping[str, object] | None = None,
 ) -> list:
     """Read CSV rows from a bytes payload."""
     return _read_csv_handle(
@@ -67,7 +66,7 @@ def write_csv_payload(
     rows: Iterable[Mapping[str, object]],
     *,
     encoding: str,
-    params: Optional[Mapping[str, object]] = None,
+    params: Mapping[str, object] | None = None,
 ) -> bytes:
     """Write CSV rows to a bytes payload."""
     return _render_csv_rows(rows, params=params).encode(encoding)
@@ -95,7 +94,7 @@ def _infer_scalar(value: object) -> object:
 def _render_csv_rows(
     rows: Iterable[Mapping[str, object]],
     *,
-    params: Optional[Mapping[str, object]] = None,
+    params: Mapping[str, object] | None = None,
 ) -> str:
     """Render rows into CSV text with canonical writer options."""
     row_list = list(rows)
@@ -127,7 +126,7 @@ def _read_csv_handle(
     handle: Iterable[str],
     *,
     infer_types: bool,
-    params: Optional[Mapping[str, object]] = None,
+    params: Mapping[str, object] | None = None,
 ) -> list:
     """Read CSV rows from one text handle."""
     rows = []
@@ -153,7 +152,7 @@ def _read_csv_handle(
 
 def _writer_fieldnames(
     rows: Sequence[Mapping[str, object]],
-    configured: Optional[Sequence[str]],
+    configured: Sequence[str] | None,
 ) -> Sequence[str]:
     """Return field names for CSV writer construction."""
     if configured is not None:

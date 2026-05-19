@@ -10,8 +10,8 @@ Boundary: No CLI parsing or process exit handling.
 # ============================================================================
 
 import sys
+from collections.abc import Mapping
 from typing import Any
-from typing import Mapping
 
 from di_effect_cli.control_plane.io.json import dump_json
 

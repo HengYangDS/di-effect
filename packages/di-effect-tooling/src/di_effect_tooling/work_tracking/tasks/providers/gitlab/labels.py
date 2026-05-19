@@ -9,8 +9,7 @@ Boundary: Pure label semantics only; no HTTP or environment access.
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Mapping
+from collections.abc import Mapping
 
 from di_effect_tooling.work_tracking.tasks.model import label_token
 from di_effect_tooling.work_tracking.tasks.providers.gitlab.constants import _GITLAB_MANAGED_LABEL
@@ -36,13 +35,13 @@ from di_effect_tooling.work_tracking.tasks.providers.payloads import safe_positi
 # ============================================================================
 
 
-def normalize_labels(raw: object) -> List[str]:
+def normalize_labels(raw: object) -> list[str]:
     """Normalize labels from a list or comma-delimited string."""
     if isinstance(raw, str):
         raw = [item.strip() for item in raw.split(',')]
     if not isinstance(raw, list):
         return []
-    labels: List[str] = []
+    labels: list[str] = []
     for item in raw:
         token = str(item).strip()
         if token and token not in labels:
@@ -50,7 +49,7 @@ def normalize_labels(raw: object) -> List[str]:
     return labels
 
 
-def label_value(labels: List[str], prefix: str) -> str:
+def label_value(labels: list[str], prefix: str) -> str:
     """Return one normalized label value by prefix."""
     target = prefix.lower()
     for label in labels:
@@ -60,13 +59,13 @@ def label_value(labels: List[str], prefix: str) -> str:
     return ''
 
 
-def label_int_value(labels: List[str], prefix: str) -> int:
+def label_int_value(labels: list[str], prefix: str) -> int:
     """Return one integer label value by prefix."""
     value = label_value(labels, prefix)
     return safe_positive_int(value, default=0)
 
 
-def status_from_issue(*, issue: Mapping[str, object], labels: List[str]) -> str:
+def status_from_issue(*, issue: Mapping[str, object], labels: list[str]) -> str:
     """Resolve task status from labels and then from GitLab issue state."""
     status = label_value(labels, _GITLAB_STATUS_PREFIX)
     if status:
@@ -82,8 +81,8 @@ def build_gitlab_labels(
     payload: object,
     task_id: str,
     status: str,
-    existing_labels: List[str],
-) -> List[str]:
+    existing_labels: list[str],
+) -> list[str]:
     """Build managed labels while preserving unrelated existing labels."""
     managed_prefixes = (
         _GITLAB_STATUS_PREFIX,
@@ -96,7 +95,7 @@ def build_gitlab_labels(
         _GITLAB_TASK_ID_PREFIX,
         'provider::',
     )
-    labels: List[str] = []
+    labels: list[str] = []
     for label in existing_labels:
         token = str(label).strip()
         if not token:

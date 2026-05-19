@@ -10,8 +10,6 @@ Boundary: accessor functions only; concrete family values live in ``docs/_meta/d
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.docs.quality.decisions.record_family.model import DecisionRecordFamilySpec
 from di_effect_tooling.docs.quality.decisions.record_family.model import DecisionRecordMetadataSpec
@@ -23,23 +21,23 @@ from di_effect_tooling.docs.quality.decisions.record_family.registry import deci
 
 
 def decision_record_family_specs(
-    root: Optional[Path] = None,
-) -> Tuple[DecisionRecordFamilySpec, ...]:
+    root: Path | None = None,
+) -> tuple[DecisionRecordFamilySpec, ...]:
     """Return decision-record family specs from the tracked registry."""
     return decision_record_families(root)
 
 
 def decision_record_metadata_specs(
-    root: Optional[Path] = None,
-) -> Tuple[DecisionRecordMetadataSpec, ...]:
+    root: Path | None = None,
+) -> tuple[DecisionRecordMetadataSpec, ...]:
     """Return decision-record metadata specs from the tracked registry."""
     return tuple(family.metadata for family in decision_record_family_specs(root))
 
 
 def decision_record_metadata_spec_for_prefix(
     prefix: str,
-    root: Optional[Path] = None,
-) -> Optional[DecisionRecordMetadataSpec]:
+    root: Path | None = None,
+) -> DecisionRecordMetadataSpec | None:
     """Return the registered decision-record metadata spec for ``prefix``."""
     normalized = str(prefix or '').strip().upper()
     for spec in decision_record_metadata_specs(root):
@@ -50,7 +48,7 @@ def decision_record_metadata_spec_for_prefix(
 
 def require_decision_record_metadata_spec(
     prefix: str,
-    root: Optional[Path] = None,
+    root: Path | None = None,
 ) -> DecisionRecordMetadataSpec:
     """Return the registered metadata spec for ``prefix`` or fail closed."""
     spec = decision_record_metadata_spec_for_prefix(prefix, root)

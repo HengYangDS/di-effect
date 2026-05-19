@@ -10,7 +10,6 @@ Boundary: scenario defaults and projection wiring only; adapter semantics stay i
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
 
 from di_effect_orchestration.platforms.airflow import build_airflow_projection_bundle
 from di_effect_orchestration.platforms.dagster import build_dagster_projection_bundle
@@ -30,7 +29,7 @@ from examples.solutions.data_platform._orchestration import build_hot_path_recon
 
 def build_hot_path_reconcile_airflow_projection_bundle(
     *,
-    data_map_path: Optional[Path] = None,
+    data_map_path: Path | None = None,
 ) -> OrchestrationProjectionBundle:
     """Return Airflow projections for the hot-path reconcile scenario."""
     source = build_hot_path_reconcile_compiled_source(data_map_path=data_map_path)
@@ -39,7 +38,7 @@ def build_hot_path_reconcile_airflow_projection_bundle(
 
 def build_hot_path_l1_skeleton_dagster_projection_bundle(
     *,
-    data_map_path: Optional[Path] = None,
+    data_map_path: Path | None = None,
     include_job: bool = False,
 ) -> OrchestrationProjectionBundle:
     """Return Dagster projections for the hot-path L1 skeleton scenario."""

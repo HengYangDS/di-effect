@@ -11,10 +11,8 @@ Boundary: Parse policy file with strict validation.
 
 import re
 from pathlib import Path
+from re import Pattern
 from typing import TYPE_CHECKING
-from typing import Dict
-from typing import Pattern
-from typing import Tuple
 from typing import cast
 
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_int_fields
@@ -26,6 +24,21 @@ from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_
 from di_effect_tooling.repo.runtime.policy.paths import normalize_rel_path
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
 from di_effect_tooling.runtime.shape import mapping_or_empty
+
+# ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    DOC_REGISTRY_DEFAULT_ROOT: str
+    DOC_REGISTRY_DEFAULT_REGISTRY: str
+    DOC_REGISTRY_DOC_ID_PATTERN: str
+    DOC_REGISTRY_DOC_ID_RE: Pattern[str]
+    DOC_REGISTRY_ALLOWED_STATUS: tuple[str, ...]
+    DOC_REGISTRY_DOMAIN_MAP_COLS: int
+    DOC_REGISTRY_REGISTRY_COLS: int
+    DOC_REGISTRY_COVERAGE_EXCLUDE_DIRS: tuple[str, ...]
+    DOC_REGISTRY_DEFAULT_DOMAIN_MAP: tuple[tuple[str, str], ...]
 
 # ============================================================================
 # Types and Constants
@@ -45,7 +58,6 @@ _VALIDATION_INT_BINDINGS = (
     ('DOC_REGISTRY_REGISTRY_COLS', 'registry_cols', 1),
 )
 _VALIDATION_PATH_TUPLE_BINDINGS = (('DOC_REGISTRY_COVERAGE_EXCLUDE_DIRS', 'coverage_exclude_dirs'),)
-
 _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'DOC_REGISTRY_DEFAULT_ROOT',
     'DOC_REGISTRY_DEFAULT_REGISTRY',
@@ -58,23 +70,12 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'DOC_REGISTRY_DEFAULT_DOMAIN_MAP',
 )
 
-if TYPE_CHECKING:
-    DOC_REGISTRY_DEFAULT_ROOT: str
-    DOC_REGISTRY_DEFAULT_REGISTRY: str
-    DOC_REGISTRY_DOC_ID_PATTERN: str
-    DOC_REGISTRY_DOC_ID_RE: Pattern[str]
-    DOC_REGISTRY_ALLOWED_STATUS: Tuple[str, ...]
-    DOC_REGISTRY_DOMAIN_MAP_COLS: int
-    DOC_REGISTRY_REGISTRY_COLS: int
-    DOC_REGISTRY_COVERAGE_EXCLUDE_DIRS: Tuple[str, ...]
-    DOC_REGISTRY_DEFAULT_DOMAIN_MAP: Tuple[Tuple[str, str], ...]
-
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _parse_domain_map(raw: object) -> Tuple[Tuple[str, str], ...]:
+def _parse_domain_map(raw: object) -> tuple[tuple[str, str], ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
     rows = []
@@ -94,7 +95,7 @@ def _parse_domain_map(raw: object) -> Tuple[Tuple[str, str], ...]:
     return tuple(rows)
 
 
-def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
+def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
     module_globals = namespace
     defaults = mapping_or_empty(payload.get('defaults'))
     bind_path_fields(

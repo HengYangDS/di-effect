@@ -16,15 +16,11 @@ import json
 import os
 import subprocess
 import sys
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 from typing import cast
 
 from di_effect_stdlib.runtime.time import utc_now_iso
@@ -55,8 +51,7 @@ from di_effect_tooling.repo.runtime.paths.root import resolve_primary_checkout_r
 # ============================================================================
 
 PROMOTION_READINESS_SCHEMA_VERSION = 'di-effect.autonomy-promotion-readiness.v1'
-_DEFAULT_COMMAND_NAME = build_command_plane_tool_text('repo.autonomy.promotion-readiness')
-_DEFAULT_MAX_OUTPUT_LINES = 3
+
 _PUBLICATION_STAGE = 'publication'
 _TASK_CLOSEOUT_STAGE = 'task-closeout'
 _STAGES = (_PUBLICATION_STAGE, _TASK_CLOSEOUT_STAGE)
@@ -65,18 +60,25 @@ _GIT_STATUS_PATH_OFFSET = 3
 CommandRunner = Callable[[Sequence[str], Path], object]
 
 # ============================================================================
+# Definition Support
+# ============================================================================
+
+_DEFAULT_COMMAND_NAME = build_command_plane_tool_text('repo.autonomy.promotion-readiness')
+_DEFAULT_MAX_OUTPUT_LINES = 3
+
+# ============================================================================
 # Public API
 # ============================================================================
 
 
 def build_promotion_readiness_payload(
     *,
-    root: Optional[Path] = None,
+    root: Path | None = None,
     stage: str = _PUBLICATION_STAGE,
     run_checks: bool = False,
     max_output_lines: int = _DEFAULT_MAX_OUTPUT_LINES,
     generated_at: str = '',
-    command_runner: Optional[CommandRunner] = None,
+    command_runner: CommandRunner | None = None,
 ) -> Mapping[str, object]:
     """Return one fail-closed promotion-readiness payload."""
     effective_root = root or repo_root()
@@ -177,7 +179,7 @@ def build_promotion_readiness_payload(
     }
 
 
-def promotion_readiness_summary_lines(payload: Mapping[str, object]) -> Tuple[str, ...]:
+def promotion_readiness_summary_lines(payload: Mapping[str, object]) -> tuple[str, ...]:
     """Return compact human-readable promotion-readiness summary lines."""
     host_env = _mapping(payload.get('host_env'))
     workspace = _mapping(payload.get('workspace'))
@@ -252,37 +254,6 @@ def promotion_readiness_summary_lines(payload: Mapping[str, object]) -> Tuple[st
     return lines
 
 
-def main(
-    args: Optional[Sequence[str]] = None,
-    *,
-    command_name: str = _DEFAULT_COMMAND_NAME,
-) -> int:
-    """Run the promotion-readiness command."""
-    namespace = _parser(command_name).parse_args(list(args or ()))
-    payload = dict(
-        build_promotion_readiness_payload(
-            stage=namespace.stage,
-            run_checks=namespace.run_checks,
-            max_output_lines=namespace.max_output_lines,
-        )
-    )
-    if namespace.record_proof:
-        payload = _payload_with_proof_record(
-            payload,
-            run_checks=bool(namespace.run_checks),
-            command_text=_proof_command_text(namespace),
-        )
-    if namespace.output == 'json':
-        sys.stdout.write(json.dumps(payload, indent=2, sort_keys=True))
-        sys.stdout.write('\n')
-    else:
-        sys.stdout.write('\n'.join(promotion_readiness_summary_lines(payload)))
-        sys.stdout.write('\n')
-    if namespace.strict and not bool(payload.get('promotion_ready')):
-        return 1
-    return 0
-
-
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -339,7 +310,7 @@ def _payload_with_proof_record(
     *,
     run_checks: bool,
     command_text: str,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     updated = dict(payload)
     policy = dict(_mapping(updated.get('policy')))
     policy['proof_recording_requested'] = True
@@ -501,19 +472,19 @@ def _git_text(root: Path, command: Sequence[str]) -> str:
     return command_stdout(result).strip()
 
 
-def _git_lines(root: Path, command: Sequence[str]) -> Tuple[str, ...]:
+def _git_lines(root: Path, command: Sequence[str]) -> tuple[str, ...]:
     output = _git_text(root, command)
     return tuple(line.rstrip() for line in output.splitlines() if line.strip())
 
 
-def _changed_markdown_targets(root: Path) -> Tuple[str, ...]:
+def _changed_markdown_targets(root: Path) -> tuple[str, ...]:
     branch = _git_text(root, ('git', 'branch', '--show-current'))
     upstream = _git_text(
         root,
         ('git', 'rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}'),
     )
     base_ref = upstream or ('dev' if branch.startswith('task/') else '')
-    rows: List[str] = []
+    rows: list[str] = []
     if base_ref:
         rows.extend(
             _git_lines(
@@ -534,7 +505,7 @@ def _changed_markdown_targets(root: Path) -> Tuple[str, ...]:
     return tuple(_dedupe(existing_markdown))
 
 
-def _status_paths(rows: Sequence[str]) -> Tuple[str, ...]:
+def _status_paths(rows: Sequence[str]) -> tuple[str, ...]:
     paths = []
     for row in rows:
         if len(row) < _GIT_STATUS_MIN_PATH_LINE_LENGTH:
@@ -576,8 +547,8 @@ def _gate_results(
     run_checks: bool,
     skipped_reason: str,
     max_output_lines: int,
-    command_runner: Optional[CommandRunner],
-) -> List[Mapping[str, object]]:
+    command_runner: CommandRunner | None,
+) -> list[Mapping[str, object]]:
     rows = []
     for gate in check_commands(graph, markdown_targets=markdown_targets):
         if not run_checks:
@@ -605,7 +576,7 @@ def _run_gate(
     root: Path,
     *,
     gate: CheckCommand,
-    command_runner: Optional[CommandRunner],
+    command_runner: CommandRunner | None,
 ) -> object:
     if command_runner is not None:
         return command_runner(gate.command, root)
@@ -654,8 +625,8 @@ def _blockers(
     host_env: Mapping[str, object],
     workspace: Mapping[str, object],
     gate_results: Sequence[Mapping[str, object]],
-) -> Tuple[str, ...]:
-    blockers: List[str] = []
+) -> tuple[str, ...]:
+    blockers: list[str] = []
     coordination_ref = _coordination_ref(coordination)
     if bool(workspace.get('dirty')):
         blockers.append('dirty-promotion-worktree')
@@ -681,8 +652,8 @@ def _required_actions(
     run_checks: bool,
     blockers: Sequence[str],
     gate_results: Sequence[Mapping[str, object]],
-) -> Tuple[str, ...]:
-    actions: List[str] = []
+) -> tuple[str, ...]:
+    actions: list[str] = []
     if not run_checks:
         actions.append(
             build_command_plane_tool_text(
@@ -712,7 +683,7 @@ def _required_actions(
     return tuple(_dedupe(actions))
 
 
-def _evidence_refs(gate_results: Sequence[Mapping[str, object]]) -> Tuple[str, ...]:
+def _evidence_refs(gate_results: Sequence[Mapping[str, object]]) -> tuple[str, ...]:
     return tuple(
         str(_mapping(row).get('command') or '')
         for row in gate_results
@@ -738,7 +709,7 @@ def _local_artifact_sink_summary(
     graph: Sequence[ArtifactGraphEntry],
 ) -> Mapping[str, object]:
     sink_rows = []
-    bootstrap_commands: List[str] = []
+    bootstrap_commands: list[str] = []
     for entry in graph:
         refs = tuple(ref for ref in entry.artifact_refs if ref.startswith('var/artifacts/'))
         if not refs:
@@ -796,8 +767,8 @@ def _host_env_fields_ready(fields: Mapping[str, str]) -> bool:
     )
 
 
-def _non_key_detail_lines(value: str, *, max_output_lines: int) -> Tuple[str, ...]:
-    rows: List[str] = []
+def _non_key_detail_lines(value: str, *, max_output_lines: int) -> tuple[str, ...]:
+    rows: list[str] = []
     for line in str(value or '').splitlines():
         token = line.strip()
         if not token or '=' in token or token.startswith('Checked repo-local MCP config:'):
@@ -806,7 +777,7 @@ def _non_key_detail_lines(value: str, *, max_output_lines: int) -> Tuple[str, ..
     return tuple(rows[: max(0, int(max_output_lines))])
 
 
-def _dedupe(values: Iterable[str]) -> List[str]:
+def _dedupe(values: Iterable[str]) -> list[str]:
     rows = []
     seen = set()
     for value in values:
@@ -840,4 +811,40 @@ def _int_token(value: object) -> int:
             return int(value)
         except ValueError:
             return 0
+    return 0
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main(
+    args: Sequence[str] | None = None,
+    *,
+    command_name: str = _DEFAULT_COMMAND_NAME,
+) -> int:
+    """Run the promotion-readiness command."""
+    namespace = _parser(command_name).parse_args(list(args or ()))
+    payload = dict(
+        build_promotion_readiness_payload(
+            stage=namespace.stage,
+            run_checks=namespace.run_checks,
+            max_output_lines=namespace.max_output_lines,
+        )
+    )
+    if namespace.record_proof:
+        payload = _payload_with_proof_record(
+            payload,
+            run_checks=bool(namespace.run_checks),
+            command_text=_proof_command_text(namespace),
+        )
+    if namespace.output == 'json':
+        sys.stdout.write(json.dumps(payload, indent=2, sort_keys=True))
+        sys.stdout.write('\n')
+    else:
+        sys.stdout.write('\n'.join(promotion_readiness_summary_lines(payload)))
+        sys.stdout.write('\n')
+    if namespace.strict and not bool(payload.get('promotion_ready')):
+        return 1
     return 0

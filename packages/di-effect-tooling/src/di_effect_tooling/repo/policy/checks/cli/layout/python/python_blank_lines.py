@@ -9,11 +9,8 @@ Boundary: consecutive blank-line detection only; module section taxonomy stays i
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Set
 
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS
@@ -77,9 +74,9 @@ def _resolve_target_files(
     *,
     explicit_paths: Sequence[Path],
     changed_only: bool,
-    base: Optional[str],
-    head: Optional[str],
-) -> Optional[List[Path]]:
+    base: str | None,
+    head: str | None,
+) -> list[Path] | None:
     if explicit_paths:
         return _resolve_explicit_python_files(root, explicit_paths)
     if not changed_only:
@@ -106,7 +103,7 @@ def _resolve_target_files(
     return stable_paths(targets)
 
 
-def _resolve_explicit_python_files(root: Path, paths: Sequence[Path]) -> List[Path]:
+def _resolve_explicit_python_files(root: Path, paths: Sequence[Path]) -> list[Path]:
     targets = []
     for raw_path in paths:
         path = (root / raw_path).resolve() if not raw_path.is_absolute() else raw_path.resolve()
@@ -124,7 +121,7 @@ def _resolve_explicit_python_files(root: Path, paths: Sequence[Path]) -> List[Pa
     return stable_paths(targets)
 
 
-def _iter_repo_python_files(root: Path) -> List[Path]:
+def _iter_repo_python_files(root: Path) -> list[Path]:
     return stable_paths(
         iter_paths_by_suffix(
             root,
@@ -135,7 +132,7 @@ def _iter_repo_python_files(root: Path) -> List[Path]:
     )
 
 
-def _python_scan_skip_parts() -> Set[str]:
+def _python_scan_skip_parts() -> set[str]:
     skip_parts = set(DEFAULT_SKIP_PARTS)
     skip_parts.discard('var')
     return skip_parts
@@ -145,7 +142,7 @@ def _collect_consecutive_blank_line_issues(
     root: Path,
     *,
     targets: Sequence[Path],
-) -> List[str]:
+) -> list[str]:
     issues = []
     for path in stable_paths(targets):
         if not path.is_file():
@@ -159,7 +156,7 @@ def _collect_consecutive_blank_line_issues(
     return issues
 
 
-def _file_blank_line_issues(root: Path, path: Path, lines: Sequence[str]) -> List[str]:
+def _file_blank_line_issues(root: Path, path: Path, lines: Sequence[str]) -> list[str]:
     issues = []
     index = 0
     while index < len(lines):

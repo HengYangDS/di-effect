@@ -151,7 +151,7 @@ def test_injector_providers_singleton_vs_transient() -> None:
 
 def test_factory_pattern_with_lambda() -> None:
     """Test factory pattern using factory lambda."""
-    from typing_extensions import Protocol
+    from typing import Protocol
 
     from di_effect_adapters.database.sql.builders.statements import build_select_literal_sql
     from di_effect_core.injector.variants.core import Injector

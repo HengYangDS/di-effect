@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import List
-
 from di_effect_data.quality.definitions import DataQualityCheck
 from di_effect_data.quality.definitions import run_quality_checks
 from examples.advanced_production._feature_store.model.constants import QUALITY_FEATURES_NON_EMPTY
@@ -21,7 +19,7 @@ from examples.advanced_production._feature_store.model.types import Row
 # ============================================================================
 
 
-def build_quality_report(feature_rows: List[Row], training_rows: List[Row]) -> dict:
+def build_quality_report(feature_rows: list[Row], training_rows: list[Row]) -> dict:
     """Build quality report."""
     feature_checks = (
         DataQualityCheck(

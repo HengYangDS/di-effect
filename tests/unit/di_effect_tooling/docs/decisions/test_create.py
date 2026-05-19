@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
 
 import pytest
 
@@ -19,13 +18,18 @@ from tests._docs_reporting_checks_support import capture_reports
 from tests._namespace import TestNamespace
 
 # ============================================================================
-# Private Helpers
+# Fixtures
 # ============================================================================
 
 
 @pytest.fixture(autouse=True)
 def _seed_registry(tmp_path: Path) -> None:
     seed_decision_family_registry(tmp_path)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _write(path: Path, text: str) -> Path:
@@ -35,7 +39,7 @@ def _write(path: Path, text: str) -> Path:
 
 
 def _args(**overrides: object) -> TestNamespace:
-    values: Dict[str, object] = {
+    values: dict[str, object] = {
         'kind': 'DEC',
         'title': 'Decision Creation Flow',
         'slug': None,

@@ -9,9 +9,8 @@ Boundary: CLI option binding and package dispatch only; runtime stays in ``work_
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional
-from typing import Sequence
 
 import di_effect_tooling.work_tracking.runtime.status as provider_status_runtime
 from di_effect_tooling.cli.runtime_support.command import build_single_command_entrypoint
@@ -30,7 +29,7 @@ from di_effect_tooling.cli.runtime_support.entrypoint import typer
 
 def command(
     ctx: typer.Context,
-    provider: Optional[str] = typer.Option(
+    provider: str | None = typer.Option(
         provider_status_runtime.DEFAULTS.provider,
         '--provider',
         help='Provider override (gitlab, control_plane).',
@@ -60,7 +59,7 @@ def command(
         '--allow-adapter-mode/--disallow-adapter-mode',
         help='Allow adapter-only providers for non-authoritative execution modes.',
     ),
-    mcp_profile: Optional[str] = typer.Option(
+    mcp_profile: str | None = typer.Option(
         provider_status_runtime.DEFAULTS.mcp_profile,
         '--mcp-profile',
         help='Optional MCP profile to validate provider compatibility.',
@@ -83,8 +82,8 @@ def command(
         '--json-output',
         help='Emit structured JSON payload.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the provider-status command."""
@@ -111,9 +110,9 @@ app, _run_command, _entrypoint_script_path = build_single_command_entrypoint(
 
 
 def main(
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
-    entrypoint_path: Optional[Path] = None,
+    entrypoint_path: Path | None = None,
 ) -> int:
     """CLI entrypoint."""
     return _run_command(argv=argv, entrypoint_path=entrypoint_path)

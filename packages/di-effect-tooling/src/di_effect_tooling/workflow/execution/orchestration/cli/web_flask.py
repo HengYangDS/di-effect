@@ -9,9 +9,8 @@ Boundary: CLI binding only; runtime behavior lives in ``orchestration.web_flask`
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional
-from typing import Sequence
 
 import di_effect_tooling.workflow.execution.orchestration.web_flask as web_flask
 from di_effect_tooling.cli.runtime_support.command import build_single_command_entrypoint
@@ -34,10 +33,10 @@ def command(
     port: int = typer.Option(web_flask.DEFAULTS.port, '--port', help='Bind port.'),
     smoke_test: bool = typer.Option(False, '--smoke-test', help='Run smoke test and exit.'),
     timeout: float = typer.Option(web_flask.DEFAULTS.timeout, '--timeout', help='Smoke timeout.'),
-    evidence_dir: Optional[str] = evidence_dir_option(help_text='Evidence directory.'),
-    evidence_tag: Optional[str] = evidence_tag_option(help_text='Evidence tag.'),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    evidence_dir: str | None = evidence_dir_option(help_text='Evidence directory.'),
+    evidence_tag: str | None = evidence_tag_option(help_text='Evidence tag.'),
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run or smoke-test the WSGI service."""
@@ -64,9 +63,9 @@ app, _run_command, _entrypoint_script_path = build_single_command_entrypoint(
 
 
 def main(
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
-    entrypoint_path: Optional[Path] = None,
+    entrypoint_path: Path | None = None,
 ) -> int:
     """CLI entrypoint."""
     return _run_command(argv=argv, entrypoint_path=entrypoint_path)

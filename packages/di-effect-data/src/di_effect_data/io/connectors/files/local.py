@@ -9,9 +9,8 @@ Boundary: No storage orchestration beyond local paths.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Mapping
-from typing import Optional
 
 from di_effect_adapters.storage.object_store import coerce_object_payload_bytes
 from di_effect_core.normalize.strings import normalize_non_empty_str
@@ -46,9 +45,9 @@ from di_effect_stdlib.io.text import write_text
 def read_file_source(
     metadata: Mapping[str, object],
     *,
-    pandas_module: Optional[object] = None,
-    polars_module: Optional[object] = None,
-    arrow_module: Optional[object] = None,
+    pandas_module: object | None = None,
+    polars_module: object | None = None,
+    arrow_module: object | None = None,
 ) -> object:
     """Read a local file source based on source.format."""
     path = Path(require_path(metadata, SOURCE_PATH_KEY))
@@ -96,9 +95,9 @@ def write_file_sink(
     metadata: Mapping[str, object],
     data: object,
     *,
-    pandas_module: Optional[object] = None,
-    polars_module: Optional[object] = None,
-    arrow_module: Optional[object] = None,
+    pandas_module: object | None = None,
+    polars_module: object | None = None,
+    arrow_module: object | None = None,
 ) -> object:
     """Write to a local file sink based on sink.format."""
     path = Path(require_path(metadata, SINK_PATH_KEY))

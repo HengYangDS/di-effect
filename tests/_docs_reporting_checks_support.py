@@ -7,11 +7,7 @@ Boundary: test-only helpers for standard docs check lines and failure reports.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Sequence
 
 import pytest
 
@@ -24,7 +20,7 @@ from tests._tooling_reporting_support import capture_emit_lines
 # Test Data
 # ============================================================================
 
-ReportRecord = Tuple[str, Dict[str, object]]
+ReportRecord = tuple[str, dict[str, object]]
 _MISSING = object()
 
 # ============================================================================
@@ -32,14 +28,14 @@ _MISSING = object()
 # ============================================================================
 
 
-def capture_lines(monkeypatch: pytest.MonkeyPatch) -> List[str]:
+def capture_lines(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     """Capture one-line check output emitted through the shared reporting module."""
     return capture_emit_lines(monkeypatch, reporting_module)
 
 
-def capture_reports(monkeypatch: pytest.MonkeyPatch) -> List[ReportRecord]:
+def capture_reports(monkeypatch: pytest.MonkeyPatch) -> list[ReportRecord]:
     """Capture structured check reports emitted through the shared reporting module."""
-    reports: List[ReportRecord] = []
+    reports: list[ReportRecord] = []
     monkeypatch.setattr(
         reporting_module,
         'emit_report',
@@ -66,7 +62,7 @@ def assert_check_success(
     messages: Sequence[str],
     subject: object,
     *,
-    detail: Optional[str] = None,
+    detail: str | None = None,
 ) -> None:
     """Assert one standard check-success line."""
     assert list(messages) == [
@@ -80,13 +76,13 @@ def assert_failure_report(
     *,
     issues: Sequence[str],
     hint: object = _MISSING,
-    rows: Sequence[Tuple[str, object]] = (),
+    rows: Sequence[tuple[str, object]] = (),
     issue_title: str = 'Issues',
 ) -> None:
     """Assert one standard check-failure report and metadata payload."""
     title = _check_name(subject)
     expected_hint = _check_hint(subject) if hint is _MISSING else hint
-    render_kwargs: Dict[str, object] = {
+    render_kwargs: dict[str, object] = {
         'rows': rows,
         'issues': issues,
         'issue_title': issue_title,
@@ -159,7 +155,7 @@ def _skip_name(subject: object) -> str:
     return _check_name(subject)
 
 
-def _check_hint(subject: object) -> Optional[str]:
+def _check_hint(subject: object) -> str | None:
     """Return the standard failure hint for a module or config when present."""
     direct_hint = getattr(subject, 'FAILURE_HINT', None)
     if direct_hint is not None:

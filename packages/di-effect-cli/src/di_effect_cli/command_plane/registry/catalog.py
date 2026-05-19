@@ -9,8 +9,8 @@ Boundary: registry data authority only; delegated command implementations stay i
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
 
 from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
     load_command_plane_manifest,

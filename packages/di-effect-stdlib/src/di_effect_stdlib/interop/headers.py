@@ -9,12 +9,10 @@ Boundary: No HTTP framework integration.
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
 from collections.abc import Iterable as IterableABC
+from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
-from typing import Iterable
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
 from typing import cast
 
 from di_effect_core.constants import DEFAULT_ENCODING
@@ -37,7 +35,7 @@ def normalize_header_name(name: str) -> str:
     return normalize_non_empty_str(name, field='header', lower=True)
 
 
-def coerce_header_value(value: object, field: str) -> Optional[str]:
+def coerce_header_value(value: object, field: str) -> str | None:
     """Coerce a header value to a normalized string."""
     if value is None:
         return None
@@ -48,14 +46,14 @@ def coerce_header_value(value: object, field: str) -> Optional[str]:
     return normalize_optional_str(value, field=field)
 
 
-def iter_headers(headers: Optional[Mapping[object, object]]) -> Iterable[Tuple[object, object]]:
+def iter_headers(headers: Mapping[object, object] | None) -> Iterable[tuple[object, object]]:
     """Return an iterable of header items."""
     if not headers:
         return []
     return list(headers.items())
 
 
-def find_header_value(headers: Optional[Mapping[object, object]], name: str) -> Optional[object]:
+def find_header_value(headers: Mapping[object, object] | None, name: str) -> object | None:
     """Find a header value by name (case-insensitive)."""
     normalized = normalize_header_name(name)
     for key, value in iter_headers(headers):
@@ -65,7 +63,7 @@ def find_header_value(headers: Optional[Mapping[object, object]], name: str) -> 
     return None
 
 
-def header_mapping_from(headers: object) -> Optional[Mapping[object, object]]:
+def header_mapping_from(headers: object) -> Mapping[object, object] | None:
     """Normalize input to a mapping of header keys to values."""
     if not headers:
         return None
@@ -74,6 +72,6 @@ def header_mapping_from(headers: object) -> Optional[Mapping[object, object]]:
     if not isinstance(headers, IterableABC) or isinstance(headers, (str, bytes, bytearray)):
         return None
     try:
-        return dict(cast(Iterable[Tuple[object, object]], headers))
+        return dict(cast(Iterable[tuple[object, object]], headers))
     except _HEADER_MAPPING_EXCEPTIONS:
         return None

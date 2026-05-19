@@ -10,7 +10,6 @@ Boundary: governed path collection only; artifact inspection and cache logic sta
 # ============================================================================
 
 from pathlib import Path
-from typing import List
 
 # ============================================================================
 # Types and Constants
@@ -32,9 +31,9 @@ _GOVERNED_GLOBS = (
 # ============================================================================
 
 
-def collect_governed_paths(root: Path) -> List[Path]:
+def collect_governed_paths(root: Path) -> list[Path]:
     """Return unique governed text paths for OpenSpec artifact-path validation."""
-    paths: List[Path] = []
+    paths: list[Path] = []
     seen = set()
     for pattern in _GOVERNED_GLOBS:
         for path in root.glob(pattern):

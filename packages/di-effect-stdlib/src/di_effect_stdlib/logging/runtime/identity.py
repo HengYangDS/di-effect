@@ -13,7 +13,6 @@ import functools
 import os
 import platform
 import threading
-from typing import Tuple
 
 # ============================================================================
 # Public API
@@ -34,7 +33,7 @@ def get_process_id() -> int:
     return os.getpid()
 
 
-def get_thread_info() -> Tuple[int, str]:
+def get_thread_info() -> tuple[int, str]:
     """Return the current thread identifier and name."""
     curr = threading.current_thread()
     return threading.get_ident(), curr.name

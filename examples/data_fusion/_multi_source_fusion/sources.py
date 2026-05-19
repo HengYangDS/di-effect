@@ -5,10 +5,7 @@
 # ============================================================================
 
 import sqlite3
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Tuple
+from collections.abc import Iterable
 
 from di_effect_adapters.database.sql.builders.statements import build_create_table_sql
 from di_effect_adapters.database.sql.builders.statements import build_drop_table_sql
@@ -28,7 +25,7 @@ FAKER = optional('faker')
 # ============================================================================
 
 
-def _build_faker(seed: int = 42) -> Optional[object]:
+def _build_faker(seed: int = 42) -> object | None:
     """Build faker."""
     if not optional_available(FAKER):
         return None
@@ -38,7 +35,7 @@ def _build_faker(seed: int = 42) -> Optional[object]:
     return fake
 
 
-def _build_source_rows() -> Tuple[List[Row], List[Row], bool]:
+def _build_source_rows() -> tuple[list[Row], list[Row], bool]:
     """Build source rows."""
     fake = _build_faker()
     trade_date = '2026-01-02'

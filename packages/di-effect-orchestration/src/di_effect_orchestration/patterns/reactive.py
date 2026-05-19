@@ -9,11 +9,10 @@ Boundary: No transport or broker integration.
 # Imports
 # ============================================================================
 
-from enum import Enum
-from typing import Callable
-from typing import Deque
-from typing import Iterable
-from typing import Optional
+from collections import deque
+from collections.abc import Callable
+from collections.abc import Iterable
+from enum import StrEnum
 
 from di_effect_core.optional.core import optional_available
 from di_effect_core.optional.core import require_callable
@@ -34,7 +33,7 @@ _RX = integration_optional_dependency(INTEGRATION_RX)
 # ============================================================================
 
 
-class BackpressureStrategy(str, Enum):
+class BackpressureStrategy(StrEnum):
     """Backpressure strategies for bounded buffers."""
 
     BUFFER = 'buffer'
@@ -44,10 +43,10 @@ class BackpressureStrategy(str, Enum):
 
 
 def apply_backpressure(
-    buffer: Deque[object],
+    buffer: deque[object],
     item: object,
     *,
-    max_size: Optional[int],
+    max_size: int | None,
     strategy: BackpressureStrategy = BackpressureStrategy.DROP_OLDEST,
 ) -> bool:
     """Apply a backpressure strategy to a deque buffer."""
@@ -80,8 +79,8 @@ class SimpleObservable:
     def subscribe(
         self,
         on_next: Callable[[object], None],
-        on_error: Optional[Callable[[Exception], None]] = None,
-        on_completed: Optional[Callable[[], None]] = None,
+        on_error: Callable[[Exception], None] | None = None,
+        on_completed: Callable[[], None] | None = None,
     ) -> None:
         """Subscribe callbacks to the iterable stream."""
         try:
@@ -96,7 +95,7 @@ class SimpleObservable:
             on_completed()
 
 
-def to_observable(iterable: Iterable[object], *, rx_module: Optional[object] = None) -> object:
+def to_observable(iterable: Iterable[object], *, rx_module: object | None = None) -> object:
     """Create an observable from an iterable."""
     module = rx_module
     if module is None and optional_available(_RX):

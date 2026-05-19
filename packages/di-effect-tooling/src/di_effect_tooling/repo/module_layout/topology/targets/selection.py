@@ -12,14 +12,10 @@ and context resolution stay in sibling modules.
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
 from pathlib import PurePosixPath
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS
@@ -37,10 +33,10 @@ from di_effect_tooling.repo.module_layout.topology.targets.policy import _target
 # ============================================================================
 
 
-def iter_module_layout_target_files(root: Path, policy: dict) -> List[Path]:
+def iter_module_layout_target_files(root: Path, policy: dict) -> list[Path]:
     """Return all governed module-layout target files in stable order."""
-    resolved: List[Path] = []
-    seen: Set[Path] = set()
+    resolved: list[Path] = []
+    seen: set[Path] = set()
     for path in _iter_python_target_candidates(root):
         _append_target_path(resolved, seen, root=root, path=path, policy=policy)
     for path in _iter_non_python_target_candidates(root, policy):
@@ -52,10 +48,10 @@ def resolve_module_layout_changed_files(
     root: Path,
     changed_paths: Sequence[str],
     policy: dict,
-) -> List[Path]:
+) -> list[Path]:
     """Return changed files covered by module-layout policy."""
-    resolved: List[Path] = []
-    seen: Set[Path] = set()
+    resolved: list[Path] = []
+    seen: set[Path] = set()
     for rel in changed_paths:
         path = (root / rel).resolve()
         _append_target_path(resolved, seen, root=root, path=path, policy=policy)
@@ -66,12 +62,12 @@ def resolve_module_layout_explicit_target_files(
     root: Path,
     paths: Sequence[Path],
     policy: dict,
-) -> Optional[List[Path]]:
+) -> list[Path] | None:
     """Resolve explicit file or directory inputs into governed target files."""
     if not paths:
         return None
-    resolved: List[Path] = []
-    seen: Set[Path] = set()
+    resolved: list[Path] = []
+    seen: set[Path] = set()
     for raw in paths:
         candidate = raw if raw.is_absolute() else (root / raw)
         candidate = candidate.resolve()
@@ -91,8 +87,8 @@ def resolve_module_layout_explicit_target_files(
 
 
 def _append_target_path(
-    resolved: List[Path],
-    seen: Set[Path],
+    resolved: list[Path],
+    seen: set[Path],
     *,
     root: Path,
     path: Path,
@@ -107,7 +103,7 @@ def _append_target_path(
     resolved.append(real)
 
 
-def _path_tokens(paths: Sequence[Path]) -> Tuple[str, ...]:
+def _path_tokens(paths: Sequence[Path]) -> tuple[str, ...]:
     return tuple(path.as_posix() for path in stable_paths(paths))
 
 
@@ -116,10 +112,10 @@ def _governed_directory_python_files(
     directory: Path,
     policy: dict,
     *,
-    contexts: Tuple[str, ...],
+    contexts: tuple[str, ...],
     public_only: bool = False,
-) -> List[Path]:
-    resolved: List[Path] = []
+) -> list[Path]:
+    resolved: list[Path] = []
     for path in directory.glob('*.py'):
         candidate = path.resolve()
         if candidate.name == '__init__.py':
@@ -140,14 +136,14 @@ def _iter_python_target_candidates(root: Path) -> Iterable[Path]:
     )
 
 
-def _module_layout_scan_skip_parts() -> Set[str]:
+def _module_layout_scan_skip_parts() -> set[str]:
     skip_parts = set(DEFAULT_SKIP_PARTS)
     skip_parts.discard('var')
     return skip_parts
 
 
 def _iter_non_python_target_candidates(root: Path, policy: dict) -> Iterable[Path]:
-    seen: Set[Path] = set()
+    seen: set[Path] = set()
     for spec in _target_specs(policy):
         for pattern in _spec_paths(spec):
             if PurePosixPath(pattern).suffix == '.py':
@@ -163,7 +159,7 @@ def _iter_non_python_target_candidates(root: Path, policy: dict) -> Iterable[Pat
 
 
 def _iter_explicit_directory_files(directory: Path) -> Iterable[Path]:
-    seen: Set[Path] = set()
+    seen: set[Path] = set()
     for path in directory.rglob('*.py'):
         real = path.resolve()
         if real in seen:

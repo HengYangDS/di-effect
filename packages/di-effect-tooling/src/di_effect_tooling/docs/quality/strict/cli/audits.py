@@ -9,12 +9,9 @@ Boundary: command orchestration only; individual tools own diagnostics and fixes
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
 from time import perf_counter
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 import di_effect_tooling.docs.quality.strict.cache as strict_audit_cache
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
@@ -79,7 +76,7 @@ MODE_OPTION = typer.Option(
 
 def command(
     ctx: typer.Context,
-    mode: Optional[List[str]] = MODE_OPTION,
+    mode: list[str] | None = MODE_OPTION,
     refresh_baselines: bool = typer.Option(
         DEFAULTS.refresh_baselines,
         '--refresh-baselines',
@@ -97,12 +94,12 @@ def command(
     ),
     mdformat_config: str = typer.Option(DEFAULTS.mdformat_config, '--mdformat-config'),
     vale_config: str = typer.Option(DEFAULTS.vale_config, '--vale-config'),
-    cache: Optional[bool] = cache_option(
+    cache: bool | None = cache_option(
         'Use cached strict-audit results when inputs are unchanged.',
     ),
-    cache_path: Optional[str] = CACHE_PATH_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    cache_path: str | None = CACHE_PATH_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run strict quality audits."""
@@ -113,7 +110,7 @@ def command(
     )
 
 
-def run_strict_audits(args: object, *, root: Optional[Path] = None) -> int:
+def run_strict_audits(args: object, *, root: Path | None = None) -> int:
     """Run selected strict audit commands."""
     root_path = Path(root).resolve() if root is not None else repo_root()
     modes = _selected_modes(getattr(args, 'mode', None))
@@ -187,9 +184,9 @@ def run_strict_audits(args: object, *, root: Optional[Path] = None) -> int:
 # ============================================================================
 
 
-def _selected_modes(raw: object) -> List[str]:
+def _selected_modes(raw: object) -> list[str]:
     values = raw if isinstance(raw, list) else [raw] if raw else list(QUALITY_STRICT_AUDIT_MODES)
-    selected: List[str] = []
+    selected: list[str] = []
     for value in values:
         for token in str(value or '').split(','):
             normalized = token.strip().lower()
@@ -198,7 +195,7 @@ def _selected_modes(raw: object) -> List[str]:
     return selected
 
 
-def _cache_fingerprint(root: Path, *, args: object, modes: Sequence[str]) -> Optional[str]:
+def _cache_fingerprint(root: Path, *, args: object, modes: Sequence[str]) -> str | None:
     return strict_audit_cache.compute_fingerprint(
         root,
         modes=modes,
@@ -211,7 +208,7 @@ def _cache_fingerprint(root: Path, *, args: object, modes: Sequence[str]) -> Opt
     )
 
 
-def _cache_repo_state(root: Path, *, args: object, modes: Sequence[str]) -> Optional[dict]:
+def _cache_repo_state(root: Path, *, args: object, modes: Sequence[str]) -> dict | None:
     return strict_audit_cache.compute_repo_state(
         root,
         modes=modes,
@@ -230,7 +227,7 @@ def _cache_extra(root: Path, *, args: object, modes: Sequence[str]) -> dict:
 
 
 def _mode_cache_hit(
-    cache_entries: Optional[dict],
+    cache_entries: dict | None,
     *,
     root: Path,
     args: object,
@@ -257,8 +254,8 @@ def _mode_cache_hit(
 
 def _update_mode_cache(
     *,
-    cache_path: Optional[Path],
-    cache_entries: Optional[dict],
+    cache_path: Path | None,
+    cache_entries: dict | None,
     root: Path,
     args: object,
     mode: str,
@@ -273,7 +270,7 @@ def _update_mode_cache(
     )
 
 
-def _run_mode(mode: str, *, args: object, root: Path) -> Optional[Tuple[int, List[str]]]:
+def _run_mode(mode: str, *, args: object, root: Path) -> tuple[int, list[str]] | None:
     if mode == 'mdformat':
         command_line = _build_mdformat_check_command(args=args, root=root)
         code = run_strict_mdformat_check(
@@ -289,7 +286,7 @@ def _run_mode(mode: str, *, args: object, root: Path) -> Optional[Tuple[int, Lis
     return command_exit_code(result), command_line
 
 
-def _build_mode_command(mode: str, *, args: object, root: Path) -> List[str]:
+def _build_mode_command(mode: str, *, args: object, root: Path) -> list[str]:
     if mode == 'ruff':
         scope = _existing_scope_paths(root, QUALITY_STRICT_RUFF_SCOPE)
         return [
@@ -358,7 +355,7 @@ def _strict_audit_exit_code(rows: Sequence[dict]) -> int:
     return 0
 
 
-def _build_mdformat_check_command(*, args: object, root: Path) -> List[str]:
+def _build_mdformat_check_command(*, args: object, root: Path) -> list[str]:
     scope = _existing_scope_paths(root, QUALITY_STRICT_MARKDOWN_SCOPE)
     config = str(getattr(args, 'mdformat_config', QUALITY_STRICT_MDFORMAT_CONFIG))
     files = _markdown_file_scope_args(
@@ -369,7 +366,7 @@ def _build_mdformat_check_command(*, args: object, root: Path) -> List[str]:
     return ['strict-mdformat', '--config', config, '--check', *files]
 
 
-def _existing_scope_paths(root: Path, scope: Sequence[str]) -> List[str]:
+def _existing_scope_paths(root: Path, scope: Sequence[str]) -> list[str]:
     existing = []
     for raw_path in scope:
         path = Path(str(raw_path))
@@ -379,7 +376,7 @@ def _existing_scope_paths(root: Path, scope: Sequence[str]) -> List[str]:
     return existing
 
 
-def _markdownlint_scope_args(root: Path, scope: Sequence[str]) -> List[str]:
+def _markdownlint_scope_args(root: Path, scope: Sequence[str]) -> list[str]:
     selectors = []
     for raw_path in scope:
         path = Path(raw_path)
@@ -391,9 +388,9 @@ def _markdownlint_scope_args(root: Path, scope: Sequence[str]) -> List[str]:
     return selectors
 
 
-def _mdformat_config_args(root: Path, config: str) -> List[str]:
+def _mdformat_config_args(root: Path, config: str) -> list[str]:
     payload = load_toml_mapping(_resolve_config_path(root, config), encoding='utf-8')
-    args: List[str] = []
+    args: list[str] = []
     wrap = payload.get('wrap')
     if wrap is not None:
         args.extend(['--wrap', str(wrap)])
@@ -411,7 +408,7 @@ def _mdformat_config_args(root: Path, config: str) -> List[str]:
     return args
 
 
-def _mdformat_exclude_globs(root: Path, config: str) -> List[str]:
+def _mdformat_exclude_globs(root: Path, config: str) -> list[str]:
     payload = load_toml_mapping(_resolve_config_path(root, config), encoding='utf-8')
     return _string_values(payload.get('exclude'))
 
@@ -421,8 +418,8 @@ def _markdown_file_scope_args(
     scope: Sequence[str],
     *,
     exclude_globs: Sequence[str],
-) -> List[str]:
-    selected: List[str] = []
+) -> list[str]:
+    selected: list[str] = []
     seen = set()
     for raw_path in scope:
         path = Path(raw_path)
@@ -435,7 +432,7 @@ def _markdown_file_scope_args(
     return selected
 
 
-def _iter_markdown_scope_files(root: Path, path: Path) -> List[str]:
+def _iter_markdown_scope_files(root: Path, path: Path) -> list[str]:
     if path.is_file():
         return [path.relative_to(root).as_posix()] if path.suffix.lower() == '.md' else []
     if not path.is_dir():
@@ -452,7 +449,7 @@ def _resolve_config_path(root: Path, config: str) -> Path:
     return path if path.is_absolute() else root / path
 
 
-def _string_values(raw: object) -> List[str]:
+def _string_values(raw: object) -> list[str]:
     if isinstance(raw, str):
         return [raw]
     if not isinstance(raw, list):
@@ -495,9 +492,9 @@ app, _run_command, _entrypoint_script_path = build_single_command_entrypoint(
 
 
 def main(
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
-    entrypoint_path: Optional[Path] = None,
+    entrypoint_path: Path | None = None,
 ) -> int:
     """CLI entrypoint."""
     return _run_command(argv=argv, entrypoint_path=entrypoint_path)

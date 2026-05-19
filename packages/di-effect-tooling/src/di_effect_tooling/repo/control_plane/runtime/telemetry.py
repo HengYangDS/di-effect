@@ -11,7 +11,6 @@ Boundary: local filesystem writes only.
 
 import time
 from pathlib import Path
-from typing import Optional
 
 from di_effect_core.events.agent import TelemetryEvent
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_document
@@ -35,8 +34,8 @@ def emit_telemetry_event(
     category: str,
     message: str,
     *,
-    metadata: Optional[dict] = None,
-    root: Optional[Path] = None,
+    metadata: dict | None = None,
+    root: Path | None = None,
 ) -> Path:
     """Emit one structured telemetry event to the agent's stream."""
     effective_root = root or repo_root()

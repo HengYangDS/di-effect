@@ -7,10 +7,8 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
+from collections.abc import Iterable
+from collections.abc import Sequence
 from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
@@ -97,7 +95,7 @@ FORBIDDEN_TOKENS = (
 # ============================================================================
 
 
-def _collect_issues(root: Path, *, targets: Optional[Sequence[str]] = None) -> List[str]:
+def _collect_issues(root: Path, *, targets: Sequence[str] | None = None) -> list[str]:
     selected_targets = tuple(targets or TARGET_PATHS)
     issues = _collect_forbidden_path_issues(root)
     for source_path in _iter_target_source_paths(root, selected_targets):
@@ -113,7 +111,7 @@ def _collect_issues(root: Path, *, targets: Optional[Sequence[str]] = None) -> L
     return issues
 
 
-def _collect_forbidden_path_issues(root: Path) -> List[str]:
+def _collect_forbidden_path_issues(root: Path) -> list[str]:
     issues = []
     for rel in FORBIDDEN_PATHS:
         if (root / rel).exists():
@@ -157,7 +155,7 @@ def _is_scannable_source(path: Path) -> bool:
 
 
 # ============================================================================
-# Module State
+# Main
 # ============================================================================
 
 main = RootIssueCheck(

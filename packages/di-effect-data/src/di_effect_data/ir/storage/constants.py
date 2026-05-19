@@ -9,7 +9,7 @@ Boundary: No IO or hashing.
 # Imports
 # ============================================================================
 
-from typing_extensions import Final
+from typing import Final
 
 # ============================================================================
 # Types and Constants

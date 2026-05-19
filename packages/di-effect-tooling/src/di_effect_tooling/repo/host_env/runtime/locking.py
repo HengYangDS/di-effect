@@ -11,11 +11,10 @@ Boundary: local filesystem locks only.
 
 import os
 import time
+from collections.abc import Generator
 from contextlib import contextmanager
 from contextlib import suppress
 from pathlib import Path
-from typing import Generator
-from typing import Set
 
 from di_effect_tooling.repo.host_env.contract import HostEnvContract
 
@@ -25,7 +24,7 @@ from di_effect_tooling.repo.host_env.contract import HostEnvContract
 
 _HOST_ENV_LOCK_TIMEOUT_SECONDS = 600.0
 _HOST_ENV_LOCK_STALE_SECONDS = 1800.0
-_ACTIVE_HOST_ENV_LOCKS: Set[str] = set()
+_ACTIVE_HOST_ENV_LOCKS: set[str] = set()
 
 # ============================================================================
 # Public API

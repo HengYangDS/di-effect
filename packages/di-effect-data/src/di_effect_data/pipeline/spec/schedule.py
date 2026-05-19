@@ -9,9 +9,8 @@ Boundary: Does not integrate with schedulers.
 # Imports
 # ============================================================================
 
+from datetime import UTC
 from datetime import datetime
-from datetime import timezone
-from typing import Optional
 
 from di_effect_core.exceptions.resolution.optional import DependencyError
 from di_effect_core.optional.core import OptionalDependency
@@ -24,7 +23,12 @@ from di_effect_data.runtime.integrations.registry import DEPENDENCY_CRONITER
 # ============================================================================
 
 _CRON_FIELD_COUNT = 5
-_CRON_BASELINE = datetime(2020, 1, 1, tzinfo=timezone.utc)
+_CRON_BASELINE = datetime(2020, 1, 1, tzinfo=UTC)
+
+# ============================================================================
+# Definition Support
+# ============================================================================
+
 _DEFAULT_CRONITER = data_runtime_optional_dependency(DEPENDENCY_CRONITER)
 
 # ============================================================================
@@ -36,7 +40,7 @@ def infer_schedule_granularity(
     schedule: str,
     *,
     croniter_optional: OptionalDependency = _DEFAULT_CRONITER,
-) -> Optional[str]:
+) -> str | None:
     """Infer schedule granularity."""
     if not schedule or not isinstance(schedule, str):
         return None
@@ -62,7 +66,7 @@ def infer_schedule_granularity_with_croniter(
     schedule: str,
     *,
     croniter_optional: OptionalDependency,
-) -> Optional[str]:
+) -> str | None:
     """Infer schedule granularity with croniter."""
     if croniter_optional is None or not optional_available(croniter_optional):
         return None
@@ -80,7 +84,7 @@ def infer_schedule_granularity_with_croniter(
     return _granularity_from_seconds((second - first).total_seconds())
 
 
-def infer_schedule_granularity_from_fields(value: str) -> Optional[str]:
+def infer_schedule_granularity_from_fields(value: str) -> str | None:
     """Infer schedule granularity from fields."""
     parts = value.split()
     if len(parts) != _CRON_FIELD_COUNT:
@@ -102,7 +106,7 @@ def infer_schedule_granularity_from_fields(value: str) -> Optional[str]:
 # ============================================================================
 
 
-def _granularity_from_seconds(seconds: float) -> Optional[str]:
+def _granularity_from_seconds(seconds: float) -> str | None:
     """Return granularity from seconds."""
     if seconds <= 0:
         return None

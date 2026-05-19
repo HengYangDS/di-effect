@@ -9,13 +9,10 @@ Boundary: evidence artifact IO only; command execution and planning stay elsewhe
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
 
 from di_effect_contracts.repo.events.lease import LEASE_RELEASE_EVENT_TYPE
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_document
@@ -88,13 +85,13 @@ def write_summary(  # noqa: PLR0913
     workflow_id: str,
     trace_id: str,
     context: Mapping[str, object],
-    weekly_metrics_path: Optional[Path],
+    weekly_metrics_path: Path | None,
     steps: Sequence[Mapping[str, object]],
 ) -> Path:
     """Write the agentic workflow summary and return the artifact path."""
     evidence_dir = _require_evidence_dir(evidence)
     output = evidence_dir / 'agentic-workflow-summary.json'
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'agent_id': agent_id,
         'profile': profile,
         'policy_mode': policy_mode,
@@ -122,7 +119,7 @@ def collect_summary_evidence_refs(
     evidence_dir: Path,
     *,
     exclude: Iterable[str] = (),
-) -> List[str]:
+) -> list[str]:
     """Return immediate evidence file names excluding generated summary artifacts."""
     excluded = {str(item) for item in exclude}
     if not evidence_dir.is_dir():
@@ -134,11 +131,11 @@ def collect_summary_evidence_refs(
 
 def build_summary_next_steps(
     *, steps: Sequence[Mapping[str, object]], evidence_dir: Path
-) -> List[str]:
+) -> list[str]:
     """Return operator next steps derived from failures and feedback markers."""
     required_failures = _failed_step_labels(steps, required=True)
     optional_failures = _failed_step_labels(steps, required=False)
-    next_steps: List[str] = []
+    next_steps: list[str] = []
     if required_failures:
         next_steps.append(
             'Fix and rerun required workflow steps: {}.'.format(', '.join(required_failures))
@@ -164,7 +161,7 @@ def build_summary_next_steps(
 # ============================================================================
 
 
-def _summary_context_fields(context: Mapping[str, object]) -> Dict[str, object]:
+def _summary_context_fields(context: Mapping[str, object]) -> dict[str, object]:
     return {
         'runtime_provider': context.get('runtime_provider'),
         'runtime_provider_native': bool(context.get('runtime_provider_native')),
@@ -183,7 +180,7 @@ def _require_evidence_dir(evidence: object) -> Path:
     return path
 
 
-def _load_jsonl(path: Path) -> List[Dict[str, object]]:
+def _load_jsonl(path: Path) -> list[dict[str, object]]:
     if not path.is_file():
         return []
     return load_jsonl_mappings(path, encoding='utf-8', skip_invalid=True)
@@ -213,8 +210,8 @@ def _count_revisit_assumptions(evidence_dir: Path) -> int:
     return sum(1 for item in payload if bool(mapping_or_empty(item).get('revisit')))
 
 
-def _failed_step_labels(steps: Sequence[Mapping[str, object]], *, required: bool) -> List[str]:
-    labels: List[str] = []
+def _failed_step_labels(steps: Sequence[Mapping[str, object]], *, required: bool) -> list[str]:
+    labels: list[str] = []
     for step in steps:
         if bool(step.get('required')) is not required:
             continue

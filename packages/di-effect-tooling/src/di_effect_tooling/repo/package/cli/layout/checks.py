@@ -10,7 +10,6 @@ Boundary: CLI declarations only; package layout semantics stay in package layout
 # ============================================================================
 
 from pathlib import Path
-from typing import List
 
 from di_effect_tooling.cli.metadata.package import PACKAGE_METADATA_ERROR_EXIT_CODE
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
@@ -43,11 +42,11 @@ PKGDATA_HINT = (
 # ============================================================================
 
 
-def _collect_root_layout_issues(_root: Path) -> List[str]:
+def _collect_root_layout_issues(_root: Path) -> list[str]:
     return collect_package_root_layout_issues()
 
 
-def _collect_pkgdata_issues(root: Path) -> List[str]:
+def _collect_pkgdata_issues(root: Path) -> list[str]:
     package_dirs = resolve_manifest_package_dirs(root)
     packages = (
         iter_package_records(root, package_dirs=package_dirs) if package_dirs is not None else None
@@ -79,6 +78,10 @@ PKGDATA_CHECK = RootIssueCheck(
     hint=PKGDATA_HINT,
     error_exit_code=PACKAGE_METADATA_ERROR_EXIT_CODE,
 )
+
+# ============================================================================
+# Main
+# ============================================================================
 
 main = issue_check_dispatch_main(
     {

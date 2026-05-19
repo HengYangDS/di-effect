@@ -10,13 +10,10 @@ Boundary: small file I/O only; target resolution and command execution stay in s
 # ============================================================================
 
 import re
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Set
 
 from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
@@ -53,7 +50,7 @@ def write_scoped_targets_file(
     return path
 
 
-def read_scoped_targets_file(path: Path) -> List[str]:
+def read_scoped_targets_file(path: Path) -> list[str]:
     """Read one newline-delimited scoped target file."""
     try:
         lines = read_lines(path, errors='ignore')
@@ -63,14 +60,14 @@ def read_scoped_targets_file(path: Path) -> List[str]:
 
 
 def merge_scoped_target_strings(
-    targets: Optional[Iterable[str]],
+    targets: Iterable[str] | None,
     *,
-    targets_file: Optional[Path] = None,
-    root: Optional[Path] = None,
-) -> List[str]:
+    targets_file: Path | None = None,
+    root: Path | None = None,
+) -> list[str]:
     """Merge direct string targets with optional scoped-target file content."""
-    merged: List[str] = []
-    seen: Set[str] = set()
+    merged: list[str] = []
+    seen: set[str] = set()
     for raw in targets or ():
         _append_unique(merged, seen, str(raw or '').strip())
     normalized_targets_file = _normalize_targets_file(targets_file)
@@ -87,14 +84,14 @@ def merge_scoped_target_strings(
 
 
 def merge_scoped_target_paths(
-    paths: Optional[Iterable[Path]],
+    paths: Iterable[Path] | None,
     *,
-    targets_file: Optional[Path] = None,
-    root: Optional[Path] = None,
-) -> List[Path]:
+    targets_file: Path | None = None,
+    root: Path | None = None,
+) -> list[Path]:
     """Merge direct path args with optional scoped-target file content."""
-    merged: List[Path] = []
-    seen: Set[str] = set()
+    merged: list[Path] = []
+    seen: set[str] = set()
     for raw in paths or ():
         _append_unique_path(merged, seen, Path(raw))
     normalized_targets_file = _normalize_targets_file(targets_file)
@@ -113,7 +110,7 @@ def merge_scoped_target_paths(
 def apply_scoped_target_paths(
     args: object,
     *,
-    merge_target_paths: Callable[..., List[Path]] = merge_scoped_target_paths,
+    merge_target_paths: Callable[..., list[Path]] = merge_scoped_target_paths,
 ) -> object:
     """Apply scoped-target file expansion to one prepared CLI payload."""
     runtime_args = require_runtime_namespace(args)
@@ -127,7 +124,7 @@ def apply_scoped_target_paths(
 def apply_scoped_target_strings(
     args: object,
     *,
-    merge_target_strings: Callable[..., List[str]] = merge_scoped_target_strings,
+    merge_target_strings: Callable[..., list[str]] = merge_scoped_target_strings,
 ) -> object:
     """Apply scoped-target file expansion to string path arguments."""
     runtime_args = require_runtime_namespace(args)
@@ -148,14 +145,14 @@ def _slug(label: str) -> str:
     return token or 'targets'
 
 
-def _append_unique(targets: List[str], seen: Set[str], value: str) -> None:
+def _append_unique(targets: list[str], seen: set[str], value: str) -> None:
     if not value or value in seen:
         return
     seen.add(value)
     targets.append(value)
 
 
-def _append_unique_path(paths: List[Path], seen: Set[str], value: Path) -> None:
+def _append_unique_path(paths: list[Path], seen: set[str], value: Path) -> None:
     token = value.as_posix()
     if not token or token in seen:
         return
@@ -163,7 +160,7 @@ def _append_unique_path(paths: List[Path], seen: Set[str], value: Path) -> None:
     paths.append(value)
 
 
-def _normalize_targets_file(value: object) -> Optional[Path]:
+def _normalize_targets_file(value: object) -> Path | None:
     if isinstance(value, Path):
         return value
     if isinstance(value, str):
@@ -172,7 +169,7 @@ def _normalize_targets_file(value: object) -> Optional[Path]:
     return None
 
 
-def _resolve_scoped_targets_root(targets_file: Path, *, root: Optional[Path] = None) -> Path:
+def _resolve_scoped_targets_root(targets_file: Path, *, root: Path | None = None) -> Path:
     if root is not None:
         return Path(root).expanduser().resolve()
     scoped_targets_dir = targets_file.resolve().parent

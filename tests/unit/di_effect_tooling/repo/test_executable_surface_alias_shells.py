@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
 
 import di_effect_tooling.repo.module_layout.checker as module_layout_checker
 import di_effect_tooling.repo.module_layout.topology.targets.selection as module_layout_target_selection
@@ -32,9 +31,9 @@ def _is_alias_shell_issue(issue: str) -> bool:
     )
 
 
-def _collect_alias_shell_issues(root: Path) -> List[str]:
+def _collect_alias_shell_issues(root: Path) -> list[str]:
     """Collect executable-surface alias-shell issues from tracked governed files."""
-    issues: List[str] = []
+    issues: list[str] = []
     schema = _schema()
     for path in module_layout_target_selection.iter_module_layout_target_files(root, schema):
         rel_path = path.relative_to(root).as_posix()

@@ -13,10 +13,6 @@ import os
 import re
 from copy import deepcopy
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_mapping
 from di_effect_tooling.mcp.runtime.assembly.graph import McpAssembly
@@ -70,12 +66,12 @@ _MAX_TEMPLATE_ISSUES = 12
 
 
 def sanitize_local_payload(
-    payload: Dict[str, object],
+    payload: dict[str, object],
     *,
-    target: Optional[str] = 'repo-local',
-    root: Optional[Path] = None,
-    runtime_spec: Optional[McpRuntimeSpec] = None,
-) -> Dict[str, object]:
+    target: str | None = 'repo-local',
+    root: Path | None = None,
+    runtime_spec: McpRuntimeSpec | None = None,
+) -> dict[str, object]:
     """Apply repo-local safety overrides for one target-specific MCP payload."""
     working_payload = deepcopy(payload)
     sanitized = apply_mcp_target_payload(working_payload, target=target)
@@ -97,13 +93,13 @@ def render_local_payload(
     *,
     root: Path,
     python_cmd: str,
-    mcp_python: Optional[str],
+    mcp_python: str | None,
     ensure_venv_flag: bool,
-    shared_config: Optional[str],
+    shared_config: str | None,
     skip_shared: bool,
     profile: str,
-    runtime_spec: Optional[McpRuntimeSpec] = None,
-) -> Dict[str, object]:
+    runtime_spec: McpRuntimeSpec | None = None,
+) -> dict[str, object]:
     """Render one repo-local MCP payload from the shared SSOT configuration."""
     merged = render_profile_payload(
         root=root,
@@ -124,13 +120,13 @@ def render_profile_payload(
     *,
     root: Path,
     python_cmd: str,
-    mcp_python: Optional[str],
+    mcp_python: str | None,
     ensure_venv_flag: bool,
-    shared_config: Optional[str],
+    shared_config: str | None,
     skip_shared: bool,
     profile: str,
-    runtime_spec: Optional[McpRuntimeSpec] = None,
-) -> Dict[str, object]:
+    runtime_spec: McpRuntimeSpec | None = None,
+) -> dict[str, object]:
     """Render one MCP profile payload from the runtime assembly and pkgdata templates."""
     assembly = load_mcp_assembly(root=root)
     effective_runtime_spec = runtime_spec or load_mcp_runtime_spec(root=root)
@@ -159,7 +155,7 @@ def render_profile_payload(
     return merged
 
 
-def serialize_payload(payload: Dict[str, object]) -> str:
+def serialize_payload(payload: dict[str, object]) -> str:
     """Serialize one rendered MCP payload into stable JSON text."""
     return dump_json_mapping(payload, indent=2) + '\n'
 
@@ -169,7 +165,7 @@ def serialize_payload(payload: Dict[str, object]) -> str:
 # ============================================================================
 
 
-def _build_repo_local_sample_values(root: Path) -> Dict[str, str]:
+def _build_repo_local_sample_values(root: Path) -> dict[str, str]:
     values = dict(MCP_TEMPLATE_EXAMPLE_SAMPLE_VALUES)
     env_values = load_repo_example_template_env_values(root)
     for key, value in env_values.items():
@@ -178,11 +174,11 @@ def _build_repo_local_sample_values(root: Path) -> Dict[str, str]:
 
 
 def _normalize_tracked_repo_local_payload(
-    payload: Dict[str, object],
+    payload: dict[str, object],
     *,
     root: Path,
-    sample_values: Dict[str, str],
-) -> Dict[str, object]:
+    sample_values: dict[str, str],
+) -> dict[str, object]:
     servers = mapping_or_empty(payload.get('mcpServers'))
     if not servers:
         return payload
@@ -197,10 +193,10 @@ def _normalize_tracked_repo_local_payload(
 
 
 def _normalize_repo_local_server_payload(
-    server: Dict[str, object],
+    server: dict[str, object],
     *,
     root: Path,
-    sample_values: Dict[str, str],
+    sample_values: dict[str, str],
 ) -> None:
     command = server.get('command')
     if isinstance(command, str):
@@ -237,7 +233,7 @@ def _normalize_repo_local_pythonpath(value: str, *, root: Path) -> str:
     return separator.join(normalized_parts)
 
 
-def _split_repo_local_path_list(value: str) -> Tuple[List[str], str]:
+def _split_repo_local_path_list(value: str) -> tuple[list[str], str]:
     raw = str(value or '')
     if not raw:
         return [], os.pathsep
@@ -271,7 +267,7 @@ def _normalize_repo_local_example_value(value: str, *, root: Path) -> str:
     return _normalize_repo_local_path_token(str(value), root=root)
 
 
-def _repo_relative_from_absolute(value: str, *, root: Path) -> Optional[str]:
+def _repo_relative_from_absolute(value: str, *, root: Path) -> str | None:
     normalized = str(value or '').strip().replace('\\', '/')
     root_text = str(root.resolve()).replace('\\', '/').rstrip('/')
     if not normalized or not root_text:
@@ -299,8 +295,8 @@ def _profile_overlay_payloads(
     root: Path,
     mcp_python: str,
     profile: str,
-    shared_config: Optional[str],
-) -> Tuple[Dict[str, object], ...]:
+    shared_config: str | None,
+) -> tuple[dict[str, object], ...]:
     if shared_config:
         return (
             render_template(
@@ -324,10 +320,10 @@ def _render_profile_export_overlay(
     root: Path,
     mcp_python: str,
     profile: str,
-) -> Dict[str, object]:
-    merged: Dict[str, object] = {'mcpServers': {}}
+) -> dict[str, object]:
+    merged: dict[str, object] = {'mcpServers': {}}
     merged_servers = require_mcp_servers_map(merged, source='profile overlay')
-    rendered_resources: Dict[str, Dict[str, object]] = {}
+    rendered_resources: dict[str, dict[str, object]] = {}
     for export in assembly.profile_exports(profile):
         row = mapping_or_empty(export)
         resource_name = str(row.get('resource') or '')
@@ -357,7 +353,7 @@ def _render_mcp_pkgdata_payload(
     root: Path,
     mcp_python: str,
     required: bool,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     text = read_mcp_pkgdata_text(
         name,
         required=required,
@@ -368,7 +364,7 @@ def _render_mcp_pkgdata_payload(
     return render_template_text(text, str(root), mcp_python)
 
 
-def _raise_unresolved_template_vars(payload: Dict[str, object], *, source: str) -> None:
+def _raise_unresolved_template_vars(payload: dict[str, object], *, source: str) -> None:
     unresolved = collect_unresolved_template_vars(payload)
     if not unresolved:
         return
@@ -382,7 +378,7 @@ def _raise_unresolved_template_vars(payload: Dict[str, object], *, source: str) 
 
 
 def _raise_memory_path_hygiene_issues(
-    payload: Dict[str, object],
+    payload: dict[str, object],
     *,
     root: Path,
     source: str,

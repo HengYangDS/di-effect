@@ -10,8 +10,7 @@ Boundary: row shaping only; command construction, rendering, and execution stay 
 # ============================================================================
 
 from collections.abc import Iterable
-from typing import Dict
-from typing import Sequence
+from collections.abc import Sequence
 
 # ============================================================================
 # Types and Constants
@@ -24,7 +23,7 @@ _ROW_SEQUENCE_FIELDS = frozenset({'expected_exit_codes', 'retry_on_substrings'})
 # ============================================================================
 
 
-def build_command_row(command: Sequence[str], **metadata: object) -> Dict[str, object]:
+def build_command_row(command: Sequence[str], **metadata: object) -> dict[str, object]:
     """Build one normalized declarative command row."""
     return {
         'command': list(command),

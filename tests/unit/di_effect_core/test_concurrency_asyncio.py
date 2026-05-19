@@ -7,7 +7,6 @@
 import asyncio
 import threading
 import weakref
-from typing import List
 from typing import NoReturn
 
 import pytest
@@ -134,8 +133,8 @@ async def test_gather_with_limit_accepts_future() -> None:
 
 @pytest.mark.asyncio
 async def test_gather_with_limit_waits_for_all_on_error() -> None:
-    started: List[str] = []
-    finished: List[str] = []
+    started: list[str] = []
+    finished: list[str] = []
 
     async def worker(name: str, *, fail: bool = False) -> str:
         started.append(name)

@@ -11,12 +11,8 @@ Exit codes:
 
 import posixpath
 from collections.abc import Mapping as MappingABC
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_stdlib.io.paths import format_path
@@ -46,36 +42,36 @@ SUMMARY_EVIDENCE_DIR = Path('var') / 'evidence'
 # ============================================================================
 
 
-def _summary_paths(root: Path, evidence_dir: Path) -> List[Path]:
+def _summary_paths(root: Path, evidence_dir: Path) -> list[Path]:
     evidence_root = evidence_dir if evidence_dir.is_absolute() else (root / evidence_dir)
     if not evidence_root.exists():
         return []
     return sorted(path for path in evidence_root.rglob(SUMMARY_FILENAME) if path.is_file())
 
 
-def _expect_bool(payload: Dict[str, object], key: str, issues: List[str]) -> None:
+def _expect_bool(payload: dict[str, object], key: str, issues: list[str]) -> None:
     if not isinstance(payload.get(key), bool):
         issues.append(f'field "{key}" must be boolean.')
 
 
-def _expect_nonempty_string(payload: Dict[str, object], key: str, issues: List[str]) -> None:
+def _expect_nonempty_string(payload: dict[str, object], key: str, issues: list[str]) -> None:
     value = payload.get(key)
     if not isinstance(value, str) or not value.strip():
         issues.append(f'field "{key}" must be a non-empty string.')
 
 
 def _expect_string_list(
-    payload: Dict[str, object],
+    payload: dict[str, object],
     key: str,
-    issues: List[str],
+    issues: list[str],
     *,
     allow_empty: bool,
-) -> List[str]:
+) -> list[str]:
     value = payload.get(key)
     if not isinstance(value, list):
         issues.append(f'field "{key}" must be an array of non-empty strings.')
         return []
-    items: List[str] = []
+    items: list[str] = []
     for item in value:
         if not isinstance(item, str) or not item.strip():
             issues.append(f'field "{key}" must be an array of non-empty strings.')
@@ -97,12 +93,12 @@ def _normalize_evidence_ref(ref: str) -> str:
 
 
 def _validate_evidence_refs(
-    refs: List[str],
+    refs: list[str],
     *,
-    summary_path: Optional[Path],
-    issues: List[str],
-) -> List[str]:
-    normalized_refs: List[str] = []
+    summary_path: Path | None,
+    issues: list[str],
+) -> list[str]:
+    normalized_refs: list[str] = []
     seen = set()
     for ref in refs:
         token = _normalize_evidence_ref(ref)
@@ -122,8 +118,8 @@ def _validate_evidence_refs(
     return normalized_refs
 
 
-def _validate_summary_payload(payload: object, *, summary_path: Optional[Path] = None) -> List[str]:
-    issues: List[str] = []
+def _validate_summary_payload(payload: object, *, summary_path: Path | None = None) -> list[str]:
+    issues: list[str] = []
     if not isinstance(payload, MappingABC):
         return ['summary payload must be a JSON object.']
     payload_mapping = mapping_or_empty(payload)
@@ -166,10 +162,10 @@ def _validate_summary_payload(payload: object, *, summary_path: Optional[Path] =
 
 
 def _validate_weekly_metrics(
-    payload: Dict[str, object],
+    payload: dict[str, object],
     *,
     normalized_evidence_refs: Sequence[str],
-    issues: List[str],
+    issues: list[str],
 ) -> None:
     weekly_metrics = payload.get('weekly_metrics')
     if weekly_metrics is None:
@@ -184,7 +180,7 @@ def _validate_weekly_metrics(
         issues.append('field "weekly_metrics" must be listed in "evidence_refs".')
 
 
-def _validate_control_plane_section(payload: Dict[str, object], issues: List[str]) -> None:
+def _validate_control_plane_section(payload: dict[str, object], issues: list[str]) -> None:
     control_plane = payload.get('work_provider_control_plane')
     if not isinstance(control_plane, MappingABC):
         issues.append('field "work_provider_control_plane" must be an object.')
@@ -212,8 +208,8 @@ def _validate_control_plane_section(payload: Dict[str, object], issues: List[str
 
 def _collect_issues(
     root: Path, *, evidence_dir: Path = SUMMARY_EVIDENCE_DIR
-) -> Tuple[List[str], List[Path]]:
-    issues: List[str] = []
+) -> tuple[list[str], list[Path]]:
+    issues: list[str] = []
     paths = _summary_paths(root, evidence_dir)
     for path in paths:
         rel = format_path(path, root)
@@ -253,7 +249,7 @@ def _run_contract_check() -> int:
 
 
 def main(
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
     command_name: str = build_command_plane_tool_text('control-plane.check.workflow-summary'),
 ) -> int:

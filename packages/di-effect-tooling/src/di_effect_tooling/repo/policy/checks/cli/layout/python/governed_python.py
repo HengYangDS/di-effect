@@ -9,11 +9,8 @@ Boundary: target coverage validation only; module-layout rule evaluation stays i
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Set
 
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS
@@ -79,9 +76,9 @@ def _resolve_target_files(
     root: Path,
     *,
     changed_only: bool,
-    base: Optional[str],
-    head: Optional[str],
-) -> Optional[List[Path]]:
+    base: str | None,
+    head: str | None,
+) -> list[Path] | None:
     if not changed_only:
         return _iter_repo_python_files(root)
     try:
@@ -106,7 +103,7 @@ def _resolve_target_files(
     return stable_paths(targets)
 
 
-def _iter_repo_python_files(root: Path) -> List[Path]:
+def _iter_repo_python_files(root: Path) -> list[Path]:
     return stable_paths(
         iter_paths_by_suffix(
             root,
@@ -117,7 +114,7 @@ def _iter_repo_python_files(root: Path) -> List[Path]:
     )
 
 
-def _module_layout_scan_skip_parts() -> Set[str]:
+def _module_layout_scan_skip_parts() -> set[str]:
     skip_parts = set(DEFAULT_SKIP_PARTS)
     skip_parts.discard('var')
     return skip_parts
@@ -128,7 +125,7 @@ def _collect_ungoverned_python_files(
     schema: dict,
     *,
     targets: Sequence[Path],
-) -> List[str]:
+) -> list[str]:
     issues = []
     for path in stable_paths(targets):
         if not path.is_file():

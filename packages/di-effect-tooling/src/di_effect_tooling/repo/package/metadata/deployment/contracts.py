@@ -10,8 +10,6 @@ Boundary: orchestration only; detailed release-surface and version-alignment log
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 from di_effect_stdlib.packaging.requirements import parse_requirement_name
 from di_effect_tooling.repo.package.layout.root import collect_package_root_layout_issues
@@ -33,8 +31,8 @@ REQUIRED_BUILD_FRONTEND = 'build'
 
 
 def collect_release_prepare_preflight_issues(
-    root: Path, *, version: Optional[str] = None
-) -> List[str]:
+    root: Path, *, version: str | None = None
+) -> list[str]:
     """Collect deployment-surface issues that the prepare workflow cannot repair itself."""
     issues = collect_package_root_layout_issues(root)
     issues.extend(_check_build_frontend_requirement(root))
@@ -42,7 +40,7 @@ def collect_release_prepare_preflight_issues(
     return issues
 
 
-def collect_package_deployment_contract_issues(root: Path) -> List[str]:
+def collect_package_deployment_contract_issues(root: Path) -> list[str]:
     """Collect package deployment contract issues from code and docs surfaces."""
     issues = collect_package_root_layout_issues(root)
     issues.extend(_check_build_frontend_requirement(root))
@@ -56,7 +54,7 @@ def collect_package_deployment_contract_issues(root: Path) -> List[str]:
 # ============================================================================
 
 
-def _check_build_frontend_requirement(root: Path) -> List[str]:
+def _check_build_frontend_requirement(root: Path) -> list[str]:
     try:
         requirements = collect_dev_requirements(root)
     except (TypeError, ValueError) as exc:

@@ -4,9 +4,9 @@
 # Imports
 # ============================================================================
 
+from datetime import UTC
 from datetime import datetime
 from datetime import timedelta
-from datetime import timezone
 from pathlib import Path
 from typing import NoReturn
 
@@ -151,7 +151,7 @@ def test_build_execution_env_reapplies_pythonpath_and_context(
 
 
 def test_write_weekly_metrics_uses_events_and_steps(tmp_path: Path) -> None:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     week_start = (now - timedelta(days=now.weekday())).replace(
         hour=0,
         minute=0,

@@ -9,9 +9,9 @@ Boundary: No backend execution, metadata parsing, or row-shape validation.
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Iterable
-from typing import Mapping
 
 from di_effect_stdlib.config.loaders.formats.jsonl.lines import jsonl_mapping_line
 from di_effect_stdlib.io.text import write_text

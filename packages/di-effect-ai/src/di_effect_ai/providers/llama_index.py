@@ -9,8 +9,6 @@ Boundary: Provider invocation only; no prompt modeling, registry management, or 
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 from di_effect_ai.providers.dependencies import ai_provider_optional_dependency
 from di_effect_ai.providers.registry import PROVIDER_LLAMA_INDEX
 from di_effect_core.optional.core import require_callable
@@ -30,7 +28,7 @@ def llama_index_query(
     engine: object,
     query: object,
     *,
-    llama_index_module: Optional[object] = None,
+    llama_index_module: object | None = None,
     **kwargs: object,
 ) -> object:
     """Execute a LlamaIndex query against a query engine."""
@@ -44,7 +42,7 @@ def llama_index_chat(
     engine: object,
     message: object,
     *,
-    llama_index_module: Optional[object] = None,
+    llama_index_module: object | None = None,
     **kwargs: object,
 ) -> object:
     """Execute a LlamaIndex chat call against a chat engine."""

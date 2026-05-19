@@ -1,15 +1,6 @@
 """OpenSpec capability-profile value normalization."""
 
 # ============================================================================
-# Imports
-# ============================================================================
-
-from typing import Dict
-from typing import List
-from typing import Set
-from typing import Tuple
-
-# ============================================================================
 # Public API
 # ============================================================================
 
@@ -24,12 +15,12 @@ def required_string(value: object, *, label: str) -> str:
     return text
 
 
-def string_tuple(value: object, *, label: str) -> Tuple[str, ...]:
+def string_tuple(value: object, *, label: str) -> tuple[str, ...]:
     """Normalize one list of strings into ordered unique tuple form."""
     if not isinstance(value, list):
         raise TypeError(f'OpenSpec capability profile {label} must be a list')
-    ordered: List[str] = []
-    seen: Set[str] = set()
+    ordered: list[str] = []
+    seen: set[str] = set()
     for raw_item in value:
         if not isinstance(raw_item, str):
             raise TypeError(f'OpenSpec capability profile {label} items must be strings')
@@ -41,11 +32,11 @@ def string_tuple(value: object, *, label: str) -> Tuple[str, ...]:
     return tuple(ordered)
 
 
-def facet_mapping(value: object, *, label: str) -> Dict[str, Tuple[str, ...]]:
+def facet_mapping(value: object, *, label: str) -> dict[str, tuple[str, ...]]:
     """Normalize recommended facet mapping to `axis -> values`."""
     if not isinstance(value, dict):
         raise TypeError(f'OpenSpec capability profile {label} must be a TOML table')
-    mapping: Dict[str, Tuple[str, ...]] = {}
+    mapping: dict[str, tuple[str, ...]] = {}
     for raw_axis, raw_values in value.items():
         if not isinstance(raw_axis, str):
             raise TypeError(f'OpenSpec capability profile {label} keys must be strings')

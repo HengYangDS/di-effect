@@ -10,8 +10,6 @@ Boundary: Read repo ontology inputs and write derived artifacts; no script boots
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import Tuple
 
 from di_effect_stdlib.runtime.time import utc_now
 from di_effect_tooling.docs.runtime.mdformat import format_markdown
@@ -42,7 +40,7 @@ _GENERATOR_ID = 'di_effect_tooling.repo.repo_ontology.generation'
 # ============================================================================
 
 
-def build_repo_ontology_payload(root: Path) -> Dict[str, object]:
+def build_repo_ontology_payload(root: Path) -> dict[str, object]:
     """Build one compiled RepoOS payload."""
     ontology = load_repo_ontology_strict(root)
     payload = compile_repo_ontology_view(ontology)
@@ -52,7 +50,7 @@ def build_repo_ontology_payload(root: Path) -> Dict[str, object]:
 
 
 def build_repo_ontology_markdown(
-    payload: Dict[str, object],
+    payload: dict[str, object],
     *,
     root: Path,
     output_md: Path,
@@ -65,7 +63,7 @@ def build_repo_ontology_markdown(
 
 def write_repo_ontology_artifacts(
     *,
-    payload: Dict[str, object],
+    payload: dict[str, object],
     markdown: str,
     output_json: Path,
     output_md: Path,
@@ -85,7 +83,7 @@ def write_repo_ontology_artifacts(
 
 def check_repo_ontology_artifacts(
     *,
-    payload: Dict[str, object],
+    payload: dict[str, object],
     markdown: str,
     output_json: Path,
     output_md: Path,
@@ -115,12 +113,12 @@ def check_repo_ontology_artifacts(
 
 def _repo_ontology_check_projections(
     *,
-    payload: Dict[str, object],
+    payload: dict[str, object],
     markdown: str,
     output_json: Path,
     output_md: Path,
     root: Path,
-) -> Tuple[ArtifactProjection, ...]:
+) -> tuple[ArtifactProjection, ...]:
     projections = _repo_ontology_artifact_projections(
         payload=payload,
         markdown=markdown,
@@ -136,12 +134,12 @@ def _repo_ontology_check_projections(
 
 def _repo_ontology_artifact_projections(
     *,
-    payload: Dict[str, object],
+    payload: dict[str, object],
     markdown: str,
     output_json: Path,
     output_md: Path,
     root: Path,
-) -> Tuple[ArtifactProjection, ArtifactProjection]:
+) -> tuple[ArtifactProjection, ArtifactProjection]:
     return (
         json_document_artifact_projection(
             root,

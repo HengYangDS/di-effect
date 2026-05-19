@@ -9,8 +9,8 @@ Boundary: CLI declarations only; layout semantics stay in layout surface modules
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
 from di_effect_tooling.repo.layout.dirnames import VAR_DIRNAME
@@ -100,7 +100,6 @@ ROOT_PYPROJECT_CHECK = RootIssueCheck(
     success_detail='root pyproject keeps uv project mode disabled and mirrors canonical package version',
     resolve_root=repo_root,
 )
-
 repo_root_main = _main('REPO_ROOT_CHECK')
 tests_main = _main('TESTS_CHECK')
 var_main = _main('VAR_CHECK')

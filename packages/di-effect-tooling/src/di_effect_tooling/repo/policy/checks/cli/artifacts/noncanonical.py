@@ -10,8 +10,6 @@ Boundary: doc scanning and cache handling only; marker policy stays in package h
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
 from di_effect_core.runtime.fingerprints.filesystem import append_path_stat_tokens
@@ -63,7 +61,7 @@ def _run_noncanonical_artifact_path_check(_args: object) -> int:
     return main()
 
 
-def _compute_fingerprint(root: Path, docs_root: Path) -> Optional[str]:
+def _compute_fingerprint(root: Path, docs_root: Path) -> str | None:
     tokens = [f'version:{CACHE_VERSION}']
     if not append_path_stat_tokens(tokens, [Path(__file__).resolve()]):
         return None
@@ -75,8 +73,8 @@ def _compute_fingerprint(root: Path, docs_root: Path) -> Optional[str]:
     return fingerprint_tokens(tokens)
 
 
-def _collect_offenders(root: Path, docs_root: Path) -> List[str]:
-    offenders: List[str] = []
+def _collect_offenders(root: Path, docs_root: Path) -> list[str]:
+    offenders: list[str] = []
     for path in resolve_doc_paths(docs_root, repo_root=root):
         try:
             lines = read_lines(path, encoding='utf-8')

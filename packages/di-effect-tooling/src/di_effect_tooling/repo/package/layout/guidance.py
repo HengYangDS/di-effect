@@ -10,8 +10,6 @@ Boundary: packages-root guidance only; per-package root scans live in `layout.ro
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.package.release_history import PACKAGES_ROOT_GUIDANCE_PATH
@@ -23,7 +21,7 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 # ============================================================================
 
 
-def collect_packages_root_guidance_issues(root: Optional[Path] = None) -> List[str]:
+def collect_packages_root_guidance_issues(root: Path | None = None) -> list[str]:
     """Return issues for the tracked packages-root guidance surface."""
     base = root or repo_root()
     readme_path = base / PACKAGES_ROOT_GUIDANCE_PATH
@@ -36,7 +34,7 @@ def collect_packages_root_guidance_issues(root: Optional[Path] = None) -> List[s
         return [f'{PACKAGES_ROOT_GUIDANCE_PATH}: packages root guidance README must be UTF-8 text']
 
     normalized = ' '.join(text.split())
-    issues: List[str] = []
+    issues: list[str] = []
     for label, token in packages_root_guidance_requirements():
         if token in normalized:
             continue

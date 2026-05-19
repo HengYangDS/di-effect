@@ -10,8 +10,8 @@ Boundary: pure AST traversal only; no filesystem, policy loading, or diagnostics
 # ============================================================================
 
 import ast
-from typing import Callable
-from typing import Iterator
+from collections.abc import Callable
+from collections.abc import Iterator
 
 # ============================================================================
 # Public API

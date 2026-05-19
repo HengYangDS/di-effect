@@ -9,11 +9,8 @@ Boundary: issue collection only; package selection and module-level checks live 
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Set
 
 import di_effect_tooling.repo.package.layout.payload.selection as payload_selection
 from di_effect_tooling.git.commands.changes import git_changed_files
@@ -33,13 +30,13 @@ from .wheel import _collect_package_data_wheel_include_issues
 def iter_package_records(
     root: Path,
     *,
-    package_dirs: Optional[Set[Path]] = None,
-) -> List[PackageRecord]:
+    package_dirs: set[Path] | None = None,
+) -> list[PackageRecord]:
     """Return tracked package records with concrete module roots."""
     return payload_selection.collect_package_records(root, package_dirs=package_dirs)
 
 
-def resolve_manifest_package_dirs(root: Path) -> Optional[Set[Path]]:
+def resolve_manifest_package_dirs(root: Path) -> set[Path] | None:
     """Return package directories touched by the current manifest scope."""
     return payload_selection.resolve_manifest_package_dirs(
         root,
@@ -51,8 +48,8 @@ def resolve_manifest_package_dirs(root: Path) -> Optional[Set[Path]]:
 def collect_package_data_layout_issues(
     root: Path,
     *,
-    packages: Optional[Sequence[PackageRecord]] = None,
-) -> List[str]:
+    packages: Sequence[PackageRecord] | None = None,
+) -> list[str]:
     """Return package data-layout issues under one repository root."""
     policy = load_package_data_layout_policy()
     selected_packages = list(packages) if packages is not None else iter_package_records(root)
@@ -79,10 +76,10 @@ def _collect_package_issues(
     packages: Sequence[PackageRecord],
     *,
     root: Path,
-    tracked: Optional[Set[str]],
+    tracked: set[str] | None,
     policy: PackageDataLayoutPolicy,
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     for package in packages:
         issues.extend(
             _collect_module_payload_issues(

@@ -9,10 +9,7 @@ Boundary: dependency extraction only; no pyproject traversal or CLI behavior.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Sequence
-from typing import Set
+from collections.abc import Sequence
 
 from di_effect_tooling.packaging.project_dependencies import extract_project_dependencies
 from di_effect_tooling.packaging.project_dependencies import extract_project_optional_dependencies
@@ -33,7 +30,7 @@ MINIMUM_VERSION_OPERATORS = frozenset({'>=', '>', '==', '~=', '==='})
 # ============================================================================
 
 
-def collect_internal_package_names(packages: Sequence[PackageRecord]) -> Set[str]:
+def collect_internal_package_names(packages: Sequence[PackageRecord]) -> set[str]:
     """Return normalized internal package names from package records."""
     return {package.name.lower() for package in packages if package.name.strip()}
 
@@ -52,7 +49,7 @@ def parse_dependency_requirement(value: str) -> Requirement:
     return Requirement(value)
 
 
-def extract_package_dependencies(package: PackageRecord) -> List[str]:
+def extract_package_dependencies(package: PackageRecord) -> list[str]:
     """Return validated project.dependencies entries for one package."""
     return extract_project_dependencies(
         package.project,
@@ -60,7 +57,7 @@ def extract_package_dependencies(package: PackageRecord) -> List[str]:
     )
 
 
-def extract_package_optional_dependencies(package: PackageRecord) -> Dict[str, List[str]]:
+def extract_package_optional_dependencies(package: PackageRecord) -> dict[str, list[str]]:
     """Return validated project.optional-dependencies entries for one package."""
     return extract_project_optional_dependencies(
         package.project,

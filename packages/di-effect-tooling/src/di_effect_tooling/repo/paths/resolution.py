@@ -10,7 +10,6 @@ Boundary: Path resolution only; no filesystem mutation.
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
 
 # ============================================================================
 # Public API
@@ -25,7 +24,7 @@ def resolve_repo_path(root: Path, value: str) -> Path:
     return (root / path).resolve()
 
 
-def resolve_optional_repo_path(root: Path, value: str) -> Optional[Path]:
+def resolve_optional_repo_path(root: Path, value: str) -> Path | None:
     """Resolve optional path text into absolute path."""
     text = str(value).strip()
     if not text:
@@ -33,7 +32,7 @@ def resolve_optional_repo_path(root: Path, value: str) -> Optional[Path]:
     return resolve_repo_path(root, text)
 
 
-def resolve_repo_input_path(root: Path, value: str) -> Optional[Path]:
+def resolve_repo_input_path(root: Path, value: str) -> Path | None:
     """Resolve one CLI path input, returning empty when the OS rejects it."""
     try:
         return resolve_optional_repo_path(root, value)

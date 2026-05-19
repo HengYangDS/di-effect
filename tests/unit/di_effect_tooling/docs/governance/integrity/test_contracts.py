@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
 
 import pytest
 
@@ -31,8 +30,8 @@ def _contracts_path(tmp_path: Path) -> Path:
     return path
 
 
-def _contract(**overrides: object) -> Dict[str, object]:
-    contract: Dict[str, object] = {
+def _contract(**overrides: object) -> dict[str, object]:
+    contract: dict[str, object] = {
         'name': 'githooks-readme-structure',
         'required_fields': [],
         'required_headings': [],

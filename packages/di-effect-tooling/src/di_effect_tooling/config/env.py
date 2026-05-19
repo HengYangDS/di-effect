@@ -12,12 +12,9 @@ Boundary: No file IO or CLI wiring.
 import json
 import os
 import re
+from collections.abc import Iterable
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
 
 import di_effect_core.config.env as env_module
 from di_effect_stdlib.constants.bools import STR_TO_BOOL
@@ -36,11 +33,11 @@ _SLUG_PATTERN = re.compile(r'[^A-Za-z0-9]+')
 
 
 def env_prefix_from_path(
-    path: Optional[Path],
+    path: Path | None,
     *,
     prefix: str = DEFAULT_ENV_PREFIX,
     fallback: str = DEFAULT_ENV_FALLBACK,
-) -> Optional[str]:
+) -> str | None:
     """Derive the config env prefix from a path."""
     if path is None:
         return None
@@ -58,7 +55,7 @@ def default_env_prefix(
     return prefix + fallback + '_'
 
 
-def parse_env_value(raw: Optional[str]) -> object:
+def parse_env_value(raw: str | None) -> object:
     """Parse an environment value into a native type."""
     if raw is None:
         return None
@@ -77,12 +74,12 @@ def parse_env_value(raw: Optional[str]) -> object:
 def collect_env_keys(
     prefix: str,
     *,
-    environ: Optional[Mapping[str, str]] = None,
+    environ: Mapping[str, str] | None = None,
     case_insensitive: bool = False,
-) -> List[str]:
+) -> list[str]:
     """Collect config keys from the environment."""
     env = environ or os.environ
-    keys: List[str] = []
+    keys: list[str] = []
     if case_insensitive:
         prefix_cmp = prefix.lower()
         for env_key in env:
@@ -104,12 +101,12 @@ def env_overrides(
     prefix: str,
     keys: Iterable[str],
     *,
-    environ: Optional[Mapping[str, str]] = None,
+    environ: Mapping[str, str] | None = None,
     case_insensitive: bool = False,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Resolve environment overrides for config keys."""
     env = environ or os.environ
-    values: Dict[str, object] = {}
+    values: dict[str, object] = {}
     for key in keys:
         env_key = prefix + key.upper()
         resolved = env_module.resolve_env_key(

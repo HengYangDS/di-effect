@@ -10,14 +10,10 @@ Boundary: repository inspection logic only; no CLI bootstrap or terminal report 
 # ============================================================================
 
 import re
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
 
 import di_effect_tooling.repo.policy.checks.command_surfaces.command_literals as command_literals_policy
 from di_effect_core.runtime.fingerprints.content import digest_tokens
@@ -154,10 +150,10 @@ _DERIVED_COMMAND_TRIGGER_TOKENS = (
 def collect_command_literal_check_result(
     root: Path,
     *,
-    explicit_paths: Optional[Sequence[str]],
+    explicit_paths: Sequence[str] | None,
     changed_only: bool,
-    base: Optional[str],
-    head: Optional[str],
+    base: str | None,
+    head: str | None,
 ) -> ScopedIssueResult:
     """Collect one full command-literal check result."""
     scope_paths, scope_notice = resolve_command_literal_scope_paths(
@@ -167,7 +163,7 @@ def collect_command_literal_check_result(
         base=base,
         head=head,
     )
-    issues: List[str] = []
+    issues: list[str] = []
     force_command_plane = bool(explicit_paths)
     for path in scope_paths:
         if _is_allowed(path, root):
@@ -189,11 +185,11 @@ def collect_command_literal_check_result(
 def resolve_command_literal_scope_paths(
     root: Path,
     *,
-    explicit_paths: Optional[Sequence[str]],
+    explicit_paths: Sequence[str] | None,
     changed_only: bool,
-    base: Optional[str],
-    head: Optional[str],
-) -> Tuple[Tuple[Path, ...], Optional[str]]:
+    base: str | None,
+    head: str | None,
+) -> tuple[tuple[Path, ...], str | None]:
     """Resolve governed paths from explicit args, diff scope, or the full policy scope."""
     if explicit_paths:
         candidates = [resolve_repo_input_path(root, raw) for raw in explicit_paths]
@@ -219,11 +215,11 @@ def resolve_command_literal_scope_paths(
 def compute_command_literal_fingerprint(
     root: Path,
     *,
-    explicit_paths: Optional[Sequence[str]] = None,
+    explicit_paths: Sequence[str] | None = None,
     changed_only: bool = False,
-    base: Optional[str] = None,
-    head: Optional[str] = None,
-) -> Optional[str]:
+    base: str | None = None,
+    head: str | None = None,
+) -> str | None:
     """Compute the full-scope command-literal cache fingerprint."""
     if explicit_paths or changed_only or base or head:
         return None
@@ -244,8 +240,8 @@ def compute_command_literal_fingerprint(
 def compute_command_literal_repo_state(
     root: Path,
     *,
-    env: Optional[Mapping[str, str]] = None,
-) -> Optional[dict]:
+    env: Mapping[str, str] | None = None,
+) -> dict | None:
     """Return a cheap repo-state summary for full command-literal cache hits."""
     return command_literal_repo_state_scope(root).compute(root, env=env)
 
@@ -270,9 +266,9 @@ def _iter_scope_paths(root: Path) -> Iterable[Path]:
     return tuple(path for path in paths if path.is_file() and _is_supported_scan_path(path, root))
 
 
-def _command_literal_fingerprint_paths(root: Path, scope_paths: Sequence[Path]) -> Tuple[Path, ...]:
-    paths: List[Path] = []
-    seen: Set[Path] = set()
+def _command_literal_fingerprint_paths(root: Path, scope_paths: Sequence[Path]) -> tuple[Path, ...]:
+    paths: list[Path] = []
+    seen: set[Path] = set()
 
     def _add(path: Path) -> None:
         try:
@@ -295,12 +291,12 @@ def _command_literal_fingerprint_paths(root: Path, scope_paths: Sequence[Path]) 
     return tuple(sorted(paths))
 
 
-def _command_literal_repo_state_globs() -> Tuple[str, ...]:
+def _command_literal_repo_state_globs() -> tuple[str, ...]:
     return tuple(f'**/*{suffix}' for suffix in SUPPORTED_SUFFIXES)
 
 
-def _command_literal_repo_state_static_paths(root: Path) -> Tuple[Path, ...]:
-    paths: List[Path] = [root / rel for rel in sorted(SCAN_EXACT_PATHS)]
+def _command_literal_repo_state_static_paths(root: Path) -> tuple[Path, ...]:
+    paths: list[Path] = [root / rel for rel in sorted(SCAN_EXACT_PATHS)]
     paths.append(root / command_literals_policy.COMMAND_LITERALS_POLICY_PATH)
     module_file = getattr(command_literals_policy, '__file__', None)
     if module_file:
@@ -309,8 +305,8 @@ def _command_literal_repo_state_static_paths(root: Path) -> Tuple[Path, ...]:
     return tuple(sorted({path.resolve() for path in paths}, key=lambda item: item.as_posix()))
 
 
-def _filter_scope_paths(candidates: Sequence[Optional[Path]], *, root: Path) -> Tuple[Path, ...]:
-    resolved: List[Path] = []
+def _filter_scope_paths(candidates: Sequence[Path | None], *, root: Path) -> tuple[Path, ...]:
+    resolved: list[Path] = []
     seen = set()
     for candidate in candidates:
         if candidate is None:
@@ -351,7 +347,7 @@ def _collect_path_issues(
     root: Path,
     *,
     force_command_plane: bool = False,
-) -> List[str]:
+) -> list[str]:
     try:
         rel = path.relative_to(root).as_posix()
     except ValueError:
@@ -364,7 +360,7 @@ def _collect_path_issues(
         return []
     if not _content_may_contain_issue(rel, text, force_command_plane=force_command_plane):
         return []
-    issues: List[str] = []
+    issues: list[str] = []
     for idx, line in enumerate(lines, start=1):
         issues.extend(
             _collect_line_issues(
@@ -383,8 +379,8 @@ def _collect_line_issues(
     line: str,
     *,
     force_command_plane: bool,
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     for label, pattern in PATTERNS:
         if pattern.search(line):
             issues.append(f"{rel}:{line_number} contains hard-coded '{label}'")
@@ -421,7 +417,7 @@ def _content_may_contain_issue(
     )
 
 
-def _contains_any(text: str, tokens: Tuple[str, ...]) -> bool:
+def _contains_any(text: str, tokens: tuple[str, ...]) -> bool:
     return any(token in text for token in tokens)
 
 
@@ -429,7 +425,7 @@ def _collect_noncanonical_command_plane_issues(
     rel: str,
     line_number: int,
     line: str,
-) -> List[str]:
+) -> list[str]:
     issues = []
     for label, pattern, guidance in COMMAND_PLANE_NONCANONICAL_PATTERNS:
         if not pattern.search(line):
@@ -444,7 +440,7 @@ def _collect_derived_command_text_issues(
     rel: str,
     line_number: int,
     line: str,
-) -> List[str]:
+) -> list[str]:
     issues = []
     for label, pattern, guidance in COMMAND_PLANE_DERIVED_TEXT_PATTERNS:
         if not pattern.search(line):
@@ -462,7 +458,7 @@ def _has_command_argv_entrypoint_literal(line: str) -> bool:
     return False
 
 
-def _collect_dieffect_command_issues(rel: str, line_number: int, line: str) -> List[str]:
+def _collect_dieffect_command_issues(rel: str, line_number: int, line: str) -> list[str]:
     issues = []
     seen = set()
     for tokens in _iter_dieffect_command_tokens(line):
@@ -484,7 +480,7 @@ def _collect_dieffect_command_issues(rel: str, line_number: int, line: str) -> L
     return issues
 
 
-def _iter_dieffect_command_tokens(line: str) -> Iterable[Tuple[str, ...]]:
+def _iter_dieffect_command_tokens(line: str) -> Iterable[tuple[str, ...]]:
     yield from _iter_dieffect_command_argv_tokens(line)
     for match in _DIEFFECT_COMMAND_RE.finditer(line):
         raw = match.group(0).strip()
@@ -496,7 +492,7 @@ def _iter_dieffect_command_tokens(line: str) -> Iterable[Tuple[str, ...]]:
             yield normalized
 
 
-def _iter_dieffect_command_argv_tokens(line: str) -> Iterable[Tuple[str, ...]]:
+def _iter_dieffect_command_argv_tokens(line: str) -> Iterable[tuple[str, ...]]:
     for match in _DIEFFECT_ARGV_RE.finditer(line):
         raw = match.group('argv')
         tokens = tuple(_normalize_command_token(token) for token in _QUOTED_ARG_RE.findall(raw))

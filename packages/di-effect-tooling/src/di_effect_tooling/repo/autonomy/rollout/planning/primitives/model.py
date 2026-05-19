@@ -9,10 +9,8 @@ Boundary: data modeling only; command execution stays in runtime modules.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 # ============================================================================
 # Public API
@@ -27,7 +25,7 @@ class StageCommandSpec:
         kind: str,
         target: str,
         args: Sequence[str] = (),
-        args_by_mode: Optional[Mapping[str, Sequence[str]]] = None,
+        args_by_mode: Mapping[str, Sequence[str]] | None = None,
     ) -> None:
         """Initialize one stage command spec."""
         self.kind = str(kind or '').strip()
@@ -38,7 +36,7 @@ class StageCommandSpec:
             for mode, mode_args in (args_by_mode or {}).items()
         }
 
-    def selected_args(self, *, mode: str = '') -> Tuple[str, ...]:
+    def selected_args(self, *, mode: str = '') -> tuple[str, ...]:
         """Return mode-specific args when present, otherwise default args."""
         mode_key = str(mode or '').strip()
         if mode_key and mode_key in self.args_by_mode:

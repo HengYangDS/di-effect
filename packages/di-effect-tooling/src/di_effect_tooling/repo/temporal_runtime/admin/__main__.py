@@ -9,8 +9,6 @@ Boundary: command binding only; concrete Temporal admin behavior lives in siblin
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
@@ -44,8 +42,8 @@ def setup_postgres(  # noqa: PLR0913 - public Typer command keeps explicit optio
     schema_root: str = typer.Option('', '--schema-root', help='Temporal PostgreSQL schema root.'),
     timeout_seconds: int = typer.Option(120, '--timeout-seconds', min=1),
     dry_run: bool = dry_run_option(help_text='Print intended work without executing.'),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Initialize and update Temporal PostgreSQL schemas."""
@@ -71,8 +69,8 @@ def create_namespace(  # noqa: PLR0913 - public Typer command keeps explicit opt
     ),
     timeout_seconds: int = typer.Option(30, '--timeout-seconds', min=1),
     dry_run: bool = dry_run_option(help_text='Print intended work without executing.'),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Create the governed Temporal namespace when missing."""

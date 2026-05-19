@@ -10,8 +10,6 @@ Boundary: side-artifact policy only; inventory payload and Markdown rendering st
 # ============================================================================
 
 from pathlib import Path
-from typing import FrozenSet
-from typing import List
 
 from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_output
 
@@ -32,7 +30,7 @@ _RESERVED_ARTIFACT_TOKENS = frozenset(path.as_posix() for path in _RESERVED_ARTI
 # ============================================================================
 
 
-def collect_quality_tool_inventory_side_artifact_issues(root: Path) -> List[str]:
+def collect_quality_tool_inventory_side_artifact_issues(root: Path) -> list[str]:
     """Return deprecated-artifact and placeholder drift issues."""
     issues = [
         f'deprecated_artifact_present:{rel.as_posix()}'
@@ -62,6 +60,6 @@ def normalize_quality_tool_inventory_side_artifacts(root: Path) -> None:
         write_text_output(root, rel, '', encoding='utf-8')
 
 
-def reserved_quality_tool_inventory_artifact_tokens() -> FrozenSet[str]:
+def reserved_quality_tool_inventory_artifact_tokens() -> frozenset[str]:
     """Return repo-relative reserved side-artifact tokens."""
     return _RESERVED_ARTIFACT_TOKENS

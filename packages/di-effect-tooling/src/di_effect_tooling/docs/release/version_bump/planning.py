@@ -10,11 +10,8 @@ Boundary: planning only; user-facing rendering and CLI orchestration live elsewh
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 import di_effect_tooling.repo.package.cli.metadata.requirements as package_requirements_generator
 from di_effect_stdlib.io.paths import format_path
@@ -37,7 +34,7 @@ from .pyproject import render_updated_pyproject_content
 # ============================================================================
 
 
-def package_records(root: Path) -> Tuple[Tuple[PackageRecord, ...], Path]:
+def package_records(root: Path) -> tuple[tuple[PackageRecord, ...], Path]:
     """Return tracked package records in release order plus the canonical package path."""
     package_records_list = collect_package_records_or_raise(root=root)
     packages_by_name = {package.name: package for package in package_records_list}
@@ -63,14 +60,14 @@ def collect_updates(
     packages: Sequence[PackageRecord],
     target_version: str,
     update_root: bool,
-) -> Tuple[Tuple[_PackageUpdate, ...], Optional[_VersionEdit]]:
+) -> tuple[tuple[_PackageUpdate, ...], _VersionEdit | None]:
     """Return tracked package updates and optional repo-root version edit."""
-    package_updates: List[_PackageUpdate] = []
+    package_updates: list[_PackageUpdate] = []
     for package in packages:
         update = _package_update_for_package(root, package=package, target_version=target_version)
         if update is not None:
             package_updates.append(update)
-    root_edit: Optional[_VersionEdit] = None
+    root_edit: _VersionEdit | None = None
     if update_root:
         root_edit = _read_version_edit_for_path(root / ROOT_PYPROJECT_REL_PATH, target_version)
     return tuple(package_updates), root_edit
@@ -86,7 +83,7 @@ def read_package_requirements_path(package: PackageRecord) -> Path:
 # ============================================================================
 
 
-def _read_version_edit_for_path(path: Path, target_version: str) -> Optional[_VersionEdit]:
+def _read_version_edit_for_path(path: Path, target_version: str) -> _VersionEdit | None:
     current_version = read_project_version(path)
     if current_version == target_version:
         return None
@@ -98,7 +95,7 @@ def _package_update_for_package(
     *,
     package: PackageRecord,
     target_version: str,
-) -> Optional[_PackageUpdate]:
+) -> _PackageUpdate | None:
     pyproject_path = package.pyproject_path
     old_version = read_project_version(pyproject_path)
     project_data = mapping_or_empty(package.data)

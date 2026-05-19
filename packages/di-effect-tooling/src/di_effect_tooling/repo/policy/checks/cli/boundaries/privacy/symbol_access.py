@@ -11,12 +11,8 @@ Boundary: cross-package private symbol access only; import-level privacy stays i
 
 import ast
 import re
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 import di_effect_tooling.repo.policy.checks.surfaces.boundaries.private_symbol_access as private_symbol_cache
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
@@ -70,10 +66,10 @@ app = typer.Typer(
 def run(
     ctx: typer.Context,
     changed_only: bool = CHANGED_ONLY_PYTHON_OPTION,
-    base: Optional[str] = BASE_SCAN_OPTION,
-    head: Optional[str] = HEAD_SCAN_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    base: str | None = BASE_SCAN_OPTION,
+    head: str | None = HEAD_SCAN_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the private symbol access check."""
@@ -88,12 +84,12 @@ def run(
 def compute_private_symbol_access_fingerprint(
     root: Path,
     *,
-    package_roots: Optional[Dict[str, Path]] = None,
-    targets: Optional[Sequence[Path]] = None,
+    package_roots: dict[str, Path] | None = None,
+    targets: Sequence[Path] | None = None,
     changed_only: bool = False,
-    base: Optional[str] = None,
-    head: Optional[str] = None,
-) -> Optional[str]:
+    base: str | None = None,
+    head: str | None = None,
+) -> str | None:
     """Compute the full-scope private-symbol access cache fingerprint."""
     return private_symbol_cache.compute_private_symbol_access_fingerprint(
         root,
@@ -163,12 +159,12 @@ def _run_private_symbol_access_check(args: object) -> int:
 
 def _resolve_target_files(
     root: Path,
-    package_roots: Dict[str, Path],
+    package_roots: dict[str, Path],
     *,
     changed_only: bool,
-    base: Optional[str],
-    head: Optional[str],
-) -> Optional[List[Path]]:
+    base: str | None,
+    head: str | None,
+) -> list[Path] | None:
     if not changed_only:
         return _iter_package_python_files(package_roots)
     try:
@@ -194,7 +190,7 @@ def _resolve_target_files(
     return stable_paths(targets)
 
 
-def _iter_package_python_files(package_roots: Dict[str, Path]) -> List[Path]:
+def _iter_package_python_files(package_roots: dict[str, Path]) -> list[Path]:
     files = []
     for module_path in package_roots.values():
         for path in iter_repo_paths_by_suffix(module_path, suffixes=['.py']):
@@ -205,9 +201,9 @@ def _iter_package_python_files(package_roots: Dict[str, Path]) -> List[Path]:
 
 def _collect_private_symbol_access_issues(
     root: Path,
-    package_roots: Dict[str, Path],
+    package_roots: dict[str, Path],
     targets: Sequence[Path],
-) -> List[str]:
+) -> list[str]:
     issues = []
     ownership = _PackageOwnership(package_roots)
     for path in targets:
@@ -235,8 +231,8 @@ def _collect_private_symbol_access_issues(
 def _external_import_aliases(
     tree: ast.Module,
     importer: str,
-    package_roots: Dict[str, Path],
-) -> Dict[str, str]:
+    package_roots: dict[str, Path],
+) -> dict[str, str]:
     aliases = {}
     for node in tree.body:
         if isinstance(node, ast.Import):
@@ -259,8 +255,8 @@ def _external_import_aliases(
 
 def _private_attribute_accesses(
     tree: ast.Module,
-    imported_aliases: Dict[str, str],
-) -> List[Tuple[int, str, str]]:
+    imported_aliases: dict[str, str],
+) -> list[tuple[int, str, str]]:
     issues = []
     for node in ast.walk(tree):
         if not isinstance(node, ast.Attribute):
@@ -280,13 +276,13 @@ def _is_private_name(name: str) -> bool:
     return name.startswith('_') and not name.startswith('__')
 
 
-def _module_owner(module_name: str, package_roots: Dict[str, Path]) -> Optional[str]:
+def _module_owner(module_name: str, package_roots: dict[str, Path]) -> str | None:
     head = str(module_name or '').split('.', 1)[0]
     return head if head in package_roots else None
 
 
 class _PackageOwnership:
-    def __init__(self, package_roots: Dict[str, Path]) -> None:
+    def __init__(self, package_roots: dict[str, Path]) -> None:
         """Build a longest-prefix package ownership index."""
         self._roots = tuple(
             sorted(
@@ -298,9 +294,9 @@ class _PackageOwnership:
                 reverse=True,
             )
         )
-        self._owner_by_path: Dict[str, Optional[str]] = {}
+        self._owner_by_path: dict[str, str | None] = {}
 
-    def owner(self, path: Path) -> Optional[str]:
+    def owner(self, path: Path) -> str | None:
         """Return the package owner for one path."""
         path_text = _path_text(path)
         if path_text in self._owner_by_path:
@@ -309,7 +305,7 @@ class _PackageOwnership:
         self._owner_by_path[path_text] = owner
         return owner
 
-    def _resolve_owner(self, path_text: str) -> Optional[str]:
+    def _resolve_owner(self, path_text: str) -> str | None:
         for module_name, module_root in self._roots:
             if path_text == module_root or path_text.startswith(module_root + '/'):
                 return module_name
@@ -320,7 +316,7 @@ def _path_text(path: Path) -> str:
     return path.as_posix() if path.is_absolute() else path.resolve().as_posix()
 
 
-def _owning_package(path: Path, package_roots: Dict[str, Path]) -> Optional[str]:
+def _owning_package(path: Path, package_roots: dict[str, Path]) -> str | None:
     return _PackageOwnership(package_roots).owner(path)
 
 

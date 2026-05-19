@@ -10,10 +10,8 @@ execution, provider persistence, rollback, or mutation.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
 from typing import cast
 
 from di_effect_contracts.repo.transitions.runtime.context.workcells import build_transition_workcell
@@ -144,7 +142,7 @@ def run_transition_profile_path(
     )
 
 
-def transition_run_summary_lines(payload: Mapping[str, object]) -> Tuple[str, ...]:
+def transition_run_summary_lines(payload: Mapping[str, object]) -> tuple[str, ...]:
     """Return compact human-readable controlled run lines."""
     selected = _mapping(payload.get('selected'))
     run = _mapping(payload.get('run'))
@@ -249,7 +247,7 @@ def transition_context_capsule(payload: Mapping[str, object]) -> Mapping[str, ob
 
 def transition_context_capsule_summary_lines(
     payload: Mapping[str, object],
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     """Return compact human-readable transition capsule lines."""
     capsule = transition_context_capsule(payload)
     provider_membrane = _mapping(capsule.get('provider_membrane'))
@@ -310,8 +308,8 @@ def _run_payload(
     *,
     plan_payload: Mapping[str, object],
     execution: Mapping[str, object],
-    run: Optional[TransitionRun],
-    outcome: Optional[TransitionOutcome],
+    run: TransitionRun | None,
+    outcome: TransitionOutcome | None,
     status: str,
     runtime_result: Mapping[str, object],
 ) -> Mapping[str, object]:
@@ -358,7 +356,7 @@ def _run_payload(
     return payload
 
 
-def _run_record(run: Optional[TransitionRun]) -> Mapping[str, object]:
+def _run_record(run: TransitionRun | None) -> Mapping[str, object]:
     if run is None:
         return {}
     return {
@@ -373,7 +371,7 @@ def _run_record(run: Optional[TransitionRun]) -> Mapping[str, object]:
     }
 
 
-def _outcome_record(outcome: Optional[TransitionOutcome]) -> Mapping[str, object]:
+def _outcome_record(outcome: TransitionOutcome | None) -> Mapping[str, object]:
     if outcome is None:
         return {}
     return {
@@ -388,8 +386,8 @@ def _outcome_record(outcome: Optional[TransitionOutcome]) -> Mapping[str, object
 def _transition_workcell_record(
     *,
     execution: Mapping[str, object],
-    run: Optional[TransitionRun],
-    outcome: Optional[TransitionOutcome],
+    run: TransitionRun | None,
+    outcome: TransitionOutcome | None,
 ) -> Mapping[str, object]:
     plan = getattr(run, 'plan', None)
     if plan is None:
@@ -421,8 +419,8 @@ def _side_effect_metadata(*, execution: Mapping[str, object]) -> Mapping[str, ob
 def _runtime_posture(
     *,
     execution: Mapping[str, object],
-    run: Optional[TransitionRun],
-    outcome: Optional[TransitionOutcome],
+    run: TransitionRun | None,
+    outcome: TransitionOutcome | None,
 ) -> Mapping[str, object]:
     flags = _actual_side_effects(run=run, outcome=outcome)
     return {
@@ -450,8 +448,8 @@ def _runtime_posture(
 
 def _actual_side_effects(
     *,
-    run: Optional[TransitionRun],
-    outcome: Optional[TransitionOutcome],
+    run: TransitionRun | None,
+    outcome: TransitionOutcome | None,
 ) -> Mapping[str, bool]:
     run_metadata = _object_metadata(run)
     outcome_metadata = _object_metadata(outcome)
@@ -507,7 +505,7 @@ def _local_runtime_payload(runtime_result: Mapping[str, object]) -> Mapping[str,
     }
 
 
-def _evidence_record(evidence: Optional[EvidenceBundle]) -> Mapping[str, object]:
+def _evidence_record(evidence: EvidenceBundle | None) -> Mapping[str, object]:
     if evidence is None:
         return {}
     return {
@@ -593,7 +591,7 @@ def _mapping(value: object) -> Mapping[str, object]:
     return {}
 
 
-def _sequence(value: object) -> Tuple[object, ...]:
+def _sequence(value: object) -> tuple[object, ...]:
     if isinstance(value, (list, tuple)):
         return tuple(value)
     return ()

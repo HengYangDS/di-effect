@@ -12,10 +12,7 @@ Boundary: Temporal admin subprocess execution only; CLI binding and scheduling s
 import os
 import subprocess
 import sys
-from typing import Dict
-from typing import List
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Sequence
 
 from di_effect_governance.runtime.temporal.namespace import CANONICAL_NAMESPACE
 from di_effect_governance.runtime.temporal.namespace import evaluate_namespace_policy
@@ -131,7 +128,7 @@ def create_namespace_from_env(args: object) -> int:
 # ============================================================================
 
 
-def _setup_postgres_config(args: object) -> Dict[str, str]:
+def _setup_postgres_config(args: object) -> dict[str, str]:
     return {
         'plugin': _arg_text(
             args, 'plugin', env_names=('TEMPORAL_SQL_PLUGIN',), default=DEFAULT_SQL_PLUGIN
@@ -172,7 +169,7 @@ def _setup_postgres_config(args: object) -> Dict[str, str]:
     }
 
 
-def _build_setup_postgres_commands(config: Dict[str, str]) -> Tuple[Tuple[str, List[str]], ...]:
+def _build_setup_postgres_commands(config: dict[str, str]) -> tuple[tuple[str, list[str]], ...]:
     temporal_schema_dir = config['schema_root'].rstrip('/') + '/temporal/versioned'
     visibility_schema_dir = config['schema_root'].rstrip('/') + '/visibility/versioned'
     return (
@@ -223,7 +220,7 @@ def _build_setup_postgres_commands(config: Dict[str, str]) -> Tuple[Tuple[str, L
     )
 
 
-def _sql_tool_base(config: Dict[str, str]) -> List[str]:
+def _sql_tool_base(config: dict[str, str]) -> list[str]:
     command = [
         'temporal-sql-tool',
         '--plugin',
@@ -241,7 +238,7 @@ def _sql_tool_base(config: Dict[str, str]) -> List[str]:
     return command
 
 
-def _build_namespace_describe_command(*, address: str, namespace: str) -> List[str]:
+def _build_namespace_describe_command(*, address: str, namespace: str) -> list[str]:
     return [
         'temporal',
         '--address',
@@ -262,7 +259,7 @@ def _build_namespace_create_command(
     description: str,
     owner_email: str,
     data: str,
-) -> List[str]:
+) -> list[str]:
     command = [
         'temporal',
         '--address',
@@ -285,7 +282,7 @@ def _build_namespace_create_command(
 
 
 def _run_admin_commands(
-    commands: Sequence[Tuple[str, Sequence[str]]],
+    commands: Sequence[tuple[str, Sequence[str]]],
     *,
     timeout_seconds: int,
     success_message: str,
@@ -328,14 +325,14 @@ def _process_failure(exit_code: int, stderr: str) -> subprocess.CompletedProcess
     return subprocess.CompletedProcess((), int(exit_code), '', str(stderr or ''))
 
 
-def _emit_admin_dry_run(title: str, commands: Sequence[Tuple[str, Sequence[str]]]) -> None:
+def _emit_admin_dry_run(title: str, commands: Sequence[tuple[str, Sequence[str]]]) -> None:
     emit_line(f'{title}: dry-run')
     for label, command in commands:
         emit_line('- {}: {}'.format(label, ' '.join(_redact_command(command))))
 
 
-def _redact_command(command: Sequence[str]) -> List[str]:
-    redacted: List[str] = []
+def _redact_command(command: Sequence[str]) -> list[str]:
+    redacted: list[str] = []
     skip_next = False
     for token in command:
         text = str(token)

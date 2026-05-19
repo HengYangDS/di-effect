@@ -9,13 +9,9 @@ Boundary: token classification only; no report emission, root resolution, or che
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
-from typing import Union
+from collections.abc import Callable
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 from di_effect_tooling.cli.runtime_support.parsing.changed_scope import ChangedScopeCliArgs
 from di_effect_tooling.cli.runtime_support.parsing.compact import CompactCliArgs
@@ -38,17 +34,17 @@ _CHANGED_SCOPE_VALUE_OPTIONS = {'--base': 'base', '--head': 'head'}
 def parse_compact_cli_args(
     tokens: Sequence[str],
     *,
-    flag_options: Optional[Mapping[str, Tuple[str, object]]] = None,
-    value_options: Optional[Mapping[str, str]] = None,
-    append_value_options: Optional[Mapping[str, str]] = None,
-    defaults: Optional[Mapping[str, object]] = None,
+    flag_options: Mapping[str, tuple[str, object]] | None = None,
+    value_options: Mapping[str, str] | None = None,
+    append_value_options: Mapping[str, str] | None = None,
+    defaults: Mapping[str, object] | None = None,
     allow_positionals: bool = False,
     missing_value_message: str = 'missing value for option: {option}',
     unsupported_option_message: str = 'unsupported option: {option}',
     unexpected_argument_message: str = 'unexpected argument: {argument}',
 ) -> CompactCliArgs:
     """Parse one compact CLI token stream into values, positionals, help, or error."""
-    values: Dict[str, object] = dict(defaults or {})
+    values: dict[str, object] = dict(defaults or {})
     positionals = []
     flags = dict(flag_options or {})
     options = dict(value_options or {})
@@ -106,19 +102,19 @@ def parse_compact_cli_args(
 def parse_changed_scope_cli_args(
     tokens: Sequence[str],
     *,
-    flag_options: Optional[Mapping[str, Tuple[str, object]]] = None,
-    value_options: Optional[Mapping[str, str]] = None,
-    append_value_options: Optional[Mapping[str, str]] = None,
-    defaults: Optional[Mapping[str, object]] = None,
+    flag_options: Mapping[str, tuple[str, object]] | None = None,
+    value_options: Mapping[str, str] | None = None,
+    append_value_options: Mapping[str, str] | None = None,
+    defaults: Mapping[str, object] | None = None,
     allow_positionals: bool = True,
     missing_value_message: str = 'missing value for option: {option}',
     unsupported_option_message: str = 'unsupported option: {option}',
     unexpected_argument_message: str = 'unexpected argument: {argument}',
 ) -> ChangedScopeCliArgs:
     """Parse the standard changed-scope CLI shape plus optional command-owned options."""
-    flags: Dict[str, Tuple[str, object]] = dict(_CHANGED_SCOPE_FLAG_OPTIONS)
+    flags: dict[str, tuple[str, object]] = dict(_CHANGED_SCOPE_FLAG_OPTIONS)
     flags.update(flag_options or {})
-    values: Dict[str, str] = dict(_CHANGED_SCOPE_VALUE_OPTIONS)
+    values: dict[str, str] = dict(_CHANGED_SCOPE_VALUE_OPTIONS)
     values.update(value_options or {})
     parsed = parse_compact_cli_args(
         tokens,
@@ -150,12 +146,12 @@ def parse_changed_scope_cli_args(
 def parse_compact_cli_args_with_integer_options(
     tokens: Sequence[str],
     *,
-    flag_options: Optional[Mapping[str, Tuple[str, object]]] = None,
-    value_options: Optional[Mapping[str, str]] = None,
-    integer_value_options: Optional[Mapping[str, str]] = None,
-    defaults: Optional[Mapping[str, object]] = None,
+    flag_options: Mapping[str, tuple[str, object]] | None = None,
+    value_options: Mapping[str, str] | None = None,
+    integer_value_options: Mapping[str, str] | None = None,
+    defaults: Mapping[str, object] | None = None,
     allow_positionals: bool = False,
-) -> Union[str, CompactCliArgsWithIntegerOptions]:
+) -> str | CompactCliArgsWithIntegerOptions:
     """Parse compact args and normalize configured integer value options."""
     parsed = parse_compact_cli_args(
         tokens,
@@ -182,9 +178,9 @@ def parse_compact_cli_args_with_integer_options(
 def parse_integer_option_values(
     values: Mapping[str, object],
     option_destinations: Mapping[str, str],
-) -> Union[str, Dict[str, int]]:
+) -> str | dict[str, int]:
     """Parse integer CLI option values keyed by option spelling and value destination."""
-    parsed: Dict[str, int] = {}
+    parsed: dict[str, int] = {}
     for option, destination in option_destinations.items():
         if destination not in values or values[destination] is None:
             continue
@@ -198,13 +194,13 @@ def parse_integer_option_values(
 
 def compact_namespace_parser(
     *,
-    flag_options: Optional[Mapping[str, Tuple[str, object]]] = None,
-    value_options: Optional[Mapping[str, str]] = None,
-    append_value_options: Optional[Mapping[str, str]] = None,
-    defaults: Optional[Mapping[str, object]] = None,
+    flag_options: Mapping[str, tuple[str, object]] | None = None,
+    value_options: Mapping[str, str] | None = None,
+    append_value_options: Mapping[str, str] | None = None,
+    defaults: Mapping[str, object] | None = None,
     allow_positionals: bool = False,
-    positional_name: Optional[str] = None,
-    value_converters: Optional[Mapping[str, Callable[[object], object]]] = None,
+    positional_name: str | None = None,
+    value_converters: Mapping[str, Callable[[object], object]] | None = None,
 ) -> Callable[[Sequence[str]], object]:
     """Build a compact parser that projects values into ``RuntimeNamespace``."""
 
@@ -239,20 +235,20 @@ def compact_namespace_parser(
 
 
 def _parse_error(
-    values: Dict[str, object],
+    values: dict[str, object],
     positionals: Sequence[str],
     error: str,
 ) -> CompactCliArgs:
     return CompactCliArgs(values=values, positionals=positionals, error=error)
 
 
-def _optional_str(value: object) -> Optional[str]:
+def _optional_str(value: object) -> str | None:
     if value is None:
         return None
     return str(value)
 
 
-def _value_sequence(value: object) -> Tuple[object, ...]:
+def _value_sequence(value: object) -> tuple[object, ...]:
     if value is None:
         return ()
     if isinstance(value, tuple):

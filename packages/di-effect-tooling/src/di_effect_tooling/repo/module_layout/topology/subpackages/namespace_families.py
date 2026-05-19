@@ -9,12 +9,8 @@ Boundary: Pure filesystem and naming analysis plus finding rendering over resolv
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Sequence
-from typing import Set
-from typing import Tuple
 
 from di_effect_stdlib.io.paths import stable_paths
 from di_effect_tooling.repo.module_layout.topology.subpackages.policy import _family_contexts
@@ -35,8 +31,8 @@ from di_effect_tooling.repo.module_layout.topology.targets.selection import _pat
 
 
 def append_namespace_family_findings(
-    offenders: List[Tuple[Path, List[str]]],
-    warnings: List[Tuple[Path, List[str]]],
+    offenders: list[tuple[Path, list[str]]],
+    warnings: list[tuple[Path, list[str]]],
     *,
     root: Path,
     paths: Sequence[Path],
@@ -46,7 +42,7 @@ def append_namespace_family_findings(
 ) -> None:
     """Append namespace-family findings to the result buffers."""
     inspected = {path.resolve() for path in paths}
-    seen: Set[Tuple[str, str, Tuple[str, ...]]] = set()
+    seen: set[tuple[str, str, tuple[str, ...]]] = set()
     for prefix, members in candidate_namespace_families(root, paths, policy, config):
         if targeted and not inspected.intersection(members):
             continue
@@ -73,13 +69,13 @@ def candidate_namespace_families(
     seed_paths: Sequence[Path],
     policy: dict,
     config: dict,
-) -> List[Tuple[str, Tuple[Path, ...]]]:
+) -> list[tuple[str, tuple[Path, ...]]]:
     """Return namespace families for the directories touched by the current scan."""
     contexts = _family_contexts(config)
     prefix_tokens = _min_prefix_tokens(config)
     family_size = _min_family_size(config)
-    families: List[Tuple[str, Tuple[Path, ...]]] = []
-    seen_directories: Set[Path] = set()
+    families: list[tuple[str, tuple[Path, ...]]] = []
+    seen_directories: set[Path] = set()
     for seed in seed_paths:
         directory = seed.resolve().parent
         if directory in seen_directories:
@@ -128,9 +124,9 @@ def namespace_family_message(prefix: str, members: Sequence[Path], *, root: Path
     )
 
 
-def namespace_family_target_layout(prefix: str, members: Sequence[Path]) -> Tuple[str, ...]:
+def namespace_family_target_layout(prefix: str, members: Sequence[Path]) -> tuple[str, ...]:
     """Return deterministic target module paths for one namespace family."""
-    layout: List[str] = []
+    layout: list[str] = []
     for path in stable_paths(members):
         target_name = _namespace_family_target_name(prefix, path.stem)
         layout.append(f'{prefix}/{target_name}.py')
@@ -147,7 +143,7 @@ def _directory_namespace_families(
     *,
     min_prefix_tokens_value: int,
     min_family_size_value: int,
-) -> List[Tuple[str, Tuple[Path, ...]]]:
+) -> list[tuple[str, tuple[Path, ...]]]:
     qualifying = _qualifying_namespace_families(
         paths,
         min_prefix_tokens_value=min_prefix_tokens_value,
@@ -174,16 +170,16 @@ def _qualifying_namespace_families(
     *,
     min_prefix_tokens_value: int,
     min_family_size_value: int,
-) -> Dict[str, Tuple[Path, ...]]:
+) -> dict[str, tuple[Path, ...]]:
     stem_to_path = {path.stem: path for path in paths}
-    prefix_members: Dict[str, Set[Path]] = {}
+    prefix_members: dict[str, set[Path]] = {}
     for path in paths:
         parts = path.stem.split('_')
         for width in range(min_prefix_tokens_value, len(parts)):
             prefix = '_'.join(parts[:width])
             members = prefix_members.setdefault(prefix, set())
             members.add(path)
-    qualifying: Dict[str, Tuple[Path, ...]] = {}
+    qualifying: dict[str, tuple[Path, ...]] = {}
     for prefix, members in prefix_members.items():
         family_members = _family_members(prefix, members, stem_to_path)
         if len(family_members) >= min_family_size_value:
@@ -193,9 +189,9 @@ def _qualifying_namespace_families(
 
 def _family_members(
     prefix: str,
-    members: Set[Path],
-    stem_to_path: Dict[str, Path],
-) -> Set[Path]:
+    members: set[Path],
+    stem_to_path: dict[str, Path],
+) -> set[Path]:
     family_members = set(members)
     base_path = stem_to_path.get(prefix)
     if base_path is not None:
@@ -205,8 +201,8 @@ def _family_members(
 
 def _redundant_namespace_family(
     prefix: str,
-    members: Tuple[Path, ...],
-    qualifying: Dict[str, Tuple[Path, ...]],
+    members: tuple[Path, ...],
+    qualifying: dict[str, tuple[Path, ...]],
 ) -> bool:
     for other_prefix, other_members in qualifying.items():
         if other_prefix == prefix:

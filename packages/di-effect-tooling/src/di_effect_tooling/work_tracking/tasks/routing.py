@@ -9,10 +9,7 @@ Boundary: Provider routing only; provider internals live in sibling modules.
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Dict
-from typing import Optional
-from typing import Tuple
+from collections.abc import Callable
 from typing import cast
 
 import di_effect_tooling.work_tracking.tasks.control_plane as control_plane
@@ -58,25 +55,25 @@ _OPERATION_PROVIDER_SPECS = {
 # ============================================================================
 
 
-def resolve_task_provider(provider: Optional[str] = None) -> str:
+def resolve_task_provider(provider: str | None = None) -> str:
     """Resolve task-adapter provider with policy-backed fallback."""
     token = str(provider or _TASK_PROVIDER_FALLBACK).strip().lower()
     return resolve_work_provider_name(token)
 
 
-def state_supported(provider: Optional[str] = None) -> bool:
+def state_supported(provider: str | None = None) -> bool:
     """Return whether provider supports task state loading."""
     provider_name = resolve_task_provider(provider)
     return provider_name in _STATE_PROVIDER_SPECS
 
 
-def operation_supported(provider: Optional[str] = None) -> bool:
+def operation_supported(provider: str | None = None) -> bool:
     """Return whether provider supports create/update/transition operations."""
     provider_name = resolve_task_provider(provider)
     return provider_name in _OPERATION_PROVIDER_SPECS
 
 
-def provider_capabilities(provider: Optional[str] = None) -> Dict[str, object]:
+def provider_capabilities(provider: str | None = None) -> dict[str, object]:
     """Return task-adapter capabilities for one provider."""
     provider_name = resolve_task_provider(provider)
     return {
@@ -89,7 +86,7 @@ def provider_capabilities(provider: Optional[str] = None) -> Dict[str, object]:
     }
 
 
-def load_work_item_state(provider: Optional[str] = None) -> TaskState:
+def load_work_item_state(provider: str | None = None) -> TaskState:
     """Load existing work-item state for planning and dedupe."""
     provider_name = resolve_task_provider(provider)
     _require_supported_provider(provider_name, capability='state', allowed=_TASK_STATE_PROVIDERS)
@@ -97,7 +94,7 @@ def load_work_item_state(provider: Optional[str] = None) -> TaskState:
     loader = _module_callable(module, callable_name)
     tasks, metadata = cast(TaskState, loader())
     normalized = tasks if isinstance(tasks, dict) else {}
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'provider': provider_name,
         'state_source': state_source,
         'capabilities': provider_capabilities(provider_name),
@@ -110,7 +107,7 @@ def load_work_item_state(provider: Optional[str] = None) -> TaskState:
 def create_work_item(
     payload: object,
     *,
-    provider: Optional[str] = None,
+    provider: str | None = None,
 ) -> int:
     """Create one work item through the resolved provider adapter."""
     return _run_work_item_operation(
@@ -124,7 +121,7 @@ def create_work_item(
 def update_work_item(
     payload: object,
     *,
-    provider: Optional[str] = None,
+    provider: str | None = None,
 ) -> int:
     """Update one work item through the resolved provider adapter."""
     return _run_work_item_operation(
@@ -138,7 +135,7 @@ def update_work_item(
 def transition_work_item(
     payload: object,
     *,
-    provider: Optional[str] = None,
+    provider: str | None = None,
 ) -> int:
     """Transition one work item through the resolved provider adapter."""
     return _run_work_item_operation(
@@ -157,7 +154,7 @@ def transition_work_item(
 def _run_work_item_operation(
     payload: object,
     *,
-    provider: Optional[str],
+    provider: str | None,
     capability: str,
     operation: str,
 ) -> int:
@@ -187,7 +184,7 @@ def _require_supported_provider(
     provider_name: str,
     *,
     capability: str,
-    allowed: Tuple[str, ...],
+    allowed: tuple[str, ...],
 ) -> None:
     if provider_name in allowed:
         return
@@ -198,7 +195,7 @@ def _unsupported_provider_error(
     provider_name: str,
     *,
     capability: str,
-    allowed: Tuple[str, ...],
+    allowed: tuple[str, ...],
 ) -> ConfigError:
     return ConfigError(
         'Unsupported work provider for task adapter capability',

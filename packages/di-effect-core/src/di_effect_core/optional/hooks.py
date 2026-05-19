@@ -9,8 +9,6 @@ Boundary: No optional import logic lives here.
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 from di_effect_core.events.payloads import optional_event
 from di_effect_core.hooks.core import build_hook_context
 from di_effect_core.hooks.core import get_global_hooks
@@ -24,9 +22,9 @@ from di_effect_core.optional.core import optional
 
 def optional_with_hooks(
     name: str,
-    spec: Optional[str] = None,
+    spec: str | None = None,
     *,
-    import_path: Optional[str] = None,
+    import_path: str | None = None,
 ) -> object:
     """Create an optional proxy that emits hook events on resolution."""
 

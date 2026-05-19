@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
 
 from di_effect_data.io.spec.database.dolphindb.sink import dolphindb_sink
 from di_effect_data.io.spec.file import file_sink
@@ -30,7 +29,7 @@ from examples.solutions.data_platform._shared._run_context import build_run_cont
 # Types and Constants
 # ============================================================================
 
-RUN_CONTEXT: Dict[str, str] = {
+RUN_CONTEXT: dict[str, str] = {
     'trade_date': '2026-01-02',
     'run_id': 'run_2026-01-02_binlog',
     'frequency': '1d',

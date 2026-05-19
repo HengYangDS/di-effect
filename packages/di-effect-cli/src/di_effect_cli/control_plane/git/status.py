@@ -9,10 +9,6 @@ Boundary: Uses git_run(); no higher-level policy enforcement.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Optional
-
 from di_effect_cli.control_plane.git.run import git_run
 from di_effect_cli.control_plane.io.files import normalize_file_entry
 from di_effect_tooling.process.commands.results.access import command_ok
@@ -29,7 +25,7 @@ _MIN_ENTRY_PARTS = 3
 # ============================================================================
 
 
-def git_status_entries(*, cwd: Optional[object] = None) -> List[Dict[str, object]]:
+def git_status_entries(*, cwd: object | None = None) -> list[dict[str, object]]:
     """Return parsed git status entries for the repo."""
     result = git_run(['status', '--porcelain', '-z'], cwd=cwd)
     if result is None or not command_ok(result):
@@ -37,7 +33,7 @@ def git_status_entries(*, cwd: Optional[object] = None) -> List[Dict[str, object
     data = command_stdout(result)
     if not data:
         return []
-    entries: List[Dict[str, object]] = []
+    entries: list[dict[str, object]] = []
     parts = data.split('\x00')
     idx = 0
     while idx < len(parts):
@@ -73,10 +69,10 @@ def git_status_entries(*, cwd: Optional[object] = None) -> List[Dict[str, object
     return entries
 
 
-def git_status_files(*, cwd: Optional[object] = None) -> List[str]:
+def git_status_files(*, cwd: object | None = None) -> list[str]:
     """Return unique file paths from git status."""
     entries = git_status_entries(cwd=cwd)
-    files: List[str] = []
+    files: list[str] = []
     seen = set()
     for entry in entries:
         path = str(entry.get('path') or '').strip()
@@ -88,10 +84,10 @@ def git_status_files(*, cwd: Optional[object] = None) -> List[str]:
 
 
 def git_is_clean(
-    entries: Optional[List[Dict[str, object]]] = None,
+    entries: list[dict[str, object]] | None = None,
     *,
     allow_untracked: bool = False,
-    cwd: Optional[object] = None,
+    cwd: object | None = None,
 ) -> bool:
     """Return True when git status has no changes."""
     if entries is None:
@@ -103,7 +99,7 @@ def git_is_clean(
     return True
 
 
-def git_has_staged_changes(*, cwd: Optional[object] = None) -> bool:
+def git_has_staged_changes(*, cwd: object | None = None) -> bool:
     """Return True when the git index has staged changes."""
     result = git_run(['diff', '--cached', '--name-only', '-z'], cwd=cwd)
     if result is None or not command_ok(result):

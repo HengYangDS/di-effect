@@ -11,10 +11,7 @@ Boundary: Pure parsing and policy logic only; no subprocess or network access.
 
 import json
 import re
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Tuple
+from collections.abc import Mapping
 from typing import cast
 
 # ============================================================================
@@ -32,7 +29,7 @@ _ANSI_ESCAPE_RE = re.compile(r'\x1B\[[0-?]*[ -/]*[@-~]')
 
 def evaluate_namespace_policy(
     *, temporal_namespace: str, allow_noncanonical: bool
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Evaluate namespace governance policy for runtime actions."""
     namespace = str(temporal_namespace or '').strip() or CANONICAL_NAMESPACE
     violated = bool(namespace != CANONICAL_NAMESPACE and not bool(allow_noncanonical))
@@ -44,7 +41,7 @@ def evaluate_namespace_policy(
     }
 
 
-def parse_schedule_list_ids(raw_stdout: str) -> List[str]:
+def parse_schedule_list_ids(raw_stdout: str) -> list[str]:
     """Parse schedule IDs from Temporal CLI schedule-list output."""
     text = str(raw_stdout or '').strip()
     if not text:
@@ -60,7 +57,7 @@ def parse_schedule_list_ids(raw_stdout: str) -> List[str]:
     return _parse_schedule_ids_from_table(text)
 
 
-def parse_open_workflow_ids_json(raw_stdout: str) -> List[str]:
+def parse_open_workflow_ids_json(raw_stdout: str) -> list[str]:
     """Parse workflow IDs from Temporal CLI workflow-list JSON output."""
     text = str(raw_stdout or '').strip()
     if not text:
@@ -87,9 +84,9 @@ def _decode_json(text: str) -> object:
         return None
 
 
-def _parse_schedule_ids_from_table(text: str) -> List[str]:
+def _parse_schedule_ids_from_table(text: str) -> list[str]:
     """Parse schedule IDs from Temporal CLI table output."""
-    ids: List[str] = []
+    ids: list[str] = []
     for raw_line in text.splitlines():
         token = _schedule_table_token(raw_line)
         if token and token not in ids:
@@ -115,14 +112,14 @@ def _schedule_table_token(raw_line: str) -> str:
     return token
 
 
-def _collect_temporal_ids(payload: object, *, keys: Tuple[str, ...]) -> List[str]:
+def _collect_temporal_ids(payload: object, *, keys: tuple[str, ...]) -> list[str]:
     """Collect Temporal identifiers from nested JSON while preserving order."""
-    ids: List[str] = []
+    ids: list[str] = []
     _collect_temporal_ids_into(payload, keys=keys, ids=ids)
     return ids
 
 
-def _collect_temporal_ids_into(payload: object, *, keys: Tuple[str, ...], ids: List[str]) -> None:
+def _collect_temporal_ids_into(payload: object, *, keys: tuple[str, ...], ids: list[str]) -> None:
     """Append Temporal identifiers from one nested payload."""
     if isinstance(payload, dict):
         payload_mapping = cast(Mapping[str, object], payload)

@@ -6,7 +6,6 @@
 
 from pathlib import Path
 from subprocess import CompletedProcess
-from typing import List
 from unittest.mock import patch
 
 import pytest
@@ -52,9 +51,9 @@ def test_promote_release_branch_rejects_non_ancestor_release(tmp_path: Path) -> 
 
 
 def test_push_updated_refs_deduplicates_before_push(tmp_path: Path) -> None:
-    calls: List[List[str]] = []
+    calls: list[list[str]] = []
 
-    def _fake_run_git(_root: Path, args: List[str], *, capture_output: bool) -> CompletedProcess:
+    def _fake_run_git(_root: Path, args: list[str], *, capture_output: bool) -> CompletedProcess:
         assert capture_output is True
         calls.append(list(args))
         return _completed()
@@ -70,11 +69,15 @@ def test_push_updated_refs_deduplicates_before_push(tmp_path: Path) -> None:
 
 
 def test_release_branch_name_rejects_blank_policy_token() -> None:
-    with patch.object(module, 'BRANCH_PROMOTION_RELEASE_BRANCHES', ('blank',)), patch.object(
-        module,
-        'normalize_branch_name',
-        return_value='   ',
-    ), pytest.raises(RuntimeError, match='resolved to empty'):
+    with (
+        patch.object(module, 'BRANCH_PROMOTION_RELEASE_BRANCHES', ('blank',)),
+        patch.object(
+            module,
+            'normalize_branch_name',
+            return_value='   ',
+        ),
+        pytest.raises(RuntimeError, match='resolved to empty'),
+    ):
         module.release_branch_name()
 
 

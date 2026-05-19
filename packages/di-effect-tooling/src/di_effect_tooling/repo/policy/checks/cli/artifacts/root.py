@@ -12,8 +12,6 @@ Boundary: root-artifact collection and reporting only; policy data stays in pack
 import os
 import subprocess
 from pathlib import Path
-from typing import List
-from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
 from di_effect_tooling.cli.reporting.checks.report import emit_check_notice
@@ -79,7 +77,7 @@ def _run_root_artifact_check(_args: object) -> int:
     return main()
 
 
-def _collect_root_artifacts(root: Path) -> List[Path]:
+def _collect_root_artifacts(root: Path) -> list[Path]:
     patterns = (
         list(ROOT_ARTIFACTS)
         + list(ROOT_GLOBS)
@@ -95,7 +93,7 @@ def _collect_root_artifacts(root: Path) -> List[Path]:
     return [offenders[label] for label in sorted(offenders)]
 
 
-def _collect_tracked_ignored_paths(root: Path) -> List[Path]:
+def _collect_tracked_ignored_paths(root: Path) -> list[Path]:
     result = run_command(
         list(_TRACKED_IGNORED_GIT_ARGS),
         cwd=root,
@@ -120,11 +118,11 @@ def _is_volatile_chat_handoff(path: Path, root: Path) -> bool:
 
 
 def _auto_unstage_volatile_chat_handoffs(
-    paths: List[Path],
+    paths: list[Path],
     root: Path,
-) -> Tuple[List[Path], List[Path]]:
-    cleaned: List[Path] = []
-    remaining: List[Path] = []
+) -> tuple[list[Path], list[Path]]:
+    cleaned: list[Path] = []
+    remaining: list[Path] = []
     for path in paths:
         if not _is_volatile_chat_handoff(path, root):
             remaining.append(path)
@@ -144,7 +142,7 @@ def _auto_unstage_volatile_chat_handoffs(
     return cleaned, remaining
 
 
-def _collect_unregistered_hidden_root_dirs(root: Path) -> List[Path]:
+def _collect_unregistered_hidden_root_dirs(root: Path) -> list[Path]:
     try:
         entries = sorted(root.iterdir(), key=lambda item: item.name)
     except OSError:
@@ -182,9 +180,9 @@ def _is_locked_memory_placeholder(path: Path) -> bool:
         return False
 
 
-def _split_offenders(offenders: List[Path]) -> Tuple[List[Path], List[Path]]:
-    hard_fail: List[Path] = []
-    deferred: List[Path] = []
+def _split_offenders(offenders: list[Path]) -> tuple[list[Path], list[Path]]:
+    hard_fail: list[Path] = []
+    deferred: list[Path] = []
     for path in offenders:
         if _is_locked_memory_placeholder(path):
             deferred.append(path)
@@ -198,7 +196,7 @@ def _split_offenders(offenders: List[Path]) -> Tuple[List[Path], List[Path]]:
     return hard_fail, deferred
 
 
-def _deferred_notice(paths: List[Path], root: Path) -> str:
+def _deferred_notice(paths: list[Path], root: Path) -> str:
     labels = [path.relative_to(root).as_posix() for path in paths]
     preview = ', '.join(labels[:_NOTICE_PREVIEW_LIMIT])
     if len(labels) > _NOTICE_PREVIEW_LIMIT:
@@ -209,7 +207,7 @@ def _deferred_notice(paths: List[Path], root: Path) -> str:
     )
 
 
-def _volatile_chat_handoff_notice(paths: List[Path], root: Path) -> str:
+def _volatile_chat_handoff_notice(paths: list[Path], root: Path) -> str:
     labels = [path.relative_to(root).as_posix() for path in paths]
     preview = ', '.join(labels[:_NOTICE_PREVIEW_LIMIT])
     if len(labels) > _NOTICE_PREVIEW_LIMIT:
@@ -220,7 +218,7 @@ def _volatile_chat_handoff_notice(paths: List[Path], root: Path) -> str:
     )
 
 
-def _failure_hint(paths: List[Path], root: Path) -> str:
+def _failure_hint(paths: list[Path], root: Path) -> str:
     preserve_first = sorted(
         {
             path.relative_to(root).as_posix()
@@ -241,7 +239,7 @@ def _failure_hint(paths: List[Path], root: Path) -> str:
     return 'use var/ and RUN-51 to clean root artifacts'
 
 
-def _tracked_ignored_hint(paths: List[Path], root: Path) -> str:
+def _tracked_ignored_hint(paths: list[Path], root: Path) -> str:
     labels = {path.relative_to(root).as_posix() for path in paths}
     if any(label == 'var' or label.startswith('var/') or '/var/' in label for label in labels):
         return (
@@ -257,10 +255,10 @@ def _tracked_ignored_hint(paths: List[Path], root: Path) -> str:
 
 
 def _render_failure_issues(
-    root_artifacts: List[Path],
-    tracked_ignored: List[Path],
+    root_artifacts: list[Path],
+    tracked_ignored: list[Path],
     root: Path,
-) -> List[str]:
+) -> list[str]:
     issues = [path.relative_to(root).as_posix() for path in root_artifacts]
     issues.extend(
         f'tracked-under-ignored: {path.relative_to(root).as_posix()}' for path in tracked_ignored
@@ -269,8 +267,8 @@ def _render_failure_issues(
 
 
 def _combined_failure_hint(
-    root_artifacts: List[Path],
-    tracked_ignored: List[Path],
+    root_artifacts: list[Path],
+    tracked_ignored: list[Path],
     root: Path,
 ) -> str:
     hints = []
@@ -281,7 +279,7 @@ def _combined_failure_hint(
     return '; '.join(hints)
 
 
-def _contains_root_uv_project_residue(paths: List[Path], root: Path) -> bool:
+def _contains_root_uv_project_residue(paths: list[Path], root: Path) -> bool:
     return any(path.relative_to(root).as_posix() in _ROOT_UV_PROJECT_RESIDUE for path in paths)
 
 
@@ -296,7 +294,7 @@ def _root_uv_project_residue_hint(root: Path) -> str:
     )
 
 
-def _root_uv_command_policy(root: Path) -> Tuple[Tuple[str, ...], Tuple[str, ...]]:
+def _root_uv_command_policy(root: Path) -> tuple[tuple[str, ...], tuple[str, ...]]:
     try:
         contract = load_host_env_contract(root)
     except (OSError, RuntimeError, TypeError, ValueError):
@@ -310,7 +308,7 @@ def _root_uv_command_policy(root: Path) -> Tuple[Tuple[str, ...], Tuple[str, ...
     )
 
 
-def _format_command_list(commands: Tuple[str, ...]) -> str:
+def _format_command_list(commands: tuple[str, ...]) -> str:
     return ', '.join(f'`{command}`' for command in commands)
 
 

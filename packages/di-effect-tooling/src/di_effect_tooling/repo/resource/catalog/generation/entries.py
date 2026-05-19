@@ -9,12 +9,8 @@ Boundary: per-pack resource entry semantics only; multi-pack duplicate/version c
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_core.runtime.fingerprints.filesystem import file_content_digest
 from di_effect_stdlib.resources.paths import DDB_EXTENSION
@@ -42,10 +38,10 @@ from di_effect_tooling.repo.resource.packs.payloads import load_pack_metadata_pa
 # ============================================================================
 
 
-def collect_pack_entries(pack: PackSpec) -> Tuple[List[dict], List[str]]:
+def collect_pack_entries(pack: PackSpec) -> tuple[list[dict], list[str]]:
     """Collect registry entries for one pack."""
-    entries: List[dict] = []
-    errors: List[str] = []
+    entries: list[dict] = []
+    errors: list[str] = []
     metadata = load_pack_metadata_payload(pack.root_path)
     overrides, override_errors = extract_catalog_metadata_overrides(metadata)
     errors.extend(f'{pack.name}: {message}' for message in override_errors)
@@ -85,7 +81,7 @@ def _compute_cid(path: Path) -> str:
     return f'sha256:{digest}'
 
 
-def _split_name_version(raw: str) -> Tuple[str, Optional[str]]:
+def _split_name_version(raw: str) -> tuple[str, str | None]:
     if '@' not in raw:
         return raw, None
     name, version = raw.rsplit('@', 1)
@@ -102,8 +98,8 @@ def _build_uri(
     scope: str,
     name: str,
     domain: Iterable[str] = (),
-    dialect: Optional[str] = None,
-    version: Optional[str] = None,
+    dialect: str | None = None,
+    version: str | None = None,
 ) -> str:
     segments = [pack, resource_type]
     if resource_type == SQL_RESOURCE_TYPE:
@@ -115,7 +111,7 @@ def _build_uri(
     return f'res://{org}/' + '/'.join(segments) + suffix
 
 
-def _resolve_resource_segments(rel: str) -> List[str]:
+def _resolve_resource_segments(rel: str) -> list[str]:
     parts = [part for part in rel.split('/') if part]
     if not parts:
         raise ValueError(f'invalid resource path: {rel}')
@@ -124,13 +120,13 @@ def _resolve_resource_segments(rel: str) -> List[str]:
 
 def _parse_extension_segments(
     rel: str,
-    segments: List[str],
+    segments: list[str],
     *,
     min_segments: int,
     extension: str,
     resource_type: str,
     has_dialect: bool,
-) -> Tuple[Optional[str], str, List[str], str, str]:
+) -> tuple[str | None, str, list[str], str, str]:
     if len(segments) < min_segments:
         expected = 'dialect/scope/name' if has_dialect else 'scope/name'
         raise ValueError(f'{resource_type} resource path missing {expected}: {rel}')
@@ -145,7 +141,7 @@ def _parse_extension_segments(
     return dialect, scope, domain, name, version or DEFAULT_RESOURCE_VERSION
 
 
-def _parse_generic_segments(rel: str, segments: List[str]) -> Tuple[None, str, List[str], str, str]:
+def _parse_generic_segments(rel: str, segments: list[str]) -> tuple[None, str, list[str], str, str]:
     if len(segments) < GENERIC_MIN_SEGMENTS:
         raise ValueError(f'resource path missing scope/name: {rel}')
     scope = segments[1]
@@ -161,8 +157,8 @@ def _parse_generic_segments(rel: str, segments: List[str]) -> Tuple[None, str, L
 def _parse_resource_segments(
     pack: PackSpec,
     rel: str,
-    segments: List[str],
-) -> Tuple[str, Optional[str], str, List[str], str, str]:
+    segments: list[str],
+) -> tuple[str, str | None, str, list[str], str, str]:
     resource_type = segments[0].lower()
     if resource_type not in pack.types:
         raise ValueError(f'unknown resource type "{resource_type}" for {rel}')
@@ -201,12 +197,12 @@ def _build_entry_payload(
     path: Path,
     rel: str,
     resource_type: str,
-    dialect: Optional[str],
-    domain: List[str],
+    dialect: str | None,
+    domain: list[str],
     version: str,
     uri: str,
 ) -> dict:
-    entry: Dict[str, object] = {
+    entry: dict[str, object] = {
         'uri': uri,
         'cid': _compute_cid(path),
         'path': rel,
@@ -257,9 +253,9 @@ def _build_resource_entry(pack: PackSpec, path: Path) -> dict:
     )
 
 
-def _iter_pack_resource_paths(pack: PackSpec) -> Tuple[List[Path], List[str]]:
-    errors: List[str] = []
-    paths: List[Path] = []
+def _iter_pack_resource_paths(pack: PackSpec) -> tuple[list[Path], list[str]]:
+    errors: list[str] = []
+    paths: list[Path] = []
     retired_root = pack.root_path / RETIRED_PACK_LAYOUT_ROOT
     if retired_root.exists():
         return [], [f'{pack.name}: retired scripts root present: {retired_root}']

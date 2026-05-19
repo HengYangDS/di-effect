@@ -10,10 +10,8 @@ Boundary: pure in-memory scope normalization and step assembly only.
 # ============================================================================
 
 import os
-from typing import Iterable
-from typing import List
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Iterable
+from collections.abc import Sequence
 
 from di_effect_tooling.repo.paths.strings import normalize_repo_path
 from di_effect_tooling.repo.policy.model.constants import MAX_INLINE_TARGETS_LEN
@@ -27,15 +25,15 @@ from ._catalog import Step
 # ============================================================================
 
 
-def make_step(label: str, command: List[str]) -> Step:
+def make_step(label: str, command: list[str]) -> Step:
     """Return one normalized step mapping."""
     return {'label': label, 'command': command}
 
 
 def build_steps_for_scope(
     scope: Sequence[str],
-    specs: Sequence[Tuple[str, ScopeCommandBuilder]],
-) -> List[Step]:
+    specs: Sequence[tuple[str, ScopeCommandBuilder]],
+) -> list[Step]:
     """Build one ordered step list from reusable scoped command specs."""
     steps = []
     for label, command_builder in specs:
@@ -47,7 +45,7 @@ def build_chunked_steps(
     label: str,
     scope: Sequence[str],
     command_builder: ScopeCommandBuilder,
-) -> List[Step]:
+) -> list[Step]:
     """Build one or more steps for a scope, preserving path-limited semantics."""
     chunks = _iter_scope_chunks(scope)
     total = len(chunks)
@@ -93,7 +91,7 @@ def _is_windows() -> bool:
     return os.name == 'nt'
 
 
-def _iter_scope_chunks(paths: Sequence[str]) -> List[List[str]]:
+def _iter_scope_chunks(paths: Sequence[str]) -> list[list[str]]:
     items = list(paths)
     if not items:
         return [[]]
@@ -118,8 +116,8 @@ def _iter_scope_chunks(paths: Sequence[str]) -> List[List[str]]:
     return chunks
 
 
-def _normalize_scope_tokens(items: Iterable[str]) -> List[str]:
-    tokens: List[str] = []
+def _normalize_scope_tokens(items: Iterable[str]) -> list[str]:
+    tokens: list[str] = []
     for item in items:
         token = normalize_repo_path(item)
         if token:

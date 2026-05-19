@@ -5,10 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 import di_effect_tooling.repo.openspec_change.routing.snapshot.build as module
 from di_effect_tooling.repo.openspec_change.routing.entries.model import ChangeRoutingEntry
@@ -102,7 +98,7 @@ def _write_profiled_live_capability(
     )
 
 
-def _write_proposal(path: Path, modified_lines: List[str]) -> None:
+def _write_proposal(path: Path, modified_lines: list[str]) -> None:
     write_text_fixture(
         path,
         '\n'.join(
@@ -140,11 +136,11 @@ def _entry(
     state: str = 'active',
     section: str = 'Modified Capabilities',
     capability: str = 'openspec-validation',
-    normalized_capability: Optional[str] = 'openspec-validation',
-    change: Optional[str] = 'demo proof',
-    dynamic_facets: Optional[Dict[str, Tuple[str, ...]]] = None,
+    normalized_capability: str | None = 'openspec-validation',
+    change: str | None = 'demo proof',
+    dynamic_facets: dict[str, tuple[str, ...]] | None = None,
     route_resolution: str = 'direct',
-    facet_issues: Tuple[str, ...] = (),
+    facet_issues: tuple[str, ...] = (),
 ) -> ChangeRoutingEntry:
     return ChangeRoutingEntry(
         change_name=change_name,
@@ -177,7 +173,7 @@ def _accumulator(capability: str) -> module._RoutingAccumulator:
 def _signal(
     *,
     capability: str,
-    family: Optional[str],
+    family: str | None,
     total_count: int,
     active_count: int = 0,
     archived_count: int = 0,

@@ -11,14 +11,23 @@ Boundary: Parse policy file with strict validation.
 
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Dict
-from typing import Tuple
 
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_int_fields
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_path_fields
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_path_tuple_fields
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.runtime.shape import mapping_or_empty
+
+# ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    NONCANONICAL_ARTIFACT_PATHS_MARKERS: tuple[str, ...]
+    NONCANONICAL_ARTIFACT_PATHS_CACHE_ENV: str
+    NONCANONICAL_ARTIFACT_PATHS_CACHE_PATH_ENV: str
+    NONCANONICAL_ARTIFACT_PATHS_CACHE_VERSION: int
+    NONCANONICAL_ARTIFACT_PATHS_DEFAULT_CACHE_PATH: str
 
 # ============================================================================
 # Types and Constants
@@ -37,19 +46,12 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'NONCANONICAL_ARTIFACT_PATHS_DEFAULT_CACHE_PATH',
 )
 
-if TYPE_CHECKING:
-    NONCANONICAL_ARTIFACT_PATHS_MARKERS: Tuple[str, ...]
-    NONCANONICAL_ARTIFACT_PATHS_CACHE_ENV: str
-    NONCANONICAL_ARTIFACT_PATHS_CACHE_PATH_ENV: str
-    NONCANONICAL_ARTIFACT_PATHS_CACHE_VERSION: int
-    NONCANONICAL_ARTIFACT_PATHS_DEFAULT_CACHE_PATH: str
-
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _apply_payload(namespace: Dict[str, object], payload: object) -> None:
+def _apply_payload(namespace: dict[str, object], payload: object) -> None:
     module_globals = namespace
     payload_mapping = mapping_or_empty(payload)
     markers = mapping_or_empty(payload_mapping.get('markers'))

@@ -9,12 +9,10 @@ Boundary: No sink writes or connection lifecycle ownership beyond one operation.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
+from collections.abc import Mapping
+from collections.abc import Sequence
+from typing import Protocol
 from typing import cast
-
-from typing_extensions import Protocol
 
 from di_effect_adapters.database.backends.duckdb import create_duckdb_connection
 from di_effect_adapters.database.sql.builders.statements import build_select_sql
@@ -33,38 +31,6 @@ from di_effect_data.metadata.keys.resource import RESOURCE_TYPE_SQL
 from di_effect_data.metadata.keys.resource import RESOURCE_URI
 
 # ============================================================================
-# Definition Support
-# ============================================================================
-
-
-class _DuckDbCursor(Protocol):
-    """Minimal DuckDB cursor surface used by the source connector."""
-
-    rowcount: int
-    description: Optional[Sequence[Sequence[object]]]
-
-    def fetchall(self) -> Sequence[Sequence[object]]:
-        """Fetch all rows."""
-        ...
-
-
-class _DuckDbConnection(Protocol):
-    """Minimal DuckDB connection surface used by the source connector."""
-
-    def execute(self, sql: str, parameters: object = None) -> _DuckDbCursor:
-        """Execute one SQL statement and return a cursor."""
-        ...
-
-
-class _DuckDbConnectionFactory(Protocol):
-    """Callable that opens a DuckDB-compatible connection."""
-
-    def __call__(self, database: str, *, module: Optional[object] = None) -> _DuckDbConnection:
-        """Open one connection."""
-        ...
-
-
-# ============================================================================
 # Public API
 # ============================================================================
 
@@ -72,8 +38,8 @@ class _DuckDbConnectionFactory(Protocol):
 def read_duckdb_source(
     metadata: Mapping[str, object],
     *,
-    module: Optional[object] = None,
-    connection_factory: Optional[object] = None,
+    module: object | None = None,
+    connection_factory: object | None = None,
 ) -> object:
     """Read rows from a DuckDB source."""
     params = resolve_params(metadata, SOURCE_PARAMS_KEY)
@@ -107,15 +73,42 @@ def read_duckdb_source(
 # ============================================================================
 
 
+class _DuckDbCursor(Protocol):
+    """Minimal DuckDB cursor surface used by the source connector."""
+
+    rowcount: int
+    description: Sequence[Sequence[object]] | None
+
+    def fetchall(self) -> Sequence[Sequence[object]]:
+        """Fetch all rows."""
+        ...
+
+
+class _DuckDbConnection(Protocol):
+    """Minimal DuckDB connection surface used by the source connector."""
+
+    def execute(self, sql: str, parameters: object = None) -> _DuckDbCursor:
+        """Execute one SQL statement and return a cursor."""
+        ...
+
+
+class _DuckDbConnectionFactory(Protocol):
+    """Callable that opens a DuckDB-compatible connection."""
+
+    def __call__(self, database: str, *, module: object | None = None) -> _DuckDbConnection:
+        """Open one connection."""
+        ...
+
+
 def _read_duckdb_rows(
     database: str,
     *,
-    table: Optional[str],
-    sql_path: Optional[str],
+    table: str | None,
+    sql_path: str | None,
     params: Mapping[str, object],
     mode: str,
-    module: Optional[object],
-    connection_factory: Optional[object],
+    module: object | None,
+    connection_factory: object | None,
 ) -> object:
     """Read rows from one DuckDB database."""
     if not database:
@@ -149,7 +142,7 @@ def _read_duckdb_rows(
             return rowcount if isinstance(rowcount, int) else 0
         rows = cursor.fetchall()
         columns = [desc[0] for desc in cursor.description] if cursor.description else []
-        return [dict(zip(columns, row)) for row in rows]
+        return [dict(zip(columns, row, strict=False)) for row in rows]
     finally:
         closer = getattr(conn, 'close', None)
         if callable(closer):

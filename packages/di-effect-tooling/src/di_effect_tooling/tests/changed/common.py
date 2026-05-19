@@ -9,10 +9,8 @@ Boundary: path normalization and existence filtering only; selection policy stay
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Set
 
 from di_effect_tooling.repo.paths.strings import normalize_slash_path
 
@@ -26,10 +24,10 @@ def normalize_path(path: str) -> str:
     return normalize_slash_path(path)
 
 
-def unique_existing_paths(paths: Iterable[Path]) -> List[Path]:
+def unique_existing_paths(paths: Iterable[Path]) -> list[Path]:
     """Return unique existing paths while preserving their first-seen order."""
-    selected: List[Path] = []
-    seen: Set[Path] = set()
+    selected: list[Path] = []
+    seen: set[Path] = set()
     for path in paths:
         if path in seen or not path.exists():
             continue
@@ -38,9 +36,9 @@ def unique_existing_paths(paths: Iterable[Path]) -> List[Path]:
     return selected
 
 
-def prune_covered_paths(paths: Iterable[Path]) -> List[Path]:
+def prune_covered_paths(paths: Iterable[Path]) -> list[Path]:
     """Return existing paths after removing entries already covered by an ancestor."""
-    selected: List[Path] = []
+    selected: list[Path] = []
     for path in sorted(unique_existing_paths(paths), key=_path_specificity_key):
         if any(_path_is_relative_to(path, parent) for parent in selected):
             continue

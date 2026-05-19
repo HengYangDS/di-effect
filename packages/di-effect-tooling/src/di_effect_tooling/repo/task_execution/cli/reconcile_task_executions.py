@@ -11,8 +11,6 @@ Boundary: CLI parsing, summary rendering, and delegation to reconciliation helpe
 
 import sys
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -40,10 +38,10 @@ app = typer.Typer(
 @app.command()
 def run(
     ctx: typer.Context,
-    branch_names: List[str] = TASK_BRANCHES_ARGUMENT,
-    expected_primary_branch: Optional[str] = EXPECTED_PRIMARY_BRANCH_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    branch_names: list[str] = TASK_BRANCHES_ARGUMENT,
+    expected_primary_branch: str | None = EXPECTED_PRIMARY_BRANCH_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Reconcile one or more task-execution projections."""

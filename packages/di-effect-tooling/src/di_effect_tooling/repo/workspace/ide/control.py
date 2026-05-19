@@ -7,10 +7,8 @@
 import filecmp
 import shutil
 import subprocess
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
-from typing import List
-from typing import Optional
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -35,7 +33,7 @@ _TEMPLATE_DIR = Path('.config/ide/pycharm')
 _GIT_REFRESH_OK_EXIT_CODES = (0, 1)
 _LOCAL_IDE_DIR = '.idea'
 _LOCAL_GENERATED_MODULE_GLOB = 'di-effect*.iml'
-_GitRunner = Callable[[Path, List[str]], object]
+_GitRunner = Callable[[Path, list[str]], object]
 
 # ============================================================================
 # CLI
@@ -49,8 +47,8 @@ def apply_command(
     ctx: typer.Context,
     ide_dir: str = typer.Option('.idea', '--ide-dir', help='IDE settings directory to update.'),
     check: bool = check_option(help_text='Check without writing changes.'),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Apply tracked PyCharm settings to one IDE directory."""
@@ -62,8 +60,8 @@ def sync_command(
     ctx: typer.Context,
     ide_dir: str = typer.Option('.config/ide/pycharm', '--ide-dir', help='IDE settings directory.'),
     check: bool = check_option(help_text='Check without writing changes.'),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Sync or validate tracked PyCharm settings."""
@@ -79,7 +77,7 @@ def sync_ide_settings(
     *,
     check: bool = False,
     ide_dir: str = '.idea',
-    root: Optional[Path] = None,
+    root: Path | None = None,
     refresh_git_index: bool = True,
 ) -> int:
     """Sync or validate tracked PyCharm settings for one target directory."""
@@ -110,7 +108,7 @@ def _sync_template(
     ide_dir: str,
     check: bool,
     refresh_git_index: bool,
-    run_git_fn: Optional[_GitRunner] = None,
+    run_git_fn: _GitRunner | None = None,
 ) -> int:
     source = root / _TEMPLATE_DIR
     target = (root / ide_dir).resolve()
@@ -147,8 +145,8 @@ def _collect_drift(
     target: Path,
     *,
     cleanup_generated_modules: bool,
-) -> List[str]:
-    drift: List[str] = []
+) -> list[str]:
+    drift: list[str] = []
     for source_path in sorted(path for path in source.rglob('*') if path.is_file()):
         rel = source_path.relative_to(source)
         target_path = target / rel
@@ -178,7 +176,7 @@ def _is_local_ide_target(root: Path, target: Path) -> bool:
     return rel == _LOCAL_IDE_DIR
 
 
-def _generated_module_paths(target: Path) -> List[Path]:
+def _generated_module_paths(target: Path) -> list[Path]:
     if not target.is_dir():
         return []
     return sorted(path for path in target.glob(_LOCAL_GENERATED_MODULE_GLOB) if path.is_file())
@@ -192,7 +190,7 @@ def _cleanup_generated_modules(target: Path) -> None:
             continue
 
 
-def _refresh_git_index(root: Path, *, run_git_fn: Optional[_GitRunner] = None) -> None:
+def _refresh_git_index(root: Path, *, run_git_fn: _GitRunner | None = None) -> None:
     result = _run_git(root, ['update-index', '--refresh'], run_git_fn=run_git_fn)
     exit_code = command_exit_code(result)
     if exit_code in _GIT_REFRESH_OK_EXIT_CODES:
@@ -202,7 +200,7 @@ def _refresh_git_index(root: Path, *, run_git_fn: Optional[_GitRunner] = None) -
     emit_line(f'Git index refresh skipped{suffix}')
 
 
-def _run_git(root: Path, args: List[str], *, run_git_fn: Optional[_GitRunner]) -> object:
+def _run_git(root: Path, args: list[str], *, run_git_fn: _GitRunner | None) -> object:
     if run_git_fn is not None:
         return run_git_fn(root, list(args))
     return run_command(

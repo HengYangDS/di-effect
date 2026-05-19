@@ -11,8 +11,6 @@ Boundary: Source runtime only; registration and step builders live elsewhere.
 
 from collections.abc import Iterable
 from collections.abc import Mapping
-from typing import List
-from typing import Optional
 
 from di_effect_core.exceptions.resolution.optional import DependencyError
 from di_effect_data.io.streaming.kafka.config import _Metadata
@@ -29,7 +27,7 @@ from di_effect_data.io.streaming.kafka.events import build_kafka_events
 def read_kafka_source(
     metadata: _Metadata,
     *,
-    module: Optional[object] = None,
+    module: object | None = None,
 ) -> _EventList:
     """Read Kafka events using source metadata."""
     config = parse_kafka_source_config(metadata)
@@ -56,8 +54,8 @@ def read_kafka_source(
 # ============================================================================
 
 
-def _collect_messages(consumer: object, *, max_messages: int, timeout_s: float) -> List[object]:
-    messages: List[object] = []
+def _collect_messages(consumer: object, *, max_messages: int, timeout_s: float) -> list[object]:
+    messages: list[object] = []
     poll = getattr(consumer, 'poll', None)
     if callable(poll):
         timeout_ms = int(timeout_s * 1000)

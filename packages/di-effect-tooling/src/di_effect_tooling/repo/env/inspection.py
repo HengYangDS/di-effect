@@ -10,9 +10,6 @@ Boundary: inspection/parsing only; no check-entrypoint orchestration.
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Tuple
 from urllib.parse import urlparse
 
 from di_effect_stdlib.io.text import read_lines
@@ -58,7 +55,7 @@ def collect_compose_service_env_aliases(
     path: Path,
     *,
     service_name: str,
-    issues: List[str],
+    issues: list[str],
 ) -> dict:
     """Return runtime env alias mappings for one compose service."""
     rel = path.relative_to(root).as_posix()
@@ -157,7 +154,7 @@ def check_env_endpoint_port_alignment(
     return issues
 
 
-def extract_endpoint_host_port(value: str, *, endpoint_type: str) -> Optional[Tuple[str, int, str]]:
+def extract_endpoint_host_port(value: str, *, endpoint_type: str) -> tuple[str, int, str] | None:
     """Extract host/port/path from one governed endpoint string."""
     if endpoint_type == 'url':
         parsed = urlparse(value)
@@ -207,7 +204,7 @@ def _format_expected_endpoint(*, host: str, port: int, path: str) -> str:
     return f'{host}:{port}{suffix}'
 
 
-def _load_compose_payload(path: Path, *, rel: str, issues: List[str]) -> Optional[dict]:
+def _load_compose_payload(path: Path, *, rel: str, issues: list[str]) -> dict | None:
     try:
         import yaml
 
@@ -226,7 +223,7 @@ def _resolve_compose_service_environment(
     *,
     rel: str,
     service_name: str,
-    issues: List[str],
+    issues: list[str],
 ) -> object:
     services = payload.get('services')
     if not isinstance(services, dict):

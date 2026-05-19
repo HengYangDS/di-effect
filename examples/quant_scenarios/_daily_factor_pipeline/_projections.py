@@ -10,7 +10,6 @@ Boundary: scenario defaults and projection wiring only; adapter semantics stay i
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
 
 from di_effect_data.runtime.context import RunContext
 from di_effect_orchestration.platforms.airflow import build_airflow_projection_bundle
@@ -39,9 +38,9 @@ from examples.quant_scenarios._daily_factor_pipeline._orchestration import (
 
 def build_quant_daily_airflow_projection_bundle(
     *,
-    checkpoint_path: Optional[Path] = None,
-    trade_date: Optional[str] = None,
-    run_context: Optional[RunContext] = None,
+    checkpoint_path: Path | None = None,
+    trade_date: str | None = None,
+    run_context: RunContext | None = None,
 ) -> OrchestrationProjectionBundle:
     """Return Airflow projections for the quant daily scenario."""
     source = build_quant_daily_compiled_source(
@@ -55,9 +54,9 @@ def build_quant_daily_airflow_projection_bundle(
 
 def build_quant_daily_dagster_projection_bundle(
     *,
-    checkpoint_path: Optional[Path] = None,
-    trade_date: Optional[str] = None,
-    run_context: Optional[RunContext] = None,
+    checkpoint_path: Path | None = None,
+    trade_date: str | None = None,
+    run_context: RunContext | None = None,
     include_job: bool = False,
 ) -> OrchestrationProjectionBundle:
     """Return Dagster projections for the quant daily scenario."""
@@ -71,9 +70,9 @@ def build_quant_daily_dagster_projection_bundle(
 
 def build_quant_daily_prefect_projection_bundle(
     *,
-    checkpoint_path: Optional[Path] = None,
-    trade_date: Optional[str] = None,
-    run_context: Optional[RunContext] = None,
+    checkpoint_path: Path | None = None,
+    trade_date: str | None = None,
+    run_context: RunContext | None = None,
     include_flow: bool = True,
 ) -> OrchestrationProjectionBundle:
     """Return Prefect projections for the quant daily scenario."""
@@ -87,12 +86,12 @@ def build_quant_daily_prefect_projection_bundle(
 
 def build_quant_daily_dolphinscheduler_projection_bundle(
     *,
-    checkpoint_path: Optional[Path] = None,
-    trade_date: Optional[str] = None,
-    run_context: Optional[RunContext] = None,
-    base_url: Optional[str] = None,
-    project_code: Optional[str] = None,
-    token: Optional[str] = None,
+    checkpoint_path: Path | None = None,
+    trade_date: str | None = None,
+    run_context: RunContext | None = None,
+    base_url: str | None = None,
+    project_code: str | None = None,
+    token: str | None = None,
 ) -> OrchestrationProjectionBundle:
     """Return DolphinScheduler projections for the quant daily scenario."""
     source = build_quant_daily_compiled_source(

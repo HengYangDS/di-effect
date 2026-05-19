@@ -13,11 +13,9 @@ mutation.
 import argparse
 import json
 import sys
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 from typing import cast
 
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
@@ -31,39 +29,16 @@ from di_effect_tooling.repo.transition_packs.explain import explain_profile_path
 # ============================================================================
 
 TRANSITION_PROFILE_CHECK_SCHEMA_VERSION = 'di-effect.transition-profile.check.v1'
+
+# ============================================================================
+# Definition Support
+# ============================================================================
+
 _DEFAULT_COMMAND_NAME = build_command_plane_tool_text('repo.transition.profile-check')
 
 # ============================================================================
 # Public API
 # ============================================================================
-
-
-def main(
-    args: Optional[Sequence[str]] = None,
-    *,
-    command_name: str = _DEFAULT_COMMAND_NAME,
-) -> int:
-    """Run the transition profile check command."""
-    namespace = _parser(command_name).parse_args(list(args or ()))
-    try:
-        explanation = explain_profile_path(
-            Path(namespace.profile),
-            kind=namespace.kind,
-            pack_id=namespace.pack,
-        )
-    except (OSError, TypeError, ValueError) as exc:
-        _emit_error('transition profile check invalid', exc)
-        return 2
-    payload = profile_check_payload(explanation)
-    if namespace.output == 'summary':
-        sys.stdout.write('\n'.join(profile_check_summary_lines(payload)))
-        sys.stdout.write('\n')
-    else:
-        sys.stdout.write(json.dumps(payload, indent=2, sort_keys=True))
-        sys.stdout.write('\n')
-    if payload.get('status') != 'ready' and not namespace.allow_warnings:
-        return 1
-    return 0
 
 
 def profile_check_payload(explanation: Mapping[str, object]) -> Mapping[str, object]:
@@ -92,7 +67,7 @@ def profile_check_payload(explanation: Mapping[str, object]) -> Mapping[str, obj
     }
 
 
-def profile_check_summary_lines(payload: Mapping[str, object]) -> Tuple[str, ...]:
+def profile_check_summary_lines(payload: Mapping[str, object]) -> tuple[str, ...]:
     """Return compact human-readable profile check lines."""
     selected = _mapping(payload.get('selected'))
     diagnostics = _mapping(payload.get('diagnostics'))
@@ -196,7 +171,7 @@ def _capability_contract_ref(contract: Mapping[str, object]) -> Mapping[str, obj
     }
 
 
-def _tokens(value: object) -> Tuple[str, ...]:
+def _tokens(value: object) -> tuple[str, ...]:
     if value in (None, ''):
         return ()
     if isinstance(value, (list, tuple)):
@@ -205,3 +180,36 @@ def _tokens(value: object) -> Tuple[str, ...]:
     if not token:
         return ()
     return (token,)
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main(
+    args: Sequence[str] | None = None,
+    *,
+    command_name: str = _DEFAULT_COMMAND_NAME,
+) -> int:
+    """Run the transition profile check command."""
+    namespace = _parser(command_name).parse_args(list(args or ()))
+    try:
+        explanation = explain_profile_path(
+            Path(namespace.profile),
+            kind=namespace.kind,
+            pack_id=namespace.pack,
+        )
+    except (OSError, TypeError, ValueError) as exc:
+        _emit_error('transition profile check invalid', exc)
+        return 2
+    payload = profile_check_payload(explanation)
+    if namespace.output == 'summary':
+        sys.stdout.write('\n'.join(profile_check_summary_lines(payload)))
+        sys.stdout.write('\n')
+    else:
+        sys.stdout.write(json.dumps(payload, indent=2, sort_keys=True))
+        sys.stdout.write('\n')
+    if payload.get('status') != 'ready' and not namespace.allow_warnings:
+        return 1
+    return 0

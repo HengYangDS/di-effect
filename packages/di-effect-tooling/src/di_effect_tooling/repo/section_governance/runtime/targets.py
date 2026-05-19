@@ -9,12 +9,8 @@ Boundary: filesystem reads and git listing only; no mutation, process execution,
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Set
-from typing import Tuple
 
 from di_effect_tooling.cli.reporting.checks.report import emit_check_notice
 from di_effect_tooling.git.commands.changes import git_changed_files
@@ -30,7 +26,7 @@ from di_effect_tooling.repo.section_governance.model.rules import Profile
 # ============================================================================
 
 
-def resolve_candidates(root: Path, args: object) -> Tuple[List[CandidateFile], bool]:
+def resolve_candidates(root: Path, args: object) -> tuple[list[CandidateFile], bool]:
     """Resolve candidate files before policy filtering."""
     root_prefix = root.as_posix().rstrip('/')
     raw_paths = getattr(args, 'paths', None)
@@ -52,9 +48,9 @@ def resolve_candidates(root: Path, args: object) -> Tuple[List[CandidateFile], b
     return _resolve_filesystem_candidates(root, root_prefix=root_prefix), fallback_from_changed_only
 
 
-def filter_targets(candidates: Iterable[CandidateFile], policy: Policy) -> List[CandidateFile]:
+def filter_targets(candidates: Iterable[CandidateFile], policy: Policy) -> list[CandidateFile]:
     """Apply repository-wide policy target filtering."""
-    filtered: List[CandidateFile] = []
+    filtered: list[CandidateFile] = []
     seen = set()
     for candidate in candidates:
         if candidate.rel_path in seen:
@@ -79,8 +75,8 @@ def filter_targets(candidates: Iterable[CandidateFile], policy: Policy) -> List[
 def resolve_profile(
     rel_path: str,
     policy: Policy,
-    selected_profiles: Set[str],
-) -> Optional[Profile]:
+    selected_profiles: set[str],
+) -> Profile | None:
     """Resolve the best matching profile for one repository-relative path."""
     for profile in policy.profiles:
         key = profile.name.lower()
@@ -96,10 +92,10 @@ def resolve_profile(
 def collect_exclusive_profile_issues(
     rel_paths: Iterable[str],
     policy: Policy,
-    selected_profiles: Set[str],
-) -> List[str]:
+    selected_profiles: set[str],
+) -> list[str]:
     """Return exclusive-profile closure issues for special governed surfaces."""
-    issues: List[str] = []
+    issues: list[str] = []
     seen = set()
     for rel_path in sorted(rel_paths):
         if rel_path in seen:
@@ -135,10 +131,10 @@ def collect_exclusive_profile_issues(
 def collect_missing_profile_file_issues(
     root: Path,
     policy: Policy,
-    selected_profiles: Set[str],
-) -> List[str]:
+    selected_profiles: set[str],
+) -> list[str]:
     """Return issues for explicit profile files that no longer exist."""
-    issues: List[str] = []
+    issues: list[str] = []
     seen = set()
     for profile in policy.profiles:
         profile_key = profile.name.lower()
@@ -164,8 +160,8 @@ def _candidate_from_abs_path(
     root: Path,
     path: Path,
     *,
-    root_prefix: Optional[str] = None,
-) -> Optional[CandidateFile]:
+    root_prefix: str | None = None,
+) -> CandidateFile | None:
     if root_prefix is not None:
         path_token = path.as_posix()
         if path_token == root_prefix:
@@ -184,9 +180,9 @@ def _candidate_from_abs_path(
 def _exclusive_profiles_for_path(
     rel_path: str,
     profiles: Iterable[Profile],
-    selected_profiles: Set[str],
-) -> Tuple[Profile, ...]:
-    rows: List[Profile] = []
+    selected_profiles: set[str],
+) -> tuple[Profile, ...]:
+    rows: list[Profile] = []
     seen = set()
     for profile in profiles:
         key = profile.name.lower()
@@ -201,7 +197,7 @@ def _exclusive_profiles_for_path(
     return tuple(rows)
 
 
-def _render_matching_profiles(profiles: Tuple[Profile, ...]) -> str:
+def _render_matching_profiles(profiles: tuple[Profile, ...]) -> str:
     return ', '.join(f'"{profile.name}"' for profile in profiles)
 
 
@@ -210,8 +206,8 @@ def _resolve_explicit_candidates(
     raw_paths: Iterable[object],
     *,
     root_prefix: str,
-) -> List[CandidateFile]:
-    candidates: List[CandidateFile] = []
+) -> list[CandidateFile]:
+    candidates: list[CandidateFile] = []
     for raw in raw_paths:
         path = Path(str(raw))
         if not path.is_absolute():
@@ -227,7 +223,7 @@ def _resolve_explicit_candidates(
 def _resolve_changed_only_candidates(
     root: Path,
     args: object,
-) -> Tuple[Optional[List[CandidateFile]], bool]:
+) -> tuple[list[CandidateFile] | None, bool]:
     if not getattr(args, 'changed_only', False):
         return None, False
     changed = git_changed_files(root, getattr(args, 'base', None), getattr(args, 'head', None))
@@ -244,7 +240,7 @@ def _resolve_tracked_candidates(
     root: Path,
     *,
     root_prefix: str,
-) -> Optional[List[CandidateFile]]:
+) -> list[CandidateFile] | None:
     tracked = git_ls_files(root, ['.'], include_untracked=False, suffixes=None)
     if tracked is None:
         return None
@@ -255,7 +251,7 @@ def _resolve_filesystem_candidates(
     root: Path,
     *,
     root_prefix: str,
-) -> List[CandidateFile]:
+) -> list[CandidateFile]:
     return _collect_abs_candidates(root, root.rglob('*'), root_prefix=root_prefix)
 
 
@@ -264,8 +260,8 @@ def _collect_abs_candidates(
     paths: Iterable[Path],
     *,
     root_prefix: str,
-) -> List[CandidateFile]:
-    candidates: List[CandidateFile] = []
+) -> list[CandidateFile]:
+    candidates: list[CandidateFile] = []
     for path in paths:
         entry = _candidate_from_abs_path(root, path, root_prefix=root_prefix)
         if entry is not None:
@@ -287,6 +283,6 @@ def _is_probably_text(path: Path) -> bool:
     return b'\0' not in chunk
 
 
-def _is_markdown(path: str, markdown_suffixes: Tuple[str, ...]) -> bool:
+def _is_markdown(path: str, markdown_suffixes: tuple[str, ...]) -> bool:
     lowered = path.lower()
     return any(lowered.endswith(suffix) for suffix in markdown_suffixes)

@@ -10,7 +10,6 @@ Boundary: pure payload validation only; no process execution or profile resoluti
 # ============================================================================
 
 from pathlib import Path
-from typing import List
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_tooling.runtime.shape import mapping_or_empty
@@ -20,7 +19,7 @@ from di_effect_tooling.runtime.shape import mapping_or_empty
 # ============================================================================
 
 
-def collect_rendered_contract_issues(path: Path) -> List[str]:
+def collect_rendered_contract_issues(path: Path) -> list[str]:
     """Collect rendered MCP payload contract issues from one JSON file path."""
     try:
         payload = load_json_mapping(path)
@@ -31,7 +30,7 @@ def collect_rendered_contract_issues(path: Path) -> List[str]:
     return validate_rendered_payload(payload)
 
 
-def validate_rendered_payload(payload: object) -> List[str]:
+def validate_rendered_payload(payload: object) -> list[str]:
     """Validate one rendered MCP payload."""
     if not isinstance(payload, dict):
         return ['Rendered MCP config must be a JSON object.']
@@ -44,7 +43,7 @@ def validate_rendered_payload(payload: object) -> List[str]:
     if not server_map:
         return ['Rendered MCP config contains no MCP servers.']
 
-    issues: List[str] = []
+    issues: list[str] = []
     for name, raw in sorted(server_map.items()):
         if not isinstance(raw, dict):
             issues.append(f'mcpServers.{name} must be an object.')

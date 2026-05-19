@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import List
-
 from di_effect_data.cdc.multi_source import merge_latest_rows
 from di_effect_data.pipeline.dsl.steps import step
 from examples.data_fusion._multi_source_fusion.types import Row
@@ -16,7 +14,7 @@ from examples.data_fusion._multi_source_fusion.types import Row
 
 
 @step(name='merge_bars', inputs=('bars_rdbms', 'bars_csv'), outputs=('bars_fused',))
-def merge_bars(rdbms_rows: List[Row], csv_rows: List[Row]) -> List[Row]:
+def merge_bars(rdbms_rows: list[Row], csv_rows: list[Row]) -> list[Row]:
     """Merge RDBMS and CSV bars with last-write-wins semantics."""
     return list(
         merge_latest_rows(

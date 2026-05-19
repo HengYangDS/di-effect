@@ -11,9 +11,6 @@ Boundary: timing only; policy step execution stays in sibling modules.
 
 import os
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from di_effect_core.result.base import Result
 from di_effect_stdlib.config.loaders.formats.json.parse import parse_json_document
@@ -152,13 +149,13 @@ def _budget_env_name(policy_mode: str) -> str:
 
 
 def _normalized_timing_rows(
-    timings: List[Result[PolicyStepFailure, PolicyStepSuccess]],
-) -> List[dict]:
+    timings: list[Result[PolicyStepFailure, PolicyStepSuccess]],
+) -> list[dict]:
     return [policy_step_result_row(entry) for entry in timings]
 
 
-def _count_rows(rows: List[dict], field: str) -> Dict[str, int]:
-    counts: Dict[str, int] = {}
+def _count_rows(rows: list[dict], field: str) -> dict[str, int]:
+    counts: dict[str, int] = {}
     for row in rows:
         token = str(row.get(field, '') or '').strip()
         if not token:
@@ -178,7 +175,7 @@ def _cache_state(cached_steps: int, step_count: int) -> str:
 
 
 def _timing_baseline_record(
-    rows: List[dict],
+    rows: list[dict],
     *,
     policy_mode: str,
     changed_only: bool,
@@ -186,7 +183,7 @@ def _timing_baseline_record(
     total_seconds: float,
     budget_seconds: float,
     budget_exceeded: bool,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     step_count = len(rows)
     cached_steps = sum(1 for item in rows if bool(item['cached']))
     executed_steps = sum(1 for item in rows if not bool(item['cached']))
@@ -210,13 +207,13 @@ def _timing_baseline_record(
     }
 
 
-def _rounded_optional(value: Optional[float]) -> Optional[float]:
+def _rounded_optional(value: float | None) -> float | None:
     if value is None:
         return None
     return round(float(value), 6)
 
 
-def _numeric_field(row: Dict[str, object], field: str) -> Optional[float]:
+def _numeric_field(row: dict[str, object], field: str) -> float | None:
     value = row.get(field)
     if value is None or isinstance(value, bool):
         return None
@@ -228,25 +225,25 @@ def _numeric_field(row: Dict[str, object], field: str) -> Optional[float]:
         return None
 
 
-def _average(values: List[float]) -> Optional[float]:
+def _average(values: list[float]) -> float | None:
     if not values:
         return None
     return float(sum(values)) / float(len(values))
 
 
-def _delta(current: Optional[float], baseline: Optional[float]) -> Optional[float]:
+def _delta(current: float | None, baseline: float | None) -> float | None:
     if current is None or baseline is None:
         return None
     return current - baseline
 
 
-def _delta_ratio(current: Optional[float], baseline: Optional[float]) -> Optional[float]:
+def _delta_ratio(current: float | None, baseline: float | None) -> float | None:
     if current is None or baseline is None or baseline <= 0:
         return None
     return (current - baseline) / baseline
 
 
-def _trend_status(delta_ratio: Optional[float]) -> str:
+def _trend_status(delta_ratio: float | None) -> str:
     if delta_ratio is None:
         return 'no_baseline'
     if delta_ratio <= -_POLICY_TIMING_TREND_STATUS_RATIO_THRESHOLD:
@@ -256,7 +253,7 @@ def _trend_status(delta_ratio: Optional[float]) -> str:
     return 'stable'
 
 
-def _read_tail_lines(path: Path, *, max_lines: int) -> List[str]:
+def _read_tail_lines(path: Path, *, max_lines: int) -> list[str]:
     if max_lines <= 0 or not path.is_file():
         return []
     chunks = []
@@ -293,8 +290,8 @@ def _read_tail_lines(path: Path, *, max_lines: int) -> List[str]:
     return decoded
 
 
-def _tail_jsonl_mappings(path: Path, *, max_rows: int) -> List[Dict[str, object]]:
-    rows: List[Dict[str, object]] = []
+def _tail_jsonl_mappings(path: Path, *, max_rows: int) -> list[dict[str, object]]:
+    rows: list[dict[str, object]] = []
     for line in _read_tail_lines(path, max_lines=max_rows):
         stripped = line.strip()
         if not stripped:
@@ -310,11 +307,11 @@ def _tail_jsonl_mappings(path: Path, *, max_rows: int) -> List[Dict[str, object]
 
 
 def _comparable_timing_records(
-    rows: List[Dict[str, object]],
-    current: Dict[str, object],
+    rows: list[dict[str, object]],
+    current: dict[str, object],
     *,
     window_size: int,
-) -> List[Dict[str, object]]:
+) -> list[dict[str, object]]:
     comparable = []
     target_policy_mode = str(current.get('policy_mode', '') or '')
     target_run_shape = str(current.get('run_shape', '') or '')
@@ -336,10 +333,10 @@ def _comparable_timing_records(
 
 def _timing_trend_record(
     events_path: Path,
-    current: Dict[str, object],
+    current: dict[str, object],
     *,
     window_size: int,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     read_limit = max(
         _POLICY_TIMING_TREND_READ_MINIMUM,
         int(window_size) * _POLICY_TIMING_TREND_READ_MULTIPLIER,
@@ -398,8 +395,8 @@ def _record_timing_telemetry(
     root: Path,
     policy_mode: str,
     changed_only: bool,
-    timings: List[Result[PolicyStepFailure, PolicyStepSuccess]],
-    wall_seconds: Optional[float] = None,
+    timings: list[Result[PolicyStepFailure, PolicyStepSuccess]],
+    wall_seconds: float | None = None,
     exit_code: int,
 ) -> int:
     if not timings:
@@ -497,9 +494,9 @@ def _record_timing_telemetry(
 
 def _emit_timing_summary(
     evidence: EvidenceSession,
-    timings: List[Result[PolicyStepFailure, PolicyStepSuccess]],
+    timings: list[Result[PolicyStepFailure, PolicyStepSuccess]],
     *,
-    wall_seconds: Optional[float] = None,
+    wall_seconds: float | None = None,
     verbose: bool = False,
     top_n: int = 8,
 ) -> None:

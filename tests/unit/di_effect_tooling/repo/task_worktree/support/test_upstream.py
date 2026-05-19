@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
 
 import pytest
 
@@ -20,7 +19,7 @@ from tests._task_worktree_support import completed
 def test_clear_branch_upstream_if_matches_unsets_matching_upstream(tmp_path: Path) -> None:
     calls = []
 
-    def _command_runner(command: List[str], **kwargs: object) -> object:
+    def _command_runner(command: list[str], **kwargs: object) -> object:
         calls.append((command, kwargs))
         return completed()
 
@@ -48,7 +47,7 @@ def test_clear_branch_upstream_if_matches_unsets_matching_upstream(tmp_path: Pat
 def test_clear_branch_upstream_if_matches_skips_nonmatching_upstream(tmp_path: Path) -> None:
     calls = []
 
-    def _command_runner(command: List[str], **kwargs: object) -> object:
+    def _command_runner(command: list[str], **kwargs: object) -> object:
         calls.append((command, kwargs))
         return completed()
 

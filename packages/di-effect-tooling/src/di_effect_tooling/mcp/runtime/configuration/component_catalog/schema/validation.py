@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import Mapping
+from collections.abc import Mapping
 
 from di_effect_tooling.mcp.runtime.configuration.component_catalog.schema.keys import (
     CATALOG_TOP_LEVEL_KEYS,

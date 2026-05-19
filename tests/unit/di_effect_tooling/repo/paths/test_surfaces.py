@@ -6,8 +6,6 @@
 
 import ast
 from pathlib import Path
-from typing import List
-from typing import Tuple
 
 from tests._factories import repository_root
 
@@ -15,11 +13,11 @@ from tests._factories import repository_root
 # Test Data
 # ============================================================================
 
-_PACKAGE_BOUNDARIES: Tuple[Path, ...] = (
+_PACKAGE_BOUNDARIES: tuple[Path, ...] = (
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/paths/__init__.py'),
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/paths/state/__init__.py'),
 )
-_IMPLEMENTATION_MODULES: Tuple[Path, ...] = (
+_IMPLEMENTATION_MODULES: tuple[Path, ...] = (
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/paths/docs_scope.py'),
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/paths/output.py'),
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/paths/packages.py'),
@@ -58,7 +56,7 @@ def test_paths_package_boundaries_remain_docstring_only() -> None:
 
 def test_paths_modules_do_not_reference_deleted_state_kernel_surface() -> None:
     root = repository_root()
-    violations: List[str] = []
+    violations: list[str] = []
 
     for rel_path in _IMPLEMENTATION_MODULES:
         if 'di_effect_tooling.repo.paths.state.kernel' in (root / rel_path).read_text(

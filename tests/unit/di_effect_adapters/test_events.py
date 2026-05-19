@@ -5,10 +5,7 @@
 # ============================================================================
 
 import datetime
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Sequence
 
 import pytest
 
@@ -43,17 +40,17 @@ _EVENT_COLUMNS = (
 
 class FakeProducer:
     def __init__(self) -> None:
-        self.sent: List[
-            Tuple[str, Optional[object], Optional[bytes], Optional[Sequence[Tuple[str, bytes]]]]
+        self.sent: list[
+            tuple[str, object | None, bytes | None, Sequence[tuple[str, bytes]] | None]
         ] = []
 
     def send(
         self,
         topic: str,
-        value: Optional[object] = None,
-        key: Optional[bytes] = None,
-        headers: Optional[Sequence[Tuple[str, bytes]]] = None,
-    ) -> Tuple[str, Optional[object], Optional[bytes], Optional[Sequence[Tuple[str, bytes]]]]:
+        value: object | None = None,
+        key: bytes | None = None,
+        headers: Sequence[tuple[str, bytes]] | None = None,
+    ) -> tuple[str, object | None, bytes | None, Sequence[tuple[str, bytes]] | None]:
         record = (topic, value, key, headers)
         self.sent.append(record)
         return record
@@ -73,15 +70,15 @@ class FakeKafkaModule:
 
 
 class FakeCursor:
-    def __init__(self, rows: Sequence[Tuple[object, ...]]) -> None:
+    def __init__(self, rows: Sequence[tuple[object, ...]]) -> None:
         self.rows = list(rows)
         self.executed = []
         self.closed = False
 
-    def execute(self, query: str, params: Optional[Tuple[object, ...]] = None) -> None:
+    def execute(self, query: str, params: tuple[object, ...] | None = None) -> None:
         self.executed.append((query, params))
 
-    def fetchall(self) -> List[Tuple[object, ...]]:
+    def fetchall(self) -> list[tuple[object, ...]]:
         return list(self.rows)
 
     def close(self) -> None:
@@ -89,7 +86,7 @@ class FakeCursor:
 
 
 class FakeConnection:
-    def __init__(self, rows: Optional[Sequence[Tuple[object, ...]]] = None) -> None:
+    def __init__(self, rows: Sequence[tuple[object, ...]] | None = None) -> None:
         self.rows = list(rows or [])
         self.cursors = []
         self.commits = 0

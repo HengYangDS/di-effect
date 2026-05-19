@@ -43,11 +43,14 @@ def test_resolve_authoritative_integration_ref_prefers_remote_when_only_remote_e
 def test_resolve_authoritative_integration_ref_prefers_remote_when_remote_is_descendant(
     tmp_path: Path,
 ) -> None:
-    with patch.object(module, 'git_ref_exists', return_value=True), patch.object(
-        module,
-        'git_is_ancestor',
-        return_value=True,
-    ) as git_is_ancestor:
+    with (
+        patch.object(module, 'git_ref_exists', return_value=True),
+        patch.object(
+            module,
+            'git_is_ancestor',
+            return_value=True,
+        ) as git_is_ancestor,
+    ):
         result = module.resolve_authoritative_integration_ref(tmp_path, branch_name='dev')
 
     assert result == 'origin/dev'
@@ -57,10 +60,13 @@ def test_resolve_authoritative_integration_ref_prefers_remote_when_remote_is_des
 def test_resolve_authoritative_integration_ref_prefers_local_when_local_is_descendant(
     tmp_path: Path,
 ) -> None:
-    with patch.object(module, 'git_ref_exists', return_value=True), patch.object(
-        module,
-        'git_is_ancestor',
-        side_effect=[False, True],
+    with (
+        patch.object(module, 'git_ref_exists', return_value=True),
+        patch.object(
+            module,
+            'git_is_ancestor',
+            side_effect=[False, True],
+        ),
     ):
         result = module.resolve_authoritative_integration_ref(tmp_path, branch_name='dev')
 
@@ -70,14 +76,18 @@ def test_resolve_authoritative_integration_ref_prefers_local_when_local_is_desce
 def test_resolve_authoritative_integration_ref_prefers_remote_when_only_remote_has_unique_patches(
     tmp_path: Path,
 ) -> None:
-    with patch.object(module, 'git_ref_exists', return_value=True), patch.object(
-        module,
-        'git_is_ancestor',
-        side_effect=[False, False],
-    ), patch.object(
-        module,
-        'git_has_unique_patch_commits',
-        side_effect=[False, True],
+    with (
+        patch.object(module, 'git_ref_exists', return_value=True),
+        patch.object(
+            module,
+            'git_is_ancestor',
+            side_effect=[False, False],
+        ),
+        patch.object(
+            module,
+            'git_has_unique_patch_commits',
+            side_effect=[False, True],
+        ),
     ):
         result = module.resolve_authoritative_integration_ref(tmp_path, branch_name='dev')
 
@@ -85,15 +95,20 @@ def test_resolve_authoritative_integration_ref_prefers_remote_when_only_remote_h
 
 
 def test_resolve_authoritative_integration_ref_rejects_true_divergence(tmp_path: Path) -> None:
-    with patch.object(module, 'git_ref_exists', return_value=True), patch.object(
-        module,
-        'git_is_ancestor',
-        side_effect=[False, False],
-    ), patch.object(
-        module,
-        'git_has_unique_patch_commits',
-        side_effect=[True, True],
-    ), pytest.raises(RuntimeError, match='diverged'):
+    with (
+        patch.object(module, 'git_ref_exists', return_value=True),
+        patch.object(
+            module,
+            'git_is_ancestor',
+            side_effect=[False, False],
+        ),
+        patch.object(
+            module,
+            'git_has_unique_patch_commits',
+            side_effect=[True, True],
+        ),
+        pytest.raises(RuntimeError, match='diverged'),
+    ):
         module.resolve_authoritative_integration_ref(tmp_path, branch_name='dev')
 
 

@@ -9,10 +9,8 @@ Boundary: pure agent-view analysis only; no IO or mutation side effects.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from typing import Any
-from typing import Dict
-from typing import List
-from typing import Mapping
 
 from di_effect_cli.control_plane.core.identity import normalize_context_refs
 from di_effect_cli.control_plane.core.identity import normalize_task_ids
@@ -52,8 +50,8 @@ _SEVERITY_ORDER = {
 # ============================================================================
 
 
-def _agent_warning_lines(view: Mapping[str, Any]) -> List[str]:
-    warnings: List[str] = []
+def _agent_warning_lines(view: Mapping[str, Any]) -> list[str]:
+    warnings: list[str] = []
     agent_id = text_token(view.get('agent_id')) or 'unknown'
     unread_count = int(view.get('unread_count') or 0)
     if unread_count:
@@ -107,8 +105,8 @@ def _agent_warning_lines(view: Mapping[str, Any]) -> List[str]:
     return warnings
 
 
-def _merge_items(*groups: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    merged: List[Dict[str, Any]] = []
+def _merge_items(*groups: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    merged: list[dict[str, Any]] = []
     seen = set()
     for group in groups:
         for item in group:
@@ -125,7 +123,7 @@ def _merge_items(*groups: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return merged
 
 
-def _sorted_inbox(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def _sorted_inbox(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return sorted(
         items,
         key=lambda item: (
@@ -138,10 +136,10 @@ def _sorted_inbox(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
 
 
 def _break_glass_overrides(
-    primary_task_ids: List[str],
-    task_reports: Dict[str, Dict[str, Any]],
-) -> List[Dict[str, Any]]:
-    overrides: List[Dict[str, Any]] = []
+    primary_task_ids: list[str],
+    task_reports: dict[str, dict[str, Any]],
+) -> list[dict[str, Any]]:
+    overrides: list[dict[str, Any]] = []
     seen = set()
     for task_id in primary_task_ids:
         report = task_reports.get(task_id) or {}
@@ -153,7 +151,7 @@ def _break_glass_overrides(
         key = (task_id, lease_agent_id, tuple(reasons), force_note)
         if key in seen:
             continue
-        payload: Dict[str, Any] = {'task_id': task_id}
+        payload: dict[str, Any] = {'task_id': task_id}
         if lease_agent_id:
             payload['agent_id'] = lease_agent_id
         if reasons:
@@ -166,10 +164,10 @@ def _break_glass_overrides(
 
 
 def _tail_close_plans(
-    primary_task_ids: List[str],
-    task_reports: Dict[str, Dict[str, Any]],
-) -> List[Dict[str, Any]]:
-    plans: List[Dict[str, Any]] = []
+    primary_task_ids: list[str],
+    task_reports: dict[str, dict[str, Any]],
+) -> list[dict[str, Any]]:
+    plans: list[dict[str, Any]] = []
     for task_id in primary_task_ids:
         report = task_reports.get(task_id) or {}
         closeout_plan = report.get('closeout_plan')
@@ -203,12 +201,12 @@ def _tail_close_plans(
 
 def _build_agent_view(
     agent_id: str,
-    tasks: Dict[str, Dict[str, Any]],
-    leases: Dict[str, Dict[str, Any]],
-    events: List[Dict[str, Any]],
-    task_reports: Dict[str, Dict[str, Any]],
-    heartbeat: Dict[str, Any],
-) -> Dict[str, Any]:
+    tasks: dict[str, dict[str, Any]],
+    leases: dict[str, dict[str, Any]],
+    events: list[dict[str, Any]],
+    task_reports: dict[str, dict[str, Any]],
+    heartbeat: dict[str, Any],
+) -> dict[str, Any]:
     heartbeat_scope = _heartbeat_scope_snapshot(heartbeat)
     heartbeat_progress = _heartbeat_progress_snapshot(heartbeat)
     responsible_task_ids = sorted(
@@ -327,15 +325,15 @@ def _build_agent_view(
 def _recent_event_items(
     *,
     agent_id: str,
-    events: List[Dict[str, Any]],
-    relevant_task_ids: List[str],
-    relevant_subject_ids: List[str],
-    relevant_context_refs: List[str],
-    task_reports: Dict[str, Dict[str, Any]],
-    heartbeat: Dict[str, Any],
-) -> List[Dict[str, Any]]:
+    events: list[dict[str, Any]],
+    relevant_task_ids: list[str],
+    relevant_subject_ids: list[str],
+    relevant_context_refs: list[str],
+    task_reports: dict[str, dict[str, Any]],
+    heartbeat: dict[str, Any],
+) -> list[dict[str, Any]]:
     unread_events = _events_after_marker(events, heartbeat)
-    items: List[Dict[str, Any]] = []
+    items: list[dict[str, Any]] = []
     relevant_task_id_set = set(relevant_task_ids)
     relevant_subject_id_set = set(relevant_subject_ids)
     relevant_context_ref_set = set(relevant_context_refs)

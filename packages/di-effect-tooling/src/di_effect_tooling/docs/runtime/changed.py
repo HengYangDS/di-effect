@@ -9,18 +9,16 @@ Boundary: Path filtering only; no command execution.
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 from di_effect_tooling.docs.runtime.paths import is_ssot_doc_path
 from di_effect_tooling.repo.paths.strings import normalize_slash_path
 
 # ============================================================================
-# Types and Constants
+# Definition Support
 # ============================================================================
 
 _PathFilter = Callable[[Path, str], bool]
@@ -35,9 +33,9 @@ def collect_changed_markdown_targets(
     *,
     root: Path,
     include_ssot: bool,
-    roots: Optional[Sequence[Path]] = None,
-    include_path: Optional[_PathFilter] = None,
-) -> List[Path]:
+    roots: Sequence[Path] | None = None,
+    include_path: _PathFilter | None = None,
+) -> list[Path]:
     """Collect changed markdown files under optional roots."""
     root_filters = _normalize_roots(root, roots)
     selected = []
@@ -69,7 +67,7 @@ def collect_changed_markdown_targets(
 # ============================================================================
 
 
-def _normalize_roots(root: Path, roots: Optional[Sequence[Path]]) -> List[Path]:
+def _normalize_roots(root: Path, roots: Sequence[Path] | None) -> list[Path]:
     if not roots:
         return []
     normalized = []

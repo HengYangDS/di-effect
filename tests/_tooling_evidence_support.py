@@ -8,24 +8,25 @@ Boundary: test-only builders for runtime code that depends on ``EvidenceSession`
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from tests._namespace import TestNamespace
 from tests._tooling_reporting_support import capture_message_sink
 
 # ============================================================================
-# Public API
+# Test Data
 # ============================================================================
 
-EvidenceCapture = Tuple[TestNamespace, List[str]]
+EvidenceCapture = tuple[TestNamespace, list[str]]
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def capture_evidence_session(
     evidence_dir: Path,
     *,
-    write_prefix: Optional[str] = None,
+    write_prefix: str | None = None,
 ) -> EvidenceCapture:
     """Return one evidence-session test double plus captured messages."""
     messages, emit = capture_message_sink()

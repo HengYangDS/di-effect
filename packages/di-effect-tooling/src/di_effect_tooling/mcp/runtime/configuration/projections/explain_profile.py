@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 from di_effect_tooling.cli.reporting.output import emit_json_document
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -36,8 +34,8 @@ _PROFILE_OPTION = typer.Option(
 def run(
     ctx: typer.Context,
     profile: str = _PROFILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Emit the resolved provider, component, export, env, and gate plan as JSON."""

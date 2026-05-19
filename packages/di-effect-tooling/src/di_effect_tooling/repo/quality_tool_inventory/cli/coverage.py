@@ -9,8 +9,6 @@ Boundary: CLI option binding only; validation logic lives in runtime.
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
@@ -56,8 +54,8 @@ def run(
         '--warn-only',
         help='Report violations without failing.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run quality-tool inventory coverage validation."""

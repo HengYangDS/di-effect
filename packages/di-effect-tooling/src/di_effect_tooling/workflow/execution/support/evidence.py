@@ -9,19 +9,17 @@ Boundary: Adapter only; delegates command execution to the evidence session.
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-
-from typing_extensions import Protocol
+from typing import Protocol
 
 # ============================================================================
-# Types and Constants
+# Definition Support
 # ============================================================================
 
-_StepExecuteFn = Callable[[Sequence[str], Optional[Mapping[str, str]], Path], int]
+_StepExecuteFn = Callable[[Sequence[str], Mapping[str, str] | None, Path], int]
 
 
 class _EvidenceCommandRunner(Protocol):
@@ -29,7 +27,7 @@ class _EvidenceCommandRunner(Protocol):
         self,
         command: Sequence[str],
         *,
-        env: Optional[Mapping[str, str]],
+        env: Mapping[str, str] | None,
         cwd: Path,
     ) -> int:
         """Run one command with evidence capture."""
@@ -45,7 +43,7 @@ def make_evidence_execute(evidence: _EvidenceCommandRunner) -> _StepExecuteFn:
 
     def _execute(
         command: Sequence[str],
-        env: Optional[Mapping[str, str]],
+        env: Mapping[str, str] | None,
         cwd: Path,
     ) -> int:
         return evidence.run_command(command, env=env, cwd=cwd)

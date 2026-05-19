@@ -5,9 +5,8 @@
 # ============================================================================
 
 import subprocess
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
-from typing import Dict
 
 from _hook.repo.surfaces.command_plane import _build_public_tool_command
 from _hook.repo.surfaces.runtime import load_repo_pythonpath_module
@@ -17,7 +16,7 @@ from _hook.repo.surfaces.runtime import load_repo_pythonpath_module
 # ============================================================================
 
 
-def _repo_python_env(repo_root: Path) -> Dict[str, str]:
+def _repo_python_env(repo_root: Path) -> dict[str, str]:
     """Return canonical repo Python env for host-side hook subprocesses."""
     pythonpath_module = load_repo_pythonpath_module()
     return dict(pythonpath_module.apply_pythonpath(root=repo_root, bind_current_python=False))

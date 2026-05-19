@@ -11,8 +11,6 @@ Boundary: tracked-file scope and fingerprinting only; text pattern matching stay
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 from di_effect_core.runtime.fingerprints.content import digest_tokens
 from di_effect_stdlib.io.paths import existing_files
@@ -56,7 +54,7 @@ _CLI_ENTRYPOINT_PATH = Path(
 # ============================================================================
 
 
-def tracked_paths(root: Path) -> List[str]:
+def tracked_paths(root: Path) -> list[str]:
     """Return tracked repository paths considered by the AI-signature check."""
     result = run_command(
         ['git', 'ls-files', '-z'],
@@ -68,7 +66,7 @@ def tracked_paths(root: Path) -> List[str]:
         return []
     raw = str(result.stdout or '')
     items = [token.strip().replace('\\', '/') for token in raw.split('\x00')]
-    existing: List[str] = []
+    existing: list[str] = []
     for item in items:
         if not item:
             continue
@@ -89,7 +87,7 @@ def should_scan_path(path: str) -> bool:
     return Path(normalized).suffix.lower() in TEXT_SUFFIXES
 
 
-def compute_ai_signature_residue_fingerprint(root: Path) -> Optional[str]:
+def compute_ai_signature_residue_fingerprint(root: Path) -> str | None:
     """Return a fingerprint for full-scope AI-signature residue inputs."""
     scan_paths = [root / rel for rel in tracked_paths(root) if should_scan_path(rel)]
     scope_fingerprint = compute_path_fingerprint(

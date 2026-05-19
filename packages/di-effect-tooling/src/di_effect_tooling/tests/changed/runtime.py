@@ -10,12 +10,8 @@ Boundary: changed-scope runtime orchestration only; CLI parsing and target selec
 # ============================================================================
 
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 import di_effect_tooling.process.control_plane_authority as control_plane_authority
 import di_effect_tooling.repo.runtime.changed_scope.control_plane_env as control_plane_env_groups
@@ -82,11 +78,11 @@ _TEST_ENV_STRIP_PREFIXES = (
 # ============================================================================
 
 
-def _resolve_base(root: Path, base: Optional[str]) -> str:
+def _resolve_base(root: Path, base: str | None) -> str:
     return resolve_diff_base(root, base, use_upstream=True)
 
 
-def _fallback_paths(root: Path, fallback: str) -> List[Path]:
+def _fallback_paths(root: Path, fallback: str) -> list[Path]:
     if fallback == 'none':
         return []
     if fallback == 'tests':
@@ -98,7 +94,7 @@ def _requires_property_tests(paths: Sequence[Path]) -> bool:
     return any('property' in {part.lower() for part in path.parts} for path in paths)
 
 
-def _build_test_env(*, root: Path, selected: Sequence[Path]) -> Dict[str, str]:
+def _build_test_env(*, root: Path, selected: Sequence[Path]) -> dict[str, str]:
     env = apply_pythonpath(root=root)
     for key in list(env):
         if key in _TEST_ENV_STRIP_NAMES or key.startswith(_TEST_ENV_STRIP_PREFIXES):
@@ -108,12 +104,12 @@ def _build_test_env(*, root: Path, selected: Sequence[Path]) -> Dict[str, str]:
     return env
 
 
-def _changed_run_tests_overrides(args: RuntimeNamespace) -> Dict[str, object]:
+def _changed_run_tests_overrides(args: RuntimeNamespace) -> dict[str, object]:
     cov_fail_under = getattr(args, 'cov_fail_under', None)
     return {'no_cov_fail': bool(getattr(args, 'no_cov_fail', False) or cov_fail_under is None)}
 
 
-def _split_passthrough_args(args: List[str]) -> Tuple[List[str], List[str]]:
+def _split_passthrough_args(args: list[str]) -> tuple[list[str], list[str]]:
     if '--' not in args:
         return args, []
     idx = args.index('--')
@@ -133,7 +129,7 @@ def _explicit_diff_scope_requested(args: RuntimeNamespace) -> bool:
     )
 
 
-def _resolve_bound_changed_scope(root: Path) -> Optional[List[str]]:
+def _resolve_bound_changed_scope(root: Path) -> list[str] | None:
     try:
         changed_scope = require_frontloaded_changed_scope_paths(root)
     except RuntimeError as exc:
@@ -148,7 +144,7 @@ def _resolve_bound_changed_scope(root: Path) -> Optional[List[str]]:
 def _resolve_explicit_governance_manifest_scope(
     root: Path,
     manifest_path: str,
-) -> List[str]:
+) -> list[str]:
     try:
         changed_scope = resolve_explicit_governance_facts_changed_scope_paths(
             root,
@@ -204,7 +200,7 @@ def _resolve_requested_scope_source(root: Path, args: RuntimeNamespace) -> str:
     return selected
 
 
-def _resolve_execution_scope(root: Path, args: RuntimeNamespace) -> Tuple[List[str], str, str]:
+def _resolve_execution_scope(root: Path, args: RuntimeNamespace) -> tuple[list[str], str, str]:
     governance_manifest_path = normalized_changed_scope_text_arg(
         getattr(args, 'governance_facts_manifest', None)
     )
@@ -252,7 +248,7 @@ def _resolve_execution_scope(root: Path, args: RuntimeNamespace) -> Tuple[List[s
     raise CLIError(_frontloaded_scope_issue(), exit_code=2)
 
 
-def _run_changed_tests(args: RuntimeNamespace, remainder: List[str]) -> int:
+def _run_changed_tests(args: RuntimeNamespace, remainder: list[str]) -> int:
     root = repo_root()
     evidence = EvidenceSession.from_args(
         root=root,
@@ -272,7 +268,7 @@ def _run_changed_tests(args: RuntimeNamespace, remainder: List[str]) -> int:
         )
     )
 
-    pytest_args: List[str] = [str(path) for path in selected]
+    pytest_args: list[str] = [str(path) for path in selected]
     if args.pytest_args:
         pytest_args.extend(args.pytest_args)
     pytest_args.extend(remainder)

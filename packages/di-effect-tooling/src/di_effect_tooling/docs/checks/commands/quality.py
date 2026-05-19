@@ -10,8 +10,6 @@ Boundary: CLI option binding plus small family-local helpers; underlying analysi
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 import di_effect_tooling.docs.quality.corpus.depth as corpus_depth
 import di_effect_tooling.docs.quality.corpus.no_cjk as corpus_no_cjk
@@ -55,32 +53,10 @@ from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 # ============================================================================
 
 
-def _scan_surface(title: str) -> RuntimeNamespace:
-    def _run_simple_scan(args: object) -> int:
-        return scan_runtime.run_simple_scan(args, title=title)
-
-    return RuntimeNamespace(run=_run_simple_scan)
-
-
 def _run_mermaid_render_scan(args: object) -> int:
     return scan_runtime.run_simple_scan(args, title='Mermaid render')
 
 
-adr_code_links_validation = RuntimeNamespace(run=adr_code_links_runtime.run)
-adr_metadata_validation = RuntimeNamespace(run=adr_metadata_runtime.run)
-dec_code_links_validation = RuntimeNamespace(run=dec_code_links_runtime.run)
-dec_metadata_validation = RuntimeNamespace(run=dec_metadata_runtime.run)
-decision_integrity_validation = RuntimeNamespace(run=decision_integrity_runtime.run)
-decision_conflicts_validation = RuntimeNamespace(run=decision_conflicts_runtime.run)
-decision_artifacts_validation = RuntimeNamespace(run=decision_artifacts_runtime.run)
-decision_family_symmetry_validation = RuntimeNamespace(run=decision_family_symmetry_runtime.run)
-decision_boundary_validation = RuntimeNamespace(run=decision_boundary_runtime.run)
-decision_version_guard_validation = RuntimeNamespace(run=decision_version_guard_runtime.run)
-ssot_metadata_validation = _scan_surface('SSOT metadata')
-superseded_adr_refs_validation = _scan_surface('Superseded ADR references')
-version_history_validation = RuntimeNamespace(run=version_history_runtime.run)
-markdown_conventions_validation = _scan_surface('Markdown conventions')
-markdown_format_idempotence_runtime = _scan_surface('Markdown format idempotence')
 mermaid_rendering = RuntimeNamespace(
     DEFAULT_ROOT=Path('docs'),
     DEFAULT_CONFIG=MERMAID_CONFIG,
@@ -181,8 +157,8 @@ def _doc_depth(
         '--max-depth',
         help='Maximum allowed nesting depth.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=corpus_depth.run)
@@ -201,18 +177,18 @@ def _doc_freshness(  # noqa: PLR0913
         default=docs_freshness.DEFAULT_CHANGED_ONLY,
         flags='--changed-only/--all',
     ),
-    base: Optional[str] = base_ref_option('Git base ref for changed-only diff.'),
-    head: Optional[str] = head_ref_option('Git head ref for changed-only diff.'),
+    base: str | None = base_ref_option('Git base ref for changed-only diff.'),
+    head: str | None = head_ref_option('Git head ref for changed-only diff.'),
     propose_archive: bool = typer.Option(
         False,
         '--propose-archive',
         help='Write stale docs to var/reports/docs/archive-candidates.json.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    paths: List[Path] = _FRESHNESS_PATHS_ARGUMENT,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    paths: list[Path] = _FRESHNESS_PATHS_ARGUMENT,
 ) -> int:
     return run_prepared_command(
         locals(),
@@ -224,10 +200,10 @@ def _doc_freshness(  # noqa: PLR0913
 @app.command(name='version-history')
 def _version_history(
     ctx: typer.Context,
-    paths: List[Path] = _FRESHNESS_PATHS_ARGUMENT,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    paths: list[Path] = _FRESHNESS_PATHS_ARGUMENT,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -240,10 +216,10 @@ def _version_history(
 @app.command(name='adr-metadata')
 def _adr_metadata(
     ctx: typer.Context,
-    paths: List[Path] = _ADR_PATHS_ARGUMENT,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    paths: list[Path] = _ADR_PATHS_ARGUMENT,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -257,8 +233,8 @@ def _adr_metadata(
 def _adr_code_links(
     ctx: typer.Context,
     update_derived: bool = _UPDATE_DERIVED_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=adr_code_links_validation.run)
@@ -267,10 +243,10 @@ def _adr_code_links(
 @app.command(name='dec-metadata')
 def _dec_metadata(
     ctx: typer.Context,
-    paths: List[Path] = _DEC_PATHS_ARGUMENT,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    paths: list[Path] = _DEC_PATHS_ARGUMENT,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -284,8 +260,8 @@ def _dec_metadata(
 def _dec_code_links(
     ctx: typer.Context,
     update_derived: bool = _UPDATE_DERIVED_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=dec_code_links_validation.run)
@@ -294,8 +270,8 @@ def _dec_code_links(
 @app.command(name='decision-integrity')
 def _decision_integrity(
     ctx: typer.Context,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_integrity_validation.run)
@@ -304,8 +280,8 @@ def _decision_integrity(
 @app.command(name='decision-conflicts')
 def _decision_conflicts(
     ctx: typer.Context,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_conflicts_validation.run)
@@ -315,8 +291,8 @@ def _decision_conflicts(
 def _decision_artifacts(
     ctx: typer.Context,
     update_derived: bool = _UPDATE_DECISION_ARTIFACTS_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_artifacts_validation.run)
@@ -325,8 +301,8 @@ def _decision_artifacts(
 @app.command(name='decision-family-symmetry')
 def _decision_family_symmetry(
     ctx: typer.Context,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_family_symmetry_validation.run)
@@ -340,8 +316,8 @@ def _decision_version_guard(
         '--base-ref',
         help='Git ref used as the semantic diff base; AUTO checks worktree diffs or the latest commit.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_version_guard_validation.run)
@@ -350,8 +326,8 @@ def _decision_version_guard(
 @app.command(name='decision-boundary')
 def _decision_boundary(
     ctx: typer.Context,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=decision_boundary_validation.run)
@@ -362,10 +338,10 @@ def _superseded_adr_refs(
     ctx: typer.Context,
     root: str = typer.Option('docs', '--root', help='Root directory to scan.'),
     index: str = typer.Option('docs/adr/adr-index.md', '--index', help='ADR index path.'),
-    paths: List[Path] = _SSOT_PATHS_ARGUMENT,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    paths: list[Path] = _SSOT_PATHS_ARGUMENT,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -378,14 +354,14 @@ def _superseded_adr_refs(
 @app.command(name='ssot-metadata')
 def _ssot_metadata(
     ctx: typer.Context,
-    paths: List[Path] = _SSOT_PATHS_ARGUMENT,
-    base: Optional[str] = _BASE_OPTION,
-    head: Optional[str] = _HEAD_OPTION,
+    paths: list[Path] = _SSOT_PATHS_ARGUMENT,
+    base: str | None = _BASE_OPTION,
+    head: str | None = _HEAD_OPTION,
     scan_all: bool = _ALL_OPTION,
     warn_only: bool = _WARN_ONLY_OPTION,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -398,14 +374,14 @@ def _ssot_metadata(
 @app.command(name='markdown-format')
 def _markdown_format(
     ctx: typer.Context,
-    paths: List[Path] = _COMMON_PATHS_ARGUMENT,
-    cache: Optional[bool] = cache_option(
+    paths: list[Path] = _COMMON_PATHS_ARGUMENT,
+    cache: bool | None = cache_option(
         'Use cache to skip markdown format checks when inputs are unchanged.',
     ),
-    cache_path: Optional[str] = CACHE_PATH_OPTION,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    cache_path: str | None = CACHE_PATH_OPTION,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -418,10 +394,10 @@ def _markdown_format(
 @app.command(name='markdown-format-idempotence')
 def _markdown_format_idempotence(
     ctx: typer.Context,
-    paths: List[Path] = _COMMON_PATHS_ARGUMENT,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    paths: list[Path] = _COMMON_PATHS_ARGUMENT,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -435,15 +411,15 @@ def _markdown_format_idempotence(
 def _markdown_lint(
     ctx: typer.Context,
     config: str = _LINT_CONFIG_OPTION,
-    cache: Optional[bool] = cache_option(
+    cache: bool | None = cache_option(
         'Use cache to skip markdownlint when inputs are unchanged.',
     ),
-    cache_path: Optional[str] = CACHE_PATH_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    cache_path: str | None = CACHE_PATH_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    paths: List[Path] = _COMMON_PATHS_ARGUMENT,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    paths: list[Path] = _COMMON_PATHS_ARGUMENT,
 ) -> int:
     return run_prepared_command(
         locals(),
@@ -490,11 +466,11 @@ def _mermaid_render(  # noqa: PLR0913
         '--strip-default-renderer/--keep-default-renderer',
         help='Strip inline flowchart.defaultRenderer before rendering blocks.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    paths: List[Path] = _COMMON_PATHS_ARGUMENT,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    paths: list[Path] = _COMMON_PATHS_ARGUMENT,
 ) -> int:
     return run_prepared_command(
         locals(),
@@ -505,7 +481,7 @@ def _mermaid_render(  # noqa: PLR0913
 
 @app.command(name='doc-metrics')
 def _doc_metrics(
-    paths: List[Path] = _METRICS_PATHS_ARGUMENT,
+    paths: list[Path] = _METRICS_PATHS_ARGUMENT,
     json_output: bool = json_option(help_text='Emit JSON instead of text summary.'),
 ) -> int:
     return doc_metrics_runtime.run_doc_metrics(paths=paths, json_output=json_output)
@@ -514,10 +490,10 @@ def _doc_metrics(
 @app.command(name='no-cjk')
 def _no_cjk(
     ctx: typer.Context,
-    paths: List[Path] = _COMMON_PATHS_ARGUMENT,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    paths: list[Path] = _COMMON_PATHS_ARGUMENT,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -537,10 +513,10 @@ def _doc_size(
         help='Treat soft-limit warnings as failures.',
     ),
     warn_only: bool = typer.Option(False, '--warn-only', help='Report without failing.'),
-    paths: List[Path] = _COMMON_PATHS_ARGUMENT,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    paths: list[Path] = _COMMON_PATHS_ARGUMENT,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -569,10 +545,10 @@ def _doc_uniqueness(
         '--max-pairs',
         help='Maximum pair findings to report.',
     ),
-    paths: List[Path] = _COMMON_PATHS_ARGUMENT,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    paths: list[Path] = _COMMON_PATHS_ARGUMENT,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -581,6 +557,38 @@ def _doc_uniqueness(
         runner=corpus_uniqueness.run,
     )
 
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _scan_surface(title: str) -> RuntimeNamespace:
+    def _run_simple_scan(args: object) -> int:
+        return scan_runtime.run_simple_scan(args, title=title)
+
+    return RuntimeNamespace(run=_run_simple_scan)
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+adr_code_links_validation = RuntimeNamespace(run=adr_code_links_runtime.run)
+adr_metadata_validation = RuntimeNamespace(run=adr_metadata_runtime.run)
+dec_code_links_validation = RuntimeNamespace(run=dec_code_links_runtime.run)
+dec_metadata_validation = RuntimeNamespace(run=dec_metadata_runtime.run)
+decision_integrity_validation = RuntimeNamespace(run=decision_integrity_runtime.run)
+decision_conflicts_validation = RuntimeNamespace(run=decision_conflicts_runtime.run)
+decision_artifacts_validation = RuntimeNamespace(run=decision_artifacts_runtime.run)
+decision_family_symmetry_validation = RuntimeNamespace(run=decision_family_symmetry_runtime.run)
+decision_boundary_validation = RuntimeNamespace(run=decision_boundary_runtime.run)
+decision_version_guard_validation = RuntimeNamespace(run=decision_version_guard_runtime.run)
+ssot_metadata_validation = _scan_surface('SSOT metadata')
+superseded_adr_refs_validation = _scan_surface('Superseded ADR references')
+version_history_validation = RuntimeNamespace(run=version_history_runtime.run)
+markdown_conventions_validation = _scan_surface('Markdown conventions')
+markdown_format_idempotence_runtime = _scan_surface('Markdown format idempotence')
 
 # ============================================================================
 # Main

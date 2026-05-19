@@ -10,12 +10,8 @@ Boundary: in-process render validation only; install, smoke execution, and host 
 # ============================================================================
 
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_tooling.cli.reporting.checks.command_lifecycle import run_parsed_check_cli
@@ -45,8 +41,14 @@ from di_effect_tooling.runtime.shape import string_sequence
 # ============================================================================
 
 CHECK_TITLE = 'MCP render contract'
-_DEFAULT_COMMAND = build_command_plane_tool_text('repo.check.mcp.render')
+
 _HELP_TOKENS = ('-h', '--help', 'help')
+
+# ============================================================================
+# Definition Support
+# ============================================================================
+
+_DEFAULT_COMMAND = build_command_plane_tool_text('repo.check.mcp.render')
 
 # ============================================================================
 # Public API
@@ -58,10 +60,10 @@ def render_profile_payload(
     *,
     profile: str,
     python_cmd: str,
-    mcp_python: Optional[str] = None,
-    shared_config: Optional[str] = None,
+    mcp_python: str | None = None,
+    shared_config: str | None = None,
     skip_shared: bool = False,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Render one MCP profile payload without writing host configuration."""
     return render_mcp_profile_payload(
         root=root,
@@ -79,17 +81,17 @@ def collect_render_contract_issues(
     *,
     profiles: Sequence[str] = (),
     python_cmd: str = sys.executable,
-    mcp_python: Optional[str] = None,
-    shared_config: Optional[str] = None,
+    mcp_python: str | None = None,
+    shared_config: str | None = None,
     skip_shared: bool = False,
-) -> List[str]:
+) -> list[str]:
     """Collect rendered-config contract issues for governed MCP profiles."""
     try:
         assembly = load_mcp_assembly(root=root)
     except ConfigError as exc:
         return [f'failed to load MCP assembly: {exc}']
     selected_profiles = _resolve_profiles(assembly.contract_profiles, profiles)
-    issues: List[str] = []
+    issues: list[str] = []
     for profile in selected_profiles:
         try:
             payload = render_profile_payload(
@@ -118,7 +120,7 @@ def collect_render_contract_issues(
 # ============================================================================
 
 
-def _run(parsed: Dict[str, object]) -> int:
+def _run(parsed: dict[str, object]) -> int:
     profiles = string_sequence(parsed.get('profiles'))
     issues = collect_render_contract_issues(
         repo_root(),
@@ -140,9 +142,9 @@ def _run(parsed: Dict[str, object]) -> int:
     )
 
 
-def _resolve_profiles(default_profiles: Sequence[str], requested: Sequence[str]) -> Tuple[str, ...]:
+def _resolve_profiles(default_profiles: Sequence[str], requested: Sequence[str]) -> tuple[str, ...]:
     selected = requested or default_profiles
-    ordered: List[str] = []
+    ordered: list[str] = []
     seen = set()
     for raw in selected:
         token = str(raw or '').strip()
@@ -157,9 +159,9 @@ def _collect_payload_profile_issues(
     root: Path,
     *,
     profile: str,
-    payload: Dict[str, object],
+    payload: dict[str, object],
     gate_stages: Sequence[str],
-) -> List[str]:
+) -> list[str]:
     issues = [f'profile {profile}: {issue}' for issue in validate_rendered_payload(payload)]
     unresolved = collect_unresolved_template_vars(payload)
     unresolved_required = [f'{path} -> ${{{name}}}' for path, name in unresolved]
@@ -187,9 +189,9 @@ def _collect_gate_server_issues(
     root: Path,
     *,
     profile: str,
-    payload: Dict[str, object],
+    payload: dict[str, object],
     stages: Sequence[str],
-) -> List[str]:
+) -> list[str]:
     try:
         servers = require_mcp_servers_map(payload, source='rendered MCP payload')
     except (TypeError, ValueError) as exc:
@@ -199,7 +201,7 @@ def _collect_gate_server_issues(
         assembly = load_mcp_assembly(root=root)
     except ConfigError as exc:
         return [f'profile {profile}: failed to load MCP assembly for gates: {exc}']
-    issues: List[str] = []
+    issues: list[str] = []
     for stage in stages:
         try:
             required = assembly.resolve_gate_required_servers(profile, stage)
@@ -249,7 +251,7 @@ def _parse_render_contract_args(tokens: Sequence[str]) -> object:
 
 
 def main(
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
     command_name: str = _DEFAULT_COMMAND,
 ) -> int:

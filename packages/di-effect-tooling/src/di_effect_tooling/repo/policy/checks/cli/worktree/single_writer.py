@@ -10,10 +10,9 @@ Boundary: local process inspection and check reporting only; never mutates repo 
 # ============================================================================
 
 import os
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
 
 from di_effect_tooling.cli.reporting.checks.result.status import StatusCheckResult
 from di_effect_tooling.cli.reporting.checks.result.status import run_status_check
@@ -80,6 +79,6 @@ def _evaluate(*, root: Path, env: Mapping[str, str]) -> StatusCheckResult:
 # ============================================================================
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     """CLI entrypoint."""
     return _run_app(argv)

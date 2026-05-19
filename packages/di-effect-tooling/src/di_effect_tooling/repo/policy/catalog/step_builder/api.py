@@ -10,9 +10,6 @@ Boundary: step assembly only; no direct process execution or terminal control.
 # ============================================================================
 
 import sys
-from typing import Dict
-from typing import List
-from typing import Optional
 
 import di_effect_tooling.repo.policy.model.constants as policy_constants
 import di_effect_tooling.repo.policy.scope.targets as policy_targets
@@ -36,15 +33,15 @@ from .request import _resolve_policy_step_request
 
 def _policy_steps(
     *args: object,
-    request: Optional[_PolicyStepBuildRequest] = None,
+    request: _PolicyStepBuildRequest | None = None,
     **kwargs: object,
-) -> List[PolicyStep]:
+) -> list[PolicyStep]:
     return _build_policy_steps(
         _resolve_policy_step_request(args=args, request=request, kwargs=kwargs)
     )
 
 
-def _build_policy_steps(request: _PolicyStepBuildRequest) -> List[PolicyStep]:
+def _build_policy_steps(request: _PolicyStepBuildRequest) -> list[PolicyStep]:
     context = _build_policy_step_context(request)
     steps = _build_base_steps(context)
     if not bool(context['doc_checks_enabled']):
@@ -60,7 +57,7 @@ def _build_policy_steps(request: _PolicyStepBuildRequest) -> List[PolicyStep]:
     return steps
 
 
-def _disable_doc_steps(steps: List[PolicyStep]) -> None:
+def _disable_doc_steps(steps: list[PolicyStep]) -> None:
     doc_labels = {
         'Check doc naming',
         'Check doc filename casing',
@@ -103,7 +100,7 @@ def _disable_doc_steps(steps: List[PolicyStep]) -> None:
             step['disabled'] = True
 
 
-def _append_ruff_steps(steps: List[PolicyStep], request: _PolicyStepBuildRequest) -> None:
+def _append_ruff_steps(steps: list[PolicyStep], request: _PolicyStepBuildRequest) -> None:
     ruff_targets = policy_targets._collect_ruff_targets(
         request.root,
         request.changed_files,
@@ -148,7 +145,7 @@ def _append_ruff_steps(steps: List[PolicyStep], request: _PolicyStepBuildRequest
 
 
 def _append_python_quality_steps(
-    steps: List[PolicyStep],
+    steps: list[PolicyStep],
     request: _PolicyStepBuildRequest,
 ) -> None:
     policy_python_steps._append_pydoclint_step(
@@ -189,8 +186,8 @@ def _append_python_quality_steps(
     )
 
 
-def _apply_local_overrides(steps: List[PolicyStep]) -> None:
-    overrides: Dict[str, List[str]] = {
+def _apply_local_overrides(steps: list[PolicyStep]) -> None:
+    overrides: dict[str, list[str]] = {
         'Check IDE settings': ['idea', 'ide_config'],
         'Check config layout': ['config'],
     }

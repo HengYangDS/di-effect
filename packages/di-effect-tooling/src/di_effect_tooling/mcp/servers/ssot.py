@@ -10,13 +10,9 @@ Boundary: Reads local markdown files only.
 # ============================================================================
 
 import re
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.normalize.numbers import normalize_int
@@ -53,13 +49,13 @@ app = typer.Typer(help='di-effect SSOT MCP server.', add_completion=False)
 @app.callback(invoke_without_command=True)
 def run(
     ctx: typer.Context,
-    root: Optional[str] = typer.Option(
+    root: str | None = typer.Option(
         None,
         '--root',
         help='Repo root (default: auto-detected).',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> None:
     """Run the MCP server."""
@@ -88,7 +84,7 @@ def ssot_search(
     limit: int = 5,
     include_rules: bool = True,
     context_lines: int = 2,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Search SSOT/rules markdown for a query and return ranked snippets."""
     blocked = _server_checkout_drift_block('ssot_search')
     if blocked is not None:
@@ -96,7 +92,7 @@ def ssot_search(
     query = query.strip()
     tokens = _tokenize(query)
     phrase = query.lower()
-    results: List[Dict[str, object]] = []
+    results: list[dict[str, object]] = []
 
     for path in _iter_targets(include_rules):
         text = _read_text(path)
@@ -118,7 +114,7 @@ def ssot_search(
         )
 
     results.sort(key=_score_sort_key, reverse=True)
-    result: Dict[str, object] = {
+    result: dict[str, object] = {
         'query': query,
         'limit': limit,
         'results': results[: max(1, limit)],
@@ -132,7 +128,7 @@ def ssot_search(
 
 
 @mcp.tool(name='ssot_read')
-def ssot_read(path: str, start_line: int = 1, max_lines: int = 200) -> Dict[str, object]:
+def ssot_read(path: str, start_line: int = 1, max_lines: int = 200) -> dict[str, object]:
     """Read a repo-relative markdown file with line slicing."""
     blocked = _server_checkout_drift_block('ssot_read')
     if blocked is not None:
@@ -141,11 +137,11 @@ def ssot_read(path: str, start_line: int = 1, max_lines: int = 200) -> Dict[str,
     max_lines = max(max_lines, 1)
     target = (REPO_PATHS.root / path).resolve()
     if not target.exists():
-        not_found_result: Dict[str, object] = {'ok': False, 'error': f'Not found: {path}'}
+        not_found_result: dict[str, object] = {'ok': False, 'error': f'Not found: {path}'}
         _record_tool_invocation('ssot_read', ok=False, payload={'path': Path(path).as_posix()})
         return not_found_result
     if REPO_PATHS.root not in target.parents and REPO_PATHS.root != target:
-        out_of_bounds_result: Dict[str, object] = {
+        out_of_bounds_result: dict[str, object] = {
             'ok': False,
             'error': f'Out of bounds: {path}',
         }
@@ -155,7 +151,7 @@ def ssot_read(path: str, start_line: int = 1, max_lines: int = 200) -> Dict[str,
     lines = text.splitlines()
     start = start_line - 1
     end = min(len(lines), start + max_lines)
-    read_result: Dict[str, object] = {
+    read_result: dict[str, object] = {
         'ok': True,
         'path': Path(path).as_posix(),
         'start_line': start + 1,
@@ -175,12 +171,12 @@ def ssot_read(path: str, start_line: int = 1, max_lines: int = 200) -> Dict[str,
 
 
 @mcp.tool(name='ssot_paths')
-def ssot_paths() -> Dict[str, object]:
+def ssot_paths() -> dict[str, object]:
     """Return key repo roots for SSOT and rules."""
     blocked = _server_checkout_drift_block('ssot_paths')
     if blocked is not None:
         return blocked
-    result: Dict[str, object] = {
+    result: dict[str, object] = {
         'repo_root': REPO_PATHS.root.as_posix(),
         'ssot_root': REPO_PATHS.docs_root.as_posix(),
         'rules_root': REPO_PATHS.rules_root.as_posix(),
@@ -194,17 +190,17 @@ def ssot_paths() -> Dict[str, object]:
 # ============================================================================
 
 
-def _score_sort_key(item: Dict[str, object]) -> tuple:
+def _score_sort_key(item: dict[str, object]) -> tuple:
     score = normalize_int(item.get('score'))
     line_start = normalize_int(item.get('line_start'))
     return (score, -line_start)
 
 
-def _iter_targets(include_rules: bool) -> List[Path]:
+def _iter_targets(include_rules: bool) -> list[Path]:
     roots = [REPO_PATHS.docs_root]
     if include_rules:
         roots.append(REPO_PATHS.rules_root)
-    files: List[Path] = []
+    files: list[Path] = []
     for root in roots:
         files.extend(_iter_markdown_files(root))
     return files
@@ -220,7 +216,7 @@ def _iter_markdown_files(root: Path) -> Iterable[Path]:
     return root.rglob('*.md')
 
 
-def _extract_snippet(lines: Sequence[str], line_index: int, context: int) -> Tuple[int, int, str]:
+def _extract_snippet(lines: Sequence[str], line_index: int, context: int) -> tuple[int, int, str]:
     if not lines:
         return 0, 0, ''
     start = max(0, line_index - context)
@@ -229,12 +225,12 @@ def _extract_snippet(lines: Sequence[str], line_index: int, context: int) -> Tup
     return start + 1, end, snippet
 
 
-def _tokenize(query: str) -> List[str]:
+def _tokenize(query: str) -> list[str]:
     tokens = re.split(r'\s+', query.strip())
     return [token.lower() for token in tokens if token]
 
 
-def _score_matches(text_lower: str, tokens: Sequence[str], phrase: str) -> Tuple[int, int]:
+def _score_matches(text_lower: str, tokens: Sequence[str], phrase: str) -> tuple[int, int]:
     if not tokens:
         return 0, -1
     phrase_hits = text_lower.count(phrase) if phrase else 0
@@ -262,7 +258,7 @@ def _activate_repo_paths(repo_paths: RepoPaths) -> None:
     _SERVER_BOOT_CHECKOUT = activate_server_checkout(REPO_PATHS, server_name=APP_NAME)
 
 
-def _server_checkout_drift_block(action_label: str) -> Optional[Dict[str, object]]:
+def _server_checkout_drift_block(action_label: str) -> dict[str, object] | None:
     return server_repo_paths_checkout_drift_payload(
         repo_paths=REPO_PATHS,
         boot_checkout=_SERVER_BOOT_CHECKOUT,
@@ -275,7 +271,7 @@ def _record_tool_invocation(
     tool: str,
     *,
     ok: bool,
-    payload: Optional[Dict[str, object]] = None,
+    payload: dict[str, object] | None = None,
 ) -> None:
     append_mcp_tool_invocation_event(
         REPO_PATHS.root,
@@ -291,7 +287,7 @@ def _record_tool_invocation(
 # ============================================================================
 
 REPO_PATHS = build_repo_paths()  # type: RepoPaths
-_SERVER_BOOT_CHECKOUT = {}  # type: Dict[str, str]
+_SERVER_BOOT_CHECKOUT: dict[str, str] = {}
 
 # ============================================================================
 # Main

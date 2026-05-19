@@ -6,11 +6,14 @@
 
 import importlib
 from pathlib import Path
-from typing import Optional
 
 import pytest
 
 from tests._namespace import TestNamespace
+
+# ============================================================================
+# Test Data
+# ============================================================================
 
 module = importlib.import_module('tests.benchmarks.conftest')
 
@@ -19,7 +22,7 @@ module = importlib.import_module('tests.benchmarks.conftest')
 # ============================================================================
 
 
-def _config(storage: Optional[str]) -> object:
+def _config(storage: str | None) -> object:
     return TestNamespace(option=TestNamespace(benchmark_storage=storage))
 
 

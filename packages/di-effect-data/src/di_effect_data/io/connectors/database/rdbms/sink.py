@@ -9,8 +9,7 @@ Boundary: No source reads or registration wiring.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 from di_effect_adapters.database.sql.builders.statements import build_delete_all_sql
 from di_effect_adapters.database.sql.builders.statements import build_insert_sql
@@ -37,8 +36,8 @@ def write_rdbms_sink(
     metadata: Mapping[str, object],
     rows: object,
     *,
-    executor: Optional[object] = None,
-    sqlalchemy_module: Optional[object] = None,
+    executor: object | None = None,
+    sqlalchemy_module: object | None = None,
 ) -> object:
     """Write rows to an RDBMS sink using SQLAlchemy or sqlite fallback."""
     sink_table = metadata.get(SINK_TABLE_KEY)

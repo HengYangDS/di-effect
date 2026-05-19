@@ -4,10 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Tuple
-
 from di_effect_orchestration.runtime.web_flask_app import app
 from tests._json import parse_json_document_text
 
@@ -17,11 +13,11 @@ from tests._json import parse_json_document_text
 
 
 def _run_wsgi(
-    environ: Dict[str, object],
-) -> Tuple[str, Dict[str, str], Dict[str, object]]:
-    captured: Dict[str, object] = {}
+    environ: dict[str, object],
+) -> tuple[str, dict[str, str], dict[str, object]]:
+    captured: dict[str, object] = {}
 
-    def start_response(status: str, headers: List[Tuple[str, str]]) -> None:
+    def start_response(status: str, headers: list[tuple[str, str]]) -> None:
         captured['status'] = status
         captured['headers'] = dict(headers)
 

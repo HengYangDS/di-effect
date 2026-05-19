@@ -10,7 +10,6 @@ Boundary: No query-IR payload construction or execution behavior.
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.resources.resolver import resolve_resource_path
@@ -20,7 +19,7 @@ from di_effect_stdlib.resources.resolver import resolve_resource_path
 # ============================================================================
 
 
-def load_query_sql_text(resource_uri: Optional[str]) -> Optional[str]:
+def load_query_sql_text(resource_uri: str | None) -> str | None:
     """Load SQL text for a query resource URI when available."""
     if not resource_uri:
         return None

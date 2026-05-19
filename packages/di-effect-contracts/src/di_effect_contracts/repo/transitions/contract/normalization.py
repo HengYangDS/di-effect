@@ -9,9 +9,6 @@ Boundary: normalization only; no planning heuristics, aggregation policy, or IO.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-
 from di_effect_contracts.repo.transitions.source.access import MISSING
 from di_effect_contracts.repo.transitions.source.access import source_value
 from di_effect_core.normalize.tokens.sequences.text import collect_text_tokens
@@ -32,16 +29,16 @@ _TRUE_TOKENS = {'1', 'true', 'yes', 'on'}
 # ============================================================================
 
 
-def normalize_transition_contract_snapshot(source: object) -> Dict[str, object]:
+def normalize_transition_contract_snapshot(source: object) -> dict[str, object]:
     """Return the full normalized governed transition contract with defaults."""
     payload = _transition_contract_defaults()
     payload.update(normalize_transition_contract_patch(source))
     return payload
 
 
-def normalize_transition_contract_patch(source: object) -> Dict[str, object]:
+def normalize_transition_contract_patch(source: object) -> dict[str, object]:
     """Return normalized contract fields explicitly present on the source."""
-    payload: Dict[str, object] = {}
+    payload: dict[str, object] = {}
     for field in TRANSITION_CONTRACT_FIELDS:
         raw = _source_value(source, field)
         if raw is MISSING or raw is None:
@@ -50,13 +47,13 @@ def normalize_transition_contract_patch(source: object) -> Dict[str, object]:
     return payload
 
 
-def normalize_transition_contract_rows(rows: object) -> List[Dict[str, object]]:
+def normalize_transition_contract_rows(rows: object) -> list[dict[str, object]]:
     """Return compact normalized transition rows from one row collection."""
     if not isinstance(rows, (list, tuple)):
         return []
     from .build import build_transition_contract
 
-    normalized: List[Dict[str, object]] = []
+    normalized: list[dict[str, object]] = []
     for row in rows:
         patch = normalize_transition_contract_patch(row)
         if not patch:
@@ -89,7 +86,7 @@ def normalize_transition_contract_bool(value: object) -> bool:
     return str(value or '').strip().lower() in _TRUE_TOKENS
 
 
-def normalize_transition_contract_tokens(value: object) -> List[str]:
+def normalize_transition_contract_tokens(value: object) -> list[str]:
     """Normalize comma-separated/list contract values to stable ordered tokens."""
     if not isinstance(value, (str, list, tuple)):
         return []
@@ -101,8 +98,8 @@ def normalize_transition_contract_tokens(value: object) -> List[str]:
 # ============================================================================
 
 
-def _transition_contract_defaults() -> Dict[str, object]:
-    payload: Dict[str, object] = dict.fromkeys(TRANSITION_CONTRACT_TEXT_FIELDS, '')
+def _transition_contract_defaults() -> dict[str, object]:
+    payload: dict[str, object] = dict.fromkeys(TRANSITION_CONTRACT_TEXT_FIELDS, '')
     payload.update(dict.fromkeys(TRANSITION_CONTRACT_BOOL_FIELDS, False))
     payload.update({field: [] for field in TRANSITION_CONTRACT_LIST_FIELDS})
     return payload

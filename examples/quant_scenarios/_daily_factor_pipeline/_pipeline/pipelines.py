@@ -4,10 +4,8 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import Mapping
-from typing import Optional
 
 from di_effect_adapters.database.sql.keys import SQL_DIALECT as SQL_DIALECT_KEY
 from di_effect_data.io.spec.database.dolphindb.sink import dolphindb_sink
@@ -63,7 +61,7 @@ from examples.solutions.data_platform._shared._run_context import build_run_cont
 # ============================================================================
 
 
-def _build_quant_daily_load_steps(sinks: Mapping[str, object]) -> Dict[str, object]:
+def _build_quant_daily_load_steps(sinks: Mapping[str, object]) -> dict[str, object]:
     """Build quant daily load steps."""
     return {
         'zipper': load_step(
@@ -101,7 +99,7 @@ def _build_quant_daily_pipeline(
     *,
     checkpoint_path: Path,
     trade_date: str,
-    run_context: Optional[RunContext] = None,
+    run_context: RunContext | None = None,
 ) -> PipelineSpec:
     """Build quant daily pipeline."""
     run_context = run_context or build_run_context(
@@ -173,7 +171,7 @@ def _build_quant_daily_cdc_pipeline(
     *,
     checkpoint_path: Path,
     trade_date: str,
-    run_context: Optional[RunContext] = None,
+    run_context: RunContext | None = None,
 ) -> PipelineSpec:
     """Build quant daily cdc pipeline."""
     run_context = run_context or build_run_context(

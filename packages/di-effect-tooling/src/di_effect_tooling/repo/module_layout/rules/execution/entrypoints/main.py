@@ -10,8 +10,6 @@ Boundary: Main and entrypoint semantics only; Typer placement stays in sibling h
 # ============================================================================
 
 import ast
-from typing import List
-from typing import Optional
 
 from di_effect_tooling.repo.module_layout.rules.bootstrap import has_main_guard
 from di_effect_tooling.repo.module_layout.rules.bootstrap import is_main_assignment_declaration
@@ -27,9 +25,9 @@ from di_effect_tooling.repo.module_layout.rules.sections.parsing import section_
 
 def main_section_violations(
     tree: ast.Module,
-    lines: List[str],
+    lines: list[str],
     context: str,
-) -> List[str]:
+) -> list[str]:
     """Return Main and Entrypoint section violations."""
     if context not in (
         'script',
@@ -42,7 +40,7 @@ def main_section_violations(
         'cli_aggregator',
     ):
         return []
-    issues: List[str] = []
+    issues: list[str] = []
     alias_issue = _main_alias_shell_issue(tree, context=context)
     if alias_issue is not None:
         issues.append(alias_issue)
@@ -96,7 +94,7 @@ def main_section_violations(
 # ============================================================================
 
 
-def _main_import_alias_issue(node: ast.AST) -> Optional[str]:
+def _main_import_alias_issue(node: ast.AST) -> str | None:
     if isinstance(node, ast.ImportFrom):
         for alias in node.names:
             if alias.asname == 'main' and alias.name != 'main':
@@ -116,7 +114,7 @@ def _main_import_alias_issue(node: ast.AST) -> Optional[str]:
     return None
 
 
-def _main_assignment_alias_issue(node: ast.AST) -> Optional[str]:
+def _main_assignment_alias_issue(node: ast.AST) -> str | None:
     if not _is_main_assignment_alias(node):
         return None
     return (
@@ -143,7 +141,7 @@ def _is_main_assignment_alias(node: ast.AST) -> bool:
     return isinstance(value, (ast.Name, ast.Attribute))
 
 
-def _main_alias_shell_issue(tree: ast.Module, *, context: str) -> Optional[str]:
+def _main_alias_shell_issue(tree: ast.Module, *, context: str) -> str | None:
     if not has_main_guard(tree):
         return None
     for node in tree.body:
@@ -154,7 +152,7 @@ def _main_alias_shell_issue(tree: ast.Module, *, context: str) -> Optional[str]:
     return None
 
 
-def _main_assignment_alias_line(tree: ast.Module) -> Optional[int]:
+def _main_assignment_alias_line(tree: ast.Module) -> int | None:
     for node in tree.body:
         if _is_main_assignment_alias(node):
             return getattr(node, 'lineno', None)
@@ -163,17 +161,17 @@ def _main_assignment_alias_line(tree: ast.Module) -> Optional[int]:
 
 def _main_entrypoint_section_presence_issue(
     *,
-    main_def_start: Optional[int],
-    main_import_start: Optional[int],
-    main_alias_start: Optional[int],
-    guard_start: Optional[int],
-    imports_start: Optional[int],
-    imports_end: Optional[int],
-    main_start: Optional[int],
-    main_end: Optional[int],
-    entrypoint_start: Optional[int],
-    entrypoint_end: Optional[int],
-) -> Optional[str]:
+    main_def_start: int | None,
+    main_import_start: int | None,
+    main_alias_start: int | None,
+    guard_start: int | None,
+    imports_start: int | None,
+    imports_end: int | None,
+    main_start: int | None,
+    main_end: int | None,
+    entrypoint_start: int | None,
+    entrypoint_end: int | None,
+) -> str | None:
     guard_issue = _main_guard_section_issue(
         main_def_start=main_def_start,
         main_import_start=main_import_start,
@@ -203,13 +201,13 @@ def _main_entrypoint_section_presence_issue(
 
 def _main_guard_section_issue(
     *,
-    main_def_start: Optional[int],
-    main_import_start: Optional[int],
-    main_alias_start: Optional[int],
-    guard_start: Optional[int],
-    entrypoint_start: Optional[int],
-    entrypoint_end: Optional[int],
-) -> Optional[str]:
+    main_def_start: int | None,
+    main_import_start: int | None,
+    main_alias_start: int | None,
+    guard_start: int | None,
+    entrypoint_start: int | None,
+    entrypoint_end: int | None,
+) -> str | None:
     if guard_start is None:
         return None
     if main_def_start is None and main_import_start is None and main_alias_start is None:
@@ -223,12 +221,12 @@ def _main_guard_section_issue(
 
 def _is_main_import_bound_surface(
     *,
-    main_def_start: Optional[int],
-    main_import_start: Optional[int],
-    imports_start: Optional[int],
-    imports_end: Optional[int],
-    main_start: Optional[int],
-    main_end: Optional[int],
+    main_def_start: int | None,
+    main_import_start: int | None,
+    imports_start: int | None,
+    imports_end: int | None,
+    main_start: int | None,
+    main_end: int | None,
 ) -> bool:
     return (
         main_import_start is not None
@@ -240,7 +238,7 @@ def _is_main_import_bound_surface(
     )
 
 
-def _line_in_span(line: int, *, start: Optional[int], end: Optional[int]) -> bool:
+def _line_in_span(line: int, *, start: int | None, end: int | None) -> bool:
     return start is not None and end is not None and start <= line <= end
 
 
@@ -250,7 +248,7 @@ def _main_section_content_issue(
     context: str,
     main_start: int,
     main_end: int,
-) -> Optional[str]:
+) -> str | None:
     for node in tree.body:
         start = getattr(node, 'lineno', None)
         if start is None:
@@ -272,7 +270,7 @@ def _entrypoint_section_content_issue(
     *,
     entrypoint_start: int,
     entrypoint_end: int,
-) -> Optional[str]:
+) -> str | None:
     has_guard = False
     for node in tree.body:
         start = getattr(node, 'lineno', None)

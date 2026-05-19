@@ -9,11 +9,8 @@ Boundary: step mapping construction only; runtime env/filter logic stays in work
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_required_command_plane_module_command,
@@ -38,12 +35,12 @@ _POLICY_COMMAND_KIND_TOOL = 'tool'
 def build_policy_step(
     label: str,
     command: Sequence[str],
-    requires: Optional[Sequence[str]] = None,
-    modes: Optional[Sequence[str]] = None,
-    env: Optional[Mapping[str, str]] = None,
-    step_id: Optional[str] = None,
+    requires: Sequence[str] | None = None,
+    modes: Sequence[str] | None = None,
+    env: Mapping[str, str] | None = None,
+    step_id: str | None = None,
     skip_when_no_changed_files: bool = False,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Build one policy step using the catalog declaration style."""
     return build_step(
         label=label,
@@ -60,12 +57,12 @@ def build_policy_tool_step(
     label: str,
     tool_id: str,
     *args: str,
-    requires: Optional[Sequence[str]] = None,
-    modes: Optional[Sequence[str]] = None,
-    env: Optional[Mapping[str, str]] = None,
-    step_id: Optional[str] = None,
+    requires: Sequence[str] | None = None,
+    modes: Sequence[str] | None = None,
+    env: Mapping[str, str] | None = None,
+    step_id: str | None = None,
     skip_when_no_changed_files: bool = False,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Build one policy step backed by a registered semantic command-plane tool."""
     return build_policy_step(
         label,
@@ -82,12 +79,12 @@ def build_policy_module_step(
     label: str,
     module: str,
     *args: str,
-    requires: Optional[Sequence[str]] = None,
-    modes: Optional[Sequence[str]] = None,
-    env: Optional[Mapping[str, str]] = None,
-    step_id: Optional[str] = None,
+    requires: Sequence[str] | None = None,
+    modes: Sequence[str] | None = None,
+    env: Mapping[str, str] | None = None,
+    step_id: str | None = None,
     skip_when_no_changed_files: bool = False,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Build one policy step backed by a registered command-plane module."""
     return build_policy_step(
         label,
@@ -100,7 +97,7 @@ def build_policy_module_step(
     )
 
 
-def build_policy_command(kind: str, target: str, *args: str) -> List[str]:
+def build_policy_command(kind: str, target: str, *args: str) -> list[str]:
     """Build one policy-catalog command through the required command-plane registry."""
     if kind == _POLICY_COMMAND_KIND_MODULE:
         return build_required_command_plane_module_command(target, *args)
@@ -109,11 +106,11 @@ def build_policy_command(kind: str, target: str, *args: str) -> List[str]:
     raise ValueError(f'Unsupported policy command kind: {kind}')
 
 
-def build_policy_module_command(module: str, *args: str) -> List[str]:
+def build_policy_module_command(module: str, *args: str) -> list[str]:
     """Build one policy-catalog module command."""
     return build_policy_command(_POLICY_COMMAND_KIND_MODULE, module, *args)
 
 
-def build_policy_tool_command(tool_id: str, *args: str) -> List[str]:
+def build_policy_tool_command(tool_id: str, *args: str) -> list[str]:
     """Build one policy-catalog semantic tool command."""
     return build_policy_command(_POLICY_COMMAND_KIND_TOOL, tool_id, *args)

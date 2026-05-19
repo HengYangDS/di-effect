@@ -12,9 +12,6 @@ Boundary: Executes local LikeC4 subprocesses only.
 import os
 import shutil
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_stdlib.config.env import get_env_bool
 from di_effect_tooling.cli.reporting.presentation import section_payload
@@ -75,12 +72,12 @@ _COMMAND_ARG = typer.Argument(
 @app.command()
 def run(
     ctx: typer.Context,
-    cwd: Optional[Path] = _CWD_OPTION,
+    cwd: Path | None = _CWD_OPTION,
     install: bool = _INSTALL_OPTION,
     force_install: bool = _FORCE_INSTALL_OPTION,
-    command: List[str] = _COMMAND_ARG,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    command: list[str] = _COMMAND_ARG,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run LikeC4 with repo-standard paths and configuration."""
@@ -105,8 +102,8 @@ def run_prepared(args: RuntimeNamespace) -> int:
 def _emit_likec4_issue_report(
     title: str,
     *,
-    rows: List[Tuple[str, object]],
-    hint: Optional[str] = None,
+    rows: list[tuple[str, object]],
+    hint: str | None = None,
 ) -> None:
     sections = [section_payload('Summary', rows=rows)]
     if hint:
@@ -188,7 +185,7 @@ def _likec4_bin_path(state_root: Path) -> Path:
     return state_root / 'node_modules' / '.bin' / name
 
 
-def _apply_default_outdir(command: List[str], *, output_root: Path) -> Tuple[List[str], bool]:
+def _apply_default_outdir(command: list[str], *, output_root: Path) -> tuple[list[str], bool]:
     if not _is_mermaid_codegen(command):
         return command, False
     if _command_has_outdir(command):
@@ -196,13 +193,13 @@ def _apply_default_outdir(command: List[str], *, output_root: Path) -> Tuple[Lis
     return [*command, '--outdir', str(output_root)], True
 
 
-def _is_mermaid_codegen(command: List[str]) -> bool:
+def _is_mermaid_codegen(command: list[str]) -> bool:
     if len(command) < _MERMAID_COMMAND_MIN_LEN:
         return False
     return command[0] == 'gen' and command[1] == 'mermaid'
 
 
-def _command_has_outdir(command: List[str]) -> bool:
+def _command_has_outdir(command: list[str]) -> bool:
     for arg in command:
         if arg in ('--outdir', '-o'):
             return True
@@ -233,7 +230,7 @@ def _ensure_installed(
     cache_root: Path,
     install: bool,
     force: bool,
-) -> Optional[int]:
+) -> int | None:
     tool_bin = _likec4_bin_path(state_root)
     if tool_bin.exists() and not force:
         return None

@@ -4,9 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Optional
-
 import di_effect_tooling.tests.mutation as mutation_runtime
 from di_effect_tooling.cli.runtime_support.command import run_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -43,12 +40,12 @@ RUNNER_OPTION = typer.Option(
 @app.command()
 def run(
     ctx: typer.Context,
-    paths: Optional[List[str]] = PATHS_OPTION,
-    runner: Optional[str] = RUNNER_OPTION,
-    evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
-    evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    paths: list[str] | None = PATHS_OPTION,
+    runner: str | None = RUNNER_OPTION,
+    evidence_dir: str | None = EVIDENCE_DIR_OPTION,
+    evidence_tag: str | None = EVIDENCE_TAG_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""

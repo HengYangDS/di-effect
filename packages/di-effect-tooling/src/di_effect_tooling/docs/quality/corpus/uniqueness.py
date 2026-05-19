@@ -6,10 +6,7 @@
 
 from difflib import SequenceMatcher
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Pattern
-from typing import Tuple
+from re import Pattern
 
 import di_effect_tooling.repo.docs.quality.uniqueness as uniqueness_policy
 from di_effect_stdlib.io.text import read_text
@@ -31,8 +28,8 @@ DEFAULT_MAX_PAIRS = int(uniqueness_policy.DOC_UNIQUENESS_DEFAULT_MAX_PAIRS)
 
 def run(args: object) -> int:
     """Run the command workflow."""
-    seen: Dict[str, Tuple[Path, str]] = {}
-    findings: List[str] = []
+    seen: dict[str, tuple[Path, str]] = {}
+    findings: list[str] = []
     max_pairs = int(getattr(args, 'max_pairs', DEFAULT_MAX_PAIRS))
     threshold = float(getattr(args, 'threshold', DEFAULT_THRESHOLD))
     min_length_ratio = float(uniqueness_policy.DOC_UNIQUENESS_MIN_LENGTH_RATIO)
@@ -100,7 +97,7 @@ def _normalize_text(
 
 
 def _first_duplicate_match(
-    seen: Dict[str, Tuple[Path, str]],
+    seen: dict[str, tuple[Path, str]],
     path: Path,
     normalized: str,
     *,

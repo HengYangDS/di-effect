@@ -10,10 +10,9 @@ rollback, mutation, or evidence classification.
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Callable
-from typing import Mapping
-from typing import Optional
 from typing import cast
 
 from di_effect_contracts.repo.transitions.runtime.normalization import (
@@ -102,7 +101,7 @@ def _context_artifact_dir(*, root: Path, sink_ref: str, kind: str) -> Path:
     return root / sink_path / kind
 
 
-def _local_runtime_root(runtime_result: Mapping[str, object]) -> Optional[Path]:
+def _local_runtime_root(runtime_result: Mapping[str, object]) -> Path | None:
     root_text = str(runtime_result.get('root') or '').strip()
     if not root_text:
         return None

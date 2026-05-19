@@ -10,8 +10,6 @@ Boundary: payload IO only; callers own validation and workflow decisions.
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
-from typing import Tuple
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
@@ -33,7 +31,7 @@ METADATA_SCHEMA_VERSION = 1
 # ============================================================================
 
 
-def load_manifest_payload(pack_dir: Path) -> Tuple[dict, Optional[Path]]:
+def load_manifest_payload(pack_dir: Path) -> tuple[dict, Path | None]:
     """Load manifest payload from one pack directory."""
     toml_path = pack_dir / MANIFEST_TOML
     if toml_path.exists():

@@ -10,12 +10,9 @@ Boundary: reporting only; primary records and generated artifacts remain owned b
 # ============================================================================
 
 from collections import Counter
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
 from typing import NamedTuple
-from typing import Sequence
-from typing import Tuple
 
 import di_effect_tooling.docs.quality.decisions.decision_automation.artifacts as decision_artifacts_runtime
 import di_effect_tooling.docs.quality.decisions.decision_automation.graph as decision_graph_runtime
@@ -169,7 +166,7 @@ def _closeout_sections(
     artifact_updates: Sequence[object],
     artifact_findings: Sequence[str],
     conflict_findings: Sequence[str],
-) -> List[dict]:
+) -> list[dict]:
     coverage_rows = decision_coverage_runtime.decision_coverage_rows(root, primary_records, edges)
     sections = [
         section_payload(
@@ -216,7 +213,7 @@ def _closeout_json_payload(
     conflict_findings: Sequence[str],
     *,
     failed: bool,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     coverage_rows = decision_coverage_runtime.decision_coverage_rows(root, primary_records, edges)
     return {
         'schema_version': 1,
@@ -248,7 +245,7 @@ def _trace_json_payload(
     filter_findings: Sequence[str],
     *,
     failed: bool,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     return {
         'schema_version': 1,
         'report_type': 'decision_trace_report',
@@ -271,7 +268,7 @@ def _trace_json_payload(
     }
 
 
-def _trace_filter_payload(filters: _TraceFilters) -> Dict[str, object]:
+def _trace_filter_payload(filters: _TraceFilters) -> dict[str, object]:
     return {
         'record': filters.record,
         'package': filters.package,
@@ -289,7 +286,7 @@ def _trace_sections(
     filters: _TraceFilters,
     matches: Sequence[decision_graph_runtime.DecisionGraphEdge],
     filter_findings: Sequence[str],
-) -> List[dict]:
+) -> list[dict]:
     sections = [
         section_payload(
             'Summary',
@@ -311,8 +308,8 @@ def _trace_sections(
 def _family_rows(
     root: Path,
     records: Sequence[decision_graph_runtime.DecisionGraphRecord],
-) -> List[Tuple[str, object]]:
-    rows: List[Tuple[str, object]] = []
+) -> list[tuple[str, object]]:
+    rows: list[tuple[str, object]] = []
     for spec in decision_record_families(root):
         family = spec.metadata.prefix
         family_records = [record for record in records if record.record_id.startswith(family)]
@@ -338,28 +335,28 @@ def _family_rows(
 
 def _edge_type_rows(
     edges: Sequence[decision_graph_runtime.DecisionGraphEdge],
-) -> List[Tuple[str, object]]:
+) -> list[tuple[str, object]]:
     counts = Counter(edge.edge_type for edge in edges)
     return [(edge_type, counts.get(edge_type, 0)) for edge_type in _EDGE_TYPE_ORDER]
 
 
 def _ledger_class_rows(
     events: Sequence[decision_artifacts_runtime.DecisionLedgerEvent],
-) -> List[Tuple[str, object]]:
+) -> list[tuple[str, object]]:
     counts = class_counts(events)
     return [(change_class, counts.get(change_class, 0)) for change_class in sorted(counts)]
 
 
 def _impact_category_rows(
     events: Sequence[decision_artifacts_runtime.DecisionLedgerEvent],
-) -> List[Tuple[str, object]]:
+) -> list[tuple[str, object]]:
     counts = Counter(event.impact_category for event in events)
     return [(category, counts.get(category, 0)) for category in sorted(counts)]
 
 
 def _evidence_type_rows(
     events: Sequence[decision_artifacts_runtime.DecisionLedgerEvent],
-) -> List[Tuple[str, object]]:
+) -> list[tuple[str, object]]:
     counts: Counter = Counter()
     for event in events:
         for evidence_type in str(event.evidence_types or '').split(','):
@@ -371,7 +368,7 @@ def _evidence_type_rows(
 
 def _coverage_rows(
     rows: Sequence[decision_coverage_runtime.DecisionCoverageRow],
-) -> List[Tuple[str, object]]:
+) -> list[tuple[str, object]]:
     counts = Counter(row.coverage for row in rows)
     return [(state, counts.get(state, 0)) for state in sorted(counts)]
 
@@ -379,7 +376,7 @@ def _coverage_rows(
 def _latest_ledger_event_bullets(
     root: Path,
     events: Sequence[decision_artifacts_runtime.DecisionLedgerEvent],
-) -> List[str]:
+) -> list[str]:
     if not events:
         return ['no decision ledger events']
     return [
@@ -388,7 +385,7 @@ def _latest_ledger_event_bullets(
     ]
 
 
-def _artifact_bullets(root: Path, artifact_updates: Sequence[object]) -> List[str]:
+def _artifact_bullets(root: Path, artifact_updates: Sequence[object]) -> list[str]:
     if not artifact_updates:
         return ['no generated decision artifact drift']
     return [
@@ -399,16 +396,16 @@ def _artifact_bullets(root: Path, artifact_updates: Sequence[object]) -> List[st
     ]
 
 
-def _governance_document_bullets(root: Path) -> List[str]:
-    bullets: List[str] = []
+def _governance_document_bullets(root: Path) -> list[str]:
+    bullets: list[str] = []
     for path in _GOVERNANCE_DOCS:
         state = 'present' if (root / path).is_file() else 'missing'
         bullets.append(f'{path.as_posix()}: {state}')
     return bullets
 
 
-def _trace_filters(args: object) -> Tuple[_TraceFilters, List[str]]:
-    findings: List[str] = []
+def _trace_filters(args: object) -> tuple[_TraceFilters, list[str]]:
+    findings: list[str] = []
     limit = _positive_int(getattr(args, 'limit', 100), findings=findings)
     group_by = str(getattr(args, 'group_by', '') or '').strip()
     if group_by and group_by not in {
@@ -437,7 +434,7 @@ def _trace_filters(args: object) -> Tuple[_TraceFilters, List[str]]:
     )
 
 
-def _positive_int(value: object, *, findings: List[str]) -> int:
+def _positive_int(value: object, *, findings: list[str]) -> int:
     try:
         parsed = value if isinstance(value, int) else int(str(value).strip())
     except (TypeError, ValueError):
@@ -501,8 +498,8 @@ def _openspec_capability_matches(target: str, capability_filter: str) -> bool:
     return capability == capability_filter or capability_filter in target
 
 
-def _filter_rows(filters: _TraceFilters) -> List[Tuple[str, object]]:
-    rows: List[Tuple[str, object]] = []
+def _filter_rows(filters: _TraceFilters) -> list[tuple[str, object]]:
+    rows: list[tuple[str, object]] = []
     for label, value in (
         ('Record', filters.record),
         ('Package', filters.package),
@@ -525,7 +522,7 @@ def _edge_lines(
     edges: Sequence[decision_graph_runtime.DecisionGraphEdge],
     *,
     limit: int,
-) -> List[str]:
+) -> list[str]:
     if not edges:
         return ['no matching decision graph edges']
     lines = ['edge_type | source | target | surface | role | impact']
@@ -543,7 +540,7 @@ def _edge_lines(
 def _trace_lens_sections(
     filters: _TraceFilters,
     matches: Sequence[decision_graph_runtime.DecisionGraphEdge],
-) -> List[dict]:
+) -> list[dict]:
     if not matches:
         return []
     sections = [
@@ -568,8 +565,8 @@ def _trace_lens_sections(
 def _lens_lines(
     edges: Sequence[decision_graph_runtime.DecisionGraphEdge],
     group_by: str,
-) -> List[str]:
-    grouped: Dict[str, List[decision_graph_runtime.DecisionGraphEdge]] = {}
+) -> list[str]:
+    grouped: dict[str, list[decision_graph_runtime.DecisionGraphEdge]] = {}
     for edge in edges:
         key = _lens_key(edge, group_by)
         if not key:

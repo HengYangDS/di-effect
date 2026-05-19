@@ -10,10 +10,8 @@ Boundary: generation logic only; public CLI binding lives in the data-map runtim
 # ============================================================================
 
 import copy
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import Mapping
-from typing import Tuple
 
 # isort: split
 from di_effect_stdlib.config.env import get_env
@@ -24,32 +22,17 @@ from di_effect_tooling.runtime.shape import mapping_or_empty
 from di_effect_tooling.runtime.shape import optional_text
 
 # ============================================================================
-# Types and Constants
+# Bootstrap
 # ============================================================================
 
 _REPO_ROOT = bootstrap_repo_paths()
-
-# ============================================================================
-# Public API
-# ============================================================================
-
-
-def main() -> int:
-    """Materialize data-map health override payloads."""
-    from examples.solutions.data_platform._shared._data_map_health import DEFAULT_HOT_PATH_HEALTH
-
-    payload = _build_health_overrides(DEFAULT_HOT_PATH_HEALTH)
-    output_path = _resolve_output_path()
-    write_json_mapping(output_path, payload, ensure_parent=True)
-    return 0
-
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _parse_dataset_ids(raw: str) -> Tuple[str, ...]:
+def _parse_dataset_ids(raw: str) -> tuple[str, ...]:
     if not raw:
         return ('ds://market/minute_rt',)
     cleaned = raw.replace(';', ',').replace('\n', ',')
@@ -69,7 +52,7 @@ def _parse_dataset_ids(raw: str) -> Tuple[str, ...]:
     return tuple(ordered)
 
 
-def _load_template(path: Path) -> Dict[str, object]:
+def _load_template(path: Path) -> dict[str, object]:
     if not path.exists():
         return {}
     return mapping_or_empty(load_json_mapping(path))
@@ -87,12 +70,12 @@ def _resolve_output_path() -> Path:
 
 def _build_health_overrides(
     template_defaults: Mapping[str, object],
-) -> Dict[str, Mapping[str, object]]:
+) -> dict[str, Mapping[str, object]]:
     dataset_ids = _parse_dataset_ids(
         optional_text(get_env('DI_EFFECT_DATA_MAP_HEALTH_DATASETS', default='')) or ''
     )
-    template: Dict[str, object] = dict(copy.deepcopy(template_defaults))
-    overrides: Dict[str, Mapping[str, object]] = {}
+    template: dict[str, object] = dict(copy.deepcopy(template_defaults))
+    overrides: dict[str, Mapping[str, object]] = {}
     template_path_raw = optional_text(get_env('DI_EFFECT_DATA_MAP_HEALTH_TEMPLATE', default=''))
     if template_path_raw is not None:
         template_path = Path(template_path_raw)
@@ -108,3 +91,18 @@ def _build_health_overrides(
     for dataset_id in dataset_ids:
         overrides.setdefault(dataset_id, copy.deepcopy(template))
     return overrides
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    """Materialize data-map health override payloads."""
+    from examples.solutions.data_platform._shared._data_map_health import DEFAULT_HOT_PATH_HEALTH
+
+    payload = _build_health_overrides(DEFAULT_HOT_PATH_HEALTH)
+    output_path = _resolve_output_path()
+    write_json_mapping(output_path, payload, ensure_parent=True)
+    return 0

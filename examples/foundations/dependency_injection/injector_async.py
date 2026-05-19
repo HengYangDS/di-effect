@@ -14,7 +14,7 @@ Run: di-effect repo workflow examples --example examples.foundations.dependency_
 # ============================================================================
 
 import asyncio
-from typing import Awaitable
+from collections.abc import Awaitable
 
 from di_effect_adapters.database.sql.builders.clauses import append_where_clause
 from di_effect_adapters.database.sql.builders.clauses import build_where_equal

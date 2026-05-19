@@ -6,8 +6,6 @@
 
 import ast
 from pathlib import Path
-from typing import List
-from typing import Tuple
 
 from tests._factories import repository_root
 
@@ -15,11 +13,11 @@ from tests._factories import repository_root
 # Test Data
 # ============================================================================
 
-_PACKAGE_BOUNDARIES: Tuple[Path, ...] = (
+_PACKAGE_BOUNDARIES: tuple[Path, ...] = (
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion/__init__.py'),
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion/cli/__init__.py'),
 )
-_IMPLEMENTATION_MODULES: Tuple[Path, ...] = (
+_IMPLEMENTATION_MODULES: tuple[Path, ...] = (
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion/policy.py'),
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion/evaluator.py'),
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion/remote_audit.py'),
@@ -58,7 +56,7 @@ def test_branch_promotion_package_boundaries_remain_docstring_only() -> None:
 
 def test_branch_promotion_modules_do_not_declare_export_noise() -> None:
     root = repository_root()
-    violations: List[str] = []
+    violations: list[str] = []
 
     for rel_path in _IMPLEMENTATION_MODULES:
         for line_no, line in enumerate(

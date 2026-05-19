@@ -11,12 +11,10 @@ Boundary: pure read-only aggregation only; no control-plane mutation or subproce
 
 import os
 import sys
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
 
 import di_effect_cli.control_plane.core.worktree as worktree_mod
 import di_effect_tooling.repo.control_plane.convergence as convergence_semantics
@@ -59,8 +57,8 @@ def build_convergence_snapshot(
     *,
     paths: object,
     heartbeats: Sequence[Mapping[str, Any]],
-    env: Optional[Mapping[str, str]] = None,
-) -> Dict[str, Any]:
+    env: Mapping[str, str] | None = None,
+) -> dict[str, Any]:
     """Return one live convergence payload for the active checkout."""
     runtime_root = path_token(
         getattr(paths, 'root', None) or getattr(paths, 'checkout_root', None),
@@ -175,7 +173,7 @@ def build_convergence_snapshot(
 # ============================================================================
 
 
-def _current_checkout_payload(paths: object) -> Dict[str, Any]:
+def _current_checkout_payload(paths: object) -> dict[str, Any]:
     checkout_root = getattr(paths, 'checkout_root', None) or getattr(paths, 'root', None)
     primary_root = getattr(paths, 'state_root', None) or checkout_root
     branch = text_token(worktree_mod.git_current_branch(cwd=checkout_root))
@@ -191,7 +189,7 @@ def _current_checkout_payload(paths: object) -> Dict[str, Any]:
     )
 
 
-def _repo_local_mcp_payload(root: str) -> Dict[str, Any]:
+def _repo_local_mcp_payload(root: str) -> dict[str, Any]:
     root_path = Path(root) if root else Path.cwd()
     expected_profile = authoritative_repo_local_profile()
     inspection = inspect_repo_local_configs(
@@ -206,7 +204,7 @@ def _repo_local_mcp_payload(root: str) -> Dict[str, Any]:
     )
 
 
-def _mcp_runtime_payload(paths: object, *, current_checkout: Mapping[str, Any]) -> Dict[str, Any]:
+def _mcp_runtime_payload(paths: object, *, current_checkout: Mapping[str, Any]) -> dict[str, Any]:
     """Return generic MCP server runtime state projected into convergence."""
     base_dir = getattr(paths, 'base_dir', None)
     runtime_dir = Path(base_dir) / 'mcp_servers' if base_dir else Path()
@@ -241,7 +239,7 @@ def _mcp_runtime_payload(paths: object, *, current_checkout: Mapping[str, Any]) 
     return project_mcp_runtime_payload(records, current_checkout=current_checkout)
 
 
-def _load_json_mapping(path: Path) -> Dict[str, Any]:
+def _load_json_mapping(path: Path) -> dict[str, Any]:
     try:
         return load_json_mapping(path)
     except (OSError, TypeError, UnicodeDecodeError, ValueError):

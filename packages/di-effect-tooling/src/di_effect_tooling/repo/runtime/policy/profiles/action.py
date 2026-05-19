@@ -9,13 +9,10 @@ Boundary: resolves profile coordinates only from the action-profile contract SSO
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
 
 import di_effect_tooling.repo.policy.contracts.action_profiles as action_profile_contracts
 from di_effect_tooling.repo.runtime.policy.loading import load_toml_pkgdata_profile_strict
@@ -55,11 +52,10 @@ def action_profile_env_key_for_surface(surface: str) -> str:
 def load_action_profile(
     action_id: str,
     *,
-    open_list_paths: Tuple[Tuple[str, ...], ...] = (),
-    normalize_override_payload: Optional[
-        Callable[[Dict[object, object]], Dict[object, object]]
-    ] = None,
-) -> Dict[str, object]:
+    open_list_paths: tuple[tuple[str, ...], ...] = (),
+    normalize_override_payload: Callable[[dict[object, object]], dict[object, object]]
+    | None = None,
+) -> dict[str, object]:
     """Load one action profile through the canonical action-profile contract row."""
     row = action_profile_contract(action_id)
     payload = load_toml_pkgdata_profile_strict(
@@ -73,7 +69,7 @@ def load_action_profile(
     return {str(key): value for key, value in payload.items()}
 
 
-def action_profile_defaults(action_id: str) -> Dict[str, object]:
+def action_profile_defaults(action_id: str) -> dict[str, object]:
     """Load the required defaults table for one action profile."""
     return action_profile_table(
         load_action_profile(action_id),
@@ -87,7 +83,7 @@ def action_profile_table(
     table_name: str,
     *,
     action_id: str,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return one required action-profile table as a string-keyed mapping."""
     table = profile.get(table_name)
     if not isinstance(table, MappingABC):

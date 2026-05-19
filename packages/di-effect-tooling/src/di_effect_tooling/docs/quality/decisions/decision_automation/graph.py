@@ -11,14 +11,11 @@ Boundary: graph artifact only; index and dependency-map rendering stay in ``arti
 
 import os
 import re
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
+from re import Pattern
 from typing import NamedTuple
 from typing import Optional
-from typing import Pattern
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
@@ -99,7 +96,7 @@ class DecisionGraphEdge(NamedTuple):
 def planned_graph_update(
     root: Path,
     records: Sequence[DecisionGraphRecord],
-) -> Tuple[Optional['_DecisionGraphUpdate'], List[str]]:
+) -> tuple[Optional['_DecisionGraphUpdate'], list[str]]:
     """Return the generated decision graph update without mutating the filesystem."""
     path = root / DECISION_GRAPH_PATH
     before = read_text(path, encoding='utf-8') if path.is_file() else ''
@@ -112,11 +109,11 @@ def planned_graph_update(
 def decision_graph_edges(
     root: Path,
     records: Sequence[DecisionGraphRecord],
-) -> List[DecisionGraphEdge]:
+) -> list[DecisionGraphEdge]:
     """Return graph edges derived from primary records and link registries."""
     implementation_links = _implementation_links_by_record(root)
     registered_decision_paths = _registered_decision_paths(root)
-    edges: List[DecisionGraphEdge] = []
+    edges: list[DecisionGraphEdge] = []
     for record in sorted(records, key=lambda item: item.record_id):
         evidence_paths = _evidence_paths(record.text)
         edges.extend(
@@ -304,8 +301,8 @@ def _record_edges(
     spec_refs: Sequence[str],
     evidence_paths: Sequence[str],
     registered_decision_paths: Sequence[str],
-) -> List[DecisionGraphEdge]:
-    edges: List[DecisionGraphEdge] = []
+) -> list[DecisionGraphEdge]:
+    edges: list[DecisionGraphEdge] = []
     for target in _all_record_ids(record.supersedes):
         edges.append(
             DecisionGraphEdge('supersession', record.record_id, target, 'supersedes target')
@@ -348,7 +345,7 @@ def _record_edges(
     return edges
 
 
-def _render_authority_lens(records: Sequence[DecisionGraphRecord]) -> List[str]:
+def _render_authority_lens(records: Sequence[DecisionGraphRecord]) -> list[str]:
     rows = []
     for family in _record_families(records):
         family_records = [
@@ -372,8 +369,8 @@ def _render_authority_lens(records: Sequence[DecisionGraphRecord]) -> List[str]:
     )
 
 
-def _render_package_lens(edges: Sequence[DecisionGraphEdge]) -> List[str]:
-    packages: Dict[str, List[DecisionGraphEdge]] = {}
+def _render_package_lens(edges: Sequence[DecisionGraphEdge]) -> list[str]:
+    packages: dict[str, list[DecisionGraphEdge]] = {}
     for edge in edges:
         package = package_target_for_graph_target(edge.target)
         if package is None:
@@ -390,8 +387,8 @@ def _render_package_lens(edges: Sequence[DecisionGraphEdge]) -> List[str]:
     return _markdown_table(['Package', 'Target Count', 'Governing Records'], rows)
 
 
-def _render_process_surface_lens(edges: Sequence[DecisionGraphEdge]) -> List[str]:
-    surfaces: Dict[str, List[DecisionGraphEdge]] = {}
+def _render_process_surface_lens(edges: Sequence[DecisionGraphEdge]) -> list[str]:
+    surfaces: dict[str, list[DecisionGraphEdge]] = {}
     for edge in edges:
         surface = process_surface_for_graph_target(edge.target)
         surfaces.setdefault(surface, []).append(edge)
@@ -408,7 +405,7 @@ def _render_process_surface_lens(edges: Sequence[DecisionGraphEdge]) -> List[str
     return _markdown_table(['Surface', 'Target Count', 'Governing Records'], rows)
 
 
-def _render_supersession_lens(edges: Sequence[DecisionGraphEdge]) -> List[str]:
+def _render_supersession_lens(edges: Sequence[DecisionGraphEdge]) -> list[str]:
     supersession_edges = [edge for edge in edges if edge.edge_type == 'supersession']
     rows = [
         [edge.source, edge.target, edge.role]
@@ -417,7 +414,7 @@ def _render_supersession_lens(edges: Sequence[DecisionGraphEdge]) -> List[str]:
     return _markdown_table(['Source', 'Target', 'Authority Movement'], rows)
 
 
-def _render_edge_summary(edges: Sequence[DecisionGraphEdge]) -> List[str]:
+def _render_edge_summary(edges: Sequence[DecisionGraphEdge]) -> list[str]:
     counts = dict.fromkeys(_EDGE_TYPE_ORDER, 0)
     for edge in edges:
         counts[edge.edge_type] = counts.get(edge.edge_type, 0) + 1
@@ -430,7 +427,7 @@ def _render_edge_summary(edges: Sequence[DecisionGraphEdge]) -> List[str]:
     )
 
 
-def _render_edge_inventory(edges: Sequence[DecisionGraphEdge]) -> List[str]:
+def _render_edge_inventory(edges: Sequence[DecisionGraphEdge]) -> list[str]:
     rows = [
         [edge.edge_type, edge.source, edge.target, edge.role, decision_graph_edge_impact(edge)]
         for edge in sorted(edges, key=lambda item: (item.edge_type, item.source, item.target))
@@ -442,22 +439,22 @@ def _record_family(record_id: str) -> str:
     return record_id.split('-', 1)[0]
 
 
-def _unique_sources(edges: Sequence[DecisionGraphEdge]) -> List[str]:
+def _unique_sources(edges: Sequence[DecisionGraphEdge]) -> list[str]:
     return sorted({edge.source for edge in edges})
 
 
-def _unique_targets(edges: Sequence[DecisionGraphEdge]) -> List[str]:
+def _unique_targets(edges: Sequence[DecisionGraphEdge]) -> list[str]:
     return sorted({edge.target for edge in edges})
 
 
-def _decision_references(record: DecisionGraphRecord) -> List[str]:
+def _decision_references(record: DecisionGraphRecord) -> list[str]:
     references = _all_record_ids(record.text)
     return [reference for reference in references if reference != record.record_id]
 
 
-def _all_record_ids(text: str) -> List[str]:
+def _all_record_ids(text: str) -> list[str]:
     seen = set()
-    records: List[str] = []
+    records: list[str] = []
     prefixes = '|'.join(re.escape(spec.prefix) for spec in decision_record_metadata_specs())
     if not prefixes:
         return records
@@ -470,16 +467,16 @@ def _all_record_ids(text: str) -> List[str]:
     return sorted(records)
 
 
-def _record_families(records: Sequence[DecisionGraphRecord]) -> Tuple[str, ...]:
+def _record_families(records: Sequence[DecisionGraphRecord]) -> tuple[str, ...]:
     configured = tuple(spec.prefix for spec in decision_record_metadata_specs())
     present = sorted({_record_family(record.record_id) for record in records})
     extras = tuple(family for family in present if family not in configured)
     return configured + extras
 
 
-def _evidence_paths(text: str) -> List[str]:
+def _evidence_paths(text: str) -> list[str]:
     evidence_section = text.split('## Decision Change Ledger', 1)[-1]
-    paths: List[str] = []
+    paths: list[str] = []
     seen = set()
     for target in [
         *_LINK_TARGET_RE.findall(evidence_section),
@@ -493,8 +490,8 @@ def _evidence_paths(text: str) -> List[str]:
     return sorted(paths)
 
 
-def _command_refs(text: str) -> List[str]:
-    commands: List[str] = []
+def _command_refs(text: str) -> list[str]:
+    commands: list[str] = []
     seen = set()
     for match in _COMMAND_REF_RE.finditer(text):
         command = ' '.join(match.group('command').split())
@@ -507,7 +504,7 @@ def _command_refs(text: str) -> List[str]:
     return sorted(commands)
 
 
-def _bare_evidence_paths(text: str) -> List[str]:
+def _bare_evidence_paths(text: str) -> list[str]:
     return [match.group('target') for match in _EVIDENCE_PATH_RE.finditer(text)]
 
 
@@ -537,8 +534,8 @@ def _is_graph_path(target: str) -> bool:
     )
 
 
-def _implementation_links_by_record(root: Path) -> Dict[str, List[str]]:
-    links: Dict[str, List[str]] = {}
+def _implementation_links_by_record(root: Path) -> dict[str, list[str]]:
+    links: dict[str, list[str]] = {}
     _collect_implementation_links(
         root,
         root / 'docs/adr/adr-code-links.md',
@@ -565,7 +562,7 @@ def _collect_implementation_links(
     start: str,
     end: str,
     prefix: str,
-    output: Dict[str, List[str]],
+    output: dict[str, list[str]],
 ) -> None:
     if not registry_path.is_file():
         return
@@ -586,11 +583,11 @@ def _collect_implementation_links(
                 output[record_id].append(rel)
 
 
-def _registered_decision_paths(root: Path) -> List[str]:
+def _registered_decision_paths(root: Path) -> list[str]:
     registry_path = root / 'docs/_meta/registry.toml'
     if not registry_path.is_file():
         return []
-    paths: List[str] = []
+    paths: list[str] = []
     pending_path = ''
     for raw_line in read_lines(registry_path, encoding='utf-8'):
         line = raw_line.strip()
@@ -614,7 +611,7 @@ def _list_or_dash(items: Sequence[str]) -> str:
     return ', '.join(items) if items else _NO_REFERENCES
 
 
-def _markdown_table(headers: Sequence[str], rows: Sequence[Sequence[str]]) -> List[str]:
+def _markdown_table(headers: Sequence[str], rows: Sequence[Sequence[str]]) -> list[str]:
     all_rows = [list(headers), *[list(row) for row in rows]]
     widths = [
         max(_MIN_TABLE_COLUMN_WIDTH, *(len(row[index]) for row in all_rows))
@@ -634,7 +631,7 @@ def _markdown_table_row(cells: Sequence[str], widths: Sequence[int]) -> str:
     return '| {} |'.format(' | '.join(padded))
 
 
-def _section_lines(text: str, start: str, end: str) -> List[str]:
+def _section_lines(text: str, start: str, end: str) -> list[str]:
     if start not in text:
         return []
     section = text.split(start, 1)[1]
@@ -643,13 +640,13 @@ def _section_lines(text: str, start: str, end: str) -> List[str]:
     return section.splitlines()
 
 
-def _table_cells(line: str) -> List[str]:
+def _table_cells(line: str) -> list[str]:
     if not line.startswith('|') or set(line.replace('|', '').strip()) <= {'-', ' ', ':'}:
         return []
     return [cell.strip() for cell in line.strip().strip('|').split('|')]
 
 
-def _first_record_id(text: str, prefix: str) -> Optional[str]:
+def _first_record_id(text: str, prefix: str) -> str | None:
     match = _record_id_re(prefix).search(text)
     if match is None:
         return None

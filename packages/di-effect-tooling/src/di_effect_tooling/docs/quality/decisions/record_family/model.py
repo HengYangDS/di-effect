@@ -11,8 +11,6 @@ Boundary: type declarations only; concrete ADR/DEC family values live in the tra
 
 from pathlib import Path
 from typing import NamedTuple
-from typing import Optional
-from typing import Tuple
 
 # ============================================================================
 # Public API
@@ -27,16 +25,16 @@ class DecisionRecordMetadataSpec(NamedTuple):
     accepted_root: Path
     archive_root: Path
     readme_path: Path
-    index_path: Optional[Path]
-    dependency_map_path: Optional[Path]
+    index_path: Path | None
+    dependency_map_path: Path | None
     code_links_path: Path
     template_root: Path
     authority_surface: str
     authority_boundary: str
-    required_fields: Tuple[str, ...]
-    frontmatter_required_fields: Tuple[str, ...]
-    frontmatter_nonempty_fields: Tuple[str, ...]
-    frontmatter_allowed_fields: Tuple[str, ...]
+    required_fields: tuple[str, ...]
+    frontmatter_required_fields: tuple[str, ...]
+    frontmatter_nonempty_fields: tuple[str, ...]
+    frontmatter_allowed_fields: tuple[str, ...]
     readme_covers_all_records: bool
 
 

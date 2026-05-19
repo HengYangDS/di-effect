@@ -13,9 +13,6 @@ import json
 import re
 from collections.abc import Mapping as MappingABC
 from datetime import datetime
-from typing import Dict
-from typing import Optional
-from typing import Tuple
 
 from di_effect_adapters.database.sql.builders.clauses import append_where_clause
 from di_effect_adapters.database.sql.builders.clauses import build_where_equal
@@ -74,7 +71,7 @@ class PostgresEventStore:
         """Append an event to the store."""
         _append_stored_event(self._connection, table=self._table, event=event)
 
-    def list_events(self, *, event_type: Optional[str] = None) -> Tuple[Event, ...]:
+    def list_events(self, *, event_type: str | None = None) -> tuple[Event, ...]:
         """List stored events."""
         return _list_stored_events(
             self._connection,
@@ -90,8 +87,8 @@ class PostgresEventStore:
 
 def postgres_event_store(
     *,
-    connection: Optional[object] = None,
-    psycopg_module: Optional[object] = None,
+    connection: object | None = None,
+    psycopg_module: object | None = None,
     table: str = 'events',
     **connect_kwargs: object,
 ) -> PostgresEventStore:
@@ -112,9 +109,9 @@ def postgres_event_store(
 
 def _resolve_connection(
     *,
-    connection: Optional[object],
-    psycopg_module: Optional[object],
-    kwargs: Dict[str, object],
+    connection: object | None,
+    psycopg_module: object | None,
+    kwargs: dict[str, object],
 ) -> DbApiConnection:
     """Resolve a Postgres connection instance."""
     if connection is not None:
@@ -173,8 +170,8 @@ def _list_stored_events(
     connection: DbApiConnection,
     *,
     table: str,
-    event_type: Optional[str] = None,
-) -> Tuple[Event, ...]:
+    event_type: str | None = None,
+) -> tuple[Event, ...]:
     """List stored events from a Postgres-backed store."""
     cursor = open_dbapi_cursor(connection, label='postgres cursor')
     try:
@@ -185,7 +182,7 @@ def _list_stored_events(
     return tuple(_event_from_row(row) for row in rows)
 
 
-def _event_insert_params(event: Event) -> Tuple[object, ...]:
+def _event_insert_params(event: Event) -> tuple[object, ...]:
     """Return DB-API parameters for one stored event row."""
     return (
         event.event_id,
@@ -200,7 +197,7 @@ def _execute_event_select(
     cursor: DbApiCursor,
     *,
     table: str,
-    event_type: Optional[str],
+    event_type: str | None,
 ) -> None:
     """Execute the event-store select for all rows or one filtered event type."""
     select_sql = _build_event_select_sql(table)
@@ -215,7 +212,7 @@ def _execute_event_select(
     cursor.execute(filtered_sql, (normalized,))  # nosec
 
 
-def _event_from_row(row: Tuple[object, ...]) -> Event:
+def _event_from_row(row: tuple[object, ...]) -> Event:
     """Decode one event-store row into a normalized event."""
     event_id, event_type_value, payload, metadata, occurred_at = row
     return Event(
@@ -227,7 +224,7 @@ def _event_from_row(row: Tuple[object, ...]) -> Event:
     )
 
 
-def _coerce_mapping(value: object) -> Dict[str, object]:
+def _coerce_mapping(value: object) -> dict[str, object]:
     """Coerce DB row payload values into mapping-like objects."""
     if isinstance(value, MappingABC):
         return mapping_payload(value)

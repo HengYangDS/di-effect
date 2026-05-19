@@ -4,9 +4,8 @@
 # Imports
 # ============================================================================
 
-from typing import Iterable
-from typing import Mapping
-from typing import Tuple
+from collections.abc import Iterable
+from collections.abc import Mapping
 
 from di_effect_data.quality.builtin import check_row_count
 from di_effect_data.quality.definitions import DataQualityCheck
@@ -18,7 +17,7 @@ from examples.quant_scenarios._fundamental_pit.types import Row
 # ============================================================================
 
 
-def _check_columns(expected: Tuple[str, ...]) -> DataQualityCheck:
+def _check_columns(expected: tuple[str, ...]) -> DataQualityCheck:
     """Return check columns."""
     expected_set = set(expected)
 
@@ -43,7 +42,7 @@ def _check_columns(expected: Tuple[str, ...]) -> DataQualityCheck:
     )
 
 
-def _quality_report(rows: Iterable[Row], expected: Tuple[str, ...]) -> Mapping[str, object]:
+def _quality_report(rows: Iterable[Row], expected: tuple[str, ...]) -> Mapping[str, object]:
     """Build quality report."""
     rows_list = list(rows)
     checks = [

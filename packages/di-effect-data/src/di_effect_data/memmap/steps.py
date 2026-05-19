@@ -9,9 +9,8 @@ Boundary: Does not execute steps.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 from di_effect_data.io.connectors.semantics import CONNECTOR_MEMMAP
 from di_effect_data.io.connectors.semantics import SINK_PATH_KEY
@@ -34,15 +33,15 @@ def memmap_source_step(  # noqa: PLR0913
     path: str,
     dtype: str,
     shape: Sequence[int],
-    outputs: Optional[Sequence[str]] = None,
+    outputs: Sequence[str] | None = None,
     mode: str = 'r',
     order: str = 'C',
     offset: int = 0,
-    layout: Optional[str] = None,
-    manifest: Optional[str] = None,
-    shard_rows: Optional[int] = None,
-    files: Optional[Sequence[str]] = None,
-    metadata: Optional[Mapping[str, object]] = None,
+    layout: str | None = None,
+    manifest: str | None = None,
+    shard_rows: int | None = None,
+    files: Sequence[str] | None = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> StepSpec:
     """Build a memmap source step specification."""
     source = {
@@ -77,15 +76,15 @@ def memmap_sink_step(  # noqa: PLR0913
     path: str,
     dtype: str,
     shape: Sequence[int],
-    inputs: Optional[Sequence[str]] = None,
+    inputs: Sequence[str] | None = None,
     mode: str = 'w+',
     order: str = 'C',
     offset: int = 0,
-    layout: Optional[str] = None,
-    manifest: Optional[str] = None,
-    shard_rows: Optional[int] = None,
-    files: Optional[Sequence[str]] = None,
-    metadata: Optional[Mapping[str, object]] = None,
+    layout: str | None = None,
+    manifest: str | None = None,
+    shard_rows: int | None = None,
+    files: Sequence[str] | None = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> StepSpec:
     """Build a memmap sink step specification."""
     sink = {

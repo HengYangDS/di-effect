@@ -4,9 +4,8 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
-from typing import List
 
 from di_effect_tooling.repo.paths.strings import normalize_rel_path
 from di_effect_tooling.repo.paths.strings import normalize_repo_paths
@@ -34,6 +33,6 @@ def safe_resolve(path: Path) -> Path:
         return path
 
 
-def normalize_rel_paths(items: Iterable[str]) -> List[str]:
+def normalize_rel_paths(items: Iterable[str]) -> list[str]:
     """Return normalized ordered repo-relative paths."""
     return list(normalize_repo_paths(items))

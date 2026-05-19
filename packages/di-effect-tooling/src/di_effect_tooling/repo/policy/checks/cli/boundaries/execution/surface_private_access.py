@@ -9,8 +9,8 @@ Boundary: CLI/report orchestration only; repository issue collection lives in pa
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
 from di_effect_tooling.repo.policy.checks.surfaces.boundaries.execution_surface_private_access import (
@@ -46,7 +46,7 @@ def _collect_issues(root: Path, paths: Sequence[str]) -> Sequence[str]:
 
 
 # ============================================================================
-# Module State
+# Main
 # ============================================================================
 
 main = RootIssueCheck(

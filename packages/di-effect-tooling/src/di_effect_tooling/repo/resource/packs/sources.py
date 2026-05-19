@@ -10,7 +10,6 @@ Boundary: source-file mutation only; pack cataloging stays outside this module.
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
 
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -72,7 +71,7 @@ def run_resource_sources_add(args: RuntimeNamespace) -> int:
         if source.get('name') == name or source.get('root') == root_arg:
             emit_line(f'Source already exists: {name} ({root_arg})')
             return 1
-    new_source: Dict[str, object] = {
+    new_source: dict[str, object] = {
         'name': name,
         'root': root_arg,
     }

@@ -9,8 +9,6 @@ Boundary: pure state selection; remediation text and commands live in `remediati
 # Imports
 # ============================================================================
 
-from typing import Dict
-
 from di_effect_cli.control_plane.state.views.coordination.awareness.views import (
     awareness_with_agent_view,
 )
@@ -20,7 +18,7 @@ from di_effect_cli.control_plane.state.views.coordination.awareness.views import
 # ============================================================================
 
 DEFAULT_AWARENESS_SURFACE = 'report'
-_AWARENESS_SURFACE_POLICIES: Dict[str, Dict[str, object]] = {
+_AWARENESS_SURFACE_POLICIES: dict[str, dict[str, object]] = {
     DEFAULT_AWARENESS_SURFACE: {
         'require_current_heartbeat': True,
         'projected_only_when_current': True,
@@ -36,14 +34,14 @@ _AWARENESS_SURFACE_POLICIES: Dict[str, Dict[str, object]] = {
 # ============================================================================
 
 
-def observation_state_token(agent_view: Dict[str, object]) -> str:
+def observation_state_token(agent_view: dict[str, object]) -> str:
     """Return the normalized observation-state token from an agent view."""
     return str(agent_view.get('observation_state') or '').strip()
 
 
 def observation_gate_blocking_state(
-    base_agent_view: Dict[str, object],
-    projected_agent_view: Dict[str, object],
+    base_agent_view: dict[str, object],
+    projected_agent_view: dict[str, object],
     *,
     base_agent_known: bool,
     require_current_heartbeat: bool,
@@ -63,13 +61,13 @@ def observation_gate_blocking_state(
 
 
 def effective_observation_gate_view(
-    base_agent_view: Dict[str, object],
-    projected_agent_view: Dict[str, object],
+    base_agent_view: dict[str, object],
+    projected_agent_view: dict[str, object],
     *,
     agent_id: str,
     base_agent_known: bool,
     require_current_heartbeat: bool,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return the agent view that explains the gate decision."""
     if require_current_heartbeat and not base_agent_known:
         return _synthetic_missing_heartbeat_view(
@@ -83,14 +81,14 @@ def effective_observation_gate_view(
 
 
 def effective_observation_gate_awareness(
-    base_awareness: Dict[str, object],
-    projected_awareness: Dict[str, object],
+    base_awareness: dict[str, object],
+    projected_awareness: dict[str, object],
     *,
     agent_id: str,
-    agent_view: Dict[str, object],
+    agent_view: dict[str, object],
     blocking_state: str,
     require_current_heartbeat: bool,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return the awareness payload aligned with the selected gate view."""
     source_awareness = projected_awareness
     if require_current_heartbeat and blocking_state in ('missing-heartbeat', 'stale-heartbeat'):
@@ -102,7 +100,7 @@ def effective_observation_gate_awareness(
     )
 
 
-def awareness_surface_policy(surface: str) -> Dict[str, object]:
+def awareness_surface_policy(surface: str) -> dict[str, object]:
     """Return the projection policy for one awareness surface."""
     token = str(surface or '').strip() or DEFAULT_AWARENESS_SURFACE
     policy = _AWARENESS_SURFACE_POLICIES.get(token)
@@ -118,10 +116,10 @@ def awareness_surface_policy(surface: str) -> Dict[str, object]:
 
 
 def _synthetic_missing_heartbeat_view(
-    agent_view: Dict[str, object],
+    agent_view: dict[str, object],
     *,
     agent_id: str,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     payload = dict(agent_view)
     payload['agent_id'] = str(agent_id or '').strip() or str(payload.get('agent_id') or '').strip()
     payload['heartbeat_present'] = False

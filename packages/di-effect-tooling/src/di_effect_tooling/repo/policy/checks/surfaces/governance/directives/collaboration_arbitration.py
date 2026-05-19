@@ -9,12 +9,9 @@ Boundary: directive payload inspection only; no runtime coordination mutation or
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 from typing import cast
 
 from di_effect_tooling.repo.policy.checks.surfaces.governance.directives.projections.rules import (
@@ -71,14 +68,14 @@ def collect_collaboration_arbitration_issues(
     rules_text: str,
     *,
     directive_id: str,
-) -> List[str]:
+) -> list[str]:
     """Collect collaboration-arbitration contract issues for one directive payload."""
     if payload.get('directive_id') != directive_id:
         return []
     contract = _mapping_at(payload, ('runtime_projection', 'collaboration_arbitration'))
     if contract is None:
         return [f'{rel_path.as_posix()}: missing runtime_projection.collaboration_arbitration']
-    issues: List[str] = []
+    issues: list[str] = []
     issues.extend(_value_issues(rel_path, contract))
     issues.extend(_token_issues(rel_path, contract))
     issues.extend(_rules_projection_issues(rel_path, rules_text))
@@ -90,8 +87,8 @@ def collect_collaboration_arbitration_issues(
 # ============================================================================
 
 
-def _value_issues(rel_path: Path, contract: Mapping[str, object]) -> List[str]:
-    issues: List[str] = []
+def _value_issues(rel_path: Path, contract: Mapping[str, object]) -> list[str]:
+    issues: list[str] = []
     for field, expected_value in _REQUIRED_VALUES.items():
         if _optional_string(contract.get(field)) != expected_value:
             issues.append(
@@ -100,8 +97,8 @@ def _value_issues(rel_path: Path, contract: Mapping[str, object]) -> List[str]:
     return issues
 
 
-def _token_issues(rel_path: Path, contract: Mapping[str, object]) -> List[str]:
-    issues: List[str] = []
+def _token_issues(rel_path: Path, contract: Mapping[str, object]) -> list[str]:
+    issues: list[str] = []
     for field, expected_tokens in _REQUIRED_TOKENS.items():
         values = _string_sequence(contract.get(field))
         missing = [
@@ -118,7 +115,7 @@ def _token_issues(rel_path: Path, contract: Mapping[str, object]) -> List[str]:
     return issues
 
 
-def _rules_projection_issues(rel_path: Path, rules_text: str) -> List[str]:
+def _rules_projection_issues(rel_path: Path, rules_text: str) -> list[str]:
     return collect_missing_rules_projection_issues(
         rel_path,
         projection_name='collaboration arbitration',
@@ -130,7 +127,7 @@ def _rules_projection_issues(rel_path: Path, rules_text: str) -> List[str]:
 def _mapping_at(
     payload: Mapping[str, object],
     keys: Sequence[str],
-) -> Optional[Mapping[str, object]]:
+) -> Mapping[str, object] | None:
     current: object = payload
     for key in keys:
         if not isinstance(current, Mapping):
@@ -141,7 +138,7 @@ def _mapping_at(
     return None
 
 
-def _string_sequence(value: object) -> Tuple[str, ...]:
+def _string_sequence(value: object) -> tuple[str, ...]:
     if not isinstance(value, (list, tuple)):
         return ()
     return tuple(item.strip() for item in value if isinstance(item, str) and item.strip())

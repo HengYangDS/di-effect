@@ -9,10 +9,7 @@ Boundary: Pure normalization only; no required-value checks or domain graph asse
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 
 from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_tooling.mcp.runtime.configuration.schema.requirements import require_mapping
@@ -23,7 +20,7 @@ from di_effect_tooling.mcp.runtime.configuration.schema.requirements import requ
 # ============================================================================
 
 
-def normalize_optional_str(value: object) -> Optional[str]:
+def normalize_optional_str(value: object) -> str | None:
     """Normalize one optional string token."""
     if value is None:
         return None
@@ -38,14 +35,14 @@ def normalize_optional_str_tuple(
     *,
     key: str,
     lower: bool = False,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     """Normalize one optional list of strings, skipping duplicates."""
     if value is None:
         return ()
     return normalize_str_tuple(value, key=key, lower=lower, duplicate_policy='skip')
 
 
-def normalize_name_list(value: object, *, key: str) -> Tuple[str, ...]:
+def normalize_name_list(value: object, *, key: str) -> tuple[str, ...]:
     """Normalize one required list of lower-cased names."""
     return normalize_str_tuple(
         value,
@@ -56,14 +53,14 @@ def normalize_name_list(value: object, *, key: str) -> Tuple[str, ...]:
     )
 
 
-def normalize_optional_name_list(value: object, *, key: str) -> Tuple[str, ...]:
+def normalize_optional_name_list(value: object, *, key: str) -> tuple[str, ...]:
     """Normalize one optional list of case-preserved names."""
     if value is None:
         return ()
     return normalize_str_tuple(value, key=key, duplicate_policy='error')
 
 
-def normalize_optional_lower_name_list(value: object, *, key: str) -> Tuple[str, ...]:
+def normalize_optional_lower_name_list(value: object, *, key: str) -> tuple[str, ...]:
     """Normalize one optional list of lower-cased names."""
     if value is None:
         return ()
@@ -77,7 +74,7 @@ def normalize_str_tuple(
     lower: bool = False,
     required: bool = False,
     duplicate_policy: str = 'allow',
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     """Normalize one list of non-empty strings."""
     if not isinstance(value, list):
         raise ConfigError('Expected list of strings', key=key)
@@ -98,10 +95,10 @@ def normalize_str_tuple(
     return tuple(values)
 
 
-def normalize_aliases(value: object) -> Dict[str, str]:
+def normalize_aliases(value: object) -> dict[str, str]:
     """Normalize one lower-cased alias mapping."""
     payload = require_mapping(value, key='aliases')
-    aliases: Dict[str, str] = {}
+    aliases: dict[str, str] = {}
     for alias_name, canonical_name in payload.items():
         alias = require_non_empty_str(alias_name, key='aliases').lower()
         canonical = require_non_empty_str(canonical_name, key='aliases').lower()
@@ -122,7 +119,7 @@ def normalize_json_value(value: object, *, key: str) -> object:
     if isinstance(value, list):
         return [normalize_json_value(item, key=key) for item in value]
     if isinstance(value, Mapping):
-        normalized: Dict[str, object] = {}
+        normalized: dict[str, object] = {}
         for raw_key, raw_item in value.items():
             item_key = require_non_empty_str(raw_key, key=key)
             normalized[item_key] = normalize_json_value(raw_item, key=f'{key}.{item_key}')

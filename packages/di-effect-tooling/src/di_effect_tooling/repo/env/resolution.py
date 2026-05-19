@@ -11,9 +11,6 @@ Boundary: No env-file parsing or runtime env mutation.
 
 import os
 from pathlib import Path
-from typing import Optional
-from typing import Tuple
-from typing import Union
 
 from di_effect_tooling.repo.control_plane.paths import resolve_primary_checkout_root
 from di_effect_tooling.repo.env.paths import INTEGRATION_ENV_EXAMPLE_REL_PATH
@@ -27,7 +24,7 @@ from di_effect_tooling.repo.env.paths import TOOLS_ENV_LOCAL_REL_PATH
 # ============================================================================
 
 
-def resolve_env_file(root: Path, env_file: Optional[str] = None) -> Optional[Path]:
+def resolve_env_file(root: Path, env_file: str | None = None) -> Path | None:
     """Resolve the integration env file path."""
     if env_file:
         return resolve_override_path(root, env_file)
@@ -40,7 +37,7 @@ def resolve_env_file(root: Path, env_file: Optional[str] = None) -> Optional[Pat
     return None
 
 
-def resolve_env_file_layers(root: Path, env_file: Optional[str] = None) -> Tuple[Path, ...]:
+def resolve_env_file_layers(root: Path, env_file: str | None = None) -> tuple[Path, ...]:
     """Resolve integration env files in merge order.
 
     Local integration overrides are intentionally sparse. When the canonical local file is used,
@@ -68,7 +65,7 @@ def resolve_env_file_layers(root: Path, env_file: Optional[str] = None) -> Tuple
     return tuple(layers)
 
 
-def resolve_tools_env_file(root: Path, env_file: Optional[str] = None) -> Optional[Path]:
+def resolve_tools_env_file(root: Path, env_file: str | None = None) -> Path | None:
     """Resolve the tools env file path."""
     if env_file:
         return resolve_override_path(root, env_file)
@@ -84,7 +81,7 @@ def resolve_tools_env_file(root: Path, env_file: Optional[str] = None) -> Option
     return None
 
 
-def resolve_tools_env_cli_file(root: Path, env_file: Optional[str]) -> Optional[Path]:
+def resolve_tools_env_cli_file(root: Path, env_file: str | None) -> Path | None:
     """Resolve a tools env CLI option using canonical default-selection semantics."""
     return resolve_tools_env_file(
         root,
@@ -101,10 +98,10 @@ def resolve_override_path(root: Path, env_file: str) -> Path:
 
 
 def normalize_env_file_override(
-    env_file: Optional[str],
+    env_file: str | None,
     *,
-    default_value: Optional[str] = None,
-) -> Optional[str]:
+    default_value: str | None = None,
+) -> str | None:
     """Normalize one env-file override while preserving resolver fallback semantics."""
     text = str(env_file or '').strip()
     if not text:
@@ -116,8 +113,8 @@ def normalize_env_file_override(
 
 
 def normalize_resolved_env_paths(
-    resolved: Optional[Union[Path, Tuple[Path, ...]]],
-) -> Tuple[Path, ...]:
+    resolved: Path | tuple[Path, ...] | None,
+) -> tuple[Path, ...]:
     """Normalize one resolver result into an ordered tuple of paths."""
     if resolved is None:
         return ()
@@ -126,7 +123,7 @@ def normalize_resolved_env_paths(
     return tuple(path for path in resolved if isinstance(path, Path))
 
 
-def repo_env_candidate_paths(root: Path) -> Tuple[Path, ...]:
+def repo_env_candidate_paths(root: Path) -> tuple[Path, ...]:
     """Return portable repo env fallback files in precedence order."""
     candidates = []
     local_tools_env = (root / TOOLS_ENV_LOCAL_REL_PATH).resolve()
@@ -148,7 +145,7 @@ def repo_env_candidate_paths(root: Path) -> Tuple[Path, ...]:
 # ============================================================================
 
 
-def _resolve_primary_tools_env_local_path(root: Path) -> Optional[Path]:
+def _resolve_primary_tools_env_local_path(root: Path) -> Path | None:
     primary_root = _resolve_primary_worktree_root(root)
     if primary_root is None or _same_path(primary_root, root):
         return None
@@ -158,7 +155,7 @@ def _resolve_primary_tools_env_local_path(root: Path) -> Optional[Path]:
     return None
 
 
-def _resolve_primary_worktree_root(root: Path) -> Optional[Path]:
+def _resolve_primary_worktree_root(root: Path) -> Path | None:
     resolved_root = Path(root).resolve()
     git_marker = resolved_root / '.git'
     if not resolved_root.is_dir() or not git_marker.exists():

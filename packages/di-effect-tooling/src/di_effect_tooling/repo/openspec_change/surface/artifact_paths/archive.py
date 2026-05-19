@@ -11,7 +11,6 @@ Boundary: archive bucket discovery only; governed text scanning stays elsewhere.
 
 import re
 from pathlib import Path
-from typing import List
 
 # ============================================================================
 # Types and Constants
@@ -24,9 +23,9 @@ _ARCHIVE_BUCKET_RE = re.compile(r'^\d{4}-\d{2}$')
 # ============================================================================
 
 
-def collect_noncanonical_archive_structure_issues(root: Path) -> List[str]:
+def collect_noncanonical_archive_structure_issues(root: Path) -> list[str]:
     """Return issues for noncanonical monthly archive bucket directories."""
-    issues: List[str] = []
+    issues: list[str] = []
     for bucket in _archive_bucket_paths(root):
         rel = bucket.relative_to(root).as_posix()
         issues.append(f'{rel} uses noncanonical OpenSpec archive bucket layout')
@@ -38,7 +37,7 @@ def collect_noncanonical_archive_structure_issues(root: Path) -> List[str]:
 # ============================================================================
 
 
-def _archive_bucket_paths(root: Path) -> List[Path]:
+def _archive_bucket_paths(root: Path) -> list[Path]:
     archive_root = root / 'openspec' / 'changes' / 'archive'
     if not archive_root.is_dir():
         return []

@@ -4,11 +4,8 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
 from typing import Any
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
 
 from di_effect_cli.control_plane.core.text import preview_tokens
 from di_effect_cli.control_plane.state.analysis.awareness.primitives import _preview_text
@@ -22,12 +19,12 @@ from di_effect_core.normalize.tokens.text import text_token
 # ============================================================================
 
 
-def _related_lease_or_owner(task_reports: Dict[str, Dict[str, Any]], task_id: str) -> str:
+def _related_lease_or_owner(task_reports: dict[str, dict[str, Any]], task_id: str) -> str:
     report = task_reports.get(task_id) or {}
     return text_token(report.get('lease_agent_id') or report.get('responsible_agent_id'))
 
 
-def _first_related_agent(task_reports: Dict[str, Dict[str, Any]], task_ids: Iterable[str]) -> str:
+def _first_related_agent(task_reports: dict[str, dict[str, Any]], task_ids: Iterable[str]) -> str:
     for task_id in task_ids:
         token = _related_lease_or_owner(task_reports, text_token(task_id))
         if token:
@@ -38,10 +35,10 @@ def _first_related_agent(task_reports: Dict[str, Dict[str, Any]], task_ids: Iter
 def _state_items(
     *,
     agent_id: str,
-    primary_task_ids: List[str],
-    task_reports: Dict[str, Dict[str, Any]],
-) -> List[Dict[str, Any]]:
-    items: List[Dict[str, Any]] = []
+    primary_task_ids: list[str],
+    task_reports: dict[str, dict[str, Any]],
+) -> list[dict[str, Any]]:
+    items: list[dict[str, Any]] = []
     for task_id in primary_task_ids:
         report = task_reports.get(task_id) or {}
         _append_item(items, _handoff_state_item(task_id, report, agent_id=agent_id))
@@ -53,7 +50,7 @@ def _state_items(
     return items
 
 
-def _append_item(items: List[Dict[str, Any]], item: Optional[Dict[str, Any]]) -> None:
+def _append_item(items: list[dict[str, Any]], item: dict[str, Any] | None) -> None:
     """Append one optional awareness item when present."""
     if item:
         items.append(item)
@@ -61,10 +58,10 @@ def _append_item(items: List[Dict[str, Any]], item: Optional[Dict[str, Any]]) ->
 
 def _handoff_state_item(
     task_id: str,
-    report: Dict[str, Any],
+    report: dict[str, Any],
     *,
     agent_id: str,
-) -> Optional[Dict[str, Any]]:
+) -> dict[str, Any] | None:
     """Return one handoff-awareness item when the task is handoff-ready."""
     if not bool(report.get('handoff_ready')):
         return None
@@ -84,10 +81,10 @@ def _handoff_state_item(
 
 def _closeout_state_item(
     task_id: str,
-    report: Dict[str, Any],
+    report: dict[str, Any],
     *,
     agent_id: str,
-) -> Optional[Dict[str, Any]]:
+) -> dict[str, Any] | None:
     """Return one closeout-awareness item when the task still has gap fields."""
     closeout_gap_fields = list(report.get('closeout_gap_fields') or [])
     if not closeout_gap_fields:
@@ -111,10 +108,10 @@ def _closeout_state_item(
 
 def _break_glass_state_item(
     task_id: str,
-    report: Dict[str, Any],
+    report: dict[str, Any],
     *,
     agent_id: str,
-) -> Optional[Dict[str, Any]]:
+) -> dict[str, Any] | None:
     """Return one break-glass-awareness item when the task lease was forced."""
     if not bool(report.get('lease_forced')):
         return None
@@ -138,10 +135,10 @@ def _break_glass_state_item(
 
 def _ownership_state_item(
     task_id: str,
-    report: Dict[str, Any],
+    report: dict[str, Any],
     *,
     agent_id: str,
-) -> Optional[Dict[str, Any]]:
+) -> dict[str, Any] | None:
     """Return one ownership-awareness item when another agent holds the lease."""
     lease_agent_id = text_token(report.get('lease_agent_id'))
     if not lease_agent_id or lease_agent_id == agent_id:
@@ -158,9 +155,9 @@ def _ownership_state_item(
 
 def _dependency_state_items(
     task_id: str,
-    report: Dict[str, Any],
-    task_reports: Dict[str, Dict[str, Any]],
-) -> List[Dict[str, Any]]:
+    report: dict[str, Any],
+    task_reports: dict[str, dict[str, Any]],
+) -> list[dict[str, Any]]:
     """Return dependency-awareness items for one task."""
     return [
         {
@@ -178,9 +175,9 @@ def _dependency_state_items(
 
 def _conflict_state_item(
     task_id: str,
-    report: Dict[str, Any],
-    task_reports: Dict[str, Dict[str, Any]],
-) -> Optional[Dict[str, Any]]:
+    report: dict[str, Any],
+    task_reports: dict[str, dict[str, Any]],
+) -> dict[str, Any] | None:
     """Return one conflict-awareness item when coordination work is needed."""
     if not _task_has_conflict(report):
         return None
@@ -203,12 +200,12 @@ def _conflict_state_item(
     }
 
 
-def _report_last_activity_ts(report: Dict[str, Any]) -> str:
+def _report_last_activity_ts(report: dict[str, Any]) -> str:
     """Return one report's last-activity timestamp token."""
     return text_token((report.get('last_activity') or {}).get('ts'))
 
 
-def _handoff_related_agent_id(report: Dict[str, Any], *, agent_id: str) -> str:
+def _handoff_related_agent_id(report: dict[str, Any], *, agent_id: str) -> str:
     peer_agent_ids = _report_peer_agent_ids(report, agent_id=agent_id)
     if peer_agent_ids:
         return peer_agent_ids[0]

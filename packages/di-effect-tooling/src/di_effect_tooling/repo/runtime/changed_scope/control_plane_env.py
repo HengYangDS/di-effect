@@ -9,8 +9,7 @@ Boundary: group canonical process-layer env tokens without re-owning transport o
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 import di_effect_tooling.process.control_plane_authority as control_plane_authority
 import di_effect_tooling.process.control_plane_env as process_control_plane_env
@@ -61,7 +60,7 @@ def canonical_changed_scope_authority(
     *,
     authority: object = None,
     governance_facts_manifest: object = None,
-    env: Optional[Mapping[str, str]] = None,
+    env: Mapping[str, str] | None = None,
 ) -> str:
     """Return the canonical changed-scope authority token for one binding set."""
     return control_plane_authority.canonical_changed_scope_authority(

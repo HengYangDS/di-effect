@@ -10,10 +10,9 @@ Boundary: Pure rendering helpers; no filesystem reads or writes.
 # ============================================================================
 
 import json
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Mapping
-from typing import Sequence
 
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
@@ -24,9 +23,9 @@ from . import formatting
 # ============================================================================
 
 
-def render_build_system(data: Mapping[str, object], path: Path) -> List[str]:
+def render_build_system(data: Mapping[str, object], path: Path) -> list[str]:
     """Render the build-system section."""
-    lines: List[str] = []
+    lines: list[str] = []
     lines.extend(formatting._major('Build System Configuration'))
     lines.append('[build-system]')
     if 'build-system' not in data:
@@ -59,9 +58,9 @@ def render_project_metadata(
     version: str,
     description: str,
     requires_python: str,
-) -> List[str]:
+) -> list[str]:
     """Render the project metadata section."""
-    lines: List[str] = []
+    lines: list[str] = []
     lines.extend(formatting._major('Project Metadata'))
     lines.append('[project]')
     lines.append(f'name = {formatting._toml_str(name)}')
@@ -92,7 +91,7 @@ def render_dependencies_section(
     project: Mapping[str, object],
     internal_order: Sequence[str],
     path: Path,
-) -> List[str]:
+) -> list[str]:
     """Render the dependencies section."""
     deps = formatting._require_mapping_key(project, 'dependencies', path)
     dependencies = formatting._require_string_list(
@@ -100,14 +99,14 @@ def render_dependencies_section(
         label='project.dependencies',
         path=path,
     )
-    lines: List[str] = []
+    lines: list[str] = []
     lines.extend(formatting._major('Runtime Dependencies'))
     lines.extend(formatting._format_dependencies(name, dependencies, internal_order))
     lines.append('')
     return lines
 
 
-def render_scripts_section(project: Mapping[str, object], path: Path) -> List[str]:
+def render_scripts_section(project: Mapping[str, object], path: Path) -> list[str]:
     """Render the scripts section."""
     if 'scripts' not in project:
         return []
@@ -122,7 +121,7 @@ def render_scripts_section(project: Mapping[str, object], path: Path) -> List[st
     return lines
 
 
-def render_optional_section(name: str, project: Mapping[str, object], path: Path) -> List[str]:
+def render_optional_section(name: str, project: Mapping[str, object], path: Path) -> list[str]:
     """Render the optional dependencies section."""
     if 'optional-dependencies' not in project:
         return []
@@ -137,9 +136,9 @@ def render_optional_section(name: str, project: Mapping[str, object], path: Path
     return lines
 
 
-def render_build_tool_section(data: Mapping[str, object], path: Path) -> List[str]:
+def render_build_tool_section(data: Mapping[str, object], path: Path) -> list[str]:
     """Render the build tool section."""
-    lines: List[str] = []
+    lines: list[str] = []
     lines.extend(formatting._major('Build Tool Configuration'))
     lines.append('[tool.hatch.build.targets.wheel]')
     wheel, sdist = formatting._load_build_target_tables(data, path)

@@ -9,10 +9,8 @@ Boundary: Example-only; not part of library APIs.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
+from collections.abc import Iterable
+from collections.abc import Mapping
 
 from di_effect_data.cdc.events.normalize import parse_ts
 from di_effect_data.quality.builtin import resolve_quality_checks
@@ -25,10 +23,10 @@ from examples.quant_scenarios._daily_factor_pipeline.types import Row
 # ============================================================================
 
 
-def _select_as_of_rows(rows: Iterable[Row], *, as_of_ts: str) -> List[Row]:
+def _select_as_of_rows(rows: Iterable[Row], *, as_of_ts: str) -> list[Row]:
     """Select as of rows."""
     as_of = parse_ts(as_of_ts)
-    selected: List[Row] = []
+    selected: list[Row] = []
     for row in rows:
         if row.get('op') == 'd':
             continue
@@ -41,7 +39,7 @@ def _select_as_of_rows(rows: Iterable[Row], *, as_of_ts: str) -> List[Row]:
     return selected
 
 
-def _compute_factors(rows: Iterable[Row], *, trade_date: str, as_of_ts: str) -> Dict[str, object]:
+def _compute_factors(rows: Iterable[Row], *, trade_date: str, as_of_ts: str) -> dict[str, object]:
     """Compute factors."""
     current = [
         row
@@ -55,7 +53,7 @@ def _compute_factors(rows: Iterable[Row], *, trade_date: str, as_of_ts: str) -> 
     mu = sum(values) / float(len(values))
     variance = sum((value - mu) ** 2 for value in values) / float(len(values))
     sigma = variance**0.5 or 1.0
-    factor_rows: List[FactorRow] = [
+    factor_rows: list[FactorRow] = [
         {
             'trade_date': trade_date,
             'symbol': symbol,
@@ -71,7 +69,7 @@ def _compute_factors(rows: Iterable[Row], *, trade_date: str, as_of_ts: str) -> 
     }
 
 
-def _factor_stats_from_rows(rows: Iterable[Mapping[str, object]]) -> Dict[str, object]:
+def _factor_stats_from_rows(rows: Iterable[Mapping[str, object]]) -> dict[str, object]:
     """Return factor stats from rows."""
     values = [float(row.get('ret') or 0.0) for row in rows]
     if not values:
@@ -82,7 +80,7 @@ def _factor_stats_from_rows(rows: Iterable[Mapping[str, object]]) -> Dict[str, o
     return {'mu': mu, 'sigma': sigma, 'count': len(values)}
 
 
-def _quality_snapshot_report(rows: Iterable[Mapping[str, object]]) -> Dict[str, object]:
+def _quality_snapshot_report(rows: Iterable[Mapping[str, object]]) -> dict[str, object]:
     """Build quality snapshot report."""
     checks = resolve_quality_checks(
         ('row_count', 'schema'),
@@ -105,7 +103,7 @@ def _quality_snapshot_report(rows: Iterable[Mapping[str, object]]) -> Dict[str, 
     return run_quality_checks(list(rows), checks).to_dict()
 
 
-def _quality_factor_report(rows: Iterable[Mapping[str, object]]) -> Dict[str, object]:
+def _quality_factor_report(rows: Iterable[Mapping[str, object]]) -> dict[str, object]:
     """Build quality factor report."""
     checks = resolve_quality_checks(
         ('row_count', 'schema'),

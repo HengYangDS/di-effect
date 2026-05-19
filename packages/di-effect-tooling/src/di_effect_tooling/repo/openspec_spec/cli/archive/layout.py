@@ -11,8 +11,6 @@ Boundary: archive-layout inspection only; artifact path validation remains in Op
 
 import re
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 from di_effect_tooling.cli.reporting.checks.report import emit_check_failure_report
 from di_effect_tooling.cli.reporting.checks.report import emit_check_success
@@ -47,8 +45,8 @@ def run(
     ctx: typer.Context,
     check: bool = check_option(help_text='Return non-zero when cleanup is needed.'),
     apply: bool = typer.Option(False, '--apply', help='Remove empty legacy bucket directories.'),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Validate or apply safe archive-layout cleanup."""
@@ -60,7 +58,7 @@ def run(
 # ============================================================================
 
 
-def collect_archive_layout_issues(root: Optional[Path] = None) -> List[str]:  # noqa: C901
+def collect_archive_layout_issues(root: Path | None = None) -> list[str]:  # noqa: C901
     """Collect OpenSpec archive-layout issues."""
     base = repo_root() if root is None else Path(root).resolve()
     archive_root = base / ARCHIVE_ROOT
@@ -68,7 +66,7 @@ def collect_archive_layout_issues(root: Optional[Path] = None) -> List[str]:  # 
         return []
     if not archive_root.is_dir():
         return [f'archive root is not a directory: {ARCHIVE_ROOT.as_posix()}']
-    issues: List[str] = []
+    issues: list[str] = []
     for child in sorted(archive_root.iterdir(), key=lambda item: item.name):
         if not child.is_dir():
             if child.name not in {'README.md'}:
@@ -120,11 +118,11 @@ def _run(args: object) -> int:
     return 0
 
 
-def _remove_empty_legacy_buckets(root: Path) -> List[str]:
+def _remove_empty_legacy_buckets(root: Path) -> list[str]:
     archive_root = root / ARCHIVE_ROOT
     if not archive_root.is_dir():
         return []
-    removed: List[str] = []
+    removed: list[str] = []
     for child in sorted(archive_root.iterdir(), key=lambda item: item.name):
         if not child.is_dir() or not _LEGACY_BUCKET_RE.match(child.name):
             continue
@@ -136,10 +134,10 @@ def _remove_empty_legacy_buckets(root: Path) -> List[str]:
     return removed
 
 
-def _archive_tasks_issues(root: Path, tasks_path: Path) -> List[str]:
+def _archive_tasks_issues(root: Path, tasks_path: Path) -> list[str]:
     status = read_openspec_tasks_status(tasks_path)
     rel = _rel(root, tasks_path)
-    issues: List[str] = []
+    issues: list[str] = []
     if not status.has_status_section:
         issues.append(f'archive tasks missing Status section: {rel}')
     if status.state_normalized != 'archived':

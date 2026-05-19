@@ -10,15 +10,12 @@ Boundary: local artifact production only; provider mutation stays in work-tracki
 # ============================================================================
 
 import importlib
+from collections.abc import Callable
+from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
 from typing import cast
 
 import di_effect_tooling.repo.runtime.artifacts.refactor_opportunities as refactor_paths
@@ -210,8 +207,8 @@ def _collaboration_hardening(
         '--fail-on-open',
         help='Exit non-zero when open hardening findings remain.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_local_prepared_command(locals(), runner=run_collaboration_hardening)
@@ -224,8 +221,8 @@ def _skill_scan(
     output: Path = SKILL_OPPORTUNITIES_OUTPUT_OPTION,
     markdown_output: Path = SKILL_OPPORTUNITIES_MARKDOWN_OUTPUT_OPTION,
     check: bool = CHECK_REPORT_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_local_prepared_command(locals(), runner=_run_skill_scan)
@@ -236,8 +233,8 @@ def _skill_tune_weights(
     ctx: typer.Context,
     output: Path = SKILL_WEIGHTS_OUTPUT_OPTION,
     check: bool = CHECK_WEIGHTS_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_local_prepared_command(locals(), runner=_run_skill_tune_weights)
@@ -248,8 +245,8 @@ def _skill_tune_sync_policy(
     ctx: typer.Context,
     output: Path = SKILL_SYNC_POLICY_OUTPUT_OPTION,
     check: bool = CHECK_SYNC_POLICY_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_local_prepared_command(locals(), runner=_run_skill_tune_sync_policy)
@@ -263,8 +260,8 @@ def _skill_sync(
     provider: str = SKILL_SYNC_PROVIDER_OPTION,
     apply: bool = APPLY_OPTION,
     check: bool = CHECK_TASKS_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_local_prepared_command(locals(), runner=_run_skill_sync)
@@ -276,8 +273,8 @@ def _refactor_scan(
     output: Path = REFACTOR_OPPORTUNITIES_OUTPUT_OPTION,
     markdown_output: Path = REFACTOR_OPPORTUNITIES_MARKDOWN_OUTPUT_OPTION,
     check: bool = CHECK_REFACTOR_REPORT_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_local_prepared_command(locals(), runner=_run_refactor_scan)
@@ -291,8 +288,8 @@ def _refactor_sync(
     provider: str = SKILL_SYNC_PROVIDER_OPTION,
     apply: bool = APPLY_OPTION,
     check: bool = CHECK_REFACTOR_ARTIFACT_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_local_prepared_command(locals(), runner=_run_refactor_sync)
@@ -304,8 +301,8 @@ def _refactor_graph_index(
     opportunities: Path = REFACTOR_OPPORTUNITIES_INPUT_OPTION,
     output: Path = REFACTOR_GRAPH_INDEX_OUTPUT_OPTION,
     check: bool = CHECK_REFACTOR_ARTIFACT_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_local_prepared_command(locals(), runner=_run_refactor_graph_index)
@@ -317,8 +314,8 @@ def _refactor_recommendations(
     opportunities: Path = REFACTOR_OPPORTUNITIES_INPUT_OPTION,
     output: Path = REFACTOR_RECOMMENDATIONS_OUTPUT_OPTION,
     check: bool = CHECK_REFACTOR_ARTIFACT_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_local_prepared_command(locals(), runner=_run_refactor_recommendations)
@@ -330,8 +327,8 @@ def _refactor_destructive_lane(
     opportunities: Path = REFACTOR_OPPORTUNITIES_INPUT_OPTION,
     output: Path = REFACTOR_DESTRUCTIVE_LANE_OUTPUT_OPTION,
     check: bool = CHECK_REFACTOR_ARTIFACT_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_local_prepared_command(locals(), runner=_run_refactor_destructive_lane)
@@ -342,8 +339,8 @@ def _refactor_tune_weights(
     ctx: typer.Context,
     output: Path = REFACTOR_WEIGHTS_OUTPUT_OPTION,
     check: bool = CHECK_REFACTOR_ARTIFACT_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_local_prepared_command(locals(), runner=_run_refactor_tune_weights)
@@ -354,8 +351,8 @@ def _refactor_tune_sync_policy(
     ctx: typer.Context,
     output: Path = REFACTOR_SYNC_POLICY_OUTPUT_OPTION,
     check: bool = CHECK_REFACTOR_ARTIFACT_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_local_prepared_command(locals(), runner=_run_refactor_tune_sync_policy)
@@ -364,8 +361,8 @@ def _refactor_tune_sync_policy(
 @app.command(name='learning-tune')
 def _learning_tune(
     ctx: typer.Context,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_local_prepared_command(
@@ -378,8 +375,8 @@ def _learning_tune(
 @app.command(name='style-autopilot')
 def _style_autopilot(
     ctx: typer.Context,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_local_prepared_command(
@@ -394,7 +391,7 @@ def _style_autopilot(
 # ============================================================================
 
 
-def build_skill_opportunity_report(*, root: Path, skills_root: Path) -> Dict[str, object]:
+def build_skill_opportunity_report(*, root: Path, skills_root: Path) -> dict[str, object]:
     """Build a deterministic skill opportunity report."""
     resolved_root = _resolve_repo_relative(root, skills_root)
     rows = []
@@ -445,7 +442,7 @@ def build_skill_task_projection(
     root: Path,
     opportunities_path: Path,
     provider: str,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Build local task rows for skill opportunities."""
     payload = _load_mapping_output(root, opportunities_path)
     rows = payload.get('opportunities')
@@ -631,7 +628,7 @@ def _run_refactor_artifact(
     )
 
 
-def _skill_opportunities(*, root: Path, skill_dir: Path, skill_md: Path) -> List[Dict[str, object]]:
+def _skill_opportunities(*, root: Path, skill_dir: Path, skill_md: Path) -> list[dict[str, object]]:
     text, lines = read_text_lines(skill_md, encoding='utf-8')
     metadata = _parse_frontmatter(lines)
     skill_name = str(metadata.get('name') or skill_dir.name)
@@ -651,7 +648,7 @@ def _skill_opportunities(*, root: Path, skill_dir: Path, skill_md: Path) -> List
     return rows
 
 
-def _row(skill: str, issue: str, severity: int, evidence: str) -> Dict[str, object]:
+def _row(skill: str, issue: str, severity: int, evidence: str) -> dict[str, object]:
     return {
         'id': f'{skill}:{issue}'.replace(' ', '-'),
         'skill': skill,
@@ -661,7 +658,7 @@ def _row(skill: str, issue: str, severity: int, evidence: str) -> Dict[str, obje
     }
 
 
-def _parse_frontmatter(lines: Sequence[str]) -> Dict[str, object]:
+def _parse_frontmatter(lines: Sequence[str]) -> dict[str, object]:
     if len(lines) < _FRONTMATTER_MIN_LINES or lines[0].strip() != '---':
         return {}
     for index, line in enumerate(lines[1:], start=1):

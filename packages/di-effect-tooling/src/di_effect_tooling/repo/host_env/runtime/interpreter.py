@@ -11,9 +11,8 @@ Boundary: interpreter lifecycle management only.
 
 import json
 import os
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
@@ -53,7 +52,7 @@ def resolve_host_env_python_state(
     *,
     manager: str,
     ensure_env: bool,
-) -> Tuple[str, str, Tuple[str, ...]]:
+) -> tuple[str, str, tuple[str, ...]]:
     """Resolve canonical host-env interpreter state, optionally repairing drift."""
     env_current = _pixi_environment_is_current(contract)
     python_path = query_env_python_path(contract, manager)
@@ -122,7 +121,7 @@ def query_python_version(python_path: str) -> str:
     return command_stdout(result).strip()
 
 
-def query_python_root_paths(python_path: str) -> Tuple[str, ...]:
+def query_python_root_paths(python_path: str) -> tuple[str, ...]:
     """Return interpreter stdlib and site-package root paths for one Python executable."""
     result = run_command(
         [python_path, '-c', _PYTHON_ROOT_PATHS_CODE],
@@ -178,7 +177,7 @@ def _install_host_env(contract: HostEnvContract, manager: str) -> None:
     )
 
 
-def _pixi_python_candidates(contract: HostEnvContract) -> Tuple[Path, ...]:
+def _pixi_python_candidates(contract: HostEnvContract) -> tuple[Path, ...]:
     env_root = contract.manifest_path.parent / '.pixi' / 'envs' / contract.env_name
     major_minor = contract.python_version
     if os.name == 'nt':

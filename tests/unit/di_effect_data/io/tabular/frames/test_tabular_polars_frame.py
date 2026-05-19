@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Tuple
-
 import pytest
 
 from di_effect_data.artifacts.data_asset import DataAsset
@@ -73,7 +71,7 @@ def test_create_polars_frame_without_schema() -> None:
 def test_arrow_to_polars_success() -> None:
     class FakePolars:
         @staticmethod
-        def from_arrow(table: object) -> Tuple[str, object]:
+        def from_arrow(table: object) -> tuple[str, object]:
             return ('polars', table)
 
     assert arrow_to_polars('table', polars_module=FakePolars) == ('polars', 'table')

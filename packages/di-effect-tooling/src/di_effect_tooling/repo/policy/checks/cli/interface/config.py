@@ -10,9 +10,8 @@ Boundary: CLI/config bootstrap and report emission only; inspection logic lives 
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional
-from typing import Sequence
 
 from di_effect_tooling.cli.reporting.checks.result.cache import run_fingerprint_issue_check
 from di_effect_tooling.cli.runtime_support.command import build_prepared_command_entrypoint
@@ -65,6 +64,6 @@ def _run_cli_config_wiring_check(_args: object = None) -> int:
 # ============================================================================
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     """CLI entrypoint."""
     return _run_app(argv)

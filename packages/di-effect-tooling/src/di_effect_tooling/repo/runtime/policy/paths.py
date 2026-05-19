@@ -11,8 +11,6 @@ Boundary: path resolution and permissive TOML loading only; no field coercion or
 
 import os
 from pathlib import Path
-from typing import Optional
-from typing import Tuple
 
 import di_effect_tooling.repo.paths.strings as repo_path_strings
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
@@ -37,7 +35,7 @@ def resolve_default_policy_path(*, default_rel: Path) -> Path:
     return (cwd / default_rel).resolve()
 
 
-def load_optional_toml_mapping(path: Path) -> Optional[dict]:
+def load_optional_toml_mapping(path: Path) -> dict | None:
     """Load one TOML mapping payload when present and valid, otherwise return ``None``."""
     if not path.is_file():
         return None
@@ -58,13 +56,13 @@ def resolve_policy_path(*, env_key: str, default_rel: Path) -> Path:
     return resolve_default_policy_path(default_rel=default_rel)
 
 
-def load_toml_policy_default(*, default_rel: Path) -> Optional[dict]:
+def load_toml_policy_default(*, default_rel: Path) -> dict | None:
     """Load default TOML policy payload from one repository policy path."""
     path = resolve_default_policy_path(default_rel=default_rel)
     return load_optional_toml_mapping(path)
 
 
-def load_toml_policy_override(*, env_key: str) -> Optional[dict]:
+def load_toml_policy_override(*, env_key: str) -> dict | None:
     """Load TOML policy payload only from one environment override path."""
     raw = os.environ.get(env_key, '').strip()
     if not raw:
@@ -75,7 +73,7 @@ def load_toml_policy_override(*, env_key: str) -> Optional[dict]:
     return load_optional_toml_mapping(configured.resolve())
 
 
-def load_toml_policy(*, env_key: str, default_rel: Path) -> Optional[dict]:
+def load_toml_policy(*, env_key: str, default_rel: Path) -> dict | None:
     """Load TOML policy payload from one resolved path."""
     path = resolve_policy_path(env_key=env_key, default_rel=default_rel)
     return load_optional_toml_mapping(path)
@@ -86,7 +84,7 @@ def load_toml_policy(*, env_key: str, default_rel: Path) -> Optional[dict]:
 # ============================================================================
 
 
-def _candidate_policy_roots(cwd: Path) -> Tuple[Path, ...]:
+def _candidate_policy_roots(cwd: Path) -> tuple[Path, ...]:
     roots = [cwd, *cwd.parents]
     package_root = _resolve_package_checkout_root()
     if package_root is not None and package_root not in roots:
@@ -94,7 +92,7 @@ def _candidate_policy_roots(cwd: Path) -> Tuple[Path, ...]:
     return tuple(roots)
 
 
-def _resolve_package_checkout_root() -> Optional[Path]:
+def _resolve_package_checkout_root() -> Path | None:
     current = Path(__file__).resolve()
     for candidate in (current.parent, *current.parents):
         if (candidate / '.config' / 'tooling').is_dir() and (

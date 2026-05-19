@@ -11,8 +11,7 @@ Boundary: No auth/session management or orchestration.
 
 import random
 import time
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 from urllib.error import HTTPError
 from urllib.error import URLError
 from urllib.request import Request
@@ -40,7 +39,7 @@ _HTTP_ERROR_STATUS_MIN = 400
 def read_api_source(
     metadata: Mapping[str, object],
     *,
-    httpx_module: Optional[object] = None,
+    httpx_module: object | None = None,
 ) -> object:
     """Read payloads from an HTTP API source."""
     plan = resolve_http_request_plan(metadata)
@@ -53,7 +52,7 @@ def read_api_source(
 # ============================================================================
 
 
-def _fetch_api_payload(plan: HttpRequestPlan, *, httpx_module: Optional[object]) -> bytes:
+def _fetch_api_payload(plan: HttpRequestPlan, *, httpx_module: object | None) -> bytes:
     """Fetch one API payload using one normalized request plan."""
     for attempt in range(1, plan.attempts + 1):
         try:
@@ -91,7 +90,7 @@ class _HttpStatusRetryError(Exception):
 def _fetch_api_payload_attempt(
     plan: HttpRequestPlan,
     *,
-    httpx_module: Optional[object],
+    httpx_module: object | None,
     attempt: int,
 ) -> bytes:
     """Fetch one API payload attempt using the selected transport."""
@@ -111,7 +110,7 @@ def _fetch_api_payload_urllib(plan: HttpRequestPlan) -> bytes:
 def _fetch_api_payload_httpx(
     plan: HttpRequestPlan,
     *,
-    httpx_module: Optional[object],
+    httpx_module: object | None,
     attempt: int,
 ) -> bytes:
     """Fetch one API payload using httpx when explicitly requested."""

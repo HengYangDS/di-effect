@@ -9,11 +9,7 @@ Boundary: profile TOML interpretation only; action-profile loading and step exec
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 
 from di_effect_tooling.repo.policy.catalog.model.context import PolicyStep
 from di_effect_tooling.repo.policy.catalog.registry.steps import build_policy_step
@@ -59,7 +55,7 @@ _PROFILE_DEFAULT_INT_FIELDS = ('mermaid_jobs',)
 # ============================================================================
 
 
-def normalize_policy_profile_name(value: object) -> Optional[str]:
+def normalize_policy_profile_name(value: object) -> str | None:
     """Return one normalized policy profile name, or ``None`` when absent."""
     token = str(value or '').strip().lower().replace('_', '-')
     return token or None
@@ -83,7 +79,7 @@ def apply_policy_profile_defaults(
 def build_policy_profile_steps(
     profile_name: object,
     profiles: Mapping[str, object],
-) -> List[PolicyStep]:
+) -> list[PolicyStep]:
     """Build policy steps declared by one named policy profile."""
     normalized_name = normalize_policy_profile_name(profile_name)
     if normalized_name is None:
@@ -97,7 +93,7 @@ def build_policy_profile_steps(
 def policy_profile_env(
     profile_name: object,
     profiles: Mapping[str, object],
-) -> Dict[str, str]:
+) -> dict[str, str]:
     """Return process env overrides declared by one named policy profile."""
     normalized_name = normalize_policy_profile_name(profile_name)
     if normalized_name is None:
@@ -115,8 +111,8 @@ def policy_profile_env(
 def apply_policy_profile_step_overrides(
     profile_name: object,
     profiles: Mapping[str, object],
-    steps: List[PolicyStep],
-) -> List[PolicyStep]:
+    steps: list[PolicyStep],
+) -> list[PolicyStep]:
     """Apply profile-owned runtime step rewrites to materialized policy steps."""
     normalized_name = normalize_policy_profile_name(profile_name)
     if normalized_name is None:
@@ -141,7 +137,7 @@ def policy_profile_description(profile_name: object, profiles: Mapping[str, obje
 # ============================================================================
 
 
-def _profile_mapping(profiles: Mapping[str, object], profile_name: str) -> Dict[str, object]:
+def _profile_mapping(profiles: Mapping[str, object], profile_name: str) -> dict[str, object]:
     normalized = normalize_policy_profile_name(profile_name)
     for key, value in profiles.items():
         if normalize_policy_profile_name(key) != normalized:
@@ -183,7 +179,7 @@ def _apply_int_defaults(args: RuntimeNamespace, profile: Mapping[str, object]) -
         setattr(args, field, optional_profile_int(profile[field], field=f'profile.{field}'))
 
 
-def _profile_steps(profile: Mapping[str, object]) -> Tuple[Mapping[str, object], ...]:
+def _profile_steps(profile: Mapping[str, object]) -> tuple[Mapping[str, object], ...]:
     raw_steps = profile.get('steps') or []
     if not isinstance(raw_steps, list):
         raise TypeError('policy profile steps must be a list of tables')
@@ -242,12 +238,12 @@ def _optional_string_mapping(
     value: object,
     *,
     field: str,
-) -> Optional[Dict[str, str]]:
+) -> dict[str, str] | None:
     if value is None:
         return None
     if not isinstance(value, Mapping):
         raise TypeError(f'{field} must be a string table')
-    resolved: Dict[str, str] = {}
+    resolved: dict[str, str] = {}
     for key, item in value.items():
         if not isinstance(key, str) or not isinstance(item, str):
             raise TypeError(f'{field} must contain string keys and values')

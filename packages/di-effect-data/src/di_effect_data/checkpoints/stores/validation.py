@@ -9,8 +9,8 @@ Boundary: No storage backend IO or store selection logic.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
-from typing import Mapping
 from typing import cast
 
 # ============================================================================

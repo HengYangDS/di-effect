@@ -9,13 +9,9 @@ Boundary: shared scan mechanics only; module-specific policy decisions live in t
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
 
 import di_effect_tooling.repo.policy.contracts.imports.public.loading.contracts as public_import_contracts
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
@@ -57,8 +53,8 @@ def allows_context(comment_fragment_text: str, previous_line: str) -> bool:
 
 def iter_supported_targets(root: Path, paths: Sequence[str] = ()) -> Iterable[Path]:
     """Yield unique supported target files in deterministic order."""
-    candidates: List[Path] = []
-    seen: Set[str] = set()
+    candidates: list[Path] = []
+    seen: set[str] = set()
     for raw_path in _raw_target_paths(root, paths):
         path = raw_path if raw_path.is_absolute() else root / raw_path
         if path.is_dir():
@@ -81,12 +77,12 @@ def iter_supported_targets(root: Path, paths: Sequence[str] = ()) -> Iterable[Pa
     return sorted(candidates)
 
 
-def iter_supported_markdown_blocks(text: str) -> Iterable[Tuple[str, List[Tuple[int, str]]]]:
+def iter_supported_markdown_blocks(text: str) -> Iterable[tuple[str, list[tuple[int, str]]]]:
     """Yield supported markdown code-fence blocks with original line numbers."""
     supported_fence_languages = _supported_fence_languages()
     in_fence = False
     active_language = ''
-    block: List[Tuple[int, str]] = []
+    block: list[tuple[int, str]] = []
     for line_no, line in enumerate(text.splitlines(), 1):
         if line.startswith('```'):
             if in_fence and active_language in supported_fence_languages:
@@ -113,7 +109,7 @@ def compute_supported_targets_fingerprint(
     cache_key: str,
     cache_version: int,
     extra_paths: Sequence[Path] = (),
-) -> Optional[str]:
+) -> str | None:
     """Return a stat fingerprint for supported import-scan inputs."""
     targets = tuple(iter_supported_targets(root, paths))
     tokens = [f'{cache_key}:v{cache_version}']
@@ -135,7 +131,7 @@ def compute_supported_targets_fingerprint(
 # ============================================================================
 
 
-def _target_patterns() -> Tuple[str, ...]:
+def _target_patterns() -> tuple[str, ...]:
     return tuple(
         str(pattern) for pattern in public_import_contracts.PUBLIC_IMPORT_CONTRACTS_TARGETS
     )
@@ -148,7 +144,7 @@ def _supported_fence_languages() -> frozenset:
     )
 
 
-def _allow_context_tokens() -> Tuple[str, ...]:
+def _allow_context_tokens() -> tuple[str, ...]:
     return tuple(
         str(token).strip().lower()
         for token in public_import_contracts.PUBLIC_IMPORT_CONTRACTS_ALLOW_CONTEXT_TOKENS
@@ -161,10 +157,10 @@ def _is_supported_target(path: Path, rel_path: str) -> bool:
     return rel_path in GITHOOK_PYTHON_ENTRYPOINTS and has_python_shebang(path)
 
 
-def _raw_target_paths(root: Path, paths: Sequence[str]) -> List[Path]:
+def _raw_target_paths(root: Path, paths: Sequence[str]) -> list[Path]:
     if paths:
         return [Path(item) for item in paths if str(item).strip()]
-    raw_paths: List[Path] = []
+    raw_paths: list[Path] = []
     for pattern in _target_patterns():
         raw_paths.extend(root.glob(pattern))
     return raw_paths
@@ -183,8 +179,8 @@ def _append_unique_target(
     *,
     root: Path,
     candidate: Path,
-    seen_rel_paths: Set[str],
-    resolved_targets: List[Path],
+    seen_rel_paths: set[str],
+    resolved_targets: list[Path],
 ) -> None:
     rel = candidate.relative_to(root).as_posix()
     if rel in seen_rel_paths or not _is_supported_target(candidate, rel):

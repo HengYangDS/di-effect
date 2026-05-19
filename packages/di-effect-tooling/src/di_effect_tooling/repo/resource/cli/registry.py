@@ -9,8 +9,6 @@ Boundary: CLI binding only; generation logic lives in resource catalog generatio
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 import di_effect_tooling.repo.resource.catalog.generation.defaults as defaults
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -55,8 +53,8 @@ def run(
         help='Release name for the lock payload.',
     ),
     check: bool = check_option(help_text='Check whether outputs are up to date.'),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the resource registry generate/check workflow."""

@@ -6,9 +6,7 @@
 
 import subprocess
 import sys
-from typing import Dict
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Sequence
 
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.repo.runtime.paths.pythonpath import apply_pythonpath
@@ -77,7 +75,7 @@ def assert_import_module(module_name: str) -> None:
     _assert_success(completed, target=module_name, kind='module import')
 
 
-def discover_run_app_entrypoints(relative_root: str) -> Tuple[Tuple[str, str], ...]:
+def discover_run_app_entrypoints(relative_root: str) -> tuple[tuple[str, str], ...]:
     """Return direct/module pairs for docs entrypoints that use ``run_app``."""
     root = repository_root() / relative_root
     pairs = []
@@ -97,7 +95,7 @@ def discover_run_app_entrypoints(relative_root: str) -> Tuple[Tuple[str, str], .
 # ============================================================================
 
 
-def _entrypoint_env() -> Dict[str, str]:
+def _entrypoint_env() -> dict[str, str]:
     """Return a subprocess env with repo package sources activated."""
     return apply_pythonpath(root=repository_root())
 

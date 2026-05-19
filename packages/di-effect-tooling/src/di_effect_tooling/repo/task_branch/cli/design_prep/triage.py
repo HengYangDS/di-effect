@@ -9,9 +9,8 @@ Boundary: CLI parsing, report writing, and summary rendering only.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Mapping
-from typing import Optional
 from typing import cast
 
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -27,7 +26,7 @@ from di_effect_tooling.repo.runtime.process.json_report import write_json_report
 from di_effect_tooling.repo.task_branch.design_prep.triage import build_design_prep_triage_report
 
 # ============================================================================
-# Types and Constants
+# Definition Support
 # ============================================================================
 
 _DEFAULT_OUTPUT_JSON_PATH = 'var/artifacts/coordination/design_prep_triage.json'
@@ -45,12 +44,12 @@ app = typer.Typer(
 @app.command()
 def run(
     ctx: typer.Context,
-    design_prep_root: Optional[str] = typer.Option(
+    design_prep_root: str | None = typer.Option(
         None,
         '--design-prep-root',
         help='Explicit design-prep worktree root override.',
     ),
-    resolution_policy_path: Optional[str] = typer.Option(
+    resolution_policy_path: str | None = typer.Option(
         None,
         '--resolution-policy-path',
         help='Explicit design-prep resolutions policy path.',
@@ -70,8 +69,8 @@ def run(
         '--max-paths-per-bucket',
         help='Maximum path preview count per triage bucket; negative keeps all paths.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Build a read-only design-prep semantic triage report."""

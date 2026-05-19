@@ -5,8 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import Optional
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.reporting.output import emit_passthrough
@@ -98,16 +96,16 @@ _SKIP_SHARED_OPTION = typer.Option(
 def run(  # noqa: PLR0913
     ctx: typer.Context,
     profile: str = _PROFILE_OPTION,
-    target: Optional[str] = _TARGET_OPTION,
-    output: Optional[str] = _OUTPUT_OPTION,
+    target: str | None = _TARGET_OPTION,
+    output: str | None = _OUTPUT_OPTION,
     check: bool = _CHECK_OPTION,
     python_cmd: str = _PYTHON_OPTION,
-    mcp_python: Optional[str] = _MCP_PYTHON_OPTION,
+    mcp_python: str | None = _MCP_PYTHON_OPTION,
     ensure_venv_flag: bool = _ENSURE_VENV_OPTION,
-    shared_config: Optional[str] = _SHARED_CONFIG_OPTION,
+    shared_config: str | None = _SHARED_CONFIG_OPTION,
     skip_shared: bool = _SKIP_SHARED_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Construct a profile JSON payload, optionally writing or checking one output."""
@@ -123,13 +121,13 @@ def build_mcp_profile_payload(
     *,
     root: Path,
     profile: str = '',
-    target: Optional[str] = None,
+    target: str | None = None,
     python_cmd: str = 'python',
-    mcp_python: Optional[str] = None,
+    mcp_python: str | None = None,
     ensure_venv_flag: bool = False,
-    shared_config: Optional[str] = None,
+    shared_config: str | None = None,
     skip_shared: bool = False,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Build one MCP profile payload from tracked assembly, catalog, and templates."""
     root_path = Path(root).resolve()
     payload = render_profile_payload(

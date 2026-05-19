@@ -11,8 +11,6 @@ Boundary: No interpretation of git output.
 
 import shutil
 from subprocess import CompletedProcess
-from typing import List
-from typing import Optional
 
 from di_effect_cli.control_plane.io.paths import get_paths
 from di_effect_tooling.process.commands.execution.run import run_command
@@ -29,11 +27,11 @@ _GIT_BIN = shutil.which('git') or 'git'
 
 
 def git_run(
-    args: List[str],
+    args: list[str],
     *,
-    cwd: Optional[object] = None,
-    paths: Optional[object] = None,
-) -> Optional[CompletedProcess]:
+    cwd: object | None = None,
+    paths: object | None = None,
+) -> CompletedProcess | None:
     """Run a git command and return the completed process."""
     try:
         return run_command(
@@ -51,7 +49,7 @@ def git_run(
 # ============================================================================
 
 
-def _resolve_git_cwd(*, cwd: Optional[object], paths: Optional[object]) -> object:
+def _resolve_git_cwd(*, cwd: object | None, paths: object | None) -> object:
     if cwd is not None:
         return cwd
     if paths is not None:

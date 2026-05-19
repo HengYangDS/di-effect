@@ -10,8 +10,7 @@ Boundary: scalar validation only; sequence and path-list validation live in sibl
 # ============================================================================
 
 import re
-from typing import Optional
-from typing import Pattern
+from re import Pattern
 
 from .paths import normalize_rel_path
 
@@ -30,7 +29,7 @@ def require_string(raw: object, *, field: str, normalize_path: bool = False) -> 
     return token
 
 
-def require_int(raw: object, *, field: str, minimum: Optional[int] = None) -> int:
+def require_int(raw: object, *, field: str, minimum: int | None = None) -> int:
     """Return one required integer-like field."""
     if isinstance(raw, bool):
         raise TypeError(f'Expected {field} int-like value, got bool')
@@ -52,8 +51,8 @@ def require_float(
     raw: object,
     *,
     field: str,
-    minimum: Optional[float] = None,
-    maximum: Optional[float] = None,
+    minimum: float | None = None,
+    maximum: float | None = None,
 ) -> float:
     """Return one required float-like field."""
     if isinstance(raw, (int, float)):
@@ -72,7 +71,7 @@ def require_float(
     return value
 
 
-def require_bool(raw: object, *, field: Optional[str] = None, label: Optional[str] = None) -> bool:
+def require_bool(raw: object, *, field: str | None = None, label: str | None = None) -> bool:
     """Return one required boolean field."""
     field_name = _field_name(field=field, label=label)
     if not isinstance(raw, bool):
@@ -105,7 +104,7 @@ def require_pattern(raw: object, *, field: str, flags: int = 0) -> Pattern[str]:
 # ============================================================================
 
 
-def _field_name(*, field: Optional[str], label: Optional[str]) -> str:
+def _field_name(*, field: str | None, label: str | None) -> str:
     value = str(field or label or '').strip()
     if not value:
         raise ValueError('field must be non-empty')

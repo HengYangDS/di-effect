@@ -9,9 +9,7 @@ Boundary: IO handler registry only; no pipeline compilation or execution semanti
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_data.io.connectors.semantics import SINK_TYPE_KEY
@@ -30,12 +28,12 @@ class IOManager:
     def __init__(
         self,
         *,
-        sources: Optional[Mapping[str, SourceHandler]] = None,
-        sinks: Optional[Mapping[str, SinkHandler]] = None,
+        sources: Mapping[str, SourceHandler] | None = None,
+        sinks: Mapping[str, SinkHandler] | None = None,
     ) -> None:
         """Initialize an IO manager."""
-        self._sources: Dict[str, SourceHandler] = dict(sources or {})
-        self._sinks: Dict[str, SinkHandler] = dict(sinks or {})
+        self._sources: dict[str, SourceHandler] = dict(sources or {})
+        self._sinks: dict[str, SinkHandler] = dict(sinks or {})
 
     def register_source(self, source_type: str, handler: SourceHandler) -> None:
         """Register a source handler by type."""

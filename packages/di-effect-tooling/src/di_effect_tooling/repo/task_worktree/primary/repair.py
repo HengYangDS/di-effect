@@ -10,7 +10,6 @@ Boundary: mutates Git worktree state only via explicit repair operations.
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
 
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_detail
@@ -55,8 +54,8 @@ def prune_git_worktrees(root: Path) -> None:
 def repair_primary_worktree_branch(
     root: Path,
     *,
-    current_root: Optional[Path] = None,
-    expected_branch: Optional[str] = None,
+    current_root: Path | None = None,
+    expected_branch: str | None = None,
 ) -> PrimaryWorktreeStatus:
     """Repair the primary worktree back to the expected integration branch."""
     status = evaluate_primary_worktree_branch(

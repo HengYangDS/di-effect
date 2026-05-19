@@ -9,11 +9,9 @@ Boundary: exception rows only; scalar normalization and TOML loading live in sib
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from datetime import date
 from datetime import timedelta
-from typing import Dict
-from typing import Mapping
-from typing import Tuple
 from typing import cast
 
 from di_effect_stdlib.runtime.time import utc_today
@@ -60,7 +58,7 @@ def as_exception_tuple(
     value_field: str,
     value_kind: str,
     review_window_days: int,
-) -> Tuple[DocNamingExceptionEntry, ...]:
+) -> tuple[DocNamingExceptionEntry, ...]:
     """Return validated structured exception entries from one raw TOML list."""
     if not isinstance(raw, list):
         raise TypeError(f'Expected {label} list, got {type(raw).__name__}')
@@ -99,17 +97,17 @@ def as_exception_tuple(
     return tuple(entries)
 
 
-def entry_values(entries: Tuple[DocNamingExceptionEntry, ...]) -> Tuple[str, ...]:
+def entry_values(entries: tuple[DocNamingExceptionEntry, ...]) -> tuple[str, ...]:
     """Return flattened exception values in declaration order."""
     return tuple(entry.value for entry in entries)
 
 
 def bind_exception_fields(
-    namespace: Dict[str, object],
+    namespace: dict[str, object],
     table: dict,
     *,
     review_window_days: int,
-    bindings: Tuple[Tuple[str, str, str, str, str], ...],
+    bindings: tuple[tuple[str, str, str, str, str], ...],
 ) -> None:
     """Bind structured exception rows and their flattened value tuples."""
     for target_name, values_name, key, value_field, value_kind in bindings:

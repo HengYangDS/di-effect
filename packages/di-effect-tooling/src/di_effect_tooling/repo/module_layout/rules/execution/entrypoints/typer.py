@@ -10,9 +10,6 @@ Boundary: Typer placement only; `main` and `__main__` semantics stay in sibling 
 # ============================================================================
 
 import ast
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.repo.module_layout.rules.sections.parsing import extract_sections
 
@@ -35,9 +32,9 @@ def has_typer_surface(tree: ast.Module) -> bool:
 
 def typer_app_placement_violations(
     tree: ast.Module,
-    lines: List[str],
+    lines: list[str],
     context: str,
-) -> List[str]:
+) -> list[str]:
     """Return Typer app/option/argument placement violations."""
     if context not in ('script', 'script_shared', 'tool', 'entrypoint', 'package_cli'):
         return []
@@ -49,7 +46,7 @@ def typer_app_placement_violations(
     if cli_start is None or cli_end is None:
         return ['Missing CLI section for Typer app/options']
 
-    issues: List[str] = []
+    issues: list[str] = []
     for start, end, kind in assignments:
         start_index = start - 1
         end_index = end - 1
@@ -86,13 +83,13 @@ def is_mcp_tool_decorator(node: ast.AST) -> bool:
 
 def typer_command_placement_violations(
     tree: ast.Module,
-    lines: List[str],
+    lines: list[str],
     context: str,
-) -> List[str]:
+) -> list[str]:
     """Return Typer command placement violations."""
     if context not in ('script', 'script_shared', 'tool', 'entrypoint', 'package_cli'):
         return []
-    commands: List[Tuple[int, int, str]] = []
+    commands: list[tuple[int, int, str]] = []
     for node in tree.body:
         if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             continue
@@ -111,7 +108,7 @@ def typer_command_placement_violations(
     if cli_start is None or cli_end is None:
         return ['Missing CLI section for Typer commands']
 
-    issues: List[str] = []
+    issues: list[str] = []
     for start, end, name in commands:
         start_index = start - 1
         end_index = end - 1
@@ -125,8 +122,8 @@ def typer_command_placement_violations(
 # ============================================================================
 
 
-def _typer_cli_assignments(tree: ast.Module) -> List[Tuple[int, int, str]]:
-    assignments: List[Tuple[int, int, str]] = []
+def _typer_cli_assignments(tree: ast.Module) -> list[tuple[int, int, str]]:
+    assignments: list[tuple[int, int, str]] = []
     for node in tree.body:
         if isinstance(node, (ast.Assign, ast.AnnAssign)) and isinstance(node.value, ast.Call):
             call = node.value
@@ -147,7 +144,7 @@ def _typer_cli_assignments(tree: ast.Module) -> List[Tuple[int, int, str]]:
     return assignments
 
 
-def _cli_section_bounds(lines: List[str]) -> Tuple[Optional[int], Optional[int]]:
+def _cli_section_bounds(lines: list[str]) -> tuple[int | None, int | None]:
     for name, start, end in extract_sections(lines):
         if name == 'CLI':
             return start + 3, end

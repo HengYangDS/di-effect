@@ -11,12 +11,21 @@ Boundary: Parse policy file with strict validation.
 
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Dict
-from typing import Tuple
 
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_string_tuple_fields
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_string_tuple
+
+# ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    ROOT_ARTIFACTS: tuple[str, ...]
+    ROOT_GLOBS: tuple[str, ...]
+    ROOT_SQLITE_GLOBS: tuple[str, ...]
+    ROOT_MEMORY_PLACEHOLDER_GLOBS: tuple[str, ...]
+    ROOT_PRESERVE_FIRST_ARTIFACTS: tuple[str, ...]
 
 # ============================================================================
 # Types and Constants
@@ -33,19 +42,12 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'ROOT_PRESERVE_FIRST_ARTIFACTS',
 )
 
-if TYPE_CHECKING:
-    ROOT_ARTIFACTS: Tuple[str, ...]
-    ROOT_GLOBS: Tuple[str, ...]
-    ROOT_SQLITE_GLOBS: Tuple[str, ...]
-    ROOT_MEMORY_PLACEHOLDER_GLOBS: Tuple[str, ...]
-    ROOT_PRESERVE_FIRST_ARTIFACTS: Tuple[str, ...]
-
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
+def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
     module_globals = namespace
     root_table = payload['root']
     bind_string_tuple_fields(

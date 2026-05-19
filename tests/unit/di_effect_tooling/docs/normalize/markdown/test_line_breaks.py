@@ -5,8 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Set
 
 import pytest
 
@@ -165,11 +163,11 @@ def test_iter_markdown_files_defaults_missing_paths_to_repo_root(
     def resolve_paths(
         root: Path,
         *,
-        paths: List[Path],
+        paths: list[Path],
         repo_root: Path,
-        skip_roots: Set[str],
-        skip_parts: Set[str],
-    ) -> List[Path]:
+        skip_roots: set[str],
+        skip_parts: set[str],
+    ) -> list[Path]:
         captured.update(
             {
                 'root': root,

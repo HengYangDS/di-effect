@@ -9,8 +9,6 @@ Boundary: Pure validation; no I/O or state.
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 from di_effect_cli.control_plane.core.constants import NOTE_KIND_ALLOWED
 from di_effect_cli.control_plane.core.constants import PRIORITY_MAX
 from di_effect_cli.control_plane.core.constants import PRIORITY_MIN
@@ -36,7 +34,7 @@ def status_option(value: str) -> str:
     return value
 
 
-def priority_option(value: Optional[int]) -> Optional[int]:
+def priority_option(value: int | None) -> int | None:
     """Validate the control-plane priority option."""
     if value is None:
         return None
@@ -46,7 +44,7 @@ def priority_option(value: Optional[int]) -> Optional[int]:
     return value
 
 
-def commit_cadence_minutes_option(value: Optional[int]) -> Optional[int]:
+def commit_cadence_minutes_option(value: int | None) -> int | None:
     """Validate the commit cadence minutes option."""
     if value is None:
         return None
@@ -73,7 +71,7 @@ def note_kind_option(value: str) -> str:
     return token
 
 
-def force_note_option(value: Optional[str]) -> str:
+def force_note_option(value: str | None) -> str:
     """Normalize one force-note option value into a compact single-line note."""
     if value is None:
         return ''
@@ -91,7 +89,7 @@ def branch_strategy_option(value: str) -> str:
     return value
 
 
-def risk_budget_option(value: Optional[str]) -> Optional[str]:
+def risk_budget_option(value: str | None) -> str | None:
     """Validate risk budget option."""
     if value is None:
         return None

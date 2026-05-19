@@ -5,10 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Tuple
-from typing import Union
 
 # ============================================================================
 # Types and Constants
@@ -135,7 +131,7 @@ _GITHOOK_SHARED_SUPPORT_EXTRA_TAGS_BY_RELATIVE_PATH = {
 # ============================================================================
 
 
-def githook_private_namespace_path(name: str) -> Optional[Path]:
+def githook_private_namespace_path(name: str) -> Path | None:
     """Return canonical private namespace path for one tracked githook namespace name."""
     token = str(name or '').strip()
     if not token:
@@ -143,7 +139,7 @@ def githook_private_namespace_path(name: str) -> Optional[Path]:
     return _GITHOOK_PRIVATE_NAMESPACE_PATH_BY_NAME.get(token)
 
 
-def githook_surface_tags(path: Union[str, Path]) -> Tuple[str, ...]:
+def githook_surface_tags(path: str | Path) -> tuple[str, ...]:
     """Return canonical surface tags for one tracked `.githooks` path."""
     rel_path = Path(path)
     if not rel_path.parts or rel_path.parts[0] != GITHOOKS_DIRNAME:
@@ -162,7 +158,7 @@ def githook_surface_tags(path: Union[str, Path]) -> Tuple[str, ...]:
     return _unique_tags(tags)
 
 
-def is_extensionless_githook_entrypoint_path(path: Union[str, Path]) -> bool:
+def is_extensionless_githook_entrypoint_path(path: str | Path) -> bool:
     """Return whether one repo-relative path is a tracked extensionless hook entrypoint."""
     rel_path = Path(path)
     return (
@@ -173,7 +169,7 @@ def is_extensionless_githook_entrypoint_path(path: Union[str, Path]) -> bool:
     )
 
 
-def is_top_level_githook_python_module_path(path: Union[str, Path]) -> bool:
+def is_top_level_githook_python_module_path(path: str | Path) -> bool:
     """Return whether one repo-relative path is a top-level `.githooks/*.py` module."""
     rel_path = Path(path)
     return (
@@ -183,7 +179,7 @@ def is_top_level_githook_python_module_path(path: Union[str, Path]) -> bool:
     )
 
 
-def is_private_githook_python_module_path(path: Union[str, Path]) -> bool:
+def is_private_githook_python_module_path(path: str | Path) -> bool:
     """Return whether one repo-relative path is a private `.githooks/**/*.py` module."""
     rel_path = Path(path)
     return (
@@ -194,7 +190,7 @@ def is_private_githook_python_module_path(path: Union[str, Path]) -> bool:
     )
 
 
-def is_githook_python_module_path(path: Union[str, Path]) -> bool:
+def is_githook_python_module_path(path: str | Path) -> bool:
     """Return whether one repo-relative path is any tracked `.githooks` Python module path."""
     return is_top_level_githook_python_module_path(path) or is_private_githook_python_module_path(
         path
@@ -206,7 +202,7 @@ def is_githook_python_module_path(path: Union[str, Path]) -> bool:
 # ============================================================================
 
 
-def _unique_tags(tags: List[str]) -> Tuple[str, ...]:
+def _unique_tags(tags: list[str]) -> tuple[str, ...]:
     rows = []
     seen = set()
     for tag in tags:

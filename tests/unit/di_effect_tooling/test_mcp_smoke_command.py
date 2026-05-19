@@ -5,9 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Tuple
 from typing import cast
 
 import pytest
@@ -18,6 +15,23 @@ from tests._json import load_jsonl_documents
 from tests._namespace import TestNamespace
 from tests._namespace import command_result
 from tests._tooling_reporting_support import capture_emit_lines
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _mcp_venv_python(root: Path, layout: TestNamespace) -> Path:
+    venv_path = module.resolve_venv_path(
+        root,
+        'mcp',
+        var_dirname=layout.var_dirname,
+        venv_dirname=layout.venv_dirname,
+    )
+    if module.sys.platform.startswith('win'):
+        return venv_path / 'Scripts' / 'python.exe'
+    return venv_path / 'bin' / 'python'
+
 
 # ============================================================================
 # Tests
@@ -67,7 +81,7 @@ def test_run_records_mcp_smoke_evidence(
 
     assert code == 0
     event = cast(
-        Dict[str, object], load_jsonl_documents(tmp_path / 'var/tools/mcp/events.jsonl')[0]
+        dict[str, object], load_jsonl_documents(tmp_path / 'var/tools/mcp/events.jsonl')[0]
     )
     assert event['event'] == 'mcp_smoke'
     assert event['ok'] is True
@@ -83,7 +97,7 @@ def test_ensure_venv_reexecs_in_repo_mcp_venv(
     venv_python = _mcp_venv_python(tmp_path, layout)
     venv_python.parent.mkdir(parents=True)
     venv_python.write_text('', encoding='utf-8')
-    commands: List[Tuple[object, Dict[str, object]]] = []
+    commands: list[tuple[object, dict[str, object]]] = []
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, 'load_repo_layout', lambda root: layout)
@@ -131,7 +145,7 @@ def test_ensure_venv_reexecs_in_repo_mcp_venv(
     assert code == 0
     assert commands
     command, kwargs = commands[0]
-    command_args = cast(List[str], command)
+    command_args = cast(list[str], command)
     assert command_args[:4] == [
         'di-effect',
         'workspace',
@@ -149,7 +163,7 @@ def test_run_uses_runtime_default_servers_when_unspecified(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    captured: Dict[str, object] = {}
+    captured: dict[str, object] = {}
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
@@ -234,7 +248,7 @@ def test_emit_summary_includes_failed_tool_payload_detail(
 def test_current_process_runtime_probe_requires_full_client_stack(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    requested: List[str] = []
+    requested: list[str] = []
 
     def fake_find_spec(module_name: str) -> object:
         requested.append(module_name)
@@ -251,7 +265,7 @@ def test_current_process_runtime_probe_requires_full_client_stack(
 def test_candidate_runtime_probe_requires_smoke_client_dependencies(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    captured: Dict[str, object] = {}
+    captured: dict[str, object] = {}
 
     def fake_run_command(command: object, **kwargs: object) -> object:
         captured['command'] = command
@@ -261,9 +275,9 @@ def test_candidate_runtime_probe_requires_smoke_client_dependencies(
     monkeypatch.setattr(module, 'run_command', fake_run_command)
 
     assert module._candidate_has_smoke_runtime(Path('/venv/bin/python')) is True  # noqa: SLF001
-    command_args = cast(List[str], captured['command'])
+    command_args = cast(list[str], captured['command'])
     probe = command_args[2]
-    kwargs = cast(Dict[str, object], captured['kwargs'])
+    kwargs = cast(dict[str, object], captured['kwargs'])
     assert 'import anyio' in probe
     assert 'import mcp.client.session' in probe
     assert 'import mcp.client.stdio' in probe
@@ -276,15 +290,3 @@ def test_server_names_accepts_repeated_and_comma_values() -> None:
         'openspec',
         'di-effect-ssot',
     )
-
-
-def _mcp_venv_python(root: Path, layout: TestNamespace) -> Path:
-    venv_path = module.resolve_venv_path(
-        root,
-        'mcp',
-        var_dirname=layout.var_dirname,
-        venv_dirname=layout.venv_dirname,
-    )
-    if module.sys.platform.startswith('win'):
-        return venv_path / 'Scripts' / 'python.exe'
-    return venv_path / 'bin' / 'python'

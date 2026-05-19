@@ -9,9 +9,7 @@ Boundary: static provider metadata only; no provider SDK imports or lifecycle op
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 
 from di_effect_core.optional.catalog import ecosystem_optional_dependency_descriptor
 from di_effect_core.optional.catalog import ecosystem_package_record
@@ -45,7 +43,7 @@ PROVIDER_DOLPHINSCHEDULER = 'dolphinscheduler'
 # ============================================================================
 
 
-def provider_ids() -> Tuple[str, ...]:
+def provider_ids() -> tuple[str, ...]:
     """Return canonical orchestration provider ids."""
     return registry_ids(_PROVIDERS)
 
@@ -55,7 +53,7 @@ def provider_descriptor(provider: str) -> OrchestrationProvider:
     return registry_record(_PROVIDERS, provider, field='provider')
 
 
-def provider_policy_bindings(provider: str) -> Tuple[ProviderPolicyBinding, ...]:
+def provider_policy_bindings(provider: str) -> tuple[ProviderPolicyBinding, ...]:
     """Return policy bindings for one provider."""
     return provider_descriptor(provider).policy_bindings
 
@@ -65,7 +63,7 @@ def provider_requirement(provider: str) -> str:
     return registry_requirement(_PROVIDERS, provider, field='provider')
 
 
-def provider_image_reference(provider: str) -> Optional[str]:
+def provider_image_reference(provider: str) -> str | None:
     """Return the local-stack image reference for one provider when one is tracked."""
     image = provider_descriptor(provider).image
     return image.reference if image is not None else None
@@ -79,7 +77,7 @@ def provider_image_reference(provider: str) -> Optional[str]:
 def _provider_package(
     package: str,
     *,
-    runtime_packages: Tuple[str, ...] = (),
+    runtime_packages: tuple[str, ...] = (),
 ) -> ProviderPackage:
     """Bind one shared ecosystem package record to an orchestration provider package facet."""
     return ProviderPackage(

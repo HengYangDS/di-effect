@@ -9,10 +9,7 @@ Boundary: di-effect-data to di-effect-core mapping only.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Tuple
+from collections.abc import Iterable
 from typing import cast
 
 from di_effect_core.ir.base import PipelineIR
@@ -33,9 +30,9 @@ def translate_spec_to_ir(spec: PipelineSpec) -> PipelineIR:
     """Translate one PipelineSpec into a core PipelineIR container."""
     graph_projection = spec.graph_projection()
     dependencies_by_step = _dependencies_by_step(
-        cast(Iterable[Tuple[str, str]], graph_projection['edges'])
+        cast(Iterable[tuple[str, str]], graph_projection['edges'])
     )
-    steps: List[PipelineStepIR] = []
+    steps: list[PipelineStepIR] = []
     for step in spec.ordered_steps():
         steps.append(
             _translate_step(
@@ -85,9 +82,9 @@ def _translate_step(
     )
 
 
-def _dependencies_by_step(edges: Iterable[Tuple[str, str]]) -> Dict[str, List[str]]:
+def _dependencies_by_step(edges: Iterable[tuple[str, str]]) -> dict[str, list[str]]:
     """Return deterministic upstream step ids for each downstream step."""
-    dependencies: Dict[str, List[str]] = {}
+    dependencies: dict[str, list[str]] = {}
     for upstream, downstream in edges:
         dependencies.setdefault(downstream, []).append(upstream)
     return dependencies

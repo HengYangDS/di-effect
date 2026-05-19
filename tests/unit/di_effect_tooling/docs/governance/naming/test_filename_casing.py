@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
 
 import pytest
 
@@ -25,7 +24,7 @@ from tests._namespace import TestNamespace
 # ============================================================================
 
 
-def _make_files(tmp_path: Path, names: List[str]) -> None:
+def _make_files(tmp_path: Path, names: list[str]) -> None:
     for name in names:
         parts = name.split('/')
         parent = tmp_path

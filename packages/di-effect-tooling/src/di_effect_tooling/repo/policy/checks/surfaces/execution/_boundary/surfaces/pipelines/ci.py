@@ -10,7 +10,6 @@ Boundary: CI source reads and marker validation only; no command execution.
 # ============================================================================
 
 from pathlib import Path
-from typing import List
 
 import di_effect_tooling.repo.policy.checks.surfaces.execution._boundary.policy.loading as boundary_policy
 from di_effect_tooling.repo.policy.checks.surfaces.execution._boundary.sources.python import (
@@ -33,7 +32,7 @@ _RUN_CI_PIPELINE = 'run-ci-pipeline'
 # ============================================================================
 
 
-def collect_ci_pipeline_boundary_issues(root: Path) -> List[str]:
+def collect_ci_pipeline_boundary_issues(root: Path) -> list[str]:
     """Validate CI pipeline docker-boundary enforcement markers."""
     return collect_text_validation_plan_issues(root, _ci_pipeline_marker_plan(root))
 

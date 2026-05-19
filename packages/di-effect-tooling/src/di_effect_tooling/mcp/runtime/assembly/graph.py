@@ -9,12 +9,8 @@ Boundary: In-memory assembly graph only; loading lives in sibling modules.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Iterable
+from collections.abc import Mapping
 from typing import cast
 
 from di_effect_core.exceptions.configuration.config import ConfigError
@@ -86,23 +82,23 @@ class McpAssembly:
         *,
         schema_version: int,
         default_profile: str,
-        capability_order: Tuple[str, ...],
-        gate_stages: Tuple[str, ...],
-        aliases: Dict[str, str],
-        capabilities: Dict[str, Dict[str, object]],
-        components: Dict[str, Dict[str, object]],
-        providers: Dict[str, Dict[str, Dict[str, object]]],
-        profiles: Dict[str, Dict[str, object]],
-        gate_stage_required: Dict[str, Tuple[str, ...]],
-        gate_provider_stage_required: Dict[str, Dict[str, Dict[str, Tuple[str, ...]]]],
-        gate_profile_stage_edits: Dict[str, Dict[str, Dict[str, Tuple[str, ...]]]],
-        profile_provider_selection: Dict[str, Dict[str, str]],
-        profile_components: Dict[str, Tuple[str, ...]],
-        profile_resources: Dict[str, Tuple[str, ...]],
-        profile_exports: Dict[str, Tuple[Dict[str, object], ...]],
-        profile_required_env: Dict[str, Tuple[str, ...]],
-        profile_gate_required: Dict[str, Dict[str, Tuple[str, ...]]],
-        contract_profiles: Tuple[str, ...],
+        capability_order: tuple[str, ...],
+        gate_stages: tuple[str, ...],
+        aliases: dict[str, str],
+        capabilities: dict[str, dict[str, object]],
+        components: dict[str, dict[str, object]],
+        providers: dict[str, dict[str, dict[str, object]]],
+        profiles: dict[str, dict[str, object]],
+        gate_stage_required: dict[str, tuple[str, ...]],
+        gate_provider_stage_required: dict[str, dict[str, dict[str, tuple[str, ...]]]],
+        gate_profile_stage_edits: dict[str, dict[str, dict[str, tuple[str, ...]]]],
+        profile_provider_selection: dict[str, dict[str, str]],
+        profile_components: dict[str, tuple[str, ...]],
+        profile_resources: dict[str, tuple[str, ...]],
+        profile_exports: dict[str, tuple[dict[str, object], ...]],
+        profile_required_env: dict[str, tuple[str, ...]],
+        profile_gate_required: dict[str, dict[str, tuple[str, ...]]],
+        contract_profiles: tuple[str, ...],
     ) -> None:
         """Initialize the assembly with normalized validated structures."""
         self.schema_version = schema_version
@@ -125,7 +121,7 @@ class McpAssembly:
         self._profile_gate_required = profile_gate_required
         self.contract_profiles = contract_profiles
 
-        reverse: Dict[str, List[str]] = {}
+        reverse: dict[str, list[str]] = {}
         for alias_name, canonical_name in aliases.items():
             reverse.setdefault(canonical_name, []).append(alias_name)
         self._reverse_aliases = {key: tuple(sorted(values)) for key, values in reverse.items()}
@@ -204,11 +200,11 @@ class McpAssembly:
             providers=providers,
             capability_order=capability_order,
         )
-        profile_components: Dict[str, Tuple[str, ...]] = {}
-        profile_resources: Dict[str, Tuple[str, ...]] = {}
-        profile_exports: Dict[str, Tuple[Dict[str, object], ...]] = {}
-        profile_required_env: Dict[str, Tuple[str, ...]] = {}
-        profile_gate_required: Dict[str, Dict[str, Tuple[str, ...]]] = {}
+        profile_components: dict[str, tuple[str, ...]] = {}
+        profile_resources: dict[str, tuple[str, ...]] = {}
+        profile_exports: dict[str, tuple[dict[str, object], ...]] = {}
+        profile_required_env: dict[str, tuple[str, ...]] = {}
+        profile_gate_required: dict[str, dict[str, tuple[str, ...]]] = {}
         for profile_name in profiles:
             provider_selection = profile_provider_selection[profile_name]
             components_for_profile, resources, exports, required_env = build_profile_component_plan(
@@ -261,11 +257,11 @@ class McpAssembly:
             contract_profiles=contract_profiles,
         )
 
-    def normalize_profile(self, profile: Optional[str]) -> str:
+    def normalize_profile(self, profile: str | None) -> str:
         """Normalize profile string with fallback to assembly default."""
         return (profile or self.default_profile).strip().lower()
 
-    def canonical_profile(self, profile: Optional[str]) -> str:
+    def canonical_profile(self, profile: str | None) -> str:
         """Resolve profile aliases and validate existence."""
         normalized = self.normalize_profile(profile)
         canonical = self.aliases.get(normalized, normalized)
@@ -279,49 +275,49 @@ class McpAssembly:
             )
         return canonical
 
-    def is_default_profile(self, profile: Optional[str]) -> bool:
+    def is_default_profile(self, profile: str | None) -> bool:
         """Return whether profile resolves to the default canonical profile."""
         return self.canonical_profile(profile) == self.default_profile
 
-    def available_profiles(self) -> Tuple[str, ...]:
+    def available_profiles(self) -> tuple[str, ...]:
         """Return profile names accepted by the CLI."""
         canonical = tuple(self.profiles.keys())
         aliases = tuple(sorted(self.aliases.keys()))
         return canonical + aliases
 
-    def profile_provider_selection(self, profile: Optional[str]) -> Dict[str, str]:
+    def profile_provider_selection(self, profile: str | None) -> dict[str, str]:
         """Return resolved provider selection by capability for a profile."""
         canonical = self.canonical_profile(profile)
         return dict(self._profile_provider_selection[canonical])
 
-    def profile_components(self, profile: Optional[str]) -> Tuple[str, ...]:
+    def profile_components(self, profile: str | None) -> tuple[str, ...]:
         """Return ordered component ids selected for a profile."""
         canonical = self.canonical_profile(profile)
         return self._profile_components[canonical]
 
-    def profile_resources(self, profile: Optional[str]) -> Tuple[str, ...]:
+    def profile_resources(self, profile: str | None) -> tuple[str, ...]:
         """Return ordered component resources for profile overlay assembly."""
         canonical = self.canonical_profile(profile)
         return self._profile_resources[canonical]
 
-    def profile_exports(self, profile: Optional[str]) -> Tuple[Dict[str, object], ...]:
+    def profile_exports(self, profile: str | None) -> tuple[dict[str, object], ...]:
         """Return the resolved explicit export plan for a profile."""
         canonical = self.canonical_profile(profile)
         exports = self._profile_exports[canonical]
         return tuple(dict(item) for item in exports)
 
-    def profile_required_env(self, profile: Optional[str]) -> Tuple[str, ...]:
+    def profile_required_env(self, profile: str | None) -> tuple[str, ...]:
         """Return required environment variable names for a profile."""
         canonical = self.canonical_profile(profile)
         return self._profile_required_env[canonical]
 
     def resolve_gate_required_servers(
         self,
-        profile: Optional[str],
+        profile: str | None,
         stage: str,
         *,
-        extra_required: Optional[Iterable[str]] = None,
-    ) -> Tuple[str, ...]:
+        extra_required: Iterable[str] | None = None,
+    ) -> tuple[str, ...]:
         """Resolve required server names for profile+stage."""
         canonical = self.canonical_profile(profile)
         stage_name = (stage or '').strip().lower()
@@ -338,7 +334,7 @@ class McpAssembly:
             required.extend([item for item in extra_required if item.strip()])
         return tuple(dedupe(required))
 
-    def explain_profile(self, profile: Optional[str]) -> Dict[str, object]:
+    def explain_profile(self, profile: str | None) -> dict[str, object]:
         """Build a structured explanation payload for one profile."""
         canonical = self.canonical_profile(profile)
         inheritance_chain = self._profile_inheritance_chain(canonical)
@@ -355,7 +351,7 @@ class McpAssembly:
             }
             for capability_name, provider_name in providers.items()
         }
-        selected_exports_by_component: Dict[str, List[Dict[str, object]]] = {}
+        selected_exports_by_component: dict[str, list[dict[str, object]]] = {}
         for export in selected_exports:
             component = cast(str, export['component'])
             selected_exports_by_component.setdefault(component, []).append(
@@ -363,7 +359,7 @@ class McpAssembly:
                     'id': cast(str, export['id']),
                     'source_server': cast(str, export['source_server']),
                     'export_name': cast(str, export['export_name']),
-                    'replaces': list(cast(Tuple[str, ...], export['replaces'])),
+                    'replaces': list(cast(tuple[str, ...], export['replaces'])),
                 }
             )
         components = []
@@ -373,22 +369,22 @@ class McpAssembly:
                 {
                     'name': component_name,
                     'resource': cast(str, component_entry['resource']),
-                    'servers': list(cast(Tuple[str, ...], component_entry['servers'])),
-                    'overrides': list(cast(Tuple[str, ...], component_entry['overrides'])),
+                    'servers': list(cast(tuple[str, ...], component_entry['servers'])),
+                    'overrides': list(cast(tuple[str, ...], component_entry['overrides'])),
                     'exports': [
                         {
                             'id': cast(str, export['id']),
                             'source_server': cast(str, export['source_server']),
                             'export_name': cast(str, export['export_name']),
-                            'replaces': list(cast(Tuple[str, ...], export['replaces'])),
+                            'replaces': list(cast(tuple[str, ...], export['replaces'])),
                         }
                         for export in cast(
-                            Tuple[Dict[str, object], ...],
+                            tuple[dict[str, object], ...],
                             component_entry['exports'],
                         )
                     ],
                     'selected_exports': selected_exports_by_component.get(component_name, []),
-                    'required_env': list(cast(Tuple[str, ...], component_entry['required_env'])),
+                    'required_env': list(cast(tuple[str, ...], component_entry['required_env'])),
                     'description': cast(str, component_entry['description']),
                 }
             )
@@ -442,8 +438,8 @@ class McpAssembly:
             'available_profiles': list(self.available_profiles()),
         }
 
-    def _profile_inheritance_chain(self, profile: str) -> List[str]:
-        chain: List[str] = []
+    def _profile_inheritance_chain(self, profile: str) -> list[str]:
+        chain: list[str] = []
         current = profile
         while True:
             chain.append(current)

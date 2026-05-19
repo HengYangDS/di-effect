@@ -9,8 +9,6 @@ Boundary: concrete-list tokenization only.
 # Imports
 # ============================================================================
 
-from typing import List
-
 from di_effect_core.normalize.tokens.sequences._iteration import _iter_text_tokens
 from di_effect_core.normalize.tokens.sequences._iteration import _iter_value_tokens
 
@@ -19,16 +17,16 @@ from di_effect_core.normalize.tokens.sequences._iteration import _iter_value_tok
 # ============================================================================
 
 
-def list_tokens(values: object) -> List[str]:
+def list_tokens(values: object) -> list[str]:
     """Return stripped rendered tokens from one concrete list, preserving duplicates."""
     if not isinstance(values, list):
         return []
     return list(_iter_value_tokens(values))
 
 
-def merge_list_tokens(*groups: object) -> List[str]:
+def merge_list_tokens(*groups: object) -> list[str]:
     """Return unique text tokens from concrete list groups."""
-    tokens: List[str] = []
+    tokens: list[str] = []
     seen = set()
     for group in groups:
         if not isinstance(group, list):
@@ -41,7 +39,7 @@ def merge_list_tokens(*groups: object) -> List[str]:
     return tokens
 
 
-def sorted_list_tokens(values: object) -> List[str]:
+def sorted_list_tokens(values: object) -> list[str]:
     """Return sorted unique stripped rendered tokens from one concrete list."""
     if not isinstance(values, list):
         return []

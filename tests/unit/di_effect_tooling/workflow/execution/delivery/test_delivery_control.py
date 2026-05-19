@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
 
 import pytest
 
@@ -236,7 +235,7 @@ def test_run_a_share_fundamental_pit_loads_examples_module_dynamically(
 ) -> None:
     calls = {}
 
-    def _fake_runner(*, base_dir: Path, keep_artifacts: bool) -> Dict[str, object]:
+    def _fake_runner(*, base_dir: Path, keep_artifacts: bool) -> dict[str, object]:
         calls['base_dir'] = base_dir
         calls['keep_artifacts'] = keep_artifacts
         return {'status': 'ok'}

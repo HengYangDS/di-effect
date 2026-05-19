@@ -9,14 +9,11 @@ Boundary: No parsing implementation.
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Mapping
 from typing import NoReturn
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_core.normalize.strings import normalize_non_empty_str
@@ -32,10 +29,10 @@ from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 def build_config_loaders(
     *,
     include_defaults: bool = True,
-    extra_loaders: Optional[Mapping[str, Callable[[str], Mapping[str, object]]]] = None,
-) -> Dict[str, Callable[[str], Mapping[str, object]]]:
+    extra_loaders: Mapping[str, Callable[[str], Mapping[str, object]]] | None = None,
+) -> dict[str, Callable[[str], Mapping[str, object]]]:
     """Return a loader registry for config file extensions."""
-    loaders: Dict[str, Callable[[str], Mapping[str, object]]] = {}
+    loaders: dict[str, Callable[[str], Mapping[str, object]]] = {}
     if include_defaults:
         for ext, loader in _DEFAULT_LOADERS:
             loaders[ext] = loader
@@ -71,7 +68,7 @@ def load_config_file(
     path: str,
     *,
     loaders: Mapping[str, Callable[[str], Mapping[str, object]]],
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Load a config file by extension (.toml, .json, .env)."""
     if not isinstance(loaders, Mapping):
         raise ConfigError('Config loaders must be a mapping', path=path)
@@ -117,7 +114,7 @@ def _wrap_loader(
 # Module State
 # ============================================================================
 
-_DEFAULT_LOADERS: Sequence[Tuple[str, Callable[[str], Mapping[str, object]]]] = (
+_DEFAULT_LOADERS: Sequence[tuple[str, Callable[[str], Mapping[str, object]]]] = (
     ('.json', load_json_mapping),
     ('.toml', load_toml_mapping),
     ('.env', load_env_file),

@@ -10,11 +10,8 @@ Boundary: Read-only config parsing; no environment mutation.
 # ============================================================================
 
 import re
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.repo.config.pyproject import require_repo_pyproject_mapping
 
@@ -23,14 +20,14 @@ from di_effect_tooling.repo.config.pyproject import require_repo_pyproject_mappi
 # ============================================================================
 
 
-def load_python_config(root: Path) -> Dict[str, str]:
+def load_python_config(root: Path) -> dict[str, str]:
     """Load the Python policy config from pyproject."""
     python_cfg = require_repo_pyproject_mapping(
         root,
         path=('tool', 'di_effect', 'python'),
         message='pyproject.toml tool.di_effect.python section is missing or invalid',
     )
-    parsed: Dict[str, str] = {}
+    parsed: dict[str, str] = {}
     for key, value in python_cfg.items():
         if not isinstance(value, str):
             raise TypeError('Python policy values must be strings')
@@ -45,7 +42,7 @@ def require_python_config_value(
     config: Mapping[str, str],
     *,
     key: str,
-    alternate_key: Optional[str] = None,
+    alternate_key: str | None = None,
 ) -> str:
     """Return one required Python policy value."""
     value = config.get(key)
@@ -58,7 +55,7 @@ def require_python_config_value(
     raise ValueError(f'tool.di_effect.python.{key} is required')
 
 
-def parse_python_major_minor(value: str, *, label: str) -> Tuple[int, int]:
+def parse_python_major_minor(value: str, *, label: str) -> tuple[int, int]:
     """Parse major.minor components from one Python version string."""
     parts = [int(item) for item in re.findall(r'\d+', value)[:2]]
     if not parts:
@@ -72,8 +69,8 @@ def require_python_config_version(
     config: Mapping[str, str],
     *,
     key: str,
-    alternate_key: Optional[str] = None,
-) -> Tuple[int, int]:
+    alternate_key: str | None = None,
+) -> tuple[int, int]:
     """Return one required Python policy value parsed as major.minor."""
     return parse_python_major_minor(
         require_python_config_value(

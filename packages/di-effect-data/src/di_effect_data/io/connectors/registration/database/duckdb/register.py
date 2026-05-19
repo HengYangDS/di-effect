@@ -9,8 +9,6 @@ Boundary: No RDBMS, DolphinDB, object-store, local-file, HTTP API, or Redis regi
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 from di_effect_data.io.connectors.registration.database.duckdb.sink import build_duckdb_sink_handler
 from di_effect_data.io.connectors.registration.database.duckdb.source import (
     build_duckdb_source_handler,
@@ -26,7 +24,7 @@ from di_effect_data.io.runtime.manager import IOManager
 def register_duckdb_io(
     io_manager: IOManager,
     *,
-    module: Optional[object] = None,
+    module: object | None = None,
 ) -> None:
     """Register DuckDB IO handlers on an IOManager."""
     io_manager.register_source(CONNECTOR_DUCKDB, build_duckdb_source_handler(module=module))

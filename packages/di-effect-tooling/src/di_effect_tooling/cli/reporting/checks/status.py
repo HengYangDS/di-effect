@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.report import emit_check_usage
 
@@ -18,7 +16,7 @@ def emit_check_usage_status(
     title: str,
     *,
     usage: str,
-    description: Optional[str] = None,
+    description: str | None = None,
 ) -> int:
     """Emit usage/help and return the standard success status."""
     emit_check_usage(title, usage=usage, description=description)
@@ -30,7 +28,7 @@ def emit_check_error_with_usage_status(
     *,
     reason: str,
     usage: str,
-    description: Optional[str] = None,
+    description: str | None = None,
     exit_code: int = 2,
 ) -> int:
     """Emit one error followed by usage/help and return the standard error status."""

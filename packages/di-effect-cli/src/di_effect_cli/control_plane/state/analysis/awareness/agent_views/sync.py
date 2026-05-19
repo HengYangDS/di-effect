@@ -5,8 +5,6 @@
 # ============================================================================
 
 from typing import Any
-from typing import Dict
-from typing import List
 
 from di_effect_cli.control_plane.core.identity import normalize_context_refs
 from di_effect_cli.control_plane.state.analysis.awareness.primitives import _event_sync_reasons
@@ -22,9 +20,9 @@ from di_effect_core.normalize.tokens.text import text_token
 
 
 def _sync_target_bucket(
-    targets: Dict[str, Dict[str, Any]],
+    targets: dict[str, dict[str, Any]],
     related_agent_id: str,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Return one stable sync-target bucket for the related agent."""
     return targets.setdefault(
         related_agent_id,
@@ -42,13 +40,13 @@ def _sync_target_bucket(
 def _sync_targets(
     *,
     agent_id: str,
-    primary_task_ids: List[str],
-    relevant_subject_ids: List[str],
-    relevant_context_refs: List[str],
-    task_reports: Dict[str, Dict[str, Any]],
-    recent_items: List[Dict[str, Any]],
-) -> List[Dict[str, Any]]:
-    targets: Dict[str, Dict[str, Any]] = {}
+    primary_task_ids: list[str],
+    relevant_subject_ids: list[str],
+    relevant_context_refs: list[str],
+    task_reports: dict[str, dict[str, Any]],
+    recent_items: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    targets: dict[str, dict[str, Any]] = {}
     for task_id in primary_task_ids:
         report = task_reports.get(task_id) or {}
         reasons_by_task = report.get('reasons_by_task')
@@ -78,7 +76,7 @@ def _sync_targets(
         task_reports=task_reports,
     )
     _merge_event_sync_targets(targets, agent_id=agent_id, recent_items=recent_items)
-    normalized_targets: List[Dict[str, Any]] = []
+    normalized_targets: list[dict[str, Any]] = []
     for target in targets.values():
         normalized_targets.append(
             _normalized_sync_target(
@@ -94,12 +92,12 @@ def _sync_targets(
 
 
 def _merge_scope_sync_targets(
-    targets: Dict[str, Dict[str, Any]],
+    targets: dict[str, dict[str, Any]],
     *,
     agent_id: str,
-    relevant_subject_ids: List[str],
-    relevant_context_refs: List[str],
-    task_reports: Dict[str, Dict[str, Any]],
+    relevant_subject_ids: list[str],
+    relevant_context_refs: list[str],
+    task_reports: dict[str, dict[str, Any]],
 ) -> None:
     relevant_subject_id_set = set(relevant_subject_ids)
     relevant_context_ref_set = set(relevant_context_refs)
@@ -129,11 +127,11 @@ def _merge_scope_sync_targets(
 
 
 def _merge_handoff_sync_targets(
-    targets: Dict[str, Dict[str, Any]],
+    targets: dict[str, dict[str, Any]],
     *,
     agent_id: str,
-    primary_task_ids: List[str],
-    task_reports: Dict[str, Dict[str, Any]],
+    primary_task_ids: list[str],
+    task_reports: dict[str, dict[str, Any]],
 ) -> None:
     for task_id in primary_task_ids:
         report = task_reports.get(task_id) or {}
@@ -147,10 +145,10 @@ def _merge_handoff_sync_targets(
 
 
 def _merge_event_sync_targets(
-    targets: Dict[str, Dict[str, Any]],
+    targets: dict[str, dict[str, Any]],
     *,
     agent_id: str,
-    recent_items: List[Dict[str, Any]],
+    recent_items: list[dict[str, Any]],
 ) -> None:
     for item in recent_items:
         related_agent_id = text_token(item.get('related_agent_id'))
@@ -171,7 +169,7 @@ def _merge_event_sync_targets(
         target['sources'].add('event')
 
 
-def _report_requires_handoff_sync(report: Dict[str, Any]) -> bool:
+def _report_requires_handoff_sync(report: dict[str, Any]) -> bool:
     if bool(report.get('handoff_ready')):
         return True
     last_activity = report.get('last_activity')
@@ -188,11 +186,11 @@ def _report_requires_handoff_sync(report: Dict[str, Any]) -> bool:
 def _normalized_sync_target(
     *,
     agent_id: str,
-    task_ids: List[str],
-    subject_ids: List[str],
-    context_refs: List[str],
-    reasons: List[str],
-) -> Dict[str, Any]:
+    task_ids: list[str],
+    subject_ids: list[str],
+    context_refs: list[str],
+    reasons: list[str],
+) -> dict[str, Any]:
     payload = {
         'agent_id': agent_id,
         'task_ids': task_ids,

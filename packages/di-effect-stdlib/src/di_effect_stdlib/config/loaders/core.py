@@ -9,14 +9,10 @@ Boundary: No file parsing implementation.
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from typing import Any
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Type
 from typing import TypeVar
 from typing import cast
 
@@ -53,7 +49,7 @@ _CONFIG_PYDANTIC_EXCEPTIONS = (TypeError, ValueError)
 # ============================================================================
 
 
-def load_dynaconf_settings(settings_files: Sequence[str], **kwargs: object) -> Dict[str, object]:
+def load_dynaconf_settings(settings_files: Sequence[str], **kwargs: object) -> dict[str, object]:
     """Load configuration using dynaconf (optional dependency)."""
     if not optional_available(_DYNACONF):
         raise ConfigError('dynaconf is required to load settings', dependency='dynaconf')
@@ -134,22 +130,22 @@ def load_pydantic_any_model(model_cls: type, data: Mapping[str, object]) -> obje
         ) from exc
 
 
-def load_config(
-    config_cls: Type[_C],
+def load_config[C: 'BaseConfig'](
+    config_cls: type[C],
     *,
-    files: Optional[Sequence[str]] = None,
-    file_loaders: Optional[Mapping[str, Callable[[str], Mapping[str, object]]]] = None,
-    mappings: Optional[Sequence[Mapping[str, object]]] = None,
-    overrides: Optional[Mapping[str, object]] = None,
+    files: Sequence[str] | None = None,
+    file_loaders: Mapping[str, Callable[[str], Mapping[str, object]]] | None = None,
+    mappings: Sequence[Mapping[str, object]] | None = None,
+    overrides: Mapping[str, object] | None = None,
     env: bool = True,
     env_case_insensitive: bool = True,
-) -> _C:
+) -> C:
     """Load a BaseConfig from layered sources plus overrides.
 
     Notes:
         Precedence: overrides > env > file/mapping layers > defaults.
     """
-    layers: List[LayerSpec] = []
+    layers: list[LayerSpec] = []
     if files:
         if file_loaders is None:
             raise ConfigError('Config file loaders are required when files are provided')

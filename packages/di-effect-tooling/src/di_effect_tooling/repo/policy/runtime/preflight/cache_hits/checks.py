@@ -10,7 +10,6 @@ Boundary: concrete check bindings only; cache mechanics live in core, entrypoint
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
 
 import di_effect_tooling.repo.package.boundaries.imports.cache_inputs as package_import_contracts_cache_inputs
 import di_effect_tooling.repo.policy.checks.surfaces.boundaries.generic_private_slabs as generic_private_slabs
@@ -133,7 +132,7 @@ _PUBLIC_IMPORT_CONTRACTS_PROBE = PythonEntryPointProbeSpec.from_authority(
 def import_boundary_contracts_preflight_cache_hit(
     root: Path,
     step: dict,
-    step_env: Dict[str, str],
+    step_env: dict[str, str],
 ) -> bool:
     """Return whether import-boundary cache can skip this step before spawn."""
     payload = resolve_probe_payload(
@@ -165,7 +164,7 @@ def import_boundary_contracts_preflight_cache_hit(
 def module_dependency_contracts_preflight_cache_hit(
     root: Path,
     step: dict,
-    step_env: Dict[str, str],
+    step_env: dict[str, str],
 ) -> bool:
     """Return whether module-dependency cache can skip this step before spawning a process."""
     import di_effect_tooling.repo.module.cache_inputs as module_dependency_cache_inputs
@@ -208,7 +207,7 @@ def module_dependency_contracts_preflight_cache_hit(
 def package_import_contracts_preflight_cache_hit(
     root: Path,
     step: dict,
-    step_env: Dict[str, str],
+    step_env: dict[str, str],
 ) -> bool:
     """Return whether package-import-contract cache can skip this step before spawn."""
     payload = resolve_probe_payload(
@@ -248,7 +247,7 @@ def package_import_contracts_preflight_cache_hit(
 def portability_imports_preflight_cache_hit(
     root: Path,
     step: dict,
-    step_env: Dict[str, str],
+    step_env: dict[str, str],
 ) -> bool:
     """Return whether portability-import cache can skip this step before spawning a process."""
     payload = resolve_probe_payload(
@@ -311,7 +310,7 @@ def portability_imports_preflight_cache_hit(
 def python_portability_authority_preflight_cache_hit(
     root: Path,
     step: dict,
-    step_env: Dict[str, str],
+    step_env: dict[str, str],
 ) -> bool:
     """Return whether portability-authority cache can skip without a full scan."""
     payload = resolve_probe_payload(step, step_env, spec=_PYTHON_PORTABILITY_AUTHORITY_PROBE)

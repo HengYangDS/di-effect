@@ -5,9 +5,8 @@
 # ============================================================================
 
 import importlib
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional
-from typing import Sequence
 
 import pytest
 
@@ -37,8 +36,8 @@ def _args(
     apply_fixes: bool,
     report_path: str,
     changed_only: bool = False,
-    base: Optional[str] = None,
-    head: Optional[str] = None,
+    base: str | None = None,
+    head: str | None = None,
     paths: Sequence[str] = (),
 ) -> ChangedScopeCliArgs:
     return ChangedScopeCliArgs(

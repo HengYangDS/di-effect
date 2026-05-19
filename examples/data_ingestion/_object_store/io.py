@@ -5,7 +5,6 @@
 # ============================================================================
 
 from typing import ClassVar
-from typing import Dict
 
 from di_effect_data.io.connectors.registration.storage.object_store.register import (
     register_object_store_io,
@@ -73,7 +72,7 @@ class _FakeOssBucket:
 class _FakeFTP:
     """Private fake F T P."""
 
-    store: ClassVar[Dict[str, bytes]] = {}
+    store: ClassVar[dict[str, bytes]] = {}
 
     def connect(self, host: object, port: object, timeout: object = None) -> None:
         """Record the requested FTP connection settings for subsequent assertions."""

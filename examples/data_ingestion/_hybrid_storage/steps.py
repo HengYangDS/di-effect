@@ -6,7 +6,6 @@
 
 import csv
 from io import StringIO
-from typing import List
 
 from di_effect_data.pipeline.dsl.steps import step
 from examples.data_ingestion._hybrid_storage.types import Row
@@ -17,7 +16,7 @@ from examples.data_ingestion._hybrid_storage.types import Row
 
 
 @step(inputs=('fundamentals_raw',), outputs=('fundamentals_rows',))
-def parse_fundamentals(raw: object) -> List[Row]:
+def parse_fundamentals(raw: object) -> list[Row]:
     """Parse fundamentals from CSV bytes or list payload."""
     if isinstance(raw, list):
         return [
@@ -44,7 +43,7 @@ def parse_fundamentals(raw: object) -> List[Row]:
 @step(
     name='transform_fundamentals', inputs=('fundamentals_rows',), outputs=('fundamentals_curated',)
 )
-def transform_fundamentals(rows: List[Row]) -> List[Row]:
+def transform_fundamentals(rows: list[Row]) -> list[Row]:
     """Transform fundamentals into curated metrics."""
     return [
         {
@@ -58,7 +57,7 @@ def transform_fundamentals(rows: List[Row]) -> List[Row]:
 
 
 @step(name='prepare_export', inputs=('fundamentals_curated',), outputs=('fundamentals_export',))
-def prepare_export(rows: List[Row]) -> List[Row]:
+def prepare_export(rows: list[Row]) -> list[Row]:
     """Prepare curated fundamentals for export."""
     return [
         {

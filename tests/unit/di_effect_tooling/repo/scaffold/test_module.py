@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
 
 import pytest
 
@@ -19,7 +18,7 @@ from tests._tooling_reporting_support import capture_emit_lines
 # ============================================================================
 
 
-def _patch_command(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> List[str]:
+def _patch_command(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> list[str]:
     """Patch command filesystem and reporting dependencies."""
 
     def _load_schema(*, root: object) -> object:

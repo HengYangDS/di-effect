@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import List
-
 from di_effect_core.hooks.core import hookimpl
 
 # ============================================================================
@@ -17,7 +15,7 @@ class ChangedScopeEventRecorder:
     """Collect changed-scope hook events for focused assertions."""
 
     def __init__(self) -> None:
-        self.events: List[object] = []
+        self.events: list[object] = []
 
     @hookimpl
     def on_event(self, event: object) -> None:

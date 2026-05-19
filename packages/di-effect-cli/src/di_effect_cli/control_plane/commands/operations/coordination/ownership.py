@@ -9,9 +9,6 @@ Boundary: ownership diagnostics only; claim mutation stays in runtime state owne
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-
 from di_effect_cli.control_plane.commands.operations.coordination.scope import (
     COORDINATION_PREVIEW_LIMIT,
 )
@@ -29,12 +26,12 @@ from di_effect_core.normalize.tokens.sequences.lists import list_tokens
 
 
 def blocked_coordination_claim_actions(
-    actions: List[Dict[str, object]],
+    actions: list[dict[str, object]],
     *,
     agent_id: str,
-) -> List[Dict[str, object]]:
+) -> list[dict[str, object]]:
     """Return actions currently owned by a blocking peer claim."""
-    blocked: List[Dict[str, object]] = []
+    blocked: list[dict[str, object]] = []
     for action in actions:
         if coordination_action_blocking_claim_owner(action, agent_id=agent_id):
             blocked.append(action)
@@ -42,12 +39,12 @@ def blocked_coordination_claim_actions(
 
 
 def blocked_coordination_claim_message(
-    actions: List[Dict[str, object]],
+    actions: list[dict[str, object]],
     *,
     agent_id: str,
 ) -> str:
     """Return one operator-facing message for blocked claim attempts."""
-    previews: List[str] = []
+    previews: list[str] = []
     for action in actions[:COORDINATION_PREVIEW_LIMIT]:
         blocking_claim_owner = coordination_action_blocking_claim_owner(
             action,

@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
 
 import pytest
 
@@ -19,7 +18,7 @@ from tests._docs_reporting_checks_support import capture_reports
 from tests._namespace import TestNamespace
 
 # ============================================================================
-# Private Helpers
+# Fixtures
 # ============================================================================
 
 
@@ -28,12 +27,9 @@ def _seed_registry(tmp_path: Path) -> None:
     seed_decision_family_registry(tmp_path)
 
 
-_REAL_AUTHORITY_DELTA = 'Mechanized decision update authoring safety.'
-_REAL_IMPACT = (
-    'Binds the ruling to enforcement, generated surfaces, or proof. '
-    'mechanized decision update authoring safety.'
-)
-_REAL_EVIDENCE = '[Decision](#decision) + [Decision Change Ledger](#decision-change-ledger)'
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _write(path: Path, text: str) -> Path:
@@ -92,7 +88,7 @@ def _decision_record(kind: str) -> str:
 
 
 def _valid_update_args(**overrides: object) -> TestNamespace:
-    values: Dict[str, object] = {
+    values: dict[str, object] = {
         'record_id': 'ADR-001',
         'from_version': '1.0',
         'version': '1.1',
@@ -542,3 +538,15 @@ def test_decision_update_refreshes_artifacts_after_successful_write(
             'precheck: 0 derived artifact(s) planned'
         ),
     )
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+_REAL_AUTHORITY_DELTA = 'Mechanized decision update authoring safety.'
+_REAL_IMPACT = (
+    'Binds the ruling to enforcement, generated surfaces, or proof. '
+    'mechanized decision update authoring safety.'
+)
+_REAL_EVIDENCE = '[Decision](#decision) + [Decision Change Ledger](#decision-change-ledger)'

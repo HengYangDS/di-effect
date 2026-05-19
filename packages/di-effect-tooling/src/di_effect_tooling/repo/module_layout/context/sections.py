@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 from di_effect_tooling.repo.module_layout.policy_parsing import context_spec
 
 # ============================================================================
@@ -13,7 +11,7 @@ from di_effect_tooling.repo.module_layout.policy_parsing import context_spec
 # ============================================================================
 
 
-def helper_section_for_context(policy: dict, context: str) -> Optional[str]:
+def helper_section_for_context(policy: dict, context: str) -> str | None:
     """Return the canonical helpers section name for one context."""
     spec = context_spec(policy, context)
     if spec is None:

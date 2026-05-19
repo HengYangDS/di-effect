@@ -4,9 +4,8 @@
 # Imports
 # ============================================================================
 
-from typing import Iterable
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Iterable
+from collections.abc import Sequence
 from typing import TypeVar
 
 # ============================================================================
@@ -20,7 +19,7 @@ _T = TypeVar('_T')
 # ============================================================================
 
 
-def flatten_values(groups: Iterable[Sequence[_T]]) -> Tuple[_T, ...]:
+def flatten_values[T](groups: Iterable[Sequence[T]]) -> tuple[T, ...]:
     """Return one tuple containing the values from multiple ordered groups."""
     values = []
     for group in groups:

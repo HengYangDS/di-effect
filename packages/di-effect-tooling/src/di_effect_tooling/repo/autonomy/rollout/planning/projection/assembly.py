@@ -9,9 +9,6 @@ Boundary: command-row construction only; no execution or filesystem mutation.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Optional
-
 from di_effect_tooling.process.commands.rows import build_command_row
 from di_effect_tooling.repo.autonomy.rollout.planning.primitives.model import StageCommandSpec
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
@@ -27,9 +24,9 @@ def build_standard_stage_row(
     spec: StageCommandSpec,
     *,
     python_executable: str,
-    metadata: Dict[str, object],
+    metadata: dict[str, object],
     mode: str = '',
-) -> Optional[Dict[str, object]]:
+) -> dict[str, object] | None:
     """Build one generic stage row from a declarative spec."""
     args = spec.selected_args(mode=mode)
     if spec.kind == 'tool':

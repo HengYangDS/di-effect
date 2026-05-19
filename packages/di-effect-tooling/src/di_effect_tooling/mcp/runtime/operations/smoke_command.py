@@ -12,14 +12,10 @@ Boundary: CLI binding, result reporting, and smoke evidence recording only.
 import importlib.util
 import os
 import sys
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 from typing import cast
 
 from di_effect_stdlib.runtime.time import utc_now_iso
@@ -119,16 +115,16 @@ REPO_ROOT_OPTION = typer.Option(
 @app.command()
 def run(  # noqa: PLR0913
     ctx: typer.Context,
-    mcp_config: Optional[str] = MCP_CONFIG_OPTION,
+    mcp_config: str | None = MCP_CONFIG_OPTION,
     use_ai_config: bool = USE_AI_CONFIG_OPTION,
     python_cmd: str = PYTHON_OPTION,
-    mcp_python: Optional[str] = MCP_PYTHON_OPTION,
+    mcp_python: str | None = MCP_PYTHON_OPTION,
     ensure_venv_flag: bool = ENSURE_VENV_OPTION,
-    servers: Optional[List[str]] = SERVER_OPTION,
-    timeout_seconds: Optional[int] = TIMEOUT_OPTION,
-    repo_root_path: Optional[str] = REPO_ROOT_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    servers: list[str] | None = SERVER_OPTION,
+    timeout_seconds: int | None = TIMEOUT_OPTION,
+    repo_root_path: str | None = REPO_ROOT_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run MCP smoke tests and record service evidence."""
@@ -209,7 +205,7 @@ def _resolve_root(raw_root: str) -> Path:
     return Path(token).expanduser().resolve()
 
 
-def _resolve_config_path(raw_config: str, *, use_ai_config: bool) -> Optional[str]:
+def _resolve_config_path(raw_config: str, *, use_ai_config: bool) -> str | None:
     token = raw_config.strip()
     if token:
         return token
@@ -218,8 +214,8 @@ def _resolve_config_path(raw_config: str, *, use_ai_config: bool) -> Optional[st
     return None
 
 
-def _server_names(raw_values: object) -> Tuple[str, ...]:
-    names: List[str] = []
+def _server_names(raw_values: object) -> tuple[str, ...]:
+    names: list[str] = []
     if isinstance(raw_values, str):
         values: Iterable[object] = (raw_values,)
     elif isinstance(raw_values, Sequence):
@@ -234,11 +230,11 @@ def _server_names(raw_values: object) -> Tuple[str, ...]:
     return tuple(names)
 
 
-def _effective_server_names(raw_values: object, *, spec: McpRuntimeSpec) -> Tuple[str, ...]:
+def _effective_server_names(raw_values: object, *, spec: McpRuntimeSpec) -> tuple[str, ...]:
     explicit = _server_names(raw_values)
     if explicit:
         return explicit
-    names: List[str] = []
+    names: list[str] = []
     for value in getattr(spec, 'default_server_names', ()) or ():
         name = str(value or '').strip()
         if name and name not in names:
@@ -256,7 +252,7 @@ def _timeout_seconds(raw_timeout: object, default_timeout: object) -> int:
     return DEFAULT_TIMEOUT_SECONDS
 
 
-def _positive_int(value: object) -> Optional[int]:
+def _positive_int(value: object) -> int | None:
     if isinstance(value, int):
         parsed = value
     elif isinstance(value, (str, bytes, bytearray, float)):
@@ -276,7 +272,7 @@ def _resolve_client_mcp_python(
     python_cmd: str,
     layout: RepoLayout,
     spec: McpRuntimeSpec,
-) -> Optional[str]:
+) -> str | None:
     explicit = getattr(args, 'mcp_python', None)
     if explicit:
         return str(explicit)
@@ -295,7 +291,7 @@ def _resolve_client_mcp_python(
     )
 
 
-def _existing_mcp_python(root: Path, *, layout: RepoLayout) -> Optional[str]:
+def _existing_mcp_python(root: Path, *, layout: RepoLayout) -> str | None:
     venv_path = resolve_venv_path(
         root,
         'mcp',
@@ -382,7 +378,7 @@ def _run_in_mcp_venv(
     args: RuntimeNamespace,
     *,
     root: Path,
-    config_path: Optional[str],
+    config_path: str | None,
     resolved_python: str,
     server_names: Sequence[str],
     timeout: int,
@@ -414,8 +410,8 @@ def _emit_reexec_summary(resolved_python: str) -> None:
     emit_line(f'MCP smoke client re-exec: python={resolved_python}')
 
 
-def _failed_servers(results: Sequence[Mapping[str, object]]) -> Tuple[str, ...]:
-    failed: List[str] = []
+def _failed_servers(results: Sequence[Mapping[str, object]]) -> tuple[str, ...]:
+    failed: list[str] = []
     for result in results:
         if bool(result.get('ok')):
             continue
@@ -432,7 +428,7 @@ def _append_smoke_event(root: Path, results: Sequence[Mapping[str, object]]) -> 
         if str(result.get('name') or '').strip()
     )
     failed = _failed_servers(results)
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'event': 'mcp_smoke',
         'timestamp_utc': utc_now_iso(),
         'ok': not failed,
@@ -489,7 +485,7 @@ def _failure_detail(result: Mapping[str, object]) -> str:
     return f'Inspect {errlog}.' if errlog else ''
 
 
-def _tool_result_payload(value: object) -> Dict[str, object]:
+def _tool_result_payload(value: object) -> dict[str, object]:
     if not isinstance(value, Mapping):
         return {}
     result_mapping = cast(Mapping[str, object], value)
@@ -511,7 +507,7 @@ def _tool_result_payload(value: object) -> Dict[str, object]:
 
 
 def _command_payload_detail(payload: Mapping[str, object]) -> str:
-    parts: List[str] = []
+    parts: list[str] = []
     if 'exit_code' in payload:
         parts.append(f'exit_code={payload["exit_code"]}')
     command = _compact_command(payload.get('command'))

@@ -9,9 +9,6 @@ Boundary: Pure catalog assembly; no direct process execution.
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Optional
-
 import di_effect_tooling.repo.policy.model.constants as policy_constants
 import di_effect_tooling.repo.policy.model.step_identity.repo.governance as policy_step_identity_governance
 import di_effect_tooling.repo.policy.model.step_identity.workflow.docs as policy_step_identity_docs
@@ -53,16 +50,16 @@ _DECISION_SPOT_CHECK_REPORT_JSON = 'var/reports/governance/decision-spot-check-r
 def build_docs_and_reporting_steps(
     *,
     docs_root_value: str,
-    ssot_scan_targets: List[str],
-    ssot_scan_targets_file: Optional[str],
-    adr_targets: List[str],
-    adr_targets_file: Optional[str],
-    dec_targets: List[str],
-    dec_targets_file: Optional[str],
-    markdown_targets_for_checks: List[str],
-    markdown_targets_file: Optional[str],
-    mermaid_command: List[str],
-) -> List[PolicyStep]:
+    ssot_scan_targets: list[str],
+    ssot_scan_targets_file: str | None,
+    adr_targets: list[str],
+    adr_targets_file: str | None,
+    dec_targets: list[str],
+    dec_targets_file: str | None,
+    markdown_targets_for_checks: list[str],
+    markdown_targets_file: str | None,
+    mermaid_command: list[str],
+) -> list[PolicyStep]:
     """Build doc and reporting policy steps from prepared local context."""
     return [
         build_policy_tool_step(
@@ -372,7 +369,7 @@ def build_docs_and_reporting_steps(
 # ============================================================================
 
 
-def _build_ssot_metadata_command(ssot_scan_targets: List[str]) -> List[str]:
+def _build_ssot_metadata_command(ssot_scan_targets: list[str]) -> list[str]:
     command = build_docs_quality_check_command('ssot-metadata')
     normalized_targets = tuple(str(path).strip().rstrip('/') for path in ssot_scan_targets)
     if normalized_targets and set(normalized_targets) == set(_SSOT_METADATA_ROOT_FALLBACK_TARGETS):
@@ -380,7 +377,7 @@ def _build_ssot_metadata_command(ssot_scan_targets: List[str]) -> List[str]:
     return [*command, *ssot_scan_targets]
 
 
-def _build_markdown_lint_command(markdown_targets_for_checks: List[str]) -> List[str]:
+def _build_markdown_lint_command(markdown_targets_for_checks: list[str]) -> list[str]:
     if markdown_targets_for_checks:
         return build_docs_quality_check_command(
             'markdown-lint',
@@ -390,7 +387,7 @@ def _build_markdown_lint_command(markdown_targets_for_checks: List[str]) -> List
     return build_docs_quality_check_command('markdown-lint')
 
 
-def _with_targets_file(command: List[str], targets_file: Optional[str]) -> List[str]:
+def _with_targets_file(command: list[str], targets_file: str | None) -> list[str]:
     if not targets_file:
         return command
     return [*command, '--targets-file', targets_file]

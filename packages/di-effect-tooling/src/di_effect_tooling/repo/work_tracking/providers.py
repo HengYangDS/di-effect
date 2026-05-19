@@ -9,8 +9,7 @@ Boundary: Pure value logic; no filesystem, process, or network access.
 # Imports
 # ============================================================================
 
-from typing import Iterable
-from typing import Set
+from collections.abc import Iterable
 
 from .policy import WORK_TRACKING_ADAPTER_ONLY_PROVIDERS
 from .policy import WORK_TRACKING_ALLOWED_PROVIDERS
@@ -47,7 +46,7 @@ def _normalized_token(value: object) -> str:
     return str(value or '').strip().lower()
 
 
-def _first_available_provider(candidates: Iterable[str], *, excluded: Set[str]) -> str:
+def _first_available_provider(candidates: Iterable[str], *, excluded: set[str]) -> str:
     for item in candidates:
         token = _normalized_token(item)
         if token and token not in excluded:

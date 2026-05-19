@@ -10,8 +10,6 @@ Boundary: orchestration only; concrete checks live in sibling modules.
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 from .build_manifest import collect_build_manifest_release_version_alignment_issues
 from .dependency_floors import collect_internal_dependency_release_version_alignment_issues
@@ -27,8 +25,8 @@ from .release_train import resolve_expected_release_version
 def collect_prepare_release_version_alignment_issues(
     root: Path,
     *,
-    expected_version: Optional[str] = None,
-) -> List[str]:
+    expected_version: str | None = None,
+) -> list[str]:
     """Collect release-train version checks that prepare workflows cannot repair."""
     active_version = resolve_expected_release_version(root, expected_version)
     if active_version is None:
@@ -53,8 +51,8 @@ def collect_prepare_release_version_alignment_issues(
 def collect_release_version_alignment_issues(
     root: Path,
     *,
-    expected_version: Optional[str] = None,
-) -> List[str]:
+    expected_version: str | None = None,
+) -> list[str]:
     """Collect full release-train version alignment issues, including build manifests."""
     active_version = resolve_expected_release_version(root, expected_version)
     if active_version is None:

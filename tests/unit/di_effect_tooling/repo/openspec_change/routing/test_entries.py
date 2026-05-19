@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
 
 import di_effect_tooling.repo.openspec_change.routing.entries.capability_resolution as capability_resolution_module
 from di_effect_tooling.repo.openspec_change.model.proposal_contract.model import (
@@ -105,7 +104,7 @@ def _write_profiled_live_capability(
     )
 
 
-def _write_proposal(path: Path, modified_lines: List[str]) -> None:
+def _write_proposal(path: Path, modified_lines: list[str]) -> None:
     write_text_fixture(
         path,
         '\n'.join(

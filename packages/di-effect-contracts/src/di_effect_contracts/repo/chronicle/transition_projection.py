@@ -9,9 +9,6 @@ Boundary: transition projection only; generic chronicle row helpers stay in sibl
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-
 from di_effect_contracts.repo.metadata.task_kernel import normalize_task_kernel_metadata_snapshot
 from di_effect_contracts.repo.metadata.task_kernel import normalize_task_kernel_metadata_tokens
 from di_effect_contracts.repo.payloads.access import mapping_copy
@@ -30,7 +27,7 @@ from di_effect_contracts.repo.transitions.contract.queries import transition_con
 # ============================================================================
 
 
-def chronicle_transition_contract_rows(row: Dict[str, object]) -> List[Dict[str, object]]:
+def chronicle_transition_contract_rows(row: dict[str, object]) -> list[dict[str, object]]:
     """Return normalized transition contract rows carried by one chronicle row."""
     transitions = row.get('transitions')
     if not isinstance(transitions, (list, tuple)):
@@ -38,7 +35,7 @@ def chronicle_transition_contract_rows(row: Dict[str, object]) -> List[Dict[str,
     return normalize_transition_contract_rows(transitions)
 
 
-def chronicle_transition_reuse_decisions(row: Dict[str, object]) -> List[str]:
+def chronicle_transition_reuse_decisions(row: dict[str, object]) -> list[str]:
     """Return normalized reuse decisions for one chronicle row."""
     transition_rows = chronicle_transition_contract_rows(row)
     if transition_rows:
@@ -48,7 +45,7 @@ def chronicle_transition_reuse_decisions(row: Dict[str, object]) -> List[str]:
     )
 
 
-def chronicle_compaction_required(row: Dict[str, object]) -> bool:
+def chronicle_compaction_required(row: dict[str, object]) -> bool:
     """Return whether one chronicle row marks compaction as required."""
     transition_rows = chronicle_transition_contract_rows(row)
     if transition_rows:
@@ -56,7 +53,7 @@ def chronicle_compaction_required(row: Dict[str, object]) -> bool:
     return bool(chronicle_task_kernel_metadata_snapshot(row).get('compaction_required'))
 
 
-def chronicle_task_kernel_metadata_snapshot(row: Dict[str, object]) -> Dict[str, object]:
+def chronicle_task_kernel_metadata_snapshot(row: dict[str, object]) -> dict[str, object]:
     """Return one normalized kernel metadata snapshot from a chronicle row.
 
     Chronicle normalization rules:

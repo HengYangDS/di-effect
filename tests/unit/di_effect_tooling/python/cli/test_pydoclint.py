@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
 
 import pytest
 
@@ -36,7 +35,7 @@ def _write_config(root: Path, *, exclude: str = '') -> None:
     write_toml_mapping(root / 'pyproject.toml', {'tool': {'pydoclint': payload}})
 
 
-def _patch_runtime(monkeypatch: pytest.MonkeyPatch, root: Path, *, targets: List[str]) -> None:
+def _patch_runtime(monkeypatch: pytest.MonkeyPatch, root: Path, *, targets: list[str]) -> None:
     monkeypatch.setenv(run_pydoclint.CACHE_ENV, '1')
     monkeypatch.setattr(run_pydoclint, 'repo_root', lambda: root)
     monkeypatch.setattr(run_pydoclint, 'require_module', lambda *args, **kwargs: True)
@@ -81,8 +80,8 @@ def _read_cache(root: Path) -> object:
 def test_resolve_default_targets(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
-    changed_files: List[str],
-    expected: List[str],
+    changed_files: list[str],
+    expected: list[str],
 ) -> None:
     _write_target(tmp_path, 'packages/demo/src/di_effect_demo/api.py')
     monkeypatch.setattr(
@@ -105,7 +104,7 @@ def test_run_pydoclint_targets_batches_changed_files_by_package(
     calls = []
     lines = []
 
-    def _run_command(command: List[str], *, cwd: Path, capture_output: bool) -> TestNamespace:
+    def _run_command(command: list[str], *, cwd: Path, capture_output: bool) -> TestNamespace:
         calls.append((list(command), cwd, capture_output))
         return command_result(stdout='upstream success noise\n')
 
@@ -171,7 +170,7 @@ def test_run_pydoclint_targets_ignores_missing_targets(
     _write_target(tmp_path, target)
     calls = []
 
-    def _run_command(command: List[str], *, cwd: Path, capture_output: bool) -> TestNamespace:
+    def _run_command(command: list[str], *, cwd: Path, capture_output: bool) -> TestNamespace:
         calls.append((list(command), cwd, capture_output))
         return command_result()
 

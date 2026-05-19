@@ -11,7 +11,6 @@ Boundary: checkout metadata shaping and single-writer checks only; root comparis
 
 import os
 from pathlib import Path
-from typing import Dict
 
 from di_effect_cli.control_plane.git.branches import git_current_branch
 from di_effect_cli.control_plane.git.branches import git_head_sha
@@ -61,7 +60,7 @@ def require_checkout_single_writer(
         raise RuntimeError(session_error)
 
 
-def current_checkout_metadata() -> Dict[str, object]:
+def current_checkout_metadata() -> dict[str, object]:
     """Return metadata for the current checkout root used by the control-plane."""
     paths = get_paths()
     root = getattr(paths, 'checkout_root', paths.root)
@@ -79,7 +78,7 @@ def current_checkout_metadata() -> Dict[str, object]:
     )
 
 
-def binding_checkout_metadata(binding: object) -> Dict[str, object]:
+def binding_checkout_metadata(binding: object) -> dict[str, object]:
     """Return canonical checkout metadata for one task-worktree binding."""
     return checkout_metadata_payload(
         checkout_root=getattr(binding, 'current_root', ''),

@@ -11,12 +11,10 @@ Boundary: No event construction.
 
 import contextvars
 import uuid
+from collections.abc import Iterator
+from collections.abc import Mapping
 from contextlib import contextmanager
 from typing import Any
-from typing import Dict
-from typing import Iterator
-from typing import Mapping
-from typing import Optional
 from typing import cast
 
 # ============================================================================
@@ -32,11 +30,11 @@ def new_scope_id() -> str:
 @contextmanager
 def event_context(
     *,
-    correlation_id: Optional[object] = None,
-    run_id: Optional[object] = None,
-    scope_id: Optional[object] = None,
-    trace_id: Optional[object] = None,
-    span_id: Optional[object] = None,
+    correlation_id: object | None = None,
+    run_id: object | None = None,
+    scope_id: object | None = None,
+    trace_id: object | None = None,
+    span_id: object | None = None,
 ) -> Iterator[None]:
     """Bind event context values for emitted envelopes."""
     tokens = []
@@ -59,9 +57,9 @@ def event_context(
             var.reset(token)
 
 
-def current_event_context() -> Dict[str, object]:
+def current_event_context() -> dict[str, object]:
     """Return the currently bound event context values."""
-    context: Dict[str, object] = {}
+    context: dict[str, object] = {}
     correlation = _correlation_id.get()
     if correlation is not None:
         context['correlation_id'] = correlation
@@ -80,13 +78,13 @@ def current_event_context() -> Dict[str, object]:
     return context
 
 
-def event_context_map(context: Optional[Mapping[str, object]] = None) -> Dict[str, object]:
+def event_context_map(context: Mapping[str, object] | None = None) -> dict[str, object]:
     """Return a mutable event context with current bindings merged."""
     current = current_event_context()
     if context is None:
         return current
     if isinstance(context, dict):
-        mutable_context = cast(Dict[str, object], context)
+        mutable_context = cast(dict[str, object], context)
         for key, value in current.items():
             mutable_context.setdefault(key, value)
         return mutable_context
@@ -99,7 +97,7 @@ def event_context_map(context: Optional[Mapping[str, object]] = None) -> Dict[st
 # ============================================================================
 
 
-def _coerce_context_id(value: Optional[object]) -> Optional[str]:
+def _coerce_context_id(value: object | None) -> str | None:
     """Helper for normalizing context identifiers."""
     if value is None:
         return None
@@ -111,8 +109,18 @@ def _coerce_context_id(value: Optional[object]) -> Optional[str]:
 # Module State
 # ============================================================================
 
-_correlation_id = contextvars.ContextVar('di_effect_correlation_id', default=None)  # type: contextvars.ContextVar[Optional[str]]
-_run_id = contextvars.ContextVar('di_effect_run_id', default=None)  # type: contextvars.ContextVar[Optional[str]]
-_scope_id = contextvars.ContextVar('di_effect_scope_id', default=None)  # type: contextvars.ContextVar[Optional[str]]
-_trace_id = contextvars.ContextVar('di_effect_trace_id', default=None)  # type: contextvars.ContextVar[Optional[str]]
-_span_id = contextvars.ContextVar('di_effect_span_id', default=None)  # type: contextvars.ContextVar[Optional[str]]
+_correlation_id: contextvars.ContextVar[str | None] = contextvars.ContextVar(
+    'di_effect_correlation_id', default=None
+)
+_run_id: contextvars.ContextVar[str | None] = contextvars.ContextVar(
+    'di_effect_run_id', default=None
+)
+_scope_id: contextvars.ContextVar[str | None] = contextvars.ContextVar(
+    'di_effect_scope_id', default=None
+)
+_trace_id: contextvars.ContextVar[str | None] = contextvars.ContextVar(
+    'di_effect_trace_id', default=None
+)
+_span_id: contextvars.ContextVar[str | None] = contextvars.ContextVar(
+    'di_effect_span_id', default=None
+)

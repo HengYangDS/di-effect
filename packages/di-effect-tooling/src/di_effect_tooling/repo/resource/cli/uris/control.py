@@ -10,10 +10,8 @@ Boundary: CLI binding only; URI validation logic lives in repo.resource.uris.che
 # ============================================================================
 
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -45,11 +43,11 @@ app = typer.Typer(help='Validate resource URIs referenced in repo files.', add_c
 @app.command()
 def run(
     ctx: typer.Context,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    paths: Optional[List[Path]] = PATHS_ARGUMENT,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    paths: list[Path] | None = PATHS_ARGUMENT,
 ) -> int:
     """Run the resource URI validation check."""
     return run_local_prepared_command(
@@ -75,7 +73,7 @@ def _run_resource_uri_check(args: object) -> int:
 
 
 def main(
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
     command_name: str = build_command_plane_tool_text('resources.uris'),
 ) -> int:

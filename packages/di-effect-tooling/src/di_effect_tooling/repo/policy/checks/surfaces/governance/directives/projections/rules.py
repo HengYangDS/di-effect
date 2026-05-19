@@ -9,10 +9,9 @@ Boundary: rules text token projection only; directive payload validation stays w
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Mapping
-from typing import Sequence
 
 from di_effect_stdlib.io.text import read_text
 
@@ -27,7 +26,7 @@ DIRECTIVES_MD = Path('rules/agents/directives.md')
 # ============================================================================
 
 
-def read_rules_projection(root: Path, issues: List[str]) -> str:
+def read_rules_projection(root: Path, issues: list[str]) -> str:
     """Return tracked agent-directive rules text, recording read issues."""
     path = root / DIRECTIVES_MD
     try:
@@ -41,9 +40,9 @@ def collect_active_directive_heading_issues(
     rel_path: Path,
     payload: Mapping[str, object],
     rules_text: str,
-) -> List[str]:
+) -> list[str]:
     """Collect active directive identity projection issues."""
-    issues: List[str] = []
+    issues: list[str] = []
     directive_id = payload.get('directive_id')
     revision = payload.get('revision')
     if not isinstance(directive_id, str) or not directive_id.strip():
@@ -66,7 +65,7 @@ def collect_missing_rules_projection_issues(
     projection_name: str,
     required_tokens: Sequence[str],
     rules_text: str,
-) -> List[str]:
+) -> list[str]:
     """Return one issue when rules text does not project every required token."""
     normalized_rules_text = rules_text.lower()
     if all(token.lower() in normalized_rules_text for token in required_tokens):

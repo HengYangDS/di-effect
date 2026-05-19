@@ -4,9 +4,8 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
-from typing import List
 
 import pytest
 
@@ -89,8 +88,8 @@ def write_policy() -> Callable[[Path], None]:
 
 
 @pytest.fixture
-def tracked_paths() -> Callable[..., List[Path]]:
-    def _tracked_paths(root: Path, *paths: str) -> List[Path]:
+def tracked_paths() -> Callable[..., list[Path]]:
+    def _tracked_paths(root: Path, *paths: str) -> list[Path]:
         return [root / rel_path for rel_path in paths]
 
     return _tracked_paths
@@ -117,7 +116,7 @@ class SkillActivationEventRecorder:
     """Collect skill-activation hook events for focused assertions."""
 
     def __init__(self) -> None:
-        self.events: List[object] = []
+        self.events: list[object] = []
 
     @hookimpl
     def on_event(self, event: object) -> None:

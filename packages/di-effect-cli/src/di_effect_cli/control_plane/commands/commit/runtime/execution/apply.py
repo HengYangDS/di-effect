@@ -4,10 +4,8 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from typing import Any
-from typing import Dict
-from typing import Mapping
-from typing import Tuple
 
 from di_effect_cli.control_plane.commands.commit.runtime.models.context import CommitContext
 from di_effect_cli.control_plane.commands.commit.runtime.models.plan import LockedCommitPlan
@@ -163,7 +161,7 @@ def _push_commit(
     context: CommitContext,
     mutation: CommitMutationRuntime,
     push_deferred_reason: str,
-) -> Tuple[bool, str]:
+) -> tuple[bool, str]:
     """Push a completed commit when configured and not cooldown-gated."""
     if not context.config.get('push') or push_deferred_reason:
         return False, ''
@@ -191,7 +189,7 @@ def _append_control_plane_event(
     deps: Mapping[str, Any],
     context: CommitContext,
     mutation: CommitMutationRuntime,
-    event: Dict[str, Any],
+    event: dict[str, Any],
 ) -> None:
     """Append one event and mark control-plane views dirty."""
     deps['append_event'](event, paths=context.paths)

@@ -6,7 +6,6 @@
 
 import sys
 from pathlib import Path
-from typing import Optional
 
 from _hook.repo.surfaces.runtime import load_repo_pythonpath_module
 
@@ -27,7 +26,7 @@ def _emit_captured_output(stdout: str, stderr: str) -> None:
         sys.stderr.write(stderr)
 
 
-def _docker_shadow_process_env(root: Path, env: Optional[dict]) -> dict:
+def _docker_shadow_process_env(root: Path, env: dict | None) -> dict:
     """Return the shadow-process env with canonical repo import paths applied."""
     pythonpath_module = load_repo_pythonpath_module()
     return dict(pythonpath_module.apply_pythonpath(env=env, root=root, bind_current_python=False))
@@ -39,8 +38,8 @@ def _run_docker_shadow_with_capture(
     command: object,
     service: str,
     sync_back: str,
-    env: Optional[dict],
-    shadow_root: Optional[str],
+    env: dict | None,
+    shadow_root: str | None,
     reuse_shadow_root: bool,
     refresh_shadow_root: bool,
     capture_context: dict,
@@ -80,8 +79,8 @@ def _serial_capture_runtime(runtime: object, *, capture_context: dict) -> object
         command: object,
         service: str,
         sync_back: str,
-        env: Optional[dict] = None,
-        shadow_root: Optional[str] = None,
+        env: dict | None = None,
+        shadow_root: str | None = None,
         reuse_shadow_root: bool = False,
         refresh_shadow_root: bool = False,
     ) -> int:

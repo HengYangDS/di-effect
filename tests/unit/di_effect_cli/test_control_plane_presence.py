@@ -4,9 +4,9 @@
 # Imports
 # ============================================================================
 
+from datetime import UTC
 from datetime import datetime
 from datetime import timedelta
-from datetime import timezone
 from pathlib import Path
 
 import pytest
@@ -24,7 +24,7 @@ def test_load_agent_heartbeats_archives_retired_file_presence(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    now = datetime(2099, 1, 10, tzinfo=timezone.utc)
+    now = datetime(2099, 1, 10, tzinfo=UTC)
     base_dir = tmp_path / 'var' / 'tools' / 'control_plane'
     presence_dir = base_dir / 'presence'
     old_path = presence_dir / 'agent-1.json'
@@ -57,7 +57,7 @@ def test_load_agent_heartbeats_keeps_fresh_file_presence(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    now = datetime(2099, 1, 10, tzinfo=timezone.utc)
+    now = datetime(2099, 1, 10, tzinfo=UTC)
     base_dir = tmp_path / 'var' / 'tools' / 'control_plane'
     presence_dir = base_dir / 'presence'
     write_json_mapping(

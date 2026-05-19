@@ -10,8 +10,6 @@ Boundary: section placement only; export-surface and helper-section rules stay i
 # ============================================================================
 
 import ast
-from typing import List
-from typing import Optional
 
 from di_effect_tooling.repo.module_layout.policy_parsing import context_spec
 from di_effect_tooling.repo.module_layout.rules.definitions import _collect_binding_records
@@ -35,12 +33,12 @@ _PUBLIC_BEHAVIOR_SECTIONS = {'Exceptions', 'Protocols', 'Public API', 'Type Chec
 
 def symbol_section_violations(
     tree: ast.Module,
-    lines: List[str],
+    lines: list[str],
     context: str,
     schema: dict,
     *,
     targeted: bool = False,
-) -> List[str]:
+) -> list[str]:
     """Return public-symbol section-placement violations for one divider module."""
     if context != 'library' or not targeted:
         return []
@@ -54,7 +52,7 @@ def symbol_section_violations(
     if not isinstance(aliases, dict):
         aliases = {}
 
-    issues: List[str] = []
+    issues: list[str] = []
     public_definitions = {name for name, _lineno in _public_definition_records(tree)}
     public_behavior_aliases = {
         name
@@ -84,12 +82,12 @@ def symbol_section_violations(
 
 def private_symbol_section_violations(
     tree: ast.Module,
-    lines: List[str],
+    lines: list[str],
     context: str,
     schema: dict,
     *,
     targeted: bool = False,
-) -> List[str]:
+) -> list[str]:
     """Return private-symbol violations in public API sections."""
     if context != 'library' or not targeted:
         return []
@@ -103,7 +101,7 @@ def private_symbol_section_violations(
     if not isinstance(aliases, dict):
         aliases = {}
 
-    issues: List[str] = []
+    issues: list[str] = []
     for name, line in _collect_binding_records(tree.body):
         if not _is_private_surface_name(name):
             continue
@@ -125,13 +123,13 @@ def private_symbol_section_violations(
 
 
 def _section_name_for_line(
-    lines: List[str],
+    lines: list[str],
     line: int,
     *,
     context: str,
-    order: List[str],
+    order: list[str],
     aliases: dict,
-) -> Optional[str]:
+) -> str | None:
     line_index = line - 1
     for name, start, end in extract_sections(lines):
         if start + 3 <= line_index < end:
@@ -139,19 +137,19 @@ def _section_name_for_line(
     return None
 
 
-def _definition_section_issue(name: str, section: str) -> Optional[str]:
+def _definition_section_issue(name: str, section: str) -> str | None:
     if section in _PUBLIC_BEHAVIOR_SECTIONS or section == 'Private Helpers':
         return None
     return f'Public definition "{name}" must live in Public API, Exceptions, or Protocols'
 
 
-def _behavior_section_issue(name: str, section: str) -> Optional[str]:
+def _behavior_section_issue(name: str, section: str) -> str | None:
     if section in _PUBLIC_BEHAVIOR_SECTIONS or section == 'Private Helpers':
         return None
     return f'Public behavior "{name}" must live in Public API, Exceptions, or Protocols'
 
 
-def _value_symbol_section_issue(name: str, section: str) -> Optional[str]:
+def _value_symbol_section_issue(name: str, section: str) -> str | None:
     if section in {'Module State', 'Private Helpers', 'Types and Constants'}:
         return None
     return f'Public symbol "{name}" must live in the Types and Constants section'

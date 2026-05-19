@@ -10,12 +10,16 @@ from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 # ============================================================================
-# Private Helpers
+# Test Data
 # ============================================================================
 
 _LOCKED_DEV_REQUIREMENTS_INSTALL = (
     'python -m pip install --root-user-action=ignore -r .config/requirements/requirements-dev.lock'
 )
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _first_di_effect_run_index(text: str) -> int:
@@ -127,9 +131,9 @@ def test_local_act_workflows_enable_cli_debug_for_failure_diagnostics() -> None:
         assert 'DI_EFFECT_CLI_DEBUG: "1"' in text
 
 
-def test_local_act_python_matrix_applies_legacy_aarch64_constraints() -> None:
+def test_local_act_python_matrix_uses_python312_epoch_requirements() -> None:
     text = read_text(repo_root() / '.config/ci/act.local.matrix.yml', encoding='utf-8')
 
-    assert 'compat_constraints=""' in text
-    assert 'requirements-gitlab-python-compat-aarch64.txt' in text
-    assert '-c "${compat_constraints}" -r .config/requirements/requirements-dev.txt' in text
+    assert 'compat_constraints=""' not in text
+    assert 'requirements-gitlab-python-compat-aarch64.txt' not in text
+    assert '-r .config/requirements/requirements-dev.txt' in text

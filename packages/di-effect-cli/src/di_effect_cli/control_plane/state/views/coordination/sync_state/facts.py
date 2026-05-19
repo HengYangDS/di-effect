@@ -9,10 +9,6 @@ Boundary: pure fact projection only; no status/rule decisions or follow-up rende
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Optional
-
 from di_effect_core.normalize.projection.execution import project_mapping
 from di_effect_core.normalize.projection.execution import project_mapping_list
 from di_effect_core.normalize.projection.mapping import mapping_list
@@ -98,10 +94,10 @@ _PEER_HEAD_FIELDS = projection_fields(
 
 def _resolved_base_awareness(
     *,
-    awareness: Dict[str, object],
-    snapshot_awareness: Dict[str, object],
-    base_awareness: Optional[Dict[str, object]],
-) -> Dict[str, object]:
+    awareness: dict[str, object],
+    snapshot_awareness: dict[str, object],
+    base_awareness: dict[str, object] | None,
+) -> dict[str, object]:
     if isinstance(base_awareness, dict):
         return base_awareness
     if _has_agent_awareness(snapshot_awareness):
@@ -109,7 +105,7 @@ def _resolved_base_awareness(
     return awareness
 
 
-def _has_agent_awareness(awareness: Dict[str, object]) -> bool:
+def _has_agent_awareness(awareness: dict[str, object]) -> bool:
     agents = awareness.get('agents')
     if isinstance(agents, dict):
         return any(text_token(agent_id) for agent_id in agents)
@@ -121,7 +117,7 @@ def _agent_view_token(value: object) -> str:
     return text_token(payload.get('agent_id'))
 
 
-def _selected_agent_payload(view: object) -> Dict[str, object]:
+def _selected_agent_payload(view: object) -> dict[str, object]:
     payload = mapping_payload(view)
     if not payload:
         return {}
@@ -130,16 +126,16 @@ def _selected_agent_payload(view: object) -> Dict[str, object]:
     return selected
 
 
-def _checkout_payload(current_checkout: object) -> Dict[str, object]:
+def _checkout_payload(current_checkout: object) -> dict[str, object]:
     return project_mapping(mapping_payload(current_checkout), _CHECKOUT_FIELDS)
 
 
-def _changed_scope_payload(changed_scope: object) -> Dict[str, object]:
+def _changed_scope_payload(changed_scope: object) -> dict[str, object]:
     return project_mapping(mapping_payload(changed_scope), _CHANGED_SCOPE_FIELDS)
 
 
-def _agent_facts(agent_views: Dict[str, Dict[str, object]]) -> List[Dict[str, object]]:
-    facts: List[Dict[str, object]] = []
+def _agent_facts(agent_views: dict[str, dict[str, object]]) -> list[dict[str, object]]:
+    facts: list[dict[str, object]] = []
     for agent_id in sorted(agent_views):
         view = agent_views.get(agent_id)
         payload = mapping_payload(view)
@@ -151,17 +147,17 @@ def _agent_facts(agent_views: Dict[str, Dict[str, object]]) -> List[Dict[str, ob
     return facts
 
 
-def _agent_payload_base(view: Dict[str, object]) -> Dict[str, object]:
+def _agent_payload_base(view: dict[str, object]) -> dict[str, object]:
     return project_mapping(view, _AGENT_BASE_FIELDS)
 
 
-def _peer_head_facts(convergence: Dict[str, object]) -> List[Dict[str, object]]:
+def _peer_head_facts(convergence: dict[str, object]) -> list[dict[str, object]]:
     facts = project_mapping_list(_peer_agents(convergence), _PEER_HEAD_FIELDS)
     facts.sort(key=lambda item: text_token(item.get('agent_id')))
     return facts
 
 
-def _has_peer_head_drift(convergence: Dict[str, object]) -> bool:
+def _has_peer_head_drift(convergence: dict[str, object]) -> bool:
     if _stale_peer_agents(convergence):
         return True
     summary = mapping_payload(convergence.get('summary'))
@@ -171,13 +167,13 @@ def _has_peer_head_drift(convergence: Dict[str, object]) -> bool:
     )
 
 
-def _peer_agents(convergence: Dict[str, object]) -> List[Dict[str, object]]:
+def _peer_agents(convergence: dict[str, object]) -> list[dict[str, object]]:
     peers = mapping_payload(convergence.get('peers'))
     return mapping_list(peers.get('agents'))
 
 
-def _stale_peer_agents(convergence: Dict[str, object]) -> List[str]:
-    stale_agents: List[str] = []
+def _stale_peer_agents(convergence: dict[str, object]) -> list[str]:
+    stale_agents: list[str] = []
     for peer in _peer_agents(convergence):
         if bool(peer.get('stale')):
             continue
@@ -189,14 +185,14 @@ def _stale_peer_agents(convergence: Dict[str, object]) -> List[str]:
     return collect_value_tokens(stale_agents)
 
 
-def _has_mcp_runtime_drift(convergence: Dict[str, object]) -> bool:
+def _has_mcp_runtime_drift(convergence: dict[str, object]) -> bool:
     if _stale_server_names(convergence):
         return True
     mcp_runtime = mapping_payload(convergence.get('mcp_runtime'))
     return int_token(mcp_runtime.get('stale_servers')) > 0
 
 
-def _stale_server_names(convergence: Dict[str, object]) -> List[str]:
+def _stale_server_names(convergence: dict[str, object]) -> list[str]:
     stale_servers = []
     for server in mapping_list(mapping_payload(convergence.get('mcp_runtime')).get('servers')):
         if not bool(server.get('stale')):
@@ -207,12 +203,12 @@ def _stale_server_names(convergence: Dict[str, object]) -> List[str]:
     return collect_value_tokens(stale_servers)
 
 
-def _has_repo_local_mcp_drift(convergence: Dict[str, object]) -> bool:
+def _has_repo_local_mcp_drift(convergence: dict[str, object]) -> bool:
     repo_local_mcp = mapping_payload(convergence.get('repo_local_mcp'))
     return bool(repo_local_mcp.get('repair_required'))
 
 
-def _repo_local_clients(convergence: Dict[str, object]) -> List[str]:
+def _repo_local_clients(convergence: dict[str, object]) -> list[str]:
     repo_local_mcp = mapping_payload(convergence.get('repo_local_mcp'))
     if not _has_repo_local_mcp_drift(convergence):
         return []
@@ -223,9 +219,9 @@ def _repo_local_clients(convergence: Dict[str, object]) -> List[str]:
 
 
 def _mcp_runtime_message(
-    convergence: Dict[str, object],
+    convergence: dict[str, object],
     *,
-    readiness: Dict[str, object],
+    readiness: dict[str, object],
 ) -> str:
     message = text_token(readiness.get('message'))
     if text_token(readiness.get('state')) == 'stale_mcp_server' and message:

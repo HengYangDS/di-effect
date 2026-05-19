@@ -9,11 +9,8 @@ Boundary: Presentation only; no stream writes, validation logic, or filesystem a
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from typing import Any
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_tooling.cli.reporting.presentation import render_report
 from di_effect_tooling.cli.reporting.presentation import render_section
@@ -26,13 +23,13 @@ from di_effect_tooling.cli.reporting.presentation import render_section
 def render_check_failure_report(
     title: str,
     *,
-    rows: Sequence[Tuple[str, Any]] = (),
+    rows: Sequence[tuple[str, Any]] = (),
     issues: Sequence[str] = (),
-    hint: Optional[str] = None,
+    hint: str | None = None,
     issue_title: str = 'Issues',
 ) -> str:
     """Render one standard failure report for a check script."""
-    summary_rows: List[Tuple[str, Any]] = [('Status', 'failed')]
+    summary_rows: list[tuple[str, Any]] = [('Status', 'failed')]
     summary_rows.extend(rows)
     summary_rows.append(('Issues', len(issues)))
     sections = [render_section('Summary', rows=summary_rows)]
@@ -43,7 +40,7 @@ def render_check_failure_report(
     return render_report(title, sections)
 
 
-def render_check_usage(title: str, *, usage: str, description: Optional[str] = None) -> str:
+def render_check_usage(title: str, *, usage: str, description: str | None = None) -> str:
     """Render one structured usage/help report for a check script."""
     sections = [render_section('Usage', body=[usage])]
     if description:
@@ -75,7 +72,7 @@ def render_check_skip(title: str, *, reason: str) -> str:
     return f'{title} skipped: {reason_text}.'
 
 
-def render_check_success(title: str, *, detail: Optional[str] = None) -> str:
+def render_check_success(title: str, *, detail: str | None = None) -> str:
     """Render one compact success line for a check script."""
     detail_text = str(detail or '').strip().rstrip('.')
     if not detail_text:

@@ -10,10 +10,7 @@ Boundary: semantic policy only; Markdown parsing and file mutation stay in sibli
 # ============================================================================
 
 import re
-from typing import Dict
-from typing import List
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Sequence
 
 # ============================================================================
 # Types and Constants
@@ -73,9 +70,9 @@ def semantic_version_findings(
     next_version: str,
     change_class: str,
     bump: str = 'minor',
-) -> List[str]:
+) -> list[str]:
     """Return semantic version-transition findings for one ledger update."""
-    findings: List[str] = []
+    findings: list[str] = []
     normalized_bump = normalize_bump(bump)
     if normalized_bump not in BUMP_STRATEGIES:
         findings.append(f'{record_id}: --bump must be minor or major')
@@ -106,9 +103,9 @@ def initial_ledger_findings(
     *,
     version: str,
     change_class: str,
-) -> List[str]:
+) -> list[str]:
     """Return findings for an initial decision-ledger row."""
-    findings: List[str] = []
+    findings: list[str] = []
     if version != '1.0':
         findings.append(f'{record_id}: initial Decision Version must be 1.0')
     if change_class != 'Accepted':
@@ -125,7 +122,7 @@ def default_impact(change_class: str, authority_delta: str = '') -> str:
     return '{} {}'.format(base, delta[:1].lower() + delta[1:] + '.')
 
 
-def impact_quality_findings(label: str, impact: str) -> List[str]:
+def impact_quality_findings(label: str, impact: str) -> list[str]:
     """Return impact-text quality findings."""
     token = str(impact or '').strip()
     if not token:
@@ -143,7 +140,7 @@ def impact_added_without_core_change(
     """Return whether a diff only adds missing impact text to existing ledger rows."""
     if len(old_rows) != len(new_rows):
         return False
-    for old, new in zip(old_rows, new_rows):
+    for old, new in zip(old_rows, new_rows, strict=False):
         if _ledger_core_tuple(old) != _ledger_core_tuple(new):
             return False
         old_impact = str(getattr(old, 'impact', '') or '').strip()
@@ -155,9 +152,9 @@ def impact_added_without_core_change(
     return True
 
 
-def class_counts(rows: Sequence[object]) -> Dict[str, int]:
+def class_counts(rows: Sequence[object]) -> dict[str, int]:
     """Return ledger event counts by change class."""
-    counts: Dict[str, int] = {}
+    counts: dict[str, int] = {}
     for row in rows:
         change_class = str(getattr(row, 'change_class', '') or '')
         counts[change_class] = counts.get(change_class, 0) + 1
@@ -169,13 +166,13 @@ def class_counts(rows: Sequence[object]) -> Dict[str, int]:
 # ============================================================================
 
 
-def _parse_version(value: str) -> Tuple[int, int]:
+def _parse_version(value: str) -> tuple[int, int]:
     """Parse a ``major.minor`` semantic decision version."""
     major, minor = value.split('.', 1)
     return int(major), int(minor)
 
 
-def _ledger_core_tuple(row: object) -> Tuple[str, str, str, str, str]:
+def _ledger_core_tuple(row: object) -> tuple[str, str, str, str, str]:
     """Return the non-impact ledger identity tuple for guard comparisons."""
     return (
         str(getattr(row, 'version', '') or ''),

@@ -9,10 +9,6 @@ Boundary: normalization only; no filesystem reads or chronicle projection.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Optional
-
 from di_effect_contracts.repo.chronicle.rows import chronicle_entry_kind
 from di_effect_contracts.repo.chronicle.rows import chronicle_is_event
 from di_effect_contracts.repo.events.lease import normalize_lease_event_type
@@ -151,8 +147,8 @@ TRANSITION_LOADED_PAYLOAD_FIELDS = tuple(
 
 
 def normalize_transition_chronicle_event(
-    row: Dict[str, object],
-) -> Optional[Dict[str, object]]:
+    row: dict[str, object],
+) -> dict[str, object] | None:
     """Normalize one chronicle transition row into the shared event contract."""
     if chronicle_is_event(row) and chronicle_entry_kind(row) != 'transition':
         return None
@@ -172,8 +168,8 @@ def normalize_transition_chronicle_event(
 
 
 def transition_event_field(
-    event: Dict[str, object],
-    payload: Dict[str, object],
+    event: dict[str, object],
+    payload: dict[str, object],
     field: str,
 ) -> object:
     """Return the first populated field from event or payload."""
@@ -198,11 +194,11 @@ def transition_event_field(
 
 
 def extract_transition_inscription_refs(
-    event: Dict[str, object],
-    payload: Dict[str, object],
-) -> List[str]:
+    event: dict[str, object],
+    payload: dict[str, object],
+) -> list[str]:
     """Extract repo-relative path references from one transition event."""
-    refs: List[str] = []
+    refs: list[str] = []
     seen = set()
     for mapping in (event, payload):
         if not isinstance(mapping, dict):
@@ -229,11 +225,11 @@ def extract_transition_inscription_refs(
 # ============================================================================
 
 
-def _loaded_transition_payload(row: Dict[str, object]) -> Dict[str, object]:  # noqa: C901
+def _loaded_transition_payload(row: dict[str, object]) -> dict[str, object]:  # noqa: C901
     payload = mapping_or_empty(row.get('payload'))
     if not payload:
         return {}
-    normalized: Dict[str, object] = {}
+    normalized: dict[str, object] = {}
     event_type_token = normalize_lease_event_type(
         str(payload.get('type') or payload.get('event_type') or '').strip()
     )
@@ -266,10 +262,10 @@ def _loaded_transition_payload(row: Dict[str, object]) -> Dict[str, object]:  # 
 
 
 def _build_loaded_transition_base(
-    row: Dict[str, object],
-    payload_dict: Dict[str, object],
+    row: dict[str, object],
+    payload_dict: dict[str, object],
     event_type_token: str,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     normalized = dict(payload_dict)
     normalized['type'] = event_type_token
 
@@ -292,9 +288,9 @@ def _build_loaded_transition_base(
 
 
 def _merge_loaded_transition_actor(
-    normalized: Dict[str, object],
-    row: Dict[str, object],
-    payload_dict: Dict[str, object],
+    normalized: dict[str, object],
+    row: dict[str, object],
+    payload_dict: dict[str, object],
 ) -> None:
     actor = row.get('actor')
     if isinstance(actor, dict):
@@ -314,9 +310,9 @@ def _merge_loaded_transition_actor(
 
 
 def _merge_loaded_transition_fields(
-    normalized: Dict[str, object],
-    row: Dict[str, object],
-    payload_dict: Dict[str, object],
+    normalized: dict[str, object],
+    row: dict[str, object],
+    payload_dict: dict[str, object],
 ) -> None:
     for field in TRANSITION_LOADED_FIELDS:
         value = transition_event_field(row, payload_dict, field)
@@ -330,9 +326,9 @@ def _merge_loaded_transition_fields(
 
 
 def _merge_loaded_transition_capsule(
-    normalized: Dict[str, object],
-    row: Dict[str, object],
-    payload_dict: Dict[str, object],
+    normalized: dict[str, object],
+    row: dict[str, object],
+    payload_dict: dict[str, object],
 ) -> None:
     if not _loaded_transition_has_capsule(row, payload_dict, normalized):
         return
@@ -346,9 +342,9 @@ def _merge_loaded_transition_capsule(
 
 
 def _loaded_transition_has_capsule(
-    row: Dict[str, object],
-    payload_dict: Dict[str, object],
-    normalized: Dict[str, object],
+    row: dict[str, object],
+    payload_dict: dict[str, object],
+    normalized: dict[str, object],
 ) -> bool:
     for mapping in (normalized, payload_dict, row):
         if mapping_or_empty(mapping.get('transition_capsule')):
@@ -362,7 +358,7 @@ def _loaded_transition_has_capsule(
     )
 
 
-def _resolved_transition_agent_id(event: Dict[str, object], payload: Dict[str, object]) -> str:
+def _resolved_transition_agent_id(event: dict[str, object], payload: dict[str, object]) -> str:
     agent = str(event.get('agent') or payload.get('agent') or '').strip()
     if agent:
         return agent

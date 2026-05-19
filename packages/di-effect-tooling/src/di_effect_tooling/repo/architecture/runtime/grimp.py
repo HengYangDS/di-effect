@@ -9,15 +9,13 @@ Boundary: local filesystem plus optional grimp import only; terminal output belo
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
+from typing import Protocol
 from typing import cast
 
-from typing_extensions import Protocol
 from typing_extensions import TypedDict
 
 from di_effect_tooling.repo.paths.output import ensure_output_dir
@@ -37,8 +35,8 @@ def build_import_graph_artifacts(
     include_type_checking: bool,
     cache: bool,
     cache_dir: Path,
-    mermaid: Optional[Path],
-    graphviz: Optional[Path],
+    mermaid: Path | None,
+    graphviz: Path | None,
 ) -> '_ImportGraphArtifacts':
     """Build grimp graph artifacts and return a result payload."""
     grimp = _load_grimp()
@@ -95,20 +93,20 @@ class _ImportEdge(TypedDict):
 
 
 class _ImportGraphPayload(TypedDict):
-    packages: List[str]
+    packages: list[str]
     module_count: int
     import_count: int
     include_external: bool
     include_type_checking: bool
-    modules: List[str]
-    edges: List[_ImportEdge]
+    modules: list[str]
+    edges: list[_ImportEdge]
 
 
 class _ImportGraphArtifacts(TypedDict):
     payload: _ImportGraphPayload
     output: Path
-    mermaid: Optional[Path]
-    graphviz: Optional[Path]
+    mermaid: Path | None
+    graphviz: Path | None
 
 
 class _GrimpGraph(Protocol):
@@ -129,13 +127,13 @@ class _GrimpModule(Protocol):
         *packages: str,
         include_external_packages: bool,
         exclude_type_checking_imports: bool,
-        cache_dir: Optional[str],
+        cache_dir: str | None,
     ) -> _GrimpGraph:
         """Build a grimp import graph."""
         ...
 
 
-def _load_grimp() -> Optional[_GrimpModule]:
+def _load_grimp() -> _GrimpModule | None:
     try:
         import grimp
     except ImportError:
@@ -143,8 +141,8 @@ def _load_grimp() -> Optional[_GrimpModule]:
     return cast(_GrimpModule, grimp)
 
 
-def _build_edges(graph: _GrimpGraph) -> List[_ImportEdge]:
-    edges: List[_ImportEdge] = []
+def _build_edges(graph: _GrimpGraph) -> list[_ImportEdge]:
+    edges: list[_ImportEdge] = []
     for module in sorted(graph.modules):
         for imported in sorted(graph.find_modules_directly_imported_by(module)):
             edge: _ImportEdge = {'importer': module, 'imported': imported}
@@ -172,7 +170,7 @@ def _build_payload(
     return payload
 
 
-def _write_optional_graph_text(path: Optional[Path], content: str) -> Optional[Path]:
+def _write_optional_graph_text(path: Path | None, content: str) -> Path | None:
     if path is None:
         return None
     return write_text_path(path, content, encoding='utf-8')
@@ -182,7 +180,7 @@ def _escape_mermaid_label(label: str) -> str:
     return label.replace('"', '\\"')
 
 
-def _render_mermaid(modules: List[str], edges: List[_ImportEdge]) -> str:
+def _render_mermaid(modules: list[str], edges: list[_ImportEdge]) -> str:
     node_map = {module: f'm{index}' for index, module in enumerate(modules, start=1)}
     lines = ['flowchart LR']
     for module in modules:
@@ -196,7 +194,7 @@ def _render_mermaid(modules: List[str], edges: List[_ImportEdge]) -> str:
     return '\n'.join(lines) + '\n'
 
 
-def _render_dot(modules: List[str], edges: List[_ImportEdge]) -> str:
+def _render_dot(modules: list[str], edges: list[_ImportEdge]) -> str:
     lines = ['digraph import_graph {', '  rankdir=LR;', '  node [shape=box];']
     for module in modules:
         lines.append(f'  "{module}";')

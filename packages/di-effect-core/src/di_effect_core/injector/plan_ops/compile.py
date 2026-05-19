@@ -10,11 +10,9 @@ Boundary: No execution or cache mutation.
 # ============================================================================
 
 import time
+from collections.abc import Callable
 from typing import TYPE_CHECKING
 from typing import Any
-from typing import Callable
-from typing import Tuple
-from typing import Union
 
 from di_effect_core.compiler.core import ExecutionPlan
 from di_effect_core.compiler.core import compile_execution_plan
@@ -36,7 +34,7 @@ if TYPE_CHECKING:
 
 def compile_spec(
     injector: 'InjectorContext',
-    computation: Union[Computation, Callable[..., Any]],
+    computation: Computation | Callable[..., Any],
 ) -> ExecutionPlan:
     """Compile a computation spec into an execution plan for deterministic execution."""
     computation = prepare_computation(injector, computation)
@@ -47,7 +45,7 @@ def compile_spec(
 def compile_plan(
     injector: 'InjectorContext',
     computation: Computation,
-) -> Tuple[ExecutionPlan, float]:
+) -> tuple[ExecutionPlan, float]:
     """Compile a computation into an execution plan and capture timing."""
     start = time.perf_counter()
     plan = compile_execution_plan(

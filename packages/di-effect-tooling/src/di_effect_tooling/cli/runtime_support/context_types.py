@@ -12,8 +12,6 @@ Boundary: typing only; no CLI dispatch, config loading, or runner invocation.
 
 from typing import TYPE_CHECKING
 
-from typing_extensions import TypeAlias
-
 from di_effect_tooling.cli.runtime_support.entrypoint import click
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
 
@@ -22,6 +20,6 @@ from di_effect_tooling.cli.runtime_support.entrypoint import typer
 # ============================================================================
 
 if TYPE_CHECKING:
-    CallbackContext: TypeAlias = typer.Context
+    type CallbackContext = typer.Context
 else:
     CallbackContext = click.Context

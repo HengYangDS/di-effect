@@ -9,11 +9,8 @@ Boundary: evidence lifecycle and mutmut command orchestration only; CLI parsing 
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
 from typing import cast
 
 from di_effect_tooling.evidence.assumptions import record_assumption
@@ -56,11 +53,11 @@ DEFAULTS = RuntimeNamespace(
 # ============================================================================
 
 
-def run(args: RuntimeNamespace, *, root: Optional[Path] = None) -> int:
+def run(args: RuntimeNamespace, *, root: Path | None = None) -> int:
     """Execute mutation tests with one prepared argument object."""
     validate_evidence_options(
-        cast(Optional[str], args.evidence_dir),
-        cast(Optional[str], args.evidence_tag),
+        cast(str | None, args.evidence_dir),
+        cast(str | None, args.evidence_tag),
     )
     base_root = root or repo_root()
     evidence = EvidenceSession.from_args(
@@ -69,7 +66,7 @@ def run(args: RuntimeNamespace, *, root: Optional[Path] = None) -> int:
         log_name='mutation-tests.log',
         metadata={'tool': 'test.mutation'},
     )
-    extra: Dict[str, object] = {}
+    extra: dict[str, object] = {}
     exit_code = 1
 
     try:
@@ -112,7 +109,7 @@ def resolve_paths(
     *,
     root: Path,
     evidence: EvidenceSession,
-) -> List[str]:
+) -> list[str]:
     """Return explicit or default mutation target paths."""
     values = [str(value) for value in (getattr(args, 'paths', None) or [])]
     if values:
@@ -154,7 +151,7 @@ def build_command(
     paths: Sequence[str],
     runner: str,
     remainder: Sequence[str],
-) -> List[str]:
+) -> list[str]:
     """Build the canonical mutmut command."""
     command = [executable, 'run']
     for path in paths:

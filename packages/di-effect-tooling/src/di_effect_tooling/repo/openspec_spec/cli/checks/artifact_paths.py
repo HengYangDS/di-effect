@@ -9,9 +9,8 @@ Boundary: CLI option binding and host-env delegation only; artifact-path inspect
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional
-from typing import Sequence
 
 import di_effect_tooling.repo.openspec_change.surface.artifact_paths.cache as artifact_paths_cache
 import di_effect_tooling.repo.openspec_change.surface.artifact_paths.governed as artifact_paths_governed
@@ -54,8 +53,8 @@ app = typer.Typer(
 @app.command()
 def run(
     ctx: typer.Context,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the OpenSpec artifact-path contract check."""

@@ -12,9 +12,8 @@ Boundary: CLI parsing and reporting only; requirements resolution and installati
 
 import argparse
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional
-from typing import Sequence
 
 from di_effect_tooling.repo.host_env.contract import resolve_repo_root
 from di_effect_tooling.repo.requirements.runtime.installation import install_requirements_group
@@ -29,6 +28,11 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 
 _DESCRIPTION = 'Resolve and install repo requirements groups.'
 _COMPAT_OPTION_HELP = 'Compatibility no-op retained for stable invocation surfaces.'
+
+# ============================================================================
+# Definition Support
+# ============================================================================
+
 _PROG = build_command_plane_tool_text('env.install')
 
 # ============================================================================
@@ -141,9 +145,9 @@ def _normalize_exit_code(value: object) -> int:
 
 
 def main(
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
-    prog: Optional[str] = None,
+    prog: str | None = None,
 ) -> int:
     """Run the bootstrap-safe requirements control surface."""
     parser = build_parser(prog=prog or _PROG)

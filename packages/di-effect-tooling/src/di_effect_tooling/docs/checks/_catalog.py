@@ -9,10 +9,8 @@ Boundary: internal constants and lightweight planning contracts only; no command
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import List
-from typing import Optional
-from typing import Sequence
+from collections.abc import Callable
+from collections.abc import Sequence
 
 from typing_extensions import TypedDict
 
@@ -96,10 +94,10 @@ _AGENT_BACKEND_CONTRACT_PREFIXES = (
 )
 _AGENT_GUIDE_CONTRACT_EXACT_PATHS = frozenset({'AGENTS.md', 'rules/README.md'})
 _AGENT_GUIDE_CONTRACT_PREFIXES = ('rules/agents/',)
-ScopeCommandBuilder = Callable[[Sequence[str]], List[str]]
-OptionalInt = Optional[int]
-OptionalBool = Optional[bool]
-OptionalStr = Optional[str]
+ScopeCommandBuilder = Callable[[Sequence[str]], list[str]]
+OptionalInt = int | None
+OptionalBool = bool | None
+OptionalStr = str | None
 
 # ============================================================================
 # Public API
@@ -110,4 +108,4 @@ class Step(TypedDict):
     """Normalized documentation-check step."""
 
     label: str
-    command: List[str]
+    command: list[str]

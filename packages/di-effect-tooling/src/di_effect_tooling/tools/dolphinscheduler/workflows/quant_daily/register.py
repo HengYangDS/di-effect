@@ -10,10 +10,9 @@ Boundary: registration command only; projection compilation remains under the ex
 # ============================================================================
 
 import sys
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
 from typing import cast
 
 from di_effect_orchestration.platforms.dolphinscheduler_control import DolphinSchedulerControlClient
@@ -33,18 +32,18 @@ from examples.quant_scenarios._daily_factor_pipeline._projections import (
 )
 
 # ============================================================================
-# Types and Constants
+# Bootstrap
 # ============================================================================
 
 _REPO_ROOT = bootstrap_repo_paths()
 
 # ============================================================================
-# Public API
+# Main
 # ============================================================================
 
 
 def main(
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
     command_name: str = build_command_plane_tool_text(
         'tools.dolphinscheduler.quant-daily.register'

@@ -7,8 +7,6 @@
 import shutil
 import tempfile
 from pathlib import Path
-from typing import Dict
-from typing import Tuple
 
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
@@ -32,7 +30,7 @@ NUMPY = optional('numpy')
 # ============================================================================
 
 
-def _run_memmap_poc() -> Dict[str, object]:
+def _run_memmap_poc() -> dict[str, object]:
     """Run memmap poc."""
     np = _require_numpy()
     if np is None:
@@ -72,7 +70,7 @@ def _run_memmap_poc() -> Dict[str, object]:
         shutil.rmtree(str(base_dir), ignore_errors=True)
 
 
-def _build_memmap_payload() -> Dict[str, object]:
+def _build_memmap_payload() -> dict[str, object]:
     """Build memmap payload."""
     payload = _run_memmap_poc()
     if payload.get('skipped'):
@@ -92,7 +90,7 @@ def _require_numpy() -> object:
     return NUMPY.require('numpy')
 
 
-def _build_input_memmap(path: Path, shape: Tuple[int, int], dtype: str, np: object) -> object:
+def _build_input_memmap(path: Path, shape: tuple[int, int], dtype: str, np: object) -> object:
     """Build input memmap."""
     data = np.arange(shape[0] * shape[1], dtype=dtype).reshape(shape)
     mapped = np.memmap(str(path), mode='w+', dtype=dtype, shape=shape, order='C')
@@ -101,7 +99,7 @@ def _build_input_memmap(path: Path, shape: Tuple[int, int], dtype: str, np: obje
     return data
 
 
-def _load_output_memmap(path: Path, shape: Tuple[int, int], dtype: str, np: object) -> object:
+def _load_output_memmap(path: Path, shape: tuple[int, int], dtype: str, np: object) -> object:
     """Load output memmap into a dense array."""
     output_map = np.memmap(str(path), mode='r', dtype=dtype, shape=shape, order='C')
     return np.asarray(output_map)

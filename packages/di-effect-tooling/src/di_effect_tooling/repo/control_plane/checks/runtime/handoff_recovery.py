@@ -11,11 +11,8 @@ Exit codes:
 
 import posixpath
 from collections.abc import Mapping as MappingABC
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_tooling.cli.reporting.checks.command_lifecycle import run_no_arg_check_cli
@@ -42,7 +39,7 @@ DEFAULT_HANDOFF_ROOT = Path(SESSION_HANDOFF_REPORTS_ROOT)
 # ============================================================================
 
 
-def _load_contract(path: Path) -> Optional[Dict[str, object]]:
+def _load_contract(path: Path) -> dict[str, object] | None:
     if not path.is_file():
         return None
     try:
@@ -52,7 +49,7 @@ def _load_contract(path: Path) -> Optional[Dict[str, object]]:
     return mapping_or_empty(payload)
 
 
-def _mapping_field(payload: Dict[str, object], key: str) -> Dict[str, object]:
+def _mapping_field(payload: dict[str, object], key: str) -> dict[str, object]:
     value = payload.get(key)
     if not isinstance(value, MappingABC):
         return {}
@@ -60,12 +57,12 @@ def _mapping_field(payload: Dict[str, object], key: str) -> Dict[str, object]:
 
 
 def _require_mapping_field(
-    payload: Dict[str, object],
+    payload: dict[str, object],
     key: str,
-    issues: List[str],
+    issues: list[str],
     *,
     label: str,
-) -> Optional[Dict[str, object]]:
+) -> dict[str, object] | None:
     value = payload.get(key)
     if not isinstance(value, MappingABC):
         issues.append(f'field "{label}" must be an object.')
@@ -73,7 +70,7 @@ def _require_mapping_field(
     return mapping_or_empty(value)
 
 
-def _resolve_batch_dir(payload: Dict[str, object], *, root: Path) -> Optional[Path]:
+def _resolve_batch_dir(payload: dict[str, object], *, root: Path) -> Path | None:
     batch = _mapping_field(payload, 'batch')
     if not batch:
         return None
@@ -95,17 +92,17 @@ def _latest_batch_id(*, root: Path, handoff_root_rel: Path) -> str:
 
 
 def _expect_string_list(
-    payload: Dict[str, object],
+    payload: dict[str, object],
     key: str,
-    issues: List[str],
+    issues: list[str],
     *,
     allow_empty: bool,
-) -> List[str]:
+) -> list[str]:
     value = payload.get(key)
     if not isinstance(value, list):
         issues.append(f'field "{key}" must be an array of non-empty strings.')
         return []
-    items: List[str] = []
+    items: list[str] = []
     for item in value:
         if not isinstance(item, str) or not item.strip():
             issues.append(f'field "{key}" must be an array of non-empty strings.')
@@ -127,11 +124,11 @@ def _normalize_evidence_ref(ref: str) -> str:
 
 
 def _validate_evidence_refs(
-    refs: List[str],
+    refs: list[str],
     *,
-    batch_dir: Optional[Path],
+    batch_dir: Path | None,
     allow_empty: bool,
-    issues: List[str],
+    issues: list[str],
 ) -> None:
     if allow_empty and batch_dir is None and not refs:
         return
@@ -155,7 +152,7 @@ def _validate_evidence_refs(
             issues.append(f'field "evidence_refs" references missing file: {token}')
 
 
-def _validate_integrity_flags(payload: Dict[str, object], issues: List[str]) -> None:
+def _validate_integrity_flags(payload: dict[str, object], issues: list[str]) -> None:
     integrity = _require_mapping_field(payload, 'integrity', issues, label='integrity')
     if integrity is None:
         return
@@ -173,10 +170,10 @@ def _validate_integrity_flags(payload: Dict[str, object], issues: List[str]) -> 
 
 
 def _validate_batch_fields(
-    payload: Dict[str, object],
+    payload: dict[str, object],
     *,
     root: Path,
-    issues: List[str],
+    issues: list[str],
     allow_empty: bool,
 ) -> None:
     batch = _require_mapping_field(payload, 'batch', issues, label='batch')
@@ -196,8 +193,8 @@ def _validate_batch_fields(
 
 
 def _validate_required_files(
-    payload: Dict[str, object],
-    issues: List[str],
+    payload: dict[str, object],
+    issues: list[str],
     *,
     allow_empty: bool,
 ) -> None:
@@ -221,8 +218,8 @@ def _validate_required_files(
 
 
 def _validate_manifest(
-    payload: Dict[str, object],
-    issues: List[str],
+    payload: dict[str, object],
+    issues: list[str],
     *,
     allow_empty: bool,
 ) -> None:
@@ -252,7 +249,7 @@ def _validate_manifest(
         issues.append(f'manifest tier total mismatch: tiers={total} session_count={session_count}')
 
 
-def _validate_document_signals(payload: Dict[str, object], issues: List[str]) -> None:
+def _validate_document_signals(payload: dict[str, object], issues: list[str]) -> None:
     documents = _require_mapping_field(payload, 'documents', issues, label='documents')
     if documents is None:
         return
@@ -277,10 +274,10 @@ def _validate_document_signals(payload: Dict[str, object], issues: List[str]) ->
 
 
 def _validate_actionability(
-    payload: Dict[str, object],
+    payload: dict[str, object],
     *,
     root: Path,
-    issues: List[str],
+    issues: list[str],
     allow_empty: bool,
 ) -> None:
     evidence_refs = _expect_string_list(
@@ -299,10 +296,10 @@ def _validate_actionability(
 
 
 def _validate_latest_batch(
-    payload: Dict[str, object],
+    payload: dict[str, object],
     *,
     root: Path,
-    issues: List[str],
+    issues: list[str],
     allow_empty: bool,
 ) -> None:
     batch = _require_mapping_field(payload, 'batch', issues, label='batch')
@@ -320,8 +317,8 @@ def _validate_latest_batch(
         issues.append(f'batch id is not latest: contract={batch_id} latest={latest}')
 
 
-def _collect_issues(payload: Dict[str, object], *, root: Path) -> List[str]:
-    issues: List[str] = []
+def _collect_issues(payload: dict[str, object], *, root: Path) -> list[str]:
+    issues: list[str] = []
     handoff_root_raw = ''
     batch = _mapping_field(payload, 'batch')
     if batch:
@@ -381,7 +378,7 @@ def _run_contract_check() -> int:
 
 
 def main(
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
     command_name: str = build_command_plane_tool_text('control-plane.check.handoff-recovery'),
 ) -> int:

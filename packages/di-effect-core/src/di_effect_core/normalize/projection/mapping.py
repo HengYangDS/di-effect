@@ -9,10 +9,8 @@ Boundary: no field declaration, projection execution, domain semantics, IO, or m
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
-from typing import Dict
-from typing import List
-from typing import Mapping
 from typing import cast
 
 # ============================================================================
@@ -20,7 +18,7 @@ from typing import cast
 # ============================================================================
 
 
-def mapping_payload(value: object) -> Dict[str, object]:
+def mapping_payload(value: object) -> dict[str, object]:
     """Return one copied mapping payload, or ``{}`` for non-mapping input."""
     if not isinstance(value, MappingABC):
         return {}
@@ -28,7 +26,7 @@ def mapping_payload(value: object) -> Dict[str, object]:
     return {str(key): item for key, item in value_mapping.items()}
 
 
-def mapping_list(values: object) -> List[Dict[str, object]]:
+def mapping_list(values: object) -> list[dict[str, object]]:
     """Return copied mapping rows from one concrete list-or-tuple payload."""
     if not isinstance(values, (list, tuple)):
         return []

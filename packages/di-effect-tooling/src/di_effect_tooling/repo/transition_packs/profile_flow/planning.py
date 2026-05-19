@@ -10,10 +10,8 @@ Chronicle writing, projection publishing, or mutation.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
 from typing import cast
 
 from di_effect_contracts.repo.transitions.contract.build import build_transition_contract
@@ -71,7 +69,7 @@ def build_transition_plan_result(
     kind: str = TRANSITION_PROFILE_KIND_AUTO,
     pack_id: str = '',
     mode: str = '',
-) -> Tuple[Mapping[str, object], Optional[TransitionPlan]]:
+) -> tuple[Mapping[str, object], TransitionPlan | None]:
     """Return one transition plan payload and optional concrete plan object."""
     explanation = explain_profile_path(path, kind=kind, pack_id=pack_id)
     profile = coerce_transition_profile(_mapping(explanation.get('profile')))
@@ -105,7 +103,7 @@ def build_transition_plan_result(
     )
 
 
-def transition_plan_summary_lines(payload: Mapping[str, object]) -> Tuple[str, ...]:
+def transition_plan_summary_lines(payload: Mapping[str, object]) -> tuple[str, ...]:
     """Return compact human-readable transition plan lines."""
     selected = _mapping(payload.get('selected'))
     plan = _mapping(payload.get('plan'))
@@ -181,8 +179,8 @@ def _planning_payload(
     profile_path: Path,
     explanation: Mapping[str, object],
     profile: TransitionProfile,
-    pack: Optional[TransitionPackManifest],
-    plan: Optional[TransitionPlan],
+    pack: TransitionPackManifest | None,
+    plan: TransitionPlan | None,
     diagnostics: Mapping[str, object],
 ) -> Mapping[str, object]:
     selected = _mapping(explanation.get('selected'))
@@ -239,7 +237,7 @@ def _plan_payload(plan: TransitionPlan) -> Mapping[str, object]:
     }
 
 
-def _provider_membrane_payload(pack: Optional[TransitionPackManifest]) -> Mapping[str, object]:
+def _provider_membrane_payload(pack: TransitionPackManifest | None) -> Mapping[str, object]:
     if pack is None:
         return {}
     return build_transition_provider_membrane(
@@ -271,7 +269,7 @@ def _artifact_payload(artifact: TransitionArtifact) -> Mapping[str, object]:
     }
 
 
-def _next_actions(*, profile_path: Path, plan: Optional[TransitionPlan]) -> Tuple[str, ...]:
+def _next_actions(*, profile_path: Path, plan: TransitionPlan | None) -> tuple[str, ...]:
     if plan is None:
         return ('resolve diagnostics before running transition plan',)
     run_args = ('--profile', str(profile_path), '--mode', str(plan.mode))
@@ -299,7 +297,7 @@ def _mapping(value: object) -> Mapping[str, object]:
     return {}
 
 
-def _merge_tokens(*rows: object) -> Tuple[str, ...]:
+def _merge_tokens(*rows: object) -> tuple[str, ...]:
     values = []
     seen = set()
     for row in rows:
@@ -318,7 +316,7 @@ def _summary_tokens(value: object) -> str:
     return ','.join(tokens)
 
 
-def _tokens(value: object) -> Tuple[str, ...]:
+def _tokens(value: object) -> tuple[str, ...]:
     if value in (None, ''):
         return ()
     if isinstance(value, (list, tuple)):

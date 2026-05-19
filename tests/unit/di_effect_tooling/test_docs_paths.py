@@ -100,15 +100,17 @@ class TestResolveWorkerCount:
             assert resolve_worker_count(0, 10, default_max=8) == 2
 
     def test_fallback_cpu(self) -> None:
-        with patch('di_effect_tooling.docs.runtime.paths.get_env', return_value=None), patch(
-            'di_effect_tooling.docs.runtime.paths.available_cpu_count', return_value=4
+        with (
+            patch('di_effect_tooling.docs.runtime.paths.get_env', return_value=None),
+            patch('di_effect_tooling.docs.runtime.paths.available_cpu_count', return_value=4),
         ):
             result = resolve_worker_count(0, 10, default_max=8)
         assert result == 4
 
     def test_env_invalid_falls_through(self) -> None:
-        with patch('di_effect_tooling.docs.runtime.paths.get_env', return_value='invalid'), patch(
-            'di_effect_tooling.docs.runtime.paths.available_cpu_count', return_value=2
+        with (
+            patch('di_effect_tooling.docs.runtime.paths.get_env', return_value='invalid'),
+            patch('di_effect_tooling.docs.runtime.paths.available_cpu_count', return_value=2),
         ):
             result = resolve_worker_count(0, 10, default_max=8)
         assert result == 2

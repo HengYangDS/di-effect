@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import Mapping
+from collections.abc import Mapping
 
 from di_effect_contracts.repo.governance.external.composition import (
     build_external_governance_profile,

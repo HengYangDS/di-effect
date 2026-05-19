@@ -9,11 +9,9 @@ Boundary: No validation of payload semantics.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
-from typing import Dict
-from typing import Mapping
-from typing import Optional
 
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_mapping
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
@@ -28,7 +26,7 @@ from di_effect_stdlib.config.loaders.formats.jsonl.lines import jsonl_mapping_li
 def dump_json(
     payload: Mapping[str, Any],
     *,
-    indent: Optional[int] = None,
+    indent: int | None = None,
     compact: bool = False,
 ) -> str:
     """Serialize a payload to JSON with standard repo defaults."""
@@ -63,7 +61,7 @@ def write_json(
     )
 
 
-def read_json(path: Path) -> Optional[Dict[str, Any]]:
+def read_json(path: Path) -> dict[str, Any] | None:
     """Read a JSON file and return a mapping."""
     try:
         return load_json_mapping(path)

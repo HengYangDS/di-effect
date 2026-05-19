@@ -9,12 +9,9 @@ Boundary: evidence bundle path validation and rendering only; command orchestrat
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
-from typing import Dict
-from typing import List
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_tooling.docs.decisions.lifecycle._review_support import DECISION_CLOSEOUT_GATES
 from di_effect_tooling.docs.decisions.lifecycle._review_support import format_path
@@ -24,7 +21,7 @@ from di_effect_tooling.docs.decisions.lifecycle._review_support import format_pa
 # ============================================================================
 
 
-def evidence_bundle_output_path(root: Path, raw: object) -> Tuple[Path, List[str]]:
+def evidence_bundle_output_path(root: Path, raw: object) -> tuple[Path, list[str]]:
     """Resolve and validate the local evidence-bundle output path."""
     path = Path(str(raw or '') or 'var/evidence/decision-record-closeout/evidence.md')
     if path.is_absolute():
@@ -46,7 +43,7 @@ def evidence_bundle_json_payload(
     edges: Sequence[object],
     artifact_updates: Sequence[object],
     artifact_findings: Sequence[str],
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return the schema-versioned evidence-bundle report payload."""
     return {
         'schema_version': 1,

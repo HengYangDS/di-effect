@@ -11,12 +11,25 @@ Boundary: parse policy file with strict validation.
 
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Tuple
 
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_int_fields
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_path_object_fields
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_string_tuple_fields
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
+
+# ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    RESOURCE_LOCATION_SUFFIXES: tuple[str, ...]
+    RESOURCE_LOCATION_PACKS_ROOT: Path
+    RESOURCE_LOCATION_REGISTRY_PATH: Path
+    RESOURCE_LOCATION_ALLOWED_NON_PACK_PREFIXES: tuple[str, ...]
+    RESOURCE_LOCATION_MIN_PACK_PARTS: int
+    RESOURCE_URI_SCAN_SUFFIXES: tuple[str, ...]
+    RESOURCE_URI_ALLOWED_TEST_ORGS: tuple[str, ...]
+    RESOURCE_URI_REGISTRY_PATH: Path
 
 # ============================================================================
 # Types and Constants
@@ -39,7 +52,6 @@ _RESOURCE_URI_TUPLE_BINDINGS = (
     ('RESOURCE_URI_ALLOWED_TEST_ORGS', 'allowed_test_orgs'),
 )
 _RESOURCE_URI_PATH_BINDINGS = (('RESOURCE_URI_REGISTRY_PATH', 'registry_path'),)
-
 _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'RESOURCE_LOCATION_SUFFIXES',
     'RESOURCE_LOCATION_PACKS_ROOT',
@@ -50,16 +62,6 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'RESOURCE_URI_ALLOWED_TEST_ORGS',
     'RESOURCE_URI_REGISTRY_PATH',
 )
-
-if TYPE_CHECKING:
-    RESOURCE_LOCATION_SUFFIXES: Tuple[str, ...]
-    RESOURCE_LOCATION_PACKS_ROOT: Path
-    RESOURCE_LOCATION_REGISTRY_PATH: Path
-    RESOURCE_LOCATION_ALLOWED_NON_PACK_PREFIXES: Tuple[str, ...]
-    RESOURCE_LOCATION_MIN_PACK_PARTS: int
-    RESOURCE_URI_SCAN_SUFFIXES: Tuple[str, ...]
-    RESOURCE_URI_ALLOWED_TEST_ORGS: Tuple[str, ...]
-    RESOURCE_URI_REGISTRY_PATH: Path
 
 # ============================================================================
 # Private Helpers

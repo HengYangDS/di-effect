@@ -11,8 +11,6 @@ Boundary: CLI parsing, summary rendering, and delegation to archive helpers only
 
 import sys
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -48,12 +46,12 @@ _DELETE_OPTION = typer.Option(
 @app.command()
 def run(
     ctx: typer.Context,
-    branch_names: List[str] = TASK_BRANCHES_ARGUMENT,
-    archive_root: Optional[str] = ARCHIVE_ROOT_OPTION,
-    expected_primary_branch: Optional[str] = EXPECTED_PRIMARY_BRANCH_OPTION,
+    branch_names: list[str] = TASK_BRANCHES_ARGUMENT,
+    archive_root: str | None = ARCHIVE_ROOT_OPTION,
+    expected_primary_branch: str | None = EXPECTED_PRIMARY_BRANCH_OPTION,
     delete: bool = _DELETE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Archive one or more local task refs."""

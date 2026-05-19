@@ -9,9 +9,8 @@ Boundary: replay only; remote validation and ref promotion stay in sibling modul
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_tooling.git.commands.graph import git_patch_equivalent_commits
 from di_effect_tooling.process.commands.results.access import command_ok
@@ -69,7 +68,7 @@ def source_replay_commits(
     primary_ref: str,
     head_ref: str,
     run_git_fn: RunGit,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     """Return the linear commit list that must be replayed into the integration worktree."""
     merge_result = run_git_fn(
         root,

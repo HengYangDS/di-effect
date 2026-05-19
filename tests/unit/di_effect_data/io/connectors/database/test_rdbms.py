@@ -7,9 +7,6 @@
 import re
 import tempfile
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Tuple
 
 import pytest
 
@@ -107,7 +104,7 @@ def test_read_rdbms_source_uses_fetch_sql() -> None:
 
     class _Executor:
         def __init__(self) -> None:
-            self.calls: List[Tuple[str, Dict[str, object]]] = []
+            self.calls: list[tuple[str, dict[str, object]]] = []
 
         def fetch_sql(self, sql: str, params: object) -> object:
             self.calls.append((sql, dict(params)))
@@ -128,7 +125,7 @@ def test_read_rdbms_source_uses_fetch_sql() -> None:
 def test_read_rdbms_source_uses_execute_sql() -> None:
     class _Executor:
         def __init__(self) -> None:
-            self.calls: List[Tuple[str, Dict[str, object]]] = []
+            self.calls: list[tuple[str, dict[str, object]]] = []
 
         def execute_sql(self, sql: str, params: object) -> object:
             self.calls.append((sql, dict(params)))
@@ -151,7 +148,7 @@ def test_read_rdbms_source_with_resource_uri_executor(tmp_path: Path) -> None:
 
     class _Executor:
         def __init__(self) -> None:
-            self.calls: List[Tuple[str, Dict[str, object]]] = []
+            self.calls: list[tuple[str, dict[str, object]]] = []
 
         def execute_path(self, path: str, params: object) -> object:
             self.calls.append((path, dict(params)))
@@ -178,7 +175,7 @@ def test_read_rdbms_source_with_resource_uri_executor(tmp_path: Path) -> None:
 def test_write_rdbms_sink_executor_inserts_rows() -> None:
     class _Executor:
         def __init__(self) -> None:
-            self.calls: List[Tuple[str, object]] = []
+            self.calls: list[tuple[str, object]] = []
 
         def execute_sql(self, sql: str, params: object = None) -> None:
             self.calls.append((sql, params))

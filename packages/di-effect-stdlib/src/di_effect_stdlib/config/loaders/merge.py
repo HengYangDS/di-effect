@@ -9,9 +9,8 @@ Boundary: No file loading or parsing.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from typing import Any
-from typing import Dict
-from typing import Mapping
 
 from di_effect_core.exceptions.configuration.config import ConfigError
 
@@ -20,9 +19,9 @@ from di_effect_core.exceptions.configuration.config import ConfigError
 # ============================================================================
 
 
-def merge_mappings(*mappings: Mapping[str, Any]) -> Dict[str, Any]:
+def merge_mappings(*mappings: Mapping[str, Any]) -> dict[str, Any]:
     """Merge mappings with recursive dict merging."""
-    merged: Dict[str, Any] = {}
+    merged: dict[str, Any] = {}
     for mapping in mappings:
         if not mapping:
             continue
@@ -37,7 +36,7 @@ def merge_mappings(*mappings: Mapping[str, Any]) -> Dict[str, Any]:
 # ============================================================================
 
 
-def _deep_merge_dicts(base: Mapping[str, Any], overlay: Mapping[str, Any]) -> Dict[str, Any]:
+def _deep_merge_dicts(base: Mapping[str, Any], overlay: Mapping[str, Any]) -> dict[str, Any]:
     """Deep-merge two mapping layers."""
     updated = dict(base)
     for key, value in overlay.items():

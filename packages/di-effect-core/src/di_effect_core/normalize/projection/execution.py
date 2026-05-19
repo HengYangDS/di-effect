@@ -9,13 +9,10 @@ Boundary: pure in-memory projection only; no domain semantics, IO, or mutation p
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import MutableMapping
-from typing import Optional
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import MutableMapping
 from typing import cast
 
 from di_effect_core.normalize.projection.mapping import mapping_list
@@ -31,9 +28,9 @@ def project_mapping(
     source: Mapping[str, object],
     fields: Iterable[ProjectionField],
     *,
-    fixed: Optional[Mapping[str, object]] = None,
+    fixed: Mapping[str, object] | None = None,
     omit_empty: bool = False,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Project one mapping into a normalized payload."""
     payload = dict(fixed or {})
     for field in fields:
@@ -51,12 +48,12 @@ def project_mapping_list(
     values: object,
     fields: Iterable[ProjectionField],
     *,
-    fixed: Optional[Mapping[str, object]] = None,
+    fixed: Mapping[str, object] | None = None,
     omit_empty: bool = False,
     skip_empty_inputs: bool = True,
-) -> List[Dict[str, object]]:
+) -> list[dict[str, object]]:
     """Project mapping rows into normalized payloads through one field spec set."""
-    rows: List[Dict[str, object]] = []
+    rows: list[dict[str, object]] = []
     field_specs = tuple(fields)
     for source in mapping_list(values):
         if skip_empty_inputs and not source:

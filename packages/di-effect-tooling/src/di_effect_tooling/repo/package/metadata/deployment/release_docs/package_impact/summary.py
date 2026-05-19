@@ -11,8 +11,6 @@ Boundary: in-document package-impact summary validation only; cross-document ali
 
 import re
 from pathlib import Path
-from typing import List
-from typing import Tuple
 
 from di_effect_tooling.repo.package.metadata.deployment.release_docs.config import (
     PACKAGE_IMPACT_HEADING_RE,
@@ -34,11 +32,11 @@ from di_effect_tooling.repo.package.release_history import PACKAGE_RELEASE_HISTO
 # ============================================================================
 
 
-def extract_package_impact_blocks(text: str) -> Tuple[str, ...]:
+def extract_package_impact_blocks(text: str) -> tuple[str, ...]:
     """Return package-impact summary block payloads from one document."""
-    blocks: List[str] = []
+    blocks: list[str] = []
     collecting = False
-    current: List[str] = []
+    current: list[str] = []
     for raw_line in text.splitlines():
         line = raw_line.strip()
         if PACKAGE_IMPACT_HEADING_RE.match(line):
@@ -63,9 +61,9 @@ def package_name_from_readme_target(target: str) -> str:
     return Path(target).parts[-2]
 
 
-def collect_package_impact_links(text: str) -> Tuple[str, ...]:
+def collect_package_impact_links(text: str) -> tuple[str, ...]:
     """Return package README targets referenced by package-impact blocks in first-seen order."""
-    links: List[str] = []
+    links: list[str] = []
     for block in extract_package_impact_blocks(text):
         for target in PACKAGE_README_LINK_RE.findall(block):
             if target in links:
@@ -74,14 +72,14 @@ def collect_package_impact_links(text: str) -> Tuple[str, ...]:
     return tuple(links)
 
 
-def collect_package_impact_summary_link_issues(root: Path, rel_path: str, text: str) -> List[str]:
+def collect_package_impact_summary_link_issues(root: Path, rel_path: str, text: str) -> list[str]:
     """Validate package-impact summary blocks contain tracked package README links."""
     if not _has_package_impact_summary_contract(rel_path):
         return []
     if PACKAGE_RELEASE_HISTORY_SUMMARY_HEADING not in text:
         return []
 
-    issues: List[str] = []
+    issues: list[str] = []
     blocks = extract_package_impact_blocks(text)
     if not blocks:
         return [f'{rel_path}: package impact summary section missing heading']

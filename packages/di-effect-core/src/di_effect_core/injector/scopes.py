@@ -10,12 +10,11 @@ Boundary: No scope definitions; see core scope module.
 # ============================================================================
 
 import time
+from collections.abc import Callable
+from collections.abc import Iterator
+from collections.abc import Mapping
+from contextlib import AbstractContextManager
 from contextlib import contextmanager
-from typing import Callable
-from typing import ContextManager
-from typing import Iterator
-from typing import Mapping
-from typing import Optional
 from typing import TypeVar
 from typing import cast
 
@@ -32,10 +31,14 @@ from di_effect_core.scope.context import ScopeContext
 from di_effect_core.scope.manager import ScopeManager
 
 # ============================================================================
-# Public API
+# Definition Support
 # ============================================================================
 
 _ScopeT = TypeVar('_ScopeT')
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def build_scope_stats(
@@ -59,7 +62,7 @@ def request_scope_context(
     registry_version: int,
     graph_version: int,
     *,
-    backend_info: Optional[dict] = None,
+    backend_info: dict | None = None,
     **bindings: object,
 ) -> Iterator[object]:
     """Return scope context."""
@@ -81,7 +84,7 @@ def session_context(
     registry_version: int,
     graph_version: int,
     *,
-    backend_info: Optional[dict] = None,
+    backend_info: dict | None = None,
     **bindings: object,
 ) -> Iterator[object]:
     """Return session context."""
@@ -105,7 +108,7 @@ def scope_context_base(
     *,
     scope_name: str,
     enter_scope: Callable[..., object],
-    backend_info: Optional[dict],
+    backend_info: dict | None,
     bindings: Mapping[str, object],
 ) -> Iterator[_ScopeT]:
     """Return scope context base."""
@@ -127,7 +130,7 @@ def scope_context_base(
             )
         )
         start = time.perf_counter()
-        scope_factory = cast(Callable[..., ContextManager[_ScopeT]], enter_scope)
+        scope_factory = cast(Callable[..., AbstractContextManager[_ScopeT]], enter_scope)
         with scope_factory(**bindings) as scope_context:
             try:
                 yield scope_context
@@ -143,7 +146,7 @@ def scope_context_base(
                 )
 
 
-def is_cached(scope: ScopeManager, key: DepKey, reg: Optional[Registration]) -> bool:
+def is_cached(scope: ScopeManager, key: DepKey, reg: Registration | None) -> bool:
     """Return whether the dependency is cached in the scope."""
     if reg is None:
         return False

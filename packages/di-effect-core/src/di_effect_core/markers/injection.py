@@ -6,21 +6,13 @@ Boundary: No parsing or resolution logic.
 """
 
 # ============================================================================
-# Imports
-# ============================================================================
-
-from typing import Generic
-
-from di_effect_core.types import T
-
-# ============================================================================
 # Public API
 # ============================================================================
 
 
-class Inject(Generic[T]):
+class Inject[T]:
     """Explicit DI dependency marker."""
 
 
-class Param(Generic[T]):
+class Param[T]:
     """Explicit runtime parameter marker (not injected)."""

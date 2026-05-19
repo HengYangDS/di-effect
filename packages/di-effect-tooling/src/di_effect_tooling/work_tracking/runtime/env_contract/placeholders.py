@@ -9,7 +9,7 @@ Boundary: Pure string helpers only; no filesystem or network access.
 # Imports
 # ============================================================================
 
-from typing import Sequence
+from collections.abc import Sequence
 
 # ============================================================================
 # Types and Constants

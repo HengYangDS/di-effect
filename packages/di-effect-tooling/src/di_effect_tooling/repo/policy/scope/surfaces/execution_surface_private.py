@@ -10,8 +10,6 @@ Boundary: path contracts only; no filesystem inspection or command execution.
 # ============================================================================
 
 from pathlib import Path
-from typing import FrozenSet
-from typing import Tuple
 
 from di_effect_tooling.repo.policy.checks.command_surfaces.execution_surface_private_access import (
     EXECUTION_SURFACE_PRIVATE_ACCESS_EXTENSIONLESS_PATHS as EXECUTION_SURFACE_PRIVATE_ACCESS_SOURCE_EXTENSIONLESS_PATHS,
@@ -27,13 +25,13 @@ from di_effect_tooling.repo.policy.checks.command_surfaces.execution_surface_pri
 # Types and Constants
 # ============================================================================
 
-EXECUTION_SURFACE_PRIVATE_ACCESS_SCAN_ROOTS: Tuple[str, ...] = tuple(
+EXECUTION_SURFACE_PRIVATE_ACCESS_SCAN_ROOTS: tuple[str, ...] = tuple(
     Path(item).as_posix() for item in EXECUTION_SURFACE_PRIVATE_ACCESS_SOURCE_SCAN_ROOTS
 )
-EXECUTION_SURFACE_PRIVATE_ACCESS_EXTENSIONLESS_PATHS: FrozenSet[str] = frozenset(
+EXECUTION_SURFACE_PRIVATE_ACCESS_EXTENSIONLESS_PATHS: frozenset[str] = frozenset(
     Path(item).as_posix() for item in EXECUTION_SURFACE_PRIVATE_ACCESS_SOURCE_EXTENSIONLESS_PATHS
 )
-EXECUTION_SURFACE_PRIVATE_ACCESS_SCOPE_PATHS: FrozenSet[str] = frozenset(
+EXECUTION_SURFACE_PRIVATE_ACCESS_SCOPE_PATHS: frozenset[str] = frozenset(
     {
         EXECUTION_SURFACE_PRIVATE_ACCESS_POLICY_PATH,
         'packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/execution/surface_private_access.py',
@@ -41,7 +39,7 @@ EXECUTION_SURFACE_PRIVATE_ACCESS_SCOPE_PATHS: FrozenSet[str] = frozenset(
         'packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/boundaries/execution_surface_private_access.py',
     }
 )
-EXECUTION_SURFACE_PRIVATE_ACCESS_FULL_SCAN_PATHS: FrozenSet[str] = frozenset(
+EXECUTION_SURFACE_PRIVATE_ACCESS_FULL_SCAN_PATHS: frozenset[str] = frozenset(
     {
         EXECUTION_SURFACE_PRIVATE_ACCESS_POLICY_PATH,
         'packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/command_surfaces/execution_surface_private_access.py',

@@ -4,26 +4,23 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Iterator
+from collections.abc import Mapping
 from typing import Any
-from typing import Callable
-from typing import Dict
-from typing import Iterable
-from typing import Iterator
-from typing import List
-from typing import Mapping
-from typing import Tuple
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _jsonl_payloads(rows: Iterable[Tuple[int, Any]]) -> List[Any]:
+def _jsonl_payloads(rows: Iterable[tuple[int, Any]]) -> list[Any]:
     """Return payload values from numbered JSONL rows."""
     return [payload for _line_no, payload in rows]
 
 
-def _iter_jsonl_non_empty_lines(lines: Iterable[str]) -> Iterator[Tuple[int, str]]:
+def _iter_jsonl_non_empty_lines(lines: Iterable[str]) -> Iterator[tuple[int, str]]:
     """Yield stripped non-empty JSONL lines with line numbers."""
     for line_no, raw_line in enumerate(lines, start=1):
         line = str(raw_line or '').strip()
@@ -36,7 +33,7 @@ def _iter_jsonl_document_rows(
     *,
     parse_document: Callable[[str], Any],
     skip_invalid: bool,
-) -> Iterator[Tuple[int, Any]]:
+) -> Iterator[tuple[int, Any]]:
     """Yield parsed JSON document rows with source line numbers."""
     for line_no, line in _iter_jsonl_non_empty_lines(lines):
         try:
@@ -52,7 +49,7 @@ def _iter_jsonl_mapping_rows(
     *,
     parse_document: Callable[[str], Any],
     skip_invalid: bool,
-) -> Iterator[Tuple[int, Dict[str, Any]]]:
+) -> Iterator[tuple[int, dict[str, Any]]]:
     """Yield parsed JSON mapping rows with source line numbers."""
     for line_no, payload in _iter_jsonl_document_rows(
         lines, parse_document=parse_document, skip_invalid=skip_invalid

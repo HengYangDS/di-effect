@@ -9,10 +9,6 @@ Boundary: Main and Entrypoint section shaping only; ordering and rendering live 
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Optional
-from typing import Tuple
-
 from di_effect_tooling.repo.module_layout.normalization.sections.partition import strip_blank_edges
 
 # ============================================================================
@@ -21,9 +17,9 @@ from di_effect_tooling.repo.module_layout.normalization.sections.partition impor
 
 
 def split_main_entrypoint_sections(
-    sections: List[Tuple[str, List[str]]],
+    sections: list[tuple[str, list[str]]],
     context: str,
-) -> List[Tuple[str, List[str]]]:
+) -> list[tuple[str, list[str]]]:
     """Split mixed Main sections into distinct Main and Entrypoint sections when required."""
     if context not in (
         'script',
@@ -38,7 +34,7 @@ def split_main_entrypoint_sections(
     if any(name == 'Entrypoint' for name, _content in sections):
         return sections
 
-    normalized: List[Tuple[str, List[str]]] = []
+    normalized: list[tuple[str, list[str]]] = []
     for name, content in sections:
         if name != 'Main':
             normalized.append((name, content))
@@ -61,7 +57,7 @@ def split_main_entrypoint_sections(
 # ============================================================================
 
 
-def _main_guard_index(lines: List[str]) -> Optional[int]:
+def _main_guard_index(lines: list[str]) -> int | None:
     for index, line in enumerate(lines):
         if line != line.lstrip():
             continue

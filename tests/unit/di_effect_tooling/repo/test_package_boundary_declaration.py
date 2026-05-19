@@ -5,9 +5,8 @@
 # ============================================================================
 
 import ast
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
-from typing import List
 
 from di_effect_tooling.repo.layout.package_boundary import (
     package_boundary_docstring_is_verbose_template,
@@ -71,7 +70,7 @@ def _is_docstring_expr(node: ast.AST) -> bool:
 
 def test_active_package_boundaries_stay_declaration_only() -> None:
     root = repository_root()
-    issues: List[str] = []
+    issues: list[str] = []
 
     for path in _iter_active_package_init_paths(root):
         issue = _declaration_issue(path)

@@ -4,9 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Tuple
+from collections.abc import Mapping
 
 from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_tooling.mcp.runtime.assembly.constants import ASSEMBLY_PROFILE_KEYS
@@ -24,12 +22,12 @@ from di_effect_tooling.mcp.runtime.configuration.schema.requirements import requ
 def normalize_profiles(  # noqa: C901
     value: object,
     *,
-    capabilities: Mapping[str, Dict[str, object]],
-    providers: Mapping[str, Mapping[str, Dict[str, object]]],
-) -> Dict[str, Dict[str, object]]:
+    capabilities: Mapping[str, dict[str, object]],
+    providers: Mapping[str, Mapping[str, dict[str, object]]],
+) -> dict[str, dict[str, object]]:
     """Normalize profile inheritance and provider selection declarations."""
     payload = require_mapping(value, key='profiles')
-    profiles: Dict[str, Dict[str, object]] = {}
+    profiles: dict[str, dict[str, object]] = {}
     for profile_name, raw_profile in payload.items():
         profile = require_non_empty_str(profile_name, key='profiles').lower()
         if profile in profiles:
@@ -42,7 +40,7 @@ def normalize_profiles(  # noqa: C901
         extends = None
         if extends_raw is not None:
             extends = require_non_empty_str(extends_raw, key='profiles.extends').lower()
-        providers_mapping: Dict[str, str] = {}
+        providers_mapping: dict[str, str] = {}
         providers_mapping_raw = profile_mapping.get('providers')
         if providers_mapping_raw is not None:
             providers_payload = require_mapping(providers_mapping_raw, key='profiles.providers')
@@ -78,8 +76,8 @@ def normalize_profiles(  # noqa: C901
 
 
 def normalize_contract_profiles(
-    value: object, *, profiles: Mapping[str, Dict[str, object]]
-) -> Tuple[str, ...]:
+    value: object, *, profiles: Mapping[str, dict[str, object]]
+) -> tuple[str, ...]:
     """Normalize optional contract profile list."""
     if value is None:
         return ()

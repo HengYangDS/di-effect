@@ -9,8 +9,7 @@ Boundary: source-shape access only; no contract, capsule, policy, or IO semantic
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
+from collections.abc import Mapping
 
 from di_effect_contracts.repo.payloads.access import MISSING as PAYLOAD_MISSING
 from di_effect_contracts.repo.payloads.access import mapping_value as payload_mapping_value
@@ -39,12 +38,12 @@ def source_field_present(source: object, key: str, *, nested_key: str) -> bool:
     return payload_field_present(source, key, nested_key=nested_key)
 
 
-def source_mapping(source: object, key: str) -> Dict[str, object]:
+def source_mapping(source: object, key: str) -> dict[str, object]:
     """Return one nested mapping from direct source fields or payload fields."""
     return payload_source_mapping(source, key)
 
 
-def explicit_nested_mapping(source: object, nested_key: str) -> Dict[str, object]:
+def explicit_nested_mapping(source: object, nested_key: str) -> dict[str, object]:
     """Return an explicit transition container from a source or its payload."""
     return source_mapping(source, nested_key)
 

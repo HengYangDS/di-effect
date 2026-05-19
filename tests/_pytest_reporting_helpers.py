@@ -5,11 +5,8 @@
 # ============================================================================
 
 import time
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
 
 from di_effect_stdlib.config.env import get_env
 from di_effect_tooling.git.commands.refs import git_head_branch
@@ -63,7 +60,7 @@ def _format_timestamp(ts: float) -> str:
     return time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(ts))
 
 
-def _normalize_report_name(raw: Optional[str]) -> str:
+def _normalize_report_name(raw: str | None) -> str:
     """Normalize one report basename override into the canonical artifact-safe token."""
     if not raw:
         return 'summary'
@@ -87,9 +84,9 @@ def _resolve_report_dir() -> Path:
     return resolve_reports_dir(ROOT) / 'tests'
 
 
-def _collect_git_info() -> Dict[str, str]:
+def _collect_git_info() -> dict[str, str]:
     """Collect the current Git branch, commit, and dirty-state summary."""
-    info: Dict[str, str] = {}
+    info: dict[str, str] = {}
     branch = git_head_branch(ROOT)
     if branch:
         info['branch'] = branch
@@ -102,19 +99,19 @@ def _collect_git_info() -> Dict[str, str]:
     return info
 
 
-def _empty_outcomes() -> Dict[str, int]:
+def _empty_outcomes() -> dict[str, int]:
     """Return one zeroed outcome-count mapping for canonical pytest outcomes."""
     return dict.fromkeys(REPORT_OUTCOMES, 0)
 
 
-def _bump_outcome(counts: Dict[str, int], outcome: str) -> None:
+def _bump_outcome(counts: dict[str, int], outcome: str) -> None:
     """Increment one outcome bucket on the running count mapping."""
     if outcome not in counts:
         counts[outcome] = 0
     counts[outcome] += 1
 
 
-def _resolve_report_state(config: object) -> Optional[Dict[str, object]]:
+def _resolve_report_state(config: object) -> dict[str, object] | None:
     """Resolve the structured-report state payload attached to the active pytest config."""
     if not _report_enabled():
         return None
@@ -147,7 +144,7 @@ def _resolve_report_state(config: object) -> Optional[Dict[str, object]]:
     return state
 
 
-def _truncate_attachment(text: Optional[str], limit: int = _ATTACHMENT_LIMIT) -> Optional[str]:
+def _truncate_attachment(text: str | None, limit: int = _ATTACHMENT_LIMIT) -> str | None:
     """Return one attachment payload truncated to the configured size budget."""
     if not text:
         return None
@@ -191,7 +188,7 @@ def _report_outcome_for(report: object) -> str:
     return report.outcome
 
 
-def _choose_outcome(current: Optional[str], candidate: str) -> str:
+def _choose_outcome(current: str | None, candidate: str) -> str:
     """Return the higher-priority public outcome between the current and candidate values."""
     if current is None:
         return candidate
@@ -210,15 +207,15 @@ def _count_or_zero(value: object) -> int:
         return 0
 
 
-def _merge_outcome_counts(target: Dict[str, int], source: Dict[str, object]) -> None:
+def _merge_outcome_counts(target: dict[str, int], source: dict[str, object]) -> None:
     """Merge one outcome-count mapping into the running total."""
     for outcome in REPORT_OUTCOMES:
         target[outcome] = _count_or_zero(target.get(outcome)) + _count_or_zero(source.get(outcome))
 
 
 def _merge_group_outcomes(
-    target: Dict[str, Dict[str, int]],
-    source: Dict[str, object],
+    target: dict[str, dict[str, int]],
+    source: dict[str, object],
 ) -> None:
     """Merge grouped outcome counts into the running total."""
     for group, raw_counts in source.items():
@@ -229,7 +226,7 @@ def _merge_group_outcomes(
         _merge_outcome_counts(group_counts, raw_counts)
 
 
-def _normalize_collection_payload(payload: Dict[str, object]) -> Dict[str, int]:
+def _normalize_collection_payload(payload: dict[str, object]) -> dict[str, int]:
     """Return one normalized public collection payload."""
     return {
         'selected': _count_or_zero(payload.get('selected')),
@@ -238,7 +235,7 @@ def _normalize_collection_payload(payload: Dict[str, object]) -> Dict[str, int]:
     }
 
 
-def _normalize_label_audit_payload(payload: Dict[str, object]) -> Dict[str, object]:
+def _normalize_label_audit_payload(payload: dict[str, object]) -> dict[str, object]:
     """Return one normalized public label-audit payload."""
     return {
         'total': _count_or_zero(payload.get('total')),
@@ -259,12 +256,12 @@ def _count_terminal_stat_items(stats: Mapping[str, object], key: str) -> int:
     return _count_or_zero(value)
 
 
-def _terminal_outcome_counts(stats: Mapping[str, object]) -> Dict[str, int]:
+def _terminal_outcome_counts(stats: Mapping[str, object]) -> dict[str, int]:
     """Return outcome counts from pytest terminal reporter stats."""
     return {outcome: _count_terminal_stat_items(stats, outcome) for outcome in REPORT_OUTCOMES}
 
 
-def _terminal_collection_payload(stats: Mapping[str, object]) -> Dict[str, int]:
+def _terminal_collection_payload(stats: Mapping[str, object]) -> dict[str, int]:
     """Return collection counts from pytest terminal reporter stats."""
     outcomes = _terminal_outcome_counts(stats)
     selected = sum(outcomes.values())
@@ -282,13 +279,13 @@ def _has_terminal_collection_payload(payload: Mapping[str, int]) -> bool:
 
 
 def _merge_worker_report_payloads(
-    state: Dict[str, object],
+    state: dict[str, object],
     *,
-    outcomes: Dict[str, int],
-    by_layer: Dict[str, Dict[str, int]],
-    by_component: Dict[str, Dict[str, int]],
-    by_module: Dict[str, Dict[str, int]],
-    slow_tests: List[Dict[str, object]],
+    outcomes: dict[str, int],
+    by_layer: dict[str, dict[str, int]],
+    by_component: dict[str, dict[str, int]],
+    by_module: dict[str, dict[str, int]],
+    slow_tests: list[dict[str, object]],
 ) -> None:
     """Merge finalized worker payloads collected from xdist workers."""
     worker_reports = state.get('_worker_reports', [])
@@ -353,11 +350,11 @@ def _merge_worker_report_payloads(
 
 
 def _finalize_report(
-    state: Dict[str, object],
+    state: dict[str, object],
     exitstatus: int,
     *,
-    terminal_stats: Optional[Mapping[str, object]] = None,
-) -> Dict[str, object]:
+    terminal_stats: Mapping[str, object] | None = None,
+) -> dict[str, object]:
     """Build the final public pytest report payload from in-memory session state."""
     run = state.get('run', {})
     start_ts = state.get('_start_ts')
@@ -380,13 +377,13 @@ def _finalize_report(
     }
     state['status'] = status_map.get(exit_code, 'error')
 
-    node_meta: Dict[str, Dict[str, Optional[str]]] = state.get('_node_meta', {})
-    node_outcomes: Dict[str, Dict[str, object]] = state.get('_node_outcomes', {})
+    node_meta: dict[str, dict[str, str | None]] = state.get('_node_meta', {})
+    node_outcomes: dict[str, dict[str, object]] = state.get('_node_outcomes', {})
 
     outcomes = _empty_outcomes()
-    by_layer: Dict[str, Dict[str, int]] = {}
-    by_component: Dict[str, Dict[str, int]] = {}
-    by_module: Dict[str, Dict[str, int]] = {}
+    by_layer: dict[str, dict[str, int]] = {}
+    by_component: dict[str, dict[str, int]] = {}
+    by_module: dict[str, dict[str, int]] = {}
     slow_tests = []
 
     for nodeid, data in node_outcomes.items():
@@ -444,13 +441,13 @@ def _finalize_report(
     return {key: value for key, value in state.items() if not key.startswith('_')}
 
 
-def _resolve_run_targets(config: object) -> List[str]:
+def _resolve_run_targets(config: object) -> list[str]:
     """Return normalized positional pytest targets for the current session."""
     raw_targets = getattr(config, 'args', None)
     if not raw_targets:
         invocation = getattr(config, 'invocation_params', None)
         raw_targets = getattr(invocation, 'args', None) if invocation is not None else None
-    targets: List[str] = []
+    targets: list[str] = []
     for value in raw_targets or []:
         text = str(value).strip()
         if text and text not in targets:

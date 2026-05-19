@@ -10,11 +10,8 @@ Boundary: pure filesystem analysis and finding rendering over resolved paths and
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Sequence
-from typing import Set
-from typing import Tuple
 
 from di_effect_stdlib.io.paths import stable_paths
 from di_effect_tooling.repo.module_layout.topology.subpackages.policy import _flat_directory_config
@@ -51,8 +48,8 @@ _MODULE_NAME_PREVIEW_LIMIT = 8
 
 
 def append_flat_directory_findings(
-    offenders: List[Tuple[Path, List[str]]],
-    warnings: List[Tuple[Path, List[str]]],
+    offenders: list[tuple[Path, list[str]]],
+    warnings: list[tuple[Path, list[str]]],
     *,
     root: Path,
     paths: Sequence[Path],
@@ -99,12 +96,12 @@ def candidate_flat_directories(
     seed_paths: Sequence[Path],
     policy: dict,
     config: dict,
-) -> List[Tuple[Path, Tuple[Path, ...], bool]]:
+) -> list[tuple[Path, tuple[Path, ...], bool]]:
     """Return directories whose flat sibling-module surface exceeds the configured limit."""
     contexts = _flat_directory_contexts(config, default=('library',))
     public_only = _flat_directory_public_only(config)
-    directories: List[Tuple[Path, Tuple[Path, ...], bool]] = []
-    seen_directories: Set[Path] = set()
+    directories: list[tuple[Path, tuple[Path, ...], bool]] = []
+    seen_directories: set[Path] = set()
     for seed in seed_paths:
         directory = seed.resolve().parent
         if directory in seen_directories:

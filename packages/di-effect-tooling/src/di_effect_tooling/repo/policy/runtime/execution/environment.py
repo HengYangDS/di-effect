@@ -9,8 +9,7 @@ Boundary: env shaping only; scheduling and command execution stay in sibling own
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
+from collections.abc import Mapping
 from typing import cast
 
 import di_effect_tooling.repo.policy.model.constants as policy_constants
@@ -30,7 +29,7 @@ def build_policy_step_env(
     env: Mapping[str, str],
     *,
     policy_mode: str,
-) -> Dict[str, str]:
+) -> dict[str, str]:
     """Return the canonical env mapping for one repo-policy runtime step."""
     runtime_policy = resolve_policy_runtime_step_policy(step)
     base_env = dict(env)

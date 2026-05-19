@@ -4,9 +4,8 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional
-from typing import Sequence
 
 import di_effect_tooling.repo.openspec_change.surface.aggregate as module
 from di_effect_tooling.repo.openspec_change.model.findings import OPENSPEC_CHANGE_FINDING_ADVISORY
@@ -91,8 +90,8 @@ def _write_active_tasks(
     checked: int = 1,
     total: int = 2,
     state: str = 'ready-for-implementation',
-    progress_done: Optional[int] = None,
-    progress_total: Optional[int] = None,
+    progress_done: int | None = None,
+    progress_total: int | None = None,
 ) -> None:
     """Write one tasks file with configurable status/progress."""
     lines = [

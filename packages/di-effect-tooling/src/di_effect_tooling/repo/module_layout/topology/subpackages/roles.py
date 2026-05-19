@@ -9,12 +9,8 @@ Boundary: pure filesystem and naming analysis plus finding rendering over resolv
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Sequence
-from typing import Set
-from typing import Tuple
 
 from di_effect_stdlib.io.paths import stable_paths
 from di_effect_tooling.repo.module_layout.topology.subpackages.policy import _role_suffix_config
@@ -45,8 +41,8 @@ from di_effect_tooling.repo.module_layout.topology.targets.selection import _pat
 
 
 def append_role_suffix_findings(
-    offenders: List[Tuple[Path, List[str]]],
-    warnings: List[Tuple[Path, List[str]]],
+    offenders: list[tuple[Path, list[str]]],
+    warnings: list[tuple[Path, list[str]]],
     *,
     root: Path,
     paths: Sequence[Path],
@@ -61,7 +57,7 @@ def append_role_suffix_findings(
     if _role_suffix_targeted_only(role_config, default=_targeted_only(config)) and not targeted:
         return
     inspected = {path.resolve() for path in paths}
-    seen: Set[Tuple[str, str, Tuple[str, ...]]] = set()
+    seen: set[tuple[str, str, tuple[str, ...]]] = set()
     for role, members in candidate_role_suffix_families(root, paths, policy, config):
         if targeted and not inspected.intersection(members):
             continue
@@ -89,7 +85,7 @@ def candidate_role_suffix_families(
     seed_paths: Sequence[Path],
     policy: dict,
     config: dict,
-) -> List[Tuple[str, Tuple[Path, ...]]]:
+) -> list[tuple[str, tuple[Path, ...]]]:
     """Return repeated semantic-role suffix families for touched directories."""
     role_config = _role_suffix_config(config)
     if role_config is None:
@@ -98,8 +94,8 @@ def candidate_role_suffix_families(
     role_tokens = set(_role_suffix_tokens(role_config))
     min_stem_tokens = _role_suffix_min_stem_tokens(role_config)
     public_only = _role_suffix_public_only(role_config)
-    families: List[Tuple[str, Tuple[Path, ...]]] = []
-    seen_directories: Set[Path] = set()
+    families: list[tuple[str, tuple[Path, ...]]] = []
+    seen_directories: set[Path] = set()
     for seed in seed_paths:
         directory = seed.resolve().parent
         if directory in seen_directories:
@@ -151,11 +147,11 @@ def role_suffix_message(role: str, members: Sequence[Path], *, root: Path) -> st
 def _directory_role_suffix_families(
     paths: Sequence[Path],
     *,
-    role_tokens: Set[str],
+    role_tokens: set[str],
     min_stem_tokens: int,
     min_role_count: int,
-) -> List[Tuple[str, Tuple[Path, ...]]]:
-    role_members: Dict[str, Set[Path]] = {}
+) -> list[tuple[str, tuple[Path, ...]]]:
+    role_members: dict[str, set[Path]] = {}
     for path in paths:
         parts = path.stem.split('_')
         if len(parts) < min_stem_tokens:

@@ -7,14 +7,9 @@
 import re
 import shutil
 import xml.etree.ElementTree as StdlibElementTree
+from collections.abc import Callable
+from itertools import pairwise
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Set
-from typing import Tuple
-from typing import Type
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.runtime.shape import float_value
@@ -32,9 +27,9 @@ except ModuleNotFoundError:  # pragma: no cover - exercised in minimal tool envi
     _DEFUSED_XML_ERROR = ValueError
 else:
     _DEFUSED_XML_ERROR = _ImportedDefusedXmlError
-_SafeFromString = Optional[Callable[[str], StdlibElementTree.Element]]
+_SafeFromString = Callable[[str], StdlibElementTree.Element] | None
 _SAFE_FROMSTRING: _SafeFromString = _safe_fromstring
-_XML_PARSE_EXCEPTIONS: Tuple[Type[BaseException], ...] = (
+_XML_PARSE_EXCEPTIONS: tuple[type[BaseException], ...] = (
     _DEFUSED_XML_ERROR,
     StdlibElementTree.ParseError,
     OSError,
@@ -63,7 +58,7 @@ _FLOAT_TOLERANCE = 1e-9
 # ============================================================================
 
 
-def select_renderer(*, dagre_score: float, elk_score: float) -> Tuple[str, bool]:
+def select_renderer(*, dagre_score: float, elk_score: float) -> tuple[str, bool]:
     """Select renderer by score with deterministic ELK tie preference."""
     if dagre_score > elk_score:
         return 'dagre', False
@@ -74,9 +69,9 @@ def select_renderer(*, dagre_score: float, elk_score: float) -> Tuple[str, bool]
 
 def select_renderer_by_quality(
     *,
-    dagre_metrics: Dict[str, object],
-    elk_metrics: Dict[str, object],
-) -> Tuple[str, bool]:
+    dagre_metrics: dict[str, object],
+    elk_metrics: dict[str, object],
+) -> tuple[str, bool]:
     """Select renderer using geometry-first quality before score tie-breaks."""
     dagre_key = _renderer_quality_key('dagre', dagre_metrics)
     elk_key = _renderer_quality_key('elk', elk_metrics)
@@ -91,7 +86,7 @@ def select_renderer_by_quality(
     return renderer, True
 
 
-def score_svg_layout(path: Path) -> Dict[str, object]:
+def score_svg_layout(path: Path) -> dict[str, object]:
     """Score a rendered Mermaid SVG by layout geometry heuristics."""
     raw = read_text(path, encoding='utf-8')
     if _SAFE_FROMSTRING is None:
@@ -119,8 +114,8 @@ def aspect_ratio_penalty(aspect_ratio: float) -> float:
 def evaluate_renderer_quality(
     compare_output_root: Path,
     *,
-    include_names: Optional[Set[str]] = None,
-) -> Dict[str, object]:
+    include_names: set[str] | None = None,
+) -> dict[str, object]:
     """Evaluate dagre/elk SVG quality and copy selected best artifacts."""
     dagre_dir = compare_output_root / 'dagre'
     elk_dir = compare_output_root / 'elk'
@@ -134,10 +129,10 @@ def evaluate_renderer_quality(
     names = sorted(set(dagre_files) & set(elk_files))
     if include_names is not None:
         names = [name for name in names if name in include_names]
-    files: Dict[str, Dict[str, object]] = {}
+    files: dict[str, dict[str, object]] = {}
     counts = {'dagre': 0, 'elk': 0}
-    dagre_scores: List[float] = []
-    elk_scores: List[float] = []
+    dagre_scores: list[float] = []
+    elk_scores: list[float] = []
     for name in names:
         dagre_metrics = score_svg_layout(dagre_files[name])
         elk_metrics = score_svg_layout(elk_files[name])
@@ -175,7 +170,7 @@ def evaluate_renderer_quality(
 # ============================================================================
 
 
-def _empty_metrics() -> Dict[str, object]:
+def _empty_metrics() -> dict[str, object]:
     return {
         'score': 0.0,
         'nodes': 0,
@@ -187,7 +182,7 @@ def _empty_metrics() -> Dict[str, object]:
     }
 
 
-def _score_svg_text(raw: str) -> Dict[str, object]:
+def _score_svg_text(raw: str) -> dict[str, object]:
     return _score_svg_geometry(
         canvas_size=_parse_canvas_size_attrs(_svg_attrs(raw)),
         rects=_extract_node_rects_from_text(raw),
@@ -197,10 +192,10 @@ def _score_svg_text(raw: str) -> Dict[str, object]:
 
 def _score_svg_geometry(
     *,
-    canvas_size: Tuple[float, float],
-    rects: List[Tuple[float, float, float, float]],
-    polylines: List[List[Tuple[float, float]]],
-) -> Dict[str, object]:
+    canvas_size: tuple[float, float],
+    rects: list[tuple[float, float, float, float]],
+    polylines: list[list[tuple[float, float]]],
+) -> dict[str, object]:
     canvas_w, canvas_h = canvas_size
     segments = [
         (points[0], points[-1]) for points in polylines if len(points) >= _MIN_POLYLINE_POINTS
@@ -239,11 +234,11 @@ def _score_svg_geometry(
     }
 
 
-def _parse_canvas_size(root: StdlibElementTree.Element) -> Tuple[float, float]:
+def _parse_canvas_size(root: StdlibElementTree.Element) -> tuple[float, float]:
     return _parse_canvas_size_attrs(root.attrib)
 
 
-def _parse_canvas_size_attrs(attrs: Dict[str, str]) -> Tuple[float, float]:
+def _parse_canvas_size_attrs(attrs: dict[str, str]) -> tuple[float, float]:
     values = [_to_float(item) for item in attrs.get('viewBox', '').split()]
     if len(values) == _VIEWBOX_FIELD_COUNT and values[2] and values[3]:
         return max(1.0, values[2]), max(1.0, values[3])
@@ -252,8 +247,8 @@ def _parse_canvas_size_attrs(attrs: Dict[str, str]) -> Tuple[float, float]:
     )
 
 
-def _extract_node_rects(root: StdlibElementTree.Element) -> List[Tuple[float, float, float, float]]:
-    rects: List[Tuple[float, float, float, float]] = []
+def _extract_node_rects(root: StdlibElementTree.Element) -> list[tuple[float, float, float, float]]:
+    rects: list[tuple[float, float, float, float]] = []
     for group in root.iter():
         if not str(group.tag).endswith('g') or 'node' not in group.attrib.get('class', '').split():
             continue
@@ -270,8 +265,8 @@ def _extract_node_rects(root: StdlibElementTree.Element) -> List[Tuple[float, fl
     return rects
 
 
-def _extract_edge_polylines(root: StdlibElementTree.Element) -> List[List[Tuple[float, float]]]:
-    polylines: List[List[Tuple[float, float]]] = []
+def _extract_edge_polylines(root: StdlibElementTree.Element) -> list[list[tuple[float, float]]]:
+    polylines: list[list[tuple[float, float]]] = []
     for path in _iter_edge_path_elements(root):
         points = _path_to_points(path.attrib.get('d', ''))
         if len(points) >= _MIN_POLYLINE_POINTS:
@@ -279,13 +274,13 @@ def _extract_edge_polylines(root: StdlibElementTree.Element) -> List[List[Tuple[
     return polylines
 
 
-def _svg_attrs(raw: str) -> Dict[str, str]:
+def _svg_attrs(raw: str) -> dict[str, str]:
     match = _SVG_RE.search(raw)
     return {} if match is None else _attrs_from_text(match.group('attrs'))
 
 
-def _extract_node_rects_from_text(raw: str) -> List[Tuple[float, float, float, float]]:
-    rects: List[Tuple[float, float, float, float]] = []
+def _extract_node_rects_from_text(raw: str) -> list[tuple[float, float, float, float]]:
+    rects: list[tuple[float, float, float, float]] = []
     for group in _GROUP_RE.finditer(raw):
         group_attrs = _attrs_from_text(group.group('attrs'))
         if 'node' not in group_attrs.get('class', '').split():
@@ -304,8 +299,8 @@ def _extract_node_rects_from_text(raw: str) -> List[Tuple[float, float, float, f
     return rects
 
 
-def _extract_edge_polylines_from_text(raw: str) -> List[List[Tuple[float, float]]]:
-    polylines: List[List[Tuple[float, float]]] = []
+def _extract_edge_polylines_from_text(raw: str) -> list[list[tuple[float, float]]]:
+    polylines: list[list[tuple[float, float]]] = []
     for match in _PATH_RE.finditer(raw):
         attrs = _attrs_from_text(match.group('attrs'))
         classes = attrs.get('class', '')
@@ -322,14 +317,14 @@ def _extract_edge_polylines_from_text(raw: str) -> List[List[Tuple[float, float]
     return polylines
 
 
-def _attrs_from_text(raw: str) -> Dict[str, str]:
+def _attrs_from_text(raw: str) -> dict[str, str]:
     return {match.group(1): match.group(2) for match in _ATTR_RE.finditer(raw)}
 
 
 def _iter_edge_path_elements(
     root: StdlibElementTree.Element,
-) -> List[StdlibElementTree.Element]:
-    elements: List[StdlibElementTree.Element] = []
+) -> list[StdlibElementTree.Element]:
+    elements: list[StdlibElementTree.Element] = []
     for path in root.iter():
         if not str(path.tag).endswith('path'):
             continue
@@ -345,9 +340,9 @@ def _iter_edge_path_elements(
     return elements
 
 
-def _path_to_points(d_attr: str) -> List[Tuple[float, float]]:
+def _path_to_points(d_attr: str) -> list[tuple[float, float]]:
     values = [_to_float(item) for item in _NUMBER_RE.findall(d_attr)]
-    points: List[Tuple[float, float]] = []
+    points: list[tuple[float, float]] = []
     for index in range(0, len(values) - 1, 2):
         point = (values[index], values[index + 1])
         if points and points[-1] == point:
@@ -356,7 +351,7 @@ def _path_to_points(d_attr: str) -> List[Tuple[float, float]]:
     return points
 
 
-def _parse_translate(transform: str) -> Tuple[float, float]:
+def _parse_translate(transform: str) -> tuple[float, float]:
     match = _TRANSLATE_RE.search(transform)
     return (
         (0.0, 0.0) if not match else (_to_float(match.group(1)), _to_float(match.group(2) or '0'))
@@ -373,7 +368,7 @@ def _to_float(raw: str) -> float:
         return 0.0
 
 
-def _count_rect_overlaps(rects: List[Tuple[float, float, float, float]]) -> int:
+def _count_rect_overlaps(rects: list[tuple[float, float, float, float]]) -> int:
     overlaps = 0
     for idx, (ax0, ay0, aw, ah) in enumerate(rects):
         ax1, ay1 = ax0 + aw, ay0 + ah
@@ -385,7 +380,7 @@ def _count_rect_overlaps(rects: List[Tuple[float, float, float, float]]) -> int:
 
 
 def _count_segment_crossings(
-    segments: List[Tuple[Tuple[float, float], Tuple[float, float]]],
+    segments: list[tuple[tuple[float, float], tuple[float, float]]],
 ) -> int:
     return sum(
         1
@@ -396,7 +391,7 @@ def _count_segment_crossings(
 
 
 def _count_edge_node_intersections(
-    polylines: List[List[Tuple[float, float]]], rects: List[Tuple[float, float, float, float]]
+    polylines: list[list[tuple[float, float]]], rects: list[tuple[float, float, float, float]]
 ) -> int:
     hits = 0
     for points in polylines:
@@ -414,16 +409,16 @@ def _count_edge_node_intersections(
     return hits
 
 
-def _point_in_rect(point: Tuple[float, float], rect: Tuple[float, float, float, float]) -> bool:
+def _point_in_rect(point: tuple[float, float], rect: tuple[float, float, float, float]) -> bool:
     x, y = point
     rx, ry, rw, rh = rect
     return rx <= x <= rx + rw and ry <= y <= ry + rh
 
 
 def _nearest_rect_index(
-    point: Tuple[float, float], rects: List[Tuple[float, float, float, float]]
-) -> Optional[int]:
-    best_index: Optional[int] = None
+    point: tuple[float, float], rects: list[tuple[float, float, float, float]]
+) -> int | None:
+    best_index: int | None = None
     best_distance = 0.0
     for index, (rx, ry, rw, rh) in enumerate(rects):
         distance = (point[0] - (rx + rw / 2.0)) ** 2 + (point[1] - (ry + rh / 2.0)) ** 2
@@ -434,8 +429,8 @@ def _nearest_rect_index(
 
 
 def _segment_intersects_rect(
-    segment: Tuple[Tuple[float, float], Tuple[float, float]],
-    rect: Tuple[float, float, float, float],
+    segment: tuple[tuple[float, float], tuple[float, float]],
+    rect: tuple[float, float, float, float],
 ) -> bool:
     rx, ry, rw, rh = rect
     corners = [(rx, ry), (rx + rw, ry), (rx + rw, ry + rh), (rx, ry + rh)]
@@ -449,9 +444,9 @@ def _segment_intersects_rect(
 
 
 def _polyline_intersects_rect(
-    points: List[Tuple[float, float]], rect: Tuple[float, float, float, float]
+    points: list[tuple[float, float]], rect: tuple[float, float, float, float]
 ) -> bool:
-    for start, end in zip(points, points[1:]):
+    for start, end in pairwise(points):
         if _point_in_rect(start, rect) and _point_in_rect(end, rect):
             continue
         if _segment_intersects_rect((start, end), rect):
@@ -460,8 +455,8 @@ def _polyline_intersects_rect(
 
 
 def _segments_intersect(
-    seg_a: Tuple[Tuple[float, float], Tuple[float, float]],
-    seg_b: Tuple[Tuple[float, float], Tuple[float, float]],
+    seg_a: tuple[tuple[float, float], tuple[float, float]],
+    seg_b: tuple[tuple[float, float], tuple[float, float]],
 ) -> bool:
     p1, p2 = seg_a
     q1, q2 = seg_b
@@ -474,14 +469,14 @@ def _segments_intersect(
     return o1 != o2 and o3 != o4
 
 
-def _orientation(a: Tuple[float, float], b: Tuple[float, float], c: Tuple[float, float]) -> int:
+def _orientation(a: tuple[float, float], b: tuple[float, float], c: tuple[float, float]) -> int:
     value = (b[1] - a[1]) * (c[0] - b[0]) - (b[0] - a[0]) * (c[1] - b[1])
     if abs(value) < _FLOAT_TOLERANCE:
         return 0
     return 1 if value > 0 else -1
 
 
-def _renderer_quality_key(renderer: str, metrics: Dict[str, object]) -> Tuple[float, ...]:
+def _renderer_quality_key(renderer: str, metrics: dict[str, object]) -> tuple[float, ...]:
     return (
         -float(int_value(metrics.get('overlaps'), default=0)),
         -float(int_value(metrics.get('edge_node_hits'), default=0)),

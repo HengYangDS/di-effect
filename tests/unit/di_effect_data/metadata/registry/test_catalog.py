@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import List
-
 import pytest
 
 import di_effect_adapters.database.sql.keys as sql_keys
@@ -57,7 +55,7 @@ def test_load_policy_registry_from_path() -> None:
 
 def test_metadata_keys_align_with_registry() -> None:
     registry = DEFAULT_METADATA_REGISTRY
-    missing: List[str] = []
+    missing: list[str] = []
     for module in (database_keys, resource_keys, sql_keys):
         for name, key in vars(module).items():
             if not name.isupper() or not isinstance(key, str):

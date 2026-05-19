@@ -10,13 +10,9 @@ Boundary: No env-file path policy beyond delegated resolution helpers.
 # ============================================================================
 
 import importlib
+from collections.abc import Callable
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
-from typing import Union
 
 from di_effect_tooling.repo.env.files import load_env_file
 from di_effect_tooling.repo.env.files import string_env_map
@@ -33,15 +29,13 @@ from di_effect_tooling.repo.env.resolution import resolve_override_path
 def load_runtime_env(
     *,
     root: Path,
-    base_env: Optional[Mapping[str, str]] = None,
-    env_file: Optional[str] = None,
+    base_env: Mapping[str, str] | None = None,
+    env_file: str | None = None,
     no_env_file: bool = False,
-    default_env_file: Optional[str] = None,
+    default_env_file: str | None = None,
     require_existing_env_file: bool = False,
-    resolver: Optional[
-        Callable[[Path, Optional[str]], Optional[Union[Path, Tuple[Path, ...]]]]
-    ] = None,
-) -> Tuple[Dict[str, str], Optional[Path]]:
+    resolver: Callable[[Path, str | None], Path | tuple[Path, ...] | None] | None = None,
+) -> tuple[dict[str, str], Path | None]:
     """Merge resolved repo env file layers into one runtime env mapping."""
     env = string_env_map(base_env)
     if no_env_file:
@@ -74,7 +68,7 @@ def load_runtime_env(
     return env, resolved_paths[-1]
 
 
-def ensure_duckdb_path(env: Dict[str, str], root: Path) -> None:
+def ensure_duckdb_path(env: dict[str, str], root: Path) -> None:
     """Ensure the DuckDB path is resolved and created if needed."""
     path = env.get('DI_EFFECT_IT_DUCKDB_PATH')
     if not path:

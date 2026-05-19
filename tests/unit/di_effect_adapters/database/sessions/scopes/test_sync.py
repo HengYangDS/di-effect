@@ -97,10 +97,13 @@ def test_transaction_scope_rollback_callback() -> None:
     def rollback(session: object) -> None:
         calls.append(('rollback', session))
 
-    with pytest.raises(RuntimeError), transaction_scope(
-        Session,
-        rollback=rollback,
-    ) as session:
+    with (
+        pytest.raises(RuntimeError),
+        transaction_scope(
+            Session,
+            rollback=rollback,
+        ) as session,
+    ):
         assert get_session() is session
         raise RuntimeError('boom')
 

@@ -10,12 +10,9 @@ Boundary: generic documentation version-history tables only; ADR/DEC decision le
 # ============================================================================
 
 import re
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
 from typing import NamedTuple
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.docs.quality.scan_runtime import emit_findings
@@ -42,7 +39,7 @@ def run(args: object) -> int:
     """Run semantic Version History validation over selected Markdown files."""
     root = repo_root()
     paths = selected_markdown_paths(getattr(args, 'paths', None), root=root)
-    findings: List[str] = []
+    findings: list[str] = []
     for path in paths:
         findings.extend(version_history_findings(root, path))
     return emit_findings(
@@ -53,11 +50,11 @@ def run(args: object) -> int:
     )
 
 
-def version_history_findings(root: Path, path: Path) -> List[str]:
+def version_history_findings(root: Path, path: Path) -> list[str]:
     """Return Version History findings for one Markdown file."""
     text = read_text(path, encoding='utf-8')
     rel = _format_path(root, path)
-    findings: List[str] = []
+    findings: list[str] = []
     for section_start in _section_start_indexes(text):
         rows, section_findings = _section_rows(rel, text, section_start)
         findings.extend(section_findings)
@@ -66,30 +63,30 @@ def version_history_findings(root: Path, path: Path) -> List[str]:
     return findings
 
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
 class _VersionRow(NamedTuple):
     version: str
     date: str
     line_number: int
 
 
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _section_start_indexes(text: str) -> List[int]:
+def _section_start_indexes(text: str) -> list[int]:
     lines = text.splitlines()
     return [index for index, line in enumerate(lines) if line.strip() == SECTION_HEADING]
 
 
-def _section_rows(rel: str, text: str, section_start: int) -> Tuple[List[_VersionRow], List[str]]:
+def _section_rows(rel: str, text: str, section_start: int) -> tuple[list[_VersionRow], list[str]]:
     lines = text.splitlines()
     section_lines = _section_lines(lines, section_start)
     table_start = _version_table_start(section_lines)
     if table_start is None:
         return [], [f'{rel}:{section_start + 1}: Version History table is missing']
-    findings: List[str] = []
-    rows: List[_VersionRow] = []
+    findings: list[str] = []
+    rows: list[_VersionRow] = []
     header = _table_cells(section_lines[table_start][1])
     if len(header) < MIN_HEADER_CELLS or tuple(
         cell.lower() for cell in header[:MIN_TABLE_CELLS]
@@ -122,8 +119,8 @@ def _section_rows(rel: str, text: str, section_start: int) -> Tuple[List[_Versio
     return rows, findings
 
 
-def _section_lines(lines: Sequence[str], section_start: int) -> List[Tuple[int, str]]:
-    section: List[Tuple[int, str]] = []
+def _section_lines(lines: Sequence[str], section_start: int) -> list[tuple[int, str]]:
+    section: list[tuple[int, str]] = []
     for index in range(section_start + 1, len(lines)):
         line = lines[index]
         if line.startswith('## '):
@@ -132,7 +129,7 @@ def _section_lines(lines: Sequence[str], section_start: int) -> List[Tuple[int, 
     return section
 
 
-def _version_table_start(section_lines: Sequence[Tuple[int, str]]) -> Optional[int]:
+def _version_table_start(section_lines: Sequence[tuple[int, str]]) -> int | None:
     for index, (_line_number, line) in enumerate(section_lines):
         if not line.startswith('|'):
             continue
@@ -146,11 +143,11 @@ def _version_table_start(section_lines: Sequence[Tuple[int, str]]) -> Optional[i
     return None
 
 
-def _row_order_findings(rel: str, rows: Sequence[_VersionRow]) -> List[str]:
-    findings: List[str] = []
+def _row_order_findings(rel: str, rows: Sequence[_VersionRow]) -> list[str]:
+    findings: list[str] = []
     seen = set()
-    previous_version: Optional[Tuple[int, int]] = None
-    previous_date: Optional[str] = None
+    previous_version: tuple[int, int] | None = None
+    previous_date: str | None = None
     for row in rows:
         parsed = _parse_version(row.version)
         if row.version in seen:
@@ -174,7 +171,7 @@ def _row_order_findings(rel: str, rows: Sequence[_VersionRow]) -> List[str]:
     return findings
 
 
-def _table_cells(line: str) -> List[str]:
+def _table_cells(line: str) -> list[str]:
     return [cell.strip() for cell in line.strip().strip('|').split('|')]
 
 
@@ -183,7 +180,7 @@ def _is_separator(cells: Sequence[str]) -> bool:
     return set(token) <= {' '}
 
 
-def _parse_version(value: str) -> Tuple[int, int]:
+def _parse_version(value: str) -> tuple[int, int]:
     major, minor = value.split('.', 1)
     return int(major), int(minor)
 

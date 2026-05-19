@@ -4,9 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Optional
-
 from di_effect_data.pipeline.dsl.steps import step
 from examples._runtime.output import example_output
 
@@ -61,8 +58,8 @@ def generate_recommendation(
     symbol: str,
     pe_ratio: float,
     relative_strength: float,
-    risk_tolerance: Optional[str] = None,
-) -> Dict[str, object]:
+    risk_tolerance: str | None = None,
+) -> dict[str, object]:
     """Generate investment recommendation (sink step)."""
     risk = risk_tolerance or 'medium'
 

@@ -9,12 +9,10 @@ Boundary: No runtime validation or coercion.
 # Imports
 # ============================================================================
 
+from collections.abc import Iterator
 from typing import TYPE_CHECKING
-from typing import Iterator
-from typing import Tuple
+from typing import Protocol
 from typing import cast
-
-from typing_extensions import Protocol
 
 # ============================================================================
 # Type Checking
@@ -87,7 +85,7 @@ else:
             """Return dynamic mapping values."""
             ...
 
-        def items(self) -> Iterator[Tuple['DynamicValue', 'DynamicValue']]:
+        def items(self) -> Iterator[tuple['DynamicValue', 'DynamicValue']]:
             """Return dynamic mapping items."""
             ...
 

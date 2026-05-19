@@ -7,7 +7,6 @@
 import shutil
 import tempfile
 from pathlib import Path
-from typing import Dict
 
 from di_effect_data.io.runtime.execution.pipeline import run_pipeline_with_io
 from di_effect_data.pipeline.plan.render import export_mermaid
@@ -23,7 +22,7 @@ from examples.data_ingestion._rdbms_connector.sqlite import _bootstrap_sqlite
 # ============================================================================
 
 
-def _run_rdbms_etl() -> Dict[str, object]:
+def _run_rdbms_etl() -> dict[str, object]:
     """Run rdbms etl."""
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)
@@ -53,7 +52,7 @@ def _run_rdbms_etl() -> Dict[str, object]:
         shutil.rmtree(str(base_dir), ignore_errors=True)
 
 
-def _build_rdbms_payload() -> Dict[str, object]:
+def _build_rdbms_payload() -> dict[str, object]:
     """Build rdbms payload."""
     payload = _run_rdbms_etl()
     payload['steps'] = (

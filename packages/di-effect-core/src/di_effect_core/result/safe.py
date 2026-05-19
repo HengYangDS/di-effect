@@ -9,11 +9,8 @@ Boundary: No side effects beyond wrapping.
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
-from typing import Type
+from collections.abc import Callable
+from collections.abc import Mapping
 from typing import TypeVar
 from typing import cast
 
@@ -27,7 +24,7 @@ from di_effect_core.types import T
 # Types and Constants
 # ============================================================================
 
-DEFAULT_SAFE_EXCEPTIONS: Tuple[Type[Exception], ...] = (
+DEFAULT_SAFE_EXCEPTIONS: tuple[type[Exception], ...] = (
     ArithmeticError,
     AttributeError,
     KeyError,
@@ -53,11 +50,11 @@ def attempt(fn: Callable[..., T], *args: object, **kwargs: object) -> Result[Exc
         return Failure(exc)
 
 
-def safe(
-    exceptions: Optional[Tuple[Type[F], ...]] = None,
+def safe[F: Exception](
+    exceptions: tuple[type[F], ...] | None = None,
 ) -> Callable[[Callable[..., T]], Callable[..., Result[F, T]]]:
     """Decorator that captures exceptions as Failure."""
-    exc_types = cast(Tuple[Type[F], ...], exceptions or DEFAULT_SAFE_EXCEPTIONS)
+    exc_types = cast(tuple[type[F], ...], exceptions or DEFAULT_SAFE_EXCEPTIONS)
 
     def decorator(fn: Callable[..., T]) -> Callable[..., Result[F, T]]:
         @wraps(fn, feature='result.safe')
@@ -72,15 +69,15 @@ def safe(
     return decorator
 
 
-def map_safe(
+def map_safe[F: Exception, T, U](
     result: Result[F, T],
     fn: Callable[[T], U],
-    exceptions: Optional[Tuple[Type[F], ...]] = None,
+    exceptions: tuple[type[F], ...] | None = None,
 ) -> Result[F, U]:
     """Map a Result value with exception capture."""
     if isinstance(result, Failure):
         return cast('Result[F, U]', result)
-    exc_types = cast(Tuple[Type[F], ...], exceptions or DEFAULT_SAFE_EXCEPTIONS)
+    exc_types = cast(tuple[type[F], ...], exceptions or DEFAULT_SAFE_EXCEPTIONS)
     try:
         return result.map(fn)
     except exc_types as exc:
@@ -94,15 +91,15 @@ def map_safe(
         )
 
 
-def flat_map_safe(
+def flat_map_safe[F: Exception, T, U](
     result: Result[F, T],
     fn: Callable[[T], Result[F, U]],
-    exceptions: Optional[Tuple[Type[F], ...]] = None,
+    exceptions: tuple[type[F], ...] | None = None,
 ) -> Result[F, U]:
     """Flat-map a Result value with exception capture."""
     if isinstance(result, Failure):
         return cast('Result[F, U]', result)
-    exc_types = cast(Tuple[Type[F], ...], exceptions or DEFAULT_SAFE_EXCEPTIONS)
+    exc_types = cast(tuple[type[F], ...], exceptions or DEFAULT_SAFE_EXCEPTIONS)
     try:
         return result.flat_map(fn)
     except exc_types as exc:

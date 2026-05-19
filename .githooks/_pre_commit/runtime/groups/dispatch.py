@@ -4,9 +4,8 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Mapping
-from typing import Optional
 
 import _hook.runtime.timing as hook_timing
 from _hook.planning.steps import _HookStep
@@ -34,7 +33,7 @@ def _group_step_shadow_binding(
     *,
     host_mode: bool,
     force_docker_mode: bool,
-    shared_shadow_root: Optional[str],
+    shared_shadow_root: str | None,
 ) -> _GroupStepShadowBinding:
     """Return the effective shadow binding for one grouped step."""
     reuse_shadow_root = bool(
@@ -57,7 +56,7 @@ def _run_root_artifact_group_step(
     *,
     host_mode: bool,
     runtime: _PreCommitStepGroupRuntime,
-) -> Optional[int]:
+) -> int | None:
     """Run one root-artifact step when the token matches that family."""
     if step_key == 'root_artifact_heal':
         return int(runtime.run_root_artifact_heal(repo_root, host_mode=host_mode))
@@ -99,7 +98,7 @@ def _run_group_step(
     *,
     step: _HookStep,
     context: _GroupExecutionContext,
-    shared_shadow_root: Optional[str],
+    shared_shadow_root: str | None,
 ) -> int:
     """Run one grouped pre-commit step."""
     step_key = _group_step_token(step)
@@ -127,7 +126,7 @@ def _run_group_step_timed(
     *,
     step: _HookStep,
     context: _GroupExecutionContext,
-    shared_shadow_root: Optional[str],
+    shared_shadow_root: str | None,
 ) -> int:
     """Run one grouped step and record timing output."""
     stage_key = str(step.get('stage_key', 'hook_stage'))

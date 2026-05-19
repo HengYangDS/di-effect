@@ -11,7 +11,6 @@ Boundary: CLI parsing, summary rendering, and delegation to replay-probe helpers
 
 import sys
 from pathlib import Path
-from typing import Optional
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -40,9 +39,9 @@ app = typer.Typer(
 def run(
     ctx: typer.Context,
     source_branch: str = TASK_BRANCH_ARGUMENT,
-    expected_primary_branch: Optional[str] = EXPECTED_PRIMARY_BRANCH_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    expected_primary_branch: str | None = EXPECTED_PRIMARY_BRANCH_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Probe one task branch replay without mutating refs or worktrees."""

@@ -10,10 +10,8 @@ Boundary: Redis client I/O only; no SQL or filesystem behavior.
 # ============================================================================
 
 import json
-from typing import Mapping
-from typing import Optional
-
-from typing_extensions import Protocol
+from collections.abc import Mapping
+from typing import Protocol
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_data.checkpoints.store import CheckpointStore
@@ -51,7 +49,7 @@ class RedisCheckpointStore(CheckpointStore):
     def __init__(
         self,
         *,
-        client: Optional[_RedisClient] = None,
+        client: _RedisClient | None = None,
         **kwargs: object,
     ) -> None:
         """Initialize a Redis-backed checkpoint store."""
@@ -61,7 +59,7 @@ class RedisCheckpointStore(CheckpointStore):
             raise ValueError('RedisCheckpointStore does not accept extra kwargs')
         self._client: _RedisClient = client
 
-    def load(self, key: str) -> Optional[Mapping[str, object]]:
+    def load(self, key: str) -> Mapping[str, object] | None:
         """Load a checkpoint payload from Redis."""
         normalized_key = normalize_non_empty_str(key, field='key')
         raw = self._client.get(normalized_key)

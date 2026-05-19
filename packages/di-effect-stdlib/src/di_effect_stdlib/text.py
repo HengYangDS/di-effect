@@ -10,8 +10,7 @@ Boundary: No template engines, i18n, file IO, or nested document parsing.
 # ============================================================================
 
 import re
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Sequence
 from typing import cast
 
 from di_effect_core.optional.core import optional_available
@@ -31,7 +30,7 @@ _HUMANIZE = stdlib_optional_dependency(DEPENDENCY_HUMANIZE)
 # ============================================================================
 
 
-def find_section(lines: Sequence[str], section: str) -> Tuple[int, int]:
+def find_section(lines: Sequence[str], section: str) -> tuple[int, int]:
     """Find a [section] block in text lines."""
     start = None
     for idx, line in enumerate(lines):
@@ -48,7 +47,7 @@ def find_section(lines: Sequence[str], section: str) -> Tuple[int, int]:
     return start, end
 
 
-def require_section(lines: Sequence[str], section: str) -> Tuple[int, int]:
+def require_section(lines: Sequence[str], section: str) -> tuple[int, int]:
     """Find a [section] block or raise when missing."""
     start, end = find_section(lines, section)
     if start == -1:

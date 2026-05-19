@@ -11,14 +11,25 @@ Boundary: Parse policy file with strict validation.
 
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Dict
-from typing import Tuple
 
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_path_fields
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_string_fields
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_path_tuple_fields
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_int
+
+# ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    MARKDOWN_LINT_NPX_PACKAGE: str
+    MARKDOWN_LINT_CACHE_ENABLE_ENV: str
+    MARKDOWN_LINT_CACHE_PATH_ENV: str
+    MARKDOWN_LINT_DEFAULT_CACHE_PATH: str
+    MARKDOWN_LINT_CACHE_VERSION: int
+    MARKDOWN_LINT_RETIRED_CONFIG_PATHS: tuple[str, ...]
+    MARKDOWN_LINT_SCOPED_OUTPUT_PATH: str
 
 # ============================================================================
 # Types and Constants
@@ -37,21 +48,12 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'MARKDOWN_LINT_SCOPED_OUTPUT_PATH',
 )
 
-if TYPE_CHECKING:
-    MARKDOWN_LINT_NPX_PACKAGE: str
-    MARKDOWN_LINT_CACHE_ENABLE_ENV: str
-    MARKDOWN_LINT_CACHE_PATH_ENV: str
-    MARKDOWN_LINT_DEFAULT_CACHE_PATH: str
-    MARKDOWN_LINT_CACHE_VERSION: int
-    MARKDOWN_LINT_RETIRED_CONFIG_PATHS: Tuple[str, ...]
-    MARKDOWN_LINT_SCOPED_OUTPUT_PATH: str
-
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
+def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
     module_globals = namespace
     tool = payload['tool']
     bind_string_fields(

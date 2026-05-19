@@ -9,9 +9,8 @@ Boundary: test-only attribute storage; no production runtime or CLI semantics.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from types import ModuleType
-from typing import Dict
-from typing import Mapping
 
 # ============================================================================
 # Public API
@@ -57,7 +56,7 @@ def module_double(name: object, **values: object) -> ModuleType:
     return module
 
 
-def module_tree(specs: Mapping[str, Mapping[str, object]]) -> Dict[str, ModuleType]:
+def module_tree(specs: Mapping[str, Mapping[str, object]]) -> dict[str, ModuleType]:
     """Return fake modules and attach dotted children to their parents."""
     modules = {name: module_double(name, **attrs) for name, attrs in specs.items()}
     for name, module in modules.items():

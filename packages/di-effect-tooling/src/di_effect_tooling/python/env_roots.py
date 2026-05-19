@@ -11,9 +11,6 @@ Boundary: path discovery only; no interpreter probing or process execution.
 
 import os
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 # ============================================================================
 # Types and Constants
@@ -30,15 +27,15 @@ DEFAULT_ENV_ROOT_RELS = (
 
 
 def explicit_env_roots_from_env(
-    root: Optional[Path] = None,
+    root: Path | None = None,
     *,
     env_name: str,
-) -> List[Path]:
+) -> list[Path]:
     """Return explicit interpreter env roots from one env override."""
     raw = os.environ.get(env_name, '').strip()
     if not raw:
         return []
-    dirs: List[Path] = []
+    dirs: list[Path] = []
     separator = ';' if ';' in raw else os.pathsep
     tokens = raw.split(separator) if separator in raw else [raw]
     for token in tokens:
@@ -54,10 +51,10 @@ def explicit_env_roots_from_env(
 def repo_env_roots(
     root: Path,
     *,
-    rel_paths: Tuple[Path, ...] = DEFAULT_ENV_ROOT_RELS,
-) -> List[Path]:
+    rel_paths: tuple[Path, ...] = DEFAULT_ENV_ROOT_RELS,
+) -> list[Path]:
     """Return tracked repo-local interpreter env roots."""
-    roots: List[Path] = []
+    roots: list[Path] = []
     for relative_path in rel_paths:
         candidate = _resolve_candidate_root(relative_path, root)
         if candidate is not None:
@@ -69,8 +66,8 @@ def build_env_roots(
     root: Path,
     *,
     env_name: str,
-    rel_paths: Tuple[Path, ...] = DEFAULT_ENV_ROOT_RELS,
-) -> List[Path]:
+    rel_paths: tuple[Path, ...] = DEFAULT_ENV_ROOT_RELS,
+) -> list[Path]:
     """Return ordered interpreter env roots from explicit and repo-local sources."""
     roots = explicit_env_roots_from_env(root, env_name=env_name)
     for candidate in repo_env_roots(root, rel_paths=rel_paths):
@@ -90,12 +87,12 @@ def python_env_executable(env_root: Path, name: str) -> Path:
 # ============================================================================
 
 
-def _append_unique_path(paths: List[Path], candidate: Path) -> None:
+def _append_unique_path(paths: list[Path], candidate: Path) -> None:
     if candidate not in paths:
         paths.append(candidate)
 
 
-def _normalize_root(value: Optional[Path]) -> Optional[Path]:
+def _normalize_root(value: Path | None) -> Path | None:
     if value is None:
         return None
     try:
@@ -105,7 +102,7 @@ def _normalize_root(value: Optional[Path]) -> Optional[Path]:
     return resolved if resolved.exists() else None
 
 
-def _resolve_candidate_root(path: Path, root: Optional[Path] = None) -> Optional[Path]:
+def _resolve_candidate_root(path: Path, root: Path | None = None) -> Path | None:
     candidate = path.expanduser()
     if not candidate.is_absolute() and root is not None:
         candidate = root / candidate

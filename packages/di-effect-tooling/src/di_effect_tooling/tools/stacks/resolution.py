@@ -11,10 +11,8 @@ Boundary: command and path resolution only; command execution and report emissio
 
 import shlex
 import subprocess
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_tooling.cli.runtime_support.entrypoint import CLIError
 from di_effect_tooling.repo.env.paths import TOOLS_ENV_EXAMPLE_REL
@@ -44,7 +42,7 @@ def resolve_stack_command(
     stack: str,
     action: str,
     *,
-    variant: Optional[str],
+    variant: str | None,
     extra_args: Sequence[str],
 ) -> StackCommand:
     """Resolve one tracked tool stack action to an executable command."""
@@ -85,7 +83,7 @@ def resolve_stack_entry(stack: str) -> ToolStackRegistryEntry:
     raise CLIError(message, exit_code=2)
 
 
-def compose_variants(entry: ToolStackRegistryEntry, root: Path) -> Tuple[ComposeVariant, ...]:
+def compose_variants(entry: ToolStackRegistryEntry, root: Path) -> tuple[ComposeVariant, ...]:
     """Return compose variants for one stack."""
     surface = tool_stack_runtime_surface(entry)
     variant_overrides = (
@@ -123,7 +121,7 @@ def stack_launcher(entry: ToolStackRegistryEntry) -> str:
     return tool_stack_runtime_surface(entry).launcher
 
 
-def normalize_remainder(raw_args: Sequence[str]) -> Tuple[str, ...]:
+def normalize_remainder(raw_args: Sequence[str]) -> tuple[str, ...]:
     """Normalize passthrough remainder captured by Typer."""
     remainder = list(raw_args)
     if remainder and remainder[0] == '--':
@@ -131,7 +129,7 @@ def normalize_remainder(raw_args: Sequence[str]) -> Tuple[str, ...]:
     return tuple(remainder)
 
 
-def relative_path(path: Optional[Path], root: Path) -> str:
+def relative_path(path: Path | None, root: Path) -> str:
     """Return one repo-relative POSIX path when possible."""
     if path is None:
         return ''
@@ -157,7 +155,7 @@ def _resolve_delegated_launcher_command(
     surface: ToolStackRuntimeSurface,
     action: str,
     *,
-    variant: Optional[str],
+    variant: str | None,
     extra_args: Sequence[str],
 ) -> StackCommand:
     profile, resolved_variant = _resolve_launcher_profile(entry, surface, variant)
@@ -197,8 +195,8 @@ def _resolve_delegated_launcher_command(
 def _resolve_launcher_profile(
     entry: ToolStackRegistryEntry,
     surface: ToolStackRuntimeSurface,
-    variant: Optional[str],
-) -> Tuple[ToolStackLauncherProfile, Optional[str]]:
+    variant: str | None,
+) -> tuple[ToolStackLauncherProfile, str | None]:
     profiles = tuple(surface.launcher_profiles)
     if not profiles:
         message = f'Tool stack `{entry.name}` launcher declares no profiles.'
@@ -268,7 +266,7 @@ def _ensure_profile_action_allowed(
     entry: ToolStackRegistryEntry,
     profile: ToolStackLauncherProfile,
     action: str,
-    variant: Optional[str],
+    variant: str | None,
 ) -> None:
     allowed_actions = tuple(str(item).strip() for item in profile.actions if str(item).strip())
     allowed_keys = {_normalize_action_key(item): item for item in allowed_actions}
@@ -284,7 +282,7 @@ def _ensure_profile_action_allowed(
     raise CLIError(message, exit_code=2)
 
 
-def _delegated_help_argv(launcher: str, target: str) -> Tuple[str, ...]:
+def _delegated_help_argv(launcher: str, target: str) -> tuple[str, ...]:
     if launcher != 'command':
         raise CLIError(f'Unsupported delegated launcher `{launcher}`.', exit_code=2)
     return _build_command_launcher_argv(target, ('--help',))
@@ -296,7 +294,7 @@ def _build_delegated_launcher_argv(
     *,
     action: str,
     extra_args: Sequence[str],
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     command_args = [action]
     command_args.extend(profile.default_args)
     command_args.extend(extra_args)
@@ -305,7 +303,7 @@ def _build_delegated_launcher_argv(
     return _build_command_launcher_argv(profile.target, command_args)
 
 
-def _build_command_launcher_argv(target: str, command_args: Sequence[str]) -> Tuple[str, ...]:
+def _build_command_launcher_argv(target: str, command_args: Sequence[str]) -> tuple[str, ...]:
     tokens = tuple(shlex.split(target))
     if not tokens:
         raise CLIError('Command launcher target must be non-empty.', exit_code=2)
@@ -324,7 +322,7 @@ def _resolve_compose_command(
     entry: ToolStackRegistryEntry,
     action: str,
     *,
-    variant: Optional[str],
+    variant: str | None,
     extra_args: Sequence[str],
 ) -> StackCommand:
     root = repo_root()
@@ -365,7 +363,7 @@ def _resolve_compose_command(
 def _resolve_compose_variant(
     entry: ToolStackRegistryEntry,
     root: Path,
-    variant: Optional[str],
+    variant: str | None,
 ) -> ComposeVariant:
     variants = compose_variants(entry, root)
     if not variants:

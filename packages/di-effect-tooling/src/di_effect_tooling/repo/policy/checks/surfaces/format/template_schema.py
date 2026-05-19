@@ -9,11 +9,8 @@ Boundary: report construction and file state only; CLI emission stays in callers
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_document
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
@@ -48,20 +45,20 @@ _SCHEMA_STATUS_LABELS = {
 # ============================================================================
 
 
-def build_format_template_schema_report(root: Path) -> Dict[str, object]:
+def build_format_template_schema_report(root: Path) -> dict[str, object]:
     """Build the template-schema validation report for one repository root."""
-    schema_errors: List[str] = []
+    schema_errors: list[str] = []
     schema_path = (root / SCHEMA_REL_PATH).resolve()
     schema_label = format_path(schema_path, root)
     schema = _load_schema(schema_path, label=schema_label, errors=schema_errors)
     templates = _collect_templates(root)
-    entries: List[Dict[str, object]] = []
+    entries: list[dict[str, object]] = []
     error_count = len(schema_errors)
     invalid_count = 0
     missing_count = 0
 
     for path in templates:
-        entry_errors: List[str] = []
+        entry_errors: list[str] = []
         status = 'ok'
         path_label = format_path(path, root)
         if not path.exists():
@@ -116,7 +113,7 @@ def build_format_template_schema_report(root: Path) -> Dict[str, object]:
 
 
 def write_format_template_schema_report(
-    report: Dict[str, object],
+    report: dict[str, object],
     output: Path,
     *,
     check: bool,
@@ -143,9 +140,9 @@ def write_format_template_schema_report(
     return 'written'
 
 
-def collect_format_template_schema_issues(report: Dict[str, object]) -> List[str]:
+def collect_format_template_schema_issues(report: dict[str, object]) -> list[str]:
     """Collect one flattened human-facing issue list from the report payload."""
-    issues: List[str] = []
+    issues: list[str] = []
     issues.extend(string_sequence(report.get('schema_errors')))
     for entry in mapping_sequence(report.get('templates')):
         issues.extend(string_sequence(entry.get('errors')))
@@ -155,7 +152,7 @@ def collect_format_template_schema_issues(report: Dict[str, object]) -> List[str
 def render_format_template_schema_output_issue(
     status: str,
     output_label: str,
-) -> Optional[str]:
+) -> str | None:
     """Render one report-output issue when the file state is invalid."""
     if status == 'missing':
         return f'Report missing: {output_label}'
@@ -167,7 +164,7 @@ def render_format_template_schema_output_issue(
 def render_format_template_schema_success_detail(
     status: str,
     output_label: str,
-) -> Optional[str]:
+) -> str | None:
     """Render one success detail for the report output state."""
     details = {
         'current': f'report current at {output_label}',
@@ -177,7 +174,7 @@ def render_format_template_schema_success_detail(
 
 
 def render_format_template_schema_summary_rows(
-    report: Dict[str, object],
+    report: dict[str, object],
     *,
     output_label: str,
     output_status: str,
@@ -201,7 +198,7 @@ def render_format_template_schema_summary_rows(
 # ============================================================================
 
 
-def _load_schema(path: Path, *, label: str, errors: List[str]) -> Optional[dict]:
+def _load_schema(path: Path, *, label: str, errors: list[str]) -> dict | None:
     try:
         return load_json_mapping(path, encoding='utf-8')
     except OSError:
@@ -215,7 +212,7 @@ def _load_schema(path: Path, *, label: str, errors: List[str]) -> Optional[dict]
         return None
 
 
-def _load_template(path: Path, *, label: str, errors: List[str]) -> Optional[dict]:
+def _load_template(path: Path, *, label: str, errors: list[str]) -> dict | None:
     try:
         return load_toml_mapping(path, encoding='utf-8')
     except (OSError, TypeError, ValueError) as exc:
@@ -223,8 +220,8 @@ def _load_template(path: Path, *, label: str, errors: List[str]) -> Optional[dic
         return None
 
 
-def _collect_templates(root: Path) -> List[Path]:
-    templates: List[Path] = [root / rel for rel in DEFAULT_TEMPLATES]
+def _collect_templates(root: Path) -> list[Path]:
+    templates: list[Path] = [root / rel for rel in DEFAULT_TEMPLATES]
     for path in sorted(root.glob(TEMPLATE_GLOB)):
         if path not in templates:
             templates.append(path)

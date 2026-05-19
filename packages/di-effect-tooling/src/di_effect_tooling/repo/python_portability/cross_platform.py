@@ -12,8 +12,6 @@ Boundary: Parse policy file with strict validation.
 from pathlib import Path
 from typing import TYPE_CHECKING
 from typing import Any
-from typing import Dict
-from typing import Tuple
 from typing import cast
 
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
@@ -22,6 +20,13 @@ from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_policy_attri
 from di_effect_tooling.repo.runtime.policy.paths import resolve_policy_path
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_string_tuple
+
+# ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    DEFAULTS: Any
 
 # ============================================================================
 # Types and Constants
@@ -35,15 +40,13 @@ _CROSS_PLATFORM_PORTABILITY_POLICY_SOURCE_PATH = resolve_policy_path(
 ).as_posix()
 _FIX_PAIR_SIZE = 2
 _LAZY_POLICY_ATTRIBUTE_NAMES = ('DEFAULTS',)
-if TYPE_CHECKING:
-    DEFAULTS: Any
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _as_fix_pairs(raw: object, *, label: str) -> Tuple[Tuple[str, str], ...]:
+def _as_fix_pairs(raw: object, *, label: str) -> tuple[tuple[str, str], ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected {label} list, got {type(raw).__name__}')
     pairs = []
@@ -57,14 +60,14 @@ def _as_fix_pairs(raw: object, *, label: str) -> Tuple[Tuple[str, str], ...]:
     return tuple(pairs)
 
 
-def _as_doc_fix_entries(raw: object, *, label: str) -> Tuple[Tuple[str, str], ...]:
+def _as_doc_fix_entries(raw: object, *, label: str) -> tuple[tuple[str, str], ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected {label} list, got {type(raw).__name__}')
     entries = []
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError(f'Expected {label} list[dict], got {type(item).__name__}')
-        row = cast(Dict[str, object], item)
+        row = cast(dict[str, object], item)
         pattern = row.get('pattern')
         replacement = row.get('replacement')
         if not isinstance(pattern, str) or not isinstance(replacement, str):
@@ -166,7 +169,7 @@ def _build_defaults(payload: dict) -> RuntimeNamespace:
     )
 
 
-def _load_default_policy_values() -> Dict[str, object]:
+def _load_default_policy_values() -> dict[str, object]:
     return {
         'DEFAULTS': apply_toml_policy(
             _build_defaults,

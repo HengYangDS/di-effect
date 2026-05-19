@@ -9,9 +9,8 @@ Boundary: No public registration API ownership.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 from di_effect_adapters.cache.redis import read_redis_snapshot
 from di_effect_core.normalize.numbers import normalize_int
@@ -28,8 +27,8 @@ from di_effect_data.io.runtime.handlers import SourceHandler
 
 def build_redis_snapshot_source_handler(
     *,
-    client: Optional[object] = None,
-    module: Optional[object] = None,
+    client: object | None = None,
+    module: object | None = None,
 ) -> SourceHandler:
     """Build one Redis snapshot source handler."""
 
@@ -62,14 +61,14 @@ def build_redis_snapshot_source_handler(
 # ============================================================================
 
 
-def _coerce_optional_int(value: object) -> Optional[int]:
+def _coerce_optional_int(value: object) -> int | None:
     """Coerce optional int."""
     if value is None:
         return None
     return normalize_int(value, default=0)
 
 
-def _coerce_optional_str(value: object) -> Optional[str]:
+def _coerce_optional_str(value: object) -> str | None:
     """Coerce optional str."""
     if value is None:
         return None
@@ -78,7 +77,7 @@ def _coerce_optional_str(value: object) -> Optional[str]:
     return str(value)
 
 
-def _coerce_str_sequence(value: object) -> Optional[Sequence[str]]:
+def _coerce_str_sequence(value: object) -> Sequence[str] | None:
     """Coerce str sequence."""
     if value is None:
         return None

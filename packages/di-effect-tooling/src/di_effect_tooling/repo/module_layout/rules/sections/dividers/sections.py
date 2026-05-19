@@ -10,9 +10,6 @@ Boundary: section-content semantics only; divider requirement and spacing stay i
 # ============================================================================
 
 import ast
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from di_effect_tooling.repo.module_layout.policy_parsing import context_spec
 from di_effect_tooling.repo.module_layout.rules.bootstrap import MAIN_IMPORT_BOUND_CONTEXTS
@@ -27,13 +24,13 @@ from di_effect_tooling.repo.module_layout.rules.sections.parsing import normaliz
 
 
 def empty_section_violations(
-    lines: List[str],
+    lines: list[str],
     *,
-    tree: Optional[ast.Module] = None,
+    tree: ast.Module | None = None,
     context: str = '',
-) -> List[str]:
+) -> list[str]:
     """Return empty-section violations."""
-    issues: List[str] = []
+    issues: list[str] = []
     for name, start, end in extract_sections(lines):
         content_start = start + 3
         has_content = False
@@ -51,12 +48,12 @@ def empty_section_violations(
 
 
 def section_order_violations(
-    lines: List[str],
+    lines: list[str],
     context: str,
-    schema: Optional[dict] = None,
-) -> List[str]:
+    schema: dict | None = None,
+) -> list[str]:
     """Return section-order violations."""
-    issues: List[str] = []
+    issues: list[str] = []
     policy = schema or {}
     resolved_context = context_spec(policy, context) if isinstance(policy, dict) else None
     if resolved_context is None:
@@ -83,17 +80,17 @@ def section_order_violations(
 
 
 def section_repeat_violations(
-    lines: List[str],
+    lines: list[str],
     context: str = 'other',
-    schema: Optional[dict] = None,
-) -> List[str]:
+    schema: dict | None = None,
+) -> list[str]:
     """Return repeated-section violations."""
-    issues: List[str] = []
+    issues: list[str] = []
     policy = schema or {}
     resolved_context = context_spec(policy, context) if isinstance(policy, dict) else None
     order = resolved_context.get('order', []) if isinstance(resolved_context, dict) else []
     aliases = policy.get('aliases', {}) if isinstance(policy, dict) else {}
-    seen: Dict[str, int] = {}
+    seen: dict[str, int] = {}
     for name, _, _ in extract_sections(lines):
         canonical = normalize_section_name(name, context=context, order=order, aliases=aliases)
         seen[canonical] = seen.get(canonical, 0) + 1
@@ -111,7 +108,7 @@ def section_repeat_violations(
 def _allows_import_bound_main_section(
     name: str,
     *,
-    tree: Optional[ast.Module],
+    tree: ast.Module | None,
     context: str,
 ) -> bool:
     if name != 'Main' or tree is None:

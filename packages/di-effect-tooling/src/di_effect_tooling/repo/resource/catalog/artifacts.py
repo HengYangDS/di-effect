@@ -10,9 +10,6 @@ Boundary: payload shaping only; pack discovery and validation live elsewhere.
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_document
 from di_effect_stdlib.config.loaders.formats.json.load import load_optional_json_mapping
@@ -29,7 +26,7 @@ def render_catalog_payload(payload: dict) -> str:
     return dump_json_document(payload, indent=2, sort_keys=True) + '\n'
 
 
-def load_generated_at(path: Path) -> Optional[str]:
+def load_generated_at(path: Path) -> str | None:
     """Load the generated_at timestamp from one JSON file."""
     try:
         data = load_optional_json_mapping(path, encoding='utf-8')
@@ -40,7 +37,7 @@ def load_generated_at(path: Path) -> Optional[str]:
 
 
 def build_resource_registry_payload(
-    entries: List[dict],
+    entries: list[dict],
     *,
     generated_at: str,
     schema_version: int,
@@ -54,8 +51,8 @@ def build_resource_registry_payload(
 
 
 def build_resource_lock_payload(
-    entries: List[dict],
-    pack_versions: Dict[str, str],
+    entries: list[dict],
+    pack_versions: dict[str, str],
     *,
     release: str,
     generated_at: str,
@@ -76,16 +73,16 @@ def build_resource_lock_payload(
 
 def build_pack_sources_payload(
     packs_root: Path,
-    packs: List[PackSpec],
+    packs: list[PackSpec],
     root: Path,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Build the sources payload for the lock file."""
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'packs_root': format_path(packs_root, root),
     }
-    entries: List[Dict[str, object]] = []
+    entries: list[dict[str, object]] = []
     for pack in packs:
-        entry: Dict[str, object] = {
+        entry: dict[str, object] = {
             'pack': pack.name,
             'root': format_path(pack.root_path, root),
             'manifest': format_path(pack.manifest_path, root),

@@ -9,10 +9,6 @@ Boundary: No orchestration or lifecycle management beyond the adapter surface.
 # Imports
 # ============================================================================
 
-from typing import Optional
-from typing import Tuple
-from typing import Type
-
 from di_effect_adapters.database.resource_pool import ResourcePool
 from di_effect_adapters.integrations.dependencies import adapter_optional_dependency
 from di_effect_adapters.integrations.registry import DEPENDENCY_MYSQL
@@ -34,11 +30,11 @@ _MYSQL = adapter_optional_dependency(DEPENDENCY_MYSQL)
 def create_mysql_connection(
     host: str,
     *,
-    user: Optional[str] = None,
-    password: Optional[str] = None,
-    database: Optional[str] = None,
+    user: str | None = None,
+    password: str | None = None,
+    database: str | None = None,
     port: int = 3306,
-    module: Optional[object] = None,
+    module: object | None = None,
     **kwargs: object,
 ) -> object:
     """Create a MySQL connection using PyMySQL."""
@@ -63,8 +59,8 @@ def create_mysql_connection(
 
 def mysql_connection_error_types(
     *,
-    module: Optional[object] = None,
-) -> Tuple[Type[BaseException], ...]:
+    module: object | None = None,
+) -> tuple[type[BaseException], ...]:
     """Return provider-native MySQL connection exception types."""
     driver = module or _MYSQL.require('mysql')
     error_type = getattr(driver, 'MySQLError', None)
@@ -76,13 +72,13 @@ def mysql_connection_error_types(
 def create_mysql_pool(
     host: str,
     *,
-    user: Optional[str] = None,
-    password: Optional[str] = None,
-    database: Optional[str] = None,
+    user: str | None = None,
+    password: str | None = None,
+    database: str | None = None,
     port: int = 3306,
     max_size: int = 5,
-    keepalive_s: Optional[float] = None,
-    module: Optional[object] = None,
+    keepalive_s: float | None = None,
+    module: object | None = None,
     **kwargs: object,
 ) -> ResourcePool:
     """Create a simple MySQL connection pool."""

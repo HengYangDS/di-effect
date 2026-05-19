@@ -10,9 +10,6 @@ Boundary: topology mismatch detection only; canonical project metadata compariso
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Set
 
 from di_effect_tooling.repo.package.policy.topology.loading import PackageTopologyPolicy
 
@@ -22,11 +19,11 @@ from di_effect_tooling.repo.package.policy.topology.loading import PackageTopolo
 
 
 def topology_metadata_mismatches(
-    packages: Dict[str, Path],
+    packages: dict[str, Path],
     topology_policy: PackageTopologyPolicy,
-) -> List[str]:
+) -> list[str]:
     """Return package topology mismatches against tracked package records."""
-    mismatches: List[str] = []
+    mismatches: list[str] = []
     actual_names = set(packages.keys())
     topology_by_name = topology_policy.by_name
     topology_names = set(topology_by_name)
@@ -48,9 +45,9 @@ def topology_metadata_mismatches(
 
 
 def _append_topology_presence_mismatches(
-    mismatches: List[str],
-    actual_names: Set[str],
-    topology_names: Set[str],
+    mismatches: list[str],
+    actual_names: set[str],
+    topology_names: set[str],
 ) -> None:
     for name in sorted(actual_names - topology_names):
         mismatches.append(f'{name}: missing package topology row')
@@ -59,7 +56,7 @@ def _append_topology_presence_mismatches(
 
 
 def _append_canonical_package_mismatches(
-    mismatches: List[str],
+    mismatches: list[str],
     *,
     topology_policy: PackageTopologyPolicy,
     canonical_package: str,
@@ -75,7 +72,7 @@ def _append_canonical_package_mismatches(
 
 
 def _append_fold_target_mismatches(
-    mismatches: List[str],
+    mismatches: list[str],
     *,
     topology_policy: PackageTopologyPolicy,
 ) -> None:

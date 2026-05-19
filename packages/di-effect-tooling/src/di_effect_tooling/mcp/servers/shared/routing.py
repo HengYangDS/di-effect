@@ -11,9 +11,8 @@ Boundary: process routing only; callback runtime and checkout drift checks live 
 
 import os
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional
-from typing import Sequence
 
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
@@ -25,7 +24,7 @@ from di_effect_tooling.repo.runtime.paths.root import resolve_repo_root
 # ============================================================================
 
 
-def parse_repo_root_option(argv: Sequence[str]) -> Optional[str]:
+def parse_repo_root_option(argv: Sequence[str]) -> str | None:
     """Return the explicit ``--root`` value from one argv payload when present."""
     args = [str(item or '').strip() for item in argv]
     for index, arg in enumerate(args):
@@ -47,10 +46,10 @@ def route_module_current_checkout(
     module_file: Path,
     *,
     active_root_env: str,
-    explicit_root: Optional[str] = None,
-    argv: Optional[Sequence[str]] = None,
-    cwd: Optional[Path] = None,
-) -> Optional[int]:
+    explicit_root: str | None = None,
+    argv: Sequence[str] | None = None,
+    cwd: Path | None = None,
+) -> int | None:
     """Route one server-module invocation onto the correct checkout when needed."""
     module_root = resolve_repo_root(module_file)
     repo_root = _resolve_module_entrypoint_repo_root(
@@ -81,9 +80,9 @@ def route_callback_current_checkout(
     module_file: Path,
     *,
     active_root_env: str,
-    explicit_root: Optional[str] = None,
-    argv: Optional[Sequence[str]] = None,
-    cwd: Optional[Path] = None,
+    explicit_root: str | None = None,
+    argv: Sequence[str] | None = None,
+    cwd: Path | None = None,
 ) -> None:
     """Re-exec one imported server app onto the target checkout before callback dispatch."""
     reroute_exit = route_module_current_checkout(
@@ -106,8 +105,8 @@ def route_callback_current_checkout(
 def _resolve_module_entrypoint_repo_root(
     module_root: Path,
     *,
-    explicit_root: Optional[str] = None,
-    cwd: Optional[Path] = None,
+    explicit_root: str | None = None,
+    cwd: Path | None = None,
 ) -> Path:
     if explicit_root:
         candidate = resolve_repo_root(Path(explicit_root))
@@ -124,8 +123,8 @@ def _run_current_checkout_module(
     repo_root: Path,
     *,
     active_root_env: str,
-    argv: Optional[Sequence[str]] = None,
-    cwd: Optional[Path] = None,
+    argv: Sequence[str] | None = None,
+    cwd: Path | None = None,
 ) -> int:
     env = apply_pythonpath(root=repo_root)
     env[active_root_env] = str(repo_root)

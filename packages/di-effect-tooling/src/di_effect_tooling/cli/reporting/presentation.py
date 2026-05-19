@@ -10,11 +10,8 @@ Boundary: Pure formatting only; no stream writes, logging config, or CLI parsing
 # ============================================================================
 
 import json
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Iterable
+from collections.abc import Sequence
 from typing import cast
 
 from di_effect_core.serde.core import safe_encode
@@ -23,10 +20,15 @@ from di_effect_core.serde.core import safe_encode
 # Types and Constants
 # ============================================================================
 
-_DEFAULT_INDENT = 2
 _REPORT_RULE_CHAR = '='
 _EMPTY_VALUE = '-'
 _ROW_ITEM_SIZE = 2
+
+# ============================================================================
+# Definition Support
+# ============================================================================
+
+_DEFAULT_INDENT = 2
 
 # ============================================================================
 # Public API
@@ -47,7 +49,7 @@ def humanize_value(value: object) -> str:
     return json.dumps(encoded, ensure_ascii=True, sort_keys=True)
 
 
-def render_rows(rows: Sequence[Tuple[str, object]], *, indent: int = _DEFAULT_INDENT) -> str:
+def render_rows(rows: Sequence[tuple[str, object]], *, indent: int = _DEFAULT_INDENT) -> str:
     """Render aligned key/value rows."""
     active = [(str(label), humanize_value(value)) for label, value in rows]
     if not active:
@@ -55,7 +57,7 @@ def render_rows(rows: Sequence[Tuple[str, object]], *, indent: int = _DEFAULT_IN
     width = max(len(label) for label, _value in active)
     prefix = ' ' * indent
     continuation = ' ' * (indent + width + 3)
-    lines: List[str] = []
+    lines: list[str] = []
     for label, value in active:
         parts = _split_lines(value)
         lines.append(f'{prefix}{label.ljust(width)} : {parts[0]}')
@@ -68,7 +70,7 @@ def render_bullets(items: Sequence[str], *, indent: int = _DEFAULT_INDENT) -> st
     """Render bullet items with continuation alignment."""
     prefix = ' ' * indent
     continuation = ' ' * (indent + 2)
-    lines: List[str] = []
+    lines: list[str] = []
     for item in items:
         parts = _split_lines(str(item).strip())
         if not parts or (len(parts) == 1 and not parts[0]):
@@ -82,12 +84,12 @@ def render_bullets(items: Sequence[str], *, indent: int = _DEFAULT_INDENT) -> st
 def section_payload(
     title: str,
     *,
-    rows: Sequence[Tuple[str, object]] = (),
+    rows: Sequence[tuple[str, object]] = (),
     bullets: Sequence[str] = (),
     body: Sequence[str] = (),
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Build one JSON-friendly report section payload."""
-    payload: Dict[str, object] = {'title': str(title)}
+    payload: dict[str, object] = {'title': str(title)}
     encoded_rows = _encode_payload_rows(rows)
     encoded_body = _encode_payload_lines(body)
     encoded_bullets = _encode_payload_lines(bullets)
@@ -103,7 +105,7 @@ def section_payload(
 def render_section(
     title: str,
     *,
-    rows: Sequence[Tuple[str, object]] = (),
+    rows: Sequence[tuple[str, object]] = (),
     bullets: Sequence[str] = (),
     body: Sequence[str] = (),
 ) -> str:
@@ -118,7 +120,7 @@ def render_section(
     return '\n'.join(chunks)
 
 
-def render_section_payload(section: Dict[str, object]) -> str:
+def render_section_payload(section: dict[str, object]) -> str:
     """Render one structured section payload as human-facing text."""
     return render_section(
         str(section.get('title') or ''),
@@ -145,7 +147,7 @@ def render_report(title: str, sections: Sequence[str], *, summary: str = '') -> 
 
 def render_report_payload(
     title: str,
-    sections: Sequence[Dict[str, object]],
+    sections: Sequence[dict[str, object]],
     *,
     summary: str = '',
 ) -> str:
@@ -162,8 +164,8 @@ def render_report_payload(
 # ============================================================================
 
 
-def _encode_payload_rows(rows: Sequence[Tuple[str, object]]) -> List[Dict[str, object]]:
-    encoded: List[Dict[str, object]] = []
+def _encode_payload_rows(rows: Sequence[tuple[str, object]]) -> list[dict[str, object]]:
+    encoded: list[dict[str, object]] = []
     for label, value in rows:
         encoded.append(
             {
@@ -174,21 +176,21 @@ def _encode_payload_rows(rows: Sequence[Tuple[str, object]]) -> List[Dict[str, o
     return encoded
 
 
-def _encode_payload_lines(values: Sequence[str]) -> List[str]:
+def _encode_payload_lines(values: Sequence[str]) -> list[str]:
     return [str(value) for value in values]
 
 
-def _decode_payload_rows(value: object) -> List[Tuple[str, object]]:
+def _decode_payload_rows(value: object) -> list[tuple[str, object]]:
     if value is None:
         return []
     if isinstance(value, str):
         return []
     if not isinstance(value, Iterable):
         return []
-    decoded: List[Tuple[str, object]] = []
+    decoded: list[tuple[str, object]] = []
     for item in value:
         if isinstance(item, dict):
-            row = cast(Dict[str, object], item)
+            row = cast(dict[str, object], item)
             decoded.append((str(row.get('label') or ''), row.get('value')))
             continue
         if isinstance(item, (list, tuple)) and len(item) == _ROW_ITEM_SIZE:
@@ -196,7 +198,7 @@ def _decode_payload_rows(value: object) -> List[Tuple[str, object]]:
     return decoded
 
 
-def _decode_payload_lines(value: object) -> List[str]:
+def _decode_payload_lines(value: object) -> list[str]:
     if value is None:
         return []
     if isinstance(value, str):
@@ -207,7 +209,7 @@ def _decode_payload_lines(value: object) -> List[str]:
 
 
 def _render_body(lines: Sequence[str], *, indent: int = _DEFAULT_INDENT) -> str:
-    rendered: List[str] = []
+    rendered: list[str] = []
     prefix = ' ' * indent
     for value in lines:
         parts = _split_lines(str(value).strip())
@@ -218,7 +220,7 @@ def _render_body(lines: Sequence[str], *, indent: int = _DEFAULT_INDENT) -> str:
     return '\n'.join(rendered)
 
 
-def _split_lines(value: str) -> List[str]:
+def _split_lines(value: str) -> list[str]:
     parts = list(_iter_lines(value))
     if parts:
         return parts

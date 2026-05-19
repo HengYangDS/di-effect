@@ -4,10 +4,9 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
 from typing import Any
-from typing import Mapping
-from typing import Optional
 from typing import cast
 
 from di_effect_tooling.repo.transition_packs.profile_flow.mutation.preflight import (
@@ -87,8 +86,8 @@ def _ready_gate_kwargs() -> Mapping[str, object]:
 
 def _preflight(
     *,
-    plan_payload: Optional[Mapping[str, object]] = None,
-    execution: Optional[Mapping[str, object]] = None,
+    plan_payload: Mapping[str, object] | None = None,
+    execution: Mapping[str, object] | None = None,
     **gate_overrides: object,
 ) -> JsonPayload:
     gate_kwargs = dict(_ready_gate_kwargs())

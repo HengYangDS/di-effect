@@ -11,11 +11,6 @@ Boundary: Read repository paths only; no command execution or filesystem mutatio
 
 from copy import deepcopy
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Set
-from typing import Tuple
 
 from di_effect_tooling.runtime.shape import mapping_or_empty
 from di_effect_tooling.runtime.shape import string_sequence
@@ -134,23 +129,23 @@ DEFAULT_GITLAB_PIPELINE_FILES = (
 # ============================================================================
 
 
-def list_workflow_style_targets(root: Path) -> List[Path]:
+def list_workflow_style_targets(root: Path) -> list[Path]:
     """List repo-relative GitHub workflow files for style and audit checks."""
     workflows_dir = root / '.github' / 'workflows'
     if not workflows_dir.exists():
         return []
-    seen: Set[str] = set()
-    targets: List[Path] = []
+    seen: set[str] = set()
+    targets: list[Path] = []
     for pattern in ('*.yml', '*.yaml'):
         for path in workflows_dir.glob(pattern):
             _append_repo_relative_target(targets, seen, root=root, path=path)
     return sorted(targets)
 
 
-def list_shell_style_targets(root: Path) -> List[Path]:
+def list_shell_style_targets(root: Path) -> list[Path]:
     """List repo-relative shell-script targets for style and audit checks."""
-    seen: Set[str] = set()
-    targets: List[Path] = []
+    seen: set[str] = set()
+    targets: list[Path] = []
     for base in (root / 'tools',):
         if not base.exists():
             continue
@@ -168,28 +163,28 @@ def list_shell_style_targets(root: Path) -> List[Path]:
     return sorted(targets)
 
 
-def list_dockerfile_style_targets(root: Path) -> List[Path]:
+def list_dockerfile_style_targets(root: Path) -> list[Path]:
     """List repo-relative Dockerfile targets for style and audit checks."""
     tools_dir = root / 'tools'
     if not tools_dir.exists():
         return []
-    seen: Set[str] = set()
-    targets: List[Path] = []
+    seen: set[str] = set()
+    targets: list[Path] = []
     for path in tools_dir.rglob('Dockerfile*'):
         _append_repo_relative_target(targets, seen, root=root, path=path)
     return sorted(targets)
 
 
-def list_gitlab_ci_targets(root: Path) -> List[Path]:
+def list_gitlab_ci_targets(root: Path) -> list[Path]:
     """List repo-relative GitLab CI pipeline targets that exist."""
-    targets: List[Path] = []
+    targets: list[Path] = []
     for rel in DEFAULT_GITLAB_PIPELINE_FILES:
         if (root / rel).exists():
             targets.append(rel)
     return targets
 
 
-def selector_targets(root: Path, selector: str) -> List[Path]:
+def selector_targets(root: Path, selector: str) -> list[Path]:
     """Return targets for one external-tool selector token."""
     if selector == 'workflow':
         return list_workflow_style_targets(root)
@@ -202,12 +197,12 @@ def selector_targets(root: Path, selector: str) -> List[Path]:
     return []
 
 
-def external_quality_tool_names() -> Tuple[str, ...]:
+def external_quality_tool_names() -> tuple[str, ...]:
     """Return stable external-quality tool names in canonical order."""
     return tuple(str(item['name']) for item in QUALITY_EXTERNAL_TOOL_CATALOG)
 
 
-def external_quality_tool_definition(name: str) -> Dict[str, object]:
+def external_quality_tool_definition(name: str) -> dict[str, object]:
     """Return one external-quality tool definition by name."""
     normalized = str(name or '').strip().lower()
     for item in QUALITY_EXTERNAL_TOOL_CATALOG:
@@ -216,13 +211,13 @@ def external_quality_tool_definition(name: str) -> Dict[str, object]:
     return {}
 
 
-def external_quality_tool_catalog(root: Optional[Path] = None) -> List[Dict[str, object]]:
+def external_quality_tool_catalog(root: Path | None = None) -> list[dict[str, object]]:
     """Return external-quality tool metadata with optional target enrichment."""
-    rows: List[Dict[str, object]] = []
+    rows: list[dict[str, object]] = []
     for item in QUALITY_EXTERNAL_TOOL_CATALOG:
         item_map = mapping_or_empty(item)
         target_selector = str(item_map.get('target_selector') or '')
-        row: Dict[str, object] = {
+        row: dict[str, object] = {
             'name': str(item_map.get('name') or ''),
             'category': str(item_map.get('category') or ''),
             'target_kind': str(item_map.get('target_kind') or ''),
@@ -246,8 +241,8 @@ def external_quality_tool_catalog(root: Optional[Path] = None) -> List[Dict[str,
 
 
 def _append_repo_relative_target(
-    targets: List[Path],
-    seen: Set[str],
+    targets: list[Path],
+    seen: set[str],
     *,
     root: Path,
     path: Path,

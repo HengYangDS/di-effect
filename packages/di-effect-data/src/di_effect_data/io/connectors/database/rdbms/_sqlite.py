@@ -10,9 +10,8 @@ Boundary: No SQLAlchemy executor resolution.
 # ============================================================================
 
 import sqlite3
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 from di_effect_adapters.database.sql.builders.statements import build_create_table_sql
 from di_effect_adapters.database.sql.builders.statements import build_drop_table_sql
@@ -35,8 +34,8 @@ from di_effect_data.io.connectors.tabular.sqlite import sqlite_type
 def _read_sqlite_rows(
     database: str,
     *,
-    table: Optional[str],
-    sql_path: Optional[str],
+    table: str | None,
+    sql_path: str | None,
     params: Mapping[str, object],
     mode: str,
 ) -> object:

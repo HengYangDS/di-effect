@@ -10,9 +10,8 @@ Boundary: No public API surface.
 # ============================================================================
 
 import contextvars
+from collections.abc import Mapping
 from typing import TYPE_CHECKING
-from typing import Mapping
-from typing import Tuple
 from typing import cast
 
 from di_effect_core.exceptions.resolution.cycle import DependencyCycleError
@@ -37,14 +36,16 @@ if TYPE_CHECKING:
 # Types and Constants
 # ============================================================================
 
-_EMPTY_RESOLUTION_STACK = cast(Tuple[DepKey, ...], ())
+_EMPTY_RESOLUTION_STACK = cast(tuple[DepKey, ...], ())
 # Resolution stack tracks dependency resolution order (tuple for order preservation)
-RESOLUTION_STACK_VAR = contextvars.ContextVar(
+RESOLUTION_STACK_VAR: contextvars.ContextVar[tuple[DepKey, ...]] = contextvars.ContextVar(
     '_resolution_stack',
     default=_EMPTY_RESOLUTION_STACK,
-)  # type: contextvars.ContextVar[Tuple[DepKey, ...]]
+)
 # Resolution set provides O(1) cycle detection (frozenset for fast membership testing)
-RESOLUTION_SET_VAR = contextvars.ContextVar('_resolution_set', default=frozenset())  # type: contextvars.ContextVar[frozenset]
+RESOLUTION_SET_VAR: contextvars.ContextVar[frozenset] = contextvars.ContextVar(
+    '_resolution_set', default=frozenset()
+)
 # Resolution max depth tracking for metrics (0 means unset)
 RESOLUTION_MAX_DEPTH_VAR = contextvars.ContextVar('_resolution_max_depth', default=0)  # type: contextvars.ContextVar[int]
 
@@ -110,9 +111,9 @@ def comp_key(
 
 def cache_stats(
     injector: 'InjectorContext',
-    dep_items: Tuple[Tuple[str, object], ...],
+    dep_items: tuple[tuple[str, object], ...],
     overrides: Mapping[str, object],
-) -> Tuple[int, int, int]:
+) -> tuple[int, int, int]:
     """Build cache stats."""
     cache_hits = 0
     cache_misses = 0

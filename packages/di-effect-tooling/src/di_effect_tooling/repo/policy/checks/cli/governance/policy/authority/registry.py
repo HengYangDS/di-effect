@@ -4,9 +4,8 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from typing import Any
-from typing import Callable
-from typing import Optional
 
 from di_effect_tooling.cli.reporting.checks.command_lifecycle import parsed_check_main
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
@@ -36,7 +35,7 @@ def _run_policy_registry_check(args: object) -> int:
     return _run(cli_args.path)
 
 
-def _optional_single_path(value: object) -> Optional[str]:
+def _optional_single_path(value: object) -> str | None:
     paths = tuple(value) if isinstance(value, tuple) else (value,)
     if not paths:
         return None
@@ -50,13 +49,13 @@ def _bootstrap_paths() -> None:
     apply_sys_path(repo_root())
 
 
-def _load_policy_registry_loader() -> Callable[[Optional[str]], Any]:
+def _load_policy_registry_loader() -> Callable[[str | None], Any]:
     from di_effect_data.metadata.registry.defaults import load_policy_registry
 
     return load_policy_registry
 
 
-def _run(path: Optional[str]) -> int:
+def _run(path: str | None) -> int:
     _bootstrap_paths()
     try:
         load_policy_registry = _load_policy_registry_loader()
@@ -82,7 +81,7 @@ def _run(path: Optional[str]) -> int:
 
 
 # ============================================================================
-# Module State
+# Main
 # ============================================================================
 
 main = parsed_check_main(

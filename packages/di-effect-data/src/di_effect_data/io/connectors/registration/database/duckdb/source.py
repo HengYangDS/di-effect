@@ -9,8 +9,7 @@ Boundary: No public registration API ownership.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 from di_effect_data.io.connectors.database.duckdb.source import read_duckdb_source
 from di_effect_data.io.runtime.handlers import SourceHandler
@@ -22,7 +21,7 @@ from di_effect_data.io.runtime.handlers import SourceHandler
 
 def build_duckdb_source_handler(
     *,
-    module: Optional[object] = None,
+    module: object | None = None,
 ) -> SourceHandler:
     """Build one DuckDB source handler."""
 

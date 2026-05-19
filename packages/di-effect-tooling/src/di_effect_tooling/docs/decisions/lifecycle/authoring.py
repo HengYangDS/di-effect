@@ -9,10 +9,8 @@ Boundary: workflow orchestration over public decision-record primitives; CLI bin
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 import di_effect_tooling.docs.decisions.records.codec as decision_record_model
 import di_effect_tooling.docs.quality.decisions.adr_metadata as adr_metadata_runtime
@@ -55,7 +53,7 @@ def run_supersede(args: object) -> int:
     root = repo_root()
     old_id = DECISION_RECORDS.normalize_record_id(str(getattr(args, 'record_id', '') or ''))
     new_id = DECISION_RECORDS.normalize_record_id(str(getattr(args, 'superseded_by', '') or ''))
-    findings: List[str] = []
+    findings: list[str] = []
     old_location = DECISION_RECORDS.locate_record(root, old_id)
     new_location = DECISION_RECORDS.locate_record(root, new_id)
     if old_location is None:
@@ -130,7 +128,7 @@ def run_supersede(args: object) -> int:
         )
     delete_updates = _delete_updates([old_location.path], skip_paths=[archive_path])
     artifact_updates = []
-    artifact_findings: List[str] = []
+    artifact_findings: list[str] = []
     if bool(getattr(args, 'refresh_derived', True)):
         artifact_updates, artifact_findings = plan_decision_artifact_updates(
             root=root,
@@ -198,7 +196,7 @@ def run_archive(args: object) -> int:
         return emit_findings('Decision archive', [f'archive: unknown decision record: {record_id}'])
     text = DECISION_RECORDS.read_record_text(location)
     fields = DECISION_RECORDS.metadata_fields(text)
-    findings: List[str] = []
+    findings: list[str] = []
     if location.folder == 'archive':
         return emit_findings(
             'Decision archive',
@@ -221,7 +219,7 @@ def run_archive(args: object) -> int:
         )
     delete_updates = _delete_updates([location.path], skip_paths=[archive_path])
     artifact_updates = []
-    artifact_findings: List[str] = []
+    artifact_findings: list[str] = []
     if bool(getattr(args, 'refresh_derived', True)):
         artifact_updates, artifact_findings = plan_decision_artifact_updates(
             root=root,
@@ -313,9 +311,9 @@ def _delete_updates(
     paths: Sequence[Path],
     *,
     skip_paths: Sequence[Path] = (),
-) -> List[TextDelete]:
+) -> list[TextDelete]:
     skip = {path.resolve() for path in skip_paths}
-    deletes: List[TextDelete] = []
+    deletes: list[TextDelete] = []
     for path in paths:
         if path.resolve() in skip:
             continue
@@ -333,7 +331,7 @@ def _required_arg(
     attr: str,
     option: str,
     label: str,
-    findings: List[str],
+    findings: list[str],
 ) -> str:
     value = str(getattr(args, attr, '') or '').strip()
     if not value:
@@ -342,7 +340,7 @@ def _required_arg(
 
 
 def _validated_record_location(
-    location: Optional[decision_record_model.DecisionRecordLocation],
+    location: decision_record_model.DecisionRecordLocation | None,
     label: str,
 ) -> decision_record_model.DecisionRecordLocation:
     if location is None:
@@ -356,8 +354,8 @@ def _supersede_shape_findings(
     old_location: decision_record_model.DecisionRecordLocation,
     new_id: str,
     new_location: decision_record_model.DecisionRecordLocation,
-) -> List[str]:
-    findings: List[str] = []
+) -> list[str]:
+    findings: list[str] = []
     if old_id == new_id:
         findings.append('supersede: old and replacement record must differ')
     if old_location.kind != new_location.kind:

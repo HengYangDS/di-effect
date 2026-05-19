@@ -9,9 +9,8 @@ Boundary: No identity provider integration.
 # Imports
 # ============================================================================
 
-from typing import Iterable
-from typing import Mapping
-from typing import Optional
+from collections.abc import Iterable
+from collections.abc import Mapping
 from typing import cast
 
 from di_effect_core.constants import DEFAULT_ENCODING
@@ -57,7 +56,7 @@ def encode_jwt(payload: Mapping[str, object], secret: str, algorithm: str = 'HS2
 
 
 def decode_jwt(
-    token: str, secret: str, algorithms: Optional[Iterable[str]] = None
+    token: str, secret: str, algorithms: Iterable[str] | None = None
 ) -> Mapping[str, object]:
     """Decode a JWT (requires pyjwt)."""
     jwt = require_optional(_JWT, feature='decode_jwt', label=DEPENDENCY_PYJWT)

@@ -9,9 +9,8 @@ Boundary: does not run schedulers and is not a general external call surface.
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Mapping
-from typing import Optional
+from collections.abc import Callable
+from collections.abc import Mapping
 from typing import cast
 
 from di_effect_data.runtime.context import AdapterContext
@@ -19,7 +18,7 @@ from di_effect_orchestration.runtime.compiled.plan import CompiledOrchestrationT
 from di_effect_orchestration.runtime.compiled.source import CompiledOrchestrationSource
 
 # ============================================================================
-# Types and Constants
+# Definition Support
 # ============================================================================
 
 _StepExporter = Callable[[Mapping[str, object]], Mapping[str, object]]
@@ -31,8 +30,8 @@ _StepExporter = Callable[[Mapping[str, object]], Mapping[str, object]]
 
 def derive_run_id(
     metadata: Mapping[str, object],
-    context: Optional[AdapterContext],
-) -> Optional[str]:
+    context: AdapterContext | None,
+) -> str | None:
     """Derive a deterministic run identifier from metadata/context."""
     if context is not None and context.run_id:
         return context.run_id
@@ -48,8 +47,8 @@ def derive_run_id(
 def build_export_payload(
     source: CompiledOrchestrationSource,
     *,
-    step_exporter: Optional[_StepExporter] = None,
-    pipeline_policy: Optional[Mapping[str, object]] = None,
+    step_exporter: _StepExporter | None = None,
+    pipeline_policy: Mapping[str, object] | None = None,
 ) -> Mapping[str, object]:
     """Build a deterministic export payload from one compiled orchestration source."""
     if not isinstance(source, CompiledOrchestrationSource):

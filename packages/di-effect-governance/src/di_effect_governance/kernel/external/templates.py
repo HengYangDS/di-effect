@@ -9,8 +9,8 @@ Boundary: static JSON projection only; no profile loading, filesystem writes, pr
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Tuple
+from collections.abc import Mapping
+from typing import cast
 
 # ============================================================================
 # Types and Constants
@@ -20,7 +20,6 @@ EXTERNAL_GOVERNANCE_TEMPLATE_SCHEMA_VERSION = 'di-effect.external-governance.tem
 EXTERNAL_GOVERNANCE_AGENTIC_CONTEXT_SCHEMA_VERSION = (
     'di-effect.external-governance.agentic-context.v1'
 )
-
 _DEFAULT_PROFILE_ID = 'external-project'
 _DEFAULT_REPO_KIND = 'python'
 _DEFAULT_ROOT_REFS = ('.',)
@@ -109,7 +108,7 @@ def build_external_governance_profile_template(
 
 def external_governance_template_summary_lines(
     payload: Mapping[str, object],
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     """Return compact human-readable external template lines."""
     project = _mapping(payload.get('project'))
     subjects = _mapping(payload.get('subjects'))
@@ -187,7 +186,7 @@ def _summary_tokens(value: object) -> str:
     return ','.join(tokens)
 
 
-def _tokens(value: object) -> Tuple[str, ...]:
+def _tokens(value: object) -> tuple[str, ...]:
     if value in (None, ''):
         return ()
     if isinstance(value, (list, tuple)):
@@ -204,5 +203,5 @@ def _text(value: object) -> str:
 
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
-        return value
+        return cast(Mapping[str, object], value)
     return {}

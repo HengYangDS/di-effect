@@ -11,19 +11,17 @@ Boundary: local filesystem plus optional pyan import only; terminal output belon
 
 import importlib
 import logging
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Iterator
+from collections.abc import Mapping
+from collections.abc import Sequence
 from contextlib import contextmanager
 from fnmatch import fnmatch
 from pathlib import Path
-from typing import Callable
-from typing import Iterable
-from typing import Iterator
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
+from typing import Protocol
 from typing import cast
 
-from typing_extensions import Protocol
 from typing_extensions import TypedDict
 
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
@@ -40,8 +38,6 @@ class _CallGraphArtifact(TypedDict):
     file_count: int
 
 
-_PYAN_LOGGER_NAMES = ('pyan', 'pyan.analyzer', 'pyan.visgraph', 'pyan.writers')
-
 # ============================================================================
 # Public API
 # ============================================================================
@@ -51,9 +47,9 @@ def collect_python_files(
     paths: Iterable[Path],
     *,
     exclude_patterns: Sequence[str],
-) -> List[Path]:
+) -> list[Path]:
     """Collect Python files for pyan analysis."""
-    files: List[Path] = []
+    files: list[Path] = []
     for path in paths:
         if path.is_file() and path.suffix == '.py':
             if _should_skip_parts(path) or _matches_exclude(
@@ -128,10 +124,10 @@ class _PyanNode(Protocol):
 
 
 class _PyanAnalyzer(Protocol):
-    name_stack: List[str]
+    name_stack: list[str]
     scopes: Mapping[str, object]
-    scope_stack: List[object]
-    context_stack: List[str]
+    scope_stack: list[object]
+    context_stack: list[str]
 
     def get_node_of_current_namespace(self) -> _PyanNode:
         """Return the node for the current namespace."""
@@ -185,11 +181,11 @@ def _quiet_pyan_logging() -> Iterator[None]:
             logger.setLevel(max(logger.getEffectiveLevel(), logging.WARNING))
         yield
     finally:
-        for logger, level in zip(loggers, previous_levels):
+        for logger, level in zip(loggers, previous_levels, strict=False):
             logger.setLevel(level)
 
 
-def _load_pyan() -> Optional[_PyanModule]:
+def _load_pyan() -> _PyanModule | None:
     try:
         pyan = importlib.import_module('pyan')
     except ImportError:
@@ -230,3 +226,10 @@ def _patch_pyan_inner_scopes(pyan_module: _PyanModule) -> None:
     executor.__enter__ = safe_enter
     executor.__exit__ = safe_exit
     executor._di_effect_patched = True
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+_PYAN_LOGGER_NAMES = ('pyan', 'pyan.analyzer', 'pyan.visgraph', 'pyan.writers')

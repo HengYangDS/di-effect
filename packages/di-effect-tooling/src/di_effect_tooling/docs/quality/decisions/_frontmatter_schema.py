@@ -10,12 +10,9 @@ Boundary: frontmatter parsing and body/frontmatter mirror checks only.
 # ============================================================================
 
 import re
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Pattern
-from typing import Sequence
-from typing import Tuple
+from re import Pattern
 
 # ============================================================================
 # Types and Constants
@@ -68,15 +65,15 @@ def decision_frontmatter_findings(
     prefix: str,
     path: Path,
     text: str,
-    fields: Dict[str, str],
+    fields: dict[str, str],
     required_fields: Sequence[str],
     nonempty_fields: Sequence[str],
     allowed_fields: Sequence[str],
-) -> List[str]:
+) -> list[str]:
     """Return frontmatter schema findings for one primary decision record."""
     frontmatter = decision_frontmatter_fields(text)
     frontmatter_names = _frontmatter_field_names(text)
-    findings: List[str] = []
+    findings: list[str] = []
     findings.extend(
         _frontmatter_schema_findings(
             rel,
@@ -119,7 +116,7 @@ def decision_frontmatter_findings(
     return findings
 
 
-def decision_frontmatter_fields(text: str) -> Dict[str, str]:
+def decision_frontmatter_fields(text: str) -> dict[str, str]:
     """Return normalized top-level decision frontmatter scalar fields."""
     return {
         name.strip().lower(): _clean_frontmatter_scalar(value)
@@ -132,15 +129,15 @@ def decision_frontmatter_fields(text: str) -> Dict[str, str]:
 # ============================================================================
 
 
-def _frontmatter_field_names(text: str) -> Tuple[str, ...]:
+def _frontmatter_field_names(text: str) -> tuple[str, ...]:
     return tuple(name.strip() for name, _value in _frontmatter_entries(text))
 
 
-def _frontmatter_entries(text: str) -> List[Tuple[str, str]]:
+def _frontmatter_entries(text: str) -> list[tuple[str, str]]:
     lines = text.splitlines()
     if not lines or lines[0].strip() != '---':
         return []
-    entries: List[Tuple[str, str]] = []
+    entries: list[tuple[str, str]] = []
     for line in lines[1:]:
         if line.strip() == '---':
             break
@@ -164,14 +161,14 @@ def _clean_frontmatter_scalar(value: str) -> str:
 
 def _frontmatter_schema_findings(
     rel: str,
-    frontmatter: Dict[str, str],
+    frontmatter: dict[str, str],
     frontmatter_names: Sequence[str],
     *,
     required_fields: Sequence[str],
     nonempty_fields: Sequence[str],
     allowed_fields: Sequence[str],
-) -> List[str]:
-    findings: List[str] = []
+) -> list[str]:
+    findings: list[str] = []
     allowed_field_set = set(allowed_fields)
     for field in required_fields:
         if field in _FRONTMATTER_SPECIALIZED_FIELDS:
@@ -198,7 +195,7 @@ def _frontmatter_order_findings(
     *,
     required_fields: Sequence[str],
     allowed_fields: Sequence[str],
-) -> List[str]:
+) -> list[str]:
     observed = tuple(name.lower() for name in frontmatter_names)
     expected = tuple(allowed_fields)
     if set(required_fields) != set(allowed_fields):
@@ -215,7 +212,7 @@ def _frontmatter_order_findings(
     ]
 
 
-def _frontmatter_spacing_findings(rel: str, text: str) -> List[str]:
+def _frontmatter_spacing_findings(rel: str, text: str) -> list[str]:
     lines = text.splitlines()
     if not lines or lines[0].strip() != '---':
         return []
@@ -237,10 +234,10 @@ def _frontmatter_spacing_findings(rel: str, text: str) -> List[str]:
 
 def _frontmatter_status_findings(
     rel: str,
-    frontmatter: Dict[str, str],
-    fields: Dict[str, str],
+    frontmatter: dict[str, str],
+    fields: dict[str, str],
     required_fields: Sequence[str],
-) -> List[str]:
+) -> list[str]:
     if 'status' not in required_fields:
         return []
     declared_status = _normalize_status(frontmatter.get('status', ''))
@@ -256,10 +253,10 @@ def _frontmatter_status_findings(
 
 def _frontmatter_decision_date_findings(
     rel: str,
-    frontmatter: Dict[str, str],
-    fields: Dict[str, str],
+    frontmatter: dict[str, str],
+    fields: dict[str, str],
     required_fields: Sequence[str],
-) -> List[str]:
+) -> list[str]:
     if 'date' not in required_fields:
         return []
     frontmatter_date = frontmatter.get('date', '')
@@ -277,10 +274,10 @@ def _frontmatter_decision_date_findings(
 
 def _frontmatter_decision_version_findings(
     rel: str,
-    frontmatter: Dict[str, str],
-    fields: Dict[str, str],
+    frontmatter: dict[str, str],
+    fields: dict[str, str],
     required_fields: Sequence[str],
-) -> List[str]:
+) -> list[str]:
     if 'decision_version' not in required_fields:
         return []
     declared_version = frontmatter.get('decision_version', '')
@@ -296,10 +293,10 @@ def _frontmatter_decision_version_findings(
 
 def _frontmatter_decision_changed_findings(
     rel: str,
-    frontmatter: Dict[str, str],
-    fields: Dict[str, str],
+    frontmatter: dict[str, str],
+    fields: dict[str, str],
     required_fields: Sequence[str],
-) -> List[str]:
+) -> list[str]:
     if 'decision_changed' not in required_fields:
         return []
     frontmatter_changed = frontmatter.get('decision_changed', '')
@@ -315,10 +312,10 @@ def _frontmatter_decision_changed_findings(
 
 def _frontmatter_record_reviewed_findings(
     rel: str,
-    frontmatter: Dict[str, str],
-    fields: Dict[str, str],
+    frontmatter: dict[str, str],
+    fields: dict[str, str],
     required_fields: Sequence[str],
-) -> List[str]:
+) -> list[str]:
     if 'record_reviewed' not in required_fields:
         return []
     frontmatter_reviewed = frontmatter.get('record_reviewed', '')
@@ -335,10 +332,10 @@ def _frontmatter_record_reviewed_findings(
 def _frontmatter_supersession_findings(
     rel: str,
     prefix: str,
-    frontmatter: Dict[str, str],
-    fields: Dict[str, str],
-) -> List[str]:
-    findings: List[str] = []
+    frontmatter: dict[str, str],
+    fields: dict[str, str],
+) -> list[str]:
+    findings: list[str] = []
     for frontmatter_field, metadata_field in (
         ('supersedes', 'Supersedes'),
         ('superseded_by', 'Superseded By'),
@@ -353,13 +350,13 @@ def _frontmatter_supersession_findings(
     return findings
 
 
-def _frontmatter_deprecated_findings(rel: str, frontmatter: Dict[str, str]) -> List[str]:
+def _frontmatter_deprecated_findings(rel: str, frontmatter: dict[str, str]) -> list[str]:
     if 'updated' not in frontmatter:
         return []
     return [f'{rel}: frontmatter updated is deprecated; use decision_changed']
 
 
-def _canonical_record_ids(text: str, prefix: str) -> List[str]:
+def _canonical_record_ids(text: str, prefix: str) -> list[str]:
     return [f'{prefix}-{match.group(1)}' for match in _record_id_re(prefix).finditer(text)]
 
 

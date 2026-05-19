@@ -9,14 +9,9 @@ Boundary: pure task-report analysis only; no IO or mutation side effects.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Set
-from typing import Tuple
 
 from di_effect_cli.control_plane.core.identity import normalize_context_refs
 from di_effect_cli.control_plane.core.identity import normalize_task_ids
@@ -53,9 +48,9 @@ from .primitives import _valid_tokens
 
 def _blocked_dependency_task_ids(
     task: Mapping[str, Any],
-    tasks: Dict[str, Dict[str, Any]],
-) -> List[str]:
-    blocked: List[str] = []
+    tasks: dict[str, dict[str, Any]],
+) -> list[str]:
+    blocked: list[str] = []
     for dependency_id in normalize_task_ids(task.get('depends_on_task_ids')):
         dependency_task = tasks.get(dependency_id) or {}
         status = str(dependency_task.get('status') or 'missing').strip() or 'missing'
@@ -66,15 +61,15 @@ def _blocked_dependency_task_ids(
 
 
 def _build_task_reports(
-    tasks: Dict[str, Dict[str, Any]],
-    leases: Dict[str, Dict[str, Any]],
-    coordination: Dict[str, Any],
-    events: List[Dict[str, Any]],
-    heartbeats: List[Dict[str, Any]],
+    tasks: dict[str, dict[str, Any]],
+    leases: dict[str, dict[str, Any]],
+    coordination: dict[str, Any],
+    events: list[dict[str, Any]],
+    heartbeats: list[dict[str, Any]],
     *,
-    paths: Optional[object] = None,
-    task_executions: Optional[Dict[str, Dict[str, Any]]] = None,
-) -> Dict[str, Dict[str, Any]]:
+    paths: object | None = None,
+    task_executions: dict[str, dict[str, Any]] | None = None,
+) -> dict[str, dict[str, Any]]:
     reports = _seed_task_reports(
         tasks,
         leases,
@@ -92,26 +87,26 @@ def _build_task_reports(
     return reports
 
 
-def _coordination_tasks(coordination: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
+def _coordination_tasks(coordination: dict[str, Any]) -> dict[str, dict[str, Any]]:
     tasks = coordination.get('tasks') if isinstance(coordination, dict) else {}
     return tasks if isinstance(tasks, dict) else {}
 
 
 def _task_execution_map(
-    task_executions: Optional[Dict[str, Dict[str, Any]]],
-) -> Dict[str, Dict[str, Any]]:
+    task_executions: dict[str, dict[str, Any]] | None,
+) -> dict[str, dict[str, Any]]:
     return task_executions if isinstance(task_executions, dict) else {}
 
 
 def _seed_task_reports(
-    tasks: Dict[str, Dict[str, Any]],
-    leases: Dict[str, Dict[str, Any]],
+    tasks: dict[str, dict[str, Any]],
+    leases: dict[str, dict[str, Any]],
     *,
-    coordination_tasks: Dict[str, Dict[str, Any]],
-    execution_map: Dict[str, Dict[str, Any]],
-    paths: Optional[object],
-) -> Dict[str, Dict[str, Any]]:
-    reports: Dict[str, Dict[str, Any]] = {}
+    coordination_tasks: dict[str, dict[str, Any]],
+    execution_map: dict[str, dict[str, Any]],
+    paths: object | None,
+) -> dict[str, dict[str, Any]]:
+    reports: dict[str, dict[str, Any]] = {}
     root = getattr(paths, 'root', None)
     root = root if isinstance(root, Path) else None
     handoffs_dir = getattr(paths, 'handoffs_dir', None)
@@ -132,15 +127,15 @@ def _seed_task_reports(
 
 def _seed_task_report(
     task_id: str,
-    task: Dict[str, Any],
-    tasks: Dict[str, Dict[str, Any]],
-    lease: Dict[str, Any],
-    execution: Dict[str, Any],
-    coordination_report: Dict[str, Any],
+    task: dict[str, Any],
+    tasks: dict[str, dict[str, Any]],
+    lease: dict[str, Any],
+    execution: dict[str, Any],
+    coordination_report: dict[str, Any],
     *,
-    root: Optional[Path],
-    handoffs_dir: Optional[Path],
-) -> Dict[str, Any]:
+    root: Path | None,
+    handoffs_dir: Path | None,
+) -> dict[str, Any]:
     kernel = normalize_task_kernel_metadata_snapshot(task)
     continuity, transition_capsule, handoff_json_ref = _continuity_payload(
         task,
@@ -192,12 +187,12 @@ def _seed_task_report(
 
 
 def _continuity_payload(
-    task: Dict[str, Any],
-    execution: Dict[str, Any],
+    task: dict[str, Any],
+    execution: dict[str, Any],
     *,
-    root: Optional[Path],
-    handoffs_dir: Optional[Path],
-) -> Tuple[Optional[object], Dict[str, Any], str]:
+    root: Path | None,
+    handoffs_dir: Path | None,
+) -> tuple[object | None, dict[str, Any], str]:
     continuity = (
         resolve_task_continuity_snapshot(
             task,
@@ -221,7 +216,7 @@ def _continuity_payload(
     )
 
 
-def _transition_capsule(task: Dict[str, Any], execution: Dict[str, Any]) -> Dict[str, Any]:
+def _transition_capsule(task: dict[str, Any], execution: dict[str, Any]) -> dict[str, Any]:
     if isinstance(task.get('transition_capsule'), dict) and task.get('transition_capsule'):
         return resolve_transition_capsule_snapshot(task)
     if isinstance(execution.get('transition_capsule'), dict) and execution.get(
@@ -231,7 +226,7 @@ def _transition_capsule(task: Dict[str, Any], execution: Dict[str, Any]) -> Dict
     return {}
 
 
-def _lease_state(lease: Dict[str, Any]) -> Dict[str, Any]:
+def _lease_state(lease: dict[str, Any]) -> dict[str, Any]:
     stale = bool(lease.get('stale'))
     lease_agent_id = str(lease.get('agent') or '').strip() if not stale else ''
     force_override_reasons = collect_text_tokens(list(lease.get('force_override_reasons') or []))
@@ -244,7 +239,7 @@ def _lease_state(lease: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def _coordination_relation_fields(coordination_report: Dict[str, Any]) -> Dict[str, List[str]]:
+def _coordination_relation_fields(coordination_report: dict[str, Any]) -> dict[str, list[str]]:
     report = coordination_report if isinstance(coordination_report, dict) else {}
     return {
         'foreign_active_overlap_task_ids': normalize_task_ids(
@@ -257,16 +252,16 @@ def _coordination_relation_fields(coordination_report: Dict[str, Any]) -> Dict[s
     }
 
 
-def _link_task_relations(reports: Dict[str, Dict[str, Any]]) -> None:
+def _link_task_relations(reports: dict[str, dict[str, Any]]) -> None:
     for task_id, report in reports.items():
         _link_dependency_relations(reports, task_id, report)
         _link_conflict_relations(reports, task_id, report)
 
 
 def _link_dependency_relations(
-    reports: Dict[str, Dict[str, Any]],
+    reports: dict[str, dict[str, Any]],
     task_id: str,
-    report: Dict[str, Any],
+    report: dict[str, Any],
 ) -> None:
     for dependency_id in report['dependency_task_ids']:
         _link_task_pair(reports, task_id, dependency_id, 'dependency')
@@ -274,9 +269,9 @@ def _link_dependency_relations(
 
 
 def _link_conflict_relations(
-    reports: Dict[str, Dict[str, Any]],
+    reports: dict[str, dict[str, Any]],
     task_id: str,
-    report: Dict[str, Any],
+    report: dict[str, Any],
 ) -> None:
     for foreign_id in report['foreign_active_overlap_task_ids']:
         _link_bidirectional(reports, task_id, foreign_id, 'overlap')
@@ -286,14 +281,14 @@ def _link_conflict_relations(
         _link_bidirectional(reports, task_id, foreign_id, 'checkout')
 
 
-def _finalize_task_reports(reports: Dict[str, Dict[str, Any]]) -> None:
+def _finalize_task_reports(reports: dict[str, dict[str, Any]]) -> None:
     for report in reports.values():
         _finalize_task_report(report, reports)
 
 
 def _finalize_task_report(
-    report: Dict[str, Any],
-    reports: Dict[str, Dict[str, Any]],
+    report: dict[str, Any],
+    reports: dict[str, dict[str, Any]],
 ) -> None:
     reasons_by_task = report['reasons_by_task']
     plain_reasons = {
@@ -311,11 +306,11 @@ def _finalize_task_report(
 
 
 def _related_agent_ids(
-    report: Dict[str, Any],
-    plain_reasons: Dict[str, List[str]],
-    reports: Dict[str, Dict[str, Any]],
-) -> List[str]:
-    related_agents: Set[str] = set()
+    report: dict[str, Any],
+    plain_reasons: dict[str, list[str]],
+    reports: dict[str, dict[str, Any]],
+) -> list[str]:
+    related_agents: set[str] = set()
     for related_task_id in plain_reasons:
         related_task = reports.get(related_task_id) or {}
         related_agents.update(_valid_tokens(object_list(related_task.get('agent_ids'))))
@@ -327,12 +322,12 @@ def _related_agent_ids(
 
 
 def _link_common_values(
-    reports: Dict[str, Dict[str, Any]],
+    reports: dict[str, dict[str, Any]],
     *,
     field: str,
     reason: str,
 ) -> None:
-    index: Dict[str, List[str]] = {}
+    index: dict[str, list[str]] = {}
     for task_id, report in reports.items():
         for value in report.get(field) or []:
             token = str(value or '').strip()
@@ -350,8 +345,8 @@ def _link_common_values(
 
 
 def _link_note_relations(
-    reports: Dict[str, Dict[str, Any]],
-    events: List[Dict[str, Any]],
+    reports: dict[str, dict[str, Any]],
+    events: list[dict[str, Any]],
 ) -> None:
     for event in events:
         refs = normalize_context_refs(event_value(event, 'refs'))
@@ -370,8 +365,8 @@ def _link_note_relations(
 
 
 def _attach_last_activity(
-    reports: Dict[str, Dict[str, Any]],
-    events: List[Dict[str, Any]],
+    reports: dict[str, dict[str, Any]],
+    events: list[dict[str, Any]],
 ) -> None:
     for event in events:
         task_id = event_task_id(event)
@@ -397,8 +392,8 @@ def _attach_last_activity(
 
 
 def _attach_heartbeat_scope(
-    reports: Dict[str, Dict[str, Any]],
-    heartbeats: List[Dict[str, Any]],
+    reports: dict[str, dict[str, Any]],
+    heartbeats: list[dict[str, Any]],
 ) -> None:
     for heartbeat in heartbeats:
         agent_id = str(heartbeat.get('agent_id') or '').strip()
@@ -422,7 +417,7 @@ def _attach_heartbeat_scope(
 
 
 def _link_bidirectional(
-    reports: Dict[str, Dict[str, Any]],
+    reports: dict[str, dict[str, Any]],
     left_task_id: str,
     right_task_id: str,
     reason: str,
@@ -432,7 +427,7 @@ def _link_bidirectional(
 
 
 def _link_task_pair(
-    reports: Dict[str, Dict[str, Any]],
+    reports: dict[str, dict[str, Any]],
     left_task_id: str,
     right_task_id: str,
     reason: str,
@@ -449,10 +444,10 @@ def _link_task_pair(
 
 
 def _task_ids_for_note_refs(
-    reports: Dict[str, Dict[str, Any]],
-    refs: List[str],
-) -> List[str]:
-    task_ids: List[str] = []
+    reports: dict[str, dict[str, Any]],
+    refs: list[str],
+) -> list[str]:
+    task_ids: list[str] = []
     ref_set = set(refs)
     if not ref_set:
         return task_ids

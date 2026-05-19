@@ -10,9 +10,8 @@ Boundary: plan lowering only; no provider export, durable execution, proof execu
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
+from typing import cast
 
 from di_effect_contracts.repo.transitions.contract.build import build_transition_contract
 from di_effect_contracts.repo.transitions.runtime.artifacts import TransitionArtifact
@@ -33,8 +32,6 @@ from di_effect_orchestration.runtime.compiled.source import CompiledOrchestratio
 # Types and Constants
 # ============================================================================
 
-_DEFAULT_ORCHESTRATION_PACK_ID = 'orchestration-compiled-source'
-_DEFAULT_ORCHESTRATION_MODE = 'observe'
 _ORCHESTRATION_CONTRACT_ID = 'compiled-orchestration-source'
 _ORCHESTRATION_OWNER_SURFACE = (
     'packages/di-effect-orchestration/src/di_effect_orchestration/runtime/compilation.py'
@@ -59,6 +56,13 @@ _OPTIONAL_PROFILE_FIELDS = (
 )
 
 # ============================================================================
+# Definition Support
+# ============================================================================
+
+_DEFAULT_ORCHESTRATION_PACK_ID = 'orchestration-compiled-source'
+_DEFAULT_ORCHESTRATION_MODE = 'observe'
+
+# ============================================================================
 # Public API
 # ============================================================================
 
@@ -69,10 +73,10 @@ def build_orchestration_runtime_plan(
     mode: str = '',
     profile_id: str = '',
     pack_id: str = _DEFAULT_ORCHESTRATION_PACK_ID,
-    profile: Optional[TransitionProfile] = None,
-    pack_manifest: Optional[TransitionPackManifest] = None,
+    profile: TransitionProfile | None = None,
+    pack_manifest: TransitionPackManifest | None = None,
     proof_set_ids: object = None,
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> TransitionPlan:
     """Lower one compiled orchestration source into a transition runtime plan."""
     subject_ref = build_orchestration_subject_ref(source)
@@ -88,7 +92,7 @@ def build_orchestration_runtime_plan(
         verbs=['construct', 'verify'],
         inscription_refs=[ref for artifact in artifacts for ref in artifact.source_refs],
     )
-    merged_metadata = {
+    merged_metadata: dict[str, object] = {
         'orchestration.name': source.plan.name,
         'orchestration.order': source.plan.order,
         'orchestration.edges': source.plan.edges,
@@ -120,7 +124,7 @@ def build_orchestration_subject_ref(source: CompiledOrchestrationSource) -> str:
 
 def orchestration_transition_artifacts(
     source: CompiledOrchestrationSource,
-) -> Tuple[TransitionArtifact, ...]:
+) -> tuple[TransitionArtifact, ...]:
     """Return transition artifacts from the compiled orchestration IR payload."""
     ir_artifacts = source.plan.ir or {}
     subject_ref = build_orchestration_subject_ref(source)
@@ -142,10 +146,10 @@ def build_orchestration_pack_manifest(
     default_mode: str = _DEFAULT_ORCHESTRATION_MODE,
     proof_set_ids: object = None,
     evidence_sink_refs: object = None,
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> TransitionPackManifest:
     """Build the current LTS compiled orchestration capability pack manifest."""
-    merged_metadata = {
+    merged_metadata: dict[str, object] = {
         'capability.kind': 'orchestration',
         'runtime.scope': 'compile',
         'runtime.apply_closures': ('local-filesystem',),
@@ -199,7 +203,8 @@ def _artifact_from_cas(
 def _mapping_value(source: object, key: str) -> Mapping[str, object]:
     if not isinstance(source, Mapping):
         return {}
-    value = source.get(key)
+    mapping = cast(Mapping[str, object], source)
+    value = mapping.get(key)
     if isinstance(value, Mapping):
-        return value
+        return cast(Mapping[str, object], value)
     return {}

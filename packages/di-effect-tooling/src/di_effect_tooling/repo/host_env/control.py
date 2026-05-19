@@ -12,10 +12,9 @@ Boundary: CLI parsing and reporting only; host-env state logic stays in sibling 
 
 import argparse
 import sys
+from collections.abc import Callable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Optional
-from typing import Sequence
 
 from di_effect_tooling.repo.host_env.contract import resolve_repo_root
 from di_effect_tooling.repo.host_env.runtime.reconciliation import apply_host_env
@@ -33,6 +32,11 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 
 _DESCRIPTION = 'Manage the canonical host development environment.'
 _COMPAT_OPTION_HELP = 'Compatibility no-op retained for stable invocation surfaces.'
+
+# ============================================================================
+# Definition Support
+# ============================================================================
+
 _PROG = build_command_plane_group_text('env')
 
 # ============================================================================
@@ -139,9 +143,9 @@ def _normalize_exit_code(value: object) -> int:
 
 
 def main(
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
-    prog: Optional[str] = None,
+    prog: str | None = None,
 ) -> int:
     """Run the bootstrap-safe host-env control surface."""
     parser = build_parser(prog=prog or _PROG)

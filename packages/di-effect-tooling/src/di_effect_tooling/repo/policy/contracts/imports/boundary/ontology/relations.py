@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Tuple
-
 from di_effect_core.graph.kernel.graph import GraphKernel
 from di_effect_core.graph.kernel.models import GraphEdge
 from di_effect_core.graph.kernel.models import GraphNode
@@ -44,7 +42,7 @@ def asset_id_from_target_node_id(node_id: str) -> str:
     return node_id[len(prefix) :]
 
 
-def relation_graph(rows: Tuple[ImportBoundarySourceScopeContract, ...]) -> GraphKernel:
+def relation_graph(rows: tuple[ImportBoundarySourceScopeContract, ...]) -> GraphKernel:
     """Build one GraphKernel projection for import-boundary allow relations."""
     source_nodes = (
         GraphNode(
@@ -80,7 +78,7 @@ def relation_graph(rows: Tuple[ImportBoundarySourceScopeContract, ...]) -> Graph
     )
 
 
-def allowed_target_node_ids(kernel: GraphKernel, source_scope_id: str) -> Tuple[str, ...]:
+def allowed_target_node_ids(kernel: GraphKernel, source_scope_id: str) -> tuple[str, ...]:
     """Return target node ids allowed by one source-scope id."""
     return tuple(
         kernel.neighbors(

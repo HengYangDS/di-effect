@@ -12,8 +12,6 @@ Boundary: runtime environment and step execution only; no CLI parsing or step pl
 import os
 import time
 from pathlib import Path
-from typing import Dict
-from typing import List
 
 import di_effect_tooling.process.control_plane_env as control_plane_env
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -44,14 +42,14 @@ _FAST_SCOPE_MANIFEST_DIR = Path('var') / 'tmp' / 'ci' / 'pipeline'
 # ============================================================================
 
 
-def apply_pipeline_env_overrides(env: Dict[str, str]) -> Dict[str, str]:
+def apply_pipeline_env_overrides(env: dict[str, str]) -> dict[str, str]:
     """Apply CI-pipeline env overrides for downstream orchestration steps."""
     effective = dict(env)
     effective[POLICY_SKIP_HOSTED_CI_ENV] = '1'
     return effective
 
 
-def bind_fast_governance_scope(env: Dict[str, str], *, root: Path) -> Dict[str, str]:
+def bind_fast_governance_scope(env: dict[str, str], *, root: Path) -> dict[str, str]:
     """Materialize and bind one canonical governance-facts manifest for fast CI runs."""
     effective = dict(env)
     bound_manifest = control_plane_env.governance_facts_manifest_value(effective)
@@ -80,7 +78,7 @@ def bind_fast_governance_scope(env: Dict[str, str], *, root: Path) -> Dict[str, 
     return effective
 
 
-def run_selected_steps(steps: List[Dict[str, object]], *, env: Dict[str, str], cwd: Path) -> int:
+def run_selected_steps(steps: list[dict[str, object]], *, env: dict[str, str], cwd: Path) -> int:
     """Run selected CI steps while preserving optional-step behavior."""
     records, failure_code = run_labeled_steps_with_records(
         steps,
@@ -119,7 +117,7 @@ def enforce_docker_gate_policy() -> None:
 # ============================================================================
 
 
-def _emit_optional_step_warnings(records: List[Dict[str, object]]) -> None:
+def _emit_optional_step_warnings(records: list[dict[str, object]]) -> None:
     for record in records:
         if bool(record.get('required', True)):
             continue

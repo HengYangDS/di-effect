@@ -9,8 +9,7 @@ Boundary: Deferred imports into `di_effect_cli` only; no external-provider logic
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Dict
+from collections.abc import Callable
 from typing import cast
 
 from di_effect_tooling.work_tracking.tasks.model import TaskState
@@ -45,8 +44,8 @@ def load_control_plane_state() -> TaskState:
         ),
     )
     rows, notes = build_state_fn(load_events_fn())
-    normalized_rows: Dict[str, Dict] = rows if isinstance(rows, dict) else {}
-    metadata: Dict[str, object] = {'notes': list(notes) if isinstance(notes, list) else []}
+    normalized_rows: dict[str, dict] = rows if isinstance(rows, dict) else {}
+    metadata: dict[str, object] = {'notes': list(notes) if isinstance(notes, list) else []}
     return normalized_rows, metadata
 
 

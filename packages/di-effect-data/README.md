@@ -53,7 +53,7 @@ Import explicit submodules; the package root exports no public API.
 - `polars`
 - `pyarrow`
 - `ray`
-- `soda` (Python >=3.9,\<3.12)
+- `soda`
 - `all` (union of extras)
 
 See [`pyproject.toml`](pyproject.toml) for exact requirements.

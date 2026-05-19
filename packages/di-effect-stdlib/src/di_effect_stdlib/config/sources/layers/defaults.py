@@ -10,9 +10,6 @@ Boundary: No registry state.
 # ============================================================================
 
 from typing import Any
-from typing import Dict
-from typing import Optional
-from typing import Type
 
 from di_effect_stdlib.config.sources.contracts.candidates import ConfigCandidate
 
@@ -27,9 +24,9 @@ class DefaultSource:
     def get(
         self,
         name: str,
-        owner: Type[Any],
-        _overrides: Dict[str, Any],
-    ) -> Optional[ConfigCandidate]:
+        owner: type[Any],
+        _overrides: dict[str, Any],
+    ) -> ConfigCandidate | None:
         """Resolve a config candidate from class defaults."""
         if hasattr(owner, name):
             return ConfigCandidate(getattr(owner, name), 'default')

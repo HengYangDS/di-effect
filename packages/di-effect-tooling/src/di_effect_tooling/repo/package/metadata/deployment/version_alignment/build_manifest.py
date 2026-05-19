@@ -11,8 +11,6 @@ Boundary: build-manifest issues only; package-version and dependency-floor check
 
 import re
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_tooling.repo.artifact_defaults import PACKAGE_ARTIFACTS_ROOT
@@ -34,7 +32,7 @@ def collect_build_manifest_release_version_alignment_issues(
     root: Path,
     *,
     expected_version: str,
-) -> List[str]:
+) -> list[str]:
     """Validate build-manifest artifact versions align with one expected release version."""
     manifest_rel_path = Path(PACKAGE_ARTIFACTS_ROOT) / 'build_manifest.json'
     manifest_path = root / manifest_rel_path
@@ -50,7 +48,7 @@ def collect_build_manifest_release_version_alignment_issues(
     if not isinstance(packages, list):
         return [f'{manifest_rel_path.as_posix()}: build manifest must expose a packages list']
 
-    issues: List[str] = []
+    issues: list[str] = []
     for package in packages:
         package_payload = mapping_or_empty(package)
         if not package_payload:
@@ -81,7 +79,7 @@ def collect_build_manifest_release_version_alignment_issues(
 # ============================================================================
 
 
-def _artifact_version_from_name(filename: str) -> Optional[str]:
+def _artifact_version_from_name(filename: str) -> str | None:
     match = ARTIFACT_VERSION_RE.search(filename)
     if match is None:
         return None

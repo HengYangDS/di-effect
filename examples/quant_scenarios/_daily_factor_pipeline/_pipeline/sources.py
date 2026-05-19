@@ -4,9 +4,8 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import Mapping
 
 from di_effect_adapters.database.sql.keys import SQL_DIALECT as SQL_DIALECT_KEY
 from di_effect_data.io.spec.database.dolphindb.sink import dolphindb_sink
@@ -30,7 +29,7 @@ def _build_quant_daily_source() -> Mapping[str, object]:
     return source_mysql
 
 
-def _build_quant_daily_sinks(checkpoint_path: Path) -> Dict[str, object]:
+def _build_quant_daily_sinks(checkpoint_path: Path) -> dict[str, object]:
     """Build quant daily sinks."""
     sink_zipper = dolphindb_sink(
         database='dfs://ods',

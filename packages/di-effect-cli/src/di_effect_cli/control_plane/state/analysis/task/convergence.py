@@ -12,8 +12,6 @@ Boundary: read-only convergence assembly only; no scoring, CLI output, or contro
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import Optional
 
 from di_effect_cli.control_plane.payload.coercion import object_dict
 from di_effect_cli.control_plane.state.analysis.closeout.contract import (
@@ -40,11 +38,11 @@ from di_effect_core.normalize.tokens.text import text_token
 
 
 def resolve_task_convergence_profile(
-    snapshot: Optional[object],
+    snapshot: object | None,
     *,
     task_id: str,
     agent_id: str = '',
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return one canonical convergence profile for one snapshot task."""
     token = str(task_id or '').strip()
     if snapshot is None or not token:
@@ -76,10 +74,10 @@ def resolve_task_convergence_profile(
 
 
 def resolve_task_convergence_profiles(
-    snapshot: Optional[object],
+    snapshot: object | None,
     *,
     agent_id: str = '',
-) -> Dict[str, Dict[str, object]]:
+) -> dict[str, dict[str, object]]:
     """Return canonical convergence profiles for every snapshot task."""
     if snapshot is None:
         return {}
@@ -103,18 +101,18 @@ def resolve_task_convergence_profiles(
 
 
 def resolve_task_convergence_profile_sources(
-    task: Optional[Dict[str, object]],
+    task: dict[str, object] | None,
     *,
     task_id: str = '',
-    tasks: Optional[Dict[str, Dict[str, object]]] = None,
-    lease: Optional[Dict[str, object]] = None,
-    leases: Optional[Dict[str, Dict[str, object]]] = None,
-    execution: Optional[Dict[str, object]] = None,
-    task_executions: Optional[Dict[str, Dict[str, object]]] = None,
-    root: Optional[Path] = None,
-    handoffs_dir: Optional[Path] = None,
+    tasks: dict[str, dict[str, object]] | None = None,
+    lease: dict[str, object] | None = None,
+    leases: dict[str, dict[str, object]] | None = None,
+    execution: dict[str, object] | None = None,
+    task_executions: dict[str, dict[str, object]] | None = None,
+    root: Path | None = None,
+    handoffs_dir: Path | None = None,
     agent_id: str = '',
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return one canonical convergence profile for direct task sources."""
     task_map = tasks if isinstance(tasks, dict) else {}
     lease_map = leases if isinstance(leases, dict) else {}
@@ -164,13 +162,13 @@ def resolve_task_convergence_profile_sources(
 
 def resolve_task_convergence_profiles_sources(
     *,
-    tasks: Optional[Dict[str, Dict[str, object]]] = None,
-    leases: Optional[Dict[str, Dict[str, object]]] = None,
-    task_executions: Optional[Dict[str, Dict[str, object]]] = None,
-    root: Optional[Path] = None,
-    handoffs_dir: Optional[Path] = None,
+    tasks: dict[str, dict[str, object]] | None = None,
+    leases: dict[str, dict[str, object]] | None = None,
+    task_executions: dict[str, dict[str, object]] | None = None,
+    root: Path | None = None,
+    handoffs_dir: Path | None = None,
     agent_id: str = '',
-) -> Dict[str, Dict[str, object]]:
+) -> dict[str, dict[str, object]]:
     """Return canonical convergence profiles for every direct task source."""
     task_map = tasks if isinstance(tasks, dict) else {}
     lease_map = leases if isinstance(leases, dict) else {}
@@ -193,7 +191,7 @@ def resolve_task_convergence_profiles_sources(
         handoffs_dir=handoffs_dir,
         continuity_by_task_id=continuity_by_task_id,
     )
-    profiles: Dict[str, Dict[str, object]] = {}
+    profiles: dict[str, dict[str, object]] = {}
     for task_id, task in sorted(task_map.items()):
         if not isinstance(task, dict):
             continue
@@ -220,12 +218,12 @@ def resolve_task_convergence_profiles_sources(
 def _task_convergence_profile_payload(
     *,
     task_id: str,
-    task: Dict[str, object],
-    lease: Optional[Dict[str, object]],
-    continuity: Dict[str, object],
-    owner_surface_wip: Dict[str, object],
+    task: dict[str, object],
+    lease: dict[str, object] | None,
+    continuity: dict[str, object],
+    owner_surface_wip: dict[str, object],
     agent_id: str,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     closeout_contract = object_dict(continuity.get('closeout_contract'))
     start_contract = resolve_transition_start_contract(closeout_contract)
     resolved_lease = lease if isinstance(lease, dict) else {}
@@ -250,6 +248,6 @@ def _task_convergence_profile_payload(
     }
 
 
-def _continuity_owner_surface(continuity: Dict[str, object]) -> str:
+def _continuity_owner_surface(continuity: dict[str, object]) -> str:
     closeout_contract = object_dict(continuity.get('closeout_contract'))
     return text_token(closeout_contract.get('owner_surface'))

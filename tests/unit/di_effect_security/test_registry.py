@@ -54,15 +54,15 @@ def test_security_registry_is_pyproject_optional_dependency_authority() -> None:
         )
 
 
-def test_security_dependency_runtime_specs_keep_old_python_compatibility_floor() -> None:
+def test_security_dependency_runtime_specs_follow_python312_epoch_floor() -> None:
     assert optional_dependency_version_spec(dependency_descriptor(DEPENDENCY_BCRYPT).package) == (
-        '>=3.2.0'
+        '>=5.0.0'
     )
     assert optional_dependency_version_spec(
         dependency_descriptor(DEPENDENCY_CRYPTOGRAPHY).package
-    ) == ('>=3.4.0')
+    ) == ('>=48.0.0')
     assert optional_dependency_version_spec(dependency_descriptor(DEPENDENCY_PYJWT).package) == (
-        '>=2.3.0'
+        '>=2.12.1'
     )
 
 

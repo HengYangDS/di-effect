@@ -22,7 +22,7 @@ def test_serialize_exception_structured_and_traceback() -> None:
             self.message = message
             self.code = 'E-STRUCT'
             self.context = {'token': 'secret', 'value': 3}
-            self.timestamp = datetime.datetime(2026, 2, 25, tzinfo=datetime.timezone.utc)
+            self.timestamp = datetime.datetime(2026, 2, 25, tzinfo=datetime.UTC)
             self.metadata = {'meta': True}
             self.fingerprint = 'structured-sample'
 

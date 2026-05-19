@@ -10,10 +10,8 @@ writing, provider execution, or mutation.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
 from typing import cast
 
 from di_effect_contracts.repo.governance.external.composition import ExternalGovernanceProfile
@@ -132,7 +130,7 @@ def explain_transition_profile(
 
 def transition_profile_explain_summary_lines(
     payload: Mapping[str, object],
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     """Return compact human-readable profile explanation lines."""
     selected = _mapping(payload.get('selected'))
     diagnostics = _mapping(payload.get('diagnostics'))
@@ -173,7 +171,7 @@ def _profile_explanation_payload(
     profile_kind: str,
     profile_path: Path,
     transition_profile: TransitionProfile,
-    pack: Optional[TransitionPackManifest],
+    pack: TransitionPackManifest | None,
     diagnostics: Mapping[str, object],
 ) -> Mapping[str, object]:
     pack_id = pack.pack_id if pack is not None else ''
@@ -294,7 +292,7 @@ def _transition_profile_diagnostics(
 def _capability_contract_warnings(
     profile: TransitionProfile,
     pack: TransitionPackManifest,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     contract = _capability_contract_payload(pack)
     required_fields = _tokens(
         _mapping(contract.get('authoring_contract')).get('required_profile_fields')
@@ -355,9 +353,9 @@ def _next_actions(
     *,
     profile_path: Path,
     transition_profile: TransitionProfile,
-    pack: Optional[TransitionPackManifest],
+    pack: TransitionPackManifest | None,
     diagnostics: Mapping[str, object],
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     warnings = _tokens(diagnostics.get('warnings'))
     if warnings:
         actions = ['resolve diagnostics before planning']
@@ -422,7 +420,7 @@ def _summary_tokens(value: object) -> str:
     return ','.join(tokens)
 
 
-def _tokens(value: object) -> Tuple[str, ...]:
+def _tokens(value: object) -> tuple[str, ...]:
     if value in (None, ''):
         return ()
     if isinstance(value, (list, tuple)):

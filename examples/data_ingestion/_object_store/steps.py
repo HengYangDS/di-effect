@@ -6,7 +6,6 @@
 
 import csv
 from io import StringIO
-from typing import List
 
 from di_effect_data.pipeline.dsl.steps import step
 from examples.data_ingestion._object_store.types import Row
@@ -17,7 +16,7 @@ from examples.data_ingestion._object_store.types import Row
 
 
 @step(name='parse_bars', inputs=('bars_raw',), outputs=('bars_rows',))
-def parse_bars(raw: object) -> List[Row]:
+def parse_bars(raw: object) -> list[Row]:
     """Parse bars from CSV bytes or list payload."""
     if isinstance(raw, list):
         return [

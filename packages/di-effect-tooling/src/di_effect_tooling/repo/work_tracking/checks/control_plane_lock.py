@@ -9,13 +9,9 @@ Boundary: check orchestration only; provider policy/runtime logic stays in lower
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_stdlib.io.paths import format_path
 from di_effect_tooling.cli.reporting.checks.report import emit_check_notice
@@ -53,7 +49,7 @@ DEFAULTS = RuntimeNamespace(
 # ============================================================================
 
 
-def run(args: RuntimeNamespace, *, root: Optional[Path] = None) -> int:
+def run(args: RuntimeNamespace, *, root: Path | None = None) -> int:
     """Dispatch one normalized CLI payload into the control-plane lock check runtime."""
     return run_control_plane_lock_check(
         strict_readiness=bool(args.strict_readiness),
@@ -72,7 +68,7 @@ def run_control_plane_lock_check(
     no_env_file: bool,
     output_json: str,
     use_mcp_auth_token_fallback: bool = True,
-    root: Optional[Path] = None,
+    root: Path | None = None,
 ) -> int:
     """Execute control-plane lock checks and optional report emission."""
     base_root = root or repo_root()
@@ -135,10 +131,10 @@ def run_control_plane_lock_check(
 
 def _collect_status_by_provider(
     *,
-    environ: Optional[Mapping[str, str]] = None,
-) -> Dict[str, Dict[str, object]]:
+    environ: Mapping[str, str] | None = None,
+) -> dict[str, dict[str, object]]:
     env_map = dict(environ or {})
-    statuses: Dict[str, Dict[str, object]] = {}
+    statuses: dict[str, dict[str, object]] = {}
     for provider in WORK_TRACKING_ALLOWED_PROVIDERS:
         payload = resolve_control_plane_lock_status(
             provider,
@@ -152,9 +148,9 @@ def _collect_status_by_provider(
 
 def _collect_issues(
     *,
-    environ: Optional[Mapping[str, str]] = None,
+    environ: Mapping[str, str] | None = None,
     strict_readiness: bool = False,
-) -> Tuple[List[str], Dict[str, Dict[str, object]]]:
+) -> tuple[list[str], dict[str, dict[str, object]]]:
     statuses = _collect_status_by_provider(environ=environ)
     allowed = tuple(str(item) for item in WORK_TRACKING_ALLOWED_PROVIDERS)
     master = single_master_provider()
@@ -212,8 +208,8 @@ def _global_policy_issues(
     allowed: Sequence[str],
     master: str,
     default_provider: str,
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     if master not in allowed:
         issues.append(
             'single master provider is not in allowed providers: '
@@ -237,7 +233,7 @@ def _readiness_issues(
     ready: bool,
     missing: Sequence[object],
     strict_readiness: bool,
-) -> List[str]:
+) -> list[str]:
     if not strict_readiness or ready:
         return []
     missing_text = ','.join(str(item) for item in missing) or '<none>'
@@ -258,8 +254,8 @@ def _master_provider_issues(
     authoritative: bool,
     locked: bool,
     violations: Sequence[object],
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     if not authoritative:
         issues.append(f'master provider must be authoritative: {provider}')
     if not locked:
@@ -279,8 +275,8 @@ def _non_master_provider_issues(
     locked: bool,
     adapter_only: bool,
     violations: Sequence[object],
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     if authoritative:
         issues.append(f'non-master provider must not be authoritative: {provider}')
     if locked:
@@ -303,27 +299,27 @@ def _non_master_provider_issues(
     return issues
 
 
-def _normalized_violations(payload: Mapping[str, object]) -> List[object]:
+def _normalized_violations(payload: Mapping[str, object]) -> list[object]:
     violations = payload.get('violations')
     if isinstance(violations, list):
         return list(violations)
     return []
 
 
-def _normalized_list(value: object) -> List[object]:
+def _normalized_list(value: object) -> list[object]:
     return list(value) if isinstance(value, list) else []
 
 
 def _build_report(
     *,
-    issues: List[str],
-    statuses: Dict[str, Dict[str, object]],
+    issues: list[str],
+    statuses: dict[str, dict[str, object]],
     strict_readiness: bool,
     env_file: str,
     no_env_file: bool,
     use_mcp_auth_token_fallback: bool,
-) -> Dict[str, object]:
-    providers: Dict[str, Dict[str, object]] = {}
+) -> dict[str, object]:
+    providers: dict[str, dict[str, object]] = {}
     for provider in sorted(statuses):
         payload = statuses[provider]
         providers[provider] = {
@@ -353,7 +349,7 @@ def _build_report(
 def _render_failure_report(
     *,
     issues: Sequence[str],
-    statuses: Dict[str, Dict[str, object]],
+    statuses: dict[str, dict[str, object]],
     strict_readiness: bool,
 ) -> str:
     provider_lines = []

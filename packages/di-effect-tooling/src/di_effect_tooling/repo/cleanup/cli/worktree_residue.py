@@ -10,7 +10,6 @@ Boundary: CLI parsing, report writing, and summary rendering only.
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -24,7 +23,7 @@ from di_effect_tooling.repo.runtime.paths.root import resolve_primary_checkout_r
 from di_effect_tooling.repo.runtime.process.json_report import write_json_report
 
 # ============================================================================
-# Types and Constants
+# Definition Support
 # ============================================================================
 
 _DEFAULT_OUTPUT_JSON_PATH = 'var/artifacts/coordination/worktree_residue_cleanup.json'
@@ -52,8 +51,8 @@ def run(
         '--apply',
         help='Remove safe empty non-Git sibling residue. Default is dry-run.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Inspect or clean conservative local worktree residue."""

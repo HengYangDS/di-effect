@@ -9,8 +9,7 @@ Boundary: No SQL execution, identifier validation, or statement assembly.
 # Imports
 # ============================================================================
 
-from typing import Optional
-from typing import Sequence
+from collections.abc import Sequence
 
 from di_effect_adapters.database.sql.syntax.formatting import format_identifiers
 from di_effect_core.normalize.strings import normalize_non_empty_str
@@ -34,7 +33,7 @@ def repeat_placeholder(token: str, count: int) -> str:
     return ', '.join([token] * count)
 
 
-def resolve_placeholders(count: int, style: str, columns: Optional[Sequence[str]]) -> str:
+def resolve_placeholders(count: int, style: str, columns: Sequence[str] | None) -> str:
     """Resolve one placeholder list for INSERT/REPLACE statements."""
     if count <= 0:
         raise ValueError('placeholder count must be positive')

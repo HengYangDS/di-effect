@@ -9,9 +9,6 @@ Boundary: Pure presentation only; no snapshot reads, file writes, or event mutat
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-
 from di_effect_cli.control_plane.core.text import preview_text
 from di_effect_cli.control_plane.core.text import preview_tokens
 from di_effect_cli.control_plane.state.runtime.coordination_claims import (
@@ -35,12 +32,12 @@ from di_effect_tooling.runtime.shape import string_sequence
 # ============================================================================
 
 
-def render_coordination_radar(awareness: Dict[str, object]) -> List[str]:
+def render_coordination_radar(awareness: dict[str, object]) -> list[str]:
     """Return board-ready coordination radar lines."""
     agent_views = normalized_agent_views(awareness)
     if not agent_views:
         return ['- (empty)']
-    lines: List[str] = []
+    lines: list[str] = []
     for agent_id in sorted(agent_views):
         lines.extend(
             _coordination_radar_agent_lines(
@@ -51,12 +48,12 @@ def render_coordination_radar(awareness: Dict[str, object]) -> List[str]:
     return lines
 
 
-def render_recent_coordination_events(awareness: Dict[str, object]) -> List[str]:
+def render_recent_coordination_events(awareness: dict[str, object]) -> list[str]:
     """Return board-ready recent coordination event lines."""
     recent_events = mapping_sequence(awareness.get('recent_events'))
     if not recent_events:
         return ['- (empty)']
-    lines: List[str] = []
+    lines: list[str] = []
     for event in recent_events[-5:]:
         ts = str(event.get('ts') or '').strip()
         summary = str(event.get('summary') or '').strip()
@@ -66,11 +63,11 @@ def render_recent_coordination_events(awareness: Dict[str, object]) -> List[str]
 
 
 def render_coordination_edges(
-    awareness: Dict[str, object],
+    awareness: dict[str, object],
     *,
     pair_label_min_agent_count: int,
     preview_limit: int,
-) -> List[str]:
+) -> list[str]:
     """Return board-ready coordination edge lines."""
     sync_edges = mapping_sequence(awareness.get('sync_edges'))
     if not sync_edges:
@@ -90,11 +87,11 @@ def render_coordination_edges(
 
 
 def render_coordination_priorities(
-    awareness: Dict[str, object],
+    awareness: dict[str, object],
     *,
     pair_label_min_agent_count: int,
     preview_limit: int,
-) -> List[str]:
+) -> list[str]:
     """Return board-ready coordination priority lines."""
     actions = mapping_sequence(awareness.get('coordination_actions'))
     if not actions:
@@ -114,9 +111,9 @@ def render_coordination_priorities(
 
 
 def heartbeat_awareness_meta(
-    awareness: Dict[str, object],
+    awareness: dict[str, object],
     agent_id: str,
-) -> List[str]:
+) -> list[str]:
     """Return compact coordination metadata fragments for one heartbeat row."""
     agent_view = selected_agent_view(awareness, agent_id) or {}
     return _coordination_meta_fragments(agent_view)
@@ -129,8 +126,8 @@ def heartbeat_awareness_meta(
 
 def _coordination_radar_agent_lines(
     agent_id: str,
-    agent_view: Dict[str, object],
-) -> List[str]:
+    agent_view: dict[str, object],
+) -> list[str]:
     """Return radar lines for one agent row."""
     summary_parts = _coordination_meta_fragments(agent_view)
     lines = [
@@ -144,9 +141,9 @@ def _coordination_radar_agent_lines(
     return lines
 
 
-def _coordination_meta_fragments(agent_view: Dict[str, object]) -> List[str]:
+def _coordination_meta_fragments(agent_view: dict[str, object]) -> list[str]:
     """Return compact coordination summary fragments for one agent view."""
-    meta: List[str] = []
+    meta: list[str] = []
     active_task_ids = string_sequence(agent_view.get('active_task_ids'))
     coordination_task_ids = string_sequence(agent_view.get('coordination_task_ids'))
     if active_task_ids:
@@ -172,9 +169,9 @@ def _coordination_meta_fragments(agent_view: Dict[str, object]) -> List[str]:
     return meta
 
 
-def _progress_meta_fragments(agent_view: Dict[str, object]) -> List[str]:
+def _progress_meta_fragments(agent_view: dict[str, object]) -> list[str]:
     """Return compact progress-specific summary fragments for one agent view."""
-    meta: List[str] = []
+    meta: list[str] = []
     progress_summary = preview_text(agent_view.get('progress_summary'), limit=56)
     if progress_summary:
         meta.append(f'progress={progress_summary}')
@@ -191,9 +188,9 @@ def _progress_meta_fragments(agent_view: Dict[str, object]) -> List[str]:
     return meta
 
 
-def _coordination_observation_lines(agent_view: Dict[str, object]) -> List[str]:
+def _coordination_observation_lines(agent_view: dict[str, object]) -> list[str]:
     """Return observation summary and follow-up lines for one agent view."""
-    lines: List[str] = []
+    lines: list[str] = []
     observation_summary = str(agent_view.get('observation_summary') or '').strip()
     if observation_summary:
         lines.append(f'  - observation: {observation_summary}')
@@ -203,9 +200,9 @@ def _coordination_observation_lines(agent_view: Dict[str, object]) -> List[str]:
     return lines
 
 
-def _coordination_inbox_lines(agent_view: Dict[str, object]) -> List[str]:
+def _coordination_inbox_lines(agent_view: dict[str, object]) -> list[str]:
     """Return inbox lines for one agent view."""
-    lines: List[str] = []
+    lines: list[str] = []
     for item in mapping_sequence(agent_view.get('inbox'))[:3]:
         severity = str(item.get('severity') or 'info').strip()
         summary = str(item.get('summary') or '').strip()
@@ -215,7 +212,7 @@ def _coordination_inbox_lines(agent_view: Dict[str, object]) -> List[str]:
 
 
 def _coordination_edge_line(
-    edge: Dict[str, object],
+    edge: dict[str, object],
     *,
     pair_label_min_agent_count: int,
 ) -> str:
@@ -232,9 +229,9 @@ def _coordination_edge_line(
     return line
 
 
-def _coordination_edge_detail_fragments(edge: Dict[str, object]) -> List[str]:
+def _coordination_edge_detail_fragments(edge: dict[str, object]) -> list[str]:
     """Return rendered detail fragments for one coordination edge."""
-    details: List[str] = []
+    details: list[str] = []
     task_ids = _payload_tokens(edge, 'task_ids')
     reasons = _payload_tokens(edge, 'reasons')
     pending_observation_agent_ids = _payload_tokens(edge, 'pending_observation_agent_ids')
@@ -255,7 +252,7 @@ def _coordination_edge_detail_fragments(edge: Dict[str, object]) -> List[str]:
 
 
 def _coordination_priority_line(
-    action: Dict[str, object],
+    action: dict[str, object],
     *,
     pair_label_min_agent_count: int,
 ) -> str:
@@ -269,9 +266,9 @@ def _coordination_priority_line(
     return '- {} ({})'.format(label, '; '.join(details))
 
 
-def _coordination_priority_detail_fragments(action: Dict[str, object]) -> List[str]:
+def _coordination_priority_detail_fragments(action: dict[str, object]) -> list[str]:
     """Return rendered detail fragments for one coordination priority."""
-    details: List[str] = []
+    details: list[str] = []
     severity = str(action.get('severity') or '').strip()
     kind = str(action.get('kind') or '').strip()
     task_ids = _payload_tokens(action, 'task_ids')
@@ -306,7 +303,7 @@ def _coordination_priority_detail_fragments(action: Dict[str, object]) -> List[s
 
 def _coordination_pair_label(
     *,
-    agents: List[str],
+    agents: list[str],
     direction: str,
     pair_label_min_agent_count: int,
 ) -> str:
@@ -318,15 +315,15 @@ def _coordination_pair_label(
     return ' / '.join(agents) or 'unknown'
 
 
-def _payload_tokens(payload: Dict[str, object], key: str) -> List[str]:
+def _payload_tokens(payload: dict[str, object], key: str) -> list[str]:
     """Return normalized tokens for one list-valued payload field."""
     return list_tokens(payload.get(key))
 
 
-def _taskless_scope_detail_fragments(payload: Dict[str, object]) -> List[str]:
+def _taskless_scope_detail_fragments(payload: dict[str, object]) -> list[str]:
     if [item for item in string_sequence(payload.get('task_ids')) if item.strip()]:
         return []
-    details: List[str] = []
+    details: list[str] = []
     subject_ids = [item for item in string_sequence(payload.get('subject_ids')) if item.strip()]
     if subject_ids:
         details.append(f'subjects={preview_tokens(subject_ids, overflow="ellipsis")}')
@@ -336,9 +333,9 @@ def _taskless_scope_detail_fragments(payload: Dict[str, object]) -> List[str]:
     return details
 
 
-def _claim_takeover_detail_fragments(action: Dict[str, object]) -> List[str]:
+def _claim_takeover_detail_fragments(action: dict[str, object]) -> list[str]:
     claim_status = coordination_action_claim_status(action, agent_id='')
-    details: List[str] = []
+    details: list[str] = []
     if bool(claim_status.get('takeover_requires_force')):
         details.append('force-required')
     if bool(claim_status.get('takeover_now')):
@@ -353,8 +350,8 @@ def _claim_takeover_detail_fragments(action: Dict[str, object]) -> List[str]:
     return details
 
 
-def _blocking_escalation_detail_fragments(action: Dict[str, object]) -> List[str]:
-    details: List[str] = []
+def _blocking_escalation_detail_fragments(action: dict[str, object]) -> list[str]:
+    details: list[str] = []
     if bool(action.get('escalated')):
         overdue_seconds = int_value(action.get('blocking_escalation_overdue_seconds'), default=0)
         if overdue_seconds > 0:

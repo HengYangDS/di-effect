@@ -9,8 +9,7 @@ Boundary: pure metadata-to-policy projection only; no provider SDK imports or or
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 import di_effect_orchestration.runtime.providers.registry as provider_registry
 from di_effect_core.normalize.strings import normalize_non_empty_str
@@ -67,7 +66,7 @@ def _provider_policy(provider: str, metadata: Mapping[str, object]) -> Mapping[s
     return mapped
 
 
-def _partition_tag(metadata: Mapping[str, object]) -> Optional[str]:
+def _partition_tag(metadata: Mapping[str, object]) -> str | None:
     """Return the Dagster partition tag for metadata."""
     key = metadata.get('partition.key')
     granularity = metadata.get('partition.granularity')

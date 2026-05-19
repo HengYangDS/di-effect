@@ -9,7 +9,6 @@ import sys
 from importlib.machinery import SourceFileLoader
 from pathlib import Path
 from types import ModuleType
-from typing import Optional
 
 from di_effect_tooling.repo.layout.githooks import GITHOOK_EXTENSIONLESS_ENTRYPOINT_PATHS
 from di_effect_tooling.repo.layout.githooks import githook_private_namespace_path
@@ -23,7 +22,7 @@ def load_githook_module(
     module_name: str,
     path: Path,
     *,
-    prepend_sys_path: Optional[Path] = None,
+    prepend_sys_path: Path | None = None,
 ) -> ModuleType:
     """Load one `.githooks` Python module from its canonical tracked path."""
     added = None

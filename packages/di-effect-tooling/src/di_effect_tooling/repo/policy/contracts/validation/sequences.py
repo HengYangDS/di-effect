@@ -9,8 +9,7 @@ Boundary: pure sequence validation only; no filesystem access, policy loading, o
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Mapping
+from collections.abc import Mapping
 
 from di_effect_core.diagnostics.validation import issue as validation_issue
 from di_effect_core.diagnostics.validation import validate_all
@@ -28,7 +27,7 @@ def collect_first_item_issues(
     expected_item: object,
     field: str,
     code: str = 'policy-contract.first-item',
-) -> List[str]:
+) -> list[str]:
     """Return issues for the first required item in one sequence field."""
     items = payload.get(field)
     if not isinstance(items, list):

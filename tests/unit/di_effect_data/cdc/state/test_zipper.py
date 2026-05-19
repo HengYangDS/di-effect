@@ -4,9 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-
 from di_effect_data.cdc.state.zipper import FAR_FUTURE_TS
 from di_effect_data.cdc.state.zipper import apply_cdc_events
 from di_effect_data.cdc.state.zipper import build_zipper_row
@@ -17,7 +14,7 @@ from di_effect_data.cdc.state.zipper import merge_cdc_events
 # ============================================================================
 
 
-def _sample_events() -> List[Dict[str, object]]:
+def _sample_events() -> list[dict[str, object]]:
     return [
         {
             'pk': '1',

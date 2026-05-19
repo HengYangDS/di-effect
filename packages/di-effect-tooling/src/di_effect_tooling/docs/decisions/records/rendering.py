@@ -10,8 +10,7 @@ Boundary: initial record text only; existing-record mutation lives in ``docs.dec
 # ============================================================================
 
 import re
-from typing import List
-from typing import Sequence
+from collections.abc import Sequence
 
 from di_effect_tooling.docs.decisions.records.codec import DECISION_RECORDS
 
@@ -108,7 +107,7 @@ def replace_initial_ledger_date(text: str, date: str) -> str:
 # ============================================================================
 
 
-def _record_body_lines(kind: str) -> List[str]:
+def _record_body_lines(kind: str) -> list[str]:
     """Return the canonical starter body for one record family."""
     if kind == 'ADR':
         return [

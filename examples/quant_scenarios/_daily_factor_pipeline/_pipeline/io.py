@@ -4,9 +4,8 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import List
-from typing import Mapping
 
 from di_effect_data.io.connectors.registration.database.dolphindb.register import (
     register_dolphindb_io,
@@ -34,7 +33,7 @@ def _build_io_manager(
 ) -> IOManager:
     """Build io manager."""
 
-    def _write_dolphin(meta: Mapping[str, object], rows: List[Row]) -> int:
+    def _write_dolphin(meta: Mapping[str, object], rows: list[Row]) -> int:
         mode = str(meta.get('sink.mode') or '').lower()
         if not ddb_enabled or ddb_session is None or mode == 'defer':
             path = base_dir / f'{meta.get("sink.table", "ddb")}.json'

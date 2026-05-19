@@ -5,10 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_cli.control_plane.payload.coercion import object_dict
 from di_effect_cli.control_plane.state.analysis.closeout.contract import (
@@ -35,14 +31,14 @@ _LIVE_UNREPLAYED_EXECUTION_DISPOSITIONS = frozenset(
 def resolve_task_owner_surface_wip(
     *,
     task_id: str = '',
-    task: Optional[Dict[str, object]] = None,
-    tasks: Optional[Dict[str, Dict[str, object]]] = None,
-    leases: Optional[Dict[str, Dict[str, object]]] = None,
-    task_executions: Optional[Dict[str, Dict[str, object]]] = None,
-    root: Optional[Path] = None,
-    handoffs_dir: Optional[Path] = None,
+    task: dict[str, object] | None = None,
+    tasks: dict[str, dict[str, object]] | None = None,
+    leases: dict[str, dict[str, object]] | None = None,
+    task_executions: dict[str, dict[str, object]] | None = None,
+    root: Path | None = None,
+    handoffs_dir: Path | None = None,
     owner_surface: str = '',
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return one owner-surface WIP-cap projection for a task candidate."""
     task_map = tasks if isinstance(tasks, dict) else {}
     lease_map = leases if isinstance(leases, dict) else {}
@@ -75,7 +71,7 @@ def resolve_task_owner_surface_wip(
         root=root,
         handoffs_dir=handoffs_dir,
     )
-    blocking_entries: List[Dict[str, object]] = []
+    blocking_entries: list[dict[str, object]] = []
     if owner_surface_token:
         for raw_other_task_id, raw_other_task in sorted(task_map.items()):
             other_task = raw_other_task if isinstance(raw_other_task, dict) else {}
@@ -119,13 +115,13 @@ def resolve_task_owner_surface_wip(
 
 def resolve_task_owner_surface_wip_map(
     *,
-    tasks: Optional[Dict[str, Dict[str, object]]] = None,
-    leases: Optional[Dict[str, Dict[str, object]]] = None,
-    task_executions: Optional[Dict[str, Dict[str, object]]] = None,
-    root: Optional[Path] = None,
-    handoffs_dir: Optional[Path] = None,
-    continuity_by_task_id: Optional[Dict[str, Dict[str, object]]] = None,
-) -> Dict[str, Dict[str, object]]:
+    tasks: dict[str, dict[str, object]] | None = None,
+    leases: dict[str, dict[str, object]] | None = None,
+    task_executions: dict[str, dict[str, object]] | None = None,
+    root: Path | None = None,
+    handoffs_dir: Path | None = None,
+    continuity_by_task_id: dict[str, dict[str, object]] | None = None,
+) -> dict[str, dict[str, object]]:
     """Return canonical owner-surface WIP-cap projections for every task."""
     task_map = tasks if isinstance(tasks, dict) else {}
     lease_map = leases if isinstance(leases, dict) else {}
@@ -137,9 +133,9 @@ def resolve_task_owner_surface_wip_map(
         handoffs_dir=handoffs_dir,
         continuity_by_task_id=continuity_by_task_id,
     )
-    owner_surface_by_task_id: Dict[str, str] = {}
-    blocking_entry_by_task_id: Dict[str, Dict[str, object]] = {}
-    task_ids_by_owner_surface: Dict[str, List[str]] = {}
+    owner_surface_by_task_id: dict[str, str] = {}
+    blocking_entry_by_task_id: dict[str, dict[str, object]] = {}
+    task_ids_by_owner_surface: dict[str, list[str]] = {}
     for raw_task_id, raw_task in sorted(task_map.items()):
         task = raw_task if isinstance(raw_task, dict) else {}
         task_token = text_token(raw_task_id) or text_token(task.get('id') or task.get('task_id'))
@@ -161,7 +157,7 @@ def resolve_task_owner_surface_wip_map(
             handoffs_dir=handoffs_dir,
             continuity=continuity,
         )
-    owner_surface_wip_map: Dict[str, Dict[str, object]] = {}
+    owner_surface_wip_map: dict[str, dict[str, object]] = {}
     for task_id in sorted(owner_surface_by_task_id):
         owner_surface = owner_surface_by_task_id.get(task_id, '')
         blocking_entries = [
@@ -191,9 +187,9 @@ def resolve_task_owner_surface_wip_map(
 
 def _task_is_live_unreplayed(
     *,
-    task: Optional[Dict[str, object]],
-    lease: Optional[Dict[str, object]],
-    execution: Optional[Dict[str, object]],
+    task: dict[str, object] | None,
+    lease: dict[str, object] | None,
+    execution: dict[str, object] | None,
 ) -> bool:
     resolved_task = task if isinstance(task, dict) else {}
     resolved_lease = lease if isinstance(lease, dict) else {}
@@ -207,10 +203,10 @@ def _task_is_live_unreplayed(
 
 def _resolve_task_owner_surface(
     *,
-    task: Optional[Dict[str, object]],
-    execution: Optional[Dict[str, object]],
-    root: Optional[Path],
-    handoffs_dir: Optional[Path],
+    task: dict[str, object] | None,
+    execution: dict[str, object] | None,
+    root: Path | None,
+    handoffs_dir: Path | None,
 ) -> str:
     continuity = resolve_task_continuity_closeout_contract(
         task=task,
@@ -224,13 +220,13 @@ def _resolve_task_owner_surface(
 
 def _resolved_task_continuity_by_task_id(
     *,
-    task_map: Dict[str, Dict[str, object]],
-    execution_map: Dict[str, Dict[str, object]],
-    root: Optional[Path],
-    handoffs_dir: Optional[Path],
-    continuity_by_task_id: Optional[Dict[str, Dict[str, object]]],
-) -> Dict[str, Dict[str, object]]:
-    resolved_map: Dict[str, Dict[str, object]] = {}
+    task_map: dict[str, dict[str, object]],
+    execution_map: dict[str, dict[str, object]],
+    root: Path | None,
+    handoffs_dir: Path | None,
+    continuity_by_task_id: dict[str, dict[str, object]] | None,
+) -> dict[str, dict[str, object]]:
+    resolved_map: dict[str, dict[str, object]] = {}
     cached = continuity_by_task_id if isinstance(continuity_by_task_id, dict) else {}
     for raw_task_id, raw_task in sorted(task_map.items()):
         task = raw_task if isinstance(raw_task, dict) else {}
@@ -253,13 +249,13 @@ def _resolved_task_continuity_by_task_id(
 def _resolve_owner_surface_blocking_entry(
     *,
     task_id: str,
-    task: Optional[Dict[str, object]],
-    lease: Optional[Dict[str, object]],
-    execution: Optional[Dict[str, object]],
-    root: Optional[Path],
-    handoffs_dir: Optional[Path],
-    continuity: Optional[Dict[str, object]] = None,
-) -> Dict[str, object]:
+    task: dict[str, object] | None,
+    lease: dict[str, object] | None,
+    execution: dict[str, object] | None,
+    root: Path | None,
+    handoffs_dir: Path | None,
+    continuity: dict[str, object] | None = None,
+) -> dict[str, object]:
     resolved_task = task if isinstance(task, dict) else {}
     resolved_lease = lease if isinstance(lease, dict) else {}
     resolved_execution = execution if isinstance(execution, dict) else {}
@@ -288,7 +284,7 @@ def _resolve_owner_surface_blocking_entry(
     )
     if not state_payload:
         return {}
-    entry: Dict[str, object] = {
+    entry: dict[str, object] = {
         'task_id': task_id,
         'state': str(state_payload.get('state') or '').strip(),
         'label': str(state_payload.get('label') or '').strip(),
@@ -305,7 +301,7 @@ def _resolve_owner_surface_blocking_entry(
     return entry
 
 
-def _lease_is_active_break_glass(lease: Dict[str, object]) -> bool:
+def _lease_is_active_break_glass(lease: dict[str, object]) -> bool:
     if bool(lease.get('stale')):
         return False
     return bool(lease.get('forced')) or bool(text_tokens(lease.get('force_override_reasons')))
@@ -313,13 +309,13 @@ def _lease_is_active_break_glass(lease: Dict[str, object]) -> bool:
 
 def _owner_surface_blocking_entry_fields(
     *,
-    closeout_contract: Dict[str, object],
+    closeout_contract: dict[str, object],
     handoff_json_ref: str,
-    closeout_gap_fields: List[str],
-    lease: Dict[str, object],
+    closeout_gap_fields: list[str],
+    lease: dict[str, object],
     live_unreplayed: bool,
-) -> Dict[str, object]:
-    entry: Dict[str, object] = {}
+) -> dict[str, object]:
+    entry: dict[str, object] = {}
     owner_surface = text_token(closeout_contract.get('owner_surface'))
     if owner_surface:
         entry['owner_surface'] = owner_surface
@@ -347,7 +343,7 @@ def _owner_surface_blocking_entry_fields(
     return entry
 
 
-def _owner_surface_blocking_sort_key(entry: Dict[str, object]) -> Tuple[int, str]:
+def _owner_surface_blocking_sort_key(entry: dict[str, object]) -> tuple[int, str]:
     state = text_token(entry.get('state'))
     task_id = text_token(entry.get('task_id'))
     return (

@@ -10,17 +10,12 @@ Boundary: no file writes; materialization and CLI dispatch live in sibling modul
 # ============================================================================
 
 import re
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from datetime import timedelta
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Match
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
+from re import Match
 
 from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
@@ -76,11 +71,11 @@ def resolve_registry_document_path(
     return resolve_registry_docs_root(registry_path) / normalized
 
 
-def load_registry_md(path: Path) -> Dict[str, dict]:
+def load_registry_md(path: Path) -> dict[str, dict]:
     """Load the Markdown registry guide table into a path-indexed mapping."""
     if not path.is_file():
         return {}
-    rows: Dict[str, dict] = {}
+    rows: dict[str, dict] = {}
     for line in read_lines(path, encoding='utf-8'):
         if not line.startswith('|') or '---' in line:
             continue
@@ -112,9 +107,9 @@ def sync_documents(
     ssot_root: Path,
     prune: bool,
     redirects: Sequence[Mapping[str, str]] = (),
-    scope_rel_paths: Optional[Sequence[str]] = None,
-    current_rel_paths: Optional[Set[str]] = None,
-) -> List[dict]:
+    scope_rel_paths: Sequence[str] | None = None,
+    current_rel_paths: set[str] | None = None,
+) -> list[dict]:
     """Reconcile current Markdown files into canonical registry document rows."""
     normalized_existing = _normalize_existing(existing)
     scope = {normalize_rel_path(path) for path in scope_rel_paths or []}
@@ -122,7 +117,7 @@ def sync_documents(
     existing_paths = set(normalized_existing)
     current_scope_rel_paths = current_rel_paths or _current_rel_path_set(ssot_root, current_paths)
     next_ids = _next_doc_ids(normalized_existing.values())
-    result: Dict[str, dict] = {}
+    result: dict[str, dict] = {}
 
     for rel_path, row in normalized_existing.items():
         if scoped:
@@ -180,8 +175,8 @@ def _normalize_markdown_path_cell(value: str) -> str:
     return normalize_rel_path(value.strip('` '))
 
 
-def _normalize_existing(existing: Mapping[str, Mapping[str, object]]) -> Dict[str, dict]:
-    rows: Dict[str, dict] = {}
+def _normalize_existing(existing: Mapping[str, Mapping[str, object]]) -> dict[str, dict]:
+    rows: dict[str, dict] = {}
     for raw_path, raw_row in existing.items():
         rel_path = normalize_rel_path(str(raw_row.get('path', raw_path)))
         if not rel_path:
@@ -192,7 +187,7 @@ def _normalize_existing(existing: Mapping[str, Mapping[str, object]]) -> Dict[st
     return rows
 
 
-def _current_rel_path_set(ssot_root: Path, paths: Sequence[Path]) -> Set[str]:
+def _current_rel_path_set(ssot_root: Path, paths: Sequence[Path]) -> set[str]:
     return {_relative_doc_path(ssot_root, path) for path in paths}
 
 
@@ -208,8 +203,8 @@ def _relative_doc_path(ssot_root: Path, path: Path) -> str:
 def _build_redirected_existing_index(
     existing: Mapping[str, dict],
     redirects: Sequence[Mapping[str, str]],
-) -> Dict[str, dict]:
-    redirected: Dict[str, dict] = {}
+) -> dict[str, dict]:
+    redirected: dict[str, dict] = {}
     redirect_rows = [dict(item) for item in redirects]
     for rel_path, row in existing.items():
         target = resolve_redirect_target(rel_path, redirect_rows)
@@ -227,8 +222,8 @@ def _select_existing_seed(
     return dict(normalized_existing.get(rel_path) or redirected_existing.get(rel_path) or {})
 
 
-def _next_doc_ids(rows: Iterable[Mapping[str, object]]) -> Dict[str, int]:
-    next_ids: Dict[str, int] = {}
+def _next_doc_ids(rows: Iterable[Mapping[str, object]]) -> dict[str, int]:
+    next_ids: dict[str, int] = {}
     for row in rows:
         match = _DOC_ID_RE.match(str(row.get('doc_id', '')).strip())
         if match is None:
@@ -242,7 +237,7 @@ def _resolve_doc_id(
     row: Mapping[str, object],
     domain_code: str,
     next_ids: Mapping[str, int],
-) -> Optional[str]:
+) -> str | None:
     value = str(row.get('doc_id', '')).strip()
     match = _DOC_ID_RE.match(value)
     if match is None or match.group(1) != domain_code:
@@ -251,7 +246,7 @@ def _resolve_doc_id(
     return value
 
 
-def _allocate_doc_id(domain_code: str, next_ids: Dict[str, int]) -> str:
+def _allocate_doc_id(domain_code: str, next_ids: dict[str, int]) -> str:
     next_value = next_ids.get(domain_code, 1)
     next_ids[domain_code] = next_value + 1
     return f'DOC-{domain_code}-{next_value:03d}'
@@ -290,7 +285,7 @@ def _build_document_row(
 
 
 def _select_domain(path: str, domains: Sequence[Mapping[str, object]]) -> Mapping[str, object]:
-    candidates: List[Tuple[int, Mapping[str, object]]] = []
+    candidates: list[tuple[int, Mapping[str, object]]] = []
     for domain in domains:
         for prefix in _domain_prefixes(domain):
             if path.startswith(prefix):
@@ -303,7 +298,7 @@ def _select_domain(path: str, domains: Sequence[Mapping[str, object]]) -> Mappin
     return {'code': 'ROOT', 'name': 'Root', 'prefixes': ['']}
 
 
-def _domain_prefixes(domain: Mapping[str, object]) -> List[str]:
+def _domain_prefixes(domain: Mapping[str, object]) -> list[str]:
     raw = domain.get('prefixes', [''])
     if not isinstance(raw, list):
         raw = ['']
@@ -358,7 +353,7 @@ def _read_declared_status(path: Path, rel_path: str) -> str:
     return match.group(1).split('|', 1)[0].strip()
 
 
-def _declared_status_match(content: str, rel_path: str) -> Optional[Match[str]]:
+def _declared_status_match(content: str, rel_path: str) -> Match[str] | None:
     if _is_primary_decision_record_path(rel_path):
         return _BODY_STATUS_LINE_RE.search(content)
     return _STATUS_LINE_RE.search(content)

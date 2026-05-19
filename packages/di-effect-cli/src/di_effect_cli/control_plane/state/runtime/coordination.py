@@ -10,9 +10,6 @@ Boundary: Reads and writes only coordination runtime artifacts; never mutates ta
 # ============================================================================
 
 from typing import Any
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from di_effect_cli.control_plane.core.time import now_ts
 from di_effect_cli.control_plane.core.worktree import require_checkout_single_writer
@@ -80,7 +77,7 @@ from di_effect_tooling.runtime.shape import int_value
 # ============================================================================
 
 
-def load_coordination_runtime(*, paths: Optional[object] = None) -> Dict[str, object]:
+def load_coordination_runtime(*, paths: object | None = None) -> dict[str, object]:
     """Return normalized coordination runtime state."""
     runtime_paths = resolve_runtime_paths(paths)
     payload = read_json(_coordination_file(runtime_paths)) or {}
@@ -88,11 +85,11 @@ def load_coordination_runtime(*, paths: Optional[object] = None) -> Dict[str, ob
 
 
 def enrich_coordination_awareness(
-    awareness: Dict[str, Any],
+    awareness: dict[str, Any],
     *,
-    paths: Optional[object] = None,
-    runtime_state: Optional[Dict[str, object]] = None,
-) -> Dict[str, Any]:
+    paths: object | None = None,
+    runtime_state: dict[str, object] | None = None,
+) -> dict[str, Any]:
     """Project persisted lifecycle metadata onto one awareness snapshot."""
     if not isinstance(awareness, dict):
         return {}
@@ -110,7 +107,7 @@ def enrich_coordination_awareness(
     activity_index = activity_index if isinstance(activity_index, dict) else {}
     coordination_policy = _coordination_policy(paths=paths)
     observed_now_ts = now_ts()
-    actions: List[Dict[str, object]] = []
+    actions: list[dict[str, object]] = []
     acked_count = 0
     claimed_count = 0
     reclaimable_count = 0
@@ -168,11 +165,11 @@ def enrich_coordination_awareness(
 def sync_coordination_runtime(
     snapshot: object,
     *,
-    paths: Optional[object] = None,
+    paths: object | None = None,
     enforce_single_writer: bool = True,
     emit_events: bool = False,
     current_agent_id: object = None,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Sync current awareness actions into runtime state and return enriched awareness."""
     runtime_paths = resolve_runtime_paths(
         paths if paths is not None else getattr(snapshot, 'paths', None)
@@ -215,13 +212,13 @@ def sync_coordination_runtime(
 
 
 def ack_coordination_actions(
-    actions: List[Dict[str, Any]],
+    actions: list[dict[str, Any]],
     *,
     actor_agent_id: str,
     note: str = '',
-    paths: Optional[object] = None,
+    paths: object | None = None,
     enforce_single_writer: bool = True,
-) -> List[Dict[str, object]]:
+) -> list[dict[str, object]]:
     """Mark the selected coordination actions as acknowledged by one agent."""
     runtime_paths = resolve_runtime_paths(paths)
     if enforce_single_writer:
@@ -231,7 +228,7 @@ def ack_coordination_actions(
     current_state = load_coordination_runtime(paths=runtime_paths)
     synced_state = _normalized_runtime_payload(current_state)
     records = object_record_map(synced_state.get('actions'))
-    acknowledged: List[Dict[str, object]] = []
+    acknowledged: list[dict[str, object]] = []
     ack_ts = now_ts()
     coordination_policy = _coordination_policy(paths=runtime_paths)
     actor = str(actor_agent_id or '').strip()
@@ -284,14 +281,14 @@ def ack_coordination_actions(
 
 
 def claim_coordination_actions(
-    actions: List[Dict[str, Any]],
+    actions: list[dict[str, Any]],
     *,
     actor_agent_id: str,
     note: str = '',
     force: bool = False,
-    paths: Optional[object] = None,
+    paths: object | None = None,
     enforce_single_writer: bool = True,
-) -> List[Dict[str, object]]:
+) -> list[dict[str, object]]:
     """Mark the selected coordination actions as claimed by one agent."""
     runtime_paths = resolve_runtime_paths(paths)
     if enforce_single_writer:
@@ -301,7 +298,7 @@ def claim_coordination_actions(
     current_state = load_coordination_runtime(paths=runtime_paths)
     synced_state = _normalized_runtime_payload(current_state)
     records = object_record_map(synced_state.get('actions'))
-    claimed: List[Dict[str, object]] = []
+    claimed: list[dict[str, object]] = []
     claim_ts = now_ts()
     coordination_policy = _coordination_policy(paths=runtime_paths)
     actor = str(actor_agent_id or '').strip()
@@ -380,7 +377,7 @@ def claim_coordination_actions(
 # ============================================================================
 
 
-def _coordination_policy(*, paths: Optional[object] = None) -> Dict[str, int]:
+def _coordination_policy(*, paths: object | None = None) -> dict[str, int]:
     directive = load_runtime_directive(paths=paths)
     runtime_projection = object_dict(directive.get('runtime_projection'))
     policy = object_dict(runtime_projection.get('coordination_policy'))

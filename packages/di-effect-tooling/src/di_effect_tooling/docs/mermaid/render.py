@@ -10,11 +10,9 @@ Boundary: command assembly, CLI binding, plus subprocess dispatch only.
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
-from typing import List
-from typing import Optional
-from typing import Sequence
 from typing import cast
 
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -87,13 +85,13 @@ def build_app() -> object:
 def build_mermaid_render_command(
     *,
     root: str,
-    jobs: Optional[int],
-    cache: Optional[bool],
-    mermaid_config: Optional[str],
+    jobs: int | None,
+    cache: bool | None,
+    mermaid_config: str | None,
     forbid_inline_neutral_theme: bool = False,
     strip_default_renderer: bool = False,
     paths: Sequence[Path],
-) -> List[str]:
+) -> list[str]:
     """Build the Mermaid render command for the checked scope."""
     return build_mermaid_check_command(
         root=root,

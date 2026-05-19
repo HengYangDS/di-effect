@@ -9,12 +9,9 @@ Boundary: Example-only; not part of library APIs.
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Mapping
 from datetime import datetime
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
 
 from di_effect_adapters.database.backends.mysql import create_mysql_connection
 from di_effect_adapters.database.sql.builders.statements import build_create_table_sql
@@ -121,7 +118,7 @@ def _replace_mysql_rows(conn: object, table: str, rows: Iterable[Row]) -> None:
     cursor.close()
 
 
-def _read_mysql_rows(conn: object, table: str) -> List[Row]:
+def _read_mysql_rows(conn: object, table: str) -> list[Row]:
     """Read MySQL rows."""
     cursor = conn.cursor()
     cursor.execute(
@@ -132,14 +129,14 @@ def _read_mysql_rows(conn: object, table: str) -> List[Row]:
         )
     )
     columns = [col[0] for col in cursor.description]
-    rows = [dict(zip(columns, item)) for item in cursor.fetchall()]
+    rows = [dict(zip(columns, item, strict=True)) for item in cursor.fetchall()]
     cursor.close()
     return _normalize_mysql_snapshot_rows(rows)
 
 
 def _seed_mysql_snapshots(
     conn: object, table: str, base_date: datetime
-) -> Tuple[List[Row], List[Row]]:
+) -> tuple[list[Row], list[Row]]:
     """Seed MySQL snapshots."""
     trade_date = _trade_date(base_date)
     symbols = _build_symbols()
@@ -154,7 +151,7 @@ def _seed_mysql_snapshots(
     return prev_rows, curr_rows
 
 
-def _normalize_mysql_snapshot_rows(rows: Iterable[Mapping[str, object]]) -> List[Row]:
+def _normalize_mysql_snapshot_rows(rows: Iterable[Mapping[str, object]]) -> list[Row]:
     """Normalize mysql snapshot rows."""
     normalized = []
     for row in rows:
@@ -172,7 +169,7 @@ def _normalize_mysql_snapshot_rows(rows: Iterable[Mapping[str, object]]) -> List
     return normalized
 
 
-def _maybe_normalize_mysql_rows(rows: List[Row]) -> List[Row]:
+def _maybe_normalize_mysql_rows(rows: list[Row]) -> list[Row]:
     """Return maybe normalize MySQL rows."""
     if not rows:
         return rows
@@ -188,17 +185,17 @@ class _MySQLExecutor:
     def __init__(self, conn: object) -> None:
         self._conn = conn
 
-    def _normalize_params(self, params: Mapping[str, object]) -> Optional[Mapping[str, object]]:
+    def _normalize_params(self, params: Mapping[str, object]) -> Mapping[str, object] | None:
         """Normalize params."""
         return dict(params) if params else None
 
-    def fetch_sql(self, sql: str, params: Mapping[str, object]) -> List[Row]:
+    def fetch_sql(self, sql: str, params: Mapping[str, object]) -> list[Row]:
         """Execute one SQL read and normalize the returned snapshot rows."""
         cursor = self._conn.cursor()
         try:
             cursor.execute(sql, self._normalize_params(params))
             columns = [desc[0] for desc in cursor.description] if cursor.description else []
-            rows = [dict(zip(columns, row)) for row in cursor.fetchall()]
+            rows = [dict(zip(columns, row, strict=True)) for row in cursor.fetchall()]
             return _maybe_normalize_mysql_rows(rows)
         finally:
             cursor.close()
@@ -215,7 +212,7 @@ class _MySQLExecutor:
         finally:
             cursor.close()
 
-    def fetch_path(self, path: str, params: Mapping[str, object]) -> List[Row]:
+    def fetch_path(self, path: str, params: Mapping[str, object]) -> list[Row]:
         """Load one SQL file from disk and execute it as a read query."""
         return self.fetch_sql(read_sql_file(path), params)
 

@@ -10,9 +10,6 @@ Boundary: CLI parsing and dispatch only; selection/runtime logic lives in siblin
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Optional
-
 import di_effect_tooling.tests.changed.runtime as runtime_support
 import di_effect_tooling.tests.run_args as test_run_args
 from di_effect_tooling.cli.runtime_support.command import run_prepared_command
@@ -28,7 +25,7 @@ from di_effect_tooling.repo.runtime.arguments.access import namespace_optional_s
 from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
 
 # ============================================================================
-# Types and Constants
+# Definition Support
 # ============================================================================
 
 _DEFAULTS = test_run_args.test_run_defaults(
@@ -57,7 +54,7 @@ app = typer.Typer(
 @app.command()
 def run(
     ctx: typer.Context,
-    base: Optional[str] = typer.Option(
+    base: str | None = typer.Option(
         _DEFAULTS.base,
         '--base',
         help='Base git ref for diff.',
@@ -67,7 +64,7 @@ def run(
         '--head',
         help='Head git ref for diff.',
     ),
-    governance_facts_manifest: Optional[str] = typer.Option(
+    governance_facts_manifest: str | None = typer.Option(
         _DEFAULTS.governance_facts_manifest,
         '--governance-facts-manifest',
         help='Canonical governance-facts manifest overriding git diff scope.',
@@ -97,26 +94,26 @@ def run(
         '--print-only',
         help='Only print selected tests.',
     ),
-    pytest_args: Optional[List[str]] = _OPTIONS.pytest_args,
+    pytest_args: list[str] | None = _OPTIONS.pytest_args,
     fast: bool = _OPTIONS.fast,
     no_coverage: bool = _OPTIONS.no_coverage,
-    cov_fail_under: Optional[float] = _OPTIONS.cov_fail_under,
-    cov_epsilon: Optional[float] = _OPTIONS.cov_epsilon,
+    cov_fail_under: float | None = _OPTIONS.cov_fail_under,
+    cov_epsilon: float | None = _OPTIONS.cov_epsilon,
     no_cov_fail: bool = _OPTIONS.no_cov_fail,
-    workers: Optional[int] = _OPTIONS.workers,
-    maxfail: Optional[int] = _OPTIONS.maxfail,
-    durations: Optional[int] = _OPTIONS.durations,
-    env_file: Optional[str] = _OPTIONS.env_file,
+    workers: int | None = _OPTIONS.workers,
+    maxfail: int | None = _OPTIONS.maxfail,
+    durations: int | None = _OPTIONS.durations,
+    env_file: str | None = _OPTIONS.env_file,
     no_env_file: bool = _OPTIONS.no_env_file,
     skip_registry_sync: bool = _OPTIONS.skip_registry_sync,
     verbose_output: bool = _OPTIONS.verbose_output,
-    report_dir: Optional[str] = _OPTIONS.report_dir,
-    report_name: Optional[str] = _OPTIONS.report_name,
+    report_dir: str | None = _OPTIONS.report_dir,
+    report_name: str | None = _OPTIONS.report_name,
     no_report: bool = _OPTIONS.no_report,
-    evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
-    evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    evidence_dir: str | None = EVIDENCE_DIR_OPTION,
+    evidence_tag: str | None = EVIDENCE_TAG_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the changed-scope test-selection workflow."""

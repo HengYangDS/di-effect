@@ -9,11 +9,9 @@ Boundary: test-only file-writing utilities and module imports.
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 from di_effect_tooling.repo.policy.checks.surfaces._text_boundary.json_collectors import (
     collect_repo_json_file_boundary_issues,
@@ -77,7 +75,7 @@ def issue(rel_path: str, line: int, detail: str) -> str:
     return f'{rel_path}:{line}: {detail}'
 
 
-def issues(rel_path: str, *details: str, default_line: int = 4) -> List[str]:
+def issues(rel_path: str, *details: str, default_line: int = 4) -> list[str]:
     """Return canonical issue strings with compact line override tokens."""
     return [
         _issue_from_token(rel_path, default_line=default_line, detail=detail) for detail in details
@@ -90,7 +88,7 @@ def assert_source_issues(
     lines: Sequence[str],
     expected: Sequence[str],
     *,
-    collector: Optional[Callable[[Path], Sequence[str]]] = None,
+    collector: Callable[[Path], Sequence[str]] | None = None,
 ) -> None:
     """Write one source fixture and assert collected text-boundary issues."""
     write_python_file(root, rel_path, '\n'.join(lines) + '\n')

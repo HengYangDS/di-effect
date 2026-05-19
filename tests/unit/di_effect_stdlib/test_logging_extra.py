@@ -79,4 +79,4 @@ def test_logging_processors_typing_fallback(monkeypatch: pytest.MonkeyPatch) -> 
     module = importlib.util.module_from_spec(spec)
     assert spec.loader is not None
     spec.loader.exec_module(module)
-    assert 'typing.Callable' in str(module.Processor)
+    assert 'collections.abc.Callable' in str(module.Processor)

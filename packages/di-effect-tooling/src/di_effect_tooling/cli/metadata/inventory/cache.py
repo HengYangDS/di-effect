@@ -11,8 +11,6 @@ Boundary: cache IO only; no CLI entry construction.
 
 import os
 from pathlib import Path
-from typing import Dict
-from typing import Optional
 from typing import cast
 
 from di_effect_core.runtime.fingerprints.filesystem import path_stat_token
@@ -39,7 +37,7 @@ _DEFAULT_CLI_DOCSTRING_CACHE_PATH = cache_file_path('cli_docstrings.json')
 # ============================================================================
 
 
-def _resolve_docstring_cache(root: Path) -> Optional[dict]:
+def _resolve_docstring_cache(root: Path) -> dict | None:
     if not _resolve_cli_docstring_cache_enabled():
         return None
     cache_path = _resolve_cli_docstring_cache_path(root)
@@ -53,7 +51,7 @@ def _resolve_docstring_cache(root: Path) -> Optional[dict]:
     }
 
 
-def _finalize_docstring_cache(cache_ctx: Optional[dict]) -> None:
+def _finalize_docstring_cache(cache_ctx: dict | None) -> None:
     if not cache_ctx:
         return
     entries = cache_ctx['entries']
@@ -78,7 +76,7 @@ def _resolve_cli_docstring_cache_path(root: Path) -> Path:
     return (root / _DEFAULT_CLI_DOCSTRING_CACHE_PATH).resolve()
 
 
-def _load_cli_docstring_cache(path: Optional[Path]) -> Dict[str, dict]:
+def _load_cli_docstring_cache(path: Path | None) -> dict[str, dict]:
     if path is None:
         return {}
     try:
@@ -88,10 +86,10 @@ def _load_cli_docstring_cache(path: Optional[Path]) -> Dict[str, dict]:
     if payload.get('version') != _CLI_DOCSTRING_CACHE_VERSION:
         return {}
     entries = payload.get('entries', {})
-    return cast(Dict[str, dict], entries) if isinstance(entries, dict) else {}
+    return cast(dict[str, dict], entries) if isinstance(entries, dict) else {}
 
 
-def _save_cli_docstring_cache(path: Optional[Path], entries: Dict[str, dict]) -> None:
+def _save_cli_docstring_cache(path: Path | None, entries: dict[str, dict]) -> None:
     if path is None:
         return
     payload = {'version': _CLI_DOCSTRING_CACHE_VERSION, 'entries': entries}
@@ -106,7 +104,7 @@ def _save_cli_docstring_cache(path: Optional[Path], entries: Dict[str, dict]) ->
     )
 
 
-def _docstring_cache_get(path: Path, cache_ctx: Optional[dict]) -> Optional[str]:
+def _docstring_cache_get(path: Path, cache_ctx: dict | None) -> str | None:
     if not cache_ctx:
         return None
     root = cache_ctx['root']
@@ -125,7 +123,7 @@ def _docstring_cache_get(path: Path, cache_ctx: Optional[dict]) -> Optional[str]
     return None
 
 
-def _docstring_cache_set(path: Path, docstring: str, cache_ctx: Optional[dict]) -> None:
+def _docstring_cache_set(path: Path, docstring: str, cache_ctx: dict | None) -> None:
     if not cache_ctx:
         return
     root = cache_ctx['root']
@@ -142,7 +140,7 @@ def _docstring_cache_set(path: Path, docstring: str, cache_ctx: Optional[dict]) 
     cache_ctx['state']['dirty'] = True
 
 
-def _prune_cli_docstring_cache(entries: Dict[str, dict], keep_keys: set) -> bool:
+def _prune_cli_docstring_cache(entries: dict[str, dict], keep_keys: set) -> bool:
     removed = False
     for key in list(entries):
         if key not in keep_keys:
@@ -165,7 +163,7 @@ def _resolve_cli_command_cache_path(root: Path) -> Path:
     return (root / _DEFAULT_CLI_COMMAND_CACHE_PATH).resolve()
 
 
-def _load_cli_command_cache(path: Optional[Path]) -> Dict[str, dict]:
+def _load_cli_command_cache(path: Path | None) -> dict[str, dict]:
     if path is None:
         return {}
     try:
@@ -175,10 +173,10 @@ def _load_cli_command_cache(path: Optional[Path]) -> Dict[str, dict]:
     if payload.get('version') != _CLI_COMMAND_CACHE_VERSION:
         return {}
     entries = payload.get('entries', {})
-    return cast(Dict[str, dict], entries) if isinstance(entries, dict) else {}
+    return cast(dict[str, dict], entries) if isinstance(entries, dict) else {}
 
 
-def _save_cli_command_cache(path: Optional[Path], entries: Dict[str, dict]) -> None:
+def _save_cli_command_cache(path: Path | None, entries: dict[str, dict]) -> None:
     if path is None:
         return
     payload = {'version': _CLI_COMMAND_CACHE_VERSION, 'entries': entries}
@@ -193,7 +191,7 @@ def _save_cli_command_cache(path: Optional[Path], entries: Dict[str, dict]) -> N
     )
 
 
-def _prune_cli_command_cache(entries: Dict[str, dict], keep_keys: set) -> bool:
+def _prune_cli_command_cache(entries: dict[str, dict], keep_keys: set) -> bool:
     removed = False
     for key in list(entries):
         if key not in keep_keys:

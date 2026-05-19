@@ -11,7 +11,6 @@ Boundary: pack file mutation only; catalog sync stays delegated to the resource 
 
 import os
 from pathlib import Path
-from typing import Optional
 
 from di_effect_stdlib.resources.paths import DDB_RESOURCE_TYPE
 from di_effect_stdlib.resources.paths import DEFAULT_SQL_DIALECT
@@ -179,7 +178,7 @@ def run_resource_metadata(args: RuntimeNamespace) -> int:
 # ============================================================================
 
 
-def _resolve_stub(resource_type: str, content: Optional[str]) -> str:
+def _resolve_stub(resource_type: str, content: str | None) -> str:
     if content is not None:
         return content
     if resource_type == SQL_RESOURCE_TYPE:
@@ -200,7 +199,7 @@ def _apply_version_to_filename(name: str, version: str) -> str:
     return f'{base}_{version}{ext}'
 
 
-def _ensure_canonical_pack_layout(pack_dir: Path, manifest: Optional[dict] = None) -> None:
+def _ensure_canonical_pack_layout(pack_dir: Path, manifest: dict | None = None) -> None:
     if isinstance(manifest, dict) and 'scripts_root' in manifest:
         raise ValueError(
             'manifest.scripts_root is retired; place resources directly under type roots'

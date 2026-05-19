@@ -4,9 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Optional
-
 import pytest
 
 from di_effect_core.exceptions.configuration.config import ConfigError
@@ -24,7 +21,7 @@ from di_effect_tooling.work_tracking.runtime.provider import resolve_work_provid
 # ============================================================================
 
 
-def _provider_env(provider: str) -> Dict[str, str]:
+def _provider_env(provider: str) -> dict[str, str]:
     """Return minimal ready env for one provider."""
     if provider == 'gitlab':
         return {
@@ -35,7 +32,7 @@ def _provider_env(provider: str) -> Dict[str, str]:
     return {}
 
 
-def _first_non_master_provider() -> Optional[str]:
+def _first_non_master_provider() -> str | None:
     """Return first provider not equal to the configured single master."""
     for provider in WORK_TRACKING_ALLOWED_PROVIDERS:
         if provider != WORK_TRACKING_SINGLE_MASTER_PROVIDER:

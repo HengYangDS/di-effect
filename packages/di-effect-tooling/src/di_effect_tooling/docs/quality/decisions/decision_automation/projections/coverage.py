@@ -10,11 +10,9 @@ Boundary: generated Markdown projection only; primary authority remains in ADR/D
 # ============================================================================
 
 import os
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
 from typing import NamedTuple
-from typing import Sequence
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.docs.decisions.ledger.evidence import evidence_type_summary
@@ -74,10 +72,10 @@ def decision_coverage_rows(
     root: Path,
     records: Sequence[DecisionRecord],
     edges: Sequence[DecisionGraphEdge],
-) -> List[DecisionCoverageRow]:
+) -> list[DecisionCoverageRow]:
     """Return coverage rows for reports without rendering Markdown."""
     edge_types = _edge_types_by_record(edges)
-    rows: List[DecisionCoverageRow] = []
+    rows: list[DecisionCoverageRow] = []
     for record in sorted(records, key=lambda item: item.record_id):
         ledger_classes, evidence_types, impact_categories = _ledger_coverage(root, record)
         row_edge_types = _list_or_dash(edge_types.get(record.record_id, []))
@@ -210,8 +208,8 @@ def _coverage_state(
     return 'complete'
 
 
-def _edge_types_by_record(edges: Sequence[DecisionGraphEdge]) -> Dict[str, List[str]]:
-    grouped: Dict[str, List[str]] = {}
+def _edge_types_by_record(edges: Sequence[DecisionGraphEdge]) -> dict[str, list[str]]:
+    grouped: dict[str, list[str]] = {}
     for edge in edges:
         grouped.setdefault(edge.source, [])
         if edge.edge_type not in grouped[edge.source]:
@@ -219,7 +217,7 @@ def _edge_types_by_record(edges: Sequence[DecisionGraphEdge]) -> Dict[str, List[
     return {key: sorted(value) for key, value in grouped.items()}
 
 
-def _row_cells(matrix_path: Path, row: DecisionCoverageRow) -> List[str]:
+def _row_cells(matrix_path: Path, row: DecisionCoverageRow) -> list[str]:
     return [
         _record_link(matrix_path, row),
         row.status,
@@ -233,8 +231,8 @@ def _row_cells(matrix_path: Path, row: DecisionCoverageRow) -> List[str]:
     ]
 
 
-def _split_summaries(values: Sequence[str]) -> List[str]:
-    parts: List[str] = []
+def _split_summaries(values: Sequence[str]) -> list[str]:
+    parts: list[str] = []
     for value in values:
         for part in str(value or '').split(','):
             token = part.strip()
@@ -243,7 +241,7 @@ def _split_summaries(values: Sequence[str]) -> List[str]:
     return parts
 
 
-def _unique(values: Sequence[str]) -> List[str]:
+def _unique(values: Sequence[str]) -> list[str]:
     return sorted({str(value or '').strip() for value in values if str(value or '').strip()})
 
 
@@ -251,7 +249,7 @@ def _list_or_dash(items: Sequence[str]) -> str:
     return ', '.join(items) if items else _NO_REFERENCES
 
 
-def _markdown_table(headers: Sequence[str], rows: Sequence[Sequence[str]]) -> List[str]:
+def _markdown_table(headers: Sequence[str], rows: Sequence[Sequence[str]]) -> list[str]:
     all_rows = [list(headers), *[list(row) for row in rows]]
     widths = [
         max(_MIN_TABLE_COLUMN_WIDTH, *(len(row[index]) for row in all_rows))

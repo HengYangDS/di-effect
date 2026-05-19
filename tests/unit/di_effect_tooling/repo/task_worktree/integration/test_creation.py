@@ -37,10 +37,13 @@ def test_build_integration_worktree_add_command_creates_new_branch_from_authorit
 ) -> None:
     target = tmp_path / 'di-effect-integration-dev'
 
-    with patch.object(module, 'git_ref_exists', return_value=False), patch.object(
-        module,
-        'resolve_authoritative_integration_ref',
-        return_value='origin/dev',
+    with (
+        patch.object(module, 'git_ref_exists', return_value=False),
+        patch.object(
+            module,
+            'resolve_authoritative_integration_ref',
+            return_value='origin/dev',
+        ),
     ):
         result = module.build_integration_worktree_add_command(
             tmp_path,
@@ -64,11 +67,14 @@ def test_build_integration_worktree_add_command_creates_new_branch_from_authorit
 def test_resolve_integration_worktree_start_ref_wraps_runtime_error(
     tmp_path: Path,
 ) -> None:
-    with patch.object(
-        module,
-        'resolve_authoritative_integration_ref',
-        side_effect=RuntimeError('missing ref'),
-    ), pytest.raises(RuntimeError, match='Unable to resolve integration worktree base ref'):
+    with (
+        patch.object(
+            module,
+            'resolve_authoritative_integration_ref',
+            side_effect=RuntimeError('missing ref'),
+        ),
+        pytest.raises(RuntimeError, match='Unable to resolve integration worktree base ref'),
+    ):
         module._resolve_integration_worktree_start_ref(  # noqa: SLF001
             tmp_path,
             integration_branch='dev',

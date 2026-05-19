@@ -5,8 +5,6 @@
 # ============================================================================
 
 from typing import TYPE_CHECKING
-from typing import Dict
-from typing import Tuple
 from typing import cast
 
 # ============================================================================
@@ -21,27 +19,27 @@ if TYPE_CHECKING:
 # ============================================================================
 
 
-def build_assembly_component_mapping(catalog: 'McpCatalog') -> Dict[str, object]:
+def build_assembly_component_mapping(catalog: 'McpCatalog') -> dict[str, object]:
     """Render normalized catalog components into the assembly input shape."""
-    mapping: Dict[str, object] = {}
+    mapping: dict[str, object] = {}
     for component_name, component in catalog.components.items():
-        entry: Dict[str, object] = {
+        entry: dict[str, object] = {
             'resource': cast(str, component['resource']),
             'exports': {},
         }
         description = cast(str, component['description'])
         if description:
             entry['description'] = description
-        required_env = cast(Tuple[str, ...], component['required_env'])
+        required_env = cast(tuple[str, ...], component['required_env'])
         if required_env:
             entry['required_env'] = list(required_env)
-        exports_mapping = cast(Dict[str, object], entry['exports'])
-        for export in cast(Tuple[Dict[str, object], ...], component['exports']):
-            export_entry: Dict[str, object] = {
+        exports_mapping = cast(dict[str, object], entry['exports'])
+        for export in cast(tuple[dict[str, object], ...], component['exports']):
+            export_entry: dict[str, object] = {
                 'source_server': cast(str, export['source_server']),
                 'export_name': cast(str, export['export_name']),
             }
-            replaces = cast(Tuple[str, ...], export['replaces'])
+            replaces = cast(tuple[str, ...], export['replaces'])
             if replaces:
                 export_entry['replaces'] = list(replaces)
             exports_mapping[cast(str, export['id'])] = export_entry

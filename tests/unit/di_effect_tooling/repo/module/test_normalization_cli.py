@@ -5,9 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Tuple
 
 import pytest
 
@@ -27,7 +24,7 @@ def test_full_apply_refuses_large_unreviewed_migration(
     target_paths = [
         tmp_path / f'target_{index}.py' for index in range(module.FULL_APPLY_DRIFT_LIMIT + 1)
     ]
-    calls: List[bool] = []
+    calls: list[bool] = []
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, 'configure_pycache_prefix', lambda root: None)
@@ -40,12 +37,12 @@ def test_full_apply_refuses_large_unreviewed_migration(
 
     def _normalize(
         root: Path,  # noqa: ARG001
-        targets: List[Path],
-        schema: Dict[str, object],  # noqa: ARG001
+        targets: list[Path],
+        schema: dict[str, object],  # noqa: ARG001
         *,
         apply: bool,
         rebuild: bool = False,  # noqa: ARG001
-    ) -> Tuple[List[str], Dict[str, object]]:
+    ) -> tuple[list[str], dict[str, object]]:
         calls.append(apply)
         return [str(path.relative_to(tmp_path)) for path in targets], {}
 
@@ -76,7 +73,7 @@ def test_full_apply_allows_explicit_large_migration(
     target_paths = [
         tmp_path / f'target_{index}.py' for index in range(module.FULL_APPLY_DRIFT_LIMIT + 1)
     ]
-    calls: List[bool] = []
+    calls: list[bool] = []
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, 'configure_pycache_prefix', lambda root: None)
@@ -89,12 +86,12 @@ def test_full_apply_allows_explicit_large_migration(
 
     def _normalize(
         root: Path,  # noqa: ARG001
-        targets: List[Path],
-        schema: Dict[str, object],  # noqa: ARG001
+        targets: list[Path],
+        schema: dict[str, object],  # noqa: ARG001
         *,
         apply: bool,
         rebuild: bool = False,  # noqa: ARG001
-    ) -> Tuple[List[str], Dict[str, object]]:
+    ) -> tuple[list[str], dict[str, object]]:
         calls.append(apply)
         return [str(path.relative_to(tmp_path)) for path in targets], {}
 
@@ -123,7 +120,7 @@ def test_full_apply_uses_schema_drift_budget(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     target_paths = [tmp_path / 'target_1.py', tmp_path / 'target_2.py']
-    calls: List[bool] = []
+    calls: list[bool] = []
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, 'configure_pycache_prefix', lambda root: None)
@@ -140,12 +137,12 @@ def test_full_apply_uses_schema_drift_budget(
 
     def _normalize(
         root: Path,  # noqa: ARG001
-        targets: List[Path],
-        schema: Dict[str, object],  # noqa: ARG001
+        targets: list[Path],
+        schema: dict[str, object],  # noqa: ARG001
         *,
         apply: bool,
         rebuild: bool = False,  # noqa: ARG001
-    ) -> Tuple[List[str], Dict[str, object]]:
+    ) -> tuple[list[str], dict[str, object]]:
         calls.append(apply)
         return [str(path.relative_to(tmp_path)) for path in targets], {}
 

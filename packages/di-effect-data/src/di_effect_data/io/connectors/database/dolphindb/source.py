@@ -9,8 +9,7 @@ Boundary: No client lifecycle management.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 from di_effect_adapters.database.dolphindb.sessions.protocol import DolphinDbClient
 from di_effect_data.io.connectors.access import resolve_params
@@ -30,7 +29,7 @@ from di_effect_stdlib.resources.resolver import is_resource_uri
 def read_dolphindb_source(
     metadata: Mapping[str, object],
     *,
-    client: Optional[DolphinDbClient] = None,
+    client: DolphinDbClient | None = None,
 ) -> object:
     """Read from DolphinDB via a resource URI and client."""
     resource_uri = metadata.get(RESOURCE_URI)

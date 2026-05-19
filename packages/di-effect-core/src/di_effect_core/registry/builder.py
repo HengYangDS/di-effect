@@ -9,7 +9,7 @@ Boundary: No injector resolution.
 # Imports
 # ============================================================================
 
-from typing import Callable
+from collections.abc import Callable
 
 from di_effect_core.keys.core import DepKey
 from di_effect_core.registry.core import Registry

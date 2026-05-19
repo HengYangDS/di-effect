@@ -9,9 +9,7 @@ Boundary: argv construction only; registry catalog and lookup live in sibling mo
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Optional
-from typing import Sequence
+from collections.abc import Sequence
 
 from di_effect_tooling.repo.runtime.command_plane_registry.catalog import (
     iter_command_plane_group_specs,
@@ -36,7 +34,7 @@ def build_command_plane_module_command(
     *args: str,
     python_executable: str = '',
     bootstrap_safe: bool = False,
-) -> Optional[List[str]]:
+) -> list[str] | None:
     """Build one public root-CLI invocation for a registered command-plane module."""
     _ = (python_executable, bootstrap_safe)
     spec = resolve_command_plane_command_spec_for_module(module)
@@ -50,7 +48,7 @@ def build_required_command_plane_module_command(
     *args: str,
     python_executable: str = '',
     bootstrap_safe: bool = False,
-) -> List[str]:
+) -> list[str]:
     """Build one public command-plane invocation or fail for an unregistered module."""
     command = build_command_plane_module_command(
         module,
@@ -69,7 +67,7 @@ def build_command_plane_tool_command(
     *args: str,
     python_executable: str = '',
     bootstrap_safe: bool = False,
-) -> Optional[List[str]]:
+) -> list[str] | None:
     """Build one public root-CLI invocation for a registered semantic tool identifier."""
     _ = (python_executable, bootstrap_safe)
     spec = resolve_command_plane_command_spec_for_tool(tool_id)
@@ -83,7 +81,7 @@ def build_required_command_plane_tool_command(
     *args: str,
     python_executable: str = '',
     bootstrap_safe: bool = False,
-) -> List[str]:
+) -> list[str]:
     """Build one public command-plane invocation or fail for an unregistered tool id."""
     command = build_command_plane_tool_command(
         tool_id,
@@ -103,7 +101,7 @@ def build_required_prefixed_command_plane_tool_command(
     *args: str,
     python_executable: str = '',
     bootstrap_safe: bool = False,
-) -> List[str]:
+) -> list[str]:
     """Build one required command-plane tool command from a semantic prefix plus suffix."""
     return build_required_command_plane_tool_command(
         _prefixed_tool_id(tool_prefix, command_name),
@@ -132,7 +130,7 @@ def build_command_plane_group_text(*path: str) -> str:
 # ============================================================================
 
 
-def _build_public_command(path: Sequence[str], *args: str) -> List[str]:
+def _build_public_command(path: Sequence[str], *args: str) -> list[str]:
     return [COMMAND_PLANE_PUBLIC_ENTRYPOINT, *list(path), *list(args)]
 
 

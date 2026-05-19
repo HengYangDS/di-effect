@@ -10,7 +10,6 @@ Boundary: Mutates only git configuration for the current repository.
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
 
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -44,8 +43,8 @@ def run(
         '--skip-maintenance-register',
         help='Skip git maintenance register.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Apply tracked git setup defaults for the current repo."""

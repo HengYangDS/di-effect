@@ -10,10 +10,8 @@ Boundary: markdown structure only; no filesystem IO, policy loading, or report e
 # ============================================================================
 
 import re
-from typing import List
-from typing import Pattern
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Sequence
+from re import Pattern
 
 from di_effect_tooling.repo.runtime.markdown.fences import update_fence_state
 
@@ -29,11 +27,11 @@ _MIN_MARKDOWN_TABLE_LINES = 2
 # ============================================================================
 
 
-def iter_visible_markdown_lines(text: str) -> Tuple[Tuple[int, str], ...]:
+def iter_visible_markdown_lines(text: str) -> tuple[tuple[int, str], ...]:
     """Return markdown lines outside fenced code blocks with original line numbers."""
     fence = None
     fence_len = 0
-    visible: List[Tuple[int, str]] = []
+    visible: list[tuple[int, str]] = []
     for line_no, line in enumerate(text.splitlines(), start=1):
         fence, fence_len, is_fence = update_fence_state(line, fence, fence_len)
         if is_fence or fence is not None:
@@ -42,9 +40,9 @@ def iter_visible_markdown_lines(text: str) -> Tuple[Tuple[int, str], ...]:
     return tuple(visible)
 
 
-def markdown_section_titles(text: str, section_re: Pattern[str]) -> Tuple[str, ...]:
+def markdown_section_titles(text: str, section_re: Pattern[str]) -> tuple[str, ...]:
     """Return section titles matched outside fenced code blocks."""
-    titles: List[str] = []
+    titles: list[str] = []
     for _, line in iter_visible_markdown_lines(text):
         match = section_re.match(line)
         if match is not None:
@@ -56,12 +54,12 @@ def markdown_section_lines(
     text: str,
     heading: str,
     section_re: Pattern[str],
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     """Return lines in one heading section, preserving fenced content inside the section."""
     active = False
     fence = None
     fence_len = 0
-    lines: List[str] = []
+    lines: list[str] = []
     for line in text.splitlines():
         fence, fence_len, is_fence = update_fence_state(line, fence, fence_len)
         if is_fence:
@@ -85,9 +83,9 @@ def markdown_section_tables(
     text: str,
     heading: str,
     section_re: Pattern[str],
-) -> Tuple[Tuple[Tuple[str, ...], Tuple[Tuple[str, ...], ...]], ...]:
+) -> tuple[tuple[tuple[str, ...], tuple[tuple[str, ...], ...]], ...]:
     """Return normalized markdown tables from one section."""
-    tables: List[Tuple[Tuple[str, ...], Tuple[Tuple[str, ...], ...]]] = []
+    tables: list[tuple[tuple[str, ...], tuple[tuple[str, ...], ...]]] = []
     lines = markdown_section_lines(text, heading, section_re)
     index = 0
     while index < len(lines):
@@ -130,7 +128,7 @@ def render_markdown_table_row(cells: Sequence[object]) -> str:
 # ============================================================================
 
 
-def _split_markdown_table_row(line: str) -> Tuple[str, ...]:
+def _split_markdown_table_row(line: str) -> tuple[str, ...]:
     stripped = line.strip()
     if not stripped.startswith('|') or not stripped.endswith('|'):
         return ()

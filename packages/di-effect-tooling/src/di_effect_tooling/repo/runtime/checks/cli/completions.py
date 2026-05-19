@@ -10,8 +10,6 @@ Boundary: validates completion outputs and cache state only; generation logic st
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 import di_effect_tooling.repo.workspace.cli.completions as generate_completions_module
 from di_effect_core.runtime.fingerprints.filesystem import path_stat_fingerprint
@@ -81,12 +79,12 @@ CACHE_OPTION = cache_option(
 def run(
     ctx: typer.Context,
     output_dir: str = OUTPUT_DIR_OPT,
-    shells: Optional[List[str]] = SHELLS_OPT,
-    paths: List[Path] = PATHS_ARGUMENT,
-    cache: Optional[bool] = CACHE_OPTION,
-    cache_path: Optional[str] = CACHE_PATH_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    shells: list[str] | None = SHELLS_OPT,
+    paths: list[Path] = PATHS_ARGUMENT,
+    cache: bool | None = CACHE_OPTION,
+    cache_path: str | None = CACHE_PATH_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the CLI completion freshness check."""
@@ -138,14 +136,14 @@ def _cache_key() -> str:
     return 'cli_completions'
 
 
-def _collect_cli_files(root: Path, paths: List[Path]) -> List[Path]:
+def _collect_cli_files(root: Path, paths: list[Path]) -> list[Path]:
     if paths:
         return _collect_cli_files_for_paths(root, paths)
     return _collect_cli_files_from_inventory(root)
 
 
-def _collect_cli_files_from_inventory(root: Path) -> List[Path]:
-    files: List[Path] = []
+def _collect_cli_files_from_inventory(root: Path) -> list[Path]:
+    files: list[Path] = []
     seen = set()
     for path in iter_cli_command_sources(root):
         if not is_completion_cli_command_source(path):
@@ -163,13 +161,13 @@ def _collect_cli_files_from_inventory(root: Path) -> List[Path]:
     return files
 
 
-def _collect_cli_files_for_paths(root: Path, paths: List[Path]) -> List[Path]:
+def _collect_cli_files_for_paths(root: Path, paths: list[Path]) -> list[Path]:
     resolved_paths = [normalize_path(Path(raw), root) for raw in paths]
     targets, include_cli_package = generate_completions_module.normalize_targets(
         root,
         resolved_paths,
     )
-    files: List[Path] = []
+    files: list[Path] = []
     seen = set()
 
     if include_cli_package:
@@ -190,7 +188,7 @@ def _collect_cli_files_for_paths(root: Path, paths: List[Path]) -> List[Path]:
     return files
 
 
-def _iter_cli_target_files(target_path: Path, is_dir: bool, is_python_file: bool) -> List[Path]:
+def _iter_cli_target_files(target_path: Path, is_dir: bool, is_python_file: bool) -> list[Path]:
     if is_dir:
         return [
             path
@@ -204,7 +202,7 @@ def _iter_cli_target_files(target_path: Path, is_dir: bool, is_python_file: bool
     return [target_path] if is_completion_cli_command_source(target_path) else []
 
 
-def _add_paths(files: List[Path], seen: set, paths: List[Path]) -> None:
+def _add_paths(files: list[Path], seen: set, paths: list[Path]) -> None:
     for path in paths:
         resolved = path.resolve()
         if resolved in seen:
@@ -213,7 +211,7 @@ def _add_paths(files: List[Path], seen: set, paths: List[Path]) -> None:
         files.append(path)
 
 
-def _compute_fingerprint(root: Path, paths: List[Path]) -> Optional[str]:
+def _compute_fingerprint(root: Path, paths: list[Path]) -> str | None:
     files = _collect_cli_files(root, paths)
     if not files:
         return None

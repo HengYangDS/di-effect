@@ -9,11 +9,8 @@ Boundary: execution record shaping only; no schedule default resolution.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
+from collections.abc import Iterable
+from collections.abc import Mapping
 
 from .naming import normalize_job_name
 
@@ -46,14 +43,14 @@ _EXECUTION_CONTEXT_FIELDS = (
 # ============================================================================
 
 
-def normalize_command(command: object) -> List[str]:
+def normalize_command(command: object) -> list[str]:
     """Normalize one command payload to argv form."""
     if isinstance(command, str):
         token = command.strip()
         return [token] if token else []
     if not isinstance(command, (list, tuple)):
         return []
-    rows: List[str] = []
+    rows: list[str] = []
     for item in command:
         token = str(item or '').strip()
         if token:
@@ -70,14 +67,14 @@ def build_execution_record(
     stdout: object = '',
     stderr: object = '',
     timed_out: bool = False,
-    elapsed_seconds: Optional[float] = None,
-    timeout_seconds: Optional[int] = None,
-    context: Optional[Mapping[str, object]] = None,
-) -> Dict[str, object]:
+    elapsed_seconds: float | None = None,
+    timeout_seconds: int | None = None,
+    context: Mapping[str, object] | None = None,
+) -> dict[str, object]:
     """Build the canonical Temporal command execution record."""
     normalized_command = normalize_command(command)
     failed = bool(timed_out) or int(exit_code) != 0 or not normalized_command
-    record: Dict[str, object] = {
+    record: dict[str, object] = {
         'status': 'failed' if failed else 'success',
         'judgment': 'failed' if failed else 'success',
         'reason': _execution_reason(
@@ -108,7 +105,7 @@ def build_execution_report(
     fail_fast: bool,
     records: Iterable[Mapping[str, object]],
     source: str = '',
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Build a canonical batch execution report from command records."""
     normalized_records = [dict(row) for row in records if isinstance(row, Mapping)]
     failed = [
@@ -116,7 +113,7 @@ def build_execution_report(
         for row in normalized_records
         if str(row.get('status') or '').strip().lower() != 'success'
     ]
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'generated_at': str(generated_at or '').strip(),
         'profile': str(profile or '').strip().lower(),
         'status': 'failed' if failed else 'success',
@@ -138,7 +135,7 @@ def build_execution_report(
 # ============================================================================
 
 
-def _execution_reason(*, command: List[str], exit_code: int, timed_out: bool) -> str:
+def _execution_reason(*, command: list[str], exit_code: int, timed_out: bool) -> str:
     """Resolve the canonical execution failure reason."""
     if not command:
         return 'command_missing'
@@ -150,8 +147,8 @@ def _execution_reason(*, command: List[str], exit_code: int, timed_out: bool) ->
 
 
 def _merge_execution_context(
-    record: Dict[str, object],
-    context: Optional[Mapping[str, object]],
+    record: dict[str, object],
+    context: Mapping[str, object] | None,
 ) -> None:
     """Copy whitelisted execution context fields into one record."""
     if not isinstance(context, Mapping):

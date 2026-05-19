@@ -10,9 +10,6 @@ Boundary: AST shape inspection only; no policy loading, filesystem IO, or report
 # ============================================================================
 
 import ast
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.repo.python_ast.patterns import is_docstring_expr
 from di_effect_tooling.repo.python_ast.patterns import top_level_statement_spans
@@ -36,9 +33,9 @@ def decorator_base_name(node: ast.AST) -> str:
     return ''
 
 
-def collect_top_level_nodes(tree: ast.Module) -> List[Tuple[str, int, int]]:
+def collect_top_level_nodes(tree: ast.Module) -> list[tuple[str, int, int]]:
     """Return top-level node kinds with start/end line spans."""
-    nodes: List[Tuple[str, int, int]] = []
+    nodes: list[tuple[str, int, int]] = []
     total_lines = _module_total_lines(tree)
     for node, start_index, end_index in top_level_statement_spans(tree.body, total_lines):
         if is_docstring(node):
@@ -51,15 +48,13 @@ def collect_top_level_nodes(tree: ast.Module) -> List[Tuple[str, int, int]]:
 
 
 def nearest_previous_node(
-    nodes: List[Tuple[str, int, int]], line: int
-) -> Optional[Tuple[str, int, int]]:
+    nodes: list[tuple[str, int, int]], line: int
+) -> tuple[str, int, int] | None:
     """Return the nearest top-level node ending before one line."""
     return _nearest_node(nodes, line, use_previous=True)
 
 
-def nearest_next_node(
-    nodes: List[Tuple[str, int, int]], line: int
-) -> Optional[Tuple[str, int, int]]:
+def nearest_next_node(nodes: list[tuple[str, int, int]], line: int) -> tuple[str, int, int] | None:
     """Return the nearest top-level node starting after one line."""
     return _nearest_node(nodes, line, use_previous=False)
 
@@ -70,12 +65,12 @@ def nearest_next_node(
 
 
 def _nearest_node(
-    nodes: List[Tuple[str, int, int]],
+    nodes: list[tuple[str, int, int]],
     line: int,
     *,
     use_previous: bool,
-) -> Optional[Tuple[str, int, int]]:
-    nearest: Optional[Tuple[str, int, int]] = None
+) -> tuple[str, int, int] | None:
+    nearest: tuple[str, int, int] | None = None
     for node in nodes:
         if use_previous:
             if node[2] < line and (nearest is None or node[2] > nearest[2]):

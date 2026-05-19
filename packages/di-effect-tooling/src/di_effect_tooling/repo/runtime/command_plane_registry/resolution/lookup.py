@@ -9,11 +9,8 @@ Boundary: lookup only; registry catalog and command argv construction live in si
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 from di_effect_tooling.repo.runtime.command_plane_registry.catalog import (
     iter_command_plane_command_specs,
@@ -32,28 +29,28 @@ from di_effect_tooling.repo.runtime.command_plane_registry.model.guidance import
 
 def resolve_command_plane_command_spec_for_module(
     module: str,
-) -> Optional[CommandPlaneCommandSpec]:
+) -> CommandPlaneCommandSpec | None:
     """Return one command-plane spec for a delegated or projection module token."""
     return _COMMAND_PLANE_MODULE_SPECS.get(str(module or '').strip())
 
 
 def resolve_command_plane_command_spec_for_tool(
     tool_id: str,
-) -> Optional[CommandPlaneCommandSpec]:
+) -> CommandPlaneCommandSpec | None:
     """Return one command-plane spec for a semantic tool identifier."""
     return _COMMAND_PLANE_TOOL_SPECS.get(str(tool_id or '').strip())
 
 
 def resolve_command_plane_command_spec_for_surface(
     surface_id: str,
-) -> Optional[CommandPlaneCommandSpec]:
+) -> CommandPlaneCommandSpec | None:
     """Return one command-plane spec for a canonical semantic surface identifier."""
     return _COMMAND_PLANE_SURFACE_SPECS.get(str(surface_id or '').strip())
 
 
 def resolve_command_plane_changed_scope_guidance_for_tool(
     tool_id: str,
-) -> Optional[ChangedScopeGuidanceSpec]:
+) -> ChangedScopeGuidanceSpec | None:
     """Return the changed-scope guidance contract for one semantic tool identifier."""
     spec = resolve_command_plane_command_spec_for_tool(tool_id)
     if spec is None:
@@ -85,10 +82,10 @@ def resolve_command_plane_changed_scope_source(
 
 def resolve_command_plane_command_spec_prefix(
     path: Sequence[str],
-) -> Optional[CommandPlaneCommandSpec]:
+) -> CommandPlaneCommandSpec | None:
     """Return the longest command-plane spec that matches the start of one token sequence."""
     normalized = tuple(str(token or '').strip() for token in path if str(token or '').strip())
-    matched = None  # type: Optional[CommandPlaneCommandSpec]
+    matched: CommandPlaneCommandSpec | None = None
     for spec in _COMMAND_PLANE_COMMAND_SPECS:
         if normalized[: len(spec.path)] != spec.path:
             continue
@@ -104,7 +101,7 @@ def validate_command_plane_changed_scope_sources(
     require_scope: bool,
     missing_subject: str = '',
     conflict_subject: str = '',
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     """Validate one changed-scope source selection against the command-plane contract."""
     guidance = resolve_command_plane_changed_scope_guidance_for_tool(tool_id)
     if guidance is None:
@@ -142,7 +139,7 @@ def validate_command_plane_changed_scope_sources(
 def _resolve_conflicting_changed_scope_sources(
     guidance: ChangedScopeGuidanceSpec,
     selected_sources: Sequence[str],
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     for source_group in guidance.normalized_source_conflict_sets:
         conflicting = tuple(source for source in source_group if source in selected_sources)
         if len(conflicting) > 1:
@@ -155,15 +152,15 @@ def _resolve_conflicting_changed_scope_sources(
 # ============================================================================
 
 _COMMAND_PLANE_COMMAND_SPECS = tuple(iter_command_plane_command_specs())
-_COMMAND_PLANE_MODULE_SPECS: Dict[str, CommandPlaneCommandSpec] = {}
+_COMMAND_PLANE_MODULE_SPECS: dict[str, CommandPlaneCommandSpec] = {}
 for _spec in _COMMAND_PLANE_COMMAND_SPECS:
     for _module in _spec.bound_modules:
         if _module and _module not in _COMMAND_PLANE_MODULE_SPECS:
             _COMMAND_PLANE_MODULE_SPECS[_module] = _spec
-_COMMAND_PLANE_TOOL_SPECS: Dict[str, CommandPlaneCommandSpec] = {
+_COMMAND_PLANE_TOOL_SPECS: dict[str, CommandPlaneCommandSpec] = {
     spec.tool_id: spec for spec in _COMMAND_PLANE_COMMAND_SPECS if str(spec.tool_id or '').strip()
 }
-_COMMAND_PLANE_SURFACE_SPECS: Dict[str, CommandPlaneCommandSpec] = {
+_COMMAND_PLANE_SURFACE_SPECS: dict[str, CommandPlaneCommandSpec] = {
     spec.surface_id: spec
     for spec in _COMMAND_PLANE_COMMAND_SPECS
     if str(spec.surface_id or '').strip()

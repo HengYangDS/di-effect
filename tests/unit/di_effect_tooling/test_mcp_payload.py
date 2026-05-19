@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
 
 import pytest
 
@@ -24,7 +23,7 @@ from di_effect_tooling.mcp.runtime.configuration.payload.templates import render
 from di_effect_tooling.mcp.runtime.configuration.runtime_spec.model import McpRuntimeSpec
 
 # ============================================================================
-# Private Helpers
+# Test Data
 # ============================================================================
 
 _HOST_COMMAND_POLICY = {
@@ -42,6 +41,10 @@ _DATA_PLATFORM_ENV_KEYS = (
     'DI_EFFECT_IT_MSSQL_DSN',
     'DI_EFFECT_IT_DUCKDB_PATH',
 )
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _runtime_spec(
@@ -401,7 +404,7 @@ def test_load_repo_example_template_env_values_ignores_invalid_example_file(
 ) -> None:
     _write_tools_env(tmp_path, '.env.tools.example', 'DATABASE_URL=sqlite:///tracked-example.db')
 
-    def _raise_config_error(_path: Path) -> Dict[str, str]:
+    def _raise_config_error(_path: Path) -> dict[str, str]:
         raise ConfigError('Failed to parse .env file', path=str(_path))
 
     monkeypatch.setattr(env_module, 'load_env_file', _raise_config_error)
@@ -422,8 +425,8 @@ def test_load_repo_example_template_env_values_ignores_invalid_example_file(
     ],
 )
 def test_merge_mcp_config_rejects_invalid_payloads(
-    existing: Dict[str, object],
-    overlay: Dict[str, object],
+    existing: dict[str, object],
+    overlay: dict[str, object],
     message: str,
 ) -> None:
     with pytest.raises(TypeError, match=message):

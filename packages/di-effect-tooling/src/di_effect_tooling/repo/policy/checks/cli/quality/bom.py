@@ -9,11 +9,8 @@ Boundary: scan planning, cache handling, and reporting only; policy defaults sta
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_core.runtime.fingerprints.content import digest_tokens
 from di_effect_core.runtime.fingerprints.filesystem import path_stat_token
@@ -65,10 +62,10 @@ PATHS_ARGUMENT = typer.Argument(None, help='Optional files or directories to sca
 @app.command()
 def run(
     ctx: typer.Context,
-    paths: List[str] = PATHS_ARGUMENT,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    paths: list[str] = PATHS_ARGUMENT,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Fail on UTF-8 BOM markers and CRLF/CR line endings in governed text files."""
@@ -108,7 +105,7 @@ def _failure_report_sections(
     *,
     bom_paths: Iterable[Path],
     crlf_paths: Iterable[Path],
-) -> List[dict]:
+) -> list[dict]:
     bom_items = _render_path_list(bom_paths)
     crlf_items = _render_path_list(crlf_paths)
     sections = [
@@ -145,7 +142,7 @@ def _iter_scan_paths(root: Path) -> Iterable[Path]:
         yield path
 
 
-def _scan_file(path: Path) -> Tuple[bool, bool]:
+def _scan_file(path: Path) -> tuple[bool, bool]:
     try:
         data = path.read_bytes()
     except OSError:
@@ -172,8 +169,8 @@ def _iter_paths_for_dir(path: Path) -> Iterable[Path]:
 
 def _resolve_scan_paths(  # noqa: C901 - path expansion handles multiple input forms
     root: Path, raw_paths: Iterable[str]
-) -> List[Path]:
-    resolved: List[Path] = []
+) -> list[Path]:
+    resolved: list[Path] = []
     seen = set()
     for raw in raw_paths:
         if not raw:
@@ -208,15 +205,15 @@ def _resolve_scan_paths(  # noqa: C901 - path expansion handles multiple input f
     return resolved
 
 
-def _prepare_scan(root: Path, raw_paths: List[str]) -> Tuple[List[Path], bool]:
+def _prepare_scan(root: Path, raw_paths: list[str]) -> tuple[list[Path], bool]:
     if raw_paths:
         return _resolve_scan_paths(root, raw_paths), False
     return list(_iter_scan_paths(root)), True
 
 
-def _scan_paths(root: Path, paths: Iterable[Path]) -> Tuple[List[Path], List[Path]]:
-    offenders: List[Path] = []
-    crlf_offenders: List[Path] = []
+def _scan_paths(root: Path, paths: Iterable[Path]) -> tuple[list[Path], list[Path]]:
+    offenders: list[Path] = []
+    crlf_offenders: list[Path] = []
     for path in paths:
         has_bom, has_crlf = _scan_file(path)
         if has_bom:
@@ -226,7 +223,7 @@ def _scan_paths(root: Path, paths: Iterable[Path]) -> Tuple[List[Path], List[Pat
     return offenders, crlf_offenders
 
 
-def _render_path_list(paths: Iterable[Path]) -> List[str]:
+def _render_path_list(paths: Iterable[Path]) -> list[str]:
     return [path.as_posix() for path in paths]
 
 

@@ -4,11 +4,9 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
 
 from _hook.planning.steps import _HookStep
 
@@ -137,8 +135,8 @@ def _run_pre_commit_step_groups(
     host_mode: bool,
     force_docker_mode: bool,
     staged_paths: Sequence[str],
-    governance_manifest_rel_path: Optional[str],
-    stage_seconds: Dict[str, float],
+    governance_manifest_rel_path: str | None,
+    stage_seconds: dict[str, float],
     runtime: _PreCommitStepGroupRuntime,
 ) -> int:
     """Run grouped pre-commit steps and reuse one prepared shadow root when safe."""

@@ -10,12 +10,9 @@ Boundary: read-only decision-record system analysis; per-family metadata checks 
 # ============================================================================
 
 import re
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
 from typing import NamedTuple
-from typing import Sequence
-from typing import Set
 
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_stdlib.io.text import read_text
@@ -48,7 +45,7 @@ def run(args: object) -> int:
     root = repo_root()
     records = _collect_records(root, decision_record_metadata_specs(root))
     registry_rows = _registry_rows(root)
-    findings: List[str] = []
+    findings: list[str] = []
     findings.extend(_record_shape_findings(records))
     findings.extend(_registry_findings(records, registry_rows))
     findings.extend(_supersession_findings(records))
@@ -73,15 +70,15 @@ class _DecisionRecord(NamedTuple):
     registry_path: str
     status: str
     decision_version: str
-    supersedes: Set[str]
-    superseded_by: Set[str]
+    supersedes: set[str]
+    superseded_by: set[str]
 
 
 def _collect_records(
     root: Path,
     specs: Sequence[DecisionRecordMetadataSpec],
-) -> Dict[str, _DecisionRecord]:
-    records: Dict[str, _DecisionRecord] = {}
+) -> dict[str, _DecisionRecord]:
+    records: dict[str, _DecisionRecord] = {}
     for spec in specs:
         for path in _primary_paths(root, spec):
             record = _record_from_path(root, spec, path)
@@ -89,7 +86,7 @@ def _collect_records(
     return records
 
 
-def _primary_paths(root: Path, spec: DecisionRecordMetadataSpec) -> List[Path]:
+def _primary_paths(root: Path, spec: DecisionRecordMetadataSpec) -> list[Path]:
     paths = list((root / spec.accepted_root).glob(f'{spec.prefix.lower()}-*.md'))
     paths.extend((root / spec.archive_root).glob(f'{spec.prefix.lower()}-*.md'))
     return sorted(path for path in paths if path.is_file())
@@ -112,8 +109,8 @@ def _record_from_path(root: Path, spec: DecisionRecordMetadataSpec, path: Path) 
     )
 
 
-def _metadata_fields(text: str) -> Dict[str, str]:
-    fields: Dict[str, str] = {}
+def _metadata_fields(text: str) -> dict[str, str]:
+    fields: dict[str, str] = {}
     for match in _FIELD_RE.finditer(text):
         fields.setdefault(match.group('name').strip(), match.group('value').strip())
     return fields
@@ -125,19 +122,19 @@ def _record_id_from_filename(prefix: str, path: Path) -> str:
     return f'{prefix}-{suffix}'
 
 
-def _registry_rows(root: Path) -> Dict[str, dict]:
+def _registry_rows(root: Path) -> dict[str, dict]:
     path = root / _REGISTRY_PATH
     if not path.is_file():
         return {}
     payload = load_toml_mapping(path)
-    rows: Dict[str, dict] = {}
+    rows: dict[str, dict] = {}
     for row in mapping_sequence(payload.get('documents')):
         rows[str(row.get('path', ''))] = dict(row)
     return rows
 
 
-def _record_shape_findings(records: Dict[str, _DecisionRecord]) -> List[str]:
-    findings: List[str] = []
+def _record_shape_findings(records: dict[str, _DecisionRecord]) -> list[str]:
+    findings: list[str] = []
     for record in records.values():
         if not record.decision_version:
             findings.append(f'{record.rel_path}: missing Decision Version')
@@ -149,10 +146,10 @@ def _record_shape_findings(records: Dict[str, _DecisionRecord]) -> List[str]:
 
 
 def _registry_findings(
-    records: Dict[str, _DecisionRecord],
-    registry_rows: Dict[str, dict],
-) -> List[str]:
-    findings: List[str] = []
+    records: dict[str, _DecisionRecord],
+    registry_rows: dict[str, dict],
+) -> list[str]:
+    findings: list[str] = []
     for record in records.values():
         row = registry_rows.get(record.registry_path)
         if not row:
@@ -170,16 +167,16 @@ def _registry_findings(
     return findings
 
 
-def _supersession_findings(records: Dict[str, _DecisionRecord]) -> List[str]:
-    findings: List[str] = []
+def _supersession_findings(records: dict[str, _DecisionRecord]) -> list[str]:
+    findings: list[str] = []
     findings.extend(_supersession_target_findings(records))
     findings.extend(_supersession_reverse_findings(records))
     findings.extend(_supersession_cycle_findings(records))
     return findings
 
 
-def _supersession_target_findings(records: Dict[str, _DecisionRecord]) -> List[str]:
-    findings: List[str] = []
+def _supersession_target_findings(records: dict[str, _DecisionRecord]) -> list[str]:
+    findings: list[str] = []
     for record in records.values():
         for target_id in sorted(record.supersedes):
             target = records.get(target_id)
@@ -200,8 +197,8 @@ def _supersession_target_findings(records: Dict[str, _DecisionRecord]) -> List[s
     return findings
 
 
-def _supersession_reverse_findings(records: Dict[str, _DecisionRecord]) -> List[str]:
-    findings: List[str] = []
+def _supersession_reverse_findings(records: dict[str, _DecisionRecord]) -> list[str]:
+    findings: list[str] = []
     for record in records.values():
         for old_id in sorted(record.supersedes):
             old = records.get(old_id)
@@ -218,10 +215,10 @@ def _supersession_reverse_findings(records: Dict[str, _DecisionRecord]) -> List[
     return findings
 
 
-def _supersession_cycle_findings(records: Dict[str, _DecisionRecord]) -> List[str]:
-    findings: List[str] = []
+def _supersession_cycle_findings(records: dict[str, _DecisionRecord]) -> list[str]:
+    findings: list[str] = []
     for record_id in sorted(records):
-        seen: Set[str] = set()
+        seen: set[str] = set()
         cursor = record_id
         while cursor in records:
             if cursor in seen:
@@ -235,7 +232,7 @@ def _supersession_cycle_findings(records: Dict[str, _DecisionRecord]) -> List[st
     return findings
 
 
-def _record_ids_from_text(text: str, prefix: str) -> List[str]:
+def _record_ids_from_text(text: str, prefix: str) -> list[str]:
     pattern = re.compile(rf'\b{prefix}[- ]?(\d{{3}})(?:-[a-z0-9-]+)?\b', re.IGNORECASE)
     return sorted({f'{prefix}-{match.group(1)}' for match in pattern.finditer(text)})
 

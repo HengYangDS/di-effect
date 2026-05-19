@@ -9,12 +9,10 @@ Boundary: No source reads or connection lifecycle ownership beyond one operation
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
+from collections.abc import Mapping
+from collections.abc import Sequence
+from typing import Protocol
 from typing import cast
-
-from typing_extensions import Protocol
 
 from di_effect_adapters.database.backends.duckdb import create_duckdb_connection
 from di_effect_adapters.database.sql.builders.statements import build_create_table_sql
@@ -33,27 +31,6 @@ from di_effect_data.io.connectors.tabular.rows import coerce_row_payload
 from di_effect_data.io.connectors.tabular.sqlite import sqlite_type
 
 # ============================================================================
-# Definition Support
-# ============================================================================
-
-
-class _DuckDbConnection(Protocol):
-    """Minimal DuckDB connection surface used by the sink connector."""
-
-    def execute(self, sql: str, parameters: object = None) -> object:
-        """Execute one SQL statement."""
-        ...
-
-
-class _DuckDbConnectionFactory(Protocol):
-    """Callable that opens a DuckDB-compatible connection."""
-
-    def __call__(self, database: str, *, module: Optional[object] = None) -> _DuckDbConnection:
-        """Open one connection."""
-        ...
-
-
-# ============================================================================
 # Public API
 # ============================================================================
 
@@ -62,8 +39,8 @@ def write_duckdb_sink(
     metadata: Mapping[str, object],
     rows: object,
     *,
-    module: Optional[object] = None,
-    connection_factory: Optional[object] = None,
+    module: object | None = None,
+    connection_factory: object | None = None,
 ) -> object:
     """Write rows to a DuckDB sink."""
     sink_table = metadata.get(SINK_TABLE_KEY)
@@ -92,14 +69,30 @@ def write_duckdb_sink(
 # ============================================================================
 
 
+class _DuckDbConnection(Protocol):
+    """Minimal DuckDB connection surface used by the sink connector."""
+
+    def execute(self, sql: str, parameters: object = None) -> object:
+        """Execute one SQL statement."""
+        ...
+
+
+class _DuckDbConnectionFactory(Protocol):
+    """Callable that opens a DuckDB-compatible connection."""
+
+    def __call__(self, database: str, *, module: object | None = None) -> _DuckDbConnection:
+        """Open one connection."""
+        ...
+
+
 def _write_duckdb_rows(
     database: str,
     *,
     table: str,
     rows: Sequence[Mapping[str, object]],
     mode: str,
-    module: Optional[object],
-    connection_factory: Optional[object],
+    module: object | None,
+    connection_factory: object | None,
 ) -> int:
     """Write rows into one DuckDB database."""
     if not database:

@@ -4,8 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
+from collections.abc import Mapping
 
 from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_tooling.mcp.runtime.assembly.constants import ASSEMBLY_PROVIDER_KEYS
@@ -23,12 +22,12 @@ from di_effect_tooling.mcp.runtime.configuration.schema.requirements import requ
 def normalize_providers(  # noqa: C901
     value: object,
     *,
-    capabilities: Mapping[str, Dict[str, object]],
-    components: Mapping[str, Dict[str, object]],
-) -> Dict[str, Dict[str, Dict[str, object]]]:
+    capabilities: Mapping[str, dict[str, object]],
+    components: Mapping[str, dict[str, object]],
+) -> dict[str, dict[str, dict[str, object]]]:
     """Normalize provider groups by capability."""
     payload = require_mapping(value, key='providers')
-    providers: Dict[str, Dict[str, Dict[str, object]]] = {}
+    providers: dict[str, dict[str, dict[str, object]]] = {}
     for capability_name, raw_provider_group in payload.items():
         capability = require_non_empty_str(capability_name, key='providers').lower()
         if capability not in capabilities:
@@ -38,7 +37,7 @@ def normalize_providers(  # noqa: C901
                 capability=capability,
             )
         group_mapping = require_mapping(raw_provider_group, key='providers')
-        group: Dict[str, Dict[str, object]] = {}
+        group: dict[str, dict[str, object]] = {}
         for provider_name, raw_provider in group_mapping.items():
             provider = require_non_empty_str(provider_name, key='providers').lower()
             if provider in group:

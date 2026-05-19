@@ -10,15 +10,10 @@ Boundary: pure AST analysis only; no filesystem, policy loading, or diagnostics.
 # ============================================================================
 
 import ast
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Mapping
 from functools import partial
-from typing import Callable
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Set
-from typing import Tuple
 
 # ============================================================================
 # Public API
@@ -28,9 +23,9 @@ from typing import Tuple
 def bind_projected_module_alias_resolver(
     *,
     canonical_aliases: Iterable[str] = (),
-    import_projections: Optional[Mapping[str, str]] = None,
-    from_import_projections: Optional[Mapping[Tuple[str, str], str]] = None,
-) -> Callable[[ast.AST], Set[str]]:
+    import_projections: Mapping[str, str] | None = None,
+    from_import_projections: Mapping[tuple[str, str], str] | None = None,
+) -> Callable[[ast.AST], set[str]]:
     """Return one tree-to-alias resolver with bound module-projection tables."""
     return partial(
         collect_projected_module_aliases,
@@ -43,7 +38,7 @@ def bind_projected_module_alias_resolver(
 def bind_imported_symbol_alias_map_resolver(
     *,
     module: str,
-) -> Callable[..., Dict[str, str]]:
+) -> Callable[..., dict[str, str]]:
     """Return one imported-symbol alias-map resolver with a bound source module."""
     return partial(
         collect_imported_symbol_alias_map,
@@ -55,7 +50,7 @@ def bind_imported_symbol_alias_resolver(
     *,
     module: str,
     symbol: str,
-) -> Callable[[ast.AST], Set[str]]:
+) -> Callable[[ast.AST], set[str]]:
     """Return one imported-symbol alias-set resolver with a bound module and symbol."""
     return partial(
         collect_imported_symbol_aliases,
@@ -68,9 +63,9 @@ def collect_projected_module_aliases(
     tree: ast.AST,
     *,
     canonical_aliases: Iterable[str] = (),
-    import_projections: Optional[Mapping[str, str]] = None,
-    from_import_projections: Optional[Mapping[Tuple[str, str], str]] = None,
-) -> Set[str]:
+    import_projections: Mapping[str, str] | None = None,
+    from_import_projections: Mapping[tuple[str, str], str] | None = None,
+) -> set[str]:
     """Return aliases that resolve to projected module paths.
 
     ``import_projections`` maps an imported module path to the suffix that should be appended to the
@@ -110,10 +105,10 @@ def collect_imported_symbol_alias_map(
     *,
     module: str,
     allowed_symbols: Iterable[str],
-) -> Dict[str, str]:
+) -> dict[str, str]:
     """Return local alias to imported-symbol mappings for one import-from source."""
     symbols = set(allowed_symbols)
-    aliases: Dict[str, str] = {}
+    aliases: dict[str, str] = {}
     for node in ast.walk(tree):
         if not isinstance(node, ast.ImportFrom):
             continue
@@ -134,7 +129,7 @@ def collect_imported_symbol_aliases(
     *,
     module: str,
     symbol: str,
-) -> Set[str]:
+) -> set[str]:
     """Return local aliases bound from one import-from-symbol source."""
     return set(
         collect_imported_symbol_alias_map(
@@ -145,9 +140,9 @@ def collect_imported_symbol_aliases(
     )
 
 
-def collect_relative_import_modules(tree: ast.AST, *, level: int = 1) -> Tuple[str, ...]:
+def collect_relative_import_modules(tree: ast.AST, *, level: int = 1) -> tuple[str, ...]:
     """Return unique relative ``from`` import module names in source order."""
-    modules: List[str] = []
+    modules: list[str] = []
     for node in ast.walk(tree):
         if not isinstance(node, ast.ImportFrom):
             continue

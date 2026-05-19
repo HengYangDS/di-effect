@@ -6,12 +6,6 @@ Boundary: No policy or IO.
 """
 
 # ============================================================================
-# Imports
-# ============================================================================
-
-from typing import Optional
-
-# ============================================================================
 # Public API
 # ============================================================================
 
@@ -36,7 +30,7 @@ def normalize_optional_str(
     *,
     field: str,
     lower: bool = False,
-) -> Optional[str]:
+) -> str | None:
     """Normalize an optional string value."""
     if value is None:
         return None

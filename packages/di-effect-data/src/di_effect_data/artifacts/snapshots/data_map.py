@@ -9,13 +9,9 @@ Boundary: Does not crawl external catalogs.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from typing import cast
 
 from di_effect_core.graph.kernel.graph import GraphKernel
@@ -35,10 +31,10 @@ from di_effect_stdlib.runtime.time import utc_now
 def build_data_map_snapshot(  # noqa: C901
     specs: Sequence[PipelineSpec],
     *,
-    snapshot_time: Optional[str] = None,
-    release_version: Optional[str] = None,
-    dataset_overrides: Optional[Mapping[str, Mapping[str, object]]] = None,
-) -> Dict[str, object]:
+    snapshot_time: str | None = None,
+    release_version: str | None = None,
+    dataset_overrides: Mapping[str, Mapping[str, object]] | None = None,
+) -> dict[str, object]:
     """Build a data map snapshot for pipeline specs."""
     specs = (specs,) if isinstance(specs, PipelineSpec) else tuple(specs)
     if not specs:
@@ -51,7 +47,7 @@ def build_data_map_snapshot(  # noqa: C901
 
     lineage = []
     dataset_ids = set()
-    producers: Dict[str, PipelineSpec] = {}
+    producers: dict[str, PipelineSpec] = {}
     for spec in specs:
         for step in spec.ordered_steps():
             dataset_ids.update(step.inputs)
@@ -62,7 +58,7 @@ def build_data_map_snapshot(  # noqa: C901
     lineage = _sorted_lineage_entries(lineage)
 
     overrides = dataset_overrides or {}
-    datasets: List[Dict[str, object]] = []
+    datasets: list[dict[str, object]] = []
     for dataset_id in sorted(dataset_ids):
         override = mapping_payload(overrides.get(dataset_id, {}))
         spec = producers.get(dataset_id) or specs[0]
@@ -87,7 +83,7 @@ def build_data_map_snapshot(  # noqa: C901
         if not schema:
             schema = {'name': 'unknown', 'version': 'unknown'}
         schema_map = cast(Mapping[str, object], schema)
-        dataset_entry: Dict[str, object] = {
+        dataset_entry: dict[str, object] = {
             'id': dataset_id,
             'owner': str(owner or 'unknown'),
             'tier': str(tier or 'unknown'),
@@ -126,7 +122,7 @@ def build_data_map_snapshot(  # noqa: C901
             )
         )
 
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'snapshot_time': snapshot_time,
         'datasets': datasets,
         'lineage': lineage,
@@ -136,9 +132,9 @@ def build_data_map_snapshot(  # noqa: C901
     return payload
 
 
-def index_data_map_snapshot(snapshot: Mapping[str, object]) -> Dict[str, Mapping[str, object]]:
+def index_data_map_snapshot(snapshot: Mapping[str, object]) -> dict[str, Mapping[str, object]]:
     """Build a simple `id -> dataset` index from a snapshot."""
-    index: Dict[str, Mapping[str, object]] = {}
+    index: dict[str, Mapping[str, object]] = {}
     for item in mapping_list(snapshot.get('datasets')):
         dataset_id = item.get('id')
         if dataset_id:
@@ -149,12 +145,12 @@ def index_data_map_snapshot(snapshot: Mapping[str, object]) -> Dict[str, Mapping
 def filter_data_map_snapshot(
     snapshot: Mapping[str, object],
     *,
-    owner: Optional[str] = None,
-    tier: Optional[str] = None,
-    region: Optional[str] = None,
-    classification: Optional[str] = None,
-    text: Optional[str] = None,
-) -> Tuple[Mapping[str, object], ...]:
+    owner: str | None = None,
+    tier: str | None = None,
+    region: str | None = None,
+    classification: str | None = None,
+    text: str | None = None,
+) -> tuple[Mapping[str, object], ...]:
     """Filter datasets in a snapshot by common governance fields."""
     owner_value = owner.strip().lower() if owner else None
     tier_value = tier.strip().lower() if tier else None
@@ -267,13 +263,13 @@ def diff_data_map_snapshots(
     }
 
 
-def compute_data_map_impact(snapshot: Mapping[str, object], dataset_id: str) -> Tuple[str, ...]:
+def compute_data_map_impact(snapshot: Mapping[str, object], dataset_id: str) -> tuple[str, ...]:
     """Compute transitive downstream impact for a dataset."""
     dataset_id = str(dataset_id)
     return _lineage_kernel_from_snapshot(snapshot).reachable((dataset_id,))
 
 
-def compute_data_map_upstream(snapshot: Mapping[str, object], dataset_id: str) -> Tuple[str, ...]:
+def compute_data_map_upstream(snapshot: Mapping[str, object], dataset_id: str) -> tuple[str, ...]:
     """Compute transitive upstream dependencies for a dataset."""
     dataset_id = str(dataset_id)
     return _lineage_kernel_from_snapshot(snapshot).reachable((dataset_id,), direction='incoming')
@@ -284,7 +280,7 @@ def compute_data_map_upstream(snapshot: Mapping[str, object], dataset_id: str) -
 # ============================================================================
 
 
-def _normalize_release_version(specs: Sequence[PipelineSpec]) -> Optional[str]:
+def _normalize_release_version(specs: Sequence[PipelineSpec]) -> str | None:
     """Normalize release version."""
     versions = {spec.metadata.get('release.version') for spec in specs if spec.metadata}
     versions.discard(None)
@@ -296,10 +292,10 @@ def _normalize_release_version(specs: Sequence[PipelineSpec]) -> Optional[str]:
 def _collect_lineage_edges(
     spec: PipelineSpec,
     *,
-    release_version: Optional[str],
-) -> Tuple[Dict[str, object], ...]:
+    release_version: str | None,
+) -> tuple[dict[str, object], ...]:
     """Collect lineage edges for a pipeline spec."""
-    edges: List[Dict[str, object]] = []
+    edges: list[dict[str, object]] = []
     for step in spec.ordered_steps():
         if not step.inputs or not step.outputs:
             continue
@@ -307,7 +303,7 @@ def _collect_lineage_edges(
         logical_hash = step.metadata.get('query.ir.logical.hash') if step.metadata else None
         for input_ds in step.inputs:
             for output_ds in step.outputs:
-                entry: Dict[str, object] = {
+                entry: dict[str, object] = {
                     'from': input_ds,
                     'to': output_ds,
                     'pipeline': spec.name,
@@ -368,7 +364,7 @@ def _edge_set(snapshot: Mapping[str, object]) -> set:
     return pairs
 
 
-def _sorted_lineage_entries(entries: Iterable[Mapping[str, object]]) -> List[Dict[str, object]]:
+def _sorted_lineage_entries(entries: Iterable[Mapping[str, object]]) -> list[dict[str, object]]:
     """Return lineage entries in deterministic order."""
     normalized = []
     for entry in entries:
@@ -385,9 +381,7 @@ def _sorted_lineage_entries(entries: Iterable[Mapping[str, object]]) -> List[Dic
     return normalized
 
 
-def _dataset_schema_from_steps(
-    dataset_id: str, steps: Iterable[StepSpec]
-) -> Optional[Dict[str, str]]:
+def _dataset_schema_from_steps(dataset_id: str, steps: Iterable[StepSpec]) -> dict[str, str] | None:
     """Return dataset schema from steps."""
     for step in steps:
         if dataset_id not in step.outputs:

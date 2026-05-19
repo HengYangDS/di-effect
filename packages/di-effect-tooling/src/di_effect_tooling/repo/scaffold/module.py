@@ -11,8 +11,6 @@ Boundary: scaffold request binding and file writes only; skeleton rendering stay
 
 import sys
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -65,11 +63,11 @@ def run(
     ctx: typer.Context,
     path: Path = PATH_ARGUMENT,
     kind: str = KIND_OPTION,
-    public_symbol: List[str] = PUBLIC_SYMBOL_OPTION,
+    public_symbol: list[str] = PUBLIC_SYMBOL_OPTION,
     overwrite: bool = OVERWRITE_OPTION,
     check: bool = CHECK_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Scaffold one governed Python module."""

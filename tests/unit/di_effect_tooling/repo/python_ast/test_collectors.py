@@ -4,8 +4,8 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
 
 from di_effect_tooling.repo.python_ast.collectors import collect_governed_python_issues
 from di_effect_tooling.repo.python_ast.files import ParsedPythonModule

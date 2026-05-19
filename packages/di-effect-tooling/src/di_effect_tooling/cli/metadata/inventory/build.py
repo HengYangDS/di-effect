@@ -12,10 +12,6 @@ docstring parsing live in sibling modules.
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_stdlib.io.paths import format_path
 from di_effect_tooling.cli.command_plane_projection import resolve_command_plane_source_path
@@ -57,10 +53,10 @@ from di_effect_tooling.repo.runtime.command_plane_registry.resolution.lookup imp
 # ============================================================================
 
 
-def build_cli_inventory(root: Path) -> List[CliEntry]:
+def build_cli_inventory(root: Path) -> list[CliEntry]:
     """Build sorted CLI inventory entries for docs and runtime checks."""
     cache_ctx = _resolve_docstring_cache(root)
-    entries: List[CliEntry] = []
+    entries: list[CliEntry] = []
     _append_command_plane_entries(entries, root, cache_ctx)
     _append_extra_entries(entries, root, cache_ctx)
     _append_doctor_entries(entries, root, cache_ctx)
@@ -70,10 +66,10 @@ def build_cli_inventory(root: Path) -> List[CliEntry]:
 
 
 def filter_cli_inventory_entries(
-    entries: List[CliEntry],
+    entries: list[CliEntry],
     root: Path,
-    paths: List[Path],
-) -> List[CliEntry]:
+    paths: list[Path],
+) -> list[CliEntry]:
     """Filter CLI inventory entries by repo path targets."""
     targets, include_cli_package, include_registry = _normalize_targets(root, paths)
     if include_registry:
@@ -92,7 +88,7 @@ def filter_cli_inventory_entries(
 # ============================================================================
 
 
-def _append_doctor_entries(entries: List[CliEntry], root: Path, cache_ctx: Optional[dict]) -> None:
+def _append_doctor_entries(entries: list[CliEntry], root: Path, cache_ctx: dict | None) -> None:
     doctor_path = package_module_path(CLI_PACKAGE, root) / 'doctor' / '__main__.py'
     if not doctor_path.exists():
         return
@@ -113,7 +109,7 @@ def _append_doctor_entries(entries: List[CliEntry], root: Path, cache_ctx: Optio
     )
 
 
-def _append_extra_entries(entries: List[CliEntry], root: Path, cache_ctx: Optional[dict]) -> None:
+def _append_extra_entries(entries: list[CliEntry], root: Path, cache_ctx: dict | None) -> None:
     existing = {entry.command for entry in entries}
     for spec in iter_cli_module_specs():
         entry = _entry_from_module(root, spec, cache_ctx)
@@ -124,9 +120,9 @@ def _append_extra_entries(entries: List[CliEntry], root: Path, cache_ctx: Option
 
 
 def _append_command_plane_entries(
-    entries: List[CliEntry],
+    entries: list[CliEntry],
     root: Path,
-    cache_ctx: Optional[dict],
+    cache_ctx: dict | None,
 ) -> None:
     existing = {entry.command for entry in entries}
     for spec in iter_command_plane_command_specs():
@@ -140,8 +136,8 @@ def _append_command_plane_entries(
 def _entry_from_command_plane_spec(
     root: Path,
     spec: CommandPlaneCommandSpec,
-    cache_ctx: Optional[dict],
-) -> Optional[CliEntry]:
+    cache_ctx: dict | None,
+) -> CliEntry | None:
     source_path = _resolve_command_plane_spec_path(
         root,
         spec.module,
@@ -164,9 +160,9 @@ def _entry_from_command_plane_spec(
 
 def _entry_from_module(
     root: Path,
-    spec: Dict[str, str],
-    cache_ctx: Optional[dict],
-) -> Optional[CliEntry]:
+    spec: dict[str, str],
+    cache_ctx: dict | None,
+) -> CliEntry | None:
     module = spec.get('module')
     if not module:
         return None
@@ -185,7 +181,7 @@ def _entry_from_module(
     return CliEntry(command=command, purpose=purpose, source=source)
 
 
-def _resolve_command_plane_spec_path(root: Path, *modules: str) -> Optional[Path]:
+def _resolve_command_plane_spec_path(root: Path, *modules: str) -> Path | None:
     for module in modules:
         path = resolve_command_plane_source_path(root, module)
         if path is not None:
@@ -195,7 +191,7 @@ def _resolve_command_plane_spec_path(root: Path, *modules: str) -> Optional[Path
 
 def _resolve_command_plane_spec_for_inventory_module(
     module: str,
-) -> Optional[CommandPlaneCommandSpec]:
+) -> CommandPlaneCommandSpec | None:
     token = str(module or '').strip()
     if not token:
         return None
@@ -206,15 +202,15 @@ def _resolve_command_plane_spec_for_inventory_module(
     return None
 
 
-def _module_command_plane_candidates(module: str) -> List[str]:
+def _module_command_plane_candidates(module: str) -> list[str]:
     candidates = [module]
     if not module.endswith('.__main__'):
         candidates.append(f'{module}.__main__')
     return candidates
 
 
-def _normalize_targets(root: Path, paths: List[Path]) -> Tuple[List[Tuple[str, bool]], bool, bool]:
-    targets: List[Tuple[str, bool]] = []
+def _normalize_targets(root: Path, paths: list[Path]) -> tuple[list[tuple[str, bool]], bool, bool]:
+    targets: list[tuple[str, bool]] = []
     include_cli_package = False
     include_registry = False
     root_resolved = root.resolve()
@@ -246,7 +242,7 @@ def _is_command_plane_registry_target(rel: str) -> bool:
 
 def _entry_matches_targets(
     entry: CliEntry,
-    targets: List[Tuple[str, bool]],
+    targets: list[tuple[str, bool]],
     *,
     include_cli_package: bool,
 ) -> bool:
@@ -261,6 +257,6 @@ def _entry_matches_targets(
     return False
 
 
-def _entry_match_paths(entry: CliEntry) -> Tuple[str, ...]:
+def _entry_match_paths(entry: CliEntry) -> tuple[str, ...]:
     normalized = str(entry.source or '').strip().replace('\\', '/')
     return (normalized,) if normalized else ()

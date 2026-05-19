@@ -9,8 +9,8 @@ Boundary: repo-local JSON report output only; report payload construction lives 
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Mapping
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_tooling.repo.runtime.artifacts.writing.json_mapping import write_json_mapping_output

@@ -6,9 +6,6 @@
 
 import re
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from tests._factories import repository_root
 
@@ -26,10 +23,10 @@ _BOOTSTRAP_CALL_TOKENS = ('bootstrap_entrypoint(_SCRIPT_PATH)',)
 # ============================================================================
 
 
-def collect_repo_path_bootstrap_offenders(relative_root: str) -> Tuple[str, ...]:
+def collect_repo_path_bootstrap_offenders(relative_root: str) -> tuple[str, ...]:
     """Return direct-entrypoint bootstrap-contract violations under one script root."""
     root = repository_root()
-    offenders: List[str] = []
+    offenders: list[str] = []
     for path in sorted((root / relative_root).rglob('*.py')):
         if path.name == '__init__.py':
             continue
@@ -50,7 +47,7 @@ def collect_repo_path_bootstrap_offenders(relative_root: str) -> Tuple[str, ...]
 # ============================================================================
 
 
-def _entrypoint_bootstrap_issues(path: Path) -> Tuple[str, ...]:
+def _entrypoint_bootstrap_issues(path: Path) -> tuple[str, ...]:
     """Return bootstrap-contract issues for one direct-run entrypoint."""
     text = path.read_text(encoding='utf-8')
     if "if __name__ == '__main__':" not in text:
@@ -60,7 +57,7 @@ def _entrypoint_bootstrap_issues(path: Path) -> Tuple[str, ...]:
     first_runtime_repo_import = None
     root_scan_line = None
     bootstrap_call_line = None
-    type_checking_indent: Optional[int] = None
+    type_checking_indent: int | None = None
 
     for lineno, raw_line in enumerate(text.splitlines(), start=1):
         stripped = raw_line.strip()
@@ -93,7 +90,7 @@ def _entrypoint_bootstrap_issues(path: Path) -> Tuple[str, ...]:
     if first_repo_import is None:
         return ()
 
-    issues: List[str] = []
+    issues: list[str] = []
     if root_scan_line is None or root_scan_line > first_repo_import:
         issues.append('repo root discovery missing before first repo import')
     if first_runtime_repo_import is not None and (

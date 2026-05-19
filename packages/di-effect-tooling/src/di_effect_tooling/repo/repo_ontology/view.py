@@ -9,12 +9,9 @@ Boundary: pure in-memory projection and rendering only; no file writes.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
 from typing import cast
 
 from di_effect_tooling.repo.repo_ontology.loading import load_repo_ontology
@@ -61,10 +58,10 @@ _SOURCE_FILES = {
 
 
 def compile_repo_ontology_view(
-    ontology: Optional[RepoOntology] = None,
+    ontology: RepoOntology | None = None,
     *,
-    root: Optional[Path] = None,
-) -> Dict[str, object]:
+    root: Path | None = None,
+) -> dict[str, object]:
     """Compile RepoOS records into a JSON-ready view."""
     resolved = ontology or load_repo_ontology(root)
     issues = validate_repo_ontology(resolved)
@@ -211,7 +208,7 @@ def _repo_ontology_summary_intro_lines(
     *,
     meta: object,
     summary: object,
-) -> List[str]:
+) -> list[str]:
     return [
         '# Repo Ontology Summary',
         '',
@@ -238,7 +235,7 @@ def _coverage_surfaces_for_paths(
     *,
     surfaces: object,
     coverage_paths: object,
-) -> List[str]:
+) -> list[str]:
     if not isinstance(paths, tuple) or not isinstance(coverage_paths, set):
         return []
     if not isinstance(surfaces, tuple):
@@ -246,7 +243,7 @@ def _coverage_surfaces_for_paths(
     if not all(isinstance(surface, RepoSurfaceRole) for surface in surfaces):
         return []
     surface_rows = cast(Sequence[RepoSurfaceRole], surfaces)
-    values: List[str] = []
+    values: list[str] = []
     for path in paths:
         if not isinstance(path, str):
             continue
@@ -257,7 +254,7 @@ def _coverage_surfaces_for_paths(
     return values
 
 
-def _repo_ontology_source_file_lines(source_files: object) -> List[str]:
+def _repo_ontology_source_file_lines(source_files: object) -> list[str]:
     lines = _repo_ontology_section_header_lines('Source Files')
     if isinstance(source_files, dict):
         for name, path in source_files.items():
@@ -265,7 +262,7 @@ def _repo_ontology_source_file_lines(source_files: object) -> List[str]:
     return lines
 
 
-def _repo_ontology_plane_lines(planes: object) -> List[str]:
+def _repo_ontology_plane_lines(planes: object) -> list[str]:
     lines = _repo_ontology_section_header_lines(
         'Plane Coverage',
         '| Plane | Asset Kinds | Surfaces |',
@@ -287,7 +284,7 @@ def _repo_ontology_plane_lines(planes: object) -> List[str]:
     return lines
 
 
-def _repo_ontology_asset_kind_lines(asset_kinds: object) -> List[str]:
+def _repo_ontology_asset_kind_lines(asset_kinds: object) -> list[str]:
     lines = _repo_ontology_section_header_lines(
         'Asset Kinds',
         '| Kind | Prefix | Plane | Authority | Canonical Roots |',
@@ -311,7 +308,7 @@ def _repo_ontology_asset_kind_lines(asset_kinds: object) -> List[str]:
     return lines
 
 
-def _repo_ontology_surface_role_lines(surface_roles: object) -> List[str]:
+def _repo_ontology_surface_role_lines(surface_roles: object) -> list[str]:
     lines = _repo_ontology_section_header_lines(
         'Surface Roles',
         '| Path | Plane | Role | Primary Asset Kind |',
@@ -334,7 +331,7 @@ def _repo_ontology_surface_role_lines(surface_roles: object) -> List[str]:
     return lines
 
 
-def _repo_ontology_coverage_taxonomy_lines(coverage_taxonomy: object) -> List[str]:
+def _repo_ontology_coverage_taxonomy_lines(coverage_taxonomy: object) -> list[str]:
     lines = _repo_ontology_section_header_lines(
         'Coverage Taxonomy',
         '| Axis | Values |',
@@ -356,7 +353,7 @@ def _repo_ontology_coverage_taxonomy_lines(coverage_taxonomy: object) -> List[st
     return lines
 
 
-def _repo_ontology_surface_coverage_lines(surface_coverage: object) -> List[str]:
+def _repo_ontology_surface_coverage_lines(surface_coverage: object) -> list[str]:
     lines = _repo_ontology_section_header_lines(
         'Surface Coverage Contracts',
         '| Surface | Subject | Contract | Transition | Evidence | Stop |',
@@ -420,7 +417,7 @@ def _render_typed_values(values: object, kinds: object) -> str:
     return '; '.join(entries)
 
 
-def _repo_ontology_projection_contract_lines(projection_contracts: object) -> List[str]:
+def _repo_ontology_projection_contract_lines(projection_contracts: object) -> list[str]:
     lines = _repo_ontology_section_header_lines(
         'Projection Contracts',
         '| Projection | Authority | Inputs | Outputs |',
@@ -443,7 +440,7 @@ def _repo_ontology_projection_contract_lines(projection_contracts: object) -> Li
     return lines
 
 
-def _repo_ontology_authority_contract_lines(authority_contracts: object) -> List[str]:
+def _repo_ontology_authority_contract_lines(authority_contracts: object) -> list[str]:
     lines = _repo_ontology_section_header_lines(
         'Authority Contracts',
         '| Authority | Owner Path | Realization Paths | Derived Paths | Exception Policy |',
@@ -467,7 +464,7 @@ def _repo_ontology_authority_contract_lines(authority_contracts: object) -> List
     return lines
 
 
-def _repo_ontology_relation_type_lines(relation_types: object) -> List[str]:
+def _repo_ontology_relation_type_lines(relation_types: object) -> list[str]:
     lines = _repo_ontology_section_header_lines(
         'Relation Types',
         '| Relation | Description |',
@@ -487,13 +484,13 @@ def _repo_ontology_relation_type_lines(relation_types: object) -> List[str]:
     return lines
 
 
-def _row_mapping(row: object) -> Optional[Dict[str, object]]:
+def _row_mapping(row: object) -> dict[str, object] | None:
     if not isinstance(row, dict):
         return None
-    return cast(Dict[str, object], row)
+    return cast(dict[str, object], row)
 
 
-def _repo_ontology_section_header_lines(title: str, *table_headers: str) -> List[str]:
+def _repo_ontology_section_header_lines(title: str, *table_headers: str) -> list[str]:
     lines = ['', '---', '', f'## {title}', '']
     lines.extend(table_headers)
     return lines

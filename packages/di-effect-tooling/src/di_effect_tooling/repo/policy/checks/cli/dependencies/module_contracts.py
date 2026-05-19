@@ -10,8 +10,6 @@ Boundary: scans governed Python modules and emits check reports only; no mutatio
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 import di_effect_tooling.repo.module.cache_inputs as module_dependency_cache_inputs
 import di_effect_tooling.repo.module.dependency_policy as module_dependency_contracts
@@ -52,7 +50,7 @@ _ENTRYPOINT_PATH = Path(__file__).resolve()
 # ============================================================================
 
 
-def _resolve_requested_paths(root: Path, args: ChangedScopeCliArgs) -> Optional[List[Path]]:
+def _resolve_requested_paths(root: Path, args: ChangedScopeCliArgs) -> list[Path] | None:
     if args.paths:
         return [Path(item) for item in args.paths]
     if not args.changed_only:

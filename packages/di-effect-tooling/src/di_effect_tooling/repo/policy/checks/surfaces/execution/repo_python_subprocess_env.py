@@ -11,13 +11,9 @@ Boundary: repository inspection only; no command execution or terminal emission.
 # ============================================================================
 
 import ast
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.layout.githooks import GITHOOK_EXTENSIONLESS_SCAN_ROOTS
@@ -46,16 +42,16 @@ _MODULE_COMMAND_BUILDERS = frozenset(
 _LOCAL_PREFIX_WRAPPERS = frozenset({'env', 'gtimeout', 'nice', 'nohup', 'stdbuf', 'timeout'})
 _REMOTE_EXEC_PREFIXES = frozenset({'docker', 'kubectl', 'podman', 'ssh'})
 _SUBPROCESS_RUN_ATTRS = frozenset({'run', 'Popen', 'call'})
-_AssignmentMap = Dict[ast.AST, Dict[str, List[Tuple[int, ast.AST]]]]
+_AssignmentMap = dict[ast.AST, dict[str, list[tuple[int, ast.AST]]]]
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def collect_repo_python_subprocess_env_issues(root: Path) -> List[str]:
+def collect_repo_python_subprocess_env_issues(root: Path) -> list[str]:
     """Collect repo-module subprocess callsites that omit or fake env bootstrap."""
-    issues: List[str] = []
+    issues: list[str] = []
     for path in _iter_scan_paths(root):
         tree = _parse_python(path)
         if tree is None:
@@ -119,15 +115,15 @@ def _iter_scan_paths(root: Path) -> Iterable[Path]:
     )
 
 
-def _parse_python(path: Path) -> Optional[ast.Module]:
+def _parse_python(path: Path) -> ast.Module | None:
     try:
         return ast.parse(read_text(path, encoding='utf-8'), filename=path.as_posix())
     except (FileNotFoundError, SyntaxError):
         return None
 
 
-def _build_parent_map(tree: ast.AST) -> Dict[ast.AST, ast.AST]:
-    parent_map: Dict[ast.AST, ast.AST] = {}
+def _build_parent_map(tree: ast.AST) -> dict[ast.AST, ast.AST]:
+    parent_map: dict[ast.AST, ast.AST] = {}
     for node in ast.walk(tree):
         for child in ast.iter_child_nodes(node):
             parent_map[child] = node
@@ -135,7 +131,7 @@ def _build_parent_map(tree: ast.AST) -> Dict[ast.AST, ast.AST]:
 
 
 def _collect_scope_assignments(
-    tree: ast.Module, parent_map: Dict[ast.AST, ast.AST]
+    tree: ast.Module, parent_map: dict[ast.AST, ast.AST]
 ) -> _AssignmentMap:
     assignments: _AssignmentMap = {}
     for node in ast.walk(tree):
@@ -160,7 +156,7 @@ def _collect_scope_assignments(
 
 def _record_assignments(
     assignments: _AssignmentMap,
-    parent_map: Dict[ast.AST, ast.AST],
+    parent_map: dict[ast.AST, ast.AST],
     target: ast.AST,
     value: ast.AST,
     *,
@@ -180,8 +176,8 @@ def _assigned_names(target: ast.AST) -> Iterable[str]:
             yield from _assigned_names(element)
 
 
-def _resolve_scope_node(node: ast.AST, parent_map: Dict[ast.AST, ast.AST]) -> ast.AST:
-    current: Optional[ast.AST] = node
+def _resolve_scope_node(node: ast.AST, parent_map: dict[ast.AST, ast.AST]) -> ast.AST:
+    current: ast.AST | None = node
     while current is not None:
         if isinstance(current, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef)):
             return current
@@ -189,7 +185,7 @@ def _resolve_scope_node(node: ast.AST, parent_map: Dict[ast.AST, ast.AST]) -> as
     raise RuntimeError('AST parent map lost module scope')
 
 
-def _execution_call_kind(node: ast.Call) -> Optional[str]:
+def _execution_call_kind(node: ast.Call) -> str | None:
     if isinstance(node.func, ast.Name) and node.func.id == 'run_command':
         return 'run_command'
     if isinstance(node.func, ast.Attribute) and node.func.attr == 'run_command':
@@ -204,7 +200,7 @@ def _execution_call_kind(node: ast.Call) -> Optional[str]:
     return None
 
 
-def _resolve_command_argument(node: ast.Call) -> Optional[ast.AST]:
+def _resolve_command_argument(node: ast.Call) -> ast.AST | None:
     if node.args:
         return node.args[0]
     for keyword in node.keywords:
@@ -213,7 +209,7 @@ def _resolve_command_argument(node: ast.Call) -> Optional[ast.AST]:
     return None
 
 
-def _resolve_env_argument(node: ast.Call) -> Optional[ast.AST]:
+def _resolve_env_argument(node: ast.Call) -> ast.AST | None:
     for keyword in node.keywords:
         if keyword.arg == 'env':
             return keyword.value
@@ -231,8 +227,8 @@ def _resolve_repo_module_name(
     assignments: _AssignmentMap,
     *,
     line_no: int,
-    seen_names: Tuple[str, ...] = (),
-) -> Optional[str]:
+    seen_names: tuple[str, ...] = (),
+) -> str | None:
     if isinstance(node, ast.Name):
         name = node.id
         if name in seen_names:
@@ -279,9 +275,9 @@ def _resolve_assigned_value(
     assignments: _AssignmentMap,
     *,
     line_no: int,
-) -> Optional[ast.AST]:
+) -> ast.AST | None:
     candidates = assignments.get(scope, {}).get(name, [])
-    match: Optional[ast.AST] = None
+    match: ast.AST | None = None
     for assignment_line, value in candidates:
         if assignment_line > line_no:
             break
@@ -289,7 +285,7 @@ def _resolve_assigned_value(
     return match
 
 
-def _resolve_builder_module_name(node: ast.Call) -> Optional[str]:
+def _resolve_builder_module_name(node: ast.Call) -> str | None:
     if _call_name(node.func) not in _MODULE_COMMAND_BUILDERS or not node.args:
         return None
     module_name = _literal_string(node.args[0])
@@ -305,8 +301,8 @@ def _flatten_sequence(
     assignments: _AssignmentMap,
     *,
     line_no: int,
-    seen_names: Tuple[str, ...],
-) -> Optional[List[ast.AST]]:
+    seen_names: tuple[str, ...],
+) -> list[ast.AST] | None:
     if isinstance(node, ast.Name):
         name = node.id
         if name in seen_names:
@@ -328,7 +324,7 @@ def _flatten_sequence(
     if not isinstance(node, (ast.List, ast.Tuple)):
         return None
 
-    elements: List[ast.AST] = []
+    elements: list[ast.AST] = []
     for element in node.elts:
         if not isinstance(element, ast.Starred):
             elements.append(element)
@@ -356,7 +352,7 @@ def _module_name_from_command_elements(
     assignments: _AssignmentMap,
     *,
     line_no: int,
-) -> Optional[str]:
+) -> str | None:
     for index, element in enumerate(elements[:-1]):
         if (
             _resolve_string_token(
@@ -400,8 +396,8 @@ def _resolve_string_token(
     assignments: _AssignmentMap,
     *,
     line_no: int,
-    seen_names: Tuple[str, ...] = (),
-) -> Optional[str]:
+    seen_names: tuple[str, ...] = (),
+) -> str | None:
     literal = _literal_string(node)
     if literal is not None:
         return literal
@@ -426,15 +422,15 @@ def _resolve_string_token(
 
 
 def _suspicious_env_label(
-    node: Optional[ast.AST],
+    node: ast.AST | None,
     scope: ast.AST,
     module_scope: ast.AST,
     assignments: _AssignmentMap,
     *,
     line_no: int,
-    seen_names: Tuple[str, ...] = (),
-) -> Optional[str]:
-    label: Optional[str] = None
+    seen_names: tuple[str, ...] = (),
+) -> str | None:
+    label: str | None = None
     if node is None:
         return label
     if _is_os_environ(node):
@@ -473,7 +469,7 @@ def _call_name(node: ast.AST) -> str:
     return ''
 
 
-def _literal_string(node: ast.AST) -> Optional[str]:
+def _literal_string(node: ast.AST) -> str | None:
     value = string_literal_value(node)
     if value is None:
         return None
@@ -489,7 +485,7 @@ def _looks_like_python_token(node: ast.AST) -> bool:
         return 'python' in node.id.strip().lower()
     if not isinstance(node, ast.Attribute):
         return False
-    parts: List[str] = []
+    parts: list[str] = []
     current: ast.AST = node
     while isinstance(current, ast.Attribute):
         parts.append(current.attr.strip().lower())
@@ -511,7 +507,7 @@ def _is_remote_exec_python_invocation(
 ) -> bool:
     if python_index <= 0:
         return False
-    prefix_tokens: List[str] = []
+    prefix_tokens: list[str] = []
     for element in elements[:python_index]:
         token = _resolve_string_token(
             element,

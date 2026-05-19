@@ -4,10 +4,8 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Sequence
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
@@ -58,7 +56,7 @@ _FORBIDDEN_IMPORT_TOKENS: Sequence[str] = (
     'di_effect_orchestration.workers.temporal_autonomy',
     'di_effect_tooling.repo.temporal_runtime.' + 'tctl',
 )
-_REQUIRED_DOMAIN_TOKENS: Dict[str, Sequence[str]] = {
+_REQUIRED_DOMAIN_TOKENS: dict[str, Sequence[str]] = {
     'packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/__main__.py': (
         'di_effect_tooling.repo.autonomy.artifacts.temporal',
         'di_effect_tooling.repo.temporal_runtime.common',
@@ -102,8 +100,8 @@ def _should_skip(rel: str) -> bool:
     return rel.startswith(tuple(_SCAN_EXCLUDE_PREFIXES))
 
 
-def _iter_scan_paths(root: Path) -> List[Path]:
-    found: Dict[str, Path] = {}
+def _iter_scan_paths(root: Path) -> list[Path]:
+    found: dict[str, Path] = {}
     for rel_root in _SCAN_ROOTS:
         base = root / rel_root
         if not base.exists():
@@ -116,16 +114,16 @@ def _iter_scan_paths(root: Path) -> List[Path]:
     return [found[key] for key in sorted(found)]
 
 
-def _check_forbidden_paths(root: Path) -> List[str]:
-    issues: List[str] = []
+def _check_forbidden_paths(root: Path) -> list[str]:
+    issues: list[str] = []
     for rel in _FORBIDDEN_PATHS:
         if (root / rel).exists():
             issues.append(f'forbidden_path_present:{rel}')
     return issues
 
 
-def _check_forbidden_import_tokens(root: Path) -> List[str]:
-    issues: List[str] = []
+def _check_forbidden_import_tokens(root: Path) -> list[str]:
+    issues: list[str] = []
     for path in _iter_scan_paths(root):
         rel = relative_posix_path_or_empty(root, path)
         text = read_text(path, encoding='utf-8')
@@ -135,8 +133,8 @@ def _check_forbidden_import_tokens(root: Path) -> List[str]:
     return issues
 
 
-def _check_required_domain_tokens(root: Path) -> List[str]:
-    issues: List[str] = []
+def _check_required_domain_tokens(root: Path) -> list[str]:
+    issues: list[str] = []
     for rel, tokens in _REQUIRED_DOMAIN_TOKENS.items():
         path = root / rel
         if not path.exists():
@@ -158,10 +156,10 @@ def _required_domain_scan_text(path: Path) -> str:
     return '\n'.join(parts)
 
 
-def _required_domain_source_paths(path: Path) -> List[Path]:
+def _required_domain_source_paths(path: Path) -> list[Path]:
     if path.is_file():
         return [path]
-    found: Dict[str, Path] = {}
+    found: dict[str, Path] = {}
     for source_path in iter_repo_paths_by_suffix(path, suffixes=tuple(_SCAN_SUFFIXES)):
         if '__pycache__' in source_path.parts:
             continue
@@ -169,8 +167,8 @@ def _required_domain_source_paths(path: Path) -> List[Path]:
     return [found[key] for key in sorted(found)]
 
 
-def _collect_issues(root: Path) -> List[str]:
-    issues: List[str] = []
+def _collect_issues(root: Path) -> list[str]:
+    issues: list[str] = []
     issues.extend(_check_forbidden_paths(root))
     issues.extend(_check_forbidden_import_tokens(root))
     issues.extend(_check_required_domain_tokens(root))
@@ -178,7 +176,7 @@ def _collect_issues(root: Path) -> List[str]:
 
 
 # ============================================================================
-# Module State
+# Main
 # ============================================================================
 
 main = RootIssueCheck(

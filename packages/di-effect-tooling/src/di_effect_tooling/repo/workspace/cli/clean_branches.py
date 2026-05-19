@@ -9,8 +9,6 @@ Boundary: CLI parsing only; cleanup semantics live in ``repo.workspace.branch_cl
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
@@ -37,8 +35,8 @@ def run(
     ctx: typer.Context,
     dry_run: bool = dry_run_option(help_text='Print branches without deleting them.'),
     quiet: bool = quiet_option(help_text='Suppress no-op output.'),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Clean merged local branch residue from the current repository."""

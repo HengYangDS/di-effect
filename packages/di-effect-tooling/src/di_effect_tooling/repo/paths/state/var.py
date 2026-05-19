@@ -10,7 +10,6 @@ Boundary: path resolution only; no filesystem mutation.
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
 
 from di_effect_tooling.repo.layout.dirnames import VAR_DIRNAME
 
@@ -76,7 +75,7 @@ def var_file_path(
     subdir: str,
     *,
     var_dirname: str = VAR_DIRNAME,
-    root: Optional[Path] = None,
+    root: Path | None = None,
 ) -> Path:
     """Return a var/ subdir file path (repo-relative by default)."""
     if root is None:

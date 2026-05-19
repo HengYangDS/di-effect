@@ -11,8 +11,6 @@ Boundary: Parse policy file with strict validation.
 
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Dict
-from typing import Tuple
 
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.repo.runtime.policy.paths import normalize_rel_path
@@ -20,12 +18,30 @@ from di_effect_tooling.repo.runtime.policy.require_sequence import require_strin
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    REPO_ROOT_ALLOWED_DIRS: tuple[str, ...]
+    REPO_ROOT_ALLOWED_FILES: tuple[str, ...]
+    REPO_ROOT_ENTRY_GROUPS: dict[str, str]
+    _REPO_ROOT_GROUP_ADMISSION_RULES: dict[str, str]
+    _REPO_ROOT_GROUP_ORDER: tuple[str, ...]
+    REPO_ROOT_GROUP_SUMMARIES: dict[str, str]
+    _REPO_ROOT_LOCAL_HOST_STATE_ADMISSION: str
+    REPO_ROOT_LOCAL_HOST_STATE_DIRS: tuple[str, ...]
+    _REPO_ROOT_LOCAL_HOST_STATE_SUMMARY: str
+    _REPO_ROOT_LOCAL_RUNTIME_EXCEPTION_ADMISSION: str
+    REPO_ROOT_LOCAL_RUNTIME_EXCEPTION_DIRS: tuple[str, ...]
+    _REPO_ROOT_LOCAL_RUNTIME_EXCEPTION_SUMMARY: str
+    REPO_ROOT_REQUIRED_ENTRYPOINT_READMES: tuple[str, ...]
+
+# ============================================================================
 # Types and Constants
 # ============================================================================
 
 _REPO_ROOT_LAYOUT_POLICY_ENV = 'DI_EFFECT_REPO_ROOT_LAYOUT_POLICY_PATH'
 _REPO_ROOT_LAYOUT_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/repo_root_layout.toml')
-
 _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'REPO_ROOT_ALLOWED_DIRS',
     'REPO_ROOT_ALLOWED_FILES',
@@ -42,27 +58,12 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'REPO_ROOT_REQUIRED_ENTRYPOINT_READMES',
 )
 
-if TYPE_CHECKING:
-    REPO_ROOT_ALLOWED_DIRS: Tuple[str, ...]
-    REPO_ROOT_ALLOWED_FILES: Tuple[str, ...]
-    REPO_ROOT_ENTRY_GROUPS: Dict[str, str]
-    _REPO_ROOT_GROUP_ADMISSION_RULES: Dict[str, str]
-    _REPO_ROOT_GROUP_ORDER: Tuple[str, ...]
-    REPO_ROOT_GROUP_SUMMARIES: Dict[str, str]
-    _REPO_ROOT_LOCAL_HOST_STATE_ADMISSION: str
-    REPO_ROOT_LOCAL_HOST_STATE_DIRS: Tuple[str, ...]
-    _REPO_ROOT_LOCAL_HOST_STATE_SUMMARY: str
-    _REPO_ROOT_LOCAL_RUNTIME_EXCEPTION_ADMISSION: str
-    REPO_ROOT_LOCAL_RUNTIME_EXCEPTION_DIRS: Tuple[str, ...]
-    _REPO_ROOT_LOCAL_RUNTIME_EXCEPTION_SUMMARY: str
-    REPO_ROOT_REQUIRED_ENTRYPOINT_READMES: Tuple[str, ...]
-
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _as_root_entry_tuple(raw: object) -> Tuple[str, ...]:
+def _as_root_entry_tuple(raw: object) -> tuple[str, ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
     values = []
@@ -91,7 +92,7 @@ def _require_nonempty_string(raw: object, *, field: str) -> str:
     return value
 
 
-def _parse_required_entrypoint_readmes(raw: object) -> Tuple[str, ...]:
+def _parse_required_entrypoint_readmes(raw: object) -> tuple[str, ...]:
     values = require_string_tuple(
         raw,
         field='repo_root.required_entrypoint_readmes',
@@ -111,8 +112,8 @@ def _parse_required_entrypoint_readmes(raw: object) -> Tuple[str, ...]:
 def _parse_root_groups(
     raw: object,
     *,
-    allowed_entries: Tuple[str, ...],
-) -> Tuple[Tuple[str, ...], Dict[str, str], Dict[str, str], Dict[str, str]]:
+    allowed_entries: tuple[str, ...],
+) -> tuple[tuple[str, ...], dict[str, str], dict[str, str], dict[str, str]]:
     if not isinstance(raw, dict):
         raise TypeError(f'Expected root_groups table, got {type(raw).__name__}')
     raw_mapping = mapping_or_empty(raw)
@@ -126,9 +127,9 @@ def _parse_root_groups(
         raise ValueError('root_groups.order must not be empty')
 
     allowed = frozenset(allowed_entries)
-    entry_groups: Dict[str, str] = {}
-    summaries: Dict[str, str] = {}
-    admission_rules: Dict[str, str] = {}
+    entry_groups: dict[str, str] = {}
+    summaries: dict[str, str] = {}
+    admission_rules: dict[str, str] = {}
 
     for group_name in order:
         group_payload = raw_mapping.get(group_name)
@@ -169,7 +170,7 @@ def _parse_root_groups(
     return order, summaries, admission_rules, entry_groups
 
 
-def _parse_local_root_runtime_exceptions(raw: object) -> Tuple[Tuple[str, ...], str, str]:
+def _parse_local_root_runtime_exceptions(raw: object) -> tuple[tuple[str, ...], str, str]:
     if not isinstance(raw, dict):
         message = f'Expected local_root_runtime_exceptions table, got {type(raw).__name__}'
         raise TypeError(message)
@@ -192,7 +193,7 @@ def _parse_local_root_runtime_exceptions(raw: object) -> Tuple[Tuple[str, ...], 
     return ignored_dirs, summary, admission
 
 
-def _parse_local_root_host_state(raw: object) -> Tuple[Tuple[str, ...], str, str]:
+def _parse_local_root_host_state(raw: object) -> tuple[tuple[str, ...], str, str]:
     if not isinstance(raw, dict):
         message = f'Expected local_root_host_state table, got {type(raw).__name__}'
         raise TypeError(message)
@@ -217,7 +218,7 @@ def _parse_local_root_host_state(raw: object) -> Tuple[Tuple[str, ...], str, str
     return ignored_dirs, summary, admission
 
 
-def _apply_payload(namespace: Dict[str, object], payload: object) -> None:
+def _apply_payload(namespace: dict[str, object], payload: object) -> None:
     module_globals = namespace
     payload_mapping = mapping_or_empty(payload)
     repo_root = mapping_or_empty(payload_mapping.get('repo_root'))

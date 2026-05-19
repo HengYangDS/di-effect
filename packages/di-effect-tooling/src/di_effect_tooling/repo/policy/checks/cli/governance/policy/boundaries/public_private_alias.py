@@ -6,9 +6,6 @@
 
 import ast
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 import di_effect_tooling.repo.policy.checks.surfaces.governance.policy.boundaries.public_private_alias as public_private_alias
 from di_effect_stdlib.io.text import read_text
@@ -84,8 +81,8 @@ def _is_private_name(name: str) -> bool:
     return name.startswith('_') and not (name.startswith('__') and name.endswith('__'))
 
 
-def _attribute_source(value: ast.AST) -> Optional[Tuple[str, str]]:
-    parts: List[str] = []
+def _attribute_source(value: ast.AST) -> tuple[str, str] | None:
+    parts: list[str] = []
     current = value
     while isinstance(current, ast.Attribute):
         parts.append(current.attr)
@@ -100,7 +97,7 @@ def _attribute_source(value: ast.AST) -> Optional[Tuple[str, str]]:
     return root_name, '.'.join(parts)
 
 
-def _private_attribute_source(value: ast.AST) -> Optional[str]:
+def _private_attribute_source(value: ast.AST) -> str | None:
     source = _attribute_source(value)
     if source is None:
         return None
@@ -110,7 +107,7 @@ def _private_attribute_source(value: ast.AST) -> Optional[str]:
     return dotted_source
 
 
-def _public_attribute_source(value: ast.AST) -> Optional[str]:
+def _public_attribute_source(value: ast.AST) -> str | None:
     source = _attribute_source(value)
     if source is None:
         return None
@@ -142,7 +139,7 @@ def _has_main_guard(tree: ast.AST) -> bool:
     return False
 
 
-def _main_import_alias_issue(node: ast.AST) -> Optional[str]:
+def _main_import_alias_issue(node: ast.AST) -> str | None:
     if isinstance(node, ast.ImportFrom):
         for alias in node.names:
             if alias.asname == 'main' and alias.name != 'main':
@@ -162,7 +159,7 @@ def _main_import_alias_issue(node: ast.AST) -> Optional[str]:
     return None
 
 
-def _main_assignment_alias_issue(target_name: str, value: ast.AST) -> Optional[str]:
+def _main_assignment_alias_issue(target_name: str, value: ast.AST) -> str | None:
     if target_name != 'main' or not isinstance(value, (ast.Name, ast.Attribute)):
         return None
     return (
@@ -171,7 +168,7 @@ def _main_assignment_alias_issue(target_name: str, value: ast.AST) -> Optional[s
     )
 
 
-def _assignment_issue(target_name: str, value: ast.AST) -> Optional[str]:  # noqa: PLR0911
+def _assignment_issue(target_name: str, value: ast.AST) -> str | None:  # noqa: PLR0911
     if isinstance(value, ast.Name):
         source_name = value.id
         if _is_private_name(target_name):
@@ -197,8 +194,8 @@ def _assignment_issue(target_name: str, value: ast.AST) -> Optional[str]:  # noq
     return _attribute_alias_issue(target_name, private_source)
 
 
-def _iter_module_issues(tree: ast.AST) -> List[Tuple[int, str]]:  # noqa: C901, PLR0912, PLR0915
-    issues: List[Tuple[int, str]] = []
+def _iter_module_issues(tree: ast.AST) -> list[tuple[int, str]]:  # noqa: C901, PLR0912, PLR0915
+    issues: list[tuple[int, str]] = []
     body = getattr(tree, 'body', ())
     if not isinstance(body, list):
         return issues
@@ -286,8 +283,8 @@ def _iter_module_issues(tree: ast.AST) -> List[Tuple[int, str]]:  # noqa: C901, 
     return issues
 
 
-def _collect_issues(root: Path) -> List[str]:
-    issues: List[str] = []
+def _collect_issues(root: Path) -> list[str]:
+    issues: list[str] = []
     for path in public_private_alias.resolve_public_private_alias_scan_paths(root):
         if not path.is_file():
             continue
@@ -305,7 +302,7 @@ def _collect_issues(root: Path) -> List[str]:
 
 
 # ============================================================================
-# Module State
+# Main
 # ============================================================================
 
 main = RootIssueCheck(

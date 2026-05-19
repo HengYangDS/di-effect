@@ -9,10 +9,8 @@ Boundary: reads tracked runtime files and contract tokens only; it does not modi
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
@@ -74,7 +72,7 @@ REQUIRED_ENV_KEYS = ('DI_EFFECT_AGENTIC_OPENSPEC_VERSION=',)
 
 
 def _extract_docker_stages(dockerfile_text: str) -> Sequence[str]:
-    stages: List[str] = []
+    stages: list[str] = []
     for line in dockerfile_text.splitlines():
         stripped = line.strip()
         if not stripped:
@@ -93,7 +91,7 @@ def _extract_docker_stages(dockerfile_text: str) -> Sequence[str]:
 
 
 def _extract_compose_services(compose_text: str) -> Sequence[str]:
-    services: List[str] = []
+    services: list[str] = []
     in_services_block = False
     for line in compose_text.splitlines():
         stripped = line.strip()
@@ -113,9 +111,9 @@ def _extract_compose_services(compose_text: str) -> Sequence[str]:
     return tuple(services)
 
 
-def _collect_issues(root: Path, *, targets: Optional[Sequence[str]] = None) -> List[str]:  # noqa: C901, PLR0912
+def _collect_issues(root: Path, *, targets: Sequence[str] | None = None) -> list[str]:  # noqa: C901, PLR0912
     selected = tuple(targets or REQUIRED_FILES)
-    issues: List[str] = []
+    issues: list[str] = []
 
     for rel_path in selected:
         if not (root / rel_path).is_file():
@@ -166,7 +164,7 @@ def _collect_issues(root: Path, *, targets: Optional[Sequence[str]] = None) -> L
 
 
 # ============================================================================
-# Module State
+# Main
 # ============================================================================
 
 main = RootIssueCheck(

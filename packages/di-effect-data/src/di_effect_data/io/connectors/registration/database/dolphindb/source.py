@@ -9,8 +9,7 @@ Boundary: No public registration API ownership.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 from di_effect_adapters.database.dolphindb.sessions.protocol import DolphinDbClient
 from di_effect_data.io.connectors.database.dolphindb.source import read_dolphindb_source
@@ -23,8 +22,8 @@ from di_effect_data.io.runtime.handlers import SourceHandler
 
 def build_dolphindb_source_handler(
     *,
-    client: Optional[DolphinDbClient] = None,
-    reader: Optional[SourceHandler] = None,
+    client: DolphinDbClient | None = None,
+    reader: SourceHandler | None = None,
 ) -> SourceHandler:
     """Build one DolphinDB source handler."""
     if reader is not None:

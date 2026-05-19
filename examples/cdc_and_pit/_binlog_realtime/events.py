@@ -4,10 +4,8 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
+from collections.abc import Iterable
+from collections.abc import Mapping
 
 from di_effect_data.cdc.state.checkpoint import build_checkpoint
 from di_effect_data.cdc.state.zipper import merge_cdc_events
@@ -19,7 +17,7 @@ from examples.cdc_and_pit._binlog_realtime.types import Row
 # ============================================================================
 
 
-def _build_binlog_events() -> List[Event]:
+def _build_binlog_events() -> list[Event]:
     """Build binlog events."""
     return [
         {
@@ -163,12 +161,12 @@ def _build_binlog_events() -> List[Event]:
     ]
 
 
-def _filter_table_events(events: Iterable[Event], table: str) -> List[Event]:
+def _filter_table_events(events: Iterable[Event], table: str) -> list[Event]:
     """Filter table events."""
     return [event for event in events if event.get('table') == table]
 
 
-def _merge_table_events(events: Iterable[Event], table: str) -> Dict[str, object]:
+def _merge_table_events(events: Iterable[Event], table: str) -> dict[str, object]:
     """Merge table events."""
     table_events = _filter_table_events(events, table)
     return {
@@ -177,11 +175,11 @@ def _merge_table_events(events: Iterable[Event], table: str) -> Dict[str, object
     }
 
 
-def _select_zipper(payload: Mapping[str, object]) -> List[Row]:
+def _select_zipper(payload: Mapping[str, object]) -> list[Row]:
     """Select zipper."""
     return list(payload.get('zipper') or [])
 
 
-def _select_checkpoint(payload: Mapping[str, object]) -> Dict[str, object]:
+def _select_checkpoint(payload: Mapping[str, object]) -> dict[str, object]:
     """Select checkpoint."""
     return dict(payload.get('checkpoint') or {})

@@ -5,10 +5,8 @@
 # ============================================================================
 
 import subprocess
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Optional
-from typing import Sequence
 
 import _hook.runtime.shadow as hook_shadow_module
 
@@ -29,8 +27,8 @@ def _run_docker_shadow_operation(
     command: Sequence[str],
     service: str,
     sync_back: str,
-    env: Optional[Dict[str, str]],
-    shadow_root: Optional[str],
+    env: dict[str, str] | None,
+    shadow_root: str | None,
     reuse_shadow_root: bool,
     refresh_shadow_root: bool,
 ) -> subprocess.CompletedProcess:
@@ -54,8 +52,8 @@ def _run_docker_shadow_result(
     command: Sequence[str],
     service: str,
     sync_back: str,
-    env: Optional[Dict[str, str]] = None,
-    shadow_root: Optional[str] = None,
+    env: dict[str, str] | None = None,
+    shadow_root: str | None = None,
     reuse_shadow_root: bool = False,
     refresh_shadow_root: bool = False,
 ) -> subprocess.CompletedProcess:

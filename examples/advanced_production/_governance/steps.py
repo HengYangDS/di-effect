@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import List
-
 from di_effect_data.pipeline.dsl.steps import step
 from examples.advanced_production._governance.constants import CURATED_DATASET
 from examples.advanced_production._governance.constants import MART_DATASET
@@ -27,7 +25,7 @@ from examples.advanced_production._governance.types import Row
     outputs=(CURATED_DATASET,),
     metadata={'schema.name': SCHEMA_DAILY_BARS, 'schema.version': SCHEMA_DAILY_VERSION},
 )
-def curate_daily_bars(rows: List[Row]) -> List[Row]:
+def curate_daily_bars(rows: list[Row]) -> list[Row]:
     """Curate daily bars for governance metadata."""
     return rows
 
@@ -38,6 +36,6 @@ def curate_daily_bars(rows: List[Row]) -> List[Row]:
     outputs=(MART_DATASET,),
     metadata={'schema.name': SCHEMA_FACTOR_MART, 'schema.version': SCHEMA_MART_VERSION},
 )
-def publish_factor_mart(rows: List[Row]) -> List[Row]:
+def publish_factor_mart(rows: list[Row]) -> list[Row]:
     """Publish the factor mart dataset."""
     return rows

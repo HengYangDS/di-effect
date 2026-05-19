@@ -4,8 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import List
+from collections.abc import Callable
 
 from _hook.planning.steps import _build_hook_step
 from _hook.planning.steps import _HookStep
@@ -22,7 +21,7 @@ def _root_artifact_steps(
     *,
     root_artifact_required: bool,
     host_safe: Callable[[str], bool],
-) -> List[_HookStep]:
+) -> list[_HookStep]:
     """Return root-artifact maintenance steps for one pre-commit plan."""
     detail = _root_artifact_detail(root_artifact_required)
     return [

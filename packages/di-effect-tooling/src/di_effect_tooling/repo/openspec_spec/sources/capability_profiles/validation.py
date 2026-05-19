@@ -12,13 +12,9 @@ sibling owner modules.
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.repo.openspec_spec.sources.capability_profiles.loading.constants import (
     OPENSPEC_CAPABILITY_FAMILIES_PATH,
@@ -52,18 +48,18 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 
 def validate_capability_profiles(
-    profiles: Optional[Mapping[str, CapabilityProfile]] = None,
+    profiles: Mapping[str, CapabilityProfile] | None = None,
     *,
-    family_catalog: Optional[Mapping[str, CapabilityFamily]] = None,
-    live_capabilities: Optional[Iterable[str]] = None,
-    facet_axes: Optional[Mapping[str, Tuple[str, ...]]] = None,
-    root: Optional[Path] = None,
-) -> List[str]:
+    family_catalog: Mapping[str, CapabilityFamily] | None = None,
+    live_capabilities: Iterable[str] | None = None,
+    facet_axes: Mapping[str, tuple[str, ...]] | None = None,
+    root: Path | None = None,
+) -> list[str]:
     """Validate capability-local profile consistency and return issues."""
     resolved_profiles = dict(profiles or load_openspec_capability_profiles(root))
     resolved_family_catalog = dict(family_catalog or load_capability_family_catalog(root))
     resolved_facet_axes = dict(facet_axes or load_dynamic_facet_axes())
-    issues: List[str] = []
+    issues: list[str] = []
     issues.extend(_validate_family_catalog(resolved_family_catalog))
     issues.extend(
         _validate_local_profile_alignment(
@@ -103,16 +99,16 @@ def validate_capability_profiles(
 def _validate_local_profile_alignment(
     profiles: Mapping[str, CapabilityProfile],
     *,
-    live_capabilities: Optional[Iterable[str]],
-    root: Optional[Path],
-) -> List[str]:
+    live_capabilities: Iterable[str] | None,
+    root: Path | None,
+) -> list[str]:
     if live_capabilities is None:
         resolved_root = (root or repo_root()).resolve()
         live = {child.name for child in live_capability_dirs(resolved_root)}
     else:
         live = {str(item).strip() for item in live_capabilities if str(item).strip()}
     profile_names = set(profiles)
-    issues: List[str] = []
+    issues: list[str] = []
     for capability in sorted(live - profile_names):
         issues.append(
             f'live capability `{capability}` is missing sibling `{OPENSPEC_CAPABILITY_PROFILE_FILENAME}`'
@@ -124,7 +120,7 @@ def _validate_local_profile_alignment(
 
 def _validate_family_catalog(
     family_catalog: Mapping[str, CapabilityFamily],
-) -> List[str]:
+) -> list[str]:
     if family_catalog:
         return []
     return [
@@ -136,8 +132,8 @@ def _validate_family_alignment(
     profiles: Mapping[str, CapabilityProfile],
     *,
     family_catalog: Mapping[str, CapabilityFamily],
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     declared_families = set(family_catalog)
     used_families = {entry.family for entry in profiles.values()}
     for entry in profiles.values():
@@ -151,9 +147,9 @@ def _validate_family_alignment(
 def _validate_decision_axes(
     profiles: Mapping[str, CapabilityProfile],
     *,
-    facet_axes: Mapping[str, Tuple[str, ...]],
-) -> List[str]:
-    issues: List[str] = []
+    facet_axes: Mapping[str, tuple[str, ...]],
+) -> list[str]:
+    issues: list[str] = []
     allowed_axes = set(facet_axes)
     for entry in profiles.values():
         if not entry.decision_axes:
@@ -177,9 +173,9 @@ def _validate_decision_axes(
 def _validate_recommended_facets(
     profiles: Mapping[str, CapabilityProfile],
     *,
-    facet_axes: Mapping[str, Tuple[str, ...]],
-) -> List[str]:
-    issues: List[str] = []
+    facet_axes: Mapping[str, tuple[str, ...]],
+) -> list[str]:
+    issues: list[str] = []
     for entry in profiles.values():
         for axis, values in entry.recommended_facets.items():
             allowed = facet_axes.get(axis)
@@ -205,9 +201,9 @@ def _validate_recommended_facets(
 
 def _validate_owner_tuple_uniqueness(
     profiles: Mapping[str, CapabilityProfile],
-) -> List[str]:
-    seen: Dict[Tuple[str, str, str], str] = {}
-    issues: List[str] = []
+) -> list[str]:
+    seen: dict[tuple[str, str, str], str] = {}
+    issues: list[str] = []
     for entry in profiles.values():
         owner_tuple = (
             entry.family,
@@ -230,9 +226,9 @@ def _validate_owner_tuple_uniqueness(
 
 def _validate_routing_question_uniqueness(
     profiles: Mapping[str, CapabilityProfile],
-) -> List[str]:
-    seen: Dict[str, str] = {}
-    issues: List[str] = []
+) -> list[str]:
+    seen: dict[str, str] = {}
+    issues: list[str] = []
     for entry in profiles.values():
         question = entry.routing_question
         previous = seen.get(question)

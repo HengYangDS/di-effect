@@ -12,12 +12,8 @@ Boundary: Creates local venvs and installs packages only when requested.
 import os
 import re
 import sys
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.mcp.runtime.configuration.runtime_spec.loading import load_mcp_runtime_spec
 from di_effect_tooling.mcp.runtime.configuration.runtime_spec.model import McpRuntimeSpec
@@ -50,12 +46,12 @@ _SPECIFIER_OPERATORS = ('===', '==', '!=', '>=', '<=', '~=', '>', '<')
 
 def resolve_mcp_python(
     repo_root_path: str,
-    mcp_python: Optional[str],
+    mcp_python: str | None,
     python_cmd: str,
     ensure_venv_flag: bool,
     *,
-    layout: Optional[RepoLayout] = None,
-    spec: Optional[McpRuntimeSpec] = None,
+    layout: RepoLayout | None = None,
+    spec: McpRuntimeSpec | None = None,
 ) -> str:
     """Resolve which Python executable should run MCP servers."""
     if mcp_python:
@@ -101,7 +97,7 @@ def resolve_mcp_python(
 # ============================================================================
 
 
-def _python_version(python_cmd: str) -> Tuple[int, int]:
+def _python_version(python_cmd: str) -> tuple[int, int]:
     result = run_command(
         [python_cmd, '-c', "import sys; print('%s.%s' % sys.version_info[:2])"],
         capture_output=True,
@@ -124,13 +120,13 @@ def _resolve_explicit_python(python_cmd: str) -> str:
     return resolved or python_cmd
 
 
-def _resolve_layout(layout: Optional[RepoLayout], repo_root_path: str) -> RepoLayout:
+def _resolve_layout(layout: RepoLayout | None, repo_root_path: str) -> RepoLayout:
     if layout is not None:
         return layout
     return load_repo_layout(root=Path(repo_root_path))
 
 
-def _resolve_runtime_spec(spec: Optional[McpRuntimeSpec], repo_root_path: str) -> McpRuntimeSpec:
+def _resolve_runtime_spec(spec: McpRuntimeSpec | None, repo_root_path: str) -> McpRuntimeSpec:
     if spec is not None:
         return spec
     return load_mcp_runtime_spec(root=Path(repo_root_path))
@@ -205,8 +201,8 @@ def _ensure_module_import(python_path: str, module: str, install_spec: str) -> N
 
 def _ensure_runtime_dependencies(
     python_path: str,
-    import_checks: Iterable[Tuple[str, str]],
-    attr_checks: Iterable[Tuple[str, str, str]],
+    import_checks: Iterable[tuple[str, str]],
+    attr_checks: Iterable[tuple[str, str, str]],
 ) -> None:
     for module, spec in import_checks:
         _ensure_module_import(python_path, module, spec)
@@ -226,16 +222,16 @@ def _ensure_module_attr(python_path: str, module: str, attr: str, install_spec: 
     _install_spec(python_path, install_spec)
 
 
-def _resolve_repo_packages(root: str, packages: Iterable[str]) -> Tuple[Path, ...]:
+def _resolve_repo_packages(root: str, packages: Iterable[str]) -> tuple[Path, ...]:
     root_path = Path(root)
     records = _repo_package_records(root_path)
     requested = _requested_repo_packages(packages, records, root_path)
     if not records:
         return tuple(package_path(package, root_path) for package in requested)
 
-    ordered: List[str] = []
-    visited: Dict[str, bool] = {}
-    visiting: Dict[str, bool] = {}
+    ordered: list[str] = []
+    visited: dict[str, bool] = {}
+    visiting: dict[str, bool] = {}
     for package in requested:
         _append_repo_package_with_dependencies(
             package,
@@ -247,17 +243,17 @@ def _resolve_repo_packages(root: str, packages: Iterable[str]) -> Tuple[Path, ..
     return tuple(records[name].directory for name in ordered if name in records)
 
 
-def _repo_package_records(root: Path) -> Dict[str, PackageRecord]:
+def _repo_package_records(root: Path) -> dict[str, PackageRecord]:
     records = collect_package_records_strict(root)
     return {record.name: record for record in records}
 
 
 def _requested_repo_packages(
     packages: Iterable[str],
-    records: Dict[str, PackageRecord],
+    records: dict[str, PackageRecord],
     root: Path,
-) -> Tuple[str, ...]:
-    requested: List[str] = []
+) -> tuple[str, ...]:
+    requested: list[str] = []
     for package in packages:
         name = _repo_package_name(package)
         if not name:
@@ -272,10 +268,10 @@ def _requested_repo_packages(
 def _append_repo_package_with_dependencies(
     package: str,
     *,
-    records: Dict[str, PackageRecord],
-    ordered: List[str],
-    visited: Dict[str, bool],
-    visiting: Dict[str, bool],
+    records: dict[str, PackageRecord],
+    ordered: list[str],
+    visited: dict[str, bool],
+    visiting: dict[str, bool],
 ) -> None:
     if visited.get(package) or package not in records:
         return
@@ -299,13 +295,13 @@ def _append_repo_package_with_dependencies(
 
 def _internal_project_dependencies(
     record: PackageRecord,
-    records: Dict[str, PackageRecord],
-) -> Tuple[str, ...]:
+    records: dict[str, PackageRecord],
+) -> tuple[str, ...]:
     dependencies = extract_project_dependencies(
         record.project,
         source_label=record.pyproject_path.as_posix(),
     )
-    resolved: List[str] = []
+    resolved: list[str] = []
     for dependency in dependencies:
         name = _repo_package_name(dependency)
         if name not in records or name in resolved:
@@ -332,7 +328,7 @@ def _check_install_spec(python_path: str, install_spec: str) -> bool:
     return _version_satisfies(installed_version, specifier)
 
 
-def _parse_install_spec(install_spec: str) -> Optional[Tuple[str, str]]:
+def _parse_install_spec(install_spec: str) -> tuple[str, str] | None:
     match = _INSTALL_SPEC_PATTERN.match(str(install_spec))
     if match is None:
         return None
@@ -347,7 +343,7 @@ def _parse_install_spec(install_spec: str) -> Optional[Tuple[str, str]]:
     return name, specifier
 
 
-def _parse_pip_show_version(output: str) -> Optional[str]:
+def _parse_pip_show_version(output: str) -> str | None:
     for raw_line in str(output).splitlines():
         line = raw_line.strip()
         if not line.lower().startswith('version:'):
@@ -358,7 +354,7 @@ def _parse_pip_show_version(output: str) -> Optional[str]:
     return None
 
 
-def _installed_distribution_version(python_path: str, dist_name: str) -> Optional[str]:
+def _installed_distribution_version(python_path: str, dist_name: str) -> str | None:
     result = run_command([python_path, '-m', 'pip', 'show', dist_name], capture_output=True)
     if not command_ok(result):
         return None
@@ -398,7 +394,7 @@ def _specifier_clause_satisfied(version: str, clause: str) -> bool:
     return outcomes.get(operator, False)
 
 
-def _parse_specifier_clause(clause: str) -> Optional[Tuple[str, str]]:
+def _parse_specifier_clause(clause: str) -> tuple[str, str] | None:
     text = str(clause).strip()
     for operator in _SPECIFIER_OPERATORS:
         if text.startswith(operator):
@@ -409,7 +405,7 @@ def _parse_specifier_clause(clause: str) -> Optional[Tuple[str, str]]:
     return None
 
 
-def _compare_versions(left: str, right: str) -> Optional[int]:
+def _compare_versions(left: str, right: str) -> int | None:
     left_parts = _parse_version_parts(left)
     right_parts = _parse_version_parts(right)
     if left_parts is None or right_parts is None:
@@ -424,14 +420,14 @@ def _compare_versions(left: str, right: str) -> Optional[int]:
     return 0
 
 
-def _parse_version_parts(version: str) -> Optional[Tuple[int, ...]]:
+def _parse_version_parts(version: str) -> tuple[int, ...] | None:
     text = str(version).strip()
     if not text or not re.match(r'^\d+(?:\.\d+)*$', text):
         return None
     return tuple(int(part) for part in text.split('.'))
 
 
-def _compatible_upper_bound(version: str) -> Optional[str]:
+def _compatible_upper_bound(version: str) -> str | None:
     parts = _parse_version_parts(version)
     if parts is None or len(parts) < _MIN_COMPATIBLE_RELEASE_PARTS:
         return None

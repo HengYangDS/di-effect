@@ -12,9 +12,6 @@ Boundary: Does not validate project-specific semantics.
 import json
 from pathlib import Path
 from typing import Any
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from di_effect_cli.console import rich_print
 from di_effect_cli.doctor.output.serializers import emit_json
@@ -32,9 +29,9 @@ from di_effect_tooling.config.env import parse_env_value
 # ============================================================================
 
 
-def parse_overrides(values: Optional[List[str]]) -> Dict[str, Any]:
+def parse_overrides(values: list[str] | None) -> dict[str, Any]:
     """Parse CLI overrides into a mapping."""
-    overrides: Dict[str, Any] = {}
+    overrides: dict[str, Any] = {}
     if not values:
         return overrides
     for raw in values:
@@ -49,11 +46,11 @@ def parse_overrides(values: Optional[List[str]]) -> Dict[str, Any]:
 
 
 def merge_keys(
-    requested_keys: List[str],
-    env_keys: List[str],
-    config_values: Dict[str, Any],
-    cli_overrides: Dict[str, Any],
-) -> List[str]:
+    requested_keys: list[str],
+    env_keys: list[str],
+    config_values: dict[str, Any],
+    cli_overrides: dict[str, Any],
+) -> list[str]:
     """Merge requested keys with discovered config sources."""
     if requested_keys:
         return requested_keys
@@ -64,13 +61,13 @@ def merge_keys(
 
 
 def resolve_values(
-    keys: List[str],
-    overrides: Dict[str, Any],
-    env_values: Dict[str, Any],
-    config_values: Dict[str, Any],
-) -> List[ConfigValue]:
+    keys: list[str],
+    overrides: dict[str, Any],
+    env_values: dict[str, Any],
+    config_values: dict[str, Any],
+) -> list[ConfigValue]:
     """Resolve config values in precedence order."""
-    resolved: List[ConfigValue] = []
+    resolved: list[ConfigValue] = []
     for key in keys:
         if key in overrides:
             resolved.append(ConfigValue(key, overrides[key], 'cli'))
@@ -98,9 +95,9 @@ def format_toml_value(value: object) -> str:
     return json.dumps(str(value), ensure_ascii=True)
 
 
-def set_nested_section(payload: Dict[str, Any], section: str, values: Dict[str, Any]) -> None:
+def set_nested_section(payload: dict[str, Any], section: str, values: dict[str, Any]) -> None:
     """Set nested config section values into a payload mapping."""
-    current: Dict[str, Any] = payload
+    current: dict[str, Any] = payload
     parts = [part for part in section.split('.') if part]
     if not parts:
         current.update(values)
@@ -114,19 +111,19 @@ def set_nested_section(payload: Dict[str, Any], section: str, values: Dict[str, 
 
 
 def render_config_template(
-    values: Dict[str, Any],
+    values: dict[str, Any],
     *,
     prefix: str,
-    config_section: Optional[str],
+    config_section: str | None,
     template_format: str,
-    surface: Optional[str] = None,
-    script_path: Optional[Path] = None,
+    surface: str | None = None,
+    script_path: Path | None = None,
 ) -> str:
     """Render a config template payload."""
     keys = sorted(values.keys())
     env_map = {key: prefix + key.upper() for key in keys}
     if template_format == 'json':
-        payload: Dict[str, Any] = {'_meta': {'env_prefix': prefix, 'env_map': env_map}}
+        payload: dict[str, Any] = {'_meta': {'env_prefix': prefix, 'env_map': env_map}}
         section_values = {key: safe_json(values[key]) for key in keys}
         if config_section:
             set_nested_section(payload, config_section, section_values)
@@ -153,20 +150,20 @@ def render_config_template(
 
 
 def render_export_config(
-    values: Dict[str, Any],
+    values: dict[str, Any],
     *,
-    config_section: Optional[str],
+    config_section: str | None,
     export_format: str,
 ) -> str:
     """Render exported config values."""
     if export_format == 'json':
-        payload: Dict[str, Any] = {}
+        payload: dict[str, Any] = {}
         if config_section:
             set_nested_section(payload, config_section, values)
         else:
             payload.update(values)
         return json_line(payload)
-    lines: List[str] = []
+    lines: list[str] = []
     if config_section:
         lines.append(f'[{config_section}]')
     for key in sorted(values.keys()):
@@ -175,11 +172,11 @@ def render_export_config(
 
 
 def render_config(
-    resolved: List[ConfigValue],
+    resolved: list[ConfigValue],
     *,
     prefix: str,
-    config_path: Optional[str],
-    config_section: Optional[str],
+    config_path: str | None,
+    config_section: str | None,
     json_output: bool,
 ) -> None:
     """Render resolved config values for CLI output."""

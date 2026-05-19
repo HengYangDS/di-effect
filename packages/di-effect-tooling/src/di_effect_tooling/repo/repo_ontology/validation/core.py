@@ -9,14 +9,9 @@ Boundary: pure in-memory validation only; no rendering or artifact writes.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
 from typing import cast
 
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
@@ -47,10 +42,10 @@ _REPO_AUTHORITIES = ('canonical', 'derived')
 
 
 def validate_repo_ontology(
-    ontology: Optional[RepoOntology] = None,
+    ontology: RepoOntology | None = None,
     *,
-    root: Optional[Path] = None,
-) -> Tuple[str, ...]:
+    root: Path | None = None,
+) -> tuple[str, ...]:
     """Return semantic RepoOS validation issues."""
     if ontology is None:
         from di_effect_tooling.repo.repo_ontology.loading import load_repo_ontology
@@ -58,7 +53,7 @@ def validate_repo_ontology(
         resolved = load_repo_ontology(root)
     else:
         resolved = ontology
-    issues: List[str] = []
+    issues: list[str] = []
     issues.extend(_validate_asset_kinds(resolved.asset_kinds, resolved.surface_roles))
     issues.extend(_validate_relation_types(resolved.relation_types))
     issues.extend(_validate_surface_roles(resolved.surface_roles, resolved.asset_kinds))
@@ -100,8 +95,8 @@ def validate_repo_ontology(
 def _validate_asset_kinds(
     asset_kinds: Sequence[RepoAssetKind],
     surfaces: Sequence[RepoSurfaceRole],
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     issues.extend(duplicate_value_issues(asset_kinds, key='name', label='asset kind name'))
     issues.extend(
         duplicate_value_issues(asset_kinds, key='id_prefix', label='asset kind id_prefix')
@@ -131,15 +126,15 @@ def _validate_asset_kinds(
     return issues
 
 
-def _validate_relation_types(relation_types: Sequence[RepoRelationType]) -> List[str]:
+def _validate_relation_types(relation_types: Sequence[RepoRelationType]) -> list[str]:
     return duplicate_value_issues(relation_types, key='name', label='relation type name')
 
 
 def _validate_surface_roles(
     surface_roles: Sequence[RepoSurfaceRole],
     asset_kinds: Sequence[RepoAssetKind],
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     issues.extend(duplicate_value_issues(surface_roles, key='path', label='surface path'))
     asset_kind_by_name = {entry.name: entry for entry in asset_kinds}
     for entry in surface_roles:
@@ -158,8 +153,8 @@ def _validate_surface_roles(
     return issues
 
 
-def _validate_coverage_taxonomy(taxonomy: RepoCoverageTaxonomy) -> List[str]:
-    issues: List[str] = []
+def _validate_coverage_taxonomy(taxonomy: RepoCoverageTaxonomy) -> list[str]:
+    issues: list[str] = []
     issues.extend(
         _validate_taxonomy_values(
             taxonomy.contract_kinds,
@@ -187,8 +182,8 @@ def _validate_coverage_taxonomy(taxonomy: RepoCoverageTaxonomy) -> List[str]:
     return issues
 
 
-def _validate_taxonomy_values(values: Sequence[str], *, label: str) -> List[str]:
-    issues: List[str] = []
+def _validate_taxonomy_values(values: Sequence[str], *, label: str) -> list[str]:
+    issues: list[str] = []
     if not values:
         issues.append(f'{label}s must not be empty')
     issues.extend(duplicate_string_issues(values, label=label))
@@ -201,8 +196,8 @@ def _validate_surface_coverages(
     taxonomy: RepoCoverageTaxonomy,
     *,
     root: Path,
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     issues.extend(
         duplicate_value_issues(
             surface_coverages,
@@ -252,8 +247,8 @@ def _validate_surface_coverages(
 def _validate_coverage_type_refs(
     entry: RepoSurfaceCoverage,
     taxonomy: RepoCoverageTaxonomy,
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     issues.extend(
         _validate_parallel_type_refs(
             values=entry.contracts,
@@ -293,8 +288,8 @@ def _validate_parallel_type_refs(
     kinds: Sequence[str],
     allowed: Sequence[str],
     label: str,
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     if len(values) != len(kinds):
         issues.append(f'{label}s must match referenced value count')
     for kind in kinds:
@@ -307,7 +302,7 @@ def _validate_single_type_ref(
     *,
     allowed: Sequence[str],
     label: str,
-) -> List[str]:
+) -> list[str]:
     if not kind:
         return [f'{label} must not be empty']
     if kind not in allowed:
@@ -315,7 +310,7 @@ def _validate_single_type_ref(
     return []
 
 
-def _load_required_subject_ids(root: Path) -> Tuple[str, ...]:
+def _load_required_subject_ids(root: Path) -> tuple[str, ...]:
     path = root / REPO_PRINCIPLES_PATH
     if not path.is_file():
         return ()
@@ -323,7 +318,7 @@ def _load_required_subject_ids(root: Path) -> Tuple[str, ...]:
     coverage = payload.get('coverage', {})
     if not isinstance(coverage, dict):
         return ()
-    coverage_payload = cast(Dict[str, object], coverage)
+    coverage_payload = cast(dict[str, object], coverage)
     raw = coverage_payload.get('required_subject_ids', [])
     if not isinstance(raw, list):
         return ()
@@ -337,8 +332,8 @@ def _load_required_subject_ids(root: Path) -> Tuple[str, ...]:
 def _validate_projection_contracts(
     projections: Sequence[RepoProjectionContract],
     surfaces: Sequence[RepoSurfaceRole],
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     issues.extend(duplicate_value_issues(projections, key='name', label='projection name'))
     for entry in projections:
         if entry.authority not in _REPO_AUTHORITIES:
@@ -381,8 +376,8 @@ def _validate_projection_contracts(
 def _validate_authority_contracts(
     authorities: Sequence[RepoAuthorityContract],
     surfaces: Sequence[RepoSurfaceRole],
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     issues.extend(duplicate_value_issues(authorities, key='name', label='authority name'))
     issues.extend(
         duplicate_value_issues(
@@ -408,8 +403,8 @@ def _validate_authority_contract(
     *,
     surfaces: Sequence[RepoSurfaceRole],
     owner_to_name: Mapping[str, str],
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     issues.extend(
         duplicate_string_issues(
             entry.realization_paths,
@@ -450,8 +445,8 @@ def _validate_authority_contract(
 def _validate_authority_owner_path(
     entry: RepoAuthorityContract,
     surfaces: Sequence[RepoSurfaceRole],
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     owner_surface = best_surface_for_path(entry.owner_path, surfaces)
     if owner_surface is None:
         issues.append(
@@ -465,8 +460,8 @@ def _validate_authority_owner_path(
     return issues
 
 
-def _validate_authority_path_sets(entry: RepoAuthorityContract) -> List[str]:
-    issues: List[str] = []
+def _validate_authority_path_sets(entry: RepoAuthorityContract) -> list[str]:
+    issues: list[str] = []
     overlap = set(entry.realization_paths).intersection(entry.derived_paths)
     for path in sorted(overlap):
         issues.append(
@@ -491,9 +486,9 @@ def _validate_authority_subordinate_paths(
     surfaces: Sequence[RepoSurfaceRole],
     owner_to_name: Mapping[str, str],
     required_plane: str = '',
-    disallowed_planes: Tuple[str, ...] = (),
-) -> List[str]:
-    issues: List[str] = []
+    disallowed_planes: tuple[str, ...] = (),
+) -> list[str]:
+    issues: list[str] = []
     for path in paths:
         surface = best_surface_for_path(path, surfaces)
         issues.extend(
@@ -519,11 +514,11 @@ def _validate_authority_subordinate_surface(
     *,
     kind: str,
     path: str,
-    surface: Optional[RepoSurfaceRole],
+    surface: RepoSurfaceRole | None,
     required_plane: str,
-    disallowed_planes: Tuple[str, ...],
-) -> List[str]:
-    issues: List[str] = []
+    disallowed_planes: tuple[str, ...],
+) -> list[str]:
+    issues: list[str] = []
     if surface is None:
         issues.append(
             f'authority `{entry.name}` {kind} path `{path}` is not covered by a declared surface'
@@ -546,8 +541,8 @@ def _validate_coverage_bindings(
     projections: Sequence[RepoProjectionContract],
     surfaces: Sequence[RepoSurfaceRole],
     coverages: Sequence[RepoSurfaceCoverage],
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     coverage_paths = {entry.surface_path for entry in coverages}
     for authority in authorities:
         issues.extend(
@@ -603,8 +598,8 @@ def _validate_bound_path_has_coverage(
     path: str,
     owner: str,
     surfaces: Sequence[RepoSurfaceRole],
-    coverage_paths: Set[str],
-) -> List[str]:
+    coverage_paths: set[str],
+) -> list[str]:
     surface = best_surface_for_path(path, surfaces)
     if surface is None:
         return []
@@ -613,8 +608,8 @@ def _validate_bound_path_has_coverage(
     return [f'{owner} `{path}` resolves to surface `{surface.path}` without coverage contract']
 
 
-def _validate_plane_coverage(ontology: RepoOntology) -> List[str]:
-    issues: List[str] = []
+def _validate_plane_coverage(ontology: RepoOntology) -> list[str]:
+    issues: list[str] = []
     asset_planes = {entry.default_plane for entry in ontology.asset_kinds}
     surface_planes = {entry.plane for entry in ontology.surface_roles}
     for plane in REPO_PLANES:

@@ -10,11 +10,8 @@ Boundary: config loading only; runtime-spec state and schema live in sibling mod
 # ============================================================================
 
 import os
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Union
 
 from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_stdlib.config.loaders.formats.toml import parse_toml_mapping
@@ -39,12 +36,12 @@ _RESOURCE_NAME = 'runtime.toml'
 
 
 def resolve_runtime_config_path(
-    path: Optional[Union[str, Path]] = None,
+    path: str | Path | None = None,
     *,
-    root: Optional[Path] = None,
+    root: Path | None = None,
     env_key: str = DEFAULT_RUNTIME_CONFIG_ENV,
     default_rel: Path = DEFAULT_RUNTIME_CONFIG_REL,
-) -> Optional[Path]:
+) -> Path | None:
     """Resolve the MCP runtime config path when present."""
     if path is not None:
         return resolve_config_path(path, base=root)
@@ -62,10 +59,10 @@ def resolve_runtime_config_path(
 
 
 def load_runtime_overrides(
-    path: Optional[Union[str, Path]] = None,
+    path: str | Path | None = None,
     *,
-    root: Optional[Path] = None,
-) -> Dict[str, object]:
+    root: Path | None = None,
+) -> dict[str, object]:
     """Load runtime overrides from a config file when available."""
     resolved = resolve_runtime_config_path(path, root=root)
     if resolved is None:
@@ -74,9 +71,9 @@ def load_runtime_overrides(
 
 
 def load_mcp_runtime_spec(
-    path: Optional[Union[str, Path]] = None,
+    path: str | Path | None = None,
     *,
-    root: Optional[Path] = None,
+    root: Path | None = None,
 ) -> McpRuntimeSpec:
     """Load and merge the MCP runtime spec."""
     base = _load_base_spec()
@@ -90,7 +87,7 @@ def load_mcp_runtime_spec(
 # ============================================================================
 
 
-def _load_base_spec() -> Dict[str, object]:
+def _load_base_spec() -> dict[str, object]:
     data = _load_resource_mapping(_RESOURCE_NAME)
     if not isinstance(data, Mapping):
         raise ConfigError('MCP runtime config must be a mapping')

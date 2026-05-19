@@ -11,9 +11,6 @@ Boundary: CLI binding only; requirements resolution lives in repo requirements a
 
 import sys
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_stdlib.packaging.requirements import parse_requirement_name
 from di_effect_tooling.cli.metadata.package import collect_package_records_or_raise
@@ -74,8 +71,8 @@ def run(
         '--include-internal',
         help='Include internal package requirements.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the dev-requirements generate/check workflow."""
@@ -93,7 +90,7 @@ def _append_requirement(
     include_internal: bool,
     internal: set,
     seen: set,
-    target: List[str],
+    target: list[str],
 ) -> None:
     if not requirement or requirement in seen:
         return
@@ -105,19 +102,19 @@ def _append_requirement(
     target.append(requirement)
 
 
-def _requirement_sort_key(requirement: str) -> Tuple[str, str]:
+def _requirement_sort_key(requirement: str) -> tuple[str, str]:
     name = parse_requirement_name(requirement) or requirement
     return name.casefold(), requirement
 
 
-def _sort_requirements(requirements: List[str]) -> List[str]:
+def _sort_requirements(requirements: list[str]) -> list[str]:
     return sorted(requirements, key=_requirement_sort_key)
 
 
-def _build_requirements(root: Path, include_internal: bool) -> Tuple[List[str], List[str]]:
+def _build_requirements(root: Path, include_internal: bool) -> tuple[list[str], list[str]]:
     seen = set()
-    package_requirements: List[str] = []
-    tooling_requirements: List[str] = []
+    package_requirements: list[str] = []
+    tooling_requirements: list[str] = []
     package_records = collect_package_records_or_raise(root=root)
     internal = collect_internal_package_names(package_records)
     for package in package_records:
@@ -140,7 +137,7 @@ def _build_requirements(root: Path, include_internal: bool) -> Tuple[List[str], 
     return _sort_requirements(package_requirements), _sort_requirements(tooling_requirements)
 
 
-def _format_requirements(package_requirements: List[str], tooling_requirements: List[str]) -> str:
+def _format_requirements(package_requirements: list[str], tooling_requirements: list[str]) -> str:
     lines = list(HEADER)
     if package_requirements:
         lines.extend(['', SECTION_PACKAGE_DEPS, *package_requirements])

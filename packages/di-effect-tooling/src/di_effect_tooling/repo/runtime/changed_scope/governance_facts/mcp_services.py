@@ -9,13 +9,9 @@ Boundary: pure path classification only; no git or subprocess access.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Set
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 from di_effect_tooling.repo.paths.strings import normalize_repo_paths
 
@@ -57,20 +53,20 @@ _SENSITIVE_RULES = (
 # ============================================================================
 
 
-def normalize_changed_paths(paths: Iterable[str]) -> List[str]:
+def normalize_changed_paths(paths: Iterable[str]) -> list[str]:
     """Normalize changed repository paths to slash-separated repo-relative strings."""
     return list(normalize_repo_paths(paths, dedupe=False))
 
 
-def resolve_required_services(paths: Sequence[str]) -> List[str]:
+def resolve_required_services(paths: Sequence[str]) -> list[str]:
     """Resolve required MCP services from normalized changed paths."""
-    requested: Set[str] = set()
+    requested: set[str] = set()
     for path in paths:
         for rule in _SENSITIVE_RULES:
             prefixes = tuple(str(item) for item in rule.get('prefixes', ()))
             if path.startswith(prefixes):
                 requested.add(str(rule['service']))
-    expanded: Set[str] = set()
+    expanded: set[str] = set()
     for name in sorted(requested):
         aliases = _SERVICE_EXPANSIONS.get(name)
         if aliases:
@@ -83,8 +79,8 @@ def resolve_required_services(paths: Sequence[str]) -> List[str]:
 def resolve_configured_required_services(
     paths: Sequence[str],
     *,
-    environ: Optional[Mapping[str, str]] = None,
-) -> List[str]:
+    environ: Mapping[str, str] | None = None,
+) -> list[str]:
     """Resolve required MCP services for the active environment."""
     required = resolve_required_services(paths)
     if environ is None:
@@ -97,7 +93,7 @@ def resolve_configured_required_services(
 # ============================================================================
 
 
-def _string_env_map(environ: Mapping[str, str]) -> Dict[str, str]:
+def _string_env_map(environ: Mapping[str, str]) -> dict[str, str]:
     """Return a normalized string-only environment mapping."""
     return {str(key): str(value) for key, value in environ.items()}
 

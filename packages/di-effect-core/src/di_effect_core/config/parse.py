@@ -11,8 +11,6 @@ Boundary: No heavy parsing or IO.
 
 import json
 from contextlib import suppress
-from typing import List
-from typing import Optional
 from typing import cast
 
 from di_effect_core.constants import JSON_MAX_SIZE
@@ -43,7 +41,7 @@ def strip_or_raise(value: str, target_type: str) -> str:
     return stripped
 
 
-def strip_or_none(value: str) -> Optional[str]:
+def strip_or_none(value: str) -> str | None:
     """Strip a string and return None if empty or whitespace."""
     return normalize_optional_str(value, field='string')
 
@@ -61,7 +59,7 @@ def parse_json_safe(s: str, expected_type: type, max_size: int = JSON_MAX_SIZE) 
     return result
 
 
-def parse_list_from_str(s: str, delim: str, max_size: int = JSON_MAX_SIZE) -> List[object]:
+def parse_list_from_str(s: str, delim: str, max_size: int = JSON_MAX_SIZE) -> list[object]:
     """Parse a list from JSON arrays or delimited strings."""
     normalize_delimiter(delim)
     value = strip_or_none(s)
@@ -70,6 +68,6 @@ def parse_list_from_str(s: str, delim: str, max_size: int = JSON_MAX_SIZE) -> Li
 
     if value.startswith('['):
         with suppress(*_JSON_PARSE_EXCEPTIONS):
-            return cast(List[object], parse_json_safe(value, list, max_size))
+            return cast(list[object], parse_json_safe(value, list, max_size))
 
     return [item.strip() for item in value.split(delim) if item.strip()]

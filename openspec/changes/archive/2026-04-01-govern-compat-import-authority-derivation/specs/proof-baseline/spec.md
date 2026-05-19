@@ -24,8 +24,8 @@ second parallel compat-import policy catalog.
 - GIVEN a `stdlib_same_name` authority records one canonical stdlib module that MUST NOT grow a
   same-name `di_effect_foundation` shim
 - WHEN the compat import proof gate evaluates the repository
-- THEN the proof baseline MUST fail any governed `di_effect_foundation.<module>` shim import or module
-  definition for that module
+- THEN the proof baseline MUST fail any governed `di_effect_foundation.<module>` shim import or
+  module definition for that module
 - AND the ban MUST be derived from the authority catalog rather than a duplicate shim registry
 
 #### Scenario: typing backport governance derives from python-version compatibility policy

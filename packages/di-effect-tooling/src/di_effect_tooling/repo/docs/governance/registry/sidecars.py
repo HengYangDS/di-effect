@@ -9,9 +9,8 @@ Boundary: registry and sidecar payload inspection only; no CLI/report emission.
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Sequence
 
 from di_effect_core.diagnostics.checks import visible_issue_messages
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
@@ -33,11 +32,11 @@ def check_registry_sidecars(
     *,
     root: Path = Path(),
     registry_path: Path = DEFAULT_REGISTRY,
-) -> List[str]:
+) -> list[str]:
     """Return sidecar governance violations for machine registry entries."""
     reg_file = root / registry_path
     docs = iter_registry_documents(load_toml_mapping(reg_file))
-    violations: List[str] = []
+    violations: list[str] = []
     for entry in docs:
         if not isinstance(entry, dict):
             continue
@@ -67,6 +66,6 @@ def check_registry_sidecars(
 def visible_registry_sidecar_issues(
     violations: Sequence[str],
     limit: int = 20,
-) -> List[str]:
+) -> list[str]:
     """Return a bounded issue list suitable for terminal output."""
     return list(visible_issue_messages(violations, limit=limit))

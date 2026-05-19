@@ -5,11 +5,9 @@
 # ============================================================================
 
 import re
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Pattern
-from typing import Sequence
-from typing import Tuple
+from re import Pattern
 
 import di_effect_tooling.repo.policy.checks.surfaces.governance.language.ai_signature_residue as ai_signature_residue
 from di_effect_stdlib.io.text import read_lines
@@ -30,7 +28,7 @@ CHECK_DESCRIPTION = 'Fail when tracked AI signature residue appears in repositor
 CHECK_HINT = 'remove assistant-generated signatures, co-author footers, and noreply residues from tracked files'
 EXCLUDED_PATHS = ai_signature_residue.EXCLUDED_PATHS
 ALWAYS_SCAN_FILENAMES = ai_signature_residue.ALWAYS_SCAN_FILENAMES
-FORBIDDEN_PATTERNS: Tuple[Tuple[str, Pattern], ...] = (
+FORBIDDEN_PATTERNS: tuple[tuple[str, Pattern], ...] = (
     (
         'generated-with signature',
         re.compile(r'(?i)\bgenerated with\b'),
@@ -44,26 +42,14 @@ FORBIDDEN_PATTERNS: Tuple[Tuple[str, Pattern], ...] = (
         re.compile(r'(?i)\bnoreply@[A-Za-z0-9._-]+(?:\.[A-Za-z0-9._-]+)+\b'),
     ),
 )
-main = RootIssueCheck(
-    title=CHECK_TITLE,
-    collect_issues=lambda root: _collect_issues(root, ai_signature_residue.tracked_paths(root)),
-    hint=CHECK_HINT,
-    resolve_root=repo_root,
-    usage=CHECK_USAGE,
-    description=CHECK_DESCRIPTION,
-    cache=fingerprint_issue_check_cache(
-        ai_signature_residue,
-        fingerprint_provider=ai_signature_residue.compute_ai_signature_residue_fingerprint,
-    ),
-)
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _collect_issues(root: Path, paths: Sequence[str]) -> List[str]:
-    issues: List[str] = []
+def _collect_issues(root: Path, paths: Sequence[str]) -> list[str]:
+    issues: list[str] = []
     for rel in paths:
         normalized = str(rel or '').strip().replace('\\', '/')
         if not ai_signature_residue.should_scan_path(normalized):
@@ -85,3 +71,21 @@ def _collect_issues(root: Path, paths: Sequence[str]) -> List[str]:
                     f'{normalized}:{line_no} contains AI signature residue ({label}): {snippet!r}'
                 )
     return sorted(set(issues))
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+main = RootIssueCheck(
+    title=CHECK_TITLE,
+    collect_issues=lambda root: _collect_issues(root, ai_signature_residue.tracked_paths(root)),
+    hint=CHECK_HINT,
+    resolve_root=repo_root,
+    usage=CHECK_USAGE,
+    description=CHECK_DESCRIPTION,
+    cache=fingerprint_issue_check_cache(
+        ai_signature_residue,
+        fingerprint_provider=ai_signature_residue.compute_ai_signature_residue_fingerprint,
+    ),
+)

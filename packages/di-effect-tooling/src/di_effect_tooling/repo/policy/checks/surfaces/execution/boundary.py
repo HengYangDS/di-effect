@@ -9,10 +9,8 @@ Boundary: repository reads and validation only; no script bootstrap or terminal 
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
-from typing import List
-from typing import Tuple
 
 from ._boundary.surfaces.collaboration.profiles import collect_collaboration_profile_issues
 from ._boundary.surfaces.hooks.wrappers import collect_hook_boundary_issues
@@ -30,16 +28,16 @@ CHECK_HINT = (
     'route host execution through the docker gate, keep repo-module subprocess env explicit, '
     'keep module-executed entrypoints real, and keep agent profile contracts aligned'
 )
-_Collector = Callable[[Path], List[str]]
+_Collector = Callable[[Path], list[str]]
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def collect_execution_boundary_issues(root: Path) -> List[str]:
+def collect_execution_boundary_issues(root: Path) -> list[str]:
     """Collect execution-boundary issues from governed repo surfaces."""
-    issues: List[str] = []
+    issues: list[str] = []
     for collector in _boundary_collectors():
         issues.extend(collector(root))
     return issues
@@ -50,7 +48,7 @@ def collect_execution_boundary_issues(root: Path) -> List[str]:
 # ============================================================================
 
 
-def _boundary_collectors() -> Tuple[_Collector, ...]:
+def _boundary_collectors() -> tuple[_Collector, ...]:
     return (
         collect_justfile_boundary_issues,
         collect_hook_boundary_issues,

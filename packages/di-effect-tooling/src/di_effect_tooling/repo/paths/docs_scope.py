@@ -10,8 +10,6 @@ Boundary: path normalization and directory resolution only; no filesystem scans.
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.repo.layout.workspace import DOCS_DIRNAME
 from di_effect_tooling.repo.paths.strings import normalize_repo_path
@@ -28,7 +26,7 @@ _SSOT_DOMAIN_DIRNAMES = ('architecture', 'guides', 'adr', 'dec', 'planning')
 # ============================================================================
 
 
-def resolve_docs_root(root_value: str, *, repo_root: Optional[Path] = None) -> Path:
+def resolve_docs_root(root_value: str, *, repo_root: Path | None = None) -> Path:
     """Resolve a docs root relative to the repository."""
     base = repo_root or repo_root_source()
     candidate = Path(root_value)
@@ -37,7 +35,7 @@ def resolve_docs_root(root_value: str, *, repo_root: Optional[Path] = None) -> P
     return (base / candidate).resolve()
 
 
-def ssot_domain_prefixes(*, docs_dirname: str = DOCS_DIRNAME) -> Tuple[str, ...]:
+def ssot_domain_prefixes(*, docs_dirname: str = DOCS_DIRNAME) -> tuple[str, ...]:
     """Return repo-relative prefixes that belong to the governed SSOT doc surface."""
     return tuple(f'{docs_dirname}/{name}/' for name in _SSOT_DOMAIN_DIRNAMES)
 
@@ -49,8 +47,8 @@ def is_ssot_doc_path(path: str, *, docs_dirname: str = DOCS_DIRNAME) -> bool:
 
 
 def resolve_ssot_roots(
-    *, repo_root: Optional[Path] = None, docs_root: Optional[Path] = None
-) -> Tuple[Path, ...]:
+    *, repo_root: Path | None = None, docs_root: Path | None = None
+) -> tuple[Path, ...]:
     """Resolve the current SSOT root directories under the docs surface."""
     resolved_docs_root = docs_root or resolve_docs_root(DOCS_DIRNAME, repo_root=repo_root)
     roots = [

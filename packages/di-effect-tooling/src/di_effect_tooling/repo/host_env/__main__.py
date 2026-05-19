@@ -9,8 +9,6 @@ Boundary: CLI parsing and reporting only; bootstrap-safe command control lives i
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 import di_effect_tooling.repo.host_env.control as host_env_control
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -35,8 +33,8 @@ def build_app() -> object:
         ctx: typer.Context,
         repo_root: str = typer.Option('', '--repo-root', help='Repository root override.'),
         manager: str = typer.Option('', '--manager', help='Explicit host env manager override.'),
-        config_path: Optional[str] = CONFIG_OPTION,
-        config_section: Optional[str] = CONFIG_SECTION_OPTION,
+        config_path: str | None = CONFIG_OPTION,
+        config_section: str | None = CONFIG_SECTION_OPTION,
         log_json: bool = LOG_JSON_OPTION,
     ) -> int:
         """Create or reconcile the canonical host environment."""
@@ -47,8 +45,8 @@ def build_app() -> object:
         ctx: typer.Context,
         repo_root: str = typer.Option('', '--repo-root', help='Repository root override.'),
         manager: str = typer.Option('', '--manager', help='Explicit host env manager override.'),
-        config_path: Optional[str] = CONFIG_OPTION,
-        config_section: Optional[str] = CONFIG_SECTION_OPTION,
+        config_path: str | None = CONFIG_OPTION,
+        config_section: str | None = CONFIG_SECTION_OPTION,
         log_json: bool = LOG_JSON_OPTION,
     ) -> int:
         """Check the canonical host environment without mutating it."""
@@ -64,8 +62,8 @@ def build_app() -> object:
             '--ensure',
             help='Ensure the canonical env interpreter and locked requirements before printing the path.',
         ),
-        config_path: Optional[str] = CONFIG_OPTION,
-        config_section: Optional[str] = CONFIG_SECTION_OPTION,
+        config_path: str | None = CONFIG_OPTION,
+        config_section: str | None = CONFIG_SECTION_OPTION,
         log_json: bool = LOG_JSON_OPTION,
     ) -> int:
         """Print the canonical host-environment Python path."""

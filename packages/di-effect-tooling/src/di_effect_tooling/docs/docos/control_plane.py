@@ -10,11 +10,9 @@ Boundary: pure data/path helpers only; command execution lives in rollout and CL
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Sequence
 
 import di_effect_tooling.repo.paths.resolution
 import di_effect_tooling.repo.paths.strings
@@ -41,7 +39,7 @@ def load_toml_payload(path: Path) -> dict:
     return load_optional_toml_mapping(path)
 
 
-def iter_registry_documents(payload: dict) -> List[dict]:
+def iter_registry_documents(payload: dict) -> list[dict]:
     """Return registry document rows from current or legacy payload keys."""
     raw = payload.get('documents')
     if not isinstance(raw, list):
@@ -55,10 +53,10 @@ def iter_registry_documents(payload: dict) -> List[dict]:
     return [dict(item) for item in raw if isinstance(item, dict)]
 
 
-def load_redirect_entries(path: Path) -> List[Dict[str, str]]:
+def load_redirect_entries(path: Path) -> list[dict[str, str]]:
     """Return normalized redirect entries from ``docs/_meta/redirects.toml``."""
     payload = load_toml_payload(path)
-    redirects: List[Dict[str, str]] = []
+    redirects: list[dict[str, str]] = []
     for item in payload.get('redirects', []):
         if not isinstance(item, dict):
             continue

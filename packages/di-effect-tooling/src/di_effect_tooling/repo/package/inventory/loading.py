@@ -9,13 +9,10 @@ Boundary: reads package pyproject.toml files only; no subprocess or network acce
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Iterable
 from collections.abc import Mapping as MappingABC
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
 
 from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.package.inventory.records import PackageRecord
@@ -27,7 +24,7 @@ from di_effect_tooling.runtime.shape import mapping_or_empty
 # Types and Constants
 # ============================================================================
 
-PackageDataLoader = Callable[[Path], Dict[str, object]]
+PackageDataLoader = Callable[[Path], dict[str, object]]
 
 # ============================================================================
 # Public API
@@ -35,9 +32,9 @@ PackageDataLoader = Callable[[Path], Dict[str, object]]
 
 
 def iter_package_records(
-    root: Optional[Path] = None,
+    root: Path | None = None,
     *,
-    data_loader: Optional[PackageDataLoader] = None,
+    data_loader: PackageDataLoader | None = None,
 ) -> Iterable[PackageRecord]:
     """Iterate tracked package metadata records."""
     base = root or repo_root()
@@ -60,15 +57,15 @@ def iter_package_records(
 
 
 def collect_package_records(
-    root: Optional[Path] = None,
+    root: Path | None = None,
     *,
-    data_loader: Optional[PackageDataLoader] = None,
-) -> List[PackageRecord]:
+    data_loader: PackageDataLoader | None = None,
+) -> list[PackageRecord]:
     """Return tracked package metadata records as a list."""
     return list(iter_package_records(root, data_loader=data_loader))
 
 
-def collect_package_records_strict(root: Optional[Path] = None) -> List[PackageRecord]:
+def collect_package_records_strict(root: Path | None = None) -> list[PackageRecord]:
     """Return package records with strict repo-relative pyproject error reporting."""
     base = root or repo_root()
     return [
@@ -98,7 +95,7 @@ def _format_pyproject_message(pyproject_path: Path, root: Path, message: str) ->
     return f'{path_label}: {message}'
 
 
-def _load_package_pyproject_or_raise(pyproject_path: Path, root: Path) -> Dict[str, object]:
+def _load_package_pyproject_or_raise(pyproject_path: Path, root: Path) -> dict[str, object]:
     try:
         return load_pyproject(pyproject_path)
     except ValueError as exc:

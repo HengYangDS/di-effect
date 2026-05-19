@@ -10,7 +10,6 @@ import time
 import warnings
 from pathlib import Path
 from types import ModuleType
-from typing import Optional
 
 import pytest
 
@@ -33,7 +32,7 @@ def _load_repo_conftest() -> ModuleType:
     return module
 
 
-def _touch_dir(path: Path, *, mtime: Optional[float] = None) -> None:
+def _touch_dir(path: Path, *, mtime: float | None = None) -> None:
     path.mkdir(parents=True, exist_ok=True)
     if mtime is not None:
         os.utime(str(path), (mtime, mtime))

@@ -10,9 +10,8 @@ runtime helpers.
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional
-from typing import Sequence
 
 from di_effect_tooling.cli.reporting.checks.root_issue_check import ScopedIssueCheck
 from di_effect_tooling.repo.package.boundaries.init.collection import (
@@ -48,10 +47,10 @@ _HINT = (
 def _collect_check_result(
     root: Path,
     *,
-    explicit_paths: Optional[Sequence[str]],
+    explicit_paths: Sequence[str] | None,
     changed_only: bool = False,
-    base: Optional[str] = None,
-    head: Optional[str] = None,
+    base: str | None = None,
+    head: str | None = None,
 ) -> ScopedIssueResult:
     resolution = resolve_package_init_boundary_targets(
         root,
@@ -69,7 +68,7 @@ def _collect_check_result(
 
 
 # ============================================================================
-# Module State
+# Main
 # ============================================================================
 
 main = ScopedIssueCheck(

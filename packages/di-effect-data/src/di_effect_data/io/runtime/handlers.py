@@ -9,8 +9,8 @@ Boundary: Type declarations only; no runtime behavior.
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Mapping
+from collections.abc import Callable
+from collections.abc import Mapping
 
 # ============================================================================
 # Types and Constants

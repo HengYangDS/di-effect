@@ -4,8 +4,8 @@
 # Imports
 # ============================================================================
 
-from typing import Iterable
-from typing import Sequence
+from collections.abc import Iterable
+from collections.abc import Sequence
 
 # ============================================================================
 # Public API

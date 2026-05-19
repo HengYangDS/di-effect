@@ -10,8 +10,7 @@ execution, Chronicle writing, projection publishing, or mutation.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Tuple
+from collections.abc import Mapping
 from typing import cast
 
 from di_effect_contracts.repo.transitions.runtime.context.capability_packs import (
@@ -103,7 +102,7 @@ def build_transition_profile_template(  # noqa: PLR0913
 
 def transition_profile_template_summary_lines(
     profile: Mapping[str, object],
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     """Return compact human-readable summary lines for one profile template."""
     metadata = _mapping(profile.get('metadata'))
     return (
@@ -132,7 +131,7 @@ def transition_profile_template_summary_lines(
 # ============================================================================
 
 
-def _default_subject_refs(pack: TransitionPackManifest) -> Tuple[str, ...]:
+def _default_subject_refs(pack: TransitionPackManifest) -> tuple[str, ...]:
     subject_kind = pack.subject_kinds[0] if pack.subject_kinds else 'subject'
     return (f'{subject_kind}.example',)
 
@@ -180,7 +179,7 @@ def _summary_tokens(value: object) -> str:
     return ','.join(tokens)
 
 
-def _tokens(value: object) -> Tuple[str, ...]:
+def _tokens(value: object) -> tuple[str, ...]:
     if value in (None, ''):
         return ()
     if isinstance(value, (list, tuple)):

@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import List
-
 from examples.governance_and_quality._quality_lineage.types import Row
 
 # ============================================================================
@@ -13,7 +11,7 @@ from examples.governance_and_quality._quality_lineage.types import Row
 # ============================================================================
 
 
-def sample_rows() -> List[Row]:
+def sample_rows() -> list[Row]:
     """Sample rows."""
     return [
         {

@@ -11,14 +11,10 @@ Boundary: Cache metadata and input fingerprinting only; audit execution stays in
 
 import shutil
 import time
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import FrozenSet
-from typing import Iterable
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 import di_effect_tooling.cli.runtime_support.cache as workflow_cache
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
@@ -63,12 +59,12 @@ _ENV_FINGERPRINT_SOURCES = (
 # ============================================================================
 
 
-def resolve_strict_audit_cache_enabled(value: Optional[bool]) -> bool:
+def resolve_strict_audit_cache_enabled(value: bool | None) -> bool:
     """Resolve strict-audit cache enablement."""
     return workflow_cache.resolve_cache_enabled(value=value, env_name=CACHE_ENV, default=False)
 
 
-def resolve_strict_audit_cache_path(root: Path, value: Optional[str]) -> Path:
+def resolve_strict_audit_cache_path(root: Path, value: str | None) -> Path:
     """Resolve strict-audit cache path."""
     return workflow_cache.resolve_cache_path(
         root=root,
@@ -78,7 +74,7 @@ def resolve_strict_audit_cache_path(root: Path, value: Optional[str]) -> Path:
     )
 
 
-def load_strict_audit_cache(path: Optional[Path]) -> Dict[str, object]:
+def load_strict_audit_cache(path: Path | None) -> dict[str, object]:
     """Load strict-audit cache entries."""
     return workflow_cache.load_cache_entries(path, expected_version=CACHE_VERSION)
 
@@ -96,7 +92,7 @@ def compute_fingerprint(
     markdownlint_config: str = str(QUALITY_STRICT_MARKDOWNLINT_CONFIG),
     mdformat_config: str = str(QUALITY_STRICT_MDFORMAT_CONFIG),
     vale_config: str = str(QUALITY_STRICT_VALE_CONFIG),
-) -> Optional[str]:
+) -> str | None:
     """Return a fingerprint for strict-audit inputs."""
     selected_modes = _normalize_modes(modes)
     tokens = ['strict-audits', CACHE_VERSION, *selected_modes]
@@ -119,7 +115,7 @@ def compute_repo_state(
     markdownlint_config: str = str(QUALITY_STRICT_MARKDOWNLINT_CONFIG),
     mdformat_config: str = str(QUALITY_STRICT_MDFORMAT_CONFIG),
     vale_config: str = str(QUALITY_STRICT_VALE_CONFIG),
-) -> Optional[Dict[str, str]]:
+) -> dict[str, str] | None:
     """Return a cheap repo-state summary for strict-audit cache hits."""
     selected_modes = _normalize_modes(modes)
     state = repo_state_scope(selected_modes).compute(root)
@@ -154,14 +150,14 @@ def repo_state_scope(modes: Sequence[str]) -> RepoStateScope:
 
 def update_strict_audit_cache(
     *,
-    cache_path: Optional[Path],
-    cache_entries: Optional[Dict[str, object]],
+    cache_path: Path | None,
+    cache_entries: dict[str, object] | None,
     key: str,
-    fingerprint: Optional[str],
-    extra: Optional[Mapping[str, object]] = None,
+    fingerprint: str | None,
+    extra: Mapping[str, object] | None = None,
 ) -> None:
     """Persist a clean strict-audit fingerprint."""
-    entry_extra: Dict[str, object] = {'timestamp': int(time.time())}
+    entry_extra: dict[str, object] = {'timestamp': int(time.time())}
     if extra:
         entry_extra.update(dict(extra))
     workflow_cache.save_cache_fingerprint(
@@ -179,7 +175,7 @@ def update_strict_audit_cache(
 # ============================================================================
 
 
-def _normalize_modes(modes: Sequence[str]) -> Tuple[str, ...]:
+def _normalize_modes(modes: Sequence[str]) -> tuple[str, ...]:
     selected = []
     raw_values = modes or QUALITY_STRICT_AUDIT_MODES
     for value in raw_values:
@@ -197,7 +193,7 @@ def _config_tokens(
     markdownlint_config: str,
     mdformat_config: str,
     vale_config: str,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     config_paths = []
     if 'ruff' in modes:
         config_paths.append(ruff_config)
@@ -210,7 +206,7 @@ def _config_tokens(
     return _path_tokens(root, config_paths)
 
 
-def _tool_tokens(modes: Sequence[str]) -> Tuple[str, ...]:
+def _tool_tokens(modes: Sequence[str]) -> tuple[str, ...]:
     tokens = []
     for mode in modes:
         for command in _TOOL_COMMANDS.get(mode, ()):
@@ -223,7 +219,7 @@ def _tool_tokens(modes: Sequence[str]) -> Tuple[str, ...]:
     return tuple(tokens)
 
 
-def _scope_tokens(root: Path, modes: Sequence[str]) -> Tuple[str, ...]:
+def _scope_tokens(root: Path, modes: Sequence[str]) -> tuple[str, ...]:
     tokens = []
     if 'ruff' in modes:
         tokens.extend(
@@ -240,7 +236,7 @@ def _scope_tokens(root: Path, modes: Sequence[str]) -> Tuple[str, ...]:
     return tuple(tokens)
 
 
-def _repo_state_globs(modes: Sequence[str]) -> Tuple[str, ...]:
+def _repo_state_globs(modes: Sequence[str]) -> tuple[str, ...]:
     globs = []
     if 'ruff' in modes:
         globs.extend(('**/*.py', '**/*.pyi'))
@@ -251,7 +247,7 @@ def _repo_state_globs(modes: Sequence[str]) -> Tuple[str, ...]:
 
 def _scoped_file_tokens(
     root: Path, scope: Sequence[str], *, suffixes: Iterable[str]
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     suffix_set = frozenset(suffix.lower() for suffix in suffixes)
     tokens = []
     for raw_path in scope:
@@ -265,7 +261,7 @@ def _scoped_file_tokens(
     return tuple(tokens)
 
 
-def _iter_scope_files(path: Path, *, suffixes: FrozenSet[str]) -> Tuple[Path, ...]:
+def _iter_scope_files(path: Path, *, suffixes: frozenset[str]) -> tuple[Path, ...]:
     if path.is_file():
         return (path,) if path.suffix.lower() in suffixes else ()
     if not path.is_dir():
@@ -277,7 +273,7 @@ def _iter_scope_files(path: Path, *, suffixes: FrozenSet[str]) -> Tuple[Path, ..
     )
 
 
-def _path_tokens(root: Path, paths: Iterable[str]) -> Tuple[str, ...]:
+def _path_tokens(root: Path, paths: Iterable[str]) -> tuple[str, ...]:
     tokens = []
     for raw_path in paths:
         path = Path(str(raw_path))

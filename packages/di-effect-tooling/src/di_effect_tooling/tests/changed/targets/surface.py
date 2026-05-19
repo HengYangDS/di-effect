@@ -6,9 +6,6 @@
 
 import ast
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.layout.githooks import githook_surface_tags
@@ -34,7 +31,7 @@ _EXECUTABLE_SURFACE_ALIAS_SHELL_TESTS = (
     / 'repo'
     / 'test_executable_surface_alias_shells.py',
 )
-_GITHOOK_TESTS_BY_SURFACE_TAG: Dict[str, Tuple[Path, ...]] = {
+_GITHOOK_TESTS_BY_SURFACE_TAG: dict[str, tuple[Path, ...]] = {
     'tracked_surface': _GITHOOK_CORE_REPO_TESTS,
     'direct_entrypoint': _GITHOOK_ENTRYPOINT_TESTS,
     'runtime_entrypoint': _GITHOOK_ENTRYPOINT_TESTS,
@@ -62,7 +59,7 @@ _GITHOOK_TESTS_BY_SURFACE_TAG: Dict[str, Tuple[Path, ...]] = {
 # ============================================================================
 
 
-def _collect_test_path_targets(root: Path, path: str) -> List[Path]:
+def _collect_test_path_targets(root: Path, path: str) -> list[Path]:
     if not path.startswith(f'{TESTS_DIRNAME}/'):
         return []
     candidate = root / Path(path)
@@ -77,8 +74,8 @@ def _collect_test_path_targets(root: Path, path: str) -> List[Path]:
     return [candidate.parent]
 
 
-def _collect_hook_tests(root: Path, path: str) -> List[Path]:
-    selected: List[Path] = []
+def _collect_hook_tests(root: Path, path: str) -> list[Path]:
+    selected: list[Path] = []
     for tag in githook_surface_tags(path):
         selected.extend(root / relative for relative in _GITHOOK_TESTS_BY_SURFACE_TAG.get(tag, ()))
     return unique_existing_paths(selected)
@@ -107,7 +104,7 @@ def _has_main_guard(text: str, *, filename: str) -> bool:
     return False
 
 
-def _collect_executable_surface_tests(root: Path, path: str) -> List[Path]:
+def _collect_executable_surface_tests(root: Path, path: str) -> list[Path]:
     candidate = root / Path(path)
     if not candidate.exists() or candidate.is_dir():
         return []

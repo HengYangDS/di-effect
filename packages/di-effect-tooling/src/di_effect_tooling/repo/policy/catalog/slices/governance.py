@@ -9,9 +9,6 @@ Boundary: Contains static step definitions only; no runtime execution logic.
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Optional
-
 import di_effect_tooling.repo.policy.model.constants as policy_constants
 import di_effect_tooling.repo.policy.model.step_identity.contracts.imports as policy_step_identity_contracts
 import di_effect_tooling.repo.policy.model.step_identity.repo.artifacts as policy_step_identity_artifacts
@@ -79,7 +76,7 @@ _CONVERGENCE_SHAPE_BUDGET_ARGS = (
 # ============================================================================
 
 
-def build_governance_steps(context: PolicyStepContext) -> List[PolicyStep]:
+def build_governance_steps(context: PolicyStepContext) -> list[PolicyStep]:
     """Build the governance policy step slice from prepared context."""
     docs_root_value = context['docs_root_value']
     doc_naming_targets = context['doc_naming_targets']
@@ -461,7 +458,12 @@ def build_governance_steps(context: PolicyStepContext) -> List[PolicyStep]:
     ]
 
 
-def _with_targets_file(command: List[str], targets_file: Optional[object]) -> List[str]:
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _with_targets_file(command: list[str], targets_file: object | None) -> list[str]:
     if not targets_file:
         return command
     return [*command, '--targets-file', str(targets_file)]

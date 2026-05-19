@@ -10,7 +10,6 @@ Boundary: base-ref selection only; linked-worktree orchestration lives in siblin
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
 
 from di_effect_tooling.git.commands.refs import git_ref_exists
 from di_effect_tooling.repo.task_branch.integration.refs import (
@@ -26,7 +25,7 @@ def resolve_task_worktree_start_ref(
     root: Path,
     *,
     expected_branch: str,
-    requested: Optional[str],
+    requested: str | None,
 ) -> str:
     """Return the start ref used for new task-worktree branches."""
     candidate = str(requested or '').strip()

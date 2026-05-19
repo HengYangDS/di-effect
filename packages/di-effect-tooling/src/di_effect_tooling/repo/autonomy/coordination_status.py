@@ -14,14 +14,10 @@ other than reading local files and git status.
 import argparse
 import json
 import sys
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 from typing import TypeVar
 from typing import cast
 
@@ -46,12 +42,18 @@ from di_effect_tooling.repo.task_branch.preservation import inspect_preservation
 # ============================================================================
 
 AUTONOMY_COORDINATION_STATUS_SCHEMA_VERSION = 'di-effect.autonomy-coordination-status.v1'
-_DEFAULT_COMMAND_NAME = build_command_plane_tool_text('repo.autonomy.coordination-status')
-_DEFAULT_WORKTREE_LIMIT = 8
+
 _DEFAULT_CHANGE_LIMIT = 12
 _DEFAULT_PATH_PREVIEW_LIMIT = 8
 _GIT_STATUS_PATH_OFFSET = 3
 _T = TypeVar('_T')
+
+# ============================================================================
+# Definition Support
+# ============================================================================
+
+_DEFAULT_COMMAND_NAME = build_command_plane_tool_text('repo.autonomy.coordination-status')
+_DEFAULT_WORKTREE_LIMIT = 8
 
 # ============================================================================
 # Public API
@@ -60,7 +62,7 @@ _T = TypeVar('_T')
 
 def build_autonomy_coordination_status(
     *,
-    root: Optional[Path] = None,
+    root: Path | None = None,
     checkpoint_path: str = AUTONOMY_LONGRUN_LATEST_CHECKPOINT_JSON,
     max_worktrees: int = _DEFAULT_WORKTREE_LIMIT,
 ) -> Mapping[str, object]:
@@ -108,7 +110,7 @@ def build_autonomy_coordination_status(
     }
 
 
-def autonomy_coordination_status_summary_lines(payload: Mapping[str, object]) -> Tuple[str, ...]:
+def autonomy_coordination_status_summary_lines(payload: Mapping[str, object]) -> tuple[str, ...]:
     """Return compact human-readable coordination status lines."""
     current = _mapping(payload.get('current'))
     worktrees = _mapping(payload.get('worktrees'))
@@ -152,26 +154,6 @@ def autonomy_coordination_status_summary_lines(payload: Mapping[str, object]) ->
     )
 
 
-def main(
-    args: Optional[Sequence[str]] = None,
-    *,
-    command_name: str = _DEFAULT_COMMAND_NAME,
-) -> int:
-    """Run the autonomy coordination status command."""
-    namespace = _parser(command_name).parse_args(list(args or ()))
-    payload = build_autonomy_coordination_status(
-        checkpoint_path=namespace.checkpoint_path,
-        max_worktrees=namespace.max_worktrees,
-    )
-    if namespace.output == 'json':
-        sys.stdout.write(json.dumps(payload, indent=2, sort_keys=True))
-        sys.stdout.write('\n')
-    else:
-        sys.stdout.write('\n'.join(autonomy_coordination_status_summary_lines(payload)))
-        sys.stdout.write('\n')
-    return 0
-
-
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -213,7 +195,7 @@ def _current_git_payload(root: Path) -> Mapping[str, object]:
     }
 
 
-def _worktree_rows(root: Path) -> List[Mapping[str, object]]:
+def _worktree_rows(root: Path) -> list[Mapping[str, object]]:
     parsed = _parse_worktree_porcelain(_git_command(root, ('worktree', 'list', '--porcelain')))
     if not parsed:
         parsed = [
@@ -244,7 +226,7 @@ def _worktree_rows(root: Path) -> List[Mapping[str, object]]:
     return rows
 
 
-def _parse_worktree_porcelain(output: str) -> List[Dict[str, object]]:
+def _parse_worktree_porcelain(output: str) -> list[dict[str, object]]:
     rows = []
     current = {}
     for raw_line in str(output or '').splitlines():
@@ -267,14 +249,14 @@ def _parse_worktree_porcelain(output: str) -> List[Dict[str, object]]:
     return rows
 
 
-def _status_rows(root: Path) -> List[str]:
+def _status_rows(root: Path) -> list[str]:
     if not root:
         return []
     output = _git_command(root, ('status', '--short'))
     return [line for line in output.splitlines() if line.strip()]
 
 
-def _changed_paths(status_rows: Iterable[str]) -> List[str]:
+def _changed_paths(status_rows: Iterable[str]) -> list[str]:
     paths = []
     for row in status_rows:
         text = str(row or '').rstrip()
@@ -286,7 +268,7 @@ def _changed_paths(status_rows: Iterable[str]) -> List[str]:
     return paths
 
 
-def _active_openspec_changes(root: Path) -> List[str]:
+def _active_openspec_changes(root: Path) -> list[str]:
     changes_root = root / 'openspec' / 'changes'
     if not changes_root.is_dir():
         return []
@@ -469,7 +451,7 @@ def _sibling_di_effect_residue(
     root: Path,
     *,
     registered_paths: Iterable[str],
-) -> List[str]:
+) -> list[str]:
     parent = root.resolve().parent
     registered = {str(item or '').strip() for item in registered_paths if str(item or '').strip()}
     rows = []
@@ -514,7 +496,7 @@ def _int_token(value: object) -> int:
     return 0
 
 
-def _bounded(values: Sequence[_T], limit: int) -> List[_T]:
+def _bounded[T](values: Sequence[T], limit: int) -> list[T]:
     return list(values[: max(0, int(limit))])
 
 
@@ -552,3 +534,28 @@ def _first_line(value: str) -> str:
         if text:
             return text
     return ''
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main(
+    args: Sequence[str] | None = None,
+    *,
+    command_name: str = _DEFAULT_COMMAND_NAME,
+) -> int:
+    """Run the autonomy coordination status command."""
+    namespace = _parser(command_name).parse_args(list(args or ()))
+    payload = build_autonomy_coordination_status(
+        checkpoint_path=namespace.checkpoint_path,
+        max_worktrees=namespace.max_worktrees,
+    )
+    if namespace.output == 'json':
+        sys.stdout.write(json.dumps(payload, indent=2, sort_keys=True))
+        sys.stdout.write('\n')
+    else:
+        sys.stdout.write('\n'.join(autonomy_coordination_status_summary_lines(payload)))
+        sys.stdout.write('\n')
+    return 0

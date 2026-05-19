@@ -11,10 +11,6 @@ Boundary: path selection and fingerprinting only; AST alias validation stays in 
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_core.runtime.fingerprints.content import digest_tokens
 from di_effect_stdlib.io.paths import existing_files
@@ -57,7 +53,7 @@ _CLI_ENTRYPOINT_PATH = Path(
 # ============================================================================
 
 
-def resolve_public_private_alias_scan_paths(root: Path) -> List[Path]:
+def resolve_public_private_alias_scan_paths(root: Path) -> list[Path]:
     """Return the full policy scan scope for public/private alias validation."""
     if not (root / '.git').exists():
         return _iter_filesystem_scan_paths(root)
@@ -75,7 +71,7 @@ def resolve_public_private_alias_scan_paths(root: Path) -> List[Path]:
     )
     if git_python_paths is None or git_githook_paths is None:
         return _iter_filesystem_scan_paths(root)
-    found: Dict[str, Path] = {}
+    found: dict[str, Path] = {}
     for path in git_python_paths:
         rel = relative_posix_path_or_empty(root, path)
         if not rel:
@@ -89,7 +85,7 @@ def resolve_public_private_alias_scan_paths(root: Path) -> List[Path]:
     return [found[key] for key in sorted(found)]
 
 
-def compute_public_private_alias_fingerprint(root: Path) -> Optional[str]:
+def compute_public_private_alias_fingerprint(root: Path) -> str | None:
     """Return a fingerprint for full-scope public/private alias-boundary inputs."""
     scope_fingerprint = compute_path_fingerprint(_public_private_alias_fingerprint_paths(root))
     if not scope_fingerprint:
@@ -102,7 +98,7 @@ def compute_public_private_alias_fingerprint(root: Path) -> Optional[str]:
 # ============================================================================
 
 
-def _iter_filesystem_scan_paths(root: Path) -> List[Path]:
+def _iter_filesystem_scan_paths(root: Path) -> list[Path]:
     return sorted(
         iter_repo_python_paths(
             root,
@@ -113,7 +109,7 @@ def _iter_filesystem_scan_paths(root: Path) -> List[Path]:
     )
 
 
-def _public_private_alias_fingerprint_paths(root: Path) -> Tuple[Path, ...]:
+def _public_private_alias_fingerprint_paths(root: Path) -> tuple[Path, ...]:
     return existing_files(
         (
             *resolve_public_private_alias_scan_paths(root),

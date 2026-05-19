@@ -11,8 +11,6 @@ Boundary: Cache probing only; quality command execution stays in quality CLI mod
 
 import shutil
 from pathlib import Path
-from typing import Dict
-from typing import List
 
 import di_effect_tooling.docs.quality.strict.cache as strict_audit_cache
 import di_effect_tooling.lint.cli.deptry as deptry_check
@@ -44,7 +42,7 @@ _DEPTRY_CACHE_BINDING = PreflightCacheBindingSpec.from_authority(deptry_check)
 # ============================================================================
 
 
-def strict_audits_preflight_cache_hit(root: Path, step: dict, step_env: Dict[str, str]) -> bool:
+def strict_audits_preflight_cache_hit(root: Path, step: dict, step_env: dict[str, str]) -> bool:
     """Return whether strict quality audits can be skipped because cache is fresh."""
     command = step_command(step)
     cache_context = CommandCacheContext(command, step_env, _CACHE_BINDING)
@@ -84,7 +82,7 @@ def strict_audits_preflight_cache_hit(root: Path, step: dict, step_env: Dict[str
     )
 
 
-def json_rendering_preflight_cache_hit(root: Path, step: dict, step_env: Dict[str, str]) -> bool:
+def json_rendering_preflight_cache_hit(root: Path, step: dict, step_env: dict[str, str]) -> bool:
     """Return whether JSON-rendering validation can be skipped from cache."""
     command = step_command(step)
     cache_context = CommandCacheContext(command, step_env, _JSON_RENDERING_CACHE_BINDING)
@@ -117,7 +115,7 @@ def json_rendering_preflight_cache_hit(root: Path, step: dict, step_env: Dict[st
     )
 
 
-def deptry_preflight_cache_hit(root: Path, step: dict, step_env: Dict[str, str]) -> bool:
+def deptry_preflight_cache_hit(root: Path, step: dict, step_env: dict[str, str]) -> bool:
     """Return whether deptry dependency hygiene can be skipped from cache."""
     command = step_command(step)
     cache_context = CommandCacheContext(command, step_env, _DEPTRY_CACHE_BINDING)
@@ -142,11 +140,16 @@ def deptry_preflight_cache_hit(root: Path, step: dict, step_env: Dict[str, str])
     )
 
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
 def _strict_audit_cache_hit(
-    cache_entries: Dict[str, object],
+    cache_entries: dict[str, object],
     *,
     root: Path,
-    modes: List[str],
+    modes: list[str],
     ruff_config: str,
     markdownlint_config: str,
     mdformat_config: str,
@@ -187,7 +190,7 @@ def _strict_audit_cache_hit(
 def _json_rendering_repo_state_cache_hit(
     root: Path,
     *,
-    step_env: Dict[str, str],
+    step_env: dict[str, str],
     cache_context: CommandCacheContext,
 ) -> bool:
     cache_entries = cache_context.entries(root, load_entries=load_cache_entries)
@@ -201,8 +204,8 @@ def _json_rendering_repo_state_cache_hit(
     )
 
 
-def _json_rendering_positional_paths(command: List[str]) -> List[str]:
-    values: List[str] = []
+def _json_rendering_positional_paths(command: list[str]) -> list[str]:
+    values: list[str] = []
     skip_next = False
     options_with_values = {'--base', '--head', '--config-path', '--config-section'}
     command_tokens = {

@@ -9,10 +9,6 @@ Boundary: pure normalization helpers; no filesystem access or policy file IO.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Optional
-from typing import Tuple
-
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================
@@ -20,7 +16,7 @@ from di_effect_tooling.runtime.shape import mapping_or_empty
 # ============================================================================
 
 
-def context_spec(policy: dict, context: str) -> Optional[dict]:
+def context_spec(policy: dict, context: str) -> dict | None:
     """Return one normalized context spec."""
     contexts = policy.get('contexts')
     if not isinstance(contexts, dict):
@@ -31,12 +27,12 @@ def context_spec(policy: dict, context: str) -> Optional[dict]:
     return _resolve_context_spec(policy, spec)
 
 
-def contract_spec(policy: dict, raw: object) -> Optional[dict]:
+def contract_spec(policy: dict, raw: object) -> dict | None:
     """Return one normalized contract spec."""
     return _resolve_contract_spec(policy, raw, seen=())
 
 
-def string_tuple(raw: object) -> Tuple[str, ...]:
+def string_tuple(raw: object) -> tuple[str, ...]:
     """Return a normalized tuple of non-empty strings."""
     if not isinstance(raw, list):
         return ()
@@ -66,7 +62,7 @@ def as_limit(raw: object) -> int:
     return value if value > 0 else 0
 
 
-def as_level(raw: object) -> Optional[str]:
+def as_level(raw: object) -> str | None:
     """Return one normalized issue level token."""
     if not isinstance(raw, str):
         return None
@@ -74,7 +70,7 @@ def as_level(raw: object) -> Optional[str]:
     return token or None
 
 
-def as_definition_docstrings(raw: object) -> Optional[str]:
+def as_definition_docstrings(raw: object) -> str | None:
     """Return one normalized definition-docstring policy token."""
     if not isinstance(raw, str):
         return None
@@ -89,7 +85,7 @@ def as_definition_docstrings(raw: object) -> Optional[str]:
 # ============================================================================
 
 
-def _context_preset_spec(policy: dict, name: str) -> Optional[dict]:
+def _context_preset_spec(policy: dict, name: str) -> dict | None:
     presets = policy.get('context_presets')
     if not isinstance(presets, dict):
         return None
@@ -97,8 +93,8 @@ def _context_preset_spec(policy: dict, name: str) -> Optional[dict]:
     return spec if isinstance(spec, dict) else None
 
 
-def _resolve_context_spec(policy: dict, spec: dict, *, seen: Tuple[str, ...] = ()) -> dict:
-    resolved: Dict[str, object] = {}
+def _resolve_context_spec(policy: dict, spec: dict, *, seen: tuple[str, ...] = ()) -> dict:
+    resolved: dict[str, object] = {}
     preset_name = spec.get('preset')
     if isinstance(preset_name, str):
         token = preset_name.strip()
@@ -121,7 +117,7 @@ def _resolve_context_spec(policy: dict, spec: dict, *, seen: Tuple[str, ...] = (
     return dict(resolved)
 
 
-def _resolve_contract_spec(policy: dict, raw: object, *, seen: Tuple[str, ...]) -> Optional[dict]:
+def _resolve_contract_spec(policy: dict, raw: object, *, seen: tuple[str, ...]) -> dict | None:
     if isinstance(raw, str):
         token = raw.strip()
         if not token or token in seen:
@@ -135,7 +131,7 @@ def _resolve_contract_spec(policy: dict, raw: object, *, seen: Tuple[str, ...]) 
         return _resolve_contract_spec(policy, candidate, seen=(*seen, token))
     if not isinstance(raw, dict):
         return None
-    resolved: Dict[str, object] = {}
+    resolved: dict[str, object] = {}
     raw_mapping = mapping_or_empty(raw)
     ref = raw_mapping.get('ref')
     if isinstance(ref, str):
@@ -149,8 +145,8 @@ def _resolve_contract_spec(policy: dict, raw: object, *, seen: Tuple[str, ...]) 
     return dict(resolved) if resolved else None
 
 
-def _merge_mapping(base: object, override: object) -> Dict[str, object]:
-    merged: Dict[str, object] = {}
+def _merge_mapping(base: object, override: object) -> dict[str, object]:
+    merged: dict[str, object] = {}
     if isinstance(base, dict):
         merged.update(mapping_or_empty(base))
     if isinstance(override, dict):

@@ -10,7 +10,6 @@ Boundary: Emit skip evidence only; concrete cache probes live in runtime.preflig
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
 
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.repo.policy.model.step_identity.resolution import resolve_policy_step_id
@@ -30,7 +29,7 @@ from di_effect_tooling.repo.policy.runtime.step_policy.registry import (
 def _maybe_emit_preflight_cache_skip(
     *,
     step: dict,
-    step_env: Dict[str, str],
+    step_env: dict[str, str],
     root: Path,
     evidence: EvidenceSession,
 ) -> bool:
@@ -78,7 +77,7 @@ def _maybe_emit_preflight_cache_skip(
     return True
 
 
-def _preflight_cache_probe_enabled(step: dict, step_env: Dict[str, str]) -> bool:
+def _preflight_cache_probe_enabled(step: dict, step_env: dict[str, str]) -> bool:
     command = [str(part) for part in step.get('command', [])]
     if '--no-cache' in command:
         return False
@@ -97,7 +96,7 @@ def _preflight_cache_probe_enabled(step: dict, step_env: Dict[str, str]) -> bool
 
 def _emit_preflight_diagnostic(
     step: dict,
-    step_env: Dict[str, str],
+    step_env: dict[str, str],
     evidence: EvidenceSession,
     *,
     status: str,

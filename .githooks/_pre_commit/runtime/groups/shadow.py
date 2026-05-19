@@ -4,9 +4,8 @@
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 import _hook.runtime.shadow as hook_shadow_module
 import _hook.runtime.timing as hook_timing
@@ -169,7 +168,7 @@ def _prepare_group_shared_shadow_if_needed(
     step_host_mode: bool,
     context: _GroupExecutionContext,
     shared_shadow: _SharedShadowState,
-) -> Optional[int]:
+) -> int | None:
     """Prepare one shared-shadow segment when the current step starts it."""
     if not _should_prepare_group_shared_shadow(
         group_steps,

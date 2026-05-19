@@ -5,10 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Set
-from typing import Tuple
 
 from di_effect_tooling.repo.quality_tool_inventory.surface_paths import residue_path_to_module_token
 from di_effect_tooling.repo.quality_tool_inventory.text import safe_string
@@ -105,7 +101,7 @@ def canonical_principle_backend(token: str) -> str:
     return cleaned.replace('_', '-')
 
 
-def backend_path_hits(root: Path, backend_id: str) -> List[str]:
+def backend_path_hits(root: Path, backend_id: str) -> list[str]:
     """Resolve configured repo path evidence for one backend id."""
     return sorted(
         rel_path
@@ -123,7 +119,7 @@ def _clean_token(value: object) -> str:
     return safe_string(value).lower().replace('\\', '/')
 
 
-def _repo_source_path_module_aliases(surface_path: str) -> Set[str]:
+def _repo_source_path_module_aliases(surface_path: str) -> set[str]:
     cleaned = canonical_surface_source_path(_clean_token(surface_path))
     if not cleaned or not cleaned.endswith('.py'):
         return set()
@@ -141,7 +137,7 @@ def _repo_source_path_module_aliases(surface_path: str) -> Set[str]:
     return set()
 
 
-def _surface_path_aliases(surface_path: str, *, basename_counts: Dict[str, int]) -> Set[str]:
+def _surface_path_aliases(surface_path: str, *, basename_counts: dict[str, int]) -> set[str]:
     cleaned = _clean_token(surface_path)
     aliases = {
         alias
@@ -155,7 +151,7 @@ def _surface_path_aliases(surface_path: str, *, basename_counts: Dict[str, int])
     return aliases
 
 
-def _backend_lookup_candidates(token: str) -> Tuple[str, ...]:
+def _backend_lookup_candidates(token: str) -> tuple[str, ...]:
     canonical = canonical_surface_module_source_path(token) or canonical_surface_source_path(token)
     return tuple(
         dict.fromkeys(
@@ -174,15 +170,15 @@ def _backend_lookup_candidates(token: str) -> Tuple[str, ...]:
     )
 
 
-def _build_principle_backend_alias_map() -> Dict[str, str]:
-    basename_counts: Dict[str, int] = {}
+def _build_principle_backend_alias_map() -> dict[str, str]:
+    basename_counts: dict[str, int] = {}
     for _backend_id, (_aliases, surface_paths, _evidence_paths) in _PRINCIPLE_BACKEND_ROWS.items():
         for surface_path in surface_paths:
             basename = Path(_clean_token(surface_path)).name
             if basename and basename not in _PYTHON_MAIN_BASENAMES:
                 basename_counts[basename] = basename_counts.get(basename, 0) + 1
 
-    rows: Dict[str, str] = {}
+    rows: dict[str, str] = {}
     for backend_id, (aliases, surface_paths, _evidence_paths) in sorted(
         _PRINCIPLE_BACKEND_ROWS.items()
     ):

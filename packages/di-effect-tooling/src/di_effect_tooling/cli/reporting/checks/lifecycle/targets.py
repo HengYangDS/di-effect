@@ -9,10 +9,8 @@ Boundary: target expansion only; command parsing and reporting stay with lifecyc
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_tooling.repo.python.target_files import merge_scoped_target_strings
 
@@ -28,7 +26,7 @@ TARGETS_FILE_APPEND_OPTIONS = {TARGETS_FILE_OPTION: 'targets_files'}
 # ============================================================================
 
 
-def expand_targets_file_args(tokens: Sequence[str]) -> Tuple[Tuple[str, ...], Optional[str]]:
+def expand_targets_file_args(tokens: Sequence[str]) -> tuple[tuple[str, ...], str | None]:
     """Expand shared ``--targets-file`` tokens into positional target arguments."""
     expanded = []
     target_files = []

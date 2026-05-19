@@ -9,9 +9,7 @@ Boundary: No runtime IO behavior or connector-specific payload construction.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 # ============================================================================
 # Public API
@@ -19,11 +17,11 @@ from typing import Optional
 
 
 def merge_params(
-    params: Optional[Mapping[str, object]],
-    **extras: Optional[object],
-) -> Optional[Dict[str, object]]:
+    params: Mapping[str, object] | None,
+    **extras: object | None,
+) -> dict[str, object] | None:
     """Merge parameter mappings with optional extra fields."""
-    merged: Dict[str, object] = dict(params or {})
+    merged: dict[str, object] = dict(params or {})
     for key, value in extras.items():
         if value is not None:
             merged[key] = value

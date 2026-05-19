@@ -10,9 +10,8 @@ Boundary: CLI parsing, cache orchestration, and reporting only; import scan logi
 # ============================================================================
 
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional
-from typing import Sequence
 
 import di_effect_tooling.repo.package.boundaries.imports.cache_inputs as package_import_contracts_cache_inputs
 import di_effect_tooling.repo.package.cli.boundaries.imports_support.selection as imports_selection_module
@@ -68,7 +67,7 @@ def _resolve_package_records(root: Path, requested_paths: Sequence[str]) -> Sequ
     )
 
 
-def _resolve_entrypoint_path(root: Path, entrypoint_path: Optional[Path]) -> Path:
+def _resolve_entrypoint_path(root: Path, entrypoint_path: Path | None) -> Path:
     if entrypoint_path is not None:
         return entrypoint_path
     return root / _CANONICAL_ENTRYPOINT_PATH
@@ -99,7 +98,7 @@ def _run_package_import_contract_check(
     return emit_issue_check_outcome(CHECK_TITLE, issues=())
 
 
-def _run(requested_paths: Sequence[str], *, entrypoint_path: Optional[Path]) -> int:
+def _run(requested_paths: Sequence[str], *, entrypoint_path: Path | None) -> int:
     root = repo_root()
     resolved_entrypoint_path = _resolve_entrypoint_path(root, entrypoint_path)
     try:
@@ -136,9 +135,9 @@ def _run(requested_paths: Sequence[str], *, entrypoint_path: Optional[Path]) -> 
 
 
 def main(
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
-    entrypoint_path: Optional[Path] = None,
+    entrypoint_path: Path | None = None,
 ) -> int:
     """CLI entrypoint."""
     raw_argv = list(sys.argv[1:] if argv is None else argv)

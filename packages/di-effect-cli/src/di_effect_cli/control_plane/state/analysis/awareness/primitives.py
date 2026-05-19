@@ -9,12 +9,9 @@ Boundary: pure projection primitives only; no control-plane IO or mutation side 
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Mapping
 from typing import Any
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Set
 
 from di_effect_cli.control_plane.core.identity import normalize_context_refs
 from di_effect_cli.control_plane.core.identity import normalize_task_ids
@@ -60,16 +57,16 @@ def _task_responsible_agent_id(task: Mapping[str, Any]) -> str:
     return text_token(task.get('responsible_agent_id'))
 
 
-def _collect_subject_ids(task_ids: Iterable[str], tasks: Dict[str, Dict[str, Any]]) -> List[str]:
-    subject_ids: List[str] = []
+def _collect_subject_ids(task_ids: Iterable[str], tasks: dict[str, dict[str, Any]]) -> list[str]:
+    subject_ids: list[str] = []
     for task_id in task_ids:
         kernel = normalize_task_kernel_metadata_snapshot(tasks.get(task_id) or {})
         subject_ids = collect_text_tokens(subject_ids, kernel.get('subject_ids'))
     return subject_ids
 
 
-def _collect_context_refs(task_ids: Iterable[str], tasks: Dict[str, Dict[str, Any]]) -> List[str]:
-    context_refs: List[str] = []
+def _collect_context_refs(task_ids: Iterable[str], tasks: dict[str, dict[str, Any]]) -> list[str]:
+    context_refs: list[str] = []
     for task_id in task_ids:
         context_refs = collect_text_tokens(
             context_refs,
@@ -80,9 +77,9 @@ def _collect_context_refs(task_ids: Iterable[str], tasks: Dict[str, Dict[str, An
 
 def _collect_report_subject_ids(
     task_ids: Iterable[str],
-    task_reports: Dict[str, Dict[str, Any]],
-) -> List[str]:
-    subject_ids: List[str] = []
+    task_reports: dict[str, dict[str, Any]],
+) -> list[str]:
+    subject_ids: list[str] = []
     for task_id in collect_text_tokens(task_ids):
         report = task_reports.get(task_id) or {}
         subject_ids = collect_text_tokens(subject_ids, report.get('subject_ids'))
@@ -91,9 +88,9 @@ def _collect_report_subject_ids(
 
 def _collect_report_context_refs(
     task_ids: Iterable[str],
-    task_reports: Dict[str, Dict[str, Any]],
-) -> List[str]:
-    context_refs: List[str] = []
+    task_reports: dict[str, dict[str, Any]],
+) -> list[str]:
+    context_refs: list[str] = []
     for task_id in collect_text_tokens(task_ids):
         report = task_reports.get(task_id) or {}
         context_refs = collect_text_tokens(context_refs, report.get('context_refs'))
@@ -102,9 +99,9 @@ def _collect_report_context_refs(
 
 def _related_task_ids(
     primary_task_ids: Iterable[str],
-    task_reports: Dict[str, Dict[str, Any]],
-) -> List[str]:
-    related: List[str] = []
+    task_reports: dict[str, dict[str, Any]],
+) -> list[str]:
+    related: list[str] = []
     primary_ids = collect_text_tokens(primary_task_ids)
     seen = set(primary_ids)
     for task_id in primary_ids:
@@ -118,7 +115,7 @@ def _related_task_ids(
     return related
 
 
-def _heartbeat_scope_snapshot(heartbeat: Mapping[str, Any]) -> Dict[str, List[str]]:
+def _heartbeat_scope_snapshot(heartbeat: Mapping[str, Any]) -> dict[str, list[str]]:
     return {
         'active_task_ids': normalize_task_ids(heartbeat.get('active_task_ids')),
         'active_subject_ids': collect_text_tokens(heartbeat.get('active_subject_ids')),
@@ -138,22 +135,22 @@ def _heartbeat_stale(heartbeat: Mapping[str, Any]) -> bool:
     return age_seconds > ACTIVE_AGENT_STALE_SECONDS
 
 
-def _valid_tokens(values: object) -> Set[str]:
+def _valid_tokens(values: object) -> set[str]:
     return set(text_tokens(values)).difference({'unknown'})
 
 
-def _sorted_valid_tokens(values: object) -> List[str]:
+def _sorted_valid_tokens(values: object) -> list[str]:
     return sorted(_valid_tokens(values))
 
 
-def _sorted_reasons(values: object) -> List[str]:
+def _sorted_reasons(values: object) -> list[str]:
     reason_set = _valid_tokens(values)
     ordered = [reason for reason in _SYNC_REASON_ORDER if reason in reason_set]
     extras = sorted(reason_set.difference(set(_SYNC_REASON_ORDER)))
     return ordered + extras
 
 
-def _report_peer_agent_ids(report: Mapping[str, Any], *, agent_id: str) -> List[str]:
+def _report_peer_agent_ids(report: Mapping[str, Any], *, agent_id: str) -> list[str]:
     return sorted(
         (
             _valid_tokens(report.get('observed_active_agent_ids') or [])
@@ -162,7 +159,7 @@ def _report_peer_agent_ids(report: Mapping[str, Any], *, agent_id: str) -> List[
     )
 
 
-def _event_task_ids(event: Mapping[str, Any]) -> List[str]:
+def _event_task_ids(event: Mapping[str, Any]) -> list[str]:
     return collect_text_tokens(
         normalize_task_ids(event.get('task_id')),
         normalize_task_ids(event.get('related_task_ids')),
@@ -173,7 +170,7 @@ def _event_sync_reasons(
     event: Mapping[str, Any],
     *,
     include_subject: bool = False,
-) -> List[str]:
+) -> list[str]:
     reasons = set()
     raw_type = text_token(event.get('type'))
     kind = text_token(event.get('kind'))
@@ -188,7 +185,7 @@ def _event_sync_reasons(
     return _sorted_reasons(reasons)
 
 
-def _heartbeat_progress_snapshot(heartbeat: Mapping[str, Any]) -> Dict[str, Any]:
+def _heartbeat_progress_snapshot(heartbeat: Mapping[str, Any]) -> dict[str, Any]:
     payload = {
         'progress_phase': text_token(heartbeat.get('progress_phase')),
         'progress_summary': text_token(heartbeat.get('progress_summary')),

@@ -12,15 +12,10 @@ Boundary: CLI binding plus repo-local doc checks and report writing only.
 # ============================================================================
 
 import sys
+from collections.abc import Callable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
-
-from typing_extensions import Protocol
+from typing import Protocol
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -50,8 +45,7 @@ from di_effect_tooling.runtime.shape import mapping_or_empty
 # Types and Constants
 # ============================================================================
 
-_EmitFn = Callable[[str], None]
-_CheckRow = Dict[str, object]
+_CheckRow = dict[str, object]
 DEFAULT_REPORT_JSON = DOCS_ARTIFACTS.planning_archive_candidate_queue_dry_run_json
 DEFAULTS = RuntimeNamespace(
     run_gates=True,
@@ -62,6 +56,8 @@ DEFAULTS = RuntimeNamespace(
 # ============================================================================
 # Definition Support
 # ============================================================================
+
+_EmitFn = Callable[[str], None]
 
 
 class _ArchiveCandidateQueueArgs(Protocol):
@@ -98,8 +94,8 @@ def command(
         '--report-json',
         help='Output JSON report path.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run archive queue dry-run checks and write a JSON report."""
@@ -117,7 +113,7 @@ def command(
 def run(
     args: _ArchiveCandidateQueueArgs,
     *,
-    root: Optional[Path] = None,
+    root: Path | None = None,
     emit: _EmitFn = emit_line,
 ) -> int:
     """Run archive-candidate queue dry-run checks and write a JSON report."""
@@ -156,7 +152,7 @@ def run(
 # ============================================================================
 
 
-def _base_checks(root: Path) -> List[_CheckRow]:
+def _base_checks(root: Path) -> list[_CheckRow]:
     return [
         _check_file_tokens(
             label='queue playbook',
@@ -176,9 +172,9 @@ def _run_gate_checks(
     root: Path,
     *,
     continue_on_failure: bool,
-    env: Dict[str, str],
-) -> List[_CheckRow]:
-    checks: List[_CheckRow] = []
+    env: dict[str, str],
+) -> list[_CheckRow]:
+    checks: list[_CheckRow] = []
     for label, command in _gate_commands():
         checks.append(
             _run_command_check(
@@ -193,7 +189,7 @@ def _run_gate_checks(
     return checks
 
 
-def _gate_commands() -> Tuple[Tuple[str, List[str]], ...]:
+def _gate_commands() -> tuple[tuple[str, list[str]], ...]:
     return (
         ('doc checks fast', _build_docs_checks_fast_command()),
         (
@@ -203,7 +199,7 @@ def _gate_commands() -> Tuple[Tuple[str, List[str]], ...]:
     )
 
 
-def _check_topic_metadata(root: Path) -> List[_CheckRow]:
+def _check_topic_metadata(root: Path) -> list[_CheckRow]:
     return [
         _check_file_tokens(
             label=f'topic metadata: {Path(path).name}',
@@ -214,7 +210,7 @@ def _check_topic_metadata(root: Path) -> List[_CheckRow]:
     ]
 
 
-def _topic_required_tokens(archive_expected: str) -> Tuple[str, ...]:
+def _topic_required_tokens(archive_expected: str) -> tuple[str, ...]:
     return tuple(
         token.format(archive_expected=archive_expected) for token in _TOPIC_REQUIRED_TEMPLATES
     )
@@ -251,9 +247,9 @@ def _check_file_tokens(
 def _run_command_check(
     *,
     label: str,
-    command: List[str],
+    command: list[str],
     cwd: Path,
-    env: Dict[str, str],
+    env: dict[str, str],
 ) -> _CheckRow:
     if not command:
         return build_docs_command_result_row(
@@ -282,15 +278,15 @@ def _run_command_check(
     )
 
 
-def _build_docs_checks_fast_command() -> List[str]:
+def _build_docs_checks_fast_command() -> list[str]:
     return _build_public_command('docs.check.fast')
 
 
-def _build_policy_fast_changed_only_command() -> List[str]:
+def _build_policy_fast_changed_only_command() -> list[str]:
     return _build_public_command('policy.run', '--mode', 'fast', '--working-tree-scope')
 
 
-def _build_public_command(tool_id: str, *args: str) -> List[str]:
+def _build_public_command(tool_id: str, *args: str) -> list[str]:
     return build_required_command_plane_tool_command(
         tool_id,
         *args,

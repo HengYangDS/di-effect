@@ -9,13 +9,10 @@ Boundary: snapshot lifecycle and report emission only; snapshot collection seman
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 from typing import TypeVar
-from typing import Union
 from typing import cast
 
 from di_effect_tooling.cli.reporting.checks.command_lifecycle import run_parsed_check_cli
@@ -25,38 +22,42 @@ from di_effect_tooling.cli.reporting.checks.report import emit_check_success
 from di_effect_tooling.cli.reporting.checks.result.cache import run_fingerprint_check
 
 # ============================================================================
-# Public API
+# Types and Constants
 # ============================================================================
 
 _ParsedT = TypeVar('_ParsedT')
 _SnapshotT = TypeVar('_SnapshotT')
 
+# ============================================================================
+# Public API
+# ============================================================================
 
-def run_snapshot_issue_check_cli(
+
+def run_snapshot_issue_check_cli[ParsedT, SnapshotT](
     title: str,
-    argv: Optional[Sequence[str]],
+    argv: Sequence[str] | None,
     *,
     usage: str,
     description: str,
-    parse_args: Callable[[Sequence[str]], Union[str, _ParsedT]],
-    collect_snapshot: Callable[[_ParsedT], _SnapshotT],
-    collect_issues: Callable[[_SnapshotT, _ParsedT], Sequence[str]],
-    render_success_detail: Callable[[_SnapshotT, _ParsedT], Optional[str]],
-    rows_provider: Callable[[_SnapshotT, _ParsedT], Sequence[Tuple[str, object]]],
-    hint: Optional[str] = None,
-    root: Optional[Path] = None,
-    cache_env: Optional[str] = None,
-    cache_path_env: Optional[str] = None,
-    default_path: Optional[Path] = None,
-    cache_version: Optional[int] = None,
-    cache_key: Optional[str] = None,
-    fingerprint_provider: Optional[Callable[[_ParsedT], Optional[str]]] = None,
+    parse_args: Callable[[Sequence[str]], str | ParsedT],
+    collect_snapshot: Callable[[ParsedT], SnapshotT],
+    collect_issues: Callable[[SnapshotT, ParsedT], Sequence[str]],
+    render_success_detail: Callable[[SnapshotT, ParsedT], str | None],
+    rows_provider: Callable[[SnapshotT, ParsedT], Sequence[tuple[str, object]]],
+    hint: str | None = None,
+    root: Path | None = None,
+    cache_env: str | None = None,
+    cache_path_env: str | None = None,
+    default_path: Path | None = None,
+    cache_version: int | None = None,
+    cache_key: str | None = None,
+    fingerprint_provider: Callable[[ParsedT], str | None] | None = None,
     error_exit_code: int = 2,
 ) -> int:
     """Parse and emit one snapshot-backed issue check with standard lifecycle."""
 
     def run_snapshot(parsed: object) -> int:
-        typed_parsed = cast(_ParsedT, parsed)
+        typed_parsed = cast(ParsedT, parsed)
         if cache_env is None:
             return emit_snapshot(typed_parsed)
         if (
@@ -81,7 +82,7 @@ def run_snapshot_issue_check_cli(
             run_check=lambda _cache_state: emit_snapshot(typed_parsed),
         )
 
-    def emit_snapshot(parsed: _ParsedT) -> int:
+    def emit_snapshot(parsed: ParsedT) -> int:
         return _emit_snapshot_issue_check(
             title,
             parsed,
@@ -109,15 +110,15 @@ def run_snapshot_issue_check_cli(
 # ============================================================================
 
 
-def _emit_snapshot_issue_check(
+def _emit_snapshot_issue_check[ParsedT, SnapshotT](
     title: str,
-    parsed: _ParsedT,
+    parsed: ParsedT,
     *,
-    collect_snapshot: Callable[[_ParsedT], _SnapshotT],
-    collect_issues: Callable[[_SnapshotT, _ParsedT], Sequence[str]],
-    rows_provider: Callable[[_SnapshotT, _ParsedT], Sequence[Tuple[str, object]]],
-    render_success_detail: Callable[[_SnapshotT, _ParsedT], Optional[str]],
-    hint: Optional[str],
+    collect_snapshot: Callable[[ParsedT], SnapshotT],
+    collect_issues: Callable[[SnapshotT, ParsedT], Sequence[str]],
+    rows_provider: Callable[[SnapshotT, ParsedT], Sequence[tuple[str, object]]],
+    render_success_detail: Callable[[SnapshotT, ParsedT], str | None],
+    hint: str | None,
     error_exit_code: int,
 ) -> int:
     try:

@@ -10,8 +10,6 @@ Boundary: wrapper AST predicates and category records only; snapshot reporting s
 # ============================================================================
 
 import ast
-from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.repo.python_ast.patterns import is_docstring_expr
 from di_effect_tooling.repo.python_ast.patterns import unwrap_subscript_slice
@@ -30,7 +28,7 @@ _TEST_RUN_OPTION_ROOT = '/di_effect_tooling/tests/'
 # ============================================================================
 
 
-def entrypoint_wrapper_category_records(rel: str, tree: ast.Module) -> Tuple[Tuple[str, bool], ...]:
+def entrypoint_wrapper_category_records(rel: str, tree: ast.Module) -> tuple[tuple[str, bool], ...]:
     """Return entrypoint-wrapper convergence category records for one parsed module."""
     return (
         ('typer_argv_projection_copies', has_typer_argv_projection_copy(rel, tree)),
@@ -131,14 +129,14 @@ def has_test_run_app_main_wrapper_copy(rel: str, tree: ast.Module) -> bool:
 # ============================================================================
 
 
-def _top_level_main_function(tree: ast.Module) -> Optional[ast.FunctionDef]:
+def _top_level_main_function(tree: ast.Module) -> ast.FunctionDef | None:
     for node in tree.body:
         if isinstance(node, ast.FunctionDef) and node.name == 'main':
             return node
     return None
 
 
-def _body_without_docstring(node: ast.FunctionDef) -> Tuple[ast.stmt, ...]:
+def _body_without_docstring(node: ast.FunctionDef) -> tuple[ast.stmt, ...]:
     body = tuple(node.body)
     if body and is_docstring_expr(body[0]):
         return body[1:]

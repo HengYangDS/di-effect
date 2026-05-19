@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import List
-
 import pytest
 
 import di_effect_tooling.process.commands.discovery as resolve_commands
@@ -108,7 +106,7 @@ def test_resolve_openspec_command_prefers_local_resolution(
     def _fake_resolve_local_openspec_command(
         *,
         strict_powershell_host: bool,
-    ) -> List[str]:
+    ) -> list[str]:
         observed['strict_powershell_host'] = strict_powershell_host
         return ['C:/tools/openspec.cmd']
 
@@ -170,7 +168,7 @@ def test_resolve_openspec_command_raises_when_local_and_npx_are_unavailable(
 def test_resolve_openspec_command_propagates_local_resolution_error(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    def _raise_runtime_error(*, strict_powershell_host: bool) -> List[str]:
+    def _raise_runtime_error(*, strict_powershell_host: bool) -> list[str]:
         raise RuntimeError('Found openspec.ps1 but no PowerShell host is available on PATH.')
 
     monkeypatch.setattr(

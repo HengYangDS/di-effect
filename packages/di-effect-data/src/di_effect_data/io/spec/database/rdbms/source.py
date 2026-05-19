@@ -9,9 +9,7 @@ Boundary: No runtime IO behavior.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 from di_effect_adapters.database.sql.syntax.identifiers import normalize_identifier
 from di_effect_core.normalize.strings import normalize_non_empty_str
@@ -29,13 +27,13 @@ from di_effect_data.io.spec.parameters import merge_params
 
 def rdbms_source(
     *,
-    table: Optional[str] = None,
-    database: Optional[str] = None,
-    uri: Optional[str] = None,
-    params: Optional[Mapping[str, object]] = None,
-) -> Dict[str, object]:
+    table: str | None = None,
+    database: str | None = None,
+    uri: str | None = None,
+    params: Mapping[str, object] | None = None,
+) -> dict[str, object]:
     """Build an RDBMS source spec."""
-    payload: Dict[str, object] = {SOURCE_TYPE_KEY: CONNECTOR_RDBMS}
+    payload: dict[str, object] = {SOURCE_TYPE_KEY: CONNECTOR_RDBMS}
     if table is not None:
         payload[SOURCE_TABLE_KEY] = normalize_identifier(table, field=SOURCE_TABLE_KEY)
     if uri is not None:

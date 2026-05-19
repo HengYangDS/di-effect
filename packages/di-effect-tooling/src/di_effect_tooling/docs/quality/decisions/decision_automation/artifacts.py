@@ -11,13 +11,9 @@ Boundary: artifact planning and filesystem writes only; concrete renderers live 
 
 import json
 import re
+from collections.abc import Callable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
@@ -116,7 +112,7 @@ def run(args: object) -> int:
     )
 
 
-def sync_decision_artifacts() -> List[Path]:
+def sync_decision_artifacts() -> list[Path]:
     """Synchronize all derived ADR/DEC artifacts and return changed paths."""
     artifact_updates, findings = plan_decision_artifact_updates()
     if findings:
@@ -126,16 +122,16 @@ def sync_decision_artifacts() -> List[Path]:
 
 
 def plan_decision_artifact_updates(
-    record_overrides: Optional[Dict[Path, str]] = None,
+    record_overrides: dict[Path, str] | None = None,
     record_deletions: Sequence[Path] = (),
     *,
-    root: Optional[Path] = None,
-) -> Tuple[List[DecisionArtifactUpdate], List[str]]:
+    root: Path | None = None,
+) -> tuple[list[DecisionArtifactUpdate], list[str]]:
     """Return derived decision artifact writes without mutating the filesystem."""
     root = repo_root() if root is None else root
-    updates: List[DecisionArtifactUpdate] = []
-    findings: List[str] = _schema_artifact_findings(root)
-    all_records: List[DecisionRecord] = []
+    updates: list[DecisionArtifactUpdate] = []
+    findings: list[str] = _schema_artifact_findings(root)
+    all_records: list[DecisionRecord] = []
     families = decision_record_families(root)
     for spec in families:
         records = _records(
@@ -188,12 +184,12 @@ def plan_decision_artifact_updates(
 
 def decision_graph_records(
     *,
-    root: Optional[Path] = None,
-    record_overrides: Optional[Dict[Path, str]] = None,
-) -> List[DecisionGraphRecord]:
+    root: Path | None = None,
+    record_overrides: dict[Path, str] | None = None,
+) -> list[DecisionGraphRecord]:
     """Return decision records in the generated graph shape without rendering artifacts."""
     active_root = repo_root() if root is None else root
-    records: List[DecisionRecord] = []
+    records: list[DecisionRecord] = []
     for spec in decision_record_families(active_root):
         records.extend(_records(active_root, spec.metadata, record_overrides=record_overrides))
     return [_graph_record(record) for record in sorted(records, key=lambda item: item.record_id)]
@@ -201,12 +197,12 @@ def decision_graph_records(
 
 def decision_records(
     *,
-    root: Optional[Path] = None,
-    record_overrides: Optional[Dict[Path, str]] = None,
-) -> List[DecisionRecord]:
+    root: Path | None = None,
+    record_overrides: dict[Path, str] | None = None,
+) -> list[DecisionRecord]:
     """Return parsed ADR/DEC primary records in generated-artifact shape."""
     active_root = repo_root() if root is None else root
-    records: List[DecisionRecord] = []
+    records: list[DecisionRecord] = []
     for spec in decision_record_families(active_root):
         records.extend(_records(active_root, spec.metadata, record_overrides=record_overrides))
     return sorted(records, key=lambda item: item.record_id)
@@ -214,12 +210,12 @@ def decision_records(
 
 def decision_ledger_events(
     *,
-    root: Optional[Path] = None,
-    record_overrides: Optional[Dict[Path, str]] = None,
-) -> List[DecisionLedgerEvent]:
+    root: Path | None = None,
+    record_overrides: dict[Path, str] | None = None,
+) -> list[DecisionLedgerEvent]:
     """Return normalized ADR/DEC ledger events from primary records."""
     active_root = repo_root() if root is None else root
-    records: List[DecisionRecord] = []
+    records: list[DecisionRecord] = []
     for spec in decision_record_families(active_root):
         records.extend(_records(active_root, spec.metadata, record_overrides=record_overrides))
     return decision_ledger_events_from_records(records, root=active_root)
@@ -241,8 +237,8 @@ def apply_decision_artifact_updates(updates: Sequence[DecisionArtifactUpdate]) -
 def _planned_update_findings(
     root: Path,
     updates: Sequence[DecisionArtifactUpdate],
-) -> List[str]:
-    findings: List[str] = []
+) -> list[str]:
+    findings: list[str] = []
     for update in updates:
         rel = _format_path(root, update.path)
         if update.path.name.endswith('-index.md'):
@@ -264,8 +260,8 @@ def _planned_update_findings(
     return findings
 
 
-def _schema_artifact_findings(root: Path) -> List[str]:
-    findings: List[str] = []
+def _schema_artifact_findings(root: Path) -> list[str]:
+    findings: list[str] = []
     for path in _DECISION_SCHEMA_PATHS:
         if not (root / path).is_file():
             findings.append(f'{path.as_posix()}: missing decision machine-schema contract')
@@ -281,7 +277,7 @@ def _schema_artifact_findings(root: Path) -> List[str]:
     return findings
 
 
-def _generated_manifest_schema_findings(root: Path, manifest_text: str) -> List[str]:
+def _generated_manifest_schema_findings(root: Path, manifest_text: str) -> list[str]:
     if not (root / _DECISION_RECORD_MANIFEST_SCHEMA_PATH).is_file():
         return []
     try:
@@ -306,7 +302,7 @@ def _loaded_payload_schema_findings(
     schema_path: Path,
     loader: Callable[[Path], object],
     payload_label: str,
-) -> List[str]:
+) -> list[str]:
     if not (root / schema_path).is_file():
         return []
     full_payload_path = root / payload_path
@@ -330,12 +326,12 @@ def _schema_payload_findings(
     payload_path: Path,
     schema_path: Path,
     payload: object,
-) -> List[str]:
+) -> list[str]:
     try:
         schema = load_json_mapping(root / schema_path, encoding='utf-8')
     except _SCHEMA_VALIDATION_ERRORS as exc:
         return [f'{schema_path.as_posix()}: cannot parse decision machine-schema contract: {exc}']
-    errors: List[str] = []
+    errors: list[str] = []
     append_json_schema_shape_errors(
         payload,
         schema,
@@ -352,7 +348,7 @@ def _artifact_precheck_summary(
 ) -> str:
     if not updates:
         return 'precheck: no artifact drift'
-    counts: Dict[str, int] = {}
+    counts: dict[str, int] = {}
     for update in updates:
         kind = _artifact_kind(root, update.path)
         counts[kind] = counts.get(kind, 0) + 1
@@ -381,9 +377,9 @@ def _records(
     root: Path,
     spec: DecisionRecordMetadataSpec,
     *,
-    record_overrides: Optional[Dict[Path, str]] = None,
+    record_overrides: dict[Path, str] | None = None,
     record_deletions: Sequence[Path] = (),
-) -> List[DecisionRecord]:
+) -> list[DecisionRecord]:
     overrides = record_overrides or {}
     deleted = {path.resolve() for path in record_deletions}
     records = [
@@ -397,9 +393,9 @@ def _primary_files(
     root: Path,
     spec: DecisionRecordMetadataSpec,
     *,
-    overrides: Dict[Path, str],
+    overrides: dict[Path, str],
     deleted: Sequence[Path],
-) -> List[Path]:
+) -> list[Path]:
     files = set((root / spec.accepted_root).glob(f'{spec.prefix.lower()}-*.md'))
     files.update((root / spec.archive_root).glob(f'{spec.prefix.lower()}-*.md'))
     override_files = _override_primary_files(root, spec, overrides)
@@ -417,9 +413,9 @@ def _primary_files(
 def _override_primary_files(
     root: Path,
     spec: DecisionRecordMetadataSpec,
-    overrides: Dict[Path, str],
-) -> List[Path]:
-    paths: List[Path] = []
+    overrides: dict[Path, str],
+) -> list[Path]:
+    paths: list[Path] = []
     roots = ((root / spec.accepted_root).resolve(), (root / spec.archive_root).resolve())
     for path in overrides:
         resolved = path.resolve()
@@ -428,7 +424,7 @@ def _override_primary_files(
     return paths
 
 
-def _parse_record(path: Path, *, text: Optional[str] = None) -> DecisionRecord:
+def _parse_record(path: Path, *, text: str | None = None) -> DecisionRecord:
     record_text = text if text is not None else read_text(path, encoding='utf-8')
     heading = _HEADING_RE.search(record_text)
     if heading is None:
@@ -451,8 +447,8 @@ def _parse_record(path: Path, *, text: Optional[str] = None) -> DecisionRecord:
     )
 
 
-def _metadata_fields(text: str) -> Dict[str, str]:
-    fields: Dict[str, str] = {}
+def _metadata_fields(text: str) -> dict[str, str]:
+    fields: dict[str, str] = {}
     for match in _FIELD_RE.finditer(text):
         fields.setdefault(match.group('name').strip(), match.group('value').strip())
     return fields

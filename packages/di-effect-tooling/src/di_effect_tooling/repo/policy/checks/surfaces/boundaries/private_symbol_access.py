@@ -9,12 +9,8 @@ Boundary: fingerprint input resolution only; AST access validation stays in the 
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_core.runtime.fingerprints.content import digest_tokens
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
@@ -45,12 +41,12 @@ PACKAGE_METADATA_POLICY_PATH = Path('.config/tooling/repo/package_metadata.toml'
 def compute_private_symbol_access_fingerprint(
     root: Path,
     *,
-    package_roots: Optional[Dict[str, Path]] = None,
-    targets: Optional[Sequence[Path]] = None,
+    package_roots: dict[str, Path] | None = None,
+    targets: Sequence[Path] | None = None,
     changed_only: bool = False,
-    base: Optional[str] = None,
-    head: Optional[str] = None,
-) -> Optional[str]:
+    base: str | None = None,
+    head: str | None = None,
+) -> str | None:
     """Compute the full-scope private-symbol access cache fingerprint."""
     if changed_only or base or head:
         return None
@@ -73,7 +69,7 @@ def compute_private_symbol_access_fingerprint(
 # ============================================================================
 
 
-def _iter_package_python_files(package_roots: Dict[str, Path]) -> List[Path]:
+def _iter_package_python_files(package_roots: dict[str, Path]) -> list[Path]:
     files = []
     for module_path in package_roots.values():
         for path in iter_repo_paths_by_suffix(module_path, suffixes=['.py']):
@@ -85,7 +81,7 @@ def _iter_package_python_files(package_roots: Dict[str, Path]) -> List[Path]:
 def _private_symbol_access_fingerprint_paths(
     root: Path,
     targets: Sequence[Path],
-) -> Tuple[Path, ...]:
+) -> tuple[Path, ...]:
     return existing_files(
         (
             *targets,

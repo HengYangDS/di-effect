@@ -5,9 +5,8 @@
 # ============================================================================
 
 import json
+from collections.abc import Callable
 from collections.abc import Mapping as MappingABC
-from typing import Callable
-from typing import Dict
 
 # ============================================================================
 # Public API
@@ -23,7 +22,7 @@ def parse_json_mapping(
     content: str,
     *,
     parse_json_document_fn: Callable[[str], object] = parse_json_document,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Parse JSON text into one top-level mapping."""
     data = parse_json_document_fn(content)
     if not isinstance(data, MappingABC):

@@ -9,9 +9,8 @@ Boundary: Provider invocation only; no prompt modeling, registry management, or 
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Mapping
-from typing import Optional
+from collections.abc import Callable
+from collections.abc import Mapping
 
 from di_effect_ai.providers.dependencies import ai_provider_optional_dependency
 from di_effect_ai.providers.registry import PROVIDER_LANGCHAIN
@@ -32,8 +31,8 @@ def langchain_invoke(
     runnable: object,
     payload: object,
     *,
-    config: Optional[Mapping[str, object]] = None,
-    langchain_module: Optional[object] = None,
+    config: Mapping[str, object] | None = None,
+    langchain_module: object | None = None,
     **kwargs: object,
 ) -> object:
     """Invoke a LangChain runnable with a minimal interface contract."""
@@ -61,7 +60,7 @@ def _optional_callable(
     value: object,
     *,
     message: str,
-) -> Optional[Callable[..., object]]:
+) -> Callable[..., object] | None:
     """Return a callable or ``None`` for optional call paths."""
     if value is None:
         return None

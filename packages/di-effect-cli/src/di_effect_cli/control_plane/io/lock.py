@@ -14,8 +14,6 @@ import time
 from contextlib import suppress
 from pathlib import Path
 from types import TracebackType
-from typing import Optional
-from typing import Type
 
 from di_effect_cli.control_plane.core.time import now_ts
 from di_effect_cli.control_plane.io.json import json_line
@@ -25,8 +23,14 @@ from di_effect_cli.control_plane.io.json import json_line
 # ============================================================================
 
 _LOCK_TTL_SECONDS = 30
-_LOCK_WAIT_SECONDS = 5
+
 _LOCK_POLL_SECONDS = 0.1
+
+# ============================================================================
+# Definition Support
+# ============================================================================
+
+_LOCK_WAIT_SECONDS = 5
 
 # ============================================================================
 # Public API
@@ -49,9 +53,9 @@ class FileLock:
 
     def __exit__(
         self,
-        exc_type: Optional[Type[BaseException]],
-        exc: Optional[BaseException],
-        tb: Optional[TracebackType],
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        tb: TracebackType | None,
     ) -> None:
         """Release the lock for context manager usage."""
         self.release()

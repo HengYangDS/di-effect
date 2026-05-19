@@ -10,12 +10,9 @@ Boundary: repository inspection and cache state only; no CLI bootstrap or report
 # ============================================================================
 
 import re
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 from typing import cast
 
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
@@ -56,7 +53,7 @@ DEFAULT_CACHE_PATH = Path('var/cache/cli_framework.json')
 def collect_cli_framework_violations(
     root: Path,
     pathspecs: Sequence[str],
-) -> List[Tuple[str, int, str]]:
+) -> list[tuple[str, int, str]]:
     """Collect CLI framework violations for one pathspec set."""
     candidates = _collect_candidates(root, pathspecs)
     return _collect_file_violations(root, candidates)
@@ -65,7 +62,7 @@ def collect_cli_framework_violations(
 def compute_cli_framework_fingerprint(
     root: Path,
     pathspecs: Sequence[str],
-) -> Optional[str]:
+) -> str | None:
     """Compute a cache fingerprint for CLI framework inspection inputs."""
     return _compute_fingerprint(_collect_candidates(root, pathspecs))
 
@@ -83,7 +80,7 @@ def _walk_paths(root: Path, pathspecs: Sequence[str]) -> Iterable[Path]:
         yield from iter_paths_by_glob(start, ['*.py'], skip_parts=_EXCLUDED_DIRS)
 
 
-def _collect_candidates(root: Path, pathspecs: Sequence[str]) -> List[Path]:
+def _collect_candidates(root: Path, pathspecs: Sequence[str]) -> list[Path]:
     files = git_ls_files(root, pathspecs)
     if files:
         return files
@@ -94,8 +91,8 @@ def _path_matches_prefix(rel_path: str, prefix: str) -> bool:
     return rel_path == prefix or rel_path.startswith(prefix + '/')
 
 
-def _collect_file_violations(root: Path, files: Iterable[Path]) -> List[Tuple[str, int, str]]:
-    violations: List[Tuple[str, int, str]] = []
+def _collect_file_violations(root: Path, files: Iterable[Path]) -> list[tuple[str, int, str]]:
+    violations: list[tuple[str, int, str]] = []
     for path in files:
         try:
             rel_path = path.relative_to(root).as_posix()
@@ -118,7 +115,7 @@ def _collect_file_violations(root: Path, files: Iterable[Path]) -> List[Tuple[st
     return violations
 
 
-def _compute_fingerprint(candidates: Sequence[Path]) -> Optional[str]:
+def _compute_fingerprint(candidates: Sequence[Path]) -> str | None:
     tokens = [f'version:{CACHE_VERSION}']
     if not append_path_stat_tokens(tokens, [Path(__file__).resolve()]):
         return None

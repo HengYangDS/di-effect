@@ -6,12 +6,6 @@ Boundary: target classification only; graph extraction and report rendering stay
 """
 
 # ============================================================================
-# Imports
-# ============================================================================
-
-from typing import Optional
-
-# ============================================================================
 # Types and Constants
 # ============================================================================
 
@@ -50,7 +44,7 @@ _PROCESS_SURFACE_PREFIXES = (
 # ============================================================================
 
 
-def package_target_for_graph_target(target: str) -> Optional[str]:
+def package_target_for_graph_target(target: str) -> str | None:
     """Return the package lens bucket for a graph target."""
     normalized = _normalized_repo_target(target)
     if not normalized.startswith('packages/'):

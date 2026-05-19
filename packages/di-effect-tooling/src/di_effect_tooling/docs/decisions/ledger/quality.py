@@ -10,14 +10,12 @@ Boundary: value classification only; record parsing and mutation stay with calle
 # ============================================================================
 
 import re
-from typing import FrozenSet
-from typing import List
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-_PLACEHOLDER_VALUES: FrozenSet[str] = frozenset(
+_PLACEHOLDER_VALUES: frozenset[str] = frozenset(
     {
         '',
         '-',
@@ -30,7 +28,7 @@ _PLACEHOLDER_VALUES: FrozenSet[str] = frozenset(
         'placeholder',
     }
 )
-_GENERIC_AUTHORITY_VALUES: FrozenSet[str] = frozenset(
+_GENERIC_AUTHORITY_VALUES: frozenset[str] = frozenset(
     {
         'automated metadata update',
         'change ledger update',
@@ -47,7 +45,7 @@ _GENERIC_AUTHORITY_VALUES: FrozenSet[str] = frozenset(
         'version bump',
     }
 )
-_AMENDED_TOKENS: FrozenSet[str] = frozenset(
+_AMENDED_TOKENS: frozenset[str] = frozenset(
     {
         'add',
         'align',
@@ -84,7 +82,7 @@ _AMENDED_TOKENS: FrozenSet[str] = frozenset(
         'use',
     }
 )
-_CLARIFIED_TOKENS: FrozenSet[str] = frozenset(
+_CLARIFIED_TOKENS: frozenset[str] = frozenset(
     {
         'align',
         'clarify',
@@ -95,7 +93,7 @@ _CLARIFIED_TOKENS: FrozenSet[str] = frozenset(
         'restore',
     }
 )
-_MECHANIZED_TOKENS: FrozenSet[str] = frozenset(
+_MECHANIZED_TOKENS: frozenset[str] = frozenset(
     {
         'add',
         'derive',
@@ -108,7 +106,7 @@ _MECHANIZED_TOKENS: FrozenSet[str] = frozenset(
         'validate',
     }
 )
-_SUPERSEDED_TOKENS: FrozenSet[str] = frozenset(
+_SUPERSEDED_TOKENS: frozenset[str] = frozenset(
     {
         'archive',
         'mark',
@@ -120,7 +118,7 @@ _SUPERSEDED_TOKENS: FrozenSet[str] = frozenset(
         'superseded',
     }
 )
-_GENERIC_EVIDENCE_VALUES: FrozenSet[str] = frozenset(
+_GENERIC_EVIDENCE_VALUES: frozenset[str] = frozenset(
     {
         'automated metadata update',
         'decision body',
@@ -129,7 +127,7 @@ _GENERIC_EVIDENCE_VALUES: FrozenSet[str] = frozenset(
         'unit test',
     }
 )
-_UNDERSPECIFIC_EVIDENCE_VALUES: FrozenSet[str] = frozenset(
+_UNDERSPECIFIC_EVIDENCE_VALUES: frozenset[str] = frozenset(
     {
         '[context](#context)',
         '[decision](#decision)',
@@ -148,9 +146,9 @@ def is_generic_authority_delta(value: str) -> bool:
     return _is_placeholder_value(value, _GENERIC_AUTHORITY_VALUES)
 
 
-def authority_delta_findings(label: str, change_class: str, value: str) -> List[str]:
+def authority_delta_findings(label: str, change_class: str, value: str) -> list[str]:
     """Return class-aware findings for a ledger authority-delta cell."""
-    findings: List[str] = []
+    findings: list[str] = []
     if not str(value or '').strip():
         return [f'{label} authority delta must be non-empty']
     if is_generic_authority_delta(value):
@@ -222,7 +220,7 @@ def normalize_ledger_value(value: str) -> str:
 # ============================================================================
 
 
-def _is_placeholder_value(value: str, generic_values: FrozenSet[str]) -> bool:
+def _is_placeholder_value(value: str, generic_values: frozenset[str]) -> bool:
     normalized = normalize_ledger_value(value)
     return normalized in _PLACEHOLDER_VALUES or normalized in generic_values
 
@@ -231,9 +229,9 @@ def _token_findings(
     label: str,
     normalized: str,
     *,
-    allowed: FrozenSet[str],
+    allowed: frozenset[str],
     message: str,
-) -> List[str]:
+) -> list[str]:
     tokens = set(re.findall(r'[a-z]+', normalized))
     if tokens.intersection(allowed):
         return []

@@ -11,13 +11,9 @@ Exit codes:
 
 import ast
 import re
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Pattern
-from typing import Set
-from typing import Tuple
+from re import Pattern
 
 from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
@@ -94,7 +90,7 @@ def _iter_policy_files(root: Path) -> Iterable[Path]:
 
 
 def _iter_loader_scope_ssot_files(root: Path) -> Iterable[Path]:
-    files: Set[Path] = set()
+    files: set[Path] = set()
     for rel_root in _LOADER_SCOPE_SSOT_REL_ROOTS:
         base = (root / rel_root).resolve()
         if not base.exists():
@@ -103,7 +99,7 @@ def _iter_loader_scope_ssot_files(root: Path) -> Iterable[Path]:
     return sorted(files)
 
 
-def _build_mcp_profile_literal_pattern(root: Path) -> Optional[Pattern[str]]:
+def _build_mcp_profile_literal_pattern(root: Path) -> Pattern[str] | None:
     try:
         assembly = load_mcp_assembly(root=root)
     except Exception:  # noqa: BLE001 - guard should still run on partial fixture layouts
@@ -138,7 +134,7 @@ def _call_name(node: ast.Call) -> str:
     return ''
 
 
-def _expr_is_loader_derived(value: ast.AST, *, derived_names: Set[str]) -> bool:
+def _expr_is_loader_derived(value: ast.AST, *, derived_names: set[str]) -> bool:
     for node in ast.walk(value):
         if isinstance(node, ast.Name) and str(node.id or '').strip() in derived_names:
             return True
@@ -147,8 +143,8 @@ def _expr_is_loader_derived(value: ast.AST, *, derived_names: Set[str]) -> bool:
     return False
 
 
-def _collect_loader_scope_issues(root: Path) -> List[str]:
-    issues: List[str] = []
+def _collect_loader_scope_issues(root: Path) -> list[str]:
+    issues: list[str] = []
     for path in _iter_loader_scope_ssot_files(root):
         rel = path.relative_to(root).as_posix()
         try:
@@ -168,7 +164,7 @@ def _collect_loader_scope_issues(root: Path) -> List[str]:
                 )
             )
             continue
-        derived_names: Set[str] = set()
+        derived_names: set[str] = set()
         for node in tree.body:
             value = None
             targets = []
@@ -198,8 +194,8 @@ def _collect_loader_scope_issues(root: Path) -> List[str]:
     return issues
 
 
-def _collect_issues(root: Path) -> List[str]:  # noqa: C901, PLR0912
-    issues: List[str] = []
+def _collect_issues(root: Path) -> list[str]:  # noqa: C901, PLR0912
+    issues: list[str] = []
     mcp_profile_literal_pattern = _build_mcp_profile_literal_pattern(root)
     for path in _iter_policy_files(root):
         try:
@@ -250,7 +246,7 @@ def _collect_issues(root: Path) -> List[str]:  # noqa: C901, PLR0912
     return issues
 
 
-def _summary_rows(root: Path) -> Tuple[Tuple[str, object], ...]:
+def _summary_rows(root: Path) -> tuple[tuple[str, object], ...]:
     return (
         ('Policy modules', len(list(_iter_policy_files(root)))),
         ('Governed loader-scope modules', len(list(_iter_loader_scope_ssot_files(root)))),
@@ -258,7 +254,7 @@ def _summary_rows(root: Path) -> Tuple[Tuple[str, object], ...]:
 
 
 # ============================================================================
-# Module State
+# Main
 # ============================================================================
 
 main = RootIssueCheck(

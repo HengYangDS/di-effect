@@ -10,13 +10,9 @@ Boundary: path/input resolution only; no event projection or normalization.
 # ============================================================================
 
 import os
+from collections.abc import Callable
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_contracts.repo.events.rows import event_task_id
 from di_effect_tooling.repo.autonomy.artifacts.cycle import AUTONOMY_EVENTS_JSONL
@@ -36,8 +32,8 @@ from di_effect_tooling.runtime.shape import mapping_sequence
 def resolve_shared_chronicle_file(
     root: Path,
     *,
-    primary_root: Optional[Path] = None,
-    primary_worktree_resolver: Optional[Callable[..., object]] = None,
+    primary_root: Path | None = None,
+    primary_worktree_resolver: Callable[..., object] | None = None,
 ) -> Path:
     """Return the canonical shared chronicle path for the active checkout."""
     effective_primary_root = primary_root or resolve_primary_worktree_root(
@@ -53,11 +49,11 @@ def resolve_runtime_fact_rows(
     runtime: str,
     fallback_path: Path,
     max_rows: int,
-    fallback_loader: Callable[[Path, int], List[Dict[str, object]]],
+    fallback_loader: Callable[[Path, int], list[dict[str, object]]],
     fallback_source: str = 'fallback',
-    primary_root: Optional[Path] = None,
-    primary_worktree_resolver: Optional[Callable[..., object]] = None,
-) -> Tuple[List[Dict[str, object]], Dict[str, object]]:
+    primary_root: Path | None = None,
+    primary_worktree_resolver: Callable[..., object] | None = None,
+) -> tuple[list[dict[str, object]], dict[str, object]]:
     """Resolve runtime facts from shared chronicle first, then one fallback stream."""
     chronicle_path = resolve_shared_chronicle_file(
         root,
@@ -116,8 +112,8 @@ def resolve_runtime_fact_rows(
 def resolve_primary_worktree_root(
     root: Path,
     *,
-    primary_worktree_resolver: Optional[Callable[..., object]] = None,
-) -> Optional[Path]:
+    primary_worktree_resolver: Callable[..., object] | None = None,
+) -> Path | None:
     """Return the primary worktree root when running from a linked checkout."""
     if _prefer_repo_local_chronicle_root():
         return None
@@ -153,10 +149,10 @@ def resolve_chronicle_input(
     *,
     root: Path,
     configured_path: Path,
-    task_prefix: Optional[str] = None,
-    primary_root: Optional[Path] = None,
-    primary_worktree_resolver: Optional[Callable[..., object]] = None,
-) -> Dict[str, object]:
+    task_prefix: str | None = None,
+    primary_root: Path | None = None,
+    primary_worktree_resolver: Callable[..., object] | None = None,
+) -> dict[str, object]:
     """Resolve the best repo-local Chronicle input.
 
     When ``task_prefix`` is provided, the resolver prefers the first existing
@@ -185,10 +181,10 @@ def resolve_chronicle_rows(
     *,
     root: Path,
     configured_path: Path,
-    task_prefix: Optional[str] = None,
-    primary_root: Optional[Path] = None,
-    primary_worktree_resolver: Optional[Callable[..., object]] = None,
-) -> Tuple[List[Dict[str, object]], Dict[str, object]]:
+    task_prefix: str | None = None,
+    primary_root: Path | None = None,
+    primary_worktree_resolver: Callable[..., object] | None = None,
+) -> tuple[list[dict[str, object]], dict[str, object]]:
     """Resolve and load the selected Chronicle-backed rows in one call."""
     resolution = resolve_chronicle_input(
         root=root,
@@ -206,7 +202,7 @@ def resolve_chronicle_rows(
     return rows, resolution
 
 
-def serialize_chronicle_input_resolution(resolution: Dict[str, object]) -> Dict[str, object]:
+def serialize_chronicle_input_resolution(resolution: dict[str, object]) -> dict[str, object]:
     """Serialize one Chronicle input resolution for report payloads."""
     return {
         'configured_path': str(resolution.get('configured_path') or ''),
@@ -227,12 +223,12 @@ def serialize_chronicle_input_resolution(resolution: Dict[str, object]) -> Dict[
 def _select_chronicle_input(
     *,
     configured_path: Path,
-    candidates: Iterable[Tuple[str, Path]],
-    task_prefix: Optional[str] = None,
-) -> Dict[str, object]:
+    candidates: Iterable[tuple[str, Path]],
+    task_prefix: str | None = None,
+) -> dict[str, object]:
     unique = _unique_candidates(candidates)
     signal_required = bool(task_prefix)
-    fallback_resolution: Optional[Dict[str, object]] = None
+    fallback_resolution: dict[str, object] | None = None
     for source, candidate in unique:
         if not candidate.is_file():
             continue
@@ -271,11 +267,11 @@ def _build_chronicle_resolution(
     configured_path: Path,
     path: Path,
     source: str,
-    rows: List[Dict[str, object]],
+    rows: list[dict[str, object]],
     signal_required: bool,
     signal_match_count: int,
     exists: bool,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     return {
         'configured_path': configured_path,
         'path': path,
@@ -290,9 +286,9 @@ def _build_chronicle_resolution(
 
 
 def _count_task_signal_matches(
-    rows: Iterable[Dict[str, object]],
+    rows: Iterable[dict[str, object]],
     *,
-    task_prefix: Optional[str] = None,
+    task_prefix: str | None = None,
 ) -> int:
     if not task_prefix:
         return 0
@@ -303,8 +299,8 @@ def _count_task_signal_matches(
     return matches
 
 
-def _unique_candidates(candidates: Iterable[Tuple[str, Path]]) -> List[Tuple[str, Path]]:
-    unique: List[Tuple[str, Path]] = []
+def _unique_candidates(candidates: Iterable[tuple[str, Path]]) -> list[tuple[str, Path]]:
+    unique: list[tuple[str, Path]] = []
     seen = set()
     for source, candidate in candidates:
         key = str(candidate)

@@ -9,10 +9,8 @@ Boundary: internal dependency alignment only; package-version and build-manifest
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Optional
 
 from di_effect_stdlib.packaging.requirements import parse_requirement_name
 from di_effect_tooling.repo.package.inventory.records import PackageRecord
@@ -30,8 +28,8 @@ def collect_internal_dependency_release_version_alignment_issues(
     root: Path,
     *,
     expected_version: str,
-    package_records: Optional[Iterable[PackageRecord]] = None,
-) -> List[str]:
+    package_records: Iterable[PackageRecord] | None = None,
+) -> list[str]:
     """Validate tracked internal dependency floors align with one expected release version."""
     records = (
         tuple(package_records)
@@ -41,7 +39,7 @@ def collect_internal_dependency_release_version_alignment_issues(
     if not records:
         return []
 
-    issues: List[str] = []
+    issues: list[str] = []
     for package in records:
         rel_path = package.pyproject_path.relative_to(root).as_posix()
         package_name = package.name.lower()

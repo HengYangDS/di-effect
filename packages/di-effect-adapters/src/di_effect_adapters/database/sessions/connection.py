@@ -9,9 +9,8 @@ Boundary: No scope binding or session lifecycle behavior.
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Optional
-from typing import Sequence
+from collections.abc import Callable
+from collections.abc import Sequence
 
 from di_effect_adapters.database.sessions.awaitables import maybe_await
 
@@ -29,7 +28,7 @@ _RELEASE_METHOD_NAMES = ('release', 'putconn')
 
 def acquire_connection(
     pool: object,
-    acquire: Optional[Callable[[object], object]],
+    acquire: Callable[[object], object] | None,
 ) -> object:
     """Acquire a connection from a pool or compatible factory."""
     if acquire is not None:
@@ -43,7 +42,7 @@ def acquire_connection(
 def release_connection(
     pool: object,
     connection: object,
-    release: Optional[Callable[[object, object], object]],
+    release: Callable[[object, object], object] | None,
 ) -> None:
     """Release a connection back to the pool when possible."""
     if release is not None:
@@ -60,7 +59,7 @@ def release_connection(
 
 async def acquire_connection_async(
     pool: object,
-    acquire: Optional[Callable[[object], object]],
+    acquire: Callable[[object], object] | None,
 ) -> object:
     """Acquire a connection from a pool using sync or async hooks."""
     if acquire is not None:
@@ -74,7 +73,7 @@ async def acquire_connection_async(
 async def release_connection_async(
     pool: object,
     connection: object,
-    release: Optional[Callable[[object, object], object]],
+    release: Callable[[object, object], object] | None,
 ) -> None:
     """Release a connection back to a pool using sync or async hooks."""
     if release is not None:
@@ -96,7 +95,7 @@ async def release_connection_async(
 
 def _find_first_callable(
     target: object, method_names: Sequence[str]
-) -> Optional[Callable[..., object]]:
+) -> Callable[..., object] | None:
     """Return the first callable attribute matching the given names."""
     for name in method_names:
         method = getattr(target, name, None)

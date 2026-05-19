@@ -9,8 +9,6 @@ Boundary: Exception definitions only; resolution enforcement stays in injector m
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 from di_effect_core.exceptions.runtime._resource_limit import _ResourceLimitError
 
 # ============================================================================
@@ -26,7 +24,7 @@ class ResolutionDepthExceededError(_ResourceLimitError):
         depth: int,
         limit: int,
         *,
-        resolution_path: Optional[list] = None,
+        resolution_path: list | None = None,
     ) -> None:
         resolution_path = resolution_path or []
         super().__init__(

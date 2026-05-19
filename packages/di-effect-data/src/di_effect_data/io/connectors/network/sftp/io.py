@@ -9,9 +9,8 @@ Boundary: Client resolution lives in the sibling client module.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from io import BytesIO
-from typing import Mapping
-from typing import Optional
 
 from di_effect_adapters.storage.object_store import coerce_object_payload_bytes
 from di_effect_core.optional.core import require_callable
@@ -25,9 +24,9 @@ from di_effect_data.io.connectors.network.sftp.client import resolve_sftp_client
 def read_sftp_object(
     uri: str,
     *,
-    params: Optional[Mapping[str, object]] = None,
-    client: Optional[object] = None,
-    paramiko_module: Optional[object] = None,
+    params: Mapping[str, object] | None = None,
+    client: object | None = None,
+    paramiko_module: object | None = None,
 ) -> bytes:
     """Read bytes from an SFTP path."""
     sftp, path, transport = resolve_sftp_client(
@@ -54,9 +53,9 @@ def write_sftp_object(
     uri: str,
     data: object,
     *,
-    params: Optional[Mapping[str, object]] = None,
-    client: Optional[object] = None,
-    paramiko_module: Optional[object] = None,
+    params: Mapping[str, object] | None = None,
+    client: object | None = None,
+    paramiko_module: object | None = None,
 ) -> int:
     """Write bytes to an SFTP path."""
     sftp, path, transport = resolve_sftp_client(
@@ -85,7 +84,7 @@ def write_sftp_object(
 # ============================================================================
 
 
-def _close_sftp_resources(sftp: object, transport: Optional[object]) -> None:
+def _close_sftp_resources(sftp: object, transport: object | None) -> None:
     """Close SFTP client and owned transport when available."""
     closer = getattr(sftp, 'close', None)
     if callable(closer):

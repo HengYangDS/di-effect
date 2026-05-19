@@ -9,10 +9,6 @@ Boundary: reporting only; lease state mutation stays in sibling command modules.
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Optional
-from typing import Tuple
-
 from di_effect_cli.control_plane.commands.operations.observation.command import (
     resolve_agent_awareness,
 )
@@ -29,11 +25,11 @@ from di_effect_tooling.cli.reporting.structured import emit_structured_report
 def emit_coordination_action_report(
     title: str,
     *,
-    rows: List[Tuple[str, object]],
+    rows: list[tuple[str, object]],
     snapshot: object,
     agent_id: str,
     task_id: str = '',
-    details: Optional[List[str]] = None,
+    details: list[str] | None = None,
     coordination_task_ids: object = (),
     extra_context_refs: object = (),
 ) -> None:

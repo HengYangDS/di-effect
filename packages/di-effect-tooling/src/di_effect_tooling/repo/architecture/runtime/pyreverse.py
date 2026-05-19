@@ -9,11 +9,8 @@ Boundary: local subprocess execution only; terminal output belongs in CLI module
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_tooling.process.commands.discovery import require_executable
 from di_effect_tooling.repo.paths.output import ensure_output_dir
@@ -32,7 +29,7 @@ def build_pyreverse_command(
     output_dir: Path,
     project: str,
     output_format: str,
-) -> List[str]:
+) -> list[str]:
     """Build the canonical pyreverse argv."""
     return [
         executable,
@@ -53,7 +50,7 @@ def run_pyreverse(
     output_dir: Path,
     project: str,
     output_format: str,
-) -> Optional[Tuple[int, Path]]:
+) -> tuple[int, Path] | None:
     """Run pyreverse and return the exit code plus output directory."""
     executable = require_executable('pyreverse', install_hint='Install pylint first.')
     if not executable:

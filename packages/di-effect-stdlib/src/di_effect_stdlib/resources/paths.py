@@ -9,8 +9,7 @@ Boundary: Pure string shaping with no IO.
 # Imports
 # ============================================================================
 
-from typing import Iterable
-from typing import Optional
+from collections.abc import Iterable
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_stdlib.resources.model.uri import ResourceUri
@@ -33,8 +32,8 @@ DEFAULT_SQL_DIALECT = 'common'
 def build_sql_relpath(
     *,
     name: str,
-    dialect: Optional[str] = None,
-    scope: Optional[str] = None,
+    dialect: str | None = None,
+    scope: str | None = None,
     domain: Iterable[str] = (),
 ) -> str:
     """Build a SQL resource path relative to a pack root."""
@@ -49,7 +48,7 @@ def build_sql_relpath(
 def build_ddb_relpath(
     *,
     name: str,
-    scope: Optional[str] = None,
+    scope: str | None = None,
     domain: Iterable[str] = (),
 ) -> str:
     """Build a DolphinDB resource path relative to a pack root."""
@@ -64,7 +63,7 @@ def build_generic_relpath(
     *,
     resource_type: str,
     name: str,
-    scope: Optional[str] = None,
+    scope: str | None = None,
     domain: Iterable[str] = (),
 ) -> str:
     """Build a generic resource path relative to a pack root."""
@@ -105,7 +104,7 @@ def build_resource_relpath_from_uri(uri: ResourceUri) -> str:
 # ============================================================================
 
 
-def _normalize_optional(value: Optional[str], field: str) -> str:
+def _normalize_optional(value: str | None, field: str) -> str:
     if value is None:
         return ''
     return normalize_non_empty_str(value, field=field)

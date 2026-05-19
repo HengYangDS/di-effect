@@ -11,9 +11,6 @@ Boundary: import-surface analysis only; no export thresholds, git access, or rep
 
 import ast
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.repo.module_layout.context.calls import context_allowed_top_level_calls
 from di_effect_tooling.repo.module_layout.rules.ast_nodes import is_docstring
@@ -32,10 +29,10 @@ def import_block_violations(
     tree: ast.Module,
     context: str,
     *,
-    root: Optional[Path] = None,
-    path: Optional[Path] = None,
-    schema: Optional[dict] = None,
-) -> List[str]:
+    root: Path | None = None,
+    path: Path | None = None,
+    schema: dict | None = None,
+) -> list[str]:
     """Return import-block violations for one module context."""
     if context in (
         'checker_engine',
@@ -67,11 +64,11 @@ def side_effect_violations(
     root: Path,
     path: Path,
     schema: dict,
-) -> List[str]:
+) -> list[str]:
     """Return import-time side-effect violations."""
     allowed_calls = set(context_allowed_top_level_calls(schema, context))
     allowed_calls.update(path_allowed_top_level_calls(root, path, schema))
-    issues: List[str] = []
+    issues: list[str] = []
     for node in tree.body:
         if is_docstring(node):
             continue
@@ -87,9 +84,9 @@ def side_effect_violations(
     return issues
 
 
-def dead_bootstrap_binding_violations(tree: ast.Module) -> List[str]:
+def dead_bootstrap_binding_violations(tree: ast.Module) -> list[str]:
     """Return violations for unused ``bootstrap_entrypoint(...)`` root bindings."""
-    issues: List[str] = []
+    issues: list[str] = []
     for node in tree.body:
         binding_name = _entrypoint_root_bootstrap_binding_name(node)
         if binding_name is None:
@@ -108,10 +105,10 @@ def dead_bootstrap_binding_violations(tree: ast.Module) -> List[str]:
 def _allowed_top_level_call_names(
     context: str,
     *,
-    root: Optional[Path],
-    path: Optional[Path],
-    schema: Optional[dict],
-) -> Tuple[str, ...]:
+    root: Path | None,
+    path: Path | None,
+    schema: dict | None,
+) -> tuple[str, ...]:
     if schema is None:
         return ()
     allowed = set(context_allowed_top_level_calls(schema, context))
@@ -120,9 +117,9 @@ def _allowed_top_level_call_names(
     return tuple(sorted(allowed))
 
 
-def _entrypoint_root_bootstrap_binding_name(node: ast.AST) -> Optional[str]:
-    target: Optional[ast.Name] = None
-    value: Optional[ast.AST] = None
+def _entrypoint_root_bootstrap_binding_name(node: ast.AST) -> str | None:
+    target: ast.Name | None = None
+    value: ast.AST | None = None
     if isinstance(node, ast.Assign):
         if len(node.targets) != 1 or not isinstance(node.targets[0], ast.Name):
             return None
@@ -152,9 +149,9 @@ def _name_has_load_usage(tree: ast.Module, name: str) -> bool:
 def _script_import_violations(
     tree: ast.Module,
     *,
-    allowed_calls: Tuple[str, ...],
-) -> List[str]:
-    issues: List[str] = []
+    allowed_calls: tuple[str, ...],
+) -> list[str]:
+    issues: list[str] = []
     saw_import = False
     saw_non_bootstrap_gap = False
     for node in tree.body:
@@ -173,8 +170,8 @@ def _script_import_violations(
     return issues
 
 
-def _module_import_violations(tree: ast.Module) -> List[str]:
-    issues: List[str] = []
+def _module_import_violations(tree: ast.Module) -> list[str]:
+    issues: list[str] = []
     saw_non_import = False
     seen_import = False
     for node in tree.body:

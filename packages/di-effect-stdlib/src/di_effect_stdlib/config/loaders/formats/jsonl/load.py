@@ -4,13 +4,9 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Union
 from typing import cast
 
 from di_effect_stdlib.config.loaders.formats.json.parse import parse_json_document
@@ -28,11 +24,11 @@ def load_jsonl_documents(
     path: object,
     *,
     encoding: str = 'utf-8',
-    errors: Optional[str] = None,
+    errors: str | None = None,
     skip_invalid: bool = False,
     parse_json_document_fn: Callable[[str], object] = parse_json_document,
     read_lines_fn: Callable[..., object] = read_lines,
-) -> List[object]:
+) -> list[object]:
     """Load one JSONL file into a list of JSON document values."""
     return _jsonl_payloads(
         _iter_jsonl_document_rows(
@@ -47,11 +43,11 @@ def load_jsonl_mappings(
     path: object,
     *,
     encoding: str = 'utf-8',
-    errors: Optional[str] = None,
+    errors: str | None = None,
     skip_invalid: bool = False,
     parse_json_document_fn: Callable[[str], object] = parse_json_document,
     read_lines_fn: Callable[..., object] = read_lines,
-) -> List[Dict[str, object]]:
+) -> list[dict[str, object]]:
     """Load one JSONL file into a list of top-level mappings."""
     return _jsonl_payloads(
         _iter_jsonl_mapping_rows(
@@ -63,13 +59,13 @@ def load_jsonl_mappings(
 
 
 def load_optional_jsonl_mappings(
-    path: Union[str, Path],
+    path: str | Path,
     *,
     encoding: str = 'utf-8',
-    errors: Optional[str] = None,
+    errors: str | None = None,
     skip_invalid: bool = False,
-    load_jsonl_mappings_fn: Callable[..., List[Dict[str, object]]] = load_jsonl_mappings,
-) -> List[Dict[str, object]]:
+    load_jsonl_mappings_fn: Callable[..., list[dict[str, object]]] = load_jsonl_mappings,
+) -> list[dict[str, object]]:
     """Load one JSONL mapping file when present, otherwise return an empty list."""
     if not Path(path).is_file():
         return []

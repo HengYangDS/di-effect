@@ -4,11 +4,9 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Mapping
-from typing import Optional
 
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.model import (
     PreflightCacheBindingSpec,
@@ -26,10 +24,10 @@ def write_preflight_cache_hit(
     version: int,
     key: str,
     fingerprint: str = 'fresh',
-    entry_extra: Optional[Mapping[str, object]] = None,
+    entry_extra: Mapping[str, object] | None = None,
 ) -> Path:
     """Write one cache-hit fixture and return its path."""
-    entry: Dict[str, object] = {'fingerprint': fingerprint}
+    entry: dict[str, object] = {'fingerprint': fingerprint}
     entry.update(entry_extra or {})
     write_json_mapping_file(
         path,
@@ -44,7 +42,7 @@ def preflight_cache_env(
     *,
     enabled_env: str,
     path_env: str,
-) -> Dict[str, str]:
+) -> dict[str, str]:
     """Return environment variables that enable one preflight cache file."""
     return {enabled_env: '1', path_env: str(path)}
 
@@ -54,7 +52,7 @@ def preflight_cache_binding(
     cache_env_name: str = 'DI_EFFECT_DEMO_CACHE',
     cache_path_env_name: str = 'DI_EFFECT_DEMO_CACHE_PATH',
     default_cache_path: Path = Path('var/cache/demo.json'),
-    cache_version: Optional[int] = None,
+    cache_version: int | None = None,
 ) -> PreflightCacheBindingSpec:
     """Return one preflight cache binding fixture."""
     return PreflightCacheBindingSpec(

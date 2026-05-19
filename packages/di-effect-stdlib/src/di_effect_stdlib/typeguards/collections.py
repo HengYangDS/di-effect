@@ -10,11 +10,10 @@ Boundary: No parsing or conversion.
 # ============================================================================
 
 from collections.abc import Iterable
+from collections.abc import Iterable as TypingIterable
 from collections.abc import Mapping
-from typing import Iterable as TypingIterable
-from typing import Mapping as TypingMapping
-
-from typing_extensions import TypeGuard
+from collections.abc import Mapping as TypingMapping
+from typing import TypeGuard
 
 # ============================================================================
 # Public API

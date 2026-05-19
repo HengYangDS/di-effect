@@ -10,9 +10,6 @@ Boundary: Context classification only; target-set expansion stays in sibling sel
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.repo.module_layout.context.exports import context_exports_policy
 from di_effect_tooling.repo.module_layout.contract import ModuleLayoutContract
@@ -50,7 +47,7 @@ def resolve_module_layout_contract(
     root: Path,
     path: Path,
     policy: dict,
-) -> Optional[ModuleLayoutContract]:
+) -> ModuleLayoutContract | None:
     """Return the resolved local contract for one governed path."""
     context = resolve_module_layout_context(root, path, policy)
     if context == 'other':
@@ -63,19 +60,19 @@ def resolve_module_layout_exports_policy(
     path: Path,
     policy: dict,
     *,
-    context: Optional[str] = None,
+    context: str | None = None,
 ) -> str:
     """Return the active export-surface policy for one governed path."""
     resolved_context = context or resolve_module_layout_context(root, path, policy)
     return context_exports_policy(policy, resolved_context)
 
 
-def path_allowed_top_level_calls(root: Path, path: Path, policy: dict) -> Tuple[str, ...]:
+def path_allowed_top_level_calls(root: Path, path: Path, policy: dict) -> tuple[str, ...]:
     """Return path-specific top-level call exceptions."""
     rel = _relative_posix(root, path)
     if rel is None:
         return ()
-    calls: List[str] = []
+    calls: list[str] = []
     for item in _path_exception_specs(policy):
         if not matches_any_path_glob(rel, _spec_paths(item)):
             continue

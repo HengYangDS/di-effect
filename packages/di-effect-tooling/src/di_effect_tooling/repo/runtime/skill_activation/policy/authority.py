@@ -9,13 +9,9 @@ Boundary: scope-authority selection only; contract loading and manifest construc
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
-from typing import Union
 
 import di_effect_tooling.process.control_plane_authority as control_plane_authority
 from di_effect_core.result.base import Result
@@ -57,9 +53,9 @@ from di_effect_tooling.repo.runtime.skill_activation.views.projection import (
 def load_activation_control_plane_facts(
     root: Path,
     *,
-    manifest_path: Optional[Union[str, Path]] = None,
-    env: Optional[Mapping[str, str]] = None,
-) -> Dict[str, object]:
+    manifest_path: str | Path | None = None,
+    env: Mapping[str, str] | None = None,
+) -> dict[str, object]:
     """Load canonical activation summary facts from bound governance or activation manifests."""
     governance_facts = load_governance_facts_payload(root, env=env)
     if governance_facts is not None:
@@ -82,8 +78,8 @@ def resolve_activation_payload_for_scope(
     root: Path,
     *,
     paths: Sequence[object],
-    env: Optional[Mapping[str, str]] = None,
-) -> Tuple[Dict[str, object], str]:
+    env: Mapping[str, str] | None = None,
+) -> tuple[dict[str, object], str]:
     """Load activation from env when it matches the scope, otherwise recompute from paths."""
     result = resolve_activation_payload_for_scope_result(
         root,
@@ -99,8 +95,8 @@ def resolve_activation_payload_for_scope_result(
     root: Path,
     *,
     paths: Sequence[object],
-    env: Optional[Mapping[str, str]] = None,
-) -> Result[RuntimeError, Tuple[Dict[str, object], str]]:
+    env: Mapping[str, str] | None = None,
+) -> Result[RuntimeError, tuple[dict[str, object], str]]:
     """Resolve activation payload for one scope while keeping fail-closed errors in Result."""
     normalized_paths = activation_scope_paths(paths)
     authority_required = control_plane_authority.governance_facts_authority_required(env=env)
@@ -159,8 +155,8 @@ def resolve_activation_control_plane_facts_for_scope(
     root: Path,
     *,
     paths: Sequence[object],
-    env: Optional[Mapping[str, str]] = None,
-) -> Dict[str, object]:
+    env: Mapping[str, str] | None = None,
+) -> dict[str, object]:
     """Resolve canonical activation summary facts for one explicit changed scope."""
     activation_payload, activation_source = resolve_activation_payload_for_scope(
         root,
@@ -179,9 +175,9 @@ def resolve_activation_control_plane_facts_for_scope(
 
 
 def _governance_facts_activation_result(
-    governance_facts: Optional[Mapping[str, object]],
+    governance_facts: Mapping[str, object] | None,
     normalized_paths: Sequence[str],
-) -> Optional[Result[RuntimeError, Tuple[Dict[str, object], str]]]:
+) -> Result[RuntimeError, tuple[dict[str, object], str]] | None:
     if governance_facts is None or not governance_facts_match_paths(
         governance_facts,
         normalized_paths,
@@ -211,8 +207,8 @@ def _governance_facts_authority_issue(
     root: Path,
     normalized_paths: Sequence[str],
     *,
-    governance_facts: Optional[Mapping[str, object]],
-    env: Optional[Mapping[str, str]],
+    governance_facts: Mapping[str, object] | None,
+    env: Mapping[str, str] | None,
 ) -> str:
     manifest_path = resolve_governance_facts_manifest_path(root, env=env, require_file=False)
     if manifest_path is None:

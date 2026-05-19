@@ -10,8 +10,7 @@ Boundary: evidence lifecycle and suite orchestration only; CLI declaration stays
 # ============================================================================
 
 import sys
-from typing import List
-from typing import Sequence
+from collections.abc import Sequence
 
 from di_effect_tooling.evidence.assumptions import record_assumption
 from di_effect_tooling.evidence.location import validate_evidence_options
@@ -137,14 +136,14 @@ def run(args: RuntimeNamespace) -> int:
 # ============================================================================
 
 
-def _service_names(profiles: Sequence[str]) -> List[str]:
+def _service_names(profiles: Sequence[str]) -> list[str]:
     services = ['postgres', 'mysql', 'redis', 'rabbitmq', 'kafka']
     if 'heavy' in profiles:
         services.extend(['mssql', 'dolphindb'])
     return services
 
 
-def _resolve_pytest_args(args: RuntimeNamespace, evidence: EvidenceSession) -> List[str]:
+def _resolve_pytest_args(args: RuntimeNamespace, evidence: EvidenceSession) -> list[str]:
     pytest_args = list(args.pytest_args or [])
     if pytest_args:
         return pytest_args
@@ -162,7 +161,7 @@ def _build_tests_command(
     pytest_args: Sequence[str],
     *,
     tests_evidence_dir: object,
-) -> List[str]:
+) -> list[str]:
     command = build_required_command_plane_tool_command(
         'test.run',
         python_executable=sys.executable,

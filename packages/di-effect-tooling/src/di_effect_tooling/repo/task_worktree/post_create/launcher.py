@@ -12,8 +12,6 @@ Boundary: launcher discovery and process start only; command-side workspace init
 import os
 import sys
 from pathlib import Path
-from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.process.commands.discovery import find_executable
 from di_effect_tooling.process.commands.execution.run import start_detached_command
@@ -42,7 +40,7 @@ PYCHARM_LAUNCHER_CANDIDATES = (
 # ============================================================================
 
 
-def resolve_pycharm_launcher(raw_launcher: Optional[str]) -> str:
+def resolve_pycharm_launcher(raw_launcher: str | None) -> str:
     """Return one runnable PyCharm launcher token or path."""
     explicit = _resolve_launcher_token(raw_launcher)
     if explicit:
@@ -84,7 +82,7 @@ def launch_pycharm(*, launcher: str, worktree_root: Path) -> None:
 # ============================================================================
 
 
-def _resolve_launcher_token(raw_launcher: Optional[str]) -> Optional[str]:
+def _resolve_launcher_token(raw_launcher: str | None) -> str | None:
     token = str(raw_launcher or '').strip()
     if not token:
         return None
@@ -98,7 +96,7 @@ def _resolve_launcher_token(raw_launcher: Optional[str]) -> Optional[str]:
     raise RuntimeError(message)
 
 
-def _iter_windows_launcher_paths() -> Tuple[Path, ...]:
+def _iter_windows_launcher_paths() -> tuple[Path, ...]:
     if not sys.platform.startswith('win'):
         return ()
     patterns = (

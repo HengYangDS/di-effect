@@ -5,7 +5,6 @@
 # ============================================================================
 
 import ast
-from typing import List
 
 from di_effect_stdlib.io.text import read_text
 from tests._factories import repository_root
@@ -36,9 +35,9 @@ _SCAN_ROOTS = (
 # ============================================================================
 
 
-def _collect_forbidden_runtime_imports() -> List[str]:
+def _collect_forbidden_runtime_imports() -> list[str]:
     """Return production imports that still target deleted repo-runtime process facades."""
-    violations: List[str] = []
+    violations: list[str] = []
     for scan_root in _SCAN_ROOTS:
         for path in sorted(scan_root.rglob('*.py')):
             rel_path = path.relative_to(_REPO_ROOT).as_posix()

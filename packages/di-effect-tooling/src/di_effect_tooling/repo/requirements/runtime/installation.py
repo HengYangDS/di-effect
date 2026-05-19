@@ -11,12 +11,9 @@ Boundary: local subprocess execution for installers.
 
 import shlex
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from packaging.requirements import InvalidRequirement
 from packaging.requirements import Requirement
@@ -135,7 +132,7 @@ def _build_install_command(
     installer: str,
     requirements_path: Path,
     python_cmd: str,
-) -> List[str]:
+) -> list[str]:
     resolved_path = str(requirements_path)
     if installer == 'pip':
         return [
@@ -155,7 +152,7 @@ def _build_install_command(
     raise ValueError(message)
 
 
-def _build_pip_upgrade_command(python_cmd: str) -> List[str]:
+def _build_pip_upgrade_command(python_cmd: str) -> list[str]:
     version = _python_version(python_cmd)
     pip_spec = 'pip<24' if version < _PIP24_MINIMUM else 'pip'
     return [
@@ -169,7 +166,7 @@ def _build_pip_upgrade_command(python_cmd: str) -> List[str]:
     ]
 
 
-def _python_version(python_cmd: str) -> Tuple[int, int]:
+def _python_version(python_cmd: str) -> tuple[int, int]:
     if python_cmd == sys.executable:
         return sys.version_info[:2]
     result = run_command(
@@ -213,7 +210,7 @@ def _run_command_with_filtered_requirements(command: Sequence[str]) -> object:
             _remove_temp_file(filtered_path)
 
 
-def _write_marker_filtered_requirements_for_pip_command(command: Sequence[str]) -> Optional[Path]:
+def _write_marker_filtered_requirements_for_pip_command(command: Sequence[str]) -> Path | None:
     requirement_index = _pip_requirement_argument_index(command)
     if requirement_index is None:
         return None
@@ -237,8 +234,8 @@ def _write_marker_filtered_requirements_for_pip_command(command: Sequence[str]) 
         return Path(temp_file.name)
 
 
-def _marker_filtered_requirement_lines(lines: Sequence[str]) -> Tuple[Tuple[str, ...], bool]:
-    kept: List[str] = []
+def _marker_filtered_requirement_lines(lines: Sequence[str]) -> tuple[tuple[str, ...], bool]:
+    kept: list[str] = []
     changed = False
     for raw_line in lines:
         line = raw_line.strip()
@@ -263,7 +260,7 @@ def _requirement_marker_matches(line: str) -> bool:
     return bool(requirement.marker.evaluate())
 
 
-def _pip_requirement_argument_index(command: Sequence[str]) -> Optional[int]:
+def _pip_requirement_argument_index(command: Sequence[str]) -> int | None:
     if len(command) < _PIP_INSTALL_COMMAND_PREFIX_LENGTH or tuple(
         command[1:_PIP_INSTALL_COMMAND_PREFIX_LENGTH]
     ) != ('-m', 'pip', 'install'):

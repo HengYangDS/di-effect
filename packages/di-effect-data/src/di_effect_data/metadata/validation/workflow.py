@@ -9,8 +9,7 @@ Boundary: Orchestration only; value-type validation lives in sibling modules.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 from typing import cast
 
 from di_effect_core.diagnostics.validation import issue
@@ -30,13 +29,13 @@ from di_effect_data.metadata.validation.types import validate_value_type
 
 
 def validate_metadata(  # noqa: C901
-    metadata: Optional[Mapping[object, object]],
+    metadata: Mapping[object, object] | None,
     *,
-    registry: Optional[MetadataRegistry] = None,
+    registry: MetadataRegistry | None = None,
     strict: bool = False,
-    scope: Optional[str] = None,
-    profile: Optional[str] = None,
-    policy_engine: Optional[PolicyEngine] = None,
+    scope: str | None = None,
+    profile: str | None = None,
+    policy_engine: PolicyEngine | None = None,
 ) -> list:
     """Validate metadata keys, value types, profile requirements, and policy rules."""
     issues = []
@@ -134,7 +133,7 @@ def _validate_required_keys(
     registry: MetadataRegistry,
     profile: str,
     strict: bool,
-    scope: Optional[str],
+    scope: str | None,
 ) -> list:
     issues = []
     selected = registry.get_profile(profile)

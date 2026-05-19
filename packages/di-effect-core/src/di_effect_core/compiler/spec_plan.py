@@ -9,9 +9,9 @@ Boundary: No execution logic.
 # Imports
 # ============================================================================
 
+from typing import Protocol
 from typing import TypeVar
 
-from typing_extensions import Protocol
 from typing_extensions import runtime_checkable
 
 # ============================================================================
@@ -47,7 +47,7 @@ class PlanRunner(Protocol[PlanT_contra, ResultT_co]):
         """Run a plan and return the result."""
 
 
-def compile_spec(
+def compile_spec[SpecT, PlanT](
     spec: SpecT,
     compiler: 'SpecCompiler',
     **kwargs: object,
@@ -56,7 +56,7 @@ def compile_spec(
     return compiler.compile_spec(spec, **kwargs)
 
 
-def run_plan(
+def run_plan[PlanT, ResultT](
     plan: PlanT,
     runner: 'PlanRunner',
     **kwargs: object,

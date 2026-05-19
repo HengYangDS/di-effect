@@ -6,7 +6,6 @@
 
 import tempfile
 from pathlib import Path
-from typing import Dict
 
 from di_effect_data.io.runtime.execution.pipeline import run_pipeline_with_io
 from di_effect_data.pipeline.plan.render import export_mermaid
@@ -22,7 +21,7 @@ from examples.solutions.data_platform._shared._artifact_io import write_csv
 # ============================================================================
 
 
-def _run_multi_sink_etl() -> Dict[str, object]:
+def _run_multi_sink_etl() -> dict[str, object]:
     """Run multi sink etl."""
     with tempfile.TemporaryDirectory() as tmpdir:
         base_dir = Path(tmpdir)
@@ -55,7 +54,7 @@ def _run_multi_sink_etl() -> Dict[str, object]:
         }
 
 
-def _build_multi_sink_payload() -> Dict[str, object]:
+def _build_multi_sink_payload() -> dict[str, object]:
     """Build multi sink payload."""
     payload = _run_multi_sink_etl()
     payload['steps'] = (

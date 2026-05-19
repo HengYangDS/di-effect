@@ -9,9 +9,7 @@ Boundary: Session protocol and factory selection live in sibling modules.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Union
+from collections.abc import Mapping
 
 from di_effect_adapters.database.dolphindb.config.connection.endpoint import DdbEndpoint
 from di_effect_adapters.database.dolphindb.config.connection.profile import DdbConnectionConfig
@@ -31,12 +29,12 @@ class DolphinDbSession:
 
     def __init__(
         self,
-        config: Union[DdbConnectionConfig, DdbEndpoint, str],
-        user: Optional[str] = None,
-        password: Optional[str] = None,
+        config: DdbConnectionConfig | DdbEndpoint | str,
+        user: str | None = None,
+        password: str | None = None,
         *,
-        session: Optional[object] = None,
-        module: Optional[object] = None,
+        session: object | None = None,
+        module: object | None = None,
     ) -> None:
         """Initialize a DolphinDB session wrapper."""
         self._config = resolve_ddb_connection_config(config, user=user, password=password)
@@ -50,7 +48,7 @@ class DolphinDbSession:
     def run_script(
         self,
         script_path: str,
-        params: Optional[Mapping[str, object]] = None,
+        params: Mapping[str, object] | None = None,
     ) -> object:
         """Run a script file on the session."""
         return run_dolphindb_script(self.session, script_path, params=params)
@@ -58,7 +56,7 @@ class DolphinDbSession:
     def run_inline(
         self,
         script: str,
-        params: Optional[Mapping[str, object]] = None,
+        params: Mapping[str, object] | None = None,
     ) -> object:
         """Run inline DolphinDB script text."""
         run_inline = resolve_run_inline(self.session)

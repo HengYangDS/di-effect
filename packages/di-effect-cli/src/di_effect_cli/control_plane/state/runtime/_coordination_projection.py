@@ -9,11 +9,6 @@ Boundary: Pure projection logic only; callers own runtime persistence and event 
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
-
 from di_effect_cli.control_plane.state.runtime._coordination_support import (
     _RECLAIMABLE_CLAIM_STATES,
 )
@@ -119,10 +114,10 @@ _LIFECYCLE_EVENT_INT_PROJECTION_FIELDS = tuple(
 
 
 def _copy_runtime_timestamp_flags(
-    payload: Dict[str, object],
-    record: Dict[str, object],
+    payload: dict[str, object],
+    record: dict[str, object],
     *,
-    field_pairs: Tuple[Tuple[str, str], ...],
+    field_pairs: tuple[tuple[str, str], ...],
 ) -> None:
     for timestamp_field, flag_field in field_pairs:
         timestamp_value = text_token(record.get(timestamp_field))
@@ -133,8 +128,8 @@ def _copy_runtime_timestamp_flags(
 
 
 def _project_taskless_scope_fields(
-    payload: Dict[str, object],
-    record: Dict[str, object],
+    payload: dict[str, object],
+    record: dict[str, object],
 ) -> None:
     if sorted_list_tokens(payload.get('task_ids')):
         return
@@ -147,25 +142,25 @@ def _project_taskless_scope_fields(
 
 
 def _reset_projection_fields(
-    payload: Dict[str, object],
+    payload: dict[str, object],
     *,
-    field_names: Tuple[str, ...],
-) -> Dict[str, object]:
+    field_names: tuple[str, ...],
+) -> dict[str, object]:
     for field_name in field_names:
         payload.pop(field_name, None)
     return payload
 
 
 def _claim_owner_runtime_view(
-    agents: Dict[str, object],
+    agents: dict[str, object],
     *,
     claimed_by_agent_id: str,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     agent_view = agents.get(claimed_by_agent_id)
     return mapping_or_empty(agent_view)
 
 
-def _claim_owner_heartbeat_state(agent_view: Dict[str, object]) -> str:
+def _claim_owner_heartbeat_state(agent_view: dict[str, object]) -> str:
     if not bool(agent_view.get('heartbeat_present')):
         return 'missing'
     if bool(agent_view.get('stale')):
@@ -182,15 +177,15 @@ def _claim_state_from_heartbeat_state(heartbeat_state: str) -> str:
 
 
 def _claim_runtime_status(
-    action: Dict[str, object],
+    action: dict[str, object],
     *,
-    agents: Dict[str, object],
-    tasks: Dict[str, object],
-    activity_index: Dict[str, object],
+    agents: dict[str, object],
+    tasks: dict[str, object],
+    activity_index: dict[str, object],
     claimed_by_agent_id: str,
     observed_now_ts: str,
-    coordination_policy: Dict[str, int],
-) -> Dict[str, str]:
+    coordination_policy: dict[str, int],
+) -> dict[str, str]:
     claimed_ts = text_token(action.get('claimed_ts'))
     heartbeat_state = _claim_owner_heartbeat_state(
         _claim_owner_runtime_view(
@@ -225,13 +220,13 @@ def _claim_runtime_status(
 
 
 def _project_claim_progress_fields(
-    payload: Dict[str, object],
+    payload: dict[str, object],
     *,
     claim_state: str,
     claimed_ts: str,
     latest_owner_activity_ts: str,
     observed_now_ts: str,
-    coordination_policy: Dict[str, int],
+    coordination_policy: dict[str, int],
 ) -> None:
     timeout_seconds = coordination_policy['claim_progress_timeout_seconds']
     payload['claim_progress_timeout_seconds'] = timeout_seconds
@@ -258,7 +253,7 @@ def _project_claim_progress_fields(
 
 
 def _project_claim_takeover_fields(
-    payload: Dict[str, object],
+    payload: dict[str, object],
     *,
     claim_state: str,
     existing_reclaimable_observed_ts: str,
@@ -276,10 +271,10 @@ def _project_claim_takeover_fields(
     payload['claim_takeover_requires_force'] = True
 
 
-def _lifecycle_scope_fields(record: Dict[str, object]) -> Dict[str, object]:
+def _lifecycle_scope_fields(record: dict[str, object]) -> dict[str, object]:
     task_ids = sorted_list_tokens(record.get('task_ids'))
     if task_ids:
-        payload: Dict[str, object] = {'task_id': task_ids[0]}
+        payload: dict[str, object] = {'task_id': task_ids[0]}
         if len(task_ids) > 1:
             payload['related_task_ids'] = task_ids[1:]
         return payload
@@ -293,11 +288,11 @@ def _lifecycle_scope_fields(record: Dict[str, object]) -> Dict[str, object]:
     return payload
 
 
-def _lifecycle_optional_text_fields(record: Dict[str, object]) -> Dict[str, object]:
+def _lifecycle_optional_text_fields(record: dict[str, object]) -> dict[str, object]:
     return project_mapping(record, _LIFECYCLE_EVENT_TEXT_PROJECTION_FIELDS, omit_empty=True)
 
 
-def _lifecycle_optional_true_fields(record: Dict[str, object]) -> Dict[str, object]:
+def _lifecycle_optional_true_fields(record: dict[str, object]) -> dict[str, object]:
     return {
         field_name: True
         for field_name in _LIFECYCLE_EVENT_TRUE_FIELDS
@@ -305,14 +300,14 @@ def _lifecycle_optional_true_fields(record: Dict[str, object]) -> Dict[str, obje
     }
 
 
-def _lifecycle_optional_int_fields(record: Dict[str, object]) -> Dict[str, object]:
+def _lifecycle_optional_int_fields(record: dict[str, object]) -> dict[str, object]:
     return project_mapping(record, _LIFECYCLE_EVENT_INT_PROJECTION_FIELDS, omit_empty=True)
 
 
 def _lifecycle_event_type_fields(
     event_type: str,
-    record: Dict[str, object],
-) -> Dict[str, object]:
+    record: dict[str, object],
+) -> dict[str, object]:
     field_name = _LIFECYCLE_EVENT_TYPE_FIELDS.get(event_type, '')
     if not field_name:
         return {}
@@ -323,9 +318,9 @@ def _lifecycle_event_type_fields(
 
 
 def _enriched_action_payload(
-    action: Dict[str, object],
-    record: Dict[str, object],
-) -> Dict[str, object]:
+    action: dict[str, object],
+    record: dict[str, object],
+) -> dict[str, object]:
     payload = dict(action)
     payload['coordination_key'] = text_token(record.get('key'))
     payload['coordination_cycle'] = positive_int_token(record.get('cycle'))
@@ -340,12 +335,12 @@ def _enriched_action_payload(
 
 
 def _enriched_escalation_timing_payload(
-    action: Dict[str, object],
+    action: dict[str, object],
     *,
-    record: Dict[str, object],
+    record: dict[str, object],
     observed_now_ts: str,
-    coordination_policy: Dict[str, int],
-) -> Dict[str, object]:
+    coordination_policy: dict[str, int],
+) -> dict[str, object]:
     payload = _reset_projection_fields(
         dict(action),
         field_names=_ESCALATION_TIMING_FIELDS,
@@ -371,14 +366,14 @@ def _enriched_escalation_timing_payload(
 
 
 def _enriched_claim_state_payload(
-    action: Dict[str, object],
+    action: dict[str, object],
     *,
-    agents: Dict[str, object],
-    tasks: Dict[str, object],
-    activity_index: Dict[str, object],
+    agents: dict[str, object],
+    tasks: dict[str, object],
+    activity_index: dict[str, object],
     observed_now_ts: str,
-    coordination_policy: Dict[str, int],
-) -> Dict[str, object]:
+    coordination_policy: dict[str, int],
+) -> dict[str, object]:
     payload = dict(action)
     existing_reclaimable_observed_ts = str(
         payload.get('claim_reclaimable_observed_ts') or ''
@@ -419,7 +414,7 @@ def _enriched_claim_state_payload(
     return payload
 
 
-def _coordination_action_claim_sort_rank(action: Dict[str, object]) -> int:
+def _coordination_action_claim_sort_rank(action: dict[str, object]) -> int:
     if _coordination_action_reclaimable_now(action):
         return 0
     if not bool(action.get('claimed')):
@@ -428,9 +423,9 @@ def _coordination_action_claim_sort_rank(action: Dict[str, object]) -> int:
 
 
 def _runtime_peer_claim_owner(
-    action: Dict[str, object],
+    action: dict[str, object],
     *,
-    record: Optional[Dict[str, object]],
+    record: dict[str, object] | None,
     actor_agent_id: str,
 ) -> str:
     active_record = record if isinstance(record, dict) and bool(record.get('active')) else {}
@@ -444,11 +439,11 @@ def _runtime_peer_claim_owner(
 
 
 def _reset_claim_runtime_status(
-    record: Dict[str, object],
+    record: dict[str, object],
     *,
     claimed_ts: str,
-    coordination_policy: Dict[str, int],
-) -> Dict[str, object]:
+    coordination_policy: dict[str, int],
+) -> dict[str, object]:
     """Reset persisted owner-health metadata after one claim owner change."""
     payload = dict(record)
     timeout_seconds = coordination_policy['claim_progress_timeout_seconds']
@@ -469,13 +464,13 @@ def _reset_claim_runtime_status(
 
 
 def _claim_owner_stuck(
-    action: Dict[str, object],
+    action: dict[str, object],
     *,
-    tasks: Dict[str, object],
-    activity_index: Dict[str, object],
+    tasks: dict[str, object],
+    activity_index: dict[str, object],
     claimed_by_agent_id: str,
     observed_now_ts: str,
-    coordination_policy: Dict[str, int],
+    coordination_policy: dict[str, int],
     latest_owner_activity_ts: str = '',
 ) -> bool:
     claimed_ts = str(action.get('claimed_ts') or '').strip()
@@ -496,10 +491,10 @@ def _claim_owner_stuck(
 
 
 def _claim_owner_activity_ts(
-    action: Dict[str, object],
+    action: dict[str, object],
     *,
-    tasks: Dict[str, object],
-    activity_index: Dict[str, object],
+    tasks: dict[str, object],
+    activity_index: dict[str, object],
     claimed_by_agent_id: str,
     claimed_ts: str,
 ) -> str:
@@ -525,10 +520,10 @@ def _claim_owner_activity_ts(
 
 
 def _coordination_scope_overlaps(
-    action: Dict[str, object],
+    action: dict[str, object],
     *,
-    activity: Dict[str, object],
-    tasks: Dict[str, object],
+    activity: dict[str, object],
+    tasks: dict[str, object],
 ) -> bool:
     action_task_ids = set(sorted_list_tokens(action.get('task_ids')))
     activity_task_ids = set(sorted_list_tokens(activity.get('task_ids')))
@@ -555,12 +550,12 @@ def _coordination_scope_overlaps(
 
 
 def _coordination_lifecycle_events(
-    current_state: Dict[str, object],
-    next_state: Dict[str, object],
-) -> List[Dict[str, object]]:
+    current_state: dict[str, object],
+    next_state: dict[str, object],
+) -> list[dict[str, object]]:
     current_actions = mapping_or_empty(current_state.get('actions'))
     next_actions = mapping_or_empty(next_state.get('actions'))
-    events: List[Dict[str, object]] = []
+    events: list[dict[str, object]] = []
     for key, raw_next_record in next_actions.items():
         next_record = mapping_or_empty(raw_next_record)
         previous_record = mapping_or_empty(current_actions.get(key))
@@ -584,8 +579,8 @@ def _coordination_lifecycle_events(
 
 
 def _reclaimable_lifecycle_event_required(
-    previous_record: Dict[str, object],
-    next_record: Dict[str, object],
+    previous_record: dict[str, object],
+    next_record: dict[str, object],
 ) -> bool:
     if not bool(previous_record.get('claimed_reclaimable')):
         return True
@@ -593,8 +588,8 @@ def _reclaimable_lifecycle_event_required(
 
 
 def _same_reclaimable_claim(
-    previous_record: Dict[str, object],
-    next_record: Dict[str, object],
+    previous_record: dict[str, object],
+    next_record: dict[str, object],
 ) -> bool:
     return text_token(previous_record.get('claimed_by_agent_id')) == text_token(
         next_record.get('claimed_by_agent_id')
@@ -603,9 +598,9 @@ def _same_reclaimable_claim(
 
 def _coordination_lifecycle_event(
     event_type: str,
-    record: Dict[str, object],
-) -> Dict[str, object]:
-    event: Dict[str, object] = {
+    record: dict[str, object],
+) -> dict[str, object]:
+    event: dict[str, object] = {
         'type': event_type,
         'agent': 'coordination-runtime',
         'actor': {

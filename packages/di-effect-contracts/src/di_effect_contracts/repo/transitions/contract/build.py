@@ -9,8 +9,6 @@ Boundary: construction only; normalization and aggregation live in sibling modul
 # Imports
 # ============================================================================
 
-from typing import Dict
-
 from .normalization import normalize_transition_contract_patch
 from .normalization import normalize_transition_contract_tokens
 
@@ -35,7 +33,7 @@ def build_transition_contract(  # noqa: PLR0913
     compaction_required: object = None,
     verbs: object = None,
     inscription_refs: object = None,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return one compact normalized governed transition contract row."""
     payload = normalize_transition_contract_patch(
         {

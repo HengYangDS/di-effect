@@ -9,12 +9,9 @@ Boundary: fingerprint input resolution only; identifier review validation stays 
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 import di_effect_tooling.repo.policy.checks.governance.semantic_identifier_review.policy.loading as review_policy
 import di_effect_tooling.repo.policy.checks.governance.semantic_identifier_review.runtime.structured_keys as structured_key_runtime
@@ -47,11 +44,11 @@ def compute_semantic_identifier_review_fingerprint(
     root: Path,
     *,
     changed_only: bool = False,
-    base: Optional[str] = None,
-    head: Optional[str] = None,
+    base: str | None = None,
+    head: str | None = None,
     paths: Sequence[str] = (),
-    policy_view: Optional[SemanticIdentifierReviewPolicy] = None,
-) -> Optional[str]:
+    policy_view: SemanticIdentifierReviewPolicy | None = None,
+) -> str | None:
     """Compute the full-scope semantic identifier review cache fingerprint."""
     if changed_only or base or head or paths:
         return None
@@ -72,8 +69,8 @@ def compute_semantic_identifier_review_fingerprint(
 def _iter_default_targets(
     root: Path,
     policy_view: SemanticIdentifierReviewPolicy,
-) -> Tuple[str, ...]:
-    collected: List[str] = []
+) -> tuple[str, ...]:
+    collected: list[str] = []
     for rel_root in policy_view.all_scan_python_roots:
         scan_root = root / rel_root
         if not scan_root.exists():
@@ -106,7 +103,7 @@ def _normalize_path(path: str) -> str:
 def _semantic_identifier_review_fingerprint_paths(
     root: Path,
     targets: Iterable[str],
-) -> Tuple[Path, ...]:
+) -> tuple[Path, ...]:
     policy_file = getattr(review_policy, '__file__', None)
     structured_key_file = getattr(structured_key_runtime, '__file__', None)
     return existing_files(

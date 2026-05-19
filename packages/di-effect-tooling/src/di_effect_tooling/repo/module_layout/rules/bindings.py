@@ -10,8 +10,6 @@ Boundary: export-binding inspection only; no definition ordering, bootstrap, or 
 # ============================================================================
 
 import ast
-from typing import List
-from typing import Optional
 
 from di_effect_tooling.repo.python_ast.resolution.literals import string_literal_value
 
@@ -20,9 +18,9 @@ from di_effect_tooling.repo.python_ast.resolution.literals import string_literal
 # ============================================================================
 
 
-def all_assign_lines(tree: ast.Module) -> List[int]:
+def all_assign_lines(tree: ast.Module) -> list[int]:
     """Return top-level ``__all__`` assignment line numbers."""
-    lines: List[int] = []
+    lines: list[int] = []
     for node in tree.body:
         if isinstance(node, ast.Assign):
             for target in node.targets:
@@ -37,7 +35,7 @@ def all_assign_lines(tree: ast.Module) -> List[int]:
     return lines
 
 
-def all_assign_line(tree: ast.Module) -> Optional[int]:
+def all_assign_line(tree: ast.Module) -> int | None:
     """Return the first top-level ``__all__`` assignment line."""
     lines = all_assign_lines(tree)
     return min(lines) if lines else None
@@ -58,7 +56,7 @@ def is_all_assign(node: ast.AST) -> bool:
     return False
 
 
-def all_entries(tree: ast.Module) -> Optional[List[str]]:
+def all_entries(tree: ast.Module) -> list[str] | None:
     """Return literal ``__all__`` entries when available."""
     for node in tree.body:
         if not is_all_assign(node):
@@ -66,7 +64,7 @@ def all_entries(tree: ast.Module) -> Optional[List[str]]:
         value = getattr(node, 'value', None)
         if not isinstance(value, (ast.List, ast.Tuple)):
             return None
-        entries: List[str] = []
+        entries: list[str] = []
         for elt in value.elts:
             entry = string_literal_value(elt)
             if entry is None:

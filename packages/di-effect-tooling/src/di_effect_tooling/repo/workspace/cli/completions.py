@@ -18,9 +18,6 @@ from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import as_completed
 from contextlib import redirect_stdout
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
@@ -124,12 +121,12 @@ PATHS_ARGUMENT = typer.Argument(
 def run(
     ctx: typer.Context,
     output_dir: str = OUTPUT_DIR_OPTION,
-    shells: Optional[List[str]] = SHELLS_OPTION,
+    shells: list[str] | None = SHELLS_OPTION,
     check: bool = CHECK_OPTION,
-    jobs: Optional[int] = JOBS_OPTION,
-    paths: List[Path] = PATHS_ARGUMENT,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    jobs: int | None = JOBS_OPTION,
+    paths: list[Path] = PATHS_ARGUMENT,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Generate or check shell completion artifacts."""
@@ -141,9 +138,9 @@ def run(
 # ============================================================================
 
 
-def normalize_targets(root: Path, paths: List[Path]) -> Tuple[List[Tuple[str, bool]], bool]:
+def normalize_targets(root: Path, paths: list[Path]) -> tuple[list[tuple[str, bool]], bool]:
     """Normalize explicit completion source targets."""
-    targets: List[Tuple[str, bool]] = []
+    targets: list[tuple[str, bool]] = []
     include_cli_package = False
     for raw in paths:
         path = raw if raw.is_absolute() else (root / raw).resolve()
@@ -170,10 +167,10 @@ def normalize_targets(root: Path, paths: List[Path]) -> Tuple[List[Tuple[str, bo
 def _run_generation(
     *,
     output_dir: str,
-    shells: Optional[List[str]] = None,
+    shells: list[str] | None = None,
     check: bool = False,
-    jobs: Optional[int] = None,
-    paths: Optional[List[Path]] = None,
+    jobs: int | None = None,
+    paths: list[Path] | None = None,
 ) -> int:
     return _run(
         RuntimeNamespace(
@@ -214,10 +211,10 @@ def _run(args: object) -> int:
     return 0
 
 
-def _normalize_shells(values: Optional[List[str]]) -> List[str]:
+def _normalize_shells(values: list[str] | None) -> list[str]:
     if not values:
         return list(CANONICAL_COMPLETION_SHELLS)
-    tokens: List[str] = []
+    tokens: list[str] = []
     for raw in values:
         if not raw:
             continue
@@ -225,7 +222,7 @@ def _normalize_shells(values: Optional[List[str]]) -> List[str]:
     return sorted(set(tokens))
 
 
-def _resolve_shells(values: Optional[List[str]]) -> Tuple[Optional[List[str]], int]:
+def _resolve_shells(values: list[str] | None) -> tuple[list[str] | None, int]:
     explicit = values is not None
     shells = _normalize_shells(values)
     invalid = [shell for shell in shells if shell not in SHELL_SUFFIXES]
@@ -264,7 +261,7 @@ def _shell_command_ok(command: str) -> bool:
     return command_ok(result)
 
 
-def _resolve_jobs(entry_count: int, requested: Optional[int]) -> int:
+def _resolve_jobs(entry_count: int, requested: int | None) -> int:
     if entry_count <= 1:
         return 1
     value = requested
@@ -280,14 +277,14 @@ def _resolve_jobs(entry_count: int, requested: Optional[int]) -> int:
     return min(max(int(value), 1), entry_count)
 
 
-def _build_completion_entries(root: Path, paths: List[Path]) -> List[CliEntry]:
+def _build_completion_entries(root: Path, paths: list[Path]) -> list[CliEntry]:
     entries = build_cli_inventory(root)
     if not paths:
         return _root_completion_entries(entries)
     targets, include_cli_package = normalize_targets(root, paths)
     if not targets and not include_cli_package:
         return entries
-    filtered: List[CliEntry] = []
+    filtered: list[CliEntry] = []
     for entry in entries:
         if entry.source == 'di_effect_cli.doctor':
             if include_cli_package:
@@ -303,7 +300,7 @@ def _build_completion_entries(root: Path, paths: List[Path]) -> List[CliEntry]:
     return filtered
 
 
-def _root_completion_entries(entries: List[CliEntry]) -> List[CliEntry]:
+def _root_completion_entries(entries: list[CliEntry]) -> list[CliEntry]:
     for entry in entries:
         if (
             entry.source == ROOT_COMPLETION_ENTRY.source
@@ -382,11 +379,11 @@ def _collect_entry_pending(
     root: Path,
     entry: CliEntry,
     prog_name: str,
-    shells: List[str],
+    shells: list[str],
     output_root: Path,
-) -> Tuple[List[Tuple[Path, str]], List[str]]:
-    pending: List[Tuple[Path, str]] = []
-    errors: List[str] = []
+) -> tuple[list[tuple[Path, str]], list[str]]:
+    pending: list[tuple[Path, str]] = []
+    errors: list[str] = []
     try:
         app_obj = _load_app(root, entry.command, entry.source)
     except (AttributeError, ImportError, OSError, TypeError, ValueError) as exc:
@@ -405,15 +402,15 @@ def _collect_entry_pending(
 
 def _collect_completions(
     root: Path,
-    entries: List[CliEntry],
-    shells: List[str],
+    entries: list[CliEntry],
+    shells: list[str],
     output_root: Path,
     jobs: int,
-) -> Tuple[List[Tuple[Path, str]], List[str]]:
-    pending: List[Tuple[Path, str]] = []
-    errors: List[str] = []
+) -> tuple[list[tuple[Path, str]], list[str]]:
+    pending: list[tuple[Path, str]] = []
+    errors: list[str] = []
     seen_prog_names = set()
-    work: List[Tuple[CliEntry, str]] = []
+    work: list[tuple[CliEntry, str]] = []
     for entry in entries:
         if entry.source != 'di_effect_cli.doctor':
             source_path = root / entry.source
@@ -432,7 +429,7 @@ def _collect_completions(
             pending.extend(entry_pending)
             errors.extend(entry_errors)
         return pending, errors
-    results: List[Tuple[int, List[Tuple[Path, str]], List[str]]] = []
+    results: list[tuple[int, list[tuple[Path, str]], list[str]]] = []
     with ThreadPoolExecutor(max_workers=jobs) as executor:
         future_map = {
             executor.submit(
@@ -461,7 +458,7 @@ def _collect_completions(
     return pending, errors
 
 
-def _check_pending(pending: List[Tuple[Path, str]], output_root: Path) -> int:
+def _check_pending(pending: list[tuple[Path, str]], output_root: Path) -> int:
     out_of_date = []
     expected_paths = {path.resolve() for path, _ in pending}
     for path, content in pending:
@@ -481,7 +478,7 @@ def _check_pending(pending: List[Tuple[Path, str]], output_root: Path) -> int:
     return 0
 
 
-def _write_pending(pending: List[Tuple[Path, str]], output_root: Path) -> None:
+def _write_pending(pending: list[tuple[Path, str]], output_root: Path) -> None:
     expected_paths = {path.resolve() for path, _ in pending}
     for path, content in pending:
         write_text(path, content, encoding='utf-8', newline='\n', ensure_parent=True)
@@ -491,7 +488,7 @@ def _write_pending(pending: List[Tuple[Path, str]], output_root: Path) -> None:
     emit_line(f'Wrote {len(pending)} completion script(s) to {output_root}')
 
 
-def _stale_completion_paths(output_root: Path, expected_paths: set) -> List[Path]:
+def _stale_completion_paths(output_root: Path, expected_paths: set) -> list[Path]:
     if not output_root.exists():
         return []
     stale = []

@@ -9,8 +9,7 @@ Boundary: Assertion helpers only; plugin runtime behavior lives elsewhere.
 # Imports
 # ============================================================================
 
-from typing import Iterable
-from typing import Optional
+from collections.abc import Iterable
 
 from di_effect_core.events.constants import EVENT_SCHEMA_VERSION
 from di_effect_core.optional.core import require_callable
@@ -24,8 +23,8 @@ from di_effect_observability.plugins.manifest import PluginManifest
 def assert_manifest(
     plugin: object,
     *,
-    require_capabilities: Optional[Iterable[str]] = None,
-    require_events: Optional[Iterable[str]] = None,
+    require_capabilities: Iterable[str] | None = None,
+    require_events: Iterable[str] | None = None,
 ) -> PluginManifest:
     """Assert that a plugin exposes a valid manifest."""
     message = 'plugin must expose manifest()'

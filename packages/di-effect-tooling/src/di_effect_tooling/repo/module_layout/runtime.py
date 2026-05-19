@@ -12,14 +12,11 @@ Boundary: check orchestration only; no bootstrap path setup or CLI argument wiri
 
 import multiprocessing
 import os
+from collections.abc import Callable
+from collections.abc import Sequence
 from concurrent.futures import ProcessPoolExecutor
 from multiprocessing.context import BaseContext
 from pathlib import Path
-from typing import Callable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_stdlib.config.env import get_env_bool
 from di_effect_stdlib.runtime.parallel import available_cpu_count
@@ -60,7 +57,7 @@ def emit_module_layout_issue_report(
     *,
     status: str,
     root: Path,
-    items: List[Tuple[Path, List[str]]],
+    items: list[tuple[Path, list[str]]],
     level: str = 'info',
 ) -> None:
     """Emit one human-facing module-layout issue report."""
@@ -95,16 +92,16 @@ def full_scan_allowed() -> bool:
     return get_env_bool('DI_EFFECT_MODULE_LAYOUT_FULL', default=False)
 
 
-def resolve_targets(root: Path, schema: dict) -> List[Path]:
+def resolve_targets(root: Path, schema: dict) -> list[Path]:
     """Resolve full-scan targets."""
     return iter_module_layout_target_files(root, schema)
 
 
 def resolve_explicit_target_files(
     root: Path,
-    paths: List[Path],
+    paths: list[Path],
     schema: dict,
-) -> Optional[List[Path]]:
+) -> list[Path] | None:
     """Resolve explicit file or directory arguments into governed Python files."""
     target_files = resolve_module_layout_explicit_target_files(
         root,
@@ -124,13 +121,13 @@ def resolve_target_files(
     root: Path,
     schema: dict,
     *,
-    base: Optional[str],
-    head: Optional[str],
+    base: str | None,
+    head: str | None,
     git_changed_files_fn: Callable[
-        [Path, Optional[str], Optional[str]],
-        Optional[List[str]],
+        [Path, str | None, str | None],
+        list[str] | None,
     ] = git_changed_files,
-) -> Optional[List[Path]]:
+) -> list[Path] | None:
     """Resolve changed-file target scope."""
     changed = git_changed_files_fn(root, base, head)
     if changed is None:
@@ -157,17 +154,16 @@ def resolve_target_files(
 def collect_results(
     root: Path,
     schema: dict,
-    target_files: Optional[List[Path]],
-    targets: List[Path],
+    target_files: list[Path] | None,
+    targets: list[Path],
     *,
-    check_file_fn: Callable[..., Tuple[List[str], List[str]]] = check_file,
-    merge_path_messages_fn: Optional[
-        Callable[[List[Tuple[Path, List[str]]], Path, List[str]], None]
-    ] = None,
-) -> Tuple[List[Tuple[Path, List[str]]], List[Tuple[Path, List[str]]]]:
+    check_file_fn: Callable[..., tuple[list[str], list[str]]] = check_file,
+    merge_path_messages_fn: Callable[[list[tuple[Path, list[str]]], Path, list[str]], None]
+    | None = None,
+) -> tuple[list[tuple[Path, list[str]]], list[tuple[Path, list[str]]]]:
     """Collect checker and topology results for the effective target scope."""
-    offenders: List[Tuple[Path, List[str]]] = []
-    warnings: List[Tuple[Path, List[str]]] = []
+    offenders: list[tuple[Path, list[str]]] = []
+    warnings: list[tuple[Path, list[str]]] = []
     paths = target_files if target_files is not None else targets
     existing_paths = [path for path in paths if path.exists() and path.is_file()]
     targeted = target_files is not None
@@ -206,15 +202,60 @@ def collect_results(
     return offenders, warnings
 
 
+def collect_normalization_drift(root: Path, path: Path, schema: dict) -> list[str]:
+    """Return canonical fixed-point drift reported by the module-layout normalizer."""
+    context = resolve_module_layout_context(root, path, schema)
+    if context == 'other':
+        return []
+    changed, issues = normalize_module_layout_file(
+        root,
+        path,
+        schema,
+        context,
+        apply=False,
+    )
+    if issues:
+        return [
+            f'Module-layout normalizer could not produce canonical layout: {issue}'
+            for issue in issues
+        ]
+    if not changed:
+        return []
+    return ['Module layout canonical text drift; run the module-layout normalizer with --apply']
+
+
+def merge_path_messages(
+    items: list[tuple[Path, list[str]]],
+    path: Path,
+    messages: list[str],
+) -> None:
+    """Merge messages into one path-keyed result item."""
+    for index, (existing_path, existing_messages) in enumerate(items):
+        if existing_path != path:
+            continue
+        merged = list(existing_messages)
+        for message in messages:
+            if message not in merged:
+                merged.append(message)
+        items[index] = (existing_path, merged)
+        return
+    items.append((path, list(messages)))
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
 def _collect_file_results(
     *,
     root: Path,
     schema: dict,
-    paths: List[Path],
+    paths: list[Path],
     targeted: bool,
-    offenders: List[Tuple[Path, List[str]]],
-    warnings: List[Tuple[Path, List[str]]],
-    merge_messages: Callable[[List[Tuple[Path, List[str]]], Path, List[str]], None],
+    offenders: list[tuple[Path, list[str]]],
+    warnings: list[tuple[Path, list[str]]],
+    merge_messages: Callable[[list[tuple[Path, list[str]]], Path, list[str]], None],
 ) -> None:
     workers = _module_layout_file_workers(len(paths))
     context = _fork_process_context()
@@ -252,12 +293,12 @@ def _collect_file_results_serial(
     *,
     root: Path,
     schema: dict,
-    paths: List[Path],
+    paths: list[Path],
     targeted: bool,
-    offenders: List[Tuple[Path, List[str]]],
-    warnings: List[Tuple[Path, List[str]]],
-    check_file_fn: Callable[..., Tuple[List[str], List[str]]],
-    merge_messages: Callable[[List[Tuple[Path, List[str]]], Path, List[str]], None],
+    offenders: list[tuple[Path, list[str]]],
+    warnings: list[tuple[Path, list[str]]],
+    check_file_fn: Callable[..., tuple[list[str], list[str]]],
+    merge_messages: Callable[[list[tuple[Path, list[str]]], Path, list[str]], None],
 ) -> None:
     for path in paths:
         try:
@@ -278,11 +319,11 @@ def _collect_file_results_serial(
 
 
 def _collect_file_result_chunk(
-    args: Tuple[str, dict, Tuple[str, ...], bool],
-) -> List[Tuple[str, Tuple[str, ...], Tuple[str, ...], Tuple[str, ...]]]:
+    args: tuple[str, dict, tuple[str, ...], bool],
+) -> list[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]]]:
     root_text, schema, path_texts, targeted = args
     root = Path(root_text)
-    rows: List[Tuple[str, Tuple[str, ...], Tuple[str, ...], Tuple[str, ...]]] = []
+    rows: list[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]]] = []
     for path_text in path_texts:
         path = Path(path_text)
         try:
@@ -309,7 +350,7 @@ def _module_layout_file_workers(file_count: int) -> int:
     return min(count, max(1, cpu_count // 3))
 
 
-def _env_int(name: str) -> Optional[int]:
+def _env_int(name: str) -> int | None:
     raw = os.environ.get(name)
     if not raw:
         return None
@@ -319,7 +360,7 @@ def _env_int(name: str) -> Optional[int]:
         return None
 
 
-def _chunk_paths(paths: Sequence[Path], *, chunk_count: int) -> List[List[Path]]:
+def _chunk_paths(paths: Sequence[Path], *, chunk_count: int) -> list[list[Path]]:
     if not paths:
         return []
     size = max(1, (len(paths) + max(1, chunk_count) - 1) // max(1, chunk_count))
@@ -330,50 +371,10 @@ def _open_process_pool(*, workers: int, context: BaseContext) -> ProcessPoolExec
     return ProcessPoolExecutor(max_workers=workers, mp_context=context)
 
 
-def _fork_process_context() -> Optional[BaseContext]:
+def _fork_process_context() -> BaseContext | None:
     if 'fork' not in multiprocessing.get_all_start_methods():
         return None
     return multiprocessing.get_context('fork')
-
-
-def collect_normalization_drift(root: Path, path: Path, schema: dict) -> List[str]:
-    """Return canonical fixed-point drift reported by the module-layout normalizer."""
-    context = resolve_module_layout_context(root, path, schema)
-    if context == 'other':
-        return []
-    changed, issues = normalize_module_layout_file(
-        root,
-        path,
-        schema,
-        context,
-        apply=False,
-    )
-    if issues:
-        return [
-            f'Module-layout normalizer could not produce canonical layout: {issue}'
-            for issue in issues
-        ]
-    if not changed:
-        return []
-    return ['Module layout canonical text drift; run the module-layout normalizer with --apply']
-
-
-def merge_path_messages(
-    items: List[Tuple[Path, List[str]]],
-    path: Path,
-    messages: List[str],
-) -> None:
-    """Merge messages into one path-keyed result item."""
-    for index, (existing_path, existing_messages) in enumerate(items):
-        if existing_path != path:
-            continue
-        merged = list(existing_messages)
-        for message in messages:
-            if message not in merged:
-                merged.append(message)
-        items[index] = (existing_path, merged)
-        return
-    items.append((path, list(messages)))
 
 
 # ============================================================================

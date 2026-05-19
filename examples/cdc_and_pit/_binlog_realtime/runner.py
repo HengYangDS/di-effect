@@ -7,7 +7,6 @@
 import shutil
 import tempfile
 from pathlib import Path
-from typing import Dict
 
 from di_effect_data.io.runtime.execution.pipeline import run_pipeline_with_io
 from di_effect_data.pipeline.plan.render import export_mermaid
@@ -20,7 +19,7 @@ from examples.cdc_and_pit._binlog_realtime.pipeline import build_binlog_cdc_poc
 # ============================================================================
 
 
-def run_binlog_cdc_demo() -> Dict[str, object]:
+def run_binlog_cdc_demo() -> dict[str, object]:
     """Run the binlog CDC PIT example and return key metrics."""
     return _build_binlog_cdc_payload()
 
@@ -30,7 +29,7 @@ def run_binlog_cdc_demo() -> Dict[str, object]:
 # ============================================================================
 
 
-def _run_binlog_cdc_etl() -> Dict[str, object]:
+def _run_binlog_cdc_etl() -> dict[str, object]:
     """Run binlog cdc etl."""
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)
@@ -92,7 +91,7 @@ def _run_binlog_cdc_etl() -> Dict[str, object]:
         shutil.rmtree(str(base_dir), ignore_errors=True)
 
 
-def _build_binlog_cdc_payload() -> Dict[str, object]:
+def _build_binlog_cdc_payload() -> dict[str, object]:
     """Build binlog cdc payload."""
     payload = _run_binlog_cdc_etl()
     payload['steps'] = (

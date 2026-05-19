@@ -10,7 +10,6 @@ Boundary: AST predicates for issue-outcome owner bypass only; reporting stays in
 # ============================================================================
 
 import ast
-from typing import Tuple
 
 # ============================================================================
 # Types and Constants
@@ -31,7 +30,7 @@ _ISSUE_OUTCOME_OWNER_BYPASS_OWNER_SUFFIXES = (
 # ============================================================================
 
 
-def issue_outcome_category_records(rel: str, tree: ast.AST) -> Tuple[Tuple[str, bool], ...]:
+def issue_outcome_category_records(rel: str, tree: ast.AST) -> tuple[tuple[str, bool], ...]:
     """Return issue-outcome convergence category records for one parsed module."""
     return (
         (

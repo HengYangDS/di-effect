@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
 
 from di_effect_tooling.repo.runtime.paths.root import resolve_repo_root
 
@@ -53,7 +52,7 @@ def test_mcp_configuration_schema_uses_subpackage_owners() -> None:
 
 def test_mcp_configuration_schema_imports_use_subpackage_owners() -> None:
     scan_root = _REPO_ROOT / _MCP_CONFIG_ROOT.parent
-    violations: List[str] = []
+    violations: list[str] = []
     for path in sorted(scan_root.rglob('*.py')):
         rel = path.relative_to(_REPO_ROOT).as_posix()
         text = path.read_text(encoding='utf-8')

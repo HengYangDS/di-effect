@@ -11,7 +11,6 @@ Boundary: CLI parsing, summary rendering, and delegation to integration helpers 
 
 import sys
 from pathlib import Path
-from typing import Optional
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -56,12 +55,12 @@ _PUSH_OPTION = typer.Option(
 def run(
     ctx: typer.Context,
     source_branch: str = TASK_BRANCH_ARGUMENT,
-    path: Optional[str] = INTEGRATION_WORKTREE_PATH_OPTION,
-    expected_primary_branch: Optional[str] = EXPECTED_PRIMARY_BRANCH_OPTION,
+    path: str | None = INTEGRATION_WORKTREE_PATH_OPTION,
+    expected_primary_branch: str | None = EXPECTED_PRIMARY_BRANCH_OPTION,
     promote_master: bool = _PROMOTE_MASTER_OPTION,
     push: bool = _PUSH_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Replay one task branch through the dedicated integration worktree."""

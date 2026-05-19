@@ -10,12 +10,8 @@ Boundary: normalization control only; CLI reporting and rule enforcement stay in
 # ============================================================================
 
 import ast
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text_lines
 from di_effect_tooling.git.commands.changes import git_changed_files
@@ -77,13 +73,13 @@ DEFAULT_SCHEMA_RELATIVE_PATH = Path('rules/lint/module_layout.schema.json')
 # ============================================================================
 
 
-def default_schema_path(root: Optional[Path] = None) -> Path:
+def default_schema_path(root: Path | None = None) -> Path:
     """Return the canonical module-layout schema path."""
     base = repo_root() if root is None else root
     return base / DEFAULT_SCHEMA_RELATIVE_PATH
 
 
-def load_module_layout_schema(path: Optional[Path] = None, *, root: Optional[Path] = None) -> dict:
+def load_module_layout_schema(path: Path | None = None, *, root: Path | None = None) -> dict:
     """Load the canonical module-layout schema payload."""
     schema_path = default_schema_path() if path is None else path
     display_root = root
@@ -98,9 +94,9 @@ def resolve_module_layout_targets(
     *,
     paths: Sequence[Path] = (),
     changed_only: bool,
-    base: Optional[str],
-    head: Optional[str],
-) -> List[Path]:
+    base: str | None,
+    head: str | None,
+) -> list[Path]:
     """Resolve governed module-layout targets for explicit paths or git-changed scope."""
     if paths:
         target_files = resolve_module_layout_explicit_target_files(
@@ -137,7 +133,7 @@ def normalize_module_layout_file(
     apply: bool,
     *,
     rebuild: bool = False,
-) -> Tuple[bool, List[str]]:
+) -> tuple[bool, list[str]]:
     """Normalize one governed module-layout file."""
     effective_rebuild = rebuild
     original, lines, tree, context, has_dividers = _load_normalization_inputs(
@@ -210,10 +206,10 @@ def normalize_module_layout_targets(
     *,
     apply: bool,
     rebuild: bool = False,
-) -> Tuple[List[str], Dict[str, List[str]]]:
+) -> tuple[list[str], dict[str, list[str]]]:
     """Normalize one governed target batch and return changed paths plus skipped warnings."""
-    changes: List[str] = []
-    warnings: Dict[str, List[str]] = {}
+    changes: list[str] = []
+    warnings: dict[str, list[str]] = {}
     for path in targets:
         context = resolve_module_layout_context(root, path, schema)
         if context == 'other':
@@ -239,7 +235,7 @@ def normalize_module_layout_targets(
 # ============================================================================
 
 
-def _allowed_calls(root: Path, path: Path, schema: dict, context: str) -> Tuple[str, ...]:
+def _allowed_calls(root: Path, path: Path, schema: dict, context: str) -> tuple[str, ...]:
     allowed = list(context_allowed_top_level_calls(schema, context))
     for call_name in path_allowed_top_level_calls(root, path, schema):
         if call_name not in allowed:
@@ -248,11 +244,11 @@ def _allowed_calls(root: Path, path: Path, schema: dict, context: str) -> Tuple[
 
 
 def _hoist_top_level_imports(
-    sections: List[Tuple[str, List[str]]],
-) -> List[Tuple[str, List[str]]]:
-    imports: List[str] = []
-    output: List[Tuple[str, List[str]]] = []
-    imports_index: Optional[int] = None
+    sections: list[tuple[str, list[str]]],
+) -> list[tuple[str, list[str]]]:
+    imports: list[str] = []
+    output: list[tuple[str, list[str]]] = []
+    imports_index: int | None = None
     for name, content in sections:
         if name == 'Imports':
             imports_index = len(output)
@@ -277,7 +273,7 @@ def _hoist_top_level_imports(
     return output
 
 
-def _extract_top_level_imports(lines: List[str]) -> Tuple[List[str], List[str]]:
+def _extract_top_level_imports(lines: list[str]) -> tuple[list[str], list[str]]:
     source = '\n'.join(lines) + '\n'
     try:
         tree = ast.parse(source)
@@ -296,8 +292,8 @@ def _extract_top_level_imports(lines: List[str]) -> Tuple[List[str], List[str]]:
     import_line_indexes = set()
     for start, end in import_spans:
         import_line_indexes.update(range(start, end))
-    hoisted: List[str] = []
-    remaining: List[str] = []
+    hoisted: list[str] = []
+    remaining: list[str] = []
     for index, line in enumerate(lines):
         target = hoisted if index in import_line_indexes else remaining
         target.append(line)
@@ -306,9 +302,9 @@ def _extract_top_level_imports(lines: List[str]) -> Tuple[List[str], List[str]]:
 
 def _normalized_package_boundary_text(
     path: Path,
-    tree: Optional[ast.Module],
+    tree: ast.Module | None,
     context: str,
-) -> Optional[str]:
+) -> str | None:
     _ = path
     if context != 'package_boundary' or tree is None:
         return None
@@ -326,14 +322,14 @@ def _has_package_boundary_runtime_body(tree: ast.Module) -> bool:
     return bool(body)
 
 
-def _package_boundary_docstring_value(tree: ast.Module) -> Optional[str]:
+def _package_boundary_docstring_value(tree: ast.Module) -> str | None:
     body = list(tree.body)
     if not body or not isinstance(body[0], ast.Expr):
         return None
     return string_literal_value(body[0].value)
 
 
-def _parse_tree(source: str, *, required: bool) -> Optional[ast.Module]:
+def _parse_tree(source: str, *, required: bool) -> ast.Module | None:
     if not required:
         return None
     try:
@@ -348,7 +344,7 @@ def _load_normalization_inputs(
     context: str,
     *,
     rebuild: bool,
-) -> Tuple[str, List[str], Optional[ast.Module], str, bool]:
+) -> tuple[str, list[str], ast.Module | None, str, bool]:
     original, lines = read_text_lines(path, encoding='utf-8')
     has_dividers = divider_status(lines)
     tree = _parse_tree(
@@ -368,14 +364,14 @@ def _load_normalization_inputs(
 def _resolve_partition(
     root: Path,
     path: Path,
-    lines: List[str],
-    tree: Optional[ast.Module],
+    lines: list[str],
+    tree: ast.Module | None,
     schema: dict,
     context: str,
     *,
     has_dividers: bool,
     rebuild: bool,
-) -> Optional[Tuple[List[str], List[Tuple[str, List[str]]], List[str]]]:
+) -> tuple[list[str], list[tuple[str, list[str]]], list[str]] | None:
     if rebuild:
         return _scaffold_partition(root, path, lines, tree, schema, context)
     if has_dividers:
@@ -388,11 +384,11 @@ def _resolve_partition(
 def _scaffold_partition(
     root: Path,
     path: Path,
-    lines: List[str],
-    tree: Optional[ast.Module],
+    lines: list[str],
+    tree: ast.Module | None,
     schema: dict,
     context: str,
-) -> Optional[Tuple[List[str], List[Tuple[str, List[str]]], List[str]]]:
+) -> tuple[list[str], list[tuple[str, list[str]]], list[str]] | None:
     if tree is None:
         return None
     return scaffold_sections(

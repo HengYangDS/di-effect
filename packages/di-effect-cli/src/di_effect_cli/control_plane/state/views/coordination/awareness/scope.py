@@ -9,9 +9,6 @@ Boundary: Pure projection only; no rendering beyond stable token selection.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-
 from di_effect_core.normalize.projection.mapping import mapping_list
 from di_effect_core.normalize.tokens.sequences.lists import list_tokens
 from di_effect_core.normalize.tokens.sequences.text import collect_value_tokens
@@ -23,12 +20,12 @@ from di_effect_core.normalize.tokens.text import text_token
 
 
 def observation_followup_scope(
-    agent_view: Dict[str, object],
+    agent_view: dict[str, object],
     *,
     task_id: str = '',
     extra_task_ids: object = (),
     extra_context_refs: object = (),
-) -> Dict[str, List[str]]:
+) -> dict[str, list[str]]:
     """Return the canonical observation follow-up scope for one agent view."""
     return {
         'task_ids': _observation_followup_task_ids(
@@ -49,11 +46,11 @@ def observation_followup_scope(
 
 
 def _observation_followup_task_ids(
-    agent_view: Dict[str, object],
+    agent_view: dict[str, object],
     *,
     task_id: str,
     extra_task_ids: object,
-) -> List[str]:
+) -> list[str]:
     task_token = text_token(task_id)
     sync_target_task_ids = [
         sync_task_id
@@ -73,10 +70,10 @@ def _observation_followup_task_ids(
 
 
 def _observation_followup_context_refs(
-    agent_view: Dict[str, object],
+    agent_view: dict[str, object],
     *,
     extra_context_refs: object,
-) -> List[str]:
+) -> list[str]:
     sync_target_context_refs = [
         context_ref
         for target in mapping_list(agent_view.get('sync_targets'))

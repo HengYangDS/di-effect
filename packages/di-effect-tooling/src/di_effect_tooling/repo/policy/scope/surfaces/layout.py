@@ -6,22 +6,15 @@ Boundary: path contracts only; no filesystem inspection or command execution.
 """
 
 # ============================================================================
-# Imports
-# ============================================================================
-
-from typing import FrozenSet
-from typing import Tuple
-
-# ============================================================================
 # Types and Constants
 # ============================================================================
 
-MODULE_LAYOUT_FULL_SCAN_PATHS: FrozenSet[str] = frozenset(
+MODULE_LAYOUT_FULL_SCAN_PATHS: frozenset[str] = frozenset(
     {
         'rules/lint/module_layout.schema.json',
         'packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/layout/module_layout.py',
     }
 )
-MODULE_LAYOUT_FULL_SCAN_PREFIXES: Tuple[str, ...] = (
+MODULE_LAYOUT_FULL_SCAN_PREFIXES: tuple[str, ...] = (
     'packages/di-effect-tooling/src/di_effect_tooling/repo/module_layout/',
 )

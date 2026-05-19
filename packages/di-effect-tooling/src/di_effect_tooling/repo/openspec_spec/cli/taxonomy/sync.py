@@ -9,8 +9,6 @@ Boundary: CLI option binding and host-env delegation only; update logic lives in
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -47,8 +45,8 @@ app = typer.Typer(
 @app.command()
 def run(
     ctx: typer.Context,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Sync the published OpenSpec taxonomy overview."""

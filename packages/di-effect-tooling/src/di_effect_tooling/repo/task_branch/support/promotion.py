@@ -9,10 +9,8 @@ Boundary: ref mutation only; replay and runtime concerns stay in sibling modules
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 from di_effect_tooling.git.commands.graph import git_is_ancestor
 from di_effect_tooling.process.commands.results.access import command_ok
@@ -57,7 +55,7 @@ def promote_release_branch(
     run_git_fn: RunGit,
     git_ref_exists_fn: GitRefExists,
     is_ancestor_fn: IsAncestor,
-    release_branches: Optional[Sequence[str]] = None,
+    release_branches: Sequence[str] | None = None,
 ) -> str:
     """Fast-forward the canonical release branch from the integrated primary branch."""
     release_branch = release_branch_name(release_branches=release_branches)
@@ -105,7 +103,7 @@ def materialize_branch_from_ref(
     raise RuntimeError(message)
 
 
-def release_branch_name(*, release_branches: Optional[Sequence[str]] = None) -> str:
+def release_branch_name(*, release_branches: Sequence[str] | None = None) -> str:
     """Return the canonical release branch for local promotion."""
     branches = tuple(release_branches or BRANCH_PROMOTION_RELEASE_BRANCHES)
     if not branches:
@@ -156,7 +154,7 @@ def push_updated_refs(
     )
 
 
-def rev_parse(root: Path, ref: str, *, run_git_fn: RunGit) -> Optional[str]:
+def rev_parse(root: Path, ref: str, *, run_git_fn: RunGit) -> str | None:
     """Resolve one ref to its SHA when available."""
     result = run_git_fn(
         root,
@@ -184,7 +182,7 @@ def is_ancestor(root: Path, *, older: str, newer: str, run_git_fn: RunGit) -> bo
 # ============================================================================
 
 
-def _unique_refs(refs: Sequence[str]) -> List[str]:
+def _unique_refs(refs: Sequence[str]) -> list[str]:
     seen = set()
     ordered = []
     for raw in refs:

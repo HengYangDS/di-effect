@@ -10,9 +10,6 @@ Boundary: helper-section structure only; script helper visibility lives in execu
 # ============================================================================
 
 import ast
-from typing import Dict
-from typing import List
-from typing import Tuple
 
 from di_effect_tooling.repo.module_layout.context.sections import context_helpers_private_only
 from di_effect_tooling.repo.module_layout.context.sections import helper_section_for_context
@@ -29,12 +26,12 @@ from .parsing import normalize_section_name
 
 def public_in_helpers_violations(
     tree: ast.Module,
-    lines: List[str],
+    lines: list[str],
     context: str,
     schema: dict,
     *,
     targeted: bool = False,
-) -> List[str]:
+) -> list[str]:
     """Return public-symbol violations inside helper sections."""
     if not context_helpers_private_only(schema, context):
         return []
@@ -43,7 +40,7 @@ def public_in_helpers_violations(
         return []
     order, aliases = _section_normalization_context(schema, context)
 
-    issues: List[str] = []
+    issues: list[str] = []
     for name, start, end in extract_sections(lines):
         normalized = normalize_section_name(
             name,
@@ -66,7 +63,7 @@ def public_in_helpers_violations(
     return issues
 
 
-def helper_section_name_violations(lines: List[str], context: str, schema: dict) -> List[str]:
+def helper_section_name_violations(lines: list[str], context: str, schema: dict) -> list[str]:
     """Return helper-section naming violations."""
     expected = helper_section_for_context(schema, context)
     if expected is None:
@@ -87,8 +84,8 @@ def helper_section_name_violations(lines: List[str], context: str, schema: dict)
 # ============================================================================
 
 
-def _public_definition_records(tree: ast.Module) -> List[tuple]:
-    records: List[tuple] = []
+def _public_definition_records(tree: ast.Module) -> list[tuple]:
+    records: list[tuple] = []
     for node in tree.body:
         if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             continue
@@ -98,7 +95,7 @@ def _public_definition_records(tree: ast.Module) -> List[tuple]:
     return records
 
 
-def _section_normalization_context(schema: dict, context: str) -> Tuple[List[str], Dict[str, str]]:
+def _section_normalization_context(schema: dict, context: str) -> tuple[list[str], dict[str, str]]:
     spec = context_spec(schema, context) if isinstance(schema, dict) else None
     order = list(spec.get('order', [])) if isinstance(spec, dict) else []
     aliases = schema.get('aliases', {}) if isinstance(schema, dict) else {}

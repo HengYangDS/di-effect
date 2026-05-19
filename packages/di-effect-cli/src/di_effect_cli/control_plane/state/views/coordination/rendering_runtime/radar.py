@@ -4,9 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-
 from di_effect_cli.control_plane.core.text import preview_text
 from di_effect_cli.control_plane.core.text import preview_tokens
 from di_effect_cli.control_plane.state.views.coordination.awareness.views import (
@@ -29,14 +26,14 @@ _AGENT_PREVIEW_LIMIT = 6
 
 
 def _coordination_radar_lines(
-    awareness: Dict[str, object],
+    awareness: dict[str, object],
     *,
     selected_agent_id: str,
-) -> List[str]:
+) -> list[str]:
     agent_views = normalized_agent_views(awareness)
     if not agent_views:
         return []
-    lines: List[str] = []
+    lines: list[str] = []
     for index, agent_key in enumerate(sorted(agent_views)):
         if index >= _AGENT_PREVIEW_LIMIT:
             lines.append(
@@ -53,7 +50,7 @@ def _coordination_radar_lines(
 
 def _coordination_radar_line(
     agent_key: str,
-    agent_view: Dict[str, object],
+    agent_view: dict[str, object],
     selected_agent_id: str,
 ) -> str:
     """Return one compact coordination radar line."""
@@ -62,9 +59,9 @@ def _coordination_radar_line(
     return f'{prefix}{agent_key}: {agent_key}'
 
 
-def _coordination_radar_parts(agent_view: Dict[str, object]) -> List[str]:
+def _coordination_radar_parts(agent_view: dict[str, object]) -> list[str]:
     """Return summary fragments for one coordination radar line."""
-    parts: List[str] = []
+    parts: list[str] = []
     active_task_ids = list_tokens(agent_view.get('active_task_ids'))
     coordination_task_ids = list_tokens(agent_view.get('coordination_task_ids'))
     responsible_task_ids = list_tokens(agent_view.get('responsible_task_ids'))
@@ -97,7 +94,7 @@ def _coordination_radar_parts(agent_view: Dict[str, object]) -> List[str]:
     return parts or ['no active coordination items']
 
 
-def _coordination_observation_fragment(agent_view: Dict[str, object]) -> str:
+def _coordination_observation_fragment(agent_view: dict[str, object]) -> str:
     """Return the observation fragment for one coordination radar line."""
     observation_state = str(agent_view.get('observation_state') or '').strip()
     if not observation_state or observation_state == 'current':
@@ -108,13 +105,13 @@ def _coordination_observation_fragment(agent_view: Dict[str, object]) -> str:
     return observation_state
 
 
-def _append_preview_part(parts: List[str], label: str, values: List[str]) -> None:
+def _append_preview_part(parts: list[str], label: str, values: list[str]) -> None:
     """Append one preview fragment when the token list is non-empty."""
     if values:
         parts.append(f'{label}={preview_tokens(values)}')
 
 
-def _coordination_progress_fragment(agent_view: Dict[str, object]) -> str:
+def _coordination_progress_fragment(agent_view: dict[str, object]) -> str:
     """Return one compact progress fragment for coordination radar output."""
     summary = preview_text(agent_view.get('progress_summary'), limit=52)
     progress_stale = bool(agent_view.get('progress_stale'))

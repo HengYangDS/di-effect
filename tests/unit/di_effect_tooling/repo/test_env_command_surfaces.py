@@ -6,9 +6,6 @@
 
 import os
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Tuple
 
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.repo.runtime.paths.root import resolve_repo_root
@@ -26,7 +23,7 @@ _ACTIVE_SURFACES = (
     Path('docs/_generated/quality_tooling_inventory.md'),
     Path('openspec/specs/kernel/spec.md'),
 )
-_REQUIRED_SURFACE_SNIPPETS: Dict[Path, Tuple[str, ...]] = {
+_REQUIRED_SURFACE_SNIPPETS: dict[Path, tuple[str, ...]] = {
     Path('justfile'): (
         'di-effect env doctor',
         'di-effect env apply',
@@ -74,7 +71,7 @@ _RUNTIME_HINT_FILES = (
         'packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/artifacts/root.py'
     ),
 )
-_REQUIRED_HINT_SSOT_SNIPPETS: Dict[Path, Tuple[str, ...]] = {
+_REQUIRED_HINT_SSOT_SNIPPETS: dict[Path, tuple[str, ...]] = {
     Path('packages/di-effect-tooling/src/di_effect_tooling/docs/runtime/mdformat.py'): (
         "build_command_plane_tool_text('env.apply')",
         "build_command_plane_tool_text('env.python', '--ensure')",
@@ -151,7 +148,7 @@ def test_active_bootstrap_surfaces_use_public_env_plane() -> None:
 
 
 def test_active_bootstrap_surfaces_do_not_advertise_internal_or_retired_bootstrap_forms() -> None:
-    violations: List[str] = []
+    violations: list[str] = []
     for rel_path in _ACTIVE_SURFACES:
         for line_no, line in enumerate(
             (_REPO_ROOT / rel_path).read_text(encoding='utf-8').splitlines(),
@@ -170,7 +167,7 @@ def test_runtime_hints_use_public_env_commands() -> None:
 
 
 def test_runtime_hints_do_not_import_removed_env_command_alias_layer() -> None:
-    violations: List[str] = []
+    violations: list[str] = []
     for rel_path in _RUNTIME_HINT_FILES:
         text = (_REPO_ROOT / rel_path).read_text(encoding='utf-8')
         if 'di_effect_tooling.repo.host_env.runtime.commands' in text:
@@ -220,7 +217,7 @@ def test_root_command_rejects_system_python_override_for_local_runs() -> None:
 
 
 def test_runtime_hints_do_not_leak_bootstrap_or_internal_control_commands() -> None:
-    violations: List[str] = []
+    violations: list[str] = []
     for rel_path in _RUNTIME_HINT_FILES:
         for line_no, line in enumerate(
             (_REPO_ROOT / rel_path).read_text(encoding='utf-8').splitlines(),
@@ -232,7 +229,7 @@ def test_runtime_hints_do_not_leak_bootstrap_or_internal_control_commands() -> N
 
 
 def test_env_command_kernels_do_not_declare_export_noise() -> None:
-    violations: List[str] = []
+    violations: list[str] = []
     for rel_path in _NO_EXPORT_NOISE_FILES:
         lines = (_REPO_ROOT / rel_path).read_text(encoding='utf-8').splitlines()
         for line_no, line in enumerate(lines, start=1):

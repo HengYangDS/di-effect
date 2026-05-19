@@ -9,12 +9,9 @@ Boundary: directive payload validation only; task execution and handoff writing 
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
 
 from di_effect_tooling.repo.policy.checks.surfaces.governance.directives.projections.rules import (
     collect_missing_rules_projection_issues,
@@ -92,9 +89,9 @@ _RULE_TOKENS = (
 # ============================================================================
 
 
-def build_required_autonomous_convergence_protocol() -> Dict[str, object]:
+def build_required_autonomous_convergence_protocol() -> dict[str, object]:
     """Return the minimal autonomous convergence protocol accepted by governance."""
-    payload: Dict[str, object] = dict(_REQUIRED_PROTOCOL_VALUES)
+    payload: dict[str, object] = dict(_REQUIRED_PROTOCOL_VALUES)
     for field, required_tokens in _REQUIRED_TEXT_TOKENS.items():
         payload[field] = list(required_tokens)
     for field in _REQUIRED_TRUE_FIELDS:
@@ -111,15 +108,15 @@ def collect_autonomous_convergence_protocol_issues(
     rel_path: Path,
     *,
     directive_id: object,
-    protocol: Optional[Mapping[str, object]],
+    protocol: Mapping[str, object] | None,
     rules_text: str = '',
-) -> List[str]:
+) -> list[str]:
     """Collect active-directive issues for the long-running convergence protocol."""
     if directive_id != _COMMAND_PLANE_DIRECTIVE_ID:
         return []
     if protocol is None:
         return [f'{rel_path.as_posix()}: missing {_PROTOCOL_PATH}']
-    issues: List[str] = []
+    issues: list[str] = []
     _append_required_value_issues(issues, rel_path, protocol)
     _append_required_true_issues(issues, rel_path, protocol)
     for field, required_tokens in _REQUIRED_TEXT_TOKENS.items():
@@ -139,7 +136,7 @@ def collect_autonomous_convergence_protocol_issues(
 
 
 def _append_required_value_issues(
-    issues: List[str],
+    issues: list[str],
     rel_path: Path,
     protocol: Mapping[str, object],
 ) -> None:
@@ -149,7 +146,7 @@ def _append_required_value_issues(
 
 
 def _append_required_true_issues(
-    issues: List[str],
+    issues: list[str],
     rel_path: Path,
     protocol: Mapping[str, object],
 ) -> None:
@@ -159,7 +156,7 @@ def _append_required_true_issues(
 
 
 def _append_missing_sequence_issues(
-    issues: List[str],
+    issues: list[str],
     rel_path: Path,
     *,
     field: str,
@@ -171,14 +168,14 @@ def _append_missing_sequence_issues(
         )
 
 
-def _missing_text_tokens(values: Sequence[str], required_tokens: Sequence[str]) -> List[str]:
+def _missing_text_tokens(values: Sequence[str], required_tokens: Sequence[str]) -> list[str]:
     normalized_values = [value.lower() for value in values]
     return [
         token for token in required_tokens if not any(token in value for value in normalized_values)
     ]
 
 
-def _rules_projection_issues(rel_path: Path, rules_text: str) -> List[str]:
+def _rules_projection_issues(rel_path: Path, rules_text: str) -> list[str]:
     return collect_missing_rules_projection_issues(
         rel_path,
         projection_name='autonomous convergence',

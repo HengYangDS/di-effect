@@ -10,14 +10,11 @@ Boundary: callback orchestration only; checkout drift and module rerouting live 
 # ============================================================================
 
 import sys
+from collections.abc import Callable
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Mapping
-from typing import Optional
+from typing import Protocol
 from typing import cast
-
-from typing_extensions import Protocol
 
 from di_effect_tooling.cli.runtime_support.command import prepare_callback_args
 from di_effect_tooling.cli.runtime_support.config import prepare_cli_args
@@ -39,12 +36,12 @@ def run_cli_mcp_server(
     *,
     mcp: FastMCPServer,
     ctx: object,
-    root: Optional[str],
-    config_path: Optional[str],
-    config_section: Optional[str],
+    root: str | None,
+    config_path: str | None,
+    config_section: str | None,
     log_json: bool,
     script_path: Path,
-    activate_repo_paths: Optional[Callable[[RepoPaths], None]] = None,
+    activate_repo_paths: Callable[[RepoPaths], None] | None = None,
 ) -> RepoPaths:
     """Resolve repo paths for one CLI callback, then start the MCP runtime."""
     repo_paths = _resolve_cli_repo_paths(
@@ -65,14 +62,14 @@ def run_cli_mcp_server_callback(
     *,
     mcp: FastMCPServer,
     ctx: object,
-    root: Optional[str],
-    config_path: Optional[str],
-    config_section: Optional[str],
+    root: str | None,
+    config_path: str | None,
+    config_section: str | None,
     log_json: bool,
     module_name: str,
     module_file: Path,
     active_root_env: str,
-    activate_repo_paths: Optional[Callable[[RepoPaths], None]] = None,
+    activate_repo_paths: Callable[[RepoPaths], None] | None = None,
 ) -> RepoPaths:
     """Reroute one server callback when needed, then start the MCP runtime."""
     args = cast(_MCPCallbackArgs, prepare_callback_args(locals(), script_path=module_file))
@@ -113,7 +110,7 @@ def run_cli_mcp_server_entrypoint(
     return run_app(app)
 
 
-def ensure_env(env: Optional[Mapping[str, str]] = None) -> Dict[str, str]:
+def ensure_env(env: Mapping[str, str] | None = None) -> dict[str, str]:
     """Merge environment overrides into a new env mapping."""
     return merge_process_env(env)
 
@@ -124,14 +121,14 @@ def ensure_env(env: Optional[Mapping[str, str]] = None) -> Dict[str, str]:
 
 
 class _MCPCallbackArgs(Protocol):
-    root: Optional[str]
+    root: str | None
 
 
 def _resolve_cli_repo_paths(
     ctx: object,
-    root: Optional[str],
-    config_path: Optional[str],
-    config_section: Optional[str],
+    root: str | None,
+    config_path: str | None,
+    config_section: str | None,
     log_json: bool,
     script_path: Path,
 ) -> RepoPaths:

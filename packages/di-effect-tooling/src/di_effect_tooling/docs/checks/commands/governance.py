@@ -10,8 +10,6 @@ Boundary: CLI option binding plus thin dispatch; underlying analysis lives in pa
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 import di_effect_tooling.docs.governance.integrity.contracts as governance_contracts
 import di_effect_tooling.docs.governance.integrity.redirect_mapping_duplication as governance_redirect_mapping_duplication
@@ -73,10 +71,10 @@ _ZONES_OPTION = typer.Option(
 def _filename_casing(
     ctx: typer.Context,
     root: str = typer.Option('.', '--root', help='Repository root directory.'),
-    paths: List[Path] = _MARKDOWN_PATHS_ARGUMENT,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    paths: list[Path] = _MARKDOWN_PATHS_ARGUMENT,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -94,10 +92,10 @@ def _naming(
         '--root',
         help='Root directory to scan.',
     ),
-    paths: List[Path] = _MARKDOWN_PATHS_ARGUMENT,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    paths: list[Path] = _MARKDOWN_PATHS_ARGUMENT,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -110,10 +108,10 @@ def _naming(
 @app.command(name='path-guidance')
 def _path_guidance(
     ctx: typer.Context,
-    paths: List[Path] = _MARKDOWN_PATHS_ARGUMENT,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    paths: list[Path] = _MARKDOWN_PATHS_ARGUMENT,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -133,10 +131,10 @@ def _contracts(
         help='Contracts TOML path.',
     ),
     warn_only: bool = typer.Option(False, '--warn-only', help='Report findings without failing.'),
-    paths: List[Path] = _PATHS_ARGUMENT,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    paths: list[Path] = _PATHS_ARGUMENT,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -149,16 +147,16 @@ def _contracts(
 @app.command(name='guidelines-links')
 def _guidelines_links(
     ctx: typer.Context,
-    paths: List[Path] = _MARKDOWN_PATHS_ARGUMENT,
+    paths: list[Path] = _MARKDOWN_PATHS_ARGUMENT,
     root: str = typer.Option('.', '--root', help='Repo root to scan.'),
     include_var: bool = typer.Option(
         False,
         '--include-var',
         help='Include var/ in scan (default: false).',
     ),
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -175,17 +173,17 @@ def _guidelines_links(
 def _redirect_mapping_duplication(
     ctx: typer.Context,
     changed_only: bool = changed_only_option('Scope to changed relevant files.'),
-    base: Optional[str] = BASE_OPTION,
-    head: Optional[str] = HEAD_OPTION,
+    base: str | None = BASE_OPTION,
+    head: str | None = HEAD_OPTION,
     redirects: str = typer.Option(
         governance_redirect_mapping_duplication.DEFAULT_REDIRECTS_PATH,
         '--redirects',
         help='Redirects SSOT path.',
     ),
-    paths: List[str] = _SCOPE_PATHS_ARGUMENT,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    paths: list[str] = _SCOPE_PATHS_ARGUMENT,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -203,8 +201,8 @@ def _registry_completeness(
         '--registry',
         help='Path to registry TOML.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=governance_registry_completeness.run)
@@ -218,9 +216,9 @@ def _registry_orphans(
         '--registry',
         help='Path to registry TOML.',
     ),
-    zones: Optional[List[str]] = _ZONES_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    zones: list[str] | None = _ZONES_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=governance_registry_orphans.run)
@@ -239,10 +237,10 @@ def _registry_validation(
         '--registry',
         help='Registry file path.',
     ),
-    paths: List[Path] = _MARKDOWN_PATHS_ARGUMENT,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    paths: list[Path] = _MARKDOWN_PATHS_ARGUMENT,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -265,8 +263,8 @@ def _machine_doc_schema(
         '--schema-dir',
         help='Path to schema directory.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=governance_machine_doc_schema.run)
@@ -275,10 +273,10 @@ def _machine_doc_schema(
 @app.command(name='active-doc-links')
 def _active_doc_links(
     ctx: typer.Context,
-    paths: List[Path] = _MARKDOWN_PATHS_ARGUMENT,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    paths: list[Path] = _MARKDOWN_PATHS_ARGUMENT,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(

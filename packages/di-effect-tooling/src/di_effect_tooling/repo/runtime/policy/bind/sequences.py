@@ -9,9 +9,6 @@ Boundary: namespace binding only; no TOML loading or deep template validation.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Tuple
-
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_pattern
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_string_tuple
 
@@ -21,11 +18,11 @@ from di_effect_tooling.repo.runtime.policy.require_sequence import require_strin
 
 
 def bind_string_tuple_fields(
-    namespace: Dict[str, object],
-    table: Dict[str, object],
+    namespace: dict[str, object],
+    table: dict[str, object],
     *,
     section: str,
-    bindings: Tuple[Tuple[str, str], ...],
+    bindings: tuple[tuple[str, str], ...],
     lower: bool = False,
     dedupe: bool = False,
 ) -> None:
@@ -40,11 +37,11 @@ def bind_string_tuple_fields(
 
 
 def bind_pattern_fields(
-    namespace: Dict[str, object],
-    table: Dict[str, object],
+    namespace: dict[str, object],
+    table: dict[str, object],
     *,
     section: str,
-    bindings: Tuple[Tuple[str, str, int], ...],
+    bindings: tuple[tuple[str, str, int], ...],
 ) -> None:
     """Bind required compiled regex pattern fields from one policy table."""
     for target_name, key, flags in bindings:
@@ -56,11 +53,11 @@ def bind_pattern_fields(
 
 
 def bind_path_tuple_fields(
-    namespace: Dict[str, object],
-    table: Dict[str, object],
+    namespace: dict[str, object],
+    table: dict[str, object],
     *,
     section: str,
-    bindings: Tuple[Tuple[str, str], ...],
+    bindings: tuple[tuple[str, str], ...],
     dedupe: bool = False,
 ) -> None:
     """Bind required normalized path-tuple fields from one policy table."""

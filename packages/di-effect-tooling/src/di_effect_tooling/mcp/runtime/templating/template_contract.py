@@ -11,10 +11,6 @@ Boundary: Pure helpers only; no filesystem writes or process execution.
 
 import re
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 from typing import cast
 
 from di_effect_tooling.repo.paths.strings import normalize_slash_path
@@ -96,15 +92,15 @@ def collect_unresolved_template_vars(
     payload: object,
     *,
     path: str = '$',
-) -> List[Tuple[str, str]]:
+) -> list[tuple[str, str]]:
     """Collect unresolved ``${...}`` placeholders from one nested payload."""
     if isinstance(payload, dict):
-        unresolved: List[Tuple[str, str]] = []
+        unresolved: list[tuple[str, str]] = []
         for key, value in payload.items():
             unresolved.extend(collect_unresolved_template_vars(value, path=f'{path}.{key}'))
         return unresolved
     if isinstance(payload, list):
-        unresolved_items: List[Tuple[str, str]] = []
+        unresolved_items: list[tuple[str, str]] = []
         for index, value in enumerate(payload):
             unresolved_items.extend(
                 collect_unresolved_template_vars(value, path=f'{path}[{index}]')
@@ -117,15 +113,15 @@ def collect_unresolved_template_vars(
 
 
 def collect_memory_db_path_hygiene_issues(
-    payload: Dict[str, object],
+    payload: dict[str, object],
     *,
     root: Path,
-) -> List[str]:
+) -> list[str]:
     """Collect MCP memory storage hygiene issues for repo-local paths."""
     servers = payload.get('mcpServers')
     if not isinstance(servers, dict):
         return ['Rendered MCP config must define object field "mcpServers".']
-    servers_payload = cast(Dict[str, object], servers)
+    servers_payload = cast(dict[str, object], servers)
     issues = _validate_memory_local_server_payload(servers_payload, root=root)
     if issues == ['mcpServers.memory-local must be an object.']:
         return issues
@@ -141,21 +137,21 @@ def collect_memory_db_path_hygiene_issues(
 
 
 def _validate_memory_local_server_payload(
-    servers_payload: Dict[str, object],
+    servers_payload: dict[str, object],
     *,
     root: Path,
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     memory_local = servers_payload.get('memory-local')
     if memory_local is None:
         return issues
     if not isinstance(memory_local, dict):
         return ['mcpServers.memory-local must be an object.']
-    memory_local_payload = cast(Dict[str, object], memory_local)
+    memory_local_payload = cast(dict[str, object], memory_local)
     env = memory_local_payload.get('env')
     if not isinstance(env, dict):
         return ['mcpServers.memory-local.env must be an object.']
-    env_payload = cast(Dict[str, object], env)
+    env_payload = cast(dict[str, object], env)
     path_issue = _collect_repo_local_path_hygiene_issue(
         env_payload.get('MEMORY_DB_PATH'),
         key_path='mcpServers.memory-local.env.MEMORY_DB_PATH',
@@ -167,20 +163,20 @@ def _validate_memory_local_server_payload(
 
 
 def _collect_database_url_hygiene_issues(
-    servers_payload: Dict[str, object],
+    servers_payload: dict[str, object],
     *,
     root: Path,
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     for server_name in ('memory', 'memory-local'):
         server_payload = servers_payload.get(server_name)
         if not isinstance(server_payload, dict):
             continue
-        server_payload_mapping = cast(Dict[str, object], server_payload)
+        server_payload_mapping = cast(dict[str, object], server_payload)
         env = server_payload_mapping.get('env')
         if not isinstance(env, dict):
             continue
-        env_payload = cast(Dict[str, object], env)
+        env_payload = cast(dict[str, object], env)
         if 'DATABASE_URL' not in env_payload:
             continue
         database_issue = _collect_repo_local_path_hygiene_issue(
@@ -200,7 +196,7 @@ def _collect_repo_local_path_hygiene_issue(
     key_path: str,
     root: Path,
     sqlite_url: bool = False,
-) -> Optional[str]:
+) -> str | None:
     if not isinstance(raw_value, str) or not raw_value.strip():
         return f'{key_path} must be a non-empty string.'
     if MCP_TEMPLATE_PLACEHOLDER_PATTERN.search(raw_value):
@@ -220,7 +216,7 @@ def _normalize_repo_local_path_value(
     raw_value: str,
     *,
     sqlite_url: bool = False,
-) -> Optional[str]:
+) -> str | None:
     value = str(raw_value or '').strip()
     if not value:
         return None

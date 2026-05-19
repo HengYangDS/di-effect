@@ -11,11 +11,8 @@ only.
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_stdlib.io.paths import format_path
@@ -44,7 +41,7 @@ def resolve_codeowners_path(
     root: Path,
     *,
     candidates: Sequence[str] = DEFAULT_CODEOWNERS_CANDIDATES,
-) -> Optional[Path]:
+) -> Path | None:
     """Resolve the first available CODEOWNERS file under one repository root."""
     for candidate in candidates:
         path = (root / candidate).resolve()
@@ -53,10 +50,10 @@ def resolve_codeowners_path(
     return None
 
 
-def load_owner_mapping_registry(path: Path) -> Tuple[List[Tuple[str, List[str]]], List[str]]:
+def load_owner_mapping_registry(path: Path) -> tuple[list[tuple[str, list[str]]], list[str]]:
     """Load and validate one tracked owner-mapping registry."""
-    issues: List[str] = []
-    entries: List[Tuple[str, List[str]]] = []
+    issues: list[str] = []
+    entries: list[tuple[str, list[str]]] = []
     try:
         payload = load_toml_mapping(path, encoding='utf-8')
     except (OSError, TypeError, ValueError) as exc:
@@ -87,9 +84,9 @@ def load_owner_mapping_registry(path: Path) -> Tuple[List[Tuple[str, List[str]]]
     return entries, issues
 
 
-def load_codeowners(path: Path) -> List[Tuple[str, List[str]]]:
+def load_codeowners(path: Path) -> list[tuple[str, list[str]]]:
     """Load one CODEOWNERS file into ordered owner-pattern entries."""
-    entries: List[Tuple[str, List[str]]] = []
+    entries: list[tuple[str, list[str]]] = []
     for line in read_lines(path, encoding='utf-8'):
         stripped = line.strip()
         if not stripped or stripped.startswith('#'):
@@ -114,10 +111,10 @@ def match_owner_pattern(pattern: str, rel: str) -> bool:
 
 def resolve_owners(
     rel: str,
-    entries: Sequence[Tuple[str, Sequence[str]]],
-) -> List[str]:
+    entries: Sequence[tuple[str, Sequence[str]]],
+) -> list[str]:
     """Resolve owners for one repo-relative path from ordered owner-pattern entries."""
-    matched: List[str] = []
+    matched: list[str] = []
     for pattern, owners in entries:
         if match_owner_pattern(pattern, rel):
             matched = [str(owner).strip() for owner in owners if str(owner).strip()]
@@ -128,9 +125,9 @@ def resolve_owner_entries(
     root: Path,
     *,
     codeowners_candidates: Sequence[str] = DEFAULT_CODEOWNERS_CANDIDATES,
-) -> Tuple[List[Tuple[str, List[str]]], Optional[str], List[str]]:
+) -> tuple[list[tuple[str, list[str]]], str | None, list[str]]:
     """Resolve canonical owner entries from registry first, then CODEOWNERS fallback."""
-    issues: List[str] = []
+    issues: list[str] = []
     registry_path = root / OWNER_MAPPING_POLICY_PATH
     if registry_path.exists():
         entries, parse_issues = load_owner_mapping_registry(registry_path)

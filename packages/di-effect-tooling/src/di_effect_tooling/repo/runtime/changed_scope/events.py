@@ -9,10 +9,8 @@ Boundary: event projection only; authority selection and payload construction st
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 from di_effect_core.events.constants import SEVERITY_ERROR
 from di_effect_core.events.constants import SEVERITY_INFO
@@ -40,13 +38,13 @@ _GOVERNANCE_FACTS_EVENT = 'tooling.changed_scope.governance_facts.evaluated'
 
 
 def emit_directive_result(
-    result: Result[RuntimeError, Tuple[Dict[str, object], str]],
+    result: Result[RuntimeError, tuple[dict[str, object], str]],
     *,
     normalized_paths: Sequence[str],
     authority_required: bool,
-) -> Result[RuntimeError, Tuple[Dict[str, object], str]]:
+) -> Result[RuntimeError, tuple[dict[str, object], str]]:
     """Emit one canonical hook event for directive authority evaluation."""
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'paths': list(normalized_paths),
         'path_count': len(tuple(normalized_paths)),
         'authority_required': bool(authority_required),
@@ -83,12 +81,12 @@ def emit_directive_result(
 
 
 def emit_governance_facts_result(
-    result: Result[RuntimeError, Tuple[Dict[str, object], str, str, str]],
+    result: Result[RuntimeError, tuple[dict[str, object], str, str, str]],
     *,
     normalized_paths: Sequence[str],
-) -> Result[RuntimeError, Tuple[Dict[str, object], str, str, str]]:
+) -> Result[RuntimeError, tuple[dict[str, object], str, str, str]]:
     """Emit one canonical hook event for governance-facts authority evaluation."""
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'paths': list(normalized_paths),
         'path_count': len(tuple(normalized_paths)),
     }

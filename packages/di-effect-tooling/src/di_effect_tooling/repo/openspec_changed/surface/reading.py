@@ -4,9 +4,9 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Iterable
-from typing import Sequence
 
 from di_effect_tooling.repo.openspec_change.surface.aggregate import OpenSpecChangeSurfaceAggregate
 from di_effect_tooling.repo.openspec_change.surface.aggregate import read_change_surface_aggregate

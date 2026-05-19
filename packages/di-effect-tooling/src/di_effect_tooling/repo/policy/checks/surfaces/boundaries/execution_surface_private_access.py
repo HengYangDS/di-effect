@@ -12,15 +12,10 @@ CLI surface.
 # ============================================================================
 
 import ast
+from collections.abc import Callable
+from collections.abc import Iterator
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Iterator
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
@@ -80,8 +75,8 @@ _PRIVATE_ACCESS_IMPORT_HINTS = (
 
 def collect_execution_surface_private_access_issues(
     root: Path,
-    requested_paths: Optional[Sequence[Path]] = None,
-) -> List[str]:
+    requested_paths: Sequence[Path] | None = None,
+) -> list[str]:
     """Collect policy violations from observed private-access pairs."""
     existing_allowed_pairs, issues = collect_existing_allowlist_entries(
         root,
@@ -142,9 +137,9 @@ def _is_extensionless_scan_target(rel: str, path: Path) -> bool:
 def _resolve_requested_scan_inputs(
     root: Path,
     requested_paths: Sequence[Path],
-) -> Tuple[List[Path], List[Path]]:
-    requested_files: List[Path] = []
-    requested_roots: List[Path] = []
+) -> tuple[list[Path], list[Path]]:
+    requested_files: list[Path] = []
+    requested_roots: list[Path] = []
     for raw in requested_paths:
         candidate = raw if raw.is_absolute() else (root / raw)
         if not candidate.exists():
@@ -159,7 +154,7 @@ def _resolve_requested_scan_inputs(
     return requested_files, requested_roots
 
 
-def _sorted_found_paths(found: Dict[str, Path]) -> List[Path]:
+def _sorted_found_paths(found: dict[str, Path]) -> list[Path]:
     return [found[key] for key in sorted(found)]
 
 
@@ -168,8 +163,8 @@ def _collect_requested_file_matches(
     requested_files: Sequence[Path],
     *,
     predicate: Callable[[str, Path], bool],
-) -> Dict[str, Path]:
-    found: Dict[str, Path] = {}
+) -> dict[str, Path]:
+    found: dict[str, Path] = {}
     for candidate in requested_files:
         rel = relative_posix_path_or_empty(root, candidate)
         if rel and predicate(rel, candidate):
@@ -180,8 +175,8 @@ def _collect_requested_file_matches(
 def _collect_extensionless_from_roots(
     root: Path,
     rel_roots: Sequence[Path],
-) -> Dict[str, Path]:
-    found: Dict[str, Path] = {}
+) -> dict[str, Path]:
+    found: dict[str, Path] = {}
     for rel_root in rel_roots:
         for path in iter_repo_python_paths(
             root,
@@ -197,8 +192,8 @@ def _collect_extensionless_from_roots(
 
 def _iter_extensionless_scan_paths(
     root: Path,
-    requested_paths: Optional[Sequence[Path]],
-) -> List[Path]:
+    requested_paths: Sequence[Path] | None,
+) -> list[Path]:
     if not EXTENSIONLESS_PATHS or not _EXTENSIONLESS_SCAN_ROOTS:
         return []
     if not requested_paths:
@@ -227,8 +222,8 @@ def _is_package_entrypoint_scan_target(rel: str, path: Path) -> bool:
 def _collect_package_entrypoints_from_roots(
     root: Path,
     rel_roots: Sequence[Path],
-) -> Dict[str, Path]:
-    found: Dict[str, Path] = {}
+) -> dict[str, Path]:
+    found: dict[str, Path] = {}
     for rel_root in rel_roots:
         for path in iter_repo_python_paths(root, [rel_root]):
             rel = relative_posix_path_or_empty(root, path)
@@ -240,8 +235,8 @@ def _collect_package_entrypoints_from_roots(
 
 def _iter_package_entrypoint_scan_paths(
     root: Path,
-    requested_paths: Optional[Sequence[Path]],
-) -> List[Path]:
+    requested_paths: Sequence[Path] | None,
+) -> list[Path]:
     if requested_paths:
         requested_files, requested_roots = _resolve_requested_scan_inputs(root, requested_paths)
         found = _collect_requested_file_matches(
@@ -270,8 +265,8 @@ def _is_direct_scan_target(rel: str, candidate: Path) -> bool:
 def _collect_requested_root_scan_paths(
     root: Path,
     requested_roots: Sequence[Path],
-) -> Dict[str, Path]:
-    found: Dict[str, Path] = {}
+) -> dict[str, Path]:
+    found: dict[str, Path] = {}
     for rel_root in requested_roots:
         for path in iter_repo_paths_by_suffix(
             root, paths=[root / rel_root], suffixes=SCAN_SUFFIXES
@@ -283,8 +278,8 @@ def _collect_requested_root_scan_paths(
     return found
 
 
-def _collect_default_scan_root_paths(root: Path) -> Dict[str, Path]:
-    found: Dict[str, Path] = {}
+def _collect_default_scan_root_paths(root: Path) -> dict[str, Path]:
+    found: dict[str, Path] = {}
     for rel_root in SCAN_ROOTS:
         base = root / rel_root
         if not base.exists():
@@ -297,7 +292,7 @@ def _collect_default_scan_root_paths(root: Path) -> Dict[str, Path]:
     return found
 
 
-def _iter_scan_paths(root: Path, requested_paths: Optional[Sequence[Path]] = None) -> List[Path]:
+def _iter_scan_paths(root: Path, requested_paths: Sequence[Path] | None = None) -> list[Path]:
     if requested_paths:
         requested_files, requested_roots = _resolve_requested_scan_inputs(root, requested_paths)
         found = _collect_requested_file_matches(
@@ -319,7 +314,7 @@ def _iter_scan_paths(root: Path, requested_paths: Optional[Sequence[Path]] = Non
     return _sorted_found_paths(found)
 
 
-def _source_module_for_relpath(rel: str) -> Optional[str]:
+def _source_module_for_relpath(rel: str) -> str | None:
     if not is_execution_surface_private_access_package_entrypoint_path(rel):
         return None
     parts = Path(rel).parts
@@ -334,8 +329,8 @@ def _has_private_segment(module: str) -> bool:
 
 def _requested_source_paths(
     root: Path,
-    requested_paths: Optional[Sequence[Path]],
-) -> Optional[Set[str]]:
+    requested_paths: Sequence[Path] | None,
+) -> set[str] | None:
     if not requested_paths:
         return None
     rels = {
@@ -376,8 +371,8 @@ def _resolve_relative_import_module(
     source_module: str,
     *,
     level: int,
-    module: Optional[str],
-) -> Optional[str]:
+    module: str | None,
+) -> str | None:
     parts = source_module.split('.')
     parent_size = len(parts) - (level - 1)
     if parent_size <= 0:
@@ -391,7 +386,7 @@ def _resolve_relative_import_module(
 def _iter_import_modules(
     tree: ast.AST,
     *,
-    source_module: Optional[str],
+    source_module: str | None,
 ) -> Iterator[str]:
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
@@ -437,10 +432,10 @@ def _is_forbidden_private_access(
 
 def _collect_pairs(
     root: Path,
-    requested_paths: Optional[Sequence[Path]] = None,
-) -> Tuple[Set[str], List[str]]:
-    pairs: Set[str] = set()
-    issues: List[str] = []
+    requested_paths: Sequence[Path] | None = None,
+) -> tuple[set[str], list[str]]:
+    pairs: set[str] = set()
+    issues: list[str] = []
     for path in _iter_scan_paths(root, requested_paths):
         rel = relative_posix_path_or_empty(root, path)
         is_extensionless_entrypoint = rel in EXTENSIONLESS_PATHS

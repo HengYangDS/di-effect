@@ -4,9 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-
 from di_effect_data.pipeline.dsl.steps import step
 from examples._runtime.output import example_output
 
@@ -16,7 +13,7 @@ from examples._runtime.output import example_output
 
 
 @step
-def extract_data(source: str) -> List[Dict[str, object]]:
+def extract_data(source: str) -> list[dict[str, object]]:
     """Extract data from source."""
     example_output('di-effect.examples.spec_plan_runner').info('extract_data', source=source)
     return [
@@ -27,7 +24,7 @@ def extract_data(source: str) -> List[Dict[str, object]]:
 
 
 @step
-def transform_data(records: List[Dict[str, object]]) -> List[Dict[str, object]]:
+def transform_data(records: list[dict[str, object]]) -> list[dict[str, object]]:
     """Transform data by adding computed field."""
     example_output('di-effect.examples.spec_plan_runner').info(
         'transform_data', records=len(records)
@@ -36,7 +33,7 @@ def transform_data(records: List[Dict[str, object]]) -> List[Dict[str, object]]:
 
 
 @step
-def filter_category(records: List[Dict[str, object]], category: str) -> List[Dict[str, object]]:
+def filter_category(records: list[dict[str, object]], category: str) -> list[dict[str, object]]:
     """Filter records by category."""
     filtered = [record for record in records if record['category'] == category]
     example_output('di-effect.examples.spec_plan_runner').info(
@@ -46,7 +43,7 @@ def filter_category(records: List[Dict[str, object]], category: str) -> List[Dic
 
 
 @step
-def load_data(records: List[Dict[str, object]], destination: str) -> int:
+def load_data(records: list[dict[str, object]], destination: str) -> int:
     """Load data to destination."""
     output = example_output('di-effect.examples.spec_plan_runner')
     output.info('load_data', records=len(records), destination=destination)

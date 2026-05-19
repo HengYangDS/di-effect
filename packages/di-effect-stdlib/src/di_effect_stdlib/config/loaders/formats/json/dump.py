@@ -5,11 +5,9 @@
 # ============================================================================
 
 import json
+from collections.abc import Callable
+from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
-from typing import Callable
-from typing import Dict
-from typing import Mapping
-from typing import Optional
 
 # ============================================================================
 # Public API
@@ -19,10 +17,10 @@ from typing import Optional
 def dump_json_document(
     payload: object,
     *,
-    indent: Optional[int] = 2,
+    indent: int | None = 2,
     ensure_ascii: bool = True,
     sort_keys: bool = False,
-    default: Optional[Callable[[object], object]] = None,
+    default: Callable[[object], object] | None = None,
 ) -> str:
     """Serialize one JSON document with canonical file-boundary defaults."""
     return json.dumps(
@@ -38,10 +36,10 @@ def dump_json_document(
 def dump_json_mapping(
     payload: Mapping[str, object],
     *,
-    indent: Optional[int] = 2,
+    indent: int | None = 2,
     ensure_ascii: bool = True,
     sort_keys: bool = True,
-    default: Optional[Callable[[object], object]] = None,
+    default: Callable[[object], object] | None = None,
 ) -> str:
     """Serialize one top-level JSON mapping with canonical defaults."""
     return dump_json_document(
@@ -58,7 +56,7 @@ def dump_json_mapping(
 # ============================================================================
 
 
-def _require_mapping(payload: object, *, label: str) -> Dict[str, object]:
+def _require_mapping(payload: object, *, label: str) -> dict[str, object]:
     """Return one mapping payload as a concrete dictionary."""
     if not isinstance(payload, MappingABC):
         raise TypeError(f'{label} must be a top-level object.')

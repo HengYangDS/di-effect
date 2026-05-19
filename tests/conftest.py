@@ -13,7 +13,6 @@ import sys
 import time
 import warnings
 from pathlib import Path
-from typing import List
 
 import pytest
 
@@ -79,7 +78,7 @@ _HYPOTHESIS_PROFILE = 'di-effect'
 _empty_outcomes = _report_helpers._empty_outcomes
 _resolve_report_dir = _report_helpers._resolve_report_dir
 _init_label_audit = _selection_helpers._init_label_audit
-_SQLITE_CONNECTIONS: List[sqlite3.Connection] = []
+_SQLITE_CONNECTIONS: list[sqlite3.Connection] = []
 sqlite_connect_source = sqlite3.connect
 
 # ============================================================================

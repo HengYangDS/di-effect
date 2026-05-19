@@ -11,13 +11,9 @@ Boundary: CLI binding plus scoped command execution only.
 
 import site
 import sys
+from collections.abc import Iterable
 from functools import partial
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Tuple
 from typing import cast
 
 import di_effect_tooling.repo.python.targets as python_targets
@@ -76,11 +72,11 @@ WARN_ONLY_OPTION = typer.Option(
 @app.command('run')
 def command(
     ctx: typer.Context,
-    paths: Optional[List[Path]] = PATHS_ARGUMENT,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
+    paths: list[Path] | None = PATHS_ARGUMENT,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
     warn_only: bool = WARN_ONLY_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run ty type checks with repository defaults."""
@@ -129,7 +125,7 @@ def run(args: object) -> int:
 # ============================================================================
 
 
-def _run_ty_command(command: List[str], *, root: Path, env: Dict[str, str]) -> int:
+def _run_ty_command(command: list[str], *, root: Path, env: dict[str, str]) -> int:
     emit_line('Running ty...')
     result = run_command(command, cwd=root, env=env, check=False, capture_output=True)
     stdout = command_stdout(result)
@@ -145,8 +141,8 @@ def _run_ty_command_with_target_batches(
     *,
     executable: str,
     root: Path,
-    targets: List[str],
-    env: Dict[str, str],
+    targets: list[str],
+    env: dict[str, str],
     warn_only: bool = False,
 ) -> int:
     package_batches = python_targets.batch_python_targets_by_package(targets) or [targets]
@@ -192,11 +188,11 @@ def _run_ty_command_with_target_batches(
 
 def _run_ty_command_with_windows_batches(
     *,
-    command: List[str],
+    command: list[str],
     executable: str,
     root: Path,
-    targets: List[str],
-    env: Dict[str, str],
+    targets: list[str],
+    env: dict[str, str],
     warn_only: bool = False,
 ) -> int:
     if not _should_batch_windows_targets(command=command, target_count=len(targets)):
@@ -221,7 +217,7 @@ def _run_ty_command_with_windows_batches(
     return combined_code
 
 
-def _should_batch_windows_targets(*, command: List[str], target_count: int) -> bool:
+def _should_batch_windows_targets(*, command: list[str], target_count: int) -> bool:
     platform = str(sys.platform)
     if platform != 'win32':
         return False
@@ -230,11 +226,11 @@ def _should_batch_windows_targets(*, command: List[str], target_count: int) -> b
     return _estimate_command_chars(command) > WINDOWS_MAX_COMMAND_CHARS
 
 
-def _estimate_command_chars(parts: List[str]) -> int:
+def _estimate_command_chars(parts: list[str]) -> int:
     return sum(len(part) + 1 for part in parts)
 
 
-def _batch_targets_for_windows(*, command_prefix: List[str], targets: List[str]) -> List[List[str]]:
+def _batch_targets_for_windows(*, command_prefix: list[str], targets: list[str]) -> list[list[str]]:
     if not targets:
         return [[]]
     max_chars = WINDOWS_MAX_COMMAND_CHARS
@@ -242,8 +238,8 @@ def _batch_targets_for_windows(*, command_prefix: List[str], targets: List[str])
     if prefix_chars >= max_chars:
         return [list(targets)]
 
-    batches: List[List[str]] = []
-    current: List[str] = []
+    batches: list[list[str]] = []
+    current: list[str] = []
     current_chars = prefix_chars
     for target in targets:
         target_chars = len(target) + 1
@@ -259,7 +255,7 @@ def _batch_targets_for_windows(*, command_prefix: List[str], targets: List[str])
     return batches
 
 
-def _resolve_default_targets(root: Path) -> List[str]:
+def _resolve_default_targets(root: Path) -> list[str]:
     return python_targets.resolve_changed_python_targets(
         root,
         roots=PYTHON_QUALITY_CHANGED_PACKAGE_ROOTS,
@@ -270,9 +266,9 @@ def _build_command(
     *,
     executable: str,
     root: Path,
-    targets: List[str],
+    targets: list[str],
     warn_only: bool = False,
-) -> List[str]:
+) -> list[str]:
     command = [executable, 'check', '--project', str(root), '--output-format', 'concise']
     if warn_only:
         command.append('--exit-zero')
@@ -282,7 +278,7 @@ def _build_command(
     return command
 
 
-def _load_min_supported_python(root: Path) -> Tuple[int, int]:
+def _load_min_supported_python(root: Path) -> tuple[int, int]:
     try:
         return require_python_config_version(load_python_config(root), key='ty')
     except ValueError as exc:
@@ -290,8 +286,8 @@ def _load_min_supported_python(root: Path) -> Tuple[int, int]:
         raise SystemExit(1) from exc
 
 
-def _resolve_extra_search_paths(root: Path) -> List[str]:
-    paths: List[str] = []
+def _resolve_extra_search_paths(root: Path) -> list[str]:
+    paths: list[str] = []
     seen = set()
     for src_path in [*package_src_paths(root), *_python_environment_search_paths()]:
         normalized = str(src_path.resolve())
@@ -302,8 +298,8 @@ def _resolve_extra_search_paths(root: Path) -> List[str]:
     return paths
 
 
-def _python_environment_search_paths() -> List[Path]:
-    candidates: List[Path] = []
+def _python_environment_search_paths() -> list[Path]:
+    candidates: list[Path] = []
     for raw_path in _site_package_paths():
         path = Path(raw_path)
         if path.exists():
@@ -311,8 +307,8 @@ def _python_environment_search_paths() -> List[Path]:
     return candidates
 
 
-def _site_package_paths() -> List[str]:
-    paths: List[str] = []
+def _site_package_paths() -> list[str]:
+    paths: list[str] = []
     getsitepackages = getattr(site, 'getsitepackages', None)
     if callable(getsitepackages):
         paths.extend(str(path) for path in getsitepackages())
@@ -325,7 +321,7 @@ def _site_package_paths() -> List[str]:
     return paths
 
 
-def _should_skip_for_python(min_supported: Tuple[int, int]) -> bool:
+def _should_skip_for_python(min_supported: tuple[int, int]) -> bool:
     if sys.version_info >= min_supported:
         return False
     emit_line(
@@ -334,7 +330,7 @@ def _should_skip_for_python(min_supported: Tuple[int, int]) -> bool:
     return True
 
 
-def _resolve_run_targets(root: Path, paths: object) -> Optional[List[str]]:
+def _resolve_run_targets(root: Path, paths: object) -> list[str] | None:
     explicit_paths = [Path(str(item)) for item in cast(Iterable[object], paths or ())]
     targets = _resolve_targets(root, explicit_paths)
     if targets:
@@ -343,7 +339,7 @@ def _resolve_run_targets(root: Path, paths: object) -> Optional[List[str]]:
     return None
 
 
-def _resolve_targets(root: Path, paths: List[Path]) -> List[str]:
+def _resolve_targets(root: Path, paths: list[Path]) -> list[str]:
     explicit_paths = list(paths or [])
     if explicit_paths:
         return python_targets.resolve_python_targets(root, explicit_paths)

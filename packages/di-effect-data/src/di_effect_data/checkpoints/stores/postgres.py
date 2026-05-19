@@ -11,9 +11,8 @@ Boundary: DB-API SQL I/O only; no filesystem or Redis behavior.
 
 import json
 import re
+from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
-from typing import Mapping
-from typing import Optional
 
 from di_effect_adapters.database.sql.builders.clauses import append_where_clause
 from di_effect_adapters.database.sql.builders.clauses import build_where_equal
@@ -55,7 +54,7 @@ class PostgresCheckpointStore(CheckpointStore):
     def __init__(
         self,
         *,
-        connection: Optional[object] = None,
+        connection: object | None = None,
         table: str = 'di_effect_checkpoints',
         **kwargs: object,
     ) -> None:
@@ -71,7 +70,7 @@ class PostgresCheckpointStore(CheckpointStore):
         self._table = _normalize_table_name(table)
         self._ensure_table()
 
-    def load(self, key: str) -> Optional[Mapping[str, object]]:
+    def load(self, key: str) -> Mapping[str, object] | None:
         """Load a checkpoint payload from Postgres."""
         normalized_key = normalize_non_empty_str(key, field='key')
         cursor = open_dbapi_cursor(self._connection, label='postgres checkpoint cursor')

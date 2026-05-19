@@ -22,7 +22,6 @@ from di_effect_tooling.workflow.caching.scoped_batch_cache import all_batches_ca
 from di_effect_tooling.workflow.caching.scoped_batch_cache import can_cache_file_targets
 
 from .cache_hits.core import bound_cache_entry_matches
-from .cache_hits.core import env_mapping_enabled
 from .cache_hits.core import resolve_bound_cache_entries
 from .cache_hits.entrypoints import resolve_probe_payload
 from .cache_hits.model import PreflightCacheBindingSpec
@@ -113,21 +112,7 @@ def mypy_preflight_cache_hit(root: Path, step: dict, step_env: dict[str, str]) -
     target = run_mypy._parse_python_version(run_mypy._load_target(root))
     effective_target = target
     python_exe = run_mypy._select_python_exe()
-    allow_typed_ast_fallback = env_mapping_enabled(
-        step_env,
-        run_mypy.MYPY_TYPED_AST_FALLBACK_ENV,
-        default=True,
-    )
-    if run_mypy._requires_typed_ast(target) and not run_mypy._has_typed_ast(python_exe):
-        if not allow_typed_ast_fallback:
-            return False
-        effective_target = run_mypy._typed_ast_fallback_target(target)
-    if not run_mypy._can_cache_context(
-        python_exe,
-        target,
-        effective_target,
-        allow_typed_ast_fallback=allow_typed_ast_fallback,
-    ):
+    if not run_mypy._can_cache_context(python_exe):
         return False
     env = run_mypy.apply_pythonpath()
     run_mypy._add_warning_filter(env, 'ignore::DeprecationWarning')

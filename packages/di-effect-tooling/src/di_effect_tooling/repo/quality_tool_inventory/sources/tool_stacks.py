@@ -9,11 +9,8 @@ Boundary: Pure registry serialization only; no launcher execution or filesystem 
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
+from collections.abc import Callable
+from collections.abc import Iterable
 
 from di_effect_tooling.repo.tool_stack.catalog import TOOL_STACK_REGISTRY
 from di_effect_tooling.repo.tool_stack.catalog import ToolStackLauncherProfile
@@ -23,7 +20,7 @@ from di_effect_tooling.repo.tool_stack.runtime_surface import ToolStackRuntimeSu
 from di_effect_tooling.repo.tool_stack.runtime_surface import tool_stack_runtime_surface
 
 # ============================================================================
-# Types and Constants
+# Definition Support
 # ============================================================================
 
 _RuntimeSurfaceResolver = Callable[[ToolStackRegistryEntry], ToolStackRuntimeSurface]
@@ -35,10 +32,10 @@ _RuntimeSurfaceResolver = Callable[[ToolStackRegistryEntry], ToolStackRuntimeSur
 
 def collect_tool_stack_inventory(
     *,
-    tool_stack_registry: Optional[Iterable[ToolStackRegistryEntry]] = None,
+    tool_stack_registry: Iterable[ToolStackRegistryEntry] | None = None,
     launcher_kinds: Iterable[str] = TOOL_STACK_LAUNCHER_KINDS,
     runtime_surface_fn: _RuntimeSurfaceResolver = tool_stack_runtime_surface,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Collect canonical tool-stack posture inventory."""
     registry = TOOL_STACK_REGISTRY if tool_stack_registry is None else tool_stack_registry
     tier_counts = _empty_tier_counts()
@@ -52,7 +49,7 @@ def collect_tool_stack_inventory(
     multi_variant_count = 0
     profiled_launcher_count = 0
     curated_action_count = 0
-    entries: List[Dict[str, object]] = []
+    entries: list[dict[str, object]] = []
     for item in registry:
         surface = runtime_surface_fn(item)
         areas.add(item.area)
@@ -104,7 +101,7 @@ def collect_tool_stack_inventory(
 # ============================================================================
 
 
-def _empty_tier_counts() -> Dict[str, int]:
+def _empty_tier_counts() -> dict[str, int]:
     return {
         'primary': 0,
         'extended': 0,
@@ -112,7 +109,7 @@ def _empty_tier_counts() -> Dict[str, int]:
     }
 
 
-def _empty_proof_lane_counts() -> Dict[str, int]:
+def _empty_proof_lane_counts() -> dict[str, int]:
     return {
         'default': 0,
         'scheduled': 0,
@@ -120,7 +117,7 @@ def _empty_proof_lane_counts() -> Dict[str, int]:
     }
 
 
-def _serialize_launcher_profile(profile: ToolStackLauncherProfile) -> Dict[str, object]:
+def _serialize_launcher_profile(profile: ToolStackLauncherProfile) -> dict[str, object]:
     return {
         'variant': profile.variant,
         'target': profile.target,
@@ -134,7 +131,7 @@ def _serialize_launcher_profile(profile: ToolStackLauncherProfile) -> Dict[str, 
 def _serialize_tool_stack(
     item: ToolStackRegistryEntry,
     surface: ToolStackRuntimeSurface,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     return {
         'name': item.name,
         'area': item.area,

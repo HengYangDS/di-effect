@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import List
-
 import di_effect_tooling.repo.policy.catalog.slices.docs as module
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_command,
@@ -26,7 +24,7 @@ from di_effect_tooling.repo.runtime.commands.checks.docs.commands import build_d
 # ============================================================================
 
 
-def _docs_tool(*args: str) -> List[str]:
+def _docs_tool(*args: str) -> list[str]:
     tool_id = '.'.join(('docs', *args[:3]))
     return build_docs_tool_command(tool_id, *args[3:])
 

@@ -12,16 +12,11 @@ Boundary: Owns execution-registry file IO and locking only under the shared cont
 import os
 import time
 import uuid
+from collections.abc import Sequence
 from contextlib import suppress
 from pathlib import Path
 from types import TracebackType
 from typing import Any
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
-from typing import Type
 
 from di_effect_contracts.repo.payloads.access import mapping_copy
 from di_effect_contracts.repo.transitions.capsule.normalization import (
@@ -87,11 +82,11 @@ _STORAGE_OPTIONAL_TEXT_FIELDS = (
 
 def load_executions(
     *,
-    store: Optional[TaskExecutionStorePaths] = None,
-    root: Optional[Path] = None,
-    current_root: Optional[Path] = None,
-    registry_path: Optional[Path] = None,
-) -> Dict[str, Dict[str, Any]]:
+    store: TaskExecutionStorePaths | None = None,
+    root: Path | None = None,
+    current_root: Path | None = None,
+    registry_path: Path | None = None,
+) -> dict[str, dict[str, Any]]:
     """Load normalized execution records keyed by execution id."""
     normalized_store = normalize_task_execution_store_paths(store)
     registry = _read_registry(
@@ -121,12 +116,12 @@ def load_executions(
 def current_execution_for_task(
     task_id: str,
     *,
-    executions: Optional[Dict[str, Dict[str, Any]]] = None,
-    store: Optional[TaskExecutionStorePaths] = None,
-    root: Optional[Path] = None,
-    current_root: Optional[Path] = None,
-    registry_path: Optional[Path] = None,
-) -> Optional[Dict[str, Any]]:
+    executions: dict[str, dict[str, Any]] | None = None,
+    store: TaskExecutionStorePaths | None = None,
+    root: Path | None = None,
+    current_root: Path | None = None,
+    registry_path: Path | None = None,
+) -> dict[str, Any] | None:
     """Return the current execution for one task, preferring mutable state when present."""
     normalized_task_id = str(task_id or '').strip()
     if not normalized_task_id:
@@ -149,12 +144,12 @@ def current_execution_for_task(
 
 def current_executions_by_task(
     *,
-    executions: Optional[Dict[str, Dict[str, Any]]] = None,
-    store: Optional[TaskExecutionStorePaths] = None,
-    root: Optional[Path] = None,
-    current_root: Optional[Path] = None,
-    registry_path: Optional[Path] = None,
-) -> Dict[str, Dict[str, Any]]:
+    executions: dict[str, dict[str, Any]] | None = None,
+    store: TaskExecutionStorePaths | None = None,
+    root: Path | None = None,
+    current_root: Path | None = None,
+    registry_path: Path | None = None,
+) -> dict[str, dict[str, Any]]:
     """Return current execution records keyed by task id."""
     records = (
         executions
@@ -166,7 +161,7 @@ def current_executions_by_task(
             registry_path=registry_path,
         )
     )
-    candidates_by_task: Dict[str, List[Dict[str, Any]]] = {}
+    candidates_by_task: dict[str, list[dict[str, Any]]] = {}
     for record in records.values():
         task_id = str(record.get('task_id') or '').strip()
         if not task_id or str(record.get('disposition') or '').strip() == 'retired':
@@ -180,20 +175,20 @@ def current_executions_by_task(
     }
 
 
-def execution_registry_path(root: Path, *, current_root: Optional[Path] = None) -> Path:
+def execution_registry_path(root: Path, *, current_root: Path | None = None) -> Path:
     """Return the execution-registry path for one explicit repository root."""
     return (
         resolve_control_plane_runtime_dir(root=root, current_root=current_root) / 'executions.json'
     )
 
 
-def execution_registry_lock_path(root: Path, *, current_root: Optional[Path] = None) -> Path:
+def execution_registry_lock_path(root: Path, *, current_root: Path | None = None) -> Path:
     """Return the execution-registry lock path for one explicit repository root."""
     return resolve_control_plane_runtime_dir(root=root, current_root=current_root) / '.lock'
 
 
 def execution_store_paths(
-    root: Path, *, current_root: Optional[Path] = None
+    root: Path, *, current_root: Path | None = None
 ) -> TaskExecutionStorePaths:
     """Return the canonical execution-store paths for one repository root."""
     return TaskExecutionStorePaths(
@@ -209,13 +204,13 @@ def upsert_task_execution_record(
     *,
     explicit_execution_id: str,
     disposition: str,
-    payload: Dict[str, Any],
+    payload: dict[str, Any],
     create_missing: bool = True,
-    root: Optional[Path] = None,
-    current_root: Optional[Path] = None,
-    registry_path: Optional[Path] = None,
-    lock_path: Optional[Path] = None,
-) -> Optional[Dict[str, Any]]:
+    root: Path | None = None,
+    current_root: Path | None = None,
+    registry_path: Path | None = None,
+    lock_path: Path | None = None,
+) -> dict[str, Any] | None:
     """Persist one normalized execution transition payload."""
     normalized_task_id = str(task_id or '').strip()
     if not normalized_task_id:
@@ -301,9 +296,9 @@ class _FileLock:
 
     def __exit__(
         self,
-        exc_type: Optional[Type[BaseException]],
-        exc: Optional[BaseException],
-        tb: Optional[TracebackType],
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        tb: TracebackType | None,
     ) -> None:
         self.release()
 
@@ -342,11 +337,11 @@ class _FileLock:
 
 def _select_execution_record(
     task_id: str,
-    records: Dict[str, Dict[str, Any]],
+    records: dict[str, dict[str, Any]],
     *,
     explicit_execution_id: str,
     create_missing: bool,
-) -> Optional[Dict[str, Any]]:
+) -> dict[str, Any] | None:
     if explicit_execution_id:
         selected = records.get(explicit_execution_id)
         if selected is None:
@@ -379,8 +374,8 @@ def _select_execution_record(
     }
 
 
-def _assert_mutable_uniqueness(records: Dict[str, Dict[str, Any]]) -> None:
-    mutable: Dict[str, str] = {}
+def _assert_mutable_uniqueness(records: dict[str, dict[str, Any]]) -> None:
+    mutable: dict[str, str] = {}
     for execution_id, record in records.items():
         task_id = str(record.get('task_id') or '').strip()
         disposition = str(record.get('disposition') or '').strip()
@@ -393,7 +388,7 @@ def _assert_mutable_uniqueness(records: Dict[str, Dict[str, Any]]) -> None:
         mutable[task_id] = execution_id
 
 
-def _latest_execution_id(task_id: str, records: Dict[str, Dict[str, Any]]) -> str:
+def _latest_execution_id(task_id: str, records: dict[str, dict[str, Any]]) -> str:
     candidates = [
         record for record in records.values() if str(record.get('task_id') or '').strip() == task_id
     ]
@@ -403,9 +398,9 @@ def _latest_execution_id(task_id: str, records: Dict[str, Dict[str, Any]]) -> st
 
 
 def _current_execution_candidates(
-    records: Dict[str, Dict[str, Any]],
+    records: dict[str, dict[str, Any]],
     task_id: str,
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     return [
         record
         for record in records.values()
@@ -415,8 +410,8 @@ def _current_execution_candidates(
 
 
 def _selected_current_execution(
-    candidates: Sequence[Dict[str, Any]],
-) -> Optional[Dict[str, Any]]:
+    candidates: Sequence[dict[str, Any]],
+) -> dict[str, Any] | None:
     if not candidates:
         return None
     mutable = [
@@ -429,7 +424,7 @@ def _selected_current_execution(
     return _latest_record(candidates)
 
 
-def _latest_record(records: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
+def _latest_record(records: Sequence[dict[str, Any]]) -> dict[str, Any]:
     return max(
         records,
         key=lambda item: (
@@ -440,7 +435,7 @@ def _latest_record(records: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
     )
 
 
-def _normalize_record(execution_id: str, raw: object) -> Dict[str, Any]:
+def _normalize_record(execution_id: str, raw: object) -> dict[str, Any]:
     data = mapping_copy(raw)
     transition_capsule = _resolve_execution_transition_capsule(execution_id, data)
     handoff_json_ref = resolve_handoff_json_ref_fields(data)
@@ -485,8 +480,8 @@ def _normalize_record(execution_id: str, raw: object) -> Dict[str, Any]:
     }
 
 
-def _storage_record(record: Dict[str, Any]) -> Dict[str, Any]:
-    payload: Dict[str, Any] = {
+def _storage_record(record: dict[str, Any]) -> dict[str, Any]:
+    payload: dict[str, Any] = {
         field: str(record.get(field) or '').strip() for field in _STORAGE_REQUIRED_FIELDS
     }
     for field in _STORAGE_OPTIONAL_TEXT_FIELDS:
@@ -507,8 +502,8 @@ def _storage_record(record: Dict[str, Any]) -> Dict[str, Any]:
 
 def _resolve_execution_transition_capsule(
     execution_id: str,
-    data: Dict[str, Any],
-) -> Dict[str, object]:
+    data: dict[str, Any],
+) -> dict[str, object]:
     payload = resolve_transition_capsule_snapshot(
         {
             **data,
@@ -538,7 +533,7 @@ def _resolve_execution_transition_capsule(
     return payload
 
 
-def _normalize_text_list(values: object) -> Tuple[str, ...]:
+def _normalize_text_list(values: object) -> tuple[str, ...]:
     if not isinstance(values, (list, tuple)):
         return ()
     normalized = []
@@ -549,7 +544,7 @@ def _normalize_text_list(values: object) -> Tuple[str, ...]:
     return tuple(normalized)
 
 
-def _read_registry(path: Path) -> Dict[str, Any]:
+def _read_registry(path: Path) -> dict[str, Any]:
     payload = mapping_copy(_read_json(path))
     executions = payload.get('executions')
     if not isinstance(executions, dict):
@@ -572,9 +567,9 @@ def _ensure_registry_layout(path: Path) -> None:
 
 def _resolve_registry_path(
     *,
-    root: Optional[Path] = None,
-    current_root: Optional[Path] = None,
-    registry_path: Optional[Path] = None,
+    root: Path | None = None,
+    current_root: Path | None = None,
+    registry_path: Path | None = None,
 ) -> Path:
     if registry_path is not None:
         return Path(registry_path).resolve()
@@ -587,9 +582,9 @@ def _resolve_registry_path(
 
 def _resolve_lock_path(
     *,
-    root: Optional[Path] = None,
-    current_root: Optional[Path] = None,
-    lock_path: Optional[Path] = None,
+    root: Path | None = None,
+    current_root: Path | None = None,
+    lock_path: Path | None = None,
 ) -> Path:
     if lock_path is not None:
         return Path(lock_path).resolve()
@@ -600,7 +595,7 @@ def _resolve_lock_path(
     return Path(runtime_root).resolve() / '.lock'
 
 
-def _resolve_runtime_root(root: Optional[Path], *, current_root: Optional[Path]) -> Path:
+def _resolve_runtime_root(root: Path | None, *, current_root: Path | None) -> Path:
     if root is not None:
         return Path(root).resolve()
     if current_root is not None:

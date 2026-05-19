@@ -9,12 +9,9 @@ Boundary: repository inspection only; no terminal emission, mutation, or directi
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 from typing import cast
 
 from di_effect_stdlib.io.text import read_text
@@ -54,7 +51,7 @@ _REQUIRED_COMMAND_REGISTRY_TOOLS = (
     'docs.release.prepare',
     'docs.release.scaffold',
 )
-_RegistryPayloadEntries = Tuple[Tuple[Path, Mapping[str, object]], ...]
+_RegistryPayloadEntries = tuple[tuple[Path, Mapping[str, object]], ...]
 
 # ============================================================================
 # Public API
@@ -65,11 +62,11 @@ def collect_command_registry_authority_issues(
     root: Path,
     rel_path: Path,
     payload: Mapping[str, object],
-) -> List[str]:
+) -> list[str]:
     """Collect command-registry authority drift for the command-plane directive."""
     if payload.get('directive_id') != _COMMAND_PLANE_DIRECTIVE_ID:
         return []
-    issues: List[str] = []
+    issues: list[str] = []
     issues.extend(_collect_command_registry_end_state_issues(rel_path, payload))
     issues.extend(_collect_cli_command_registry_file_issues(root, rel_path))
     issues.extend(_collect_tooling_command_registry_fragment_issues(root, rel_path))
@@ -85,7 +82,7 @@ def collect_command_registry_authority_issues(
 def _collect_command_registry_end_state_issues(
     rel_path: Path,
     payload: Mapping[str, object],
-) -> List[str]:
+) -> list[str]:
     end_state = _mapping_at(payload, ('end_state',)) or {}
     issues = []
     public_entrypoint = _optional_string(end_state.get('public_entrypoint'))
@@ -101,8 +98,8 @@ def _collect_command_registry_end_state_issues(
     return issues
 
 
-def _collect_cli_command_registry_file_issues(root: Path, rel_path: Path) -> List[str]:
-    issues: List[str] = []
+def _collect_cli_command_registry_file_issues(root: Path, rel_path: Path) -> list[str]:
+    issues: list[str] = []
     manifest_path = root / CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH
     catalog_path = root / CLI_COMMAND_PLANE_REGISTRY_CATALOG_REL_PATH
     if not catalog_path.is_file():
@@ -133,8 +130,8 @@ def _collect_cli_command_registry_file_issues(root: Path, rel_path: Path) -> Lis
     return issues
 
 
-def _collect_tooling_command_registry_fragment_issues(root: Path, rel_path: Path) -> List[str]:
-    issues: List[str] = []
+def _collect_tooling_command_registry_fragment_issues(root: Path, rel_path: Path) -> list[str]:
+    issues: list[str] = []
     fragment_paths = sorted((root / _TOOLING_COMMAND_REGISTRY_FRAGMENTS).rglob('*.py'))
     for path in fragment_paths:
         issues.append(
@@ -143,8 +140,8 @@ def _collect_tooling_command_registry_fragment_issues(root: Path, rel_path: Path
     return issues
 
 
-def _collect_tooling_command_registry_catalog_issues(root: Path, rel_path: Path) -> List[str]:
-    issues: List[str] = []
+def _collect_tooling_command_registry_catalog_issues(root: Path, rel_path: Path) -> list[str]:
+    issues: list[str] = []
     tooling_catalog = root / _TOOLING_COMMAND_REGISTRY_CATALOG
     if not tooling_catalog.is_file():
         return issues
@@ -170,7 +167,7 @@ def _tooling_catalog_uses_static_fragments(source: str) -> bool:
 def _load_registry_payload_entries(
     rel_path: Path,
     manifest_path: Path,
-    issues: List[str],
+    issues: list[str],
 ) -> _RegistryPayloadEntries:
     try:
         return load_command_plane_registry_payloads(manifest_path)
@@ -186,8 +183,8 @@ def _collect_command_registry_manifest_issues(
     manifest_path: Path,
     *,
     payload_entries: _RegistryPayloadEntries,
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     payload = payload_entries[0][1]
     if (
         _optional_string(payload.get('authority'))
@@ -228,8 +225,8 @@ def _collect_registry_cli_check_override_issues(
     rel_path: Path,
     *,
     payload_entries: _RegistryPayloadEntries,
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     for path, payload in payload_entries:
         registry_rel = _relative_registry_path(root, path)
         for location in _callable_attr_cli_check_locations(payload):
@@ -247,12 +244,13 @@ def _relative_registry_path(root: Path, path: Path) -> str:
         return path.as_posix()
 
 
-def _callable_attr_cli_check_locations(value: object, *, path: str = '$') -> List[str]:
+def _callable_attr_cli_check_locations(value: object, *, path: str = '$') -> list[str]:
     if isinstance(value, Mapping):
-        locations: List[str] = []
-        if value.get('callable_attr') == 'CLI_CHECK':
+        mapping = cast(Mapping[str, object], value)
+        locations: list[str] = []
+        if mapping.get('callable_attr') == 'CLI_CHECK':
             locations.append(path)
-        for key, item in value.items():
+        for key, item in mapping.items():
             locations.extend(_callable_attr_cli_check_locations(item, path=f'{path}.{key}'))
         return locations
     if isinstance(value, list):
@@ -266,7 +264,7 @@ def _callable_attr_cli_check_locations(value: object, *, path: str = '$') -> Lis
 def _mapping_at(
     payload: Mapping[str, object],
     keys: Sequence[str],
-) -> Optional[Mapping[str, object]]:
+) -> Mapping[str, object] | None:
     current: object = payload
     for key in keys:
         if not isinstance(current, Mapping):

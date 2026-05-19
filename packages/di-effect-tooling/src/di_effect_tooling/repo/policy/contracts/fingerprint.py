@@ -9,10 +9,9 @@ Boundary: Filesystem and hashing only; no policy-specific semantics.
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Iterable
-from typing import Optional
-from typing import Sequence
 
 from di_effect_core.runtime.fingerprints.content import digest_tokens
 from di_effect_core.runtime.fingerprints.filesystem import file_content_digest
@@ -30,12 +29,12 @@ def compute_cache_key(paths: Sequence[Path]) -> str:
     return digest_tokens(normalized)
 
 
-def compute_path_fingerprint(paths: Iterable[Path]) -> Optional[str]:
+def compute_path_fingerprint(paths: Iterable[Path]) -> str | None:
     """Return a stable fingerprint for a set of file paths based on mtime and size."""
     return path_stat_fingerprint(sorted(paths))
 
 
-def compute_path_content_fingerprint(paths: Iterable[Path]) -> Optional[str]:
+def compute_path_content_fingerprint(paths: Iterable[Path]) -> str | None:
     """Return a stable fingerprint for a set of file paths based on file contents."""
     normalized = sorted(resolve_fingerprint_path(path) for path in paths)
     if not normalized:

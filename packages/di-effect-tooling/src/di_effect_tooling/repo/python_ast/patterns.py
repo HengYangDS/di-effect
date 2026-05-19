@@ -10,17 +10,11 @@ Boundary: Pure AST analysis only; no filesystem, policy loading, or CLI reportin
 # ============================================================================
 
 import ast
-from typing import AbstractSet
-from typing import Callable
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
-from typing import Union
-
-from typing_extensions import TypeAlias
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
+from collections.abc import Set
 
 from di_effect_tooling.repo.python_ast.pattern_call_rules import AttributeCallIssueRule
 from di_effect_tooling.repo.python_ast.pattern_call_rules import PrivateCallWrapperIssueRule
@@ -33,11 +27,7 @@ from di_effect_tooling.repo.python_ast.resolution.literals import string_literal
 # Types and Constants
 # ============================================================================
 
-PatternIssueRule: TypeAlias = Union[
-    'ImportFromIssueRule',
-    'AttributeCallIssueRule',
-    'PrivateCallWrapperIssueRule',
-]
+type PatternIssueRule = ImportFromIssueRule | AttributeCallIssueRule | PrivateCallWrapperIssueRule
 
 # ============================================================================
 # Public API
@@ -47,11 +37,11 @@ PatternIssueRule: TypeAlias = Union[
 def build_import_attribute_issue_rules(
     *,
     module: str,
-    module_aliases: AbstractSet[str],
+    module_aliases: Set[str],
     specs: Iterable[ImportAttributeIssueSpec],
-) -> List['PatternIssueRule']:
+) -> list[PatternIssueRule]:
     """Build ordered import-plus-attribute issue rules for one module family."""
-    rules: List[PatternIssueRule] = []
+    rules: list[PatternIssueRule] = []
     for spec in specs:
         rules.extend(
             [
@@ -73,12 +63,12 @@ def build_import_attribute_issue_rules(
 def bind_direct_or_attribute_helper_name_resolver(
     *,
     function_aliases: Mapping[str, str],
-    module_aliases: AbstractSet[str],
-    allowed_attribute_names: AbstractSet[str],
-) -> Callable[[ast.AST], Optional[str]]:
+    module_aliases: Set[str],
+    allowed_attribute_names: Set[str],
+) -> Callable[[ast.AST], str | None]:
     """Bind one helper-name resolver for direct-name or module-attribute calls."""
 
-    def _resolve(node: ast.AST) -> Optional[str]:
+    def _resolve(node: ast.AST) -> str | None:
         if not isinstance(node, ast.Call):
             return None
         func = node.func
@@ -100,10 +90,10 @@ def collect_pattern_issues(
     tree: ast.AST,
     rel_path: str,
     *,
-    rules: Iterable['PatternIssueRule'],
-) -> List[str]:
+    rules: Iterable[PatternIssueRule],
+) -> list[str]:
     """Collect issues by applying one ordered sequence of AST pattern rules."""
-    issues: List[str] = []
+    issues: list[str] = []
     for rule in rules:
         if isinstance(rule, ImportFromIssueRule):
             issues.extend(_collect_import_from_rule_issues(tree, rel_path, rule=rule))
@@ -136,9 +126,9 @@ def top_level_statement_spans(
     total_lines: int,
     *,
     initial_cursor: int = 0,
-) -> List[Tuple[ast.stmt, int, int]]:
+) -> list[tuple[ast.stmt, int, int]]:
     """Return source-line spans for top-level statements across pre-3.8 AST shapes."""
-    spans: List[Tuple[ast.stmt, int, int]] = []
+    spans: list[tuple[ast.stmt, int, int]] = []
     cursor = max(0, initial_cursor)
     for index, node in enumerate(body):
         start = getattr(node, 'lineno', None)
@@ -227,7 +217,7 @@ def _collect_private_wrapper_rule_issues(
         )
 
 
-def _private_wrapper_forward_call(node: ast.AST) -> Optional[ast.AST]:
+def _private_wrapper_forward_call(node: ast.AST) -> ast.AST | None:
     if not isinstance(node, (ast.AsyncFunctionDef, ast.FunctionDef)):
         return None
     if not str(node.name or '').strip().startswith('_'):
@@ -241,7 +231,7 @@ def _private_wrapper_forward_call(node: ast.AST) -> Optional[ast.AST]:
     return None
 
 
-def _function_body_without_docstring(node: ast.AST) -> List[ast.stmt]:
+def _function_body_without_docstring(node: ast.AST) -> list[ast.stmt]:
     if not isinstance(node, (ast.AsyncFunctionDef, ast.FunctionDef)):
         return []
     body = list(node.body)

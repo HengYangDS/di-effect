@@ -9,11 +9,9 @@ Boundary: payload projection only; command execution and terminal rendering stay
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from datetime import date
 from typing import Any
-from typing import Dict
-from typing import Sequence
-from typing import Tuple
 
 # ============================================================================
 # Public API
@@ -24,11 +22,11 @@ def staleness_json_payload(
     today_value: date,
     review_window_days: int,
     records: Sequence[object],
-    stale_records: Sequence[Tuple[str, object]],
+    stale_records: Sequence[tuple[str, object]],
     archived_refs: Sequence[str],
     missing_refs: Sequence[str],
     findings: Sequence[str],
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return the schema-versioned staleness report payload."""
     return {
         'schema_version': 1,
@@ -54,7 +52,7 @@ def drift_json_payload(
     findings: Sequence[str],
     *,
     failed: bool,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return the schema-versioned drift report payload."""
     return {
         'schema_version': 1,
@@ -81,9 +79,9 @@ def drift_json_payload(
 
 def spot_check_json_payload(
     requested: Sequence[str],
-    rows: Sequence[Tuple[str, str]],
+    rows: Sequence[tuple[str, str]],
     findings: Sequence[str],
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return the schema-versioned spot-check report payload."""
     return {
         'schema_version': 1,

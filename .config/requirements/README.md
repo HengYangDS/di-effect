@@ -56,8 +56,6 @@ development manifest.
 - `.txt` manifests are generated from [`pyproject.toml`](../../pyproject.toml)
   ([RUN-61](../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync),
   [RUN-63](../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync)).
-- `requirements-gitlab-python-compat-aarch64.txt` is a tracked CI bootstrap overlay, not a generated
-  manifest, because it constrains only the hosted GitLab arm64 legacy compat lanes.
 - `.lock` files are pinned with the repo lock tooling ([RUN-72][ref-13], [RUN-73][ref-14]).
 - Lock compilation uses `uv pip compile --universal --no-strip-markers` to keep a single lock
   portable across Windows/Linux/macOS while preserving platform markers.
@@ -72,11 +70,8 @@ development manifest.
 - Pydantic2 manifests include constraints from [`pyproject.toml`](../../pyproject.toml)
   (`tool.di_effect.optional_requirements_constraints`) to keep dev tooling compatible (for example
   `markdown-it-py<4`, `packaging>=25,<26`).
-- The dataeng profile's `soda` extra is limited to Python >=3.9,\<3.12 because `dask-sql` has no
-  Python 3.12 wheel path on the hosted-smoke baseline and falls back to a Rust source build. The
-  default Python 3.12 dataeng lock intentionally excludes `soda-core-pandas-dask`/`dask-sql`; set
-  `PYTHON_DATAENG_LOCK` to a supported Python (3.9-3.11) when regenerating a full soda lock for a
-  supported runtime.
+- The dataeng profile is generated for the active Python 3.12 epoch and includes the `soda` extra in
+  the default manifest and lock.
 
 [ref-1]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts
 [ref-10]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts

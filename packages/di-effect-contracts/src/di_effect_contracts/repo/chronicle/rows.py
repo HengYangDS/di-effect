@@ -9,9 +9,6 @@ Boundary: generic row helpers only; transition-aware projections live in sibling
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-
 from di_effect_contracts.repo.metadata.task_kernel import TASK_KERNEL_METADATA_LIST_FIELDS
 from di_effect_contracts.repo.metadata.task_kernel import normalize_task_kernel_metadata_tokens
 from di_effect_contracts.repo.transitions.contract.build import build_transition_contract_id
@@ -25,17 +22,17 @@ from .transition_projection import chronicle_transition_contract_rows
 # ============================================================================
 
 
-def chronicle_is_event(row: Dict[str, object]) -> bool:
+def chronicle_is_event(row: dict[str, object]) -> bool:
     """Return whether one row is a kernel chronicle event."""
     return _chronicle_row_type(row) == 'kernel.chronicle'
 
 
-def chronicle_entry_kind(row: Dict[str, object]) -> str:
+def chronicle_entry_kind(row: dict[str, object]) -> str:
     """Return one chronicle entry kind token."""
     return str(row.get('entry_kind') or '').strip()
 
 
-def chronicle_row_timestamp(row: Dict[str, object]) -> str:
+def chronicle_row_timestamp(row: dict[str, object]) -> str:
     """Return the most specific timestamp available for one chronicle row."""
     for key in ('recorded_at_utc', 'generated_at_utc'):
         token = str(row.get(key) or '').strip()
@@ -44,7 +41,7 @@ def chronicle_row_timestamp(row: Dict[str, object]) -> str:
     return ''
 
 
-def chronicle_string_tokens(value: object) -> List[str]:
+def chronicle_string_tokens(value: object) -> list[str]:
     """Return non-empty string tokens from one list-like or scalar value."""
     if isinstance(value, str):
         token = value.strip()
@@ -54,7 +51,7 @@ def chronicle_string_tokens(value: object) -> List[str]:
     return [str(item).strip() for item in value if str(item).strip()]
 
 
-def chronicle_row_tokens(row: Dict[str, object], *, key: str) -> List[str]:
+def chronicle_row_tokens(row: dict[str, object], *, key: str) -> list[str]:
     """Return normalized token lists from one chronicle row."""
     transition_key = _transition_contract_token_field(key)
     if transition_key:
@@ -81,7 +78,7 @@ def chronicle_row_tokens(row: Dict[str, object], *, key: str) -> List[str]:
 # ============================================================================
 
 
-def _chronicle_row_type(row: Dict[str, object]) -> str:
+def _chronicle_row_type(row: dict[str, object]) -> str:
     """Return one chronicle row type token."""
     return str(row.get('type') or '').strip()
 

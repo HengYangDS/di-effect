@@ -10,11 +10,8 @@ Boundary: family layout and contract shape only; record metadata/content checks 
 # ============================================================================
 
 import re
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.docs.decisions.lifecycle._review_support import DECISION_CLOSEOUT_GATES
@@ -89,7 +86,7 @@ def run(args: object) -> int:
     del args
     root = repo_root()
     families = decision_record_families(root)
-    findings: List[str] = []
+    findings: list[str] = []
     findings.extend(decision_family_registry_findings(root))
     findings.extend(_family_set_findings(families))
     findings.extend(_shared_contract_findings(families))
@@ -110,9 +107,9 @@ def run(args: object) -> int:
 # ============================================================================
 
 
-def _family_set_findings(families: Sequence[DecisionRecordFamilySpec]) -> List[str]:
+def _family_set_findings(families: Sequence[DecisionRecordFamilySpec]) -> list[str]:
     prefixes = tuple(family.metadata.prefix for family in families)
-    findings: List[str] = []
+    findings: list[str] = []
     if prefixes != EXPECTED_DECISION_FAMILY_PREFIXES:
         findings.append(
             'decision family order must be {}; got {}'.format(
@@ -125,8 +122,8 @@ def _family_set_findings(families: Sequence[DecisionRecordFamilySpec]) -> List[s
     return findings
 
 
-def _governance_document_findings(root: Path) -> List[str]:
-    findings: List[str] = []
+def _governance_document_findings(root: Path) -> list[str]:
+    findings: list[str] = []
     audit_text = _read_optional_text(root / _SYSTEM_AUDIT_PATH)
     closeout_text = _read_optional_text(root / _CLOSEOUT_PLAN_PATH)
     if not audit_text or not closeout_text:
@@ -155,11 +152,11 @@ def _read_optional_text(path: Path) -> str:
     return read_text(path, encoding='utf-8')
 
 
-def _policy_catalog_gate_findings(root: Path) -> List[str]:
+def _policy_catalog_gate_findings(root: Path) -> list[str]:
     text = _read_optional_text(root / _POLICY_DOCS_SLICE_PATH)
     if not text:
         return []
-    findings: List[str] = []
+    findings: list[str] = []
     for gate in DECISION_CLOSEOUT_GATES:
         check_name = _decision_quality_check_name(gate)
         if not check_name:
@@ -180,8 +177,8 @@ def _decision_quality_check_name(gate: str) -> str:
     return check_name if check_name.startswith('decision-') else ''
 
 
-def _shared_contract_findings(families: Sequence[DecisionRecordFamilySpec]) -> List[str]:
-    findings: List[str] = []
+def _shared_contract_findings(families: Sequence[DecisionRecordFamilySpec]) -> list[str]:
+    findings: list[str] = []
     if not families:
         return ['decision family contract must declare ADR and DEC families']
     reference = families[0].metadata
@@ -208,8 +205,8 @@ def _shared_contract_findings(families: Sequence[DecisionRecordFamilySpec]) -> L
     return findings
 
 
-def _required_field_contract_findings(metadata: DecisionRecordMetadataSpec) -> List[str]:
-    findings: List[str] = []
+def _required_field_contract_findings(metadata: DecisionRecordMetadataSpec) -> list[str]:
+    findings: list[str] = []
     allowed = set(_COMMON_REQUIRED_FIELDS)
     allowed.update(_FAMILY_REQUIRED_FIELD_EXTRAS.get(metadata.prefix, ()))
     fields = set(metadata.required_fields)
@@ -232,8 +229,8 @@ def _required_field_contract_findings(metadata: DecisionRecordMetadataSpec) -> L
     return findings
 
 
-def _artifact_marker_findings(family: DecisionRecordFamilySpec) -> List[str]:
-    findings: List[str] = []
+def _artifact_marker_findings(family: DecisionRecordFamilySpec) -> list[str]:
+    findings: list[str] = []
     marker_fields = (
         'index_replace_after',
         'index_insert_before',
@@ -246,11 +243,11 @@ def _artifact_marker_findings(family: DecisionRecordFamilySpec) -> List[str]:
     return findings
 
 
-def _family_surface_findings(root: Path, family: DecisionRecordFamilySpec) -> List[str]:
+def _family_surface_findings(root: Path, family: DecisionRecordFamilySpec) -> list[str]:
     metadata = family.metadata
     lower = metadata.prefix.lower()
     expected_root = Path('docs') / lower
-    findings: List[str] = []
+    findings: list[str] = []
     expected_paths = (
         ('root', metadata.root, expected_root, 'directory'),
         ('accepted_root', metadata.accepted_root, expected_root / 'accepted', 'directory'),
@@ -292,9 +289,9 @@ def _family_surface_findings(root: Path, family: DecisionRecordFamilySpec) -> Li
     return findings
 
 
-def _template_surface_findings(root: Path, family: DecisionRecordFamilySpec) -> List[str]:
+def _template_surface_findings(root: Path, family: DecisionRecordFamilySpec) -> list[str]:
     metadata = family.metadata
-    findings: List[str] = []
+    findings: list[str] = []
     for path in sorted((root / metadata.template_root).glob('*.md')):
         rel = _format_path(root, path)
         text = read_text(path, encoding='utf-8')
@@ -303,7 +300,7 @@ def _template_surface_findings(root: Path, family: DecisionRecordFamilySpec) -> 
     return findings
 
 
-def _sample_identifier_findings(prefix: str, rel: str, text: str) -> List[str]:
+def _sample_identifier_findings(prefix: str, rel: str, text: str) -> list[str]:
     pattern = re.compile(rf'\b{prefix}-\d{{4,}}\b', re.IGNORECASE)
     if pattern.search(text) is None:
         return []
@@ -314,7 +311,7 @@ def _template_metadata_order_findings(
     metadata: DecisionRecordMetadataSpec,
     rel: str,
     text: str,
-) -> List[str]:
+) -> list[str]:
     fields = _metadata_block_fields(metadata.prefix, text)
     if not fields:
         return [f'{metadata.prefix}: {rel} template must include a body metadata block']
@@ -330,7 +327,7 @@ def _template_metadata_order_findings(
     ]
 
 
-def _metadata_block_fields(prefix: str, text: str) -> Tuple[str, ...]:
+def _metadata_block_fields(prefix: str, text: str) -> tuple[str, ...]:
     lines = text.splitlines()
     heading_index = _template_heading_index(prefix, lines)
     if heading_index is None:
@@ -339,7 +336,7 @@ def _metadata_block_fields(prefix: str, text: str) -> Tuple[str, ...]:
     if block_range is None:
         return ()
     start, end = block_range
-    fields: List[str] = []
+    fields: list[str] = []
     for line in lines[start:end]:
         match = _FIELD_LINE_RE.match(line)
         if match is None:
@@ -348,15 +345,15 @@ def _metadata_block_fields(prefix: str, text: str) -> Tuple[str, ...]:
     return tuple(fields)
 
 
-def _template_heading_index(prefix: str, lines: Sequence[str]) -> Optional[int]:
+def _template_heading_index(prefix: str, lines: Sequence[str]) -> int | None:
     for index, line in enumerate(lines):
         if line.startswith(f'# {prefix}-'):
             return index
     return None
 
 
-def _metadata_block_range(lines: Sequence[str], start_at: int) -> Optional[Tuple[int, int]]:
-    start: Optional[int] = None
+def _metadata_block_range(lines: Sequence[str], start_at: int) -> tuple[int, int] | None:
+    start: int | None = None
     for index in range(start_at, len(lines)):
         line = lines[index]
         if start is None:
@@ -380,8 +377,8 @@ def _path_contract_findings(
     actual: object,
     expected: Path,
     kind: str,
-) -> List[str]:
-    findings: List[str] = []
+) -> list[str]:
+    findings: list[str] = []
     if actual != expected:
         findings.append(
             f'{prefix}: {label} must be {expected.as_posix()}; got {_path_text(actual)}'
@@ -404,7 +401,7 @@ def _path_text(value: object) -> str:
 def _family_template_content_findings(
     root: Path,
     metadata: DecisionRecordMetadataSpec,
-) -> List[str]:
+) -> list[str]:
     lower = metadata.prefix.lower()
     template_path = root / metadata.template_root / f'{lower}-template.md'
     if not template_path.is_file():
@@ -421,7 +418,7 @@ def _family_template_content_findings(
 def _family_readme_content_findings(
     root: Path,
     metadata: DecisionRecordMetadataSpec,
-) -> List[str]:
+) -> list[str]:
     readme_path = root / metadata.readme_path
     if not readme_path.is_file():
         return []
@@ -441,9 +438,9 @@ def _required_token_findings(
     *,
     root: Path,
     label: str,
-) -> List[str]:
+) -> list[str]:
     text = read_text(path, encoding='utf-8')
-    findings: List[str] = []
+    findings: list[str] = []
     for token in tokens:
         if token not in text:
             findings.append(f'{prefix}: {_format_path(root, path)} {label} must mention `{token}`')

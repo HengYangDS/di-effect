@@ -7,9 +7,6 @@
 import re
 import sys
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 import _hook.repo.loading as repo_loading
 from _hook.repo.env import _read_hook_text_lines
@@ -76,7 +73,7 @@ def run_commit_msg_validation() -> int:
 # ============================================================================
 
 
-def _first_subject(lines: List[str]) -> str:
+def _first_subject(lines: list[str]) -> str:
     """Return the first non-comment commit subject line."""
     for line in lines:
         stripped = line.strip()
@@ -86,7 +83,7 @@ def _first_subject(lines: List[str]) -> str:
     return ''
 
 
-def _load_config(root: Path) -> Tuple[List[str], int]:
+def _load_config(root: Path) -> tuple[list[str], int]:
     """Load optional commit-message configuration from repo policy."""
     loader = repo_loading._import_repo_module(
         'di_effect_stdlib.config.loaders.formats.toml',
@@ -125,7 +122,7 @@ def _load_config(root: Path) -> Tuple[List[str], int]:
     return types, subject_max
 
 
-def _parse_subject_max(value: object) -> Optional[int]:
+def _parse_subject_max(value: object) -> int | None:
     """Return one integer subject limit, or `None` when the value is invalid."""
     if isinstance(value, int):
         return value

@@ -4,9 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-
 from di_effect_cli.control_plane.commands.operations.observation.command import (
     finalize_agent_observation_sync,
 )
@@ -35,8 +32,8 @@ def test_finalize_agent_observation_sync_acks_after_view_sync_events() -> None:
         _Snapshot('after-sync-events'),
         _Snapshot('after-final-ack'),
     ]
-    acked: List[str] = []
-    sync_calls: List[Dict[str, object]] = []
+    acked: list[str] = []
+    sync_calls: list[dict[str, object]] = []
 
     def resolve_snapshot_fn(*, paths: object) -> _Snapshot:
         assert paths == 'paths'

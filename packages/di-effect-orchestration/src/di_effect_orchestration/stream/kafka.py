@@ -9,8 +9,7 @@ Boundary: No orchestration or lifecycle management beyond the adapter surface.
 # Imports
 # ============================================================================
 
-from typing import Iterable
-from typing import Optional
+from collections.abc import Iterable
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import require_callable
@@ -25,7 +24,7 @@ from di_effect_orchestration.runtime.integrations.registry import INTEGRATION_KA
 def create_kafka_consumer(
     topics: Iterable[str],
     *,
-    module: Optional[object] = None,
+    module: object | None = None,
     **kwargs: object,
 ) -> object:
     """Create a Kafka consumer using kafka-python."""
@@ -45,7 +44,7 @@ def create_kafka_consumer(
 
 def create_kafka_producer(
     *,
-    module: Optional[object] = None,
+    module: object | None = None,
     **kwargs: object,
 ) -> object:
     """Create a Kafka producer using kafka-python."""

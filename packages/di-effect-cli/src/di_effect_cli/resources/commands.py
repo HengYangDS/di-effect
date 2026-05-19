@@ -11,11 +11,8 @@ Boundary: Delegates resolution to stdlib helpers.
 
 import json
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 import di_effect_tooling.repo.resource.cli.locations as resource_locations_check
 import di_effect_tooling.repo.resource.cli.plugin_manifest_schema as plugin_manifest_schema_check
@@ -93,10 +90,10 @@ def build_resources_command_group(typer: TyperModule) -> TyperApp:  # noqa: C901
     @resources.command('resolve')
     def resolve_command(
         value: str = value_arg,
-        resource_type: Optional[str] = resource_type_opt,
-        registry: Optional[str] = registry_opt,
-        packs_root: Optional[str] = packs_root_opt,
-        root: Optional[List[str]] = root_opt,
+        resource_type: str | None = resource_type_opt,
+        registry: str | None = registry_opt,
+        packs_root: str | None = packs_root_opt,
+        root: list[str] | None = root_opt,
         strict: bool = strict_opt,
         verify: bool = verify_opt,
         json_output: bool = json_opt,
@@ -148,14 +145,14 @@ def build_resources_command_group(typer: TyperModule) -> TyperApp:  # noqa: C901
 
     @resources.command('uris')
     def uris_command(
-        targets_file: Optional[Path] = targets_file_opt,
-        paths: Optional[List[Path]] = typer.Argument(  # noqa: B008
+        targets_file: Path | None = targets_file_opt,
+        paths: list[Path] | None = typer.Argument(  # noqa: B008
             None,
             help='Optional files or directories to scan instead of the default repo scope.',
         ),
     ) -> None:
         """Validate resource URIs referenced in repo files."""
-        argv: List[str] = []
+        argv: list[str] = []
         if targets_file is not None:
             argv.extend(['--targets-file', targets_file.as_posix()])
         argv.extend(path.as_posix() for path in paths or [])
@@ -187,7 +184,7 @@ def build_resources_command_group(typer: TyperModule) -> TyperApp:  # noqa: C901
 # ============================================================================
 
 
-def _resolve_path(value: Optional[str]) -> Optional[Path]:
+def _resolve_path(value: str | None) -> Path | None:
     if not value:
         return None
     path = Path(value).expanduser()
@@ -197,10 +194,10 @@ def _resolve_path(value: Optional[str]) -> Optional[Path]:
         return path
 
 
-def _resolve_paths(values: Optional[Sequence[str]]) -> Tuple[Path, ...]:
+def _resolve_paths(values: Sequence[str] | None) -> tuple[Path, ...]:
     if not values:
         return ()
-    resolved: List[Path] = []
+    resolved: list[Path] = []
     for raw in values:
         path = _resolve_path(raw)
         if path is not None:
@@ -208,7 +205,7 @@ def _resolve_paths(values: Optional[Sequence[str]]) -> Tuple[Path, ...]:
     return tuple(resolved)
 
 
-def _resolved_resource_sections(resolved: ResolvedResource) -> List[dict]:
+def _resolved_resource_sections(resolved: ResolvedResource) -> list[dict]:
     summary_rows = [
         ('Input', resolved.value),
         ('Path', str(resolved.path)),

@@ -4,12 +4,10 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Sequence
 from functools import partial
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Sequence
-from typing import Tuple
 
 from _hook.repo.surfaces.runtime import load_repo_changed_scope_frontloading_module
 
@@ -17,7 +15,7 @@ from _hook.repo.surfaces.runtime import load_repo_changed_scope_frontloading_mod
 # Types and Constants
 # ============================================================================
 
-_GovernanceFactsMaterializer = Callable[..., Tuple[Dict[str, object], str]]
+_GovernanceFactsMaterializer = Callable[..., tuple[dict[str, object], str]]
 
 # ============================================================================
 # Private Helpers
@@ -43,7 +41,7 @@ def _materialize_resolved_governance_facts_with_bound_output(
     paths: Sequence[str],
     materialize: _GovernanceFactsMaterializer,
     governance_manifest_output_path: Path,
-) -> Tuple[Dict[str, object], str]:
+) -> tuple[dict[str, object], str]:
     """Materialize canonical governance facts for one hook scope."""
     return materialize(
         {},

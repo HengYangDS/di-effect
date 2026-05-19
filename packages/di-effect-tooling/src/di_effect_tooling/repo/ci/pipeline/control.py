@@ -11,8 +11,6 @@ Boundary: CLI binding plus CI pipeline orchestration only.
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 import di_effect_tooling.process.control_plane_env as control_plane_env
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -109,8 +107,8 @@ def command(  # noqa: PLR0913
         '--skip-tests',
         help='Skip tests stage.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run local CI stages."""

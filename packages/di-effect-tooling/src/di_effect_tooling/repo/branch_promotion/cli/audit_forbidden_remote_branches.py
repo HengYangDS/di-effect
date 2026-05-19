@@ -10,9 +10,6 @@ Boundary: CLI parsing, report rendering, and delegation to remote-audit helpers 
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -26,7 +23,7 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.repo.runtime.process.json_report import write_json_report
 
 # ============================================================================
-# Types and Constants
+# Definition Support
 # ============================================================================
 
 _DEFAULT_OUTPUT_JSON_PATH = 'var/artifacts/coordination/forbidden_remote_branch_audit.json'
@@ -49,7 +46,7 @@ def run(
         '--output-json-path',
         help='JSON audit report path.',
     ),
-    remote_name: Optional[str] = typer.Option(
+    remote_name: str | None = typer.Option(
         None,
         '--remote-name',
         help='Optional remote-name filter (default: all locally tracked remotes).',
@@ -59,8 +56,8 @@ def run(
         '--strict/--no-strict',
         help='Return non-zero when forbidden published remote branches remain.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the forbidden remote-branch audit."""
@@ -124,7 +121,7 @@ def _serialize_entry(item: ForbiddenRemoteBranchAuditEntry) -> dict:
     }
 
 
-def _summary(entries: Tuple[ForbiddenRemoteBranchAuditEntry, ...]) -> Dict[str, int]:
+def _summary(entries: tuple[ForbiddenRemoteBranchAuditEntry, ...]) -> dict[str, int]:
     counts = {
         'task': 0,
         'integration': 0,

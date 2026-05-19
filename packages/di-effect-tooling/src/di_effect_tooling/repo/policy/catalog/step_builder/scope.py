@@ -10,8 +10,6 @@ Boundary: scope mutation only; no command construction or step assembly.
 # ============================================================================
 
 from typing import TYPE_CHECKING
-from typing import List
-from typing import Optional
 
 import di_effect_tooling.repo.policy.model.constants as policy_constants
 import di_effect_tooling.repo.policy.model.modes as policy_modes
@@ -143,10 +141,10 @@ def _apply_changed_file_target_scopes(
 
 
 def _append_changed_scope_many(
-    commands: List[List[str]],
+    commands: list[list[str]],
     *,
-    base: Optional[str],
-    head: Optional[str],
+    base: str | None,
+    head: str | None,
 ) -> None:
     for command in commands:
         _append_changed_scope(command, base=base, head=head)

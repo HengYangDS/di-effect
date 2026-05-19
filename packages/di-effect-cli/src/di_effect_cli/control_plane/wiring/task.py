@@ -9,9 +9,6 @@ Boundary: CLI wiring only; delegates execution to command modules.
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Optional
-
 from di_effect_cli.control_plane.commands.tasking.handoffs import run_task_handoff
 from di_effect_cli.control_plane.commands.tasking.tasks import run_task_add
 from di_effect_cli.control_plane.commands.tasking.tasks import run_task_update
@@ -42,15 +39,15 @@ def register_task_commands(task_app: TyperApp, typer_module: TyperModule) -> Non
         scope: str = typer_module.Option('', '--scope'),
         goal: str = typer_module.Option('', '--goal'),
         reason: str = typer_module.Option('', '--reason'),
-        acceptance: Optional[List[str]] = typer_module.Option(  # noqa: B008
+        acceptance: list[str] | None = typer_module.Option(  # noqa: B008
             None,
             '--acceptance',
             help='Acceptance criteria (repeatable).',
         ),
-        risk_budget: Optional[str] = typer_module.Option(
+        risk_budget: str | None = typer_module.Option(
             None, '--risk-budget', callback=risk_budget_option
         ),
-        responsible_agent_id: Optional[str] = typer_module.Option(
+        responsible_agent_id: str | None = typer_module.Option(
             None,
             '--responsible-agent-id',
             help='Responsible agent id.',
@@ -58,43 +55,43 @@ def register_task_commands(task_app: TyperApp, typer_module: TyperModule) -> Non
         task_branch: str = typer_module.Option('', '--task-branch'),
         commit_type: str = typer_module.Option('', '--type'),
         files: str = typer_module.Option('', '--files'),
-        depends_on: Optional[List[str]] = typer_module.Option(  # noqa: B008
+        depends_on: list[str] | None = typer_module.Option(  # noqa: B008
             None,
             '--depends-on',
             help='Task ids that must be done before this task can be leased (repeatable).',
         ),
-        context_ref: Optional[List[str]] = typer_module.Option(  # noqa: B008
+        context_ref: list[str] | None = typer_module.Option(  # noqa: B008
             None,
             '--context-ref',
             help='Repo-relative context refs shared with parallel tasks (repeatable).',
         ),
         shared_files: str = typer_module.Option('', '--shared-files'),
         shared_file_owner_task_id: str = typer_module.Option('', '--shared-file-owner-task-id'),
-        commit_cadence_minutes: Optional[int] = typer_module.Option(
+        commit_cadence_minutes: int | None = typer_module.Option(
             None,
             '--commit-cadence-minutes',
             callback=commit_cadence_minutes_option,
         ),
-        recommended_lane: Optional[str] = typer_module.Option(None, '--recommended-lane'),
-        kernel_compaction_frontload: Optional[bool] = typer_module.Option(
+        recommended_lane: str | None = typer_module.Option(None, '--recommended-lane'),
+        kernel_compaction_frontload: bool | None = typer_module.Option(
             None,
             '--kernel-frontload/--no-kernel-frontload',
         ),
-        compaction_required: Optional[bool] = typer_module.Option(
+        compaction_required: bool | None = typer_module.Option(
             None,
             '--compaction-required/--no-compaction-required',
         ),
-        transition_reuse_decisions: Optional[List[str]] = typer_module.Option(  # noqa: B008
+        transition_reuse_decisions: list[str] | None = typer_module.Option(  # noqa: B008
             None,
             '--reuse-decision',
             help='Kernel reuse or extraction decisions (repeatable).',
         ),
-        subject_ids: Optional[List[str]] = typer_module.Option(  # noqa: B008
+        subject_ids: list[str] | None = typer_module.Option(  # noqa: B008
             None,
             '--subject-id',
             help='Governed subject ids for compaction routing (repeatable).',
         ),
-        transition_ids: Optional[List[str]] = typer_module.Option(  # noqa: B008
+        transition_ids: list[str] | None = typer_module.Option(  # noqa: B008
             None,
             '--transition-id',
             help='Explicit transition contract ids (repeatable).',
@@ -138,69 +135,69 @@ def register_task_commands(task_app: TyperApp, typer_module: TyperModule) -> Non
         ctx: TyperContext,
         task_id: str,
         title: str = typer_module.Option('', '--title'),
-        scope: Optional[str] = typer_module.Option(None, '--scope'),
-        goal: Optional[str] = typer_module.Option(None, '--goal'),
-        acceptance: Optional[List[str]] = typer_module.Option(  # noqa: B008
+        scope: str | None = typer_module.Option(None, '--scope'),
+        goal: str | None = typer_module.Option(None, '--goal'),
+        acceptance: list[str] | None = typer_module.Option(  # noqa: B008
             None,
             '--acceptance',
             help='Acceptance criteria (repeatable).',
         ),
-        risk_budget: Optional[str] = typer_module.Option(
+        risk_budget: str | None = typer_module.Option(
             None, '--risk-budget', callback=risk_budget_option
         ),
-        responsible_agent_id: Optional[str] = typer_module.Option(
+        responsible_agent_id: str | None = typer_module.Option(
             None,
             '--responsible-agent-id',
             help='Responsible agent id.',
         ),
-        task_branch: Optional[str] = typer_module.Option(None, '--task-branch'),
-        commit_type: Optional[str] = typer_module.Option(None, '--type'),
+        task_branch: str | None = typer_module.Option(None, '--task-branch'),
+        commit_type: str | None = typer_module.Option(None, '--type'),
         files: str = typer_module.Option('', '--files'),
-        depends_on: Optional[List[str]] = typer_module.Option(  # noqa: B008
+        depends_on: list[str] | None = typer_module.Option(  # noqa: B008
             None,
             '--depends-on',
             help='Updated dependency task ids (repeatable).',
         ),
-        context_ref: Optional[List[str]] = typer_module.Option(  # noqa: B008
+        context_ref: list[str] | None = typer_module.Option(  # noqa: B008
             None,
             '--context-ref',
             help='Updated shared context refs (repeatable).',
         ),
-        shared_files: Optional[str] = typer_module.Option(None, '--shared-files'),
-        shared_file_owner_task_id: Optional[str] = typer_module.Option(
+        shared_files: str | None = typer_module.Option(None, '--shared-files'),
+        shared_file_owner_task_id: str | None = typer_module.Option(
             None, '--shared-file-owner-task-id'
         ),
-        commit_cadence_minutes: Optional[int] = typer_module.Option(
+        commit_cadence_minutes: int | None = typer_module.Option(
             None,
             '--commit-cadence-minutes',
             callback=commit_cadence_minutes_option,
         ),
-        recommended_lane: Optional[str] = typer_module.Option(None, '--recommended-lane'),
-        kernel_compaction_frontload: Optional[bool] = typer_module.Option(
+        recommended_lane: str | None = typer_module.Option(None, '--recommended-lane'),
+        kernel_compaction_frontload: bool | None = typer_module.Option(
             None,
             '--kernel-frontload/--no-kernel-frontload',
         ),
-        compaction_required: Optional[bool] = typer_module.Option(
+        compaction_required: bool | None = typer_module.Option(
             None,
             '--compaction-required/--no-compaction-required',
         ),
-        transition_reuse_decisions: Optional[List[str]] = typer_module.Option(  # noqa: B008
+        transition_reuse_decisions: list[str] | None = typer_module.Option(  # noqa: B008
             None,
             '--reuse-decision',
             help='Kernel reuse or extraction decisions (repeatable).',
         ),
-        subject_ids: Optional[List[str]] = typer_module.Option(  # noqa: B008
+        subject_ids: list[str] | None = typer_module.Option(  # noqa: B008
             None,
             '--subject-id',
             help='Governed subject ids for compaction routing (repeatable).',
         ),
-        transition_ids: Optional[List[str]] = typer_module.Option(  # noqa: B008
+        transition_ids: list[str] | None = typer_module.Option(  # noqa: B008
             None,
             '--transition-id',
             help='Explicit transition contract ids (repeatable).',
         ),
         files_from_git: bool = typer_module.Option(False, '--files-from-git'),
-        priority: Optional[int] = typer_module.Option(None, '--priority', callback=priority_option),
+        priority: int | None = typer_module.Option(None, '--priority', callback=priority_option),
     ) -> int:
         responsible_agent_id_provided = responsible_agent_id is not None
         resolved_responsible_agent_id = (
@@ -241,9 +238,9 @@ def register_task_commands(task_app: TyperApp, typer_module: TyperModule) -> Non
         task_id: str,
         last_step: str = typer_module.Option(..., '--last-step'),
         next_action: str = typer_module.Option(..., '--next-action'),
-        blocker: Optional[List[str]] = typer_module.Option(None, '--blocker'),  # noqa: B008
-        evidence_ref: Optional[List[str]] = typer_module.Option(None, '--evidence-ref'),  # noqa: B008
-        spec_ref: Optional[List[str]] = typer_module.Option(None, '--spec-ref'),  # noqa: B008
+        blocker: list[str] | None = typer_module.Option(None, '--blocker'),  # noqa: B008
+        evidence_ref: list[str] | None = typer_module.Option(None, '--evidence-ref'),  # noqa: B008
+        spec_ref: list[str] | None = typer_module.Option(None, '--spec-ref'),  # noqa: B008
         owner_surface: str = typer_module.Option(
             '',
             '--owner-surface',
@@ -259,7 +256,7 @@ def register_task_commands(task_app: TyperApp, typer_module: TyperModule) -> Non
             '--integration-destination',
             help='Landing destination; defaults to the primary integration branch.',
         ),
-        file_manifest: Optional[List[str]] = typer_module.Option(  # noqa: B008
+        file_manifest: list[str] | None = typer_module.Option(  # noqa: B008
             None,
             '--file-manifest',
             help='Slice file-manifest entries (repeatable).',
@@ -274,17 +271,17 @@ def register_task_commands(task_app: TyperApp, typer_module: TyperModule) -> Non
             '--rollback-boundary',
             help='Exact rollback boundary token for this handoff.',
         ),
-        recovery_command: Optional[List[str]] = typer_module.Option(  # noqa: B008
+        recovery_command: list[str] | None = typer_module.Option(  # noqa: B008
             None,
             '--recovery-command',
             help='Recovery commands to resume the slice (repeatable).',
         ),
-        proof_command: Optional[List[str]] = typer_module.Option(  # noqa: B008
+        proof_command: list[str] | None = typer_module.Option(  # noqa: B008
             None,
             '--proof-command',
             help='Proof commands that close the current slice (repeatable).',
         ),
-        closeout_command: Optional[List[str]] = typer_module.Option(  # noqa: B008
+        closeout_command: list[str] | None = typer_module.Option(  # noqa: B008
             None,
             '--closeout-command',
             help='Closeout commands for final integration/archive (repeatable).',

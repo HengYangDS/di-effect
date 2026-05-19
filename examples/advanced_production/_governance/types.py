@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import Mapping
+from collections.abc import Mapping
 
 # ============================================================================
 # Types and Constants

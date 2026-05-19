@@ -9,11 +9,8 @@ Boundary: repository issue collection only; no CLI bootstrap or terminal emissio
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_tooling.git.commands.files import git_ls_files
 from di_effect_tooling.repo.policy.checks.artifacts.root.layout import REPO_ROOT_ALLOWED_DIRS
@@ -39,7 +36,7 @@ CHECK_HINT = (
 # ============================================================================
 
 
-def git_visible_repo_paths(root: Path) -> Optional[List[Path]]:
+def git_visible_repo_paths(root: Path) -> list[Path] | None:
     """Return git-visible repository files, including untracked non-ignored files."""
     return git_ls_files(root, ['.'], include_untracked=True, suffixes=None)
 
@@ -47,7 +44,7 @@ def git_visible_repo_paths(root: Path) -> Optional[List[Path]]:
 def collect_repo_root_entries(
     root: Path,
     paths: Sequence[Path],
-) -> Tuple[List[str], List[str]]:
+) -> tuple[list[str], list[str]]:
     """Split git-visible paths into root-directory and root-file names."""
     directories = set()
     files = set()
@@ -66,7 +63,7 @@ def collect_repo_root_entries(
     return sorted(directories), sorted(files)
 
 
-def collect_repo_root_layout_issues(root: Path) -> List[str]:
+def collect_repo_root_layout_issues(root: Path) -> list[str]:
     """Collect unexpected git-visible repository root entries."""
     visible_paths = git_visible_repo_paths(root)
     if visible_paths is None:

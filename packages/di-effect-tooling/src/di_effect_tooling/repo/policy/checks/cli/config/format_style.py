@@ -10,7 +10,6 @@ Boundary: configuration consistency only; formatters own rewriting.
 # ============================================================================
 
 from pathlib import Path
-from typing import List
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
@@ -65,9 +64,9 @@ PRE_COMMIT_CONFIG = Path('.pre-commit-config.yaml')
 # ============================================================================
 
 
-def collect_format_style_issues(root: Path) -> List[str]:
+def collect_format_style_issues(root: Path) -> list[str]:
     """Return format-style consistency issues for one repository root."""
-    issues: List[str] = []
+    issues: list[str] = []
     style_payload = load_toml_payload(
         root / FORMAT_STYLE_CONFIG,
         issues,
@@ -109,7 +108,7 @@ def collect_format_style_issues(root: Path) -> List[str]:
 
 
 def _check_taplo_config(
-    issues: List[str],
+    issues: list[str],
     root: Path,
     style_global: dict,
     style_toml: dict,
@@ -119,7 +118,7 @@ def _check_taplo_config(
 
 
 def _check_mdformat_configs(
-    issues: List[str],
+    issues: list[str],
     root: Path,
     style_global: dict,
     style_markdown: dict,
@@ -129,19 +128,19 @@ def _check_mdformat_configs(
         check_mdformat_style_consistency(issues, style_global, style_markdown, payload)
 
 
-def _check_markdownlint_configs(issues: List[str], root: Path, style_markdown: dict) -> None:
+def _check_markdownlint_configs(issues: list[str], root: Path, style_markdown: dict) -> None:
     for rel_path in MARKDOWNLINT_CONFIGS:
         payload = load_yaml_payload(root / rel_path, issues, label=rel_path.as_posix())
         check_markdownlint_style_consistency(issues, style_markdown, payload)
 
 
-def _check_yamllint_config(issues: List[str], root: Path, style_yaml: dict) -> None:
+def _check_yamllint_config(issues: list[str], root: Path, style_yaml: dict) -> None:
     payload = load_yaml_payload(root / YAMLLINT_CONFIG, issues, label=YAMLLINT_CONFIG.as_posix())
     check_yamllint_style_consistency(issues, style_yaml, payload)
 
 
 def _check_pre_commit_config(
-    issues: List[str],
+    issues: list[str],
     root: Path,
     style_global: dict,
     style_json: dict,
@@ -162,7 +161,7 @@ def _check_pre_commit_config(
     check_final_newline(issues, style_global, hooks)
 
 
-def _check_ruff_config(issues: List[str], root: Path, style_python: dict) -> None:
+def _check_ruff_config(issues: list[str], root: Path, style_python: dict) -> None:
     python_line = int_value(style_python, 'line_length')
     if python_line is None:
         issues.append('format-style.toml [python].line_length is required')
@@ -173,7 +172,7 @@ def _check_ruff_config(issues: List[str], root: Path, style_python: dict) -> Non
 
 
 # ============================================================================
-# Module State
+# Main
 # ============================================================================
 
 main = RootIssueCheck(

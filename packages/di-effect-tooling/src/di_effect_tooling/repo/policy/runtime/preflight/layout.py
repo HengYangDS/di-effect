@@ -10,8 +10,6 @@ Boundary: Probe layout caches only; concrete checks own fingerprints and cache s
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
 
 import di_effect_tooling.repo.module_layout.cache as module_layout_cache
 import di_effect_tooling.repo.module_layout.normalization.control as module_layout_normalization
@@ -49,7 +47,7 @@ _MODULE_LAYOUT_PACKAGE_ROOT = Path(module_layout_runtime.__file__).resolve().par
 def module_layout_preflight_cache_hit(
     root: Path,
     step: dict,
-    step_env: Dict[str, str],
+    step_env: dict[str, str],
 ) -> bool:
     """Return whether full module-layout cache can skip this step before spawn."""
     payload = resolve_probe_payload(step, step_env, spec=_MODULE_LAYOUT_PROBE)
@@ -115,13 +113,13 @@ def module_layout_preflight_cache_hit(
 # ============================================================================
 
 
-def _full_scope_cache_payload_supported(payload: List[str]) -> bool:
+def _full_scope_cache_payload_supported(payload: list[str]) -> bool:
     if not payload:
         return True
     return all(token in _SUPPORTED_FULL_SCOPE_FLAGS for token in payload)
 
 
-def _module_layout_policy_input_paths() -> List[Path]:
+def _module_layout_policy_input_paths() -> list[Path]:
     paths = {
         Path(check_file.__code__.co_filename).resolve(),
         Path(module_layout_normalization.__file__).resolve(),

@@ -10,12 +10,9 @@ Boundary: Read local tool availability and run validator commands; no CLI surfac
 # ============================================================================
 
 import os
+from collections.abc import Callable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 from urllib.parse import urlsplit
 
 from di_effect_tooling.process.commands.discovery import find_executable
@@ -45,8 +42,8 @@ _GIT_REMOTE_URL_PARTS_MIN = 2
 def gitlab_validator_available(
     name: str,
     *,
-    resolver: Optional[Callable[[str], Optional[str]]] = None,
-    npx_resolver: Optional[Callable[..., Optional[Sequence[str]]]] = None,
+    resolver: Callable[[str], str | None] | None = None,
+    npx_resolver: Callable[..., Sequence[str] | None] | None = None,
 ) -> bool:
     """Return whether one GitLab validation backend is available."""
     normalized = str(name or '').strip().lower()
@@ -60,9 +57,9 @@ def gitlab_validator_available(
 
 def available_gitlab_validators(
     *,
-    resolver: Optional[Callable[[str], Optional[str]]] = None,
-    npx_resolver: Optional[Callable[..., Optional[Sequence[str]]]] = None,
-) -> Tuple[str, ...]:
+    resolver: Callable[[str], str | None] | None = None,
+    npx_resolver: Callable[..., Sequence[str] | None] | None = None,
+) -> tuple[str, ...]:
     """Return available GitLab validation backends in preference order."""
     available = []
     if gitlab_validator_available('glab', resolver=resolver, npx_resolver=npx_resolver):
@@ -78,8 +75,8 @@ def available_gitlab_validators(
 
 def gitlab_ci_local_available(
     *,
-    resolver: Optional[Callable[[str], Optional[str]]] = None,
-    npx_resolver: Optional[Callable[..., Optional[Sequence[str]]]] = None,
+    resolver: Callable[[str], str | None] | None = None,
+    npx_resolver: Callable[..., Sequence[str] | None] | None = None,
 ) -> bool:
     """Return whether ``gitlab-ci-local`` can be launched."""
     resolve = find_executable if resolver is None else resolver
@@ -112,11 +109,11 @@ def build_gitlab_validation_command(
     dry_run: bool = False,
     include_jobs: bool = False,
     ref: str = '',
-    extra_args: Optional[Sequence[str]] = None,
-    resolver: Optional[Callable[[str], Optional[str]]] = None,
-    npx_resolver: Optional[Callable[..., Optional[Sequence[str]]]] = None,
-    auth_checker: Optional[Callable[[Optional[Path]], bool]] = None,
-) -> List[str]:
+    extra_args: Sequence[str] | None = None,
+    resolver: Callable[[str], str | None] | None = None,
+    npx_resolver: Callable[..., Sequence[str] | None] | None = None,
+    auth_checker: Callable[[Path | None], bool] | None = None,
+) -> list[str]:
     """Build a GitLab CI validation command for the selected backend."""
     backend = _resolve_gitlab_validator_backend(
         validator,
@@ -167,7 +164,7 @@ def run_gitlab_validation(
     dry_run: bool = False,
     include_jobs: bool = False,
     ref: str = '',
-    extra_args: Optional[Sequence[str]] = None,
+    extra_args: Sequence[str] | None = None,
 ) -> int:
     """Execute GitLab CI validation via the selected backend."""
     command = build_gitlab_validation_command(
@@ -185,9 +182,9 @@ def run_gitlab_validation(
 
 def resolve_gitlab_ci_local_command(
     *,
-    resolver: Optional[Callable[[str], Optional[str]]] = None,
-    npx_resolver: Optional[Callable[..., Optional[Sequence[str]]]] = None,
-) -> List[str]:
+    resolver: Callable[[str], str | None] | None = None,
+    npx_resolver: Callable[..., Sequence[str] | None] | None = None,
+) -> list[str]:
     """Resolve the ``gitlab-ci-local`` launcher command."""
     resolve = find_executable if resolver is None else resolver
     primary = resolve(_LOCAL_GITLAB_VALIDATOR)
@@ -221,8 +218,8 @@ def resolve_gitlab_ci_local_command(
 def _resolve_glab_repo_target(
     root: Path,
     *,
-    resolver: Optional[Callable[[str], Optional[str]]] = None,
-) -> Optional[str]:
+    resolver: Callable[[str], str | None] | None = None,
+) -> str | None:
     base = _resolve_glab_host_base(root, resolver=resolver)
     if not base:
         return None
@@ -232,7 +229,7 @@ def _resolve_glab_repo_target(
     return '{}/{}'.format(base.rstrip('/'), project_path)
 
 
-def _normalize_gitlab_host_base(raw_host: Optional[str]) -> Optional[str]:
+def _normalize_gitlab_host_base(raw_host: str | None) -> str | None:
     token = str(raw_host or '').strip().rstrip('/')
     if not token:
         return None
@@ -247,8 +244,8 @@ def _normalize_gitlab_host_base(raw_host: Optional[str]) -> Optional[str]:
 def _resolve_glab_host_base(
     root: Path,
     *,
-    resolver: Optional[Callable[[str], Optional[str]]] = None,
-) -> Optional[str]:
+    resolver: Callable[[str], str | None] | None = None,
+) -> str | None:
     env_base = _normalize_gitlab_host_base(os.environ.get('GITLAB_HOST'))
     if env_base:
         return env_base
@@ -258,8 +255,8 @@ def _resolve_glab_host_base(
     return _extract_glab_auth_host_base(status_text)
 
 
-def _extract_glab_auth_host_base(status_text: str) -> Optional[str]:
-    primary_host: Optional[str] = None
+def _extract_glab_auth_host_base(status_text: str) -> str | None:
+    primary_host: str | None = None
     for raw_line in str(status_text or '').splitlines():
         line = raw_line.strip()
         if not line:
@@ -275,7 +272,7 @@ def _extract_glab_auth_host_base(status_text: str) -> Optional[str]:
     return _normalize_gitlab_host_base(primary_host)
 
 
-def _normalize_gitlab_api_endpoint_base(endpoint: str) -> Optional[str]:
+def _normalize_gitlab_api_endpoint_base(endpoint: str) -> str | None:
     token = str(endpoint or '').strip()
     if not token:
         return None
@@ -294,8 +291,8 @@ def _normalize_gitlab_api_endpoint_base(endpoint: str) -> Optional[str]:
 def _resolve_gitlab_project_path(
     root: Path,
     *,
-    resolver: Optional[Callable[[str], Optional[str]]] = None,
-) -> Optional[str]:
+    resolver: Callable[[str], str | None] | None = None,
+) -> str | None:
     for remote_url in _list_git_remote_urls(root, resolver=resolver):
         project_path = _extract_gitlab_project_path(remote_url)
         if project_path:
@@ -306,13 +303,13 @@ def _resolve_gitlab_project_path(
 def _list_git_remote_urls(
     root: Path,
     *,
-    resolver: Optional[Callable[[str], Optional[str]]] = None,
-) -> Tuple[str, ...]:
+    resolver: Callable[[str], str | None] | None = None,
+) -> tuple[str, ...]:
     resolve = find_executable if resolver is None else resolver
     git = resolve('git')
     if not git:
         return ()
-    discovered: List[str] = []
+    discovered: list[str] = []
     seen = set()
     commands = (
         [git, 'config', '--get', 'remote.origin.url'],
@@ -338,7 +335,7 @@ def _list_git_remote_urls(
     return tuple(discovered)
 
 
-def _extract_git_remote_url(raw_line: str) -> Optional[str]:
+def _extract_git_remote_url(raw_line: str) -> str | None:
     token = str(raw_line or '').strip()
     if not token:
         return None
@@ -350,7 +347,7 @@ def _extract_git_remote_url(raw_line: str) -> Optional[str]:
     return None
 
 
-def _extract_gitlab_project_path(remote_url: str) -> Optional[str]:
+def _extract_gitlab_project_path(remote_url: str) -> str | None:
     token = str(remote_url or '').strip()
     if not token:
         return None
@@ -369,10 +366,10 @@ def _extract_gitlab_project_path(remote_url: str) -> Optional[str]:
 
 
 def _read_glab_auth_status(
-    root: Optional[Path] = None,
+    root: Path | None = None,
     *,
-    resolver: Optional[Callable[[str], Optional[str]]] = None,
-) -> Optional[str]:
+    resolver: Callable[[str], str | None] | None = None,
+) -> str | None:
     resolve = find_executable if resolver is None else resolver
     executable = resolve('glab')
     if not executable:
@@ -393,9 +390,9 @@ def _read_glab_auth_status(
 
 
 def _glab_auth_usable(
-    root: Optional[Path] = None,
+    root: Path | None = None,
     *,
-    resolver: Optional[Callable[[str], Optional[str]]] = None,
+    resolver: Callable[[str], str | None] | None = None,
 ) -> bool:
     return _read_glab_auth_status(root, resolver=resolver) is not None
 
@@ -403,13 +400,13 @@ def _glab_auth_usable(
 def _resolve_gitlab_validator_backend(
     requested: str,
     *,
-    root: Optional[Path] = None,
+    root: Path | None = None,
     dry_run: bool = False,
     include_jobs: bool = False,
     ref: str = '',
-    resolver: Optional[Callable[[str], Optional[str]]] = None,
-    npx_resolver: Optional[Callable[..., Optional[Sequence[str]]]] = None,
-    auth_checker: Optional[Callable[[Optional[Path]], bool]] = None,
+    resolver: Callable[[str], str | None] | None = None,
+    npx_resolver: Callable[..., Sequence[str] | None] | None = None,
+    auth_checker: Callable[[Path | None], bool] | None = None,
 ) -> str:
     normalized = str(requested or '').strip().lower() or 'auto'
     if normalized not in _VALID_GITLAB_VALIDATORS:
@@ -450,9 +447,9 @@ def _resolve_gitlab_validator_backend(
 
 def _gitlab_ci_local_auto_usable(
     *,
-    root: Optional[Path] = None,
-    resolver: Optional[Callable[[str], Optional[str]]] = None,
-    npx_resolver: Optional[Callable[..., Optional[Sequence[str]]]] = None,
+    root: Path | None = None,
+    resolver: Callable[[str], str | None] | None = None,
+    npx_resolver: Callable[..., Sequence[str] | None] | None = None,
 ) -> bool:
     if not gitlab_validator_available(
         _LOCAL_GITLAB_VALIDATOR,
@@ -477,7 +474,7 @@ def _gitlab_ci_local_auto_usable(
     return command_exit_code(result) == 0
 
 
-def _normalized_extra_args(extra_args: Optional[Sequence[str]]) -> List[str]:
+def _normalized_extra_args(extra_args: Sequence[str] | None) -> list[str]:
     args = []
     for item in list(extra_args or []):
         token = str(item).strip()

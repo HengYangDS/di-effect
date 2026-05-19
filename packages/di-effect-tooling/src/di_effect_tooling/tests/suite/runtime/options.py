@@ -10,11 +10,8 @@ Boundary: option shaping only; report configuration and registry sync stay elsew
 # ============================================================================
 
 import os
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_stdlib.runtime.parallel import available_cpu_count
 from di_effect_tooling.evidence.session import EvidenceSession
@@ -68,7 +65,7 @@ def apply_fast_mode(args: RuntimeNamespace) -> None:
     args.skip_registry_sync = True
 
 
-def apply_selection_presets(args: RuntimeNamespace, root: Optional[Path] = None) -> None:
+def apply_selection_presets(args: RuntimeNamespace, root: Path | None = None) -> None:
     """Apply tracked suite-selection presets to one parsed suite argument namespace."""
     if not bool(getattr(args, 'kernel_convergence_close_first', False)):
         return
@@ -80,7 +77,7 @@ def apply_selection_presets(args: RuntimeNamespace, root: Optional[Path] = None)
     )
 
 
-def kernel_convergence_close_first_pytest_args(root: Optional[Path] = None) -> Tuple[str, ...]:
+def kernel_convergence_close_first_pytest_args(root: Path | None = None) -> tuple[str, ...]:
     """Return existing pytest selectors for the kernel-convergence close-first bundle."""
     selected = _existing_pytest_selectors(
         _KERNEL_CONVERGENCE_CLOSE_FIRST_PYTEST_ARGS,
@@ -182,7 +179,7 @@ def normalize_paths(args: RuntimeNamespace, root: Path) -> None:
 # ============================================================================
 
 
-def _absolute_path(root: Path, raw: Optional[str]) -> Optional[str]:
+def _absolute_path(root: Path, raw: str | None) -> str | None:
     if not raw:
         return None
     path = Path(raw)
@@ -191,8 +188,8 @@ def _absolute_path(root: Path, raw: Optional[str]) -> Optional[str]:
     return str(path)
 
 
-def _prepend_unique_tokens(primary: Iterable[str], secondary: Iterable[str]) -> List[str]:
-    merged: List[str] = []
+def _prepend_unique_tokens(primary: Iterable[str], secondary: Iterable[str]) -> list[str]:
+    merged: list[str] = []
     seen = set()
     for raw in [*primary, *secondary]:
         token = str(raw or '').strip()
@@ -206,8 +203,8 @@ def _prepend_unique_tokens(primary: Iterable[str], secondary: Iterable[str]) -> 
 def _existing_pytest_selectors(
     selectors: Iterable[str],
     *,
-    root: Optional[Path],
-) -> Tuple[str, ...]:
+    root: Path | None,
+) -> tuple[str, ...]:
     if root is None:
         return tuple(str(selector) for selector in selectors)
     existing = []

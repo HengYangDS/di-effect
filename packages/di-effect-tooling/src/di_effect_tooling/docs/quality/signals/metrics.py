@@ -5,9 +5,8 @@
 # ============================================================================
 
 import json
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional
-from typing import Sequence
 
 from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -18,7 +17,7 @@ from di_effect_tooling.docs.quality.scan_runtime import selected_markdown_paths
 # ============================================================================
 
 
-def run_doc_metrics(paths: Optional[Sequence[Path]] = None, *, json_output: bool = False) -> int:
+def run_doc_metrics(paths: Sequence[Path] | None = None, *, json_output: bool = False) -> int:
     """Return the run doc metrics result."""
     selected = selected_markdown_paths(paths)
     payload = {'documents': len(selected), 'total_lines': _count_lines(selected)}

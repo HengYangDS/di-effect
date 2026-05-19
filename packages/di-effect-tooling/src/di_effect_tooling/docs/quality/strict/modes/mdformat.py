@@ -10,13 +10,10 @@ Boundary: mdformat comparison only; scope expansion and mode selection stay in t
 # ============================================================================
 
 import multiprocessing
+from collections.abc import Sequence
 from concurrent.futures import ProcessPoolExecutor
 from multiprocessing.context import BaseContext
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.runtime.parallel import available_cpu_count
@@ -76,6 +73,11 @@ def run_strict_mdformat(
     )
 
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
 def _run_strict_mdformat_serial(
     *,
     root: Path,
@@ -131,8 +133,8 @@ def _run_strict_mdformat_parallel(
 
 
 def _run_strict_mdformat_chunk(
-    args: Tuple[str, str, Tuple[str, ...], bool],
-) -> List[Tuple[int, str]]:
+    args: tuple[str, str, tuple[str, ...], bool],
+) -> list[tuple[int, str]]:
     root_text, config_text, files, check = args
     return [
         _run_strict_mdformat_file(
@@ -151,7 +153,7 @@ def _run_strict_mdformat_file(
     config_text: str,
     raw_path: str,
     check: bool,
-) -> Tuple[int, str]:
+) -> tuple[int, str]:
     root = Path(root_text)
     config_path = Path(config_text)
     path = _resolve_file_path(root, raw_path)
@@ -184,7 +186,7 @@ def _strict_mdformat_workers(file_count: int) -> int:
     return min(count, max(1, cpu_count // 3))
 
 
-def _env_int(name: str) -> Optional[int]:
+def _env_int(name: str) -> int | None:
     import os
 
     raw = os.environ.get(name)
@@ -196,7 +198,7 @@ def _env_int(name: str) -> Optional[int]:
         return None
 
 
-def _chunk_sequence(items: Sequence[str], *, chunk_count: int) -> List[List[str]]:
+def _chunk_sequence(items: Sequence[str], *, chunk_count: int) -> list[list[str]]:
     if not items:
         return []
     size = max(1, (len(items) + max(1, chunk_count) - 1) // max(1, chunk_count))
@@ -207,15 +209,10 @@ def _open_process_pool(*, workers: int, context: BaseContext) -> ProcessPoolExec
     return ProcessPoolExecutor(max_workers=workers, mp_context=context)
 
 
-def _fork_process_context() -> Optional[BaseContext]:
+def _fork_process_context() -> BaseContext | None:
     if 'fork' not in multiprocessing.get_all_start_methods():
         return None
     return multiprocessing.get_context('fork')
-
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
 
 
 def _resolve_config_path(root: Path, config: str) -> Path:

@@ -10,11 +10,10 @@ Boundary: Prefect quant-daily projection only; stack lifecycle stays under `di-e
 # ============================================================================
 
 import sys
+from collections.abc import Callable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
 from typing import cast
 
 from di_effect_orchestration.platforms.prefect import build_prefect_deployment_registration_payload
@@ -32,10 +31,15 @@ from examples.quant_scenarios._daily_factor_pipeline._projections import (
 )
 
 # ============================================================================
-# Types and Constants
+# Bootstrap
 # ============================================================================
 
 _REPO_ROOT = bootstrap_repo_paths()
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 _PREFECT_AVAILABLE = provider_available(PROVIDER_PREFECT)
 _prefect_projections = build_quant_daily_prefect_projection_bundle(
     checkpoint_path=Path('snapshot_checkpoint.json'),
@@ -59,32 +63,8 @@ def quant_daily_flow() -> object:
     return cast(Callable[[], object], _PREFECT_FLOW)()
 
 
-def main(
-    argv: Optional[Sequence[str]] = None,
-    *,
-    command_name: str = build_command_plane_tool_text('tools.prefect.quant-daily.run'),
-) -> int:
-    """CLI entrypoint."""
-    parsed = parse_no_argument_cli_args(sys.argv[1:] if argv is None else argv)
-    if parsed.help_requested:
-        sys.stdout.write(
-            f'Usage: {command_name}\n\n'
-            'Run the Prefect flow compiled from the quant daily pipeline spec.\n'
-        )
-        return 0
-    if parsed.error:
-        sys.stderr.write(parsed.error + '\n')
-        return 2
-    try:
-        quant_daily_flow()
-    except RuntimeError as exc:
-        sys.stderr.write(str(exc) + '\n')
-        return 1
-    return 0
-
-
 def deploy_main(
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
     command_name: str = build_command_plane_tool_text('tools.prefect.quant-daily.deploy'),
 ) -> int:
@@ -124,3 +104,32 @@ def deploy_main(
 def _require_prefect() -> None:
     if not provider_available(PROVIDER_PREFECT) or _PREFECT_FLOW is None:
         raise RuntimeError('prefect package is required')
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main(
+    argv: Sequence[str] | None = None,
+    *,
+    command_name: str = build_command_plane_tool_text('tools.prefect.quant-daily.run'),
+) -> int:
+    """CLI entrypoint."""
+    parsed = parse_no_argument_cli_args(sys.argv[1:] if argv is None else argv)
+    if parsed.help_requested:
+        sys.stdout.write(
+            f'Usage: {command_name}\n\n'
+            'Run the Prefect flow compiled from the quant daily pipeline spec.\n'
+        )
+        return 0
+    if parsed.error:
+        sys.stderr.write(parsed.error + '\n')
+        return 2
+    try:
+        quant_daily_flow()
+    except RuntimeError as exc:
+        sys.stderr.write(str(exc) + '\n')
+        return 1
+    return 0

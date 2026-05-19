@@ -12,12 +12,9 @@ Boundary: changed-file diff validation only; steady-state record validation live
 
 import re
 import subprocess
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
 from typing import NamedTuple
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.docs.decisions.ledger.semantics import impact_added_without_core_change
@@ -60,7 +57,7 @@ def run(args: object) -> int:
     root = repo_root()
     requested_base_ref = str(getattr(args, 'base_ref', '') or _AUTO_BASE_REF).strip()
     base_ref = _resolve_base_ref(root, requested_base_ref)
-    findings: List[str] = []
+    findings: list[str] = []
     for path in _changed_record_paths(root, base_ref):
         rel = _format_path(root, path)
         old_text = _git_show(root, base_ref, rel)
@@ -73,7 +70,7 @@ def run(args: object) -> int:
     )
 
 
-def diff_findings_for_text(rel: str, old_text: str, new_text: str) -> List[str]:
+def diff_findings_for_text(rel: str, old_text: str, new_text: str) -> list[str]:
     """Return guard findings for tests and other in-memory callers."""
     return _diff_findings(rel, old_text, new_text)
 
@@ -93,12 +90,12 @@ class _LedgerRow(NamedTuple):
 
 
 class _Snapshot(NamedTuple):
-    fields: Dict[str, str]
-    frontmatter: Dict[str, str]
-    rows: List[_LedgerRow]
+    fields: dict[str, str]
+    frontmatter: dict[str, str]
+    rows: list[_LedgerRow]
 
 
-def _changed_record_paths(root: Path, base_ref: str) -> List[Path]:
+def _changed_record_paths(root: Path, base_ref: str) -> list[Path]:
     return [root / rel for rel in _changed_record_paths_for_ref(root, base_ref)]
 
 
@@ -116,7 +113,7 @@ def _resolve_base_ref(root: Path, requested_base_ref: str) -> str:
     return 'HEAD'
 
 
-def _changed_record_paths_for_ref(root: Path, base_ref: str) -> List[str]:
+def _changed_record_paths_for_ref(root: Path, base_ref: str) -> list[str]:
     tracked = _git_lines(
         root, ['git', 'diff', '--name-only', base_ref, '--', 'docs/adr', 'docs/dec']
     )
@@ -146,7 +143,7 @@ def _git_show(root: Path, base_ref: str, rel: str) -> str:
     return command_stdout(result)
 
 
-def _git_lines(root: Path, command: Sequence[str]) -> List[str]:
+def _git_lines(root: Path, command: Sequence[str]) -> list[str]:
     try:
         result = run_command(
             list(command),
@@ -163,7 +160,7 @@ def _git_lines(root: Path, command: Sequence[str]) -> List[str]:
     return [line.strip() for line in command_stdout(result).splitlines() if line.strip()]
 
 
-def _diff_findings(rel: str, old_text: str, new_text: str) -> List[str]:
+def _diff_findings(rel: str, old_text: str, new_text: str) -> list[str]:
     old = _snapshot(old_text)
     new = _snapshot(new_text)
     if not old_text:
@@ -209,8 +206,8 @@ def _review_only_change(old: _Snapshot, new: _Snapshot) -> bool:
     return semantic_same and frontmatter_same and rows_same
 
 
-def _new_record_findings(rel: str, new: _Snapshot) -> List[str]:
-    findings: List[str] = []
+def _new_record_findings(rel: str, new: _Snapshot) -> list[str]:
+    findings: list[str] = []
     if new.fields.get('Decision Version', '') != '1.0':
         findings.append(f'{rel}: new decision records must start at Decision Version 1.0')
     if not new.rows:
@@ -232,8 +229,8 @@ def _new_record_findings(rel: str, new: _Snapshot) -> List[str]:
     return findings
 
 
-def _transaction_shape_findings(rel: str, old: _Snapshot, new: _Snapshot) -> List[str]:
-    findings: List[str] = []
+def _transaction_shape_findings(rel: str, old: _Snapshot, new: _Snapshot) -> list[str]:
+    findings: list[str] = []
     old_version = old.fields.get('Decision Version', '')
     new_version = new.fields.get('Decision Version', '')
     ledger_transition_valid = False
@@ -269,34 +266,34 @@ def _transaction_shape_findings(rel: str, old: _Snapshot, new: _Snapshot) -> Lis
     return findings
 
 
-def _frontmatter_mirror_findings(rel: str, snapshot: _Snapshot) -> List[str]:
+def _frontmatter_mirror_findings(rel: str, snapshot: _Snapshot) -> list[str]:
     mirrors = (
         ('decision_version', 'Decision Version'),
         ('decision_changed', 'Decision Change Date'),
         ('record_reviewed', 'Record Review Date'),
     )
-    findings: List[str] = []
+    findings: list[str] = []
     for frontmatter_field, body_field in mirrors:
         if snapshot.frontmatter.get(frontmatter_field, '') != snapshot.fields.get(body_field, ''):
             findings.append(f'{rel}: frontmatter {frontmatter_field} must mirror {body_field}')
     return findings
 
 
-def _metadata_fields(text: str) -> Dict[str, str]:
-    fields: Dict[str, str] = {}
+def _metadata_fields(text: str) -> dict[str, str]:
+    fields: dict[str, str] = {}
     for match in _FIELD_RE.finditer(text):
         fields.setdefault(match.group('name').strip(), match.group('value').strip())
     return fields
 
 
-def _frontmatter_fields(text: str) -> Dict[str, str]:
+def _frontmatter_fields(text: str) -> dict[str, str]:
     if not text.startswith('---\n'):
         return {}
     _start, remainder = text.split('---\n', 1)
     if '---\n' not in remainder:
         return {}
     block, _body = remainder.split('---\n', 1)
-    fields: Dict[str, str] = {}
+    fields: dict[str, str] = {}
     for line in block.splitlines():
         if line.startswith((' ', '\t')) or ':' not in line:
             continue
@@ -305,10 +302,10 @@ def _frontmatter_fields(text: str) -> Dict[str, str]:
     return fields
 
 
-def _ledger_rows(text: str) -> List[_LedgerRow]:
+def _ledger_rows(text: str) -> list[_LedgerRow]:
     if _LEDGER_HEADING not in text:
         return []
-    rows: List[_LedgerRow] = []
+    rows: list[_LedgerRow] = []
     for line in text.split(_LEDGER_HEADING, 1)[1].splitlines():
         if line.startswith('## '):
             break
@@ -346,7 +343,7 @@ def _ledger_evidence_migration_only(old: _Snapshot, new: _Snapshot) -> bool:
     if len(old.rows) != len(new.rows):
         return False
     changed = False
-    for old_row, new_row in zip(old.rows, new.rows):
+    for old_row, new_row in zip(old.rows, new.rows, strict=False):
         if old_row[:-1] != new_row[:-1]:
             return False
         if old_row.evidence != new_row.evidence:
@@ -385,7 +382,7 @@ def _detected_bump(old_version: str, new_version: str) -> str:
     return 'minor'
 
 
-def _parse_version(value: str) -> Tuple[int, int]:
+def _parse_version(value: str) -> tuple[int, int]:
     major, minor = value.split('.', 1)
     return int(major), int(minor)
 

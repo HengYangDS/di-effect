@@ -9,10 +9,8 @@ Boundary: Does not emit to external monitoring systems.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Iterable
-from typing import Mapping
-from typing import Optional
+from collections.abc import Iterable
+from collections.abc import Mapping
 
 from di_effect_data.cdc.events.normalize import parse_ts
 from di_effect_stdlib.runtime.time import utc_now
@@ -31,7 +29,7 @@ def compute_backpressure_ratio(current: int, capacity: int) -> float:
     return current / float(capacity)
 
 
-def compute_cdc_lag_seconds(events: Iterable[Mapping[str, object]]) -> Optional[float]:
+def compute_cdc_lag_seconds(events: Iterable[Mapping[str, object]]) -> float | None:
     """Compute max CDC lag in seconds from event records."""
     lags = []
     for event in events:
@@ -63,16 +61,16 @@ def compute_failure_rate(total: int, failed: int) -> float:
 def build_monitoring_snapshot(
     *,
     cdc_events: Iterable[Mapping[str, object]],
-    merge_start_ts: Optional[str] = None,
-    merge_end_ts: Optional[str] = None,
-    runs_total: Optional[int] = None,
-    runs_failed: Optional[int] = None,
-    stream_current: Optional[int] = None,
-    stream_capacity: Optional[int] = None,
-    snapshot_time: Optional[str] = None,
+    merge_start_ts: str | None = None,
+    merge_end_ts: str | None = None,
+    runs_total: int | None = None,
+    runs_failed: int | None = None,
+    stream_current: int | None = None,
+    stream_capacity: int | None = None,
+    snapshot_time: str | None = None,
 ) -> dict:
     """Build a monitoring snapshot payload."""
-    payload: Dict[str, object] = {}
+    payload: dict[str, object] = {}
     if snapshot_time is None:
         snapshot_time = utc_now(suffix='')
     payload['snapshot_time'] = snapshot_time

@@ -5,9 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Tuple
 
 from di_effect_stdlib.io.paths import format_path
 from di_effect_stdlib.io.text import read_lines
@@ -30,15 +27,15 @@ SECTION_BUILD = 'build-system'
 SECTION_PROJECT = 'project'
 BUILD_KEYS = ('requires', 'build-backend')
 PROJECT_KEYS = ('version', 'requires-python', 'license', 'readme', 'authors')
-_BlockMap = Dict[str, List[str]]
-_SectionBlockMap = Dict[str, _BlockMap]
+_BlockMap = dict[str, list[str]]
+_SectionBlockMap = dict[str, _BlockMap]
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _find_block_range(lines: List[str], section: str, key: str) -> Tuple[int, int]:
+def _find_block_range(lines: list[str], section: str, key: str) -> tuple[int, int]:
     start, end = require_section(lines, section)
     key_idx = None
     for idx in range(start + 1, end):
@@ -56,7 +53,7 @@ def _find_block_range(lines: List[str], section: str, key: str) -> Tuple[int, in
     return key_idx, key_idx
 
 
-def _extract_blocks(lines: List[str], section: str, keys: Tuple[str, ...]) -> _BlockMap:
+def _extract_blocks(lines: list[str], section: str, keys: tuple[str, ...]) -> _BlockMap:
     blocks: _BlockMap = {}
     for key in keys:
         start, end = _find_block_range(lines, section, key)
@@ -65,7 +62,7 @@ def _extract_blocks(lines: List[str], section: str, keys: Tuple[str, ...]) -> _B
 
 
 def _apply_blocks(
-    lines: List[str],
+    lines: list[str],
     section: str,
     blocks: _BlockMap,
 ) -> None:
@@ -101,7 +98,7 @@ def _sync_package(
     return True
 
 
-def _report_sync(touched: List[Path], root: Path, check: bool) -> int:
+def _report_sync(touched: list[Path], root: Path, check: bool) -> int:
     if touched and check:
         emit_line('Package metadata out of sync:')
         for path in touched:
@@ -129,7 +126,7 @@ def _sync_packages(root: Path, check: bool) -> int:
 
     canonical_blocks = _load_canonical_blocks(canonical_package.pyproject_path)
 
-    touched: List[Path] = []
+    touched: list[Path] = []
     for package in sorted(package_records, key=lambda item: item.name):
         if package.name == canonical_package_name:
             continue

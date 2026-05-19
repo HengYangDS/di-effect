@@ -10,11 +10,7 @@ Boundary: rule selection and semantic text analysis only; file discovery and sca
 # ============================================================================
 
 import re
-from typing import Dict
-from typing import List
-from typing import Pattern
-from typing import Set
-from typing import Tuple
+from re import Pattern
 
 from di_effect_tooling.repo.artifact_defaults import PACKAGE_ARTIFACTS_ROOT
 from di_effect_tooling.repo.package.release_history import PACKAGE_RELEASE_HISTORY_CHANGELOG_PATH
@@ -48,7 +44,7 @@ _PACKAGE_BUILD_COMMAND = build_command_plane_tool_text('repo.package.build')
 _PACKAGE_DEPLOYMENT_CONTRACT_COMMAND = build_command_plane_tool_text(
     'repo.package.deployment-contract'
 )
-VERSIONED_RELEASE_NOTES_FORBIDDEN_PATTERNS: Tuple[Tuple[Pattern[str], str], ...] = (
+VERSIONED_RELEASE_NOTES_FORBIDDEN_PATTERNS: tuple[tuple[Pattern[str], str], ...] = (
     (re.compile(r'packages/.+/dist/'), 'noncanonical package dist/ artifact path'),
     (re.compile(r'git\+[^\s`]+#subdirectory=packages/'), 'git subdirectory package install'),
     (re.compile(r'pip install -e packages/'), 'editable package install in release surface'),
@@ -69,7 +65,7 @@ _NONCANONICAL_RELEASE_MARKDOWN_LINT_MODULE_GUIDANCE = (
     re.compile(r'python\s+-m\s+di_effect_tooling\.docs\.quality\.markdown\.lint_runtime\b'),
     'noncanonical module markdown-lint guidance',
 )
-FORBIDDEN_PATTERNS_BY_PATH: Dict[str, Tuple[Tuple[Pattern[str], str], ...]] = {
+FORBIDDEN_PATTERNS_BY_PATH: dict[str, tuple[tuple[Pattern[str], str], ...]] = {
     'docs/guides/reference/package-metadata-policy.md': (_NONCANONICAL_RELEASE_SCRIPTS_GUIDANCE,),
     'docs/guides/reference/runbook-registry.md': (
         _NONCANONICAL_RELEASE_SCRIPTS_GUIDANCE,
@@ -105,7 +101,7 @@ VERSIONED_RELEASE_NOTES_REQUIRED_TOKENS = (
     PACKAGE_ARTIFACTS_ROOT,
     PACKAGE_RELEASE_HISTORY_SUMMARY_HEADING,
 )
-REQUIRED_TOKENS_BY_PATH: Dict[str, Tuple[str, ...]] = {
+REQUIRED_TOKENS_BY_PATH: dict[str, tuple[str, ...]] = {
     'docs/guides/reference/runbook-registry.md': (
         _RELEASE_BUMP_VERSION_COMMAND,
         _RELEASE_PREPARE_SEMVER_COMMAND,
@@ -140,9 +136,9 @@ REQUIRED_TOKENS_BY_PATH: Dict[str, Tuple[str, ...]] = {
         'v<semver>',
     ),
 }
-RELEASE_BUMP_SEMANTIC_CONCEPTS_BY_PATH: Dict[
+RELEASE_BUMP_SEMANTIC_CONCEPTS_BY_PATH: dict[
     str,
-    Tuple[Tuple[str, Tuple[str, ...]], ...],
+    tuple[tuple[str, tuple[str, ...]], ...],
 ] = {
     'docs/guides/reference/runbook-registry.md': (
         (
@@ -201,7 +197,7 @@ RELEASE_BUMP_SEMANTIC_CONCEPTS_BY_PATH: Dict[
         ),
     ),
 }
-ORDERED_TOKENS_BY_PATH: Dict[str, Tuple[Tuple[str, str], ...]] = {
+ORDERED_TOKENS_BY_PATH: dict[str, tuple[tuple[str, str], ...]] = {
     'docs/guides/reference/runbook-registry.md': (
         (_RELEASE_BUMP_COMMAND, _RELEASE_PREPARE_COMMAND),
     ),
@@ -223,25 +219,25 @@ _RELEASE_BUMP_CONTEXT_MARKERS = (
 # ============================================================================
 
 
-def _required_tokens_for_path(rel_path: str) -> Tuple[str, ...]:
+def _required_tokens_for_path(rel_path: str) -> tuple[str, ...]:
     if _is_versioned_release_notes_path(rel_path):
         return VERSIONED_RELEASE_NOTES_REQUIRED_TOKENS
     return REQUIRED_TOKENS_BY_PATH.get(rel_path, ())
 
 
-def _forbidden_patterns_for_path(rel_path: str) -> Tuple[Tuple[Pattern[str], str], ...]:
+def _forbidden_patterns_for_path(rel_path: str) -> tuple[tuple[Pattern[str], str], ...]:
     if _is_versioned_release_notes_path(rel_path):
         return VERSIONED_RELEASE_NOTES_FORBIDDEN_PATTERNS
     return FORBIDDEN_PATTERNS_BY_PATH.get(rel_path, ())
 
 
-def _ordered_tokens_for_path(rel_path: str) -> Tuple[Tuple[str, str], ...]:
+def _ordered_tokens_for_path(rel_path: str) -> tuple[tuple[str, str], ...]:
     return ORDERED_TOKENS_BY_PATH.get(rel_path, ())
 
 
 def _release_bump_semantic_concepts_for_path(
     rel_path: str,
-) -> Tuple[Tuple[str, Tuple[str, ...]], ...]:
+) -> tuple[tuple[str, tuple[str, ...]], ...]:
     return RELEASE_BUMP_SEMANTIC_CONCEPTS_BY_PATH.get(rel_path, ())
 
 
@@ -255,8 +251,8 @@ def _extract_release_bump_context(text: str, *, window: int = 4) -> str:
     if not indexes:
         return ''
 
-    selected: List[str] = []
-    included: Set[int] = set()
+    selected: list[str] = []
+    included: set[int] = set()
     for index in indexes:
         start = max(0, index - window)
         end = min(len(lines), index + window + 1)
@@ -268,7 +264,7 @@ def _extract_release_bump_context(text: str, *, window: int = 4) -> str:
     return '\n'.join(selected).lower()
 
 
-def _collect_release_bump_semantic_issues(rel_path: str, text: str) -> List[str]:
+def _collect_release_bump_semantic_issues(rel_path: str, text: str) -> list[str]:
     concepts = _release_bump_semantic_concepts_for_path(rel_path)
     if not concepts:
         return []
@@ -277,7 +273,7 @@ def _collect_release_bump_semantic_issues(rel_path: str, text: str) -> List[str]
     if not context:
         return []
 
-    issues: List[str] = []
+    issues: list[str] = []
     for label, alternatives in concepts:
         if any(alternative in context for alternative in alternatives):
             continue

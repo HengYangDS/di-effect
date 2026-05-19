@@ -4,9 +4,8 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
-from typing import Optional
 from typing import cast
 
 from di_effect_data.artifacts.snapshots.data_map import build_data_map_snapshot
@@ -32,7 +31,7 @@ DATA_MAP_SNAPSHOT_TIME = '2026-01-02T09:30:00'
 # ============================================================================
 
 
-def build_hot_path_l1_skeleton_spec(*, data_map_path: Optional[Path] = None) -> PipelineSpec:
+def build_hot_path_l1_skeleton_spec(*, data_map_path: Path | None = None) -> PipelineSpec:
     """Build the canonical event-driven hot-path L1 pipeline spec."""
     write_target = _resolve_data_map_path(data_map_path)
 
@@ -162,7 +161,7 @@ def build_hot_path_l1_skeleton_spec(*, data_map_path: Optional[Path] = None) -> 
     )
 
 
-def build_hot_path_reconcile_spec(*, data_map_path: Optional[Path] = None) -> PipelineSpec:
+def build_hot_path_reconcile_spec(*, data_map_path: Path | None = None) -> PipelineSpec:
     """Build the canonical nightly hot-path reconcile pipeline spec."""
     write_target = _resolve_data_map_path(data_map_path)
 
@@ -251,7 +250,7 @@ def build_hot_path_reconcile_spec(*, data_map_path: Optional[Path] = None) -> Pi
 # ============================================================================
 
 
-def _resolve_data_map_path(path: Optional[Path]) -> Path:
+def _resolve_data_map_path(path: Path | None) -> Path:
     """Resolve the concrete data-map write target."""
     return path if path is not None else DEFAULT_DATA_MAP_PATH
 

@@ -9,8 +9,6 @@ Boundary: numeric coercion only; strict validation stays in policy/diagnostics l
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 from di_effect_core.normalize.numbers import normalize_int
 
 # ============================================================================
@@ -35,7 +33,7 @@ def positive_int_token(value: object, *, default: int = 1) -> int:
     return normalized if normalized > 0 else 1
 
 
-def optional_int_token(value: object) -> Optional[int]:
+def optional_int_token(value: object) -> int | None:
     """Return one integer token, or ``None`` when coercion fails."""
     if value is None:
         return None

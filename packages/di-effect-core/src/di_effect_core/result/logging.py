@@ -9,10 +9,7 @@ Boundary: No logging backend selection.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Set
+from collections.abc import Mapping
 from typing import cast
 
 from di_effect_core.result.base import Result
@@ -26,8 +23,8 @@ from di_effect_core.serde.core import safe_encode
 
 
 def to_log_dict(
-    result: Result[object, object], redact_keys: Optional[Set[str]] = None
-) -> Dict[str, object]:
+    result: Result[object, object], redact_keys: set[str] | None = None
+) -> dict[str, object]:
     """Encode a Result into a log-safe dictionary.
 
     Notes:
@@ -35,7 +32,7 @@ def to_log_dict(
     """
     keys = set(redact_keys or ())
 
-    def _as_dict(meta: object) -> Dict[str, object]:
+    def _as_dict(meta: object) -> dict[str, object]:
         to_dict = getattr(meta, 'to_dict', None)
         if callable(to_dict):
             payload = to_dict()
@@ -46,7 +43,7 @@ def to_log_dict(
             return {str(key): value for key, value in meta_mapping.items()}
         return {}
 
-    def _redact(meta: Dict[str, object]) -> Dict[str, object]:
+    def _redact(meta: dict[str, object]) -> dict[str, object]:
         if not keys:
             return {k: safe_encode(v) for k, v in meta.items()}
         return {k: '***' if k in keys else safe_encode(v) for k, v in meta.items()}

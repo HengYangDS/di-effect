@@ -10,8 +10,6 @@ Boundary: No plan compilation.
 # ============================================================================
 
 from typing import TYPE_CHECKING
-from typing import List
-from typing import Optional
 
 from di_effect_core.events.labels import comp_label
 from di_effect_core.events.payloads import plan_cache_event
@@ -45,15 +43,15 @@ def plan_cache_clear(injector: 'InjectorContext') -> None:
     injector._plan_cache.clear()
 
 
-def plan_cache_prune(injector: 'InjectorContext', *, strict: Optional[bool] = None) -> dict:
+def plan_cache_prune(injector: 'InjectorContext', *, strict: bool | None = None) -> dict:
     """Prune cached plans that fail the current policy."""
     return plan_cache_prune_with_reason(injector, strict=strict, reason='manual')
 
 
-def plan_cache_entries(injector: 'InjectorContext') -> List[dict]:
+def plan_cache_entries(injector: 'InjectorContext') -> list[dict]:
     """Return detailed cache entry diagnostics."""
     entries = injector._plan_cache.entries()
-    payload: List[dict] = []
+    payload: list[dict] = []
     for entry in entries:
         plan = entry.plan
         report = plan.compatibility_report(
@@ -144,7 +142,7 @@ def emit_plan_cache_event(
     removed: int,
     remaining: int,
     mode: str,
-    plan_ids: List[str],
+    plan_ids: list[str],
     reason: str,
 ) -> None:
     """Emit a plan cache event via hooks."""
@@ -173,7 +171,7 @@ def emit_plan_cache_event(
 def plan_cache_prune_with_reason(
     injector: 'InjectorContext',
     *,
-    strict: Optional[bool],
+    strict: bool | None,
     reason: str,
 ) -> dict:
     """Return plan cache prune."""

@@ -12,15 +12,12 @@ Boundary: CLI binding, command execution, and scoped cache logic only.
 import os
 import re
 import sys
+from collections.abc import Mapping
+from collections.abc import Sequence
 from functools import partial
 from pathlib import Path
+from re import Pattern
 from time import perf_counter
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Pattern
-from typing import Sequence
-from typing import Tuple
 
 import di_effect_tooling.repo.python.targets as python_targets
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
@@ -95,11 +92,11 @@ EXPLAIN_POLICY_OPTION = typer.Option(
 @app.command('run')
 def run_command(
     ctx: typer.Context,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
-    paths: Optional[List[Path]] = PATHS_ARGUMENT,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
+    paths: list[Path] | None = PATHS_ARGUMENT,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
     explain_policy: bool = EXPLAIN_POLICY_OPTION,
 ) -> int:
     """Run pydoclint with repo defaults."""
@@ -147,7 +144,7 @@ def run(args: object) -> int:
 # ============================================================================
 
 
-def _resolve_default_targets(root: Path) -> List[str]:
+def _resolve_default_targets(root: Path) -> list[str]:
     return python_targets.resolve_changed_python_targets(
         root,
         roots=PYTHON_QUALITY_DOCSTRING_TARGET_DIRS,
@@ -155,14 +152,14 @@ def _resolve_default_targets(root: Path) -> List[str]:
     )
 
 
-def _resolve_targets(root: Path, paths: List[Path]) -> List[str]:
+def _resolve_targets(root: Path, paths: list[Path]) -> list[str]:
     explicit_paths = list(paths or [])
     if explicit_paths:
         return python_targets.resolve_python_targets(root, explicit_paths)
     return _resolve_default_targets(root)
 
 
-def _target_validation_error(root: Path, targets: List[str]) -> str:
+def _target_validation_error(root: Path, targets: list[str]) -> str:
     invalid_targets = _targets_outside_docstring_scope(root, targets)
     if invalid_targets:
         return (
@@ -219,9 +216,9 @@ def _format_targets(targets: Sequence[str]) -> str:
 
 def _targets_masked_by_exclude(
     root: Path,
-    targets: List[str],
-    exclude_pattern: Optional[Pattern[str]],
-) -> List[str]:
+    targets: list[str],
+    exclude_pattern: Pattern[str] | None,
+) -> list[str]:
     if exclude_pattern is None:
         return []
     return [
@@ -231,7 +228,7 @@ def _targets_masked_by_exclude(
     ]
 
 
-def _targets_outside_docstring_scope(root: Path, targets: List[str]) -> List[str]:
+def _targets_outside_docstring_scope(root: Path, targets: list[str]) -> list[str]:
     return [
         normalized
         for normalized in [_normalize_target(root, target) for target in targets]
@@ -259,7 +256,7 @@ def _normalize_target(root: Path, target: str) -> str:
     return normalized
 
 
-def _pydoclint_exclude_pattern(root: Path) -> Tuple[Optional[Pattern[str]], str]:
+def _pydoclint_exclude_pattern(root: Path) -> tuple[Pattern[str] | None, str]:
     exclude = _pydoclint_config_mapping(root).get('exclude')
     if not isinstance(exclude, str) or not exclude.strip():
         return None, ''
@@ -280,7 +277,7 @@ def _pydoclint_config_mapping(root: Path) -> Mapping[str, object]:
     return mapping_or_empty(tool_mapping.get('pydoclint'))
 
 
-def _run_pydoclint_targets(root: Path, targets: List[str]) -> int:
+def _run_pydoclint_targets(root: Path, targets: list[str]) -> int:
     existing_targets = python_targets.resolve_python_targets(
         root,
         [Path(target) for target in targets],
@@ -292,11 +289,11 @@ def _run_pydoclint_targets(root: Path, targets: List[str]) -> int:
     return _run_pydoclint_batches(root, _target_batches(existing_targets))
 
 
-def _target_batches(targets: Sequence[str]) -> List[List[str]]:
+def _target_batches(targets: Sequence[str]) -> list[list[str]]:
     return python_targets.batch_python_targets_by_package(targets) or [list(targets)]
 
 
-def _run_pydoclint_batches(root: Path, batches: List[List[str]]) -> int:
+def _run_pydoclint_batches(root: Path, batches: list[list[str]]) -> int:
     batch_count = len(batches)
     target_count = sum(len(batch) for batch in batches)
     emit_line(f'Running pydoclint: {target_count} target(s) across {batch_count} batch(es).')
@@ -322,7 +319,7 @@ def _run_pydoclint_batches(root: Path, batches: List[List[str]]) -> int:
     return exit_code
 
 
-def _run_pydoclint_batch(root: Path, batch: List[str]) -> dict:
+def _run_pydoclint_batch(root: Path, batch: list[str]) -> dict:
     started = perf_counter()
     result = run_process_command(
         [sys.executable, '-m', 'pydoclint.main', '--config', 'pyproject.toml', *batch],
@@ -346,7 +343,7 @@ def _pydoclint_workers(batch_count: int) -> int:
     return min(count, max(1, cpu_count // 3))
 
 
-def _env_int(name: str) -> Optional[int]:
+def _env_int(name: str) -> int | None:
     raw = os.environ.get(name)
     if raw is None or not raw.strip() or raw.strip().lower() == 'auto':
         return None
@@ -371,13 +368,13 @@ def _emit_captured_output(label: str, output: str) -> None:
         emit_line(line)
 
 
-def _compute_fingerprint(root: Path, targets: List[str]) -> Optional[str]:
+def _compute_fingerprint(root: Path, targets: list[str]) -> str | None:
     return compute_file_fingerprint(
         root, targets, static_paths=[root / _CONFIG_PATH, Path(__file__)]
     )
 
 
-def _run_with_cache_if_possible(root: Path, targets: List[str]) -> Optional[int]:
+def _run_with_cache_if_possible(root: Path, targets: list[str]) -> int | None:
     return run_scoped_batch_cache_if_possible(
         root=root,
         targets=targets,

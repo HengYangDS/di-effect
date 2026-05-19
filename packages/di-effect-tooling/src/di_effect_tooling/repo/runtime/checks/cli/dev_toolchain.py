@@ -16,10 +16,7 @@ import importlib.util
 import sys
 from functools import partial
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Sequence
 from di_effect_tooling.cli.reporting.checks.command_lifecycle import parse_flag_check_args
 from di_effect_tooling.cli.reporting.checks.report import emit_check_failure_report
 from di_effect_tooling.cli.reporting.checks.report import emit_check_notice
@@ -49,11 +46,11 @@ _HOST_ENV_PYTHON_ENSURE_COMMAND = build_command_plane_tool_text('env.python', '-
 DEV_REQUIREMENTS_LOCK = Path('.config/requirements/requirements-dev.lock')
 DEV_REQUIREMENTS_TXT = Path('.config/requirements/requirements-dev.txt')
 _EXTERNALLY_MANAGED_MARKERS = ('externally-managed-environment', 'externally managed')
-REQUIRED_MODULES: Tuple[Tuple[str, str], ...] = (
+REQUIRED_MODULES: tuple[tuple[str, str], ...] = (
     ('pytest', 'pytest'),
     ('mypy', 'mypy'),
 )
-VERSIONED_REQUIRED_MODULES: Tuple[Tuple[str, str, Tuple[int, int]], ...] = (
+VERSIONED_REQUIRED_MODULES: tuple[tuple[str, str, tuple[int, int]], ...] = (
     ('ruff', 'ruff', (3, 7)),
     ('build', 'build', (3, 9)),
     ('pre_commit', 'pre_commit', (3, 10)),
@@ -72,7 +69,7 @@ def _module_available(name: str) -> bool:
         return False
 
 
-def _check_mdformat_runtime(root: Path) -> Optional[str]:
+def _check_mdformat_runtime(root: Path) -> str | None:
     if not _python_at_least(MDFORMAT_MIN_PYTHON):
         return None
     try:
@@ -86,17 +83,17 @@ def _check_mdformat_runtime(root: Path) -> Optional[str]:
     return None
 
 
-def _active_python_version() -> Tuple[int, int]:
+def _active_python_version() -> tuple[int, int]:
     """Return the active interpreter major/minor version."""
     return sys.version_info[:2]
 
 
-def _python_at_least(minimum: Tuple[int, int]) -> bool:
+def _python_at_least(minimum: tuple[int, int]) -> bool:
     """Return whether the active interpreter satisfies a minimum major/minor version."""
     return _active_python_version() >= minimum
 
 
-def _required_modules_for_version(version: Tuple[int, int]) -> Tuple[Tuple[str, str], ...]:
+def _required_modules_for_version(version: tuple[int, int]) -> tuple[tuple[str, str], ...]:
     """Return required dev-toolchain modules for one interpreter version."""
     modules = list(REQUIRED_MODULES)
     for label, module_name, minimum in VERSIONED_REQUIRED_MODULES:
@@ -105,8 +102,8 @@ def _required_modules_for_version(version: Tuple[int, int]) -> Tuple[Tuple[str, 
     return tuple(modules)
 
 
-def _collect_issues(root: Path) -> List[str]:
-    issues: List[str] = []
+def _collect_issues(root: Path) -> list[str]:
+    issues: list[str] = []
     for label, module_name in _required_modules_for_version(_active_python_version()):
         if _module_available(module_name):
             continue
@@ -140,7 +137,7 @@ def _build_repair_command(root: Path) -> Sequence[str]:
     ]
 
 
-def _render_rows(issues: Sequence[str]) -> List[Tuple[str, object]]:
+def _render_rows(issues: Sequence[str]) -> list[tuple[str, object]]:
     return [
         ('Python', sys.version.split()[0]),
         ('Interpreter', sys.executable),
@@ -148,7 +145,7 @@ def _render_rows(issues: Sequence[str]) -> List[Tuple[str, object]]:
     ]
 
 
-def _render_repair_failure(issue: str, result: object) -> List[str]:
+def _render_repair_failure(issue: str, result: object) -> list[str]:
     issues = [issue, f'repair command failed with exit code {command_exit_code(result)}']
     stderr = str(command_stderr(result) or '').strip()
     stdout = str(command_stdout(result) or '').strip()

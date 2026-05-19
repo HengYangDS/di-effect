@@ -10,9 +10,8 @@ persistence, mutation, rollback, block mode, or auto mode.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Mapping
-from typing import Tuple
 from typing import cast
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
@@ -64,7 +63,7 @@ def transition_advice_card(
     }
 
 
-def transition_advice_summary_lines(payload: Mapping[str, object]) -> Tuple[str, ...]:
+def transition_advice_summary_lines(payload: Mapping[str, object]) -> tuple[str, ...]:
     """Return compact human-readable summary lines for one transition advice card."""
     card = transition_advice_card(payload)
     next_action = _mapping(card.get('next_action'))
@@ -100,9 +99,9 @@ def transition_advice_summary_lines(payload: Mapping[str, object]) -> Tuple[str,
 def _advice_rows(
     payload: Mapping[str, object],
     *,
-    advice_refs: Tuple[str, ...],
+    advice_refs: tuple[str, ...],
     max_rows: int,
-) -> Tuple[Tuple[Mapping[str, object], ...], Tuple[Mapping[str, object], ...], int]:
+) -> tuple[tuple[Mapping[str, object], ...], tuple[Mapping[str, object], ...], int]:
     rows = []
     unreadable_refs = []
     omitted_rows = 0
@@ -121,13 +120,13 @@ def _advice_rows(
     return tuple(rows), tuple(unreadable_refs), omitted_rows
 
 
-def _advice_refs(payload: Mapping[str, object]) -> Tuple[str, ...]:
+def _advice_refs(payload: Mapping[str, object]) -> tuple[str, ...]:
     workcell = _mapping(payload.get('transition_workcell'))
     capsule = _mapping(payload.get('transition_context_capsule'))
     return _tokens(workcell.get('advice_refs') or capsule.get('advice_refs'))
 
 
-def _recommendation_rows(payload: Mapping[str, object]) -> Tuple[Mapping[str, object], ...]:
+def _recommendation_rows(payload: Mapping[str, object]) -> tuple[Mapping[str, object], ...]:
     values = payload.get('recommendations')
     if not isinstance(values, (list, tuple)):
         return ()
@@ -165,7 +164,7 @@ def _row_card(
     }
 
 
-def _primary_row(rows: Tuple[Mapping[str, object], ...]) -> Mapping[str, object]:
+def _primary_row(rows: tuple[Mapping[str, object], ...]) -> Mapping[str, object]:
     for row in rows:
         if row.get('action') == 'replay-local-proof-command':
             return row
@@ -204,9 +203,9 @@ def _next_action(row: Mapping[str, object], *, has_rows: bool) -> Mapping[str, o
 
 def _card_status(
     *,
-    advice_refs: Tuple[str, ...],
-    rows: Tuple[Mapping[str, object], ...],
-    unreadable_refs: Tuple[Mapping[str, object], ...],
+    advice_refs: tuple[str, ...],
+    rows: tuple[Mapping[str, object], ...],
+    unreadable_refs: tuple[Mapping[str, object], ...],
 ) -> str:
     if rows:
         return 'ready'
@@ -233,7 +232,7 @@ def _mapping(value: object) -> Mapping[str, object]:
     return {}
 
 
-def _tokens(value: object) -> Tuple[str, ...]:
+def _tokens(value: object) -> tuple[str, ...]:
     if value in (None, ''):
         return ()
     if isinstance(value, (list, tuple)):
@@ -244,7 +243,7 @@ def _tokens(value: object) -> Tuple[str, ...]:
     return (token,)
 
 
-def _sequence(value: object) -> Tuple[object, ...]:
+def _sequence(value: object) -> tuple[object, ...]:
     if isinstance(value, (list, tuple)):
         return tuple(value)
     return ()

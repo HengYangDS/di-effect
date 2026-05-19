@@ -9,10 +9,6 @@ Boundary: writes heartbeat state only; does not render reports or mutate task/ev
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Optional
-
 from di_effect_cli.control_plane.core.identity import normalize_context_refs
 from di_effect_cli.control_plane.core.identity import normalize_task_ids
 from di_effect_cli.control_plane.payload.coercion import object_record_map
@@ -49,7 +45,7 @@ def refresh_agent_presence(
     *,
     coordination_task_ids: object = (),
     extra_context_refs: object = (),
-    explicit_progress: Optional[Dict[str, object]] = None,
+    explicit_progress: dict[str, object] | None = None,
     enforce_single_writer: bool = True,
 ) -> None:
     """Refresh one agent heartbeat without advancing the observed event marker."""
@@ -109,7 +105,7 @@ def project_agent_observation(
     *,
     coordination_task_ids: object,
     extra_context_refs: object,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return one normalized heartbeat payload for the agent's current observation state."""
     token = str(agent_id or '').strip()
     if not token:
@@ -151,7 +147,7 @@ def project_agent_awareness(
     *,
     coordination_task_ids: object,
     extra_context_refs: object,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return one rebuilt awareness snapshot for the agent's projected current observation."""
     token = str(agent_id or '').strip()
     base_awareness = getattr(snapshot, 'awareness', {})
@@ -188,9 +184,9 @@ def _effective_coordination_task_ids(
     snapshot: object,
     agent_id: str,
     *,
-    active_task_ids: List[str],
+    active_task_ids: list[str],
     extra_task_ids: object,
-) -> List[str]:
+) -> list[str]:
     tokens = merge_list_tokens(
         _retained_coordination_task_ids(snapshot, agent_id, active_task_ids=active_task_ids),
         normalize_task_ids(extra_task_ids),
@@ -206,7 +202,7 @@ def _project_snapshot_heartbeats(
     *,
     coordination_task_ids: object,
     extra_context_refs: object,
-) -> List[Dict[str, object]]:
+) -> list[dict[str, object]]:
     raw_heartbeats = mapping_sequence(getattr(snapshot, 'heartbeats', []))
     heartbeat_kwargs = project_agent_observation(
         agent_id,
@@ -220,7 +216,7 @@ def _project_snapshot_heartbeats(
         heartbeat_kwargs,
     )
     heartbeat_kwargs = _with_projected_progress(snapshot, agent_id, heartbeat_kwargs)
-    projected: List[Dict[str, object]] = []
+    projected: list[dict[str, object]] = []
     replaced = False
     for raw_heartbeat in raw_heartbeats:
         heartbeat = dict(raw_heartbeat) if isinstance(raw_heartbeat, dict) else {}
@@ -248,8 +244,8 @@ def _project_snapshot_heartbeats(
 def _preserve_projected_active_presence(
     snapshot: object,
     agent_id: str,
-    heartbeat_kwargs: Dict[str, object],
-) -> Dict[str, object]:
+    heartbeat_kwargs: dict[str, object],
+) -> dict[str, object]:
     active_task_ids = merge_list_tokens(heartbeat_kwargs.get('active_task_ids'))
     if active_task_ids:
         return heartbeat_kwargs
@@ -278,7 +274,7 @@ def _preserve_projected_active_presence(
     return payload
 
 
-def _existing_agent_tokens(snapshot: object, agent_id: str, field: str) -> List[str]:
+def _existing_agent_tokens(snapshot: object, agent_id: str, field: str) -> list[str]:
     heartbeat = _agent_heartbeat(snapshot, agent_id)
     if heartbeat:
         return merge_list_tokens(heartbeat.get(field))
@@ -294,10 +290,10 @@ def _retained_coordination_task_ids(
     snapshot: object,
     agent_id: str,
     *,
-    active_task_ids: List[str],
-) -> List[str]:
+    active_task_ids: list[str],
+) -> list[str]:
     active_set = set(active_task_ids)
-    retained: List[str] = []
+    retained: list[str] = []
     for task_id in _existing_agent_tokens(snapshot, agent_id, 'coordination_task_ids'):
         if task_id in active_set:
             continue
@@ -308,16 +304,16 @@ def _retained_coordination_task_ids(
     return retained
 
 
-def _retained_coordination_subject_ids(snapshot: object, agent_id: str) -> List[str]:
-    retained: List[str] = []
+def _retained_coordination_subject_ids(snapshot: object, agent_id: str) -> list[str]:
+    retained: list[str] = []
     for subject_id in _existing_agent_tokens(snapshot, agent_id, 'coordination_subject_ids'):
         if _subject_requires_coordination(snapshot, agent_id, subject_id):
             retained.append(subject_id)
     return retained
 
 
-def _retained_coordination_context_refs(snapshot: object, agent_id: str) -> List[str]:
-    retained: List[str] = []
+def _retained_coordination_context_refs(snapshot: object, agent_id: str) -> list[str]:
+    retained: list[str] = []
     for ref in _existing_agent_tokens(snapshot, agent_id, 'coordination_context_refs'):
         if _context_ref_requires_coordination(snapshot, agent_id, ref):
             retained.append(ref)
@@ -338,10 +334,10 @@ def _task_requires_coordination(snapshot: object, agent_id: str, task_id: str) -
     )
 
 
-def _existing_observed_marker(snapshot: object, agent_id: str) -> Dict[str, object]:
+def _existing_observed_marker(snapshot: object, agent_id: str) -> dict[str, object]:
     """Return the current observed marker so a presence refresh never acknowledges unread events."""
     heartbeat = _agent_heartbeat(snapshot, agent_id)
-    marker: Dict[str, object] = {}
+    marker: dict[str, object] = {}
     observed_event_id = str(heartbeat.get('observed_event_id') or '').strip()
     if observed_event_id:
         marker['observed_event_id'] = observed_event_id
@@ -354,8 +350,8 @@ def _existing_observed_marker(snapshot: object, agent_id: str) -> Dict[str, obje
 def _preserve_existing_observation_focus(
     snapshot: object,
     agent_id: str,
-    heartbeat_kwargs: Dict[str, object],
-) -> Dict[str, object]:
+    heartbeat_kwargs: dict[str, object],
+) -> dict[str, object]:
     """Keep read-refresh from erasing the coordination focus established by observe."""
     heartbeat = _agent_heartbeat(snapshot, agent_id)
     if not heartbeat:
@@ -420,7 +416,7 @@ def _context_ref_requires_coordination(snapshot: object, agent_id: str, ref: str
     return False
 
 
-def _report_has_live_peer_scope(report: Dict[str, object], *, agent_id: str) -> bool:
+def _report_has_live_peer_scope(report: dict[str, object], *, agent_id: str) -> bool:
     observed_active_agent_ids = merge_list_tokens(report.get('observed_active_agent_ids'))
     observed_coordination_agent_ids = merge_list_tokens(
         report.get('observed_coordination_agent_ids')
@@ -431,12 +427,12 @@ def _report_has_live_peer_scope(report: Dict[str, object], *, agent_id: str) -> 
     return False
 
 
-def _report_has_foreign_active_lease(report: Dict[str, object], *, agent_id: str) -> bool:
+def _report_has_foreign_active_lease(report: dict[str, object], *, agent_id: str) -> bool:
     lease_agent_id = str(report.get('lease_agent_id') or '').strip()
     return bool(lease_agent_id) and lease_agent_id != agent_id
 
 
-def _report_has_handoff_followup(report: Dict[str, object]) -> bool:
+def _report_has_handoff_followup(report: dict[str, object]) -> bool:
     last_activity = mapping_or_empty(report.get('last_activity'))
     execution_disposition = str(last_activity.get('execution_disposition') or '').strip()
     if execution_disposition == 'handoff':
@@ -447,7 +443,7 @@ def _report_has_handoff_followup(report: Dict[str, object]) -> bool:
     return bool(status) and status != 'done'
 
 
-def _report_has_conflict(report: Dict[str, object]) -> bool:
+def _report_has_conflict(report: dict[str, object]) -> bool:
     return bool(
         merge_list_tokens(report.get('foreign_active_overlap_task_ids'))
         or merge_list_tokens(report.get('checkout_conflict_task_ids'))

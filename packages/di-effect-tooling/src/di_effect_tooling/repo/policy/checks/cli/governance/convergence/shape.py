@@ -9,8 +9,7 @@ Boundary: CLI/report orchestration only; source inspection lives in the surface 
 # Imports
 # ============================================================================
 
-from typing import Optional
-from typing import Sequence
+from collections.abc import Sequence
 
 from di_effect_tooling.cli.reporting.checks.snapshot import run_snapshot_issue_check_cli
 from di_effect_tooling.repo.policy.checks.surfaces.governance.convergence.shape import CACHE_ENV
@@ -54,12 +53,17 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 # Types and Constants
 # ============================================================================
 
-_USAGE = build_command_plane_tool_text(
-    'repo.check.governance.convergence-shape', '[OPTIONS]', '[SCAN_ROOT ...]'
-)
 _DESCRIPTION = (
     'Report structural boilerplate pressure that should converge into attrs value objects, '
     'command kernels, and cache/report lifecycle owners.'
+)
+
+# ============================================================================
+# Definition Support
+# ============================================================================
+
+_USAGE = build_command_plane_tool_text(
+    'repo.check.governance.convergence-shape', '[OPTIONS]', '[SCAN_ROOT ...]'
 )
 
 # ============================================================================
@@ -81,7 +85,7 @@ def _collect_snapshot(parsed: object) -> ConvergenceShapeSnapshot:
 
 
 def main(
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
     command_name: str = _USAGE,
 ) -> int:

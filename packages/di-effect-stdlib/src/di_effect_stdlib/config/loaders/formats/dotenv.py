@@ -10,13 +10,10 @@ Boundary: dotenv parsing only.
 # ============================================================================
 
 import builtins
-from typing import Callable
-from typing import ContextManager
-from typing import Dict
-from typing import Optional
+from collections.abc import Callable
+from contextlib import AbstractContextManager
+from typing import Protocol
 from typing import cast
-
-from typing_extensions import Protocol
 
 from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.exceptions.configuration.config import ConfigError
@@ -31,15 +28,6 @@ from di_effect_stdlib.registry import DEPENDENCY_DOTENV
 
 _DOTENV = stdlib_optional_dependency(DEPENDENCY_DOTENV)
 
-
-class _TextReader(Protocol):
-    """Minimal text reader returned by the fallback opener."""
-
-    def read(self) -> str:
-        """Read all text."""
-        ...
-
-
 # ============================================================================
 # Public API
 # ============================================================================
@@ -48,8 +36,8 @@ class _TextReader(Protocol):
 def load_env_file(
     path: str,
     *,
-    dotenv_dependency: Optional[OptionalDependency] = None,
-) -> Dict[str, str]:
+    dotenv_dependency: OptionalDependency | None = None,
+) -> dict[str, str]:
     """Load a ``.env`` file into a mapping using ``python-dotenv`` when available."""
     active_dotenv = _DOTENV if dotenv_dependency is None else dotenv_dependency
     if not optional_available(active_dotenv):
@@ -71,9 +59,9 @@ def load_env_file(
 def load_env_file_fallback(
     path: str,
     *,
-    load_env_file_fn: Optional[Callable[[str], Dict[str, str]]] = None,
-    open_file_fn: Optional[Callable[..., object]] = None,
-) -> Dict[str, str]:
+    load_env_file_fn: Callable[[str], dict[str, str]] | None = None,
+    open_file_fn: Callable[..., object] | None = None,
+) -> dict[str, str]:
     """Load a ``.env`` file with a minimal fallback parser."""
     load_env = load_env_file if load_env_file_fn is None else load_env_file_fn
     try:
@@ -89,6 +77,14 @@ def load_env_file_fallback(
 # ============================================================================
 
 
+class _TextReader(Protocol):
+    """Minimal text reader returned by the fallback opener."""
+
+    def read(self) -> str:
+        """Read all text."""
+        ...
+
+
 def _open_file(*args: object, **kwargs: object) -> object:
     """Delegate file opening to ``builtins.open`` for focused tests."""
     opener = cast(Callable[..., object], builtins.open)
@@ -99,12 +95,12 @@ def _parse_env_fallback(
     path: str,
     *,
     open_file_fn: Callable[..., object] = _open_file,
-) -> Dict[str, str]:
+) -> dict[str, str]:
     """Parse a ``.env`` file using a minimal parser."""
-    values: Dict[str, str] = {}
+    values: dict[str, str] = {}
     try:
         opened = cast(
-            ContextManager[_TextReader], open_file_fn(path, 'r', encoding=DEFAULT_ENCODING)
+            AbstractContextManager[_TextReader], open_file_fn(path, 'r', encoding=DEFAULT_ENCODING)
         )
         with opened as handle:
             lines = handle.read().splitlines()

@@ -9,8 +9,6 @@ Boundary: CLI wiring only; delegates execution to command modules.
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 from di_effect_cli.control_plane.commands.commit.command import run_commit
 from di_effect_cli.control_plane.commands.operations.control_loops import run_autopilot
 from di_effect_cli.control_plane.commands.operations.control_loops import run_watch
@@ -46,7 +44,7 @@ def register_commit_commands(app: TyperApp, typer_module: TyperModule) -> None:
             '', '--branch-strategy', callback=branch_strategy_option
         ),
         branch_prefix: str = typer_module.Option('', '--branch-prefix'),
-        push: Optional[bool] = typer_module.Option(None, '--push/--no-push'),
+        push: bool | None = typer_module.Option(None, '--push/--no-push'),
         remote: str = typer_module.Option('', '--remote'),
         dry_run: bool = dry_run_option(typer_module=typer_module, help_text=None),
         plan: bool = typer_module.Option(False, '--plan'),
@@ -150,9 +148,9 @@ def register_commit_commands(app: TyperApp, typer_module: TyperModule) -> None:
         release_status: str = typer_module.Option(
             'keep', '--release-status', callback=release_status_option
         ),
-        auto_commit: Optional[bool] = typer_module.Option(None, '--auto-commit/--no-auto-commit'),
-        auto_push: Optional[bool] = typer_module.Option(None, '--auto-push/--no-auto-push'),
-        auto_commit_plan: Optional[bool] = typer_module.Option(
+        auto_commit: bool | None = typer_module.Option(None, '--auto-commit/--no-auto-commit'),
+        auto_push: bool | None = typer_module.Option(None, '--auto-push/--no-auto-push'),
+        auto_commit_plan: bool | None = typer_module.Option(
             None, '--auto-commit-plan/--no-auto-commit-plan'
         ),
         json_lines: bool = json_lines_option(typer_module=typer_module, help_text=None),

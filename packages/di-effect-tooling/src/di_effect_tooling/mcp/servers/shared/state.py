@@ -10,10 +10,8 @@ Boundary: state persistence only; checkout comparison logic lives in ``shared.ch
 # ============================================================================
 
 import os
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import Mapping
-from typing import Optional
 from typing import cast
 
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_mapping
@@ -34,10 +32,10 @@ def append_mcp_tool_invocation_event(
     server_name: str,
     tool: str,
     ok: bool,
-    payload: Optional[Mapping[str, object]] = None,
+    payload: Mapping[str, object] | None = None,
 ) -> None:
     """Append one service-evidence event for an MCP tool invocation."""
-    envelope: Dict[str, object] = {
+    envelope: dict[str, object] = {
         'event': 'mcp_tool_invocation',
         'timestamp_utc': utc_now_iso(),
         'server': server_name,
@@ -76,7 +74,7 @@ def record_mcp_server_runtime_state(
     server_name: str,
     event: str,
     boot_checkout: Mapping[str, object],
-    current_checkout: Optional[Mapping[str, object]] = None,
+    current_checkout: Mapping[str, object] | None = None,
     status: str = 'active',
     message: str = '',
 ) -> None:

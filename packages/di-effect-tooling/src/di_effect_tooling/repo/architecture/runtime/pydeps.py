@@ -9,11 +9,8 @@ Boundary: local subprocess execution only; terminal output belongs in CLI module
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_tooling.process.commands.discovery import require_executable
 from di_effect_tooling.repo.paths.output import ensure_output_file
@@ -33,9 +30,9 @@ def build_pydeps_command(
     no_output: bool,
     no_show: bool,
     pylib: bool,
-    max_bacon: Optional[int],
-    max_module_depth: Optional[int],
-) -> List[str]:
+    max_bacon: int | None,
+    max_module_depth: int | None,
+) -> list[str]:
     """Build the canonical pydeps argv."""
     command = [executable, *tuple(targets), '--dot-output', str(dot_output)]
     if no_output:
@@ -59,9 +56,9 @@ def run_pydeps(
     no_output: bool,
     no_show: bool,
     pylib: bool,
-    max_bacon: Optional[int],
-    max_module_depth: Optional[int],
-) -> Optional[Tuple[int, Path]]:
+    max_bacon: int | None,
+    max_module_depth: int | None,
+) -> tuple[int, Path] | None:
     """Run pydeps and return the exit code plus output path."""
     executable = require_executable('pydeps', install_hint='Install pydeps first.')
     if not executable:

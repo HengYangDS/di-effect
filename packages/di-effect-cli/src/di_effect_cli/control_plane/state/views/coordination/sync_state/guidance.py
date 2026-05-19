@@ -9,9 +9,6 @@ Boundary: no event tokening or poll protocol; this module only explains and reme
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-
 from di_effect_cli.control_plane.state.views.coordination.awareness.observation import (
     explicit_progress_pulse_followup_payload,
 )
@@ -61,12 +58,12 @@ from di_effect_tooling.repo.control_plane.convergence import convergence_remedia
 
 
 def sync_state_guidance_payload(
-    convergence: Dict[str, object],
+    convergence: dict[str, object],
     *,
-    selected_agent: Dict[str, object],
-    base_selected_agent: Dict[str, object],
+    selected_agent: dict[str, object],
+    base_selected_agent: dict[str, object],
     base_agent_known: bool,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return status, reason, focus, and follow-up guidance for one sync-state payload."""
     readiness = convergence.get('readiness')
     readiness = (
@@ -109,9 +106,9 @@ def sync_state_guidance_payload(
 def _message(
     state: str,
     *,
-    reasons: List[str],
-    readiness: Dict[str, object],
-    selected_agent: Dict[str, object],
+    reasons: list[str],
+    readiness: dict[str, object],
+    selected_agent: dict[str, object],
 ) -> str:
     if state == 'current':
         return 'Sync state current.'
@@ -137,11 +134,11 @@ def _message(
 
 
 def _focus(
-    convergence: Dict[str, object],
+    convergence: dict[str, object],
     *,
-    selected_agent: Dict[str, object],
-    reasons: List[str],
-) -> Dict[str, object]:
+    selected_agent: dict[str, object],
+    reasons: list[str],
+) -> dict[str, object]:
     local_reasons = [reason for reason in reasons if reason.startswith('selected-agent-')]
     agent_id = text_token(selected_agent.get('agent_id'))
     scope = observation_followup_scope(selected_agent) if agent_id and local_reasons else {}
@@ -164,26 +161,26 @@ def _focus(
 
 
 def _followups(
-    convergence: Dict[str, object],
+    convergence: dict[str, object],
     *,
-    selected_agent: Dict[str, object],
-    reasons: List[str],
-    readiness: Dict[str, object],
-) -> List[Dict[str, object]]:
+    selected_agent: dict[str, object],
+    reasons: list[str],
+    readiness: dict[str, object],
+) -> list[dict[str, object]]:
     followups = _structural_followups(convergence, reasons=reasons, readiness=readiness)
     followups.extend(_local_followups(selected_agent, reasons=reasons))
     return followups
 
 
 def _structural_followups(
-    convergence: Dict[str, object],
+    convergence: dict[str, object],
     *,
-    reasons: List[str],
-    readiness: Dict[str, object],
-) -> List[Dict[str, object]]:
+    reasons: list[str],
+    readiness: dict[str, object],
+) -> list[dict[str, object]]:
     reason_set = set(reasons)
-    followups: List[Dict[str, object]] = []
-    context: Dict[str, object] = {'readiness': readiness}
+    followups: list[dict[str, object]] = []
+    context: dict[str, object] = {'readiness': readiness}
     for rule in _STRUCTURAL_FOLLOWUP_RULES:
         if rule.reason not in reason_set:
             continue
@@ -192,10 +189,10 @@ def _structural_followups(
 
 
 def _local_followups(
-    selected_agent: Dict[str, object],
+    selected_agent: dict[str, object],
     *,
-    reasons: List[str],
-) -> List[Dict[str, object]]:
+    reasons: list[str],
+) -> list[dict[str, object]]:
     reason_set = set(reasons)
     return [
         rule.build(selected_agent, rule.reason)
@@ -212,11 +209,11 @@ def _priority_for_severity(severity: object) -> str:
 
 
 def _peer_head_followups(
-    convergence: Dict[str, object],
-    context: Dict[str, object],
-) -> List[Dict[str, object]]:
+    convergence: dict[str, object],
+    context: dict[str, object],
+) -> list[dict[str, object]]:
     readiness = _readiness(context)
-    followup: Dict[str, object] = {
+    followup: dict[str, object] = {
         'kind': 'refresh-peer-head',
         'priority': 'required',
         'reason': 'peer-head-drift',
@@ -230,11 +227,11 @@ def _peer_head_followups(
 
 
 def _mcp_runtime_followups(
-    convergence: Dict[str, object],
-    context: Dict[str, object],
-) -> List[Dict[str, object]]:
+    convergence: dict[str, object],
+    context: dict[str, object],
+) -> list[dict[str, object]]:
     readiness = _readiness(context)
-    followup: Dict[str, object] = {
+    followup: dict[str, object] = {
         'kind': 'restart-mcp-server',
         'priority': 'required',
         'reason': 'mcp-runtime-drift',
@@ -249,10 +246,10 @@ def _mcp_runtime_followups(
 
 
 def _repo_local_mcp_followups(
-    convergence: Dict[str, object],
-    _context: Dict[str, object],
-) -> List[Dict[str, object]]:
-    followups: List[Dict[str, object]] = []
+    convergence: dict[str, object],
+    _context: dict[str, object],
+) -> list[dict[str, object]]:
+    followups: list[dict[str, object]] = []
     for item in convergence_remediation(convergence):
         payload = dict(item)
         payload['priority'] = _priority_for_severity(payload.get('severity'))
@@ -264,16 +261,16 @@ def _repo_local_mcp_followups(
 
 
 def _observe_followup(
-    selected_agent: Dict[str, object],
+    selected_agent: dict[str, object],
     reason: str,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     return observe_followup_payload(selected_agent, reasons=[reason])
 
 
 def _silent_pulse_followup(
-    selected_agent: Dict[str, object],
+    selected_agent: dict[str, object],
     reason: str,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     return silent_pulse_followup_payload(
         agent_id=text_token(selected_agent.get('agent_id')),
         reasons=[reason],
@@ -281,13 +278,13 @@ def _silent_pulse_followup(
 
 
 def _progress_pulse_followup(
-    selected_agent: Dict[str, object],
+    selected_agent: dict[str, object],
     reason: str,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     return explicit_progress_pulse_followup_payload(selected_agent, reasons=[reason])
 
 
-def _readiness(context: Dict[str, object]) -> Dict[str, object]:
+def _readiness(context: dict[str, object]) -> dict[str, object]:
     return mapping_payload(context.get('readiness'))
 
 

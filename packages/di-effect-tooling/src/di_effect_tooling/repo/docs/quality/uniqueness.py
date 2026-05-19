@@ -11,9 +11,8 @@ Boundary: Parse policy file with strict validation.
 
 import re
 from pathlib import Path
+from re import Pattern
 from typing import TYPE_CHECKING
-from typing import Pattern
-from typing import Tuple
 
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_float_fields
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_int_fields
@@ -21,6 +20,21 @@ from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_path_fields
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_pattern_fields
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_string_tuple_fields
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
+
+# ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    DOC_UNIQUENESS_DEFAULT_ROOT: str
+    DOC_UNIQUENESS_DEFAULT_THRESHOLD: float
+    DOC_UNIQUENESS_DEFAULT_MAX_PAIRS: int
+    DOC_UNIQUENESS_MIN_LENGTH_RATIO: float
+    DOC_UNIQUENESS_SKIP_FILENAMES: tuple[str, ...]
+    DOC_UNIQUENESS_SKIP_PATH_SUBSTRINGS: tuple[str, ...]
+    DOC_UNIQUENESS_CODE_FENCE_RE: Pattern[str]
+    DOC_UNIQUENESS_LINK_RE: Pattern[str]
+    DOC_UNIQUENESS_SPACE_RE: Pattern[str]
 
 # ============================================================================
 # Types and Constants
@@ -44,7 +58,6 @@ _PATTERN_BINDINGS = (
     ('DOC_UNIQUENESS_LINK_RE', 'link', 0),
     ('DOC_UNIQUENESS_SPACE_RE', 'space', 0),
 )
-
 _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'DOC_UNIQUENESS_DEFAULT_ROOT',
     'DOC_UNIQUENESS_DEFAULT_THRESHOLD',
@@ -56,17 +69,6 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'DOC_UNIQUENESS_LINK_RE',
     'DOC_UNIQUENESS_SPACE_RE',
 )
-
-if TYPE_CHECKING:
-    DOC_UNIQUENESS_DEFAULT_ROOT: str
-    DOC_UNIQUENESS_DEFAULT_THRESHOLD: float
-    DOC_UNIQUENESS_DEFAULT_MAX_PAIRS: int
-    DOC_UNIQUENESS_MIN_LENGTH_RATIO: float
-    DOC_UNIQUENESS_SKIP_FILENAMES: Tuple[str, ...]
-    DOC_UNIQUENESS_SKIP_PATH_SUBSTRINGS: Tuple[str, ...]
-    DOC_UNIQUENESS_CODE_FENCE_RE: Pattern[str]
-    DOC_UNIQUENESS_LINK_RE: Pattern[str]
-    DOC_UNIQUENESS_SPACE_RE: Pattern[str]
 
 # ============================================================================
 # Private Helpers

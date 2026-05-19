@@ -4,9 +4,8 @@
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import List
-from typing import Sequence
+from collections.abc import Callable
+from collections.abc import Sequence
 
 from _hook.planning.steps import _HookStep
 from _hook.repo.surfaces.policy import load_execution_boundary_step_ids
@@ -32,7 +31,7 @@ def _semantic_steps(
     has_staged_paths: bool,
     semantic_details: object,
     host_safe: Callable[[str], bool],
-) -> List[_HookStep]:
+) -> list[_HookStep]:
     """Return semantic routing, mirror, and pre-commit hook steps."""
     return [
         _semantic_routing_step(
@@ -52,7 +51,7 @@ def _build_pre_commit_steps(
     staged_paths: Sequence[str],
     config_exists: bool,
     root_artifact_required: bool,
-) -> List[_HookStep]:
+) -> list[_HookStep]:
     """Build the pre-commit execution plan."""
     host_safe = _load_host_safe_predicate(policy_key='PRE_COMMIT_HOST_SAFE_STEPS')
     has_staged_paths = bool(staged_paths)

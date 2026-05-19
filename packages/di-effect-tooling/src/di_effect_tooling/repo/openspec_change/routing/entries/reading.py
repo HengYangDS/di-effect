@@ -4,12 +4,8 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Set
-from typing import Tuple
 
 from di_effect_tooling.repo.openspec_change.metadata.capabilities import (
     MODIFIED_CAPABILITIES_SECTION,
@@ -48,11 +44,11 @@ from di_effect_tooling.repo.paths.strings import relative_posix_path
 
 def read_change_routing_entries(
     root: Path,
-) -> Tuple[ChangeRoutingEntry, ...]:
+) -> tuple[ChangeRoutingEntry, ...]:
     """Return routed proposal entries from active and archived changes."""
     resolved_live_capabilities = _resolve_live_capabilities(root, None)
     facet_axes = load_dynamic_facet_axes()
-    entries: List[ChangeRoutingEntry] = []
+    entries: list[ChangeRoutingEntry] = []
     for state, folders in (
         (ACTIVE_CHANGE_STATE, active_change_dirs(root)),
         (ARCHIVED_CHANGE_STATE, archived_change_dirs(root)),
@@ -74,9 +70,9 @@ def read_change_routing_entries_for_change_folder(
     folder: Path,
     *,
     state: str = ACTIVE_CHANGE_STATE,
-    live_capabilities: Optional[Set[str]] = None,
-    facet_axes: Optional[Mapping[str, Tuple[str, ...]]] = None,
-) -> Tuple[ChangeRoutingEntry, ...]:
+    live_capabilities: set[str] | None = None,
+    facet_axes: Mapping[str, tuple[str, ...]] | None = None,
+) -> tuple[ChangeRoutingEntry, ...]:
     """Return routed proposal entries for one tracked change folder."""
     return read_change_routing_entries_for_folder(
         infer_repo_root_from_change_dir(folder),
@@ -92,9 +88,9 @@ def read_change_routing_entries_for_folder(
     folder: Path,
     *,
     state: str = ACTIVE_CHANGE_STATE,
-    live_capabilities: Optional[Set[str]] = None,
-    facet_axes: Optional[Mapping[str, Tuple[str, ...]]] = None,
-) -> Tuple[ChangeRoutingEntry, ...]:
+    live_capabilities: set[str] | None = None,
+    facet_axes: Mapping[str, tuple[str, ...]] | None = None,
+) -> tuple[ChangeRoutingEntry, ...]:
     """Return routed proposal entries for one tracked change folder."""
     proposal_path = folder / 'proposal.md'
     if not proposal_path.is_file():
@@ -120,11 +116,11 @@ def _build_routing_entries_for_folder(
     root: Path,
     folder: Path,
     state: str,
-    sections: Mapping[str, Tuple[ProposalCapabilityEntry, ...]],
-    live_capabilities: Set[str],
-    facet_axes: Mapping[str, Tuple[str, ...]],
-) -> Tuple[ChangeRoutingEntry, ...]:
-    entries: List[ChangeRoutingEntry] = []
+    sections: Mapping[str, tuple[ProposalCapabilityEntry, ...]],
+    live_capabilities: set[str],
+    facet_axes: Mapping[str, tuple[str, ...]],
+) -> tuple[ChangeRoutingEntry, ...]:
+    entries: list[ChangeRoutingEntry] = []
     proposal_rel = relative_posix_path(root, folder / 'proposal.md')
     for section_name in (NEW_CAPABILITIES_SECTION, MODIFIED_CAPABILITIES_SECTION):
         for entry in sections.get(section_name, ()):
@@ -157,7 +153,7 @@ def _build_routing_entries_for_folder(
     return tuple(entries)
 
 
-def _resolve_live_capabilities(root: Path, live_capabilities: Optional[Set[str]]) -> Set[str]:
+def _resolve_live_capabilities(root: Path, live_capabilities: set[str] | None) -> set[str]:
     if live_capabilities is not None:
         return set(live_capabilities)
     return {capability_dir.name for capability_dir in live_capability_dirs(root)}

@@ -9,9 +9,7 @@ Boundary: No SQL-resource loading side effects beyond delegated helper calls.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 from typing import cast
 
 from di_effect_adapters.database.sql.keys import SQL_DIALECT
@@ -34,7 +32,7 @@ from di_effect_data.pipeline.spec.core import StepSpec
 # ============================================================================
 
 
-def build_query_logical_ir(spec: PipelineSpec) -> Optional[Mapping[str, object]]:
+def build_query_logical_ir(spec: PipelineSpec) -> Mapping[str, object] | None:
     """Build a canonical logical query IR payload."""
     steps = []
     for step in spec.ordered_steps():
@@ -45,7 +43,7 @@ def build_query_logical_ir(spec: PipelineSpec) -> Optional[Mapping[str, object]]
     if not steps:
         return None
 
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'schema_version': QUERY_IR_SCHEMA_VERSION,
         'format': 'substrait.logical.placeholder',
         'steps': steps,
@@ -58,12 +56,12 @@ def build_query_logical_ir(spec: PipelineSpec) -> Optional[Mapping[str, object]]
 # ============================================================================
 
 
-def _sql_step_payload(step: StepSpec) -> Optional[Mapping[str, object]]:
+def _sql_step_payload(step: StepSpec) -> Mapping[str, object] | None:
     meta = step.metadata or {}
     if meta.get(RESOURCE_TYPE) != RESOURCE_TYPE_SQL:
         return None
 
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'step': step.name,
     }
 
@@ -99,7 +97,7 @@ def _sql_step_payload(step: StepSpec) -> Optional[Mapping[str, object]]:
     return payload
 
 
-def _normalize_optional_str(value: object) -> Optional[str]:
+def _normalize_optional_str(value: object) -> str | None:
     if value is None:
         return None
     text = str(value).strip()

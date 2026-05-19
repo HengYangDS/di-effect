@@ -9,12 +9,9 @@ Boundary: filesystem stat projection only; directive issue collection stays in p
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 from typing import cast
 
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
@@ -50,7 +47,7 @@ _SYNC_STATE_RUNTIME_GATE_PATHS = (
 # ============================================================================
 
 
-def compute_agent_directives_fingerprint(root: Path) -> Optional[str]:
+def compute_agent_directives_fingerprint(root: Path) -> str | None:
     """Return a fingerprint for tracked agent-directive inputs."""
     tokens = [f'version:{CACHE_VERSION}']
     required_paths, optional_paths = _agent_directive_fingerprint_path_groups(root)
@@ -69,9 +66,9 @@ def compute_agent_directives_fingerprint(root: Path) -> Optional[str]:
 
 def _agent_directive_fingerprint_path_groups(
     root: Path,
-) -> Tuple[Tuple[Path, ...], Tuple[Path, ...]]:
-    required_paths: List[Path] = []
-    optional_paths: List[Path] = []
+) -> tuple[tuple[Path, ...], tuple[Path, ...]]:
+    required_paths: list[Path] = []
+    optional_paths: list[Path] = []
     directive_root = root / _DIRECTIVE_ROOT
     required_paths.append(directive_root)
     if directive_root.exists():
@@ -88,8 +85,8 @@ def _agent_directive_fingerprint_path_groups(
     return _dedupe_paths(required_paths), _dedupe_paths(optional_paths)
 
 
-def _registry_extension_fingerprint_paths(root: Path) -> List[Path]:
-    paths: List[Path] = []
+def _registry_extension_fingerprint_paths(root: Path) -> list[Path]:
+    paths: list[Path] = []
     extension_dir = root / CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH.parent / 'extensions'
     if extension_dir.exists():
         paths.append(extension_dir)
@@ -97,15 +94,15 @@ def _registry_extension_fingerprint_paths(root: Path) -> List[Path]:
     return paths
 
 
-def _directive_import_scan_fingerprint_paths(root: Path) -> List[Path]:
-    paths: List[Path] = []
+def _directive_import_scan_fingerprint_paths(root: Path) -> list[Path]:
+    paths: list[Path] = []
     for boundary in _directive_module_boundaries_for_fingerprint(root):
         for rel in _string_sequence(boundary.get('import_scan_roots')):
             paths.extend(_import_scan_root_fingerprint_paths(root / rel))
     return paths
 
 
-def _import_scan_root_fingerprint_paths(path: Path) -> List[Path]:
+def _import_scan_root_fingerprint_paths(path: Path) -> list[Path]:
     if path.is_file():
         return [path] if path.suffix == '.py' else []
     if not path.is_dir():
@@ -116,8 +113,8 @@ def _import_scan_root_fingerprint_paths(path: Path) -> List[Path]:
     return paths
 
 
-def _directive_deleted_path_parent_fingerprint_paths(root: Path) -> List[Path]:
-    paths: List[Path] = []
+def _directive_deleted_path_parent_fingerprint_paths(root: Path) -> list[Path]:
+    paths: list[Path] = []
     for boundary in _directive_module_boundaries_for_fingerprint(root):
         for rel in _string_sequence(boundary.get('deleted_paths')):
             path = root / rel
@@ -127,8 +124,8 @@ def _directive_deleted_path_parent_fingerprint_paths(root: Path) -> List[Path]:
     return paths
 
 
-def _directive_module_boundaries_for_fingerprint(root: Path) -> Tuple[Mapping[str, object], ...]:
-    boundaries: List[Mapping[str, object]] = []
+def _directive_module_boundaries_for_fingerprint(root: Path) -> tuple[Mapping[str, object], ...]:
+    boundaries: list[Mapping[str, object]] = []
     directive_root = root / _DIRECTIVE_ROOT
     if not directive_root.is_dir():
         return ()
@@ -146,7 +143,7 @@ def _directive_module_boundaries_for_fingerprint(root: Path) -> Tuple[Mapping[st
     return tuple(boundaries)
 
 
-def _dedupe_paths(paths: Sequence[Path]) -> Tuple[Path, ...]:
+def _dedupe_paths(paths: Sequence[Path]) -> tuple[Path, ...]:
     deduped = []
     seen = set()
     for path in paths:
@@ -164,7 +161,7 @@ def _dedupe_paths(paths: Sequence[Path]) -> Tuple[Path, ...]:
 def _mapping_at(
     payload: Mapping[str, object],
     keys: Sequence[str],
-) -> Optional[Mapping[str, object]]:
+) -> Mapping[str, object] | None:
     current: object = payload
     for key in keys:
         if not isinstance(current, Mapping):
@@ -175,14 +172,14 @@ def _mapping_at(
     return None
 
 
-def _string_sequence(value: object) -> Tuple[str, ...]:
+def _string_sequence(value: object) -> tuple[str, ...]:
     if not isinstance(value, (list, tuple)):
         return ()
     return tuple(item.strip() for item in value if isinstance(item, str) and item.strip())
 
 
-def _iter_python_files(roots: Sequence[Path]) -> Tuple[Path, ...]:
-    paths: List[Path] = []
+def _iter_python_files(roots: Sequence[Path]) -> tuple[Path, ...]:
+    paths: list[Path] = []
     seen = set()
     for root in roots:
         candidates = (root,) if root.is_file() else sorted(root.rglob('*.py'))

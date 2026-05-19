@@ -5,10 +5,8 @@
 # ============================================================================
 
 import subprocess
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
-from typing import List
-from typing import Optional
 
 from _hook.repo.loading import _load_tooling_commands_module
 
@@ -17,7 +15,7 @@ from _hook.repo.loading import _load_tooling_commands_module
 # ============================================================================
 
 
-def _decode_diff_names(result: subprocess.CompletedProcess) -> List[str]:
+def _decode_diff_names(result: subprocess.CompletedProcess) -> list[str]:
     """Decode one NUL-delimited git diff name payload."""
     paths = [payload for payload in bytes(result.stdout or b'').split(b'\0') if payload]
     decoder = _load_tooling_commands_module().decode_external_text
@@ -27,7 +25,7 @@ def _decode_diff_names(result: subprocess.CompletedProcess) -> List[str]:
 def _staged_files(
     *,
     run_command: Callable[..., subprocess.CompletedProcess],
-) -> List[str]:
+) -> list[str]:
     """Return staged file paths from the git index."""
     result = run_command(
         ['git', 'diff', '--cached', '--name-only', '-z', '--diff-filter=ACDMR'],
@@ -40,7 +38,7 @@ def _unstaged_files(
     repo_root: Path,
     *,
     run_command: Callable[..., subprocess.CompletedProcess],
-) -> List[str]:
+) -> list[str]:
     """Return unstaged file paths from the working tree."""
     result = run_command(
         ['git', 'diff', '--name-only', '-z'],
@@ -54,7 +52,7 @@ def _read_index(
     path: str,
     *,
     run_command: Callable[..., subprocess.CompletedProcess],
-) -> Optional[bytes]:
+) -> bytes | None:
     """Return staged file contents from the git index."""
     result = run_command(['git', 'show', f':{path}'])
     if result.returncode != 0:

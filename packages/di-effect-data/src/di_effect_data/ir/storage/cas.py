@@ -10,9 +10,8 @@ Boundary: Local filesystem only; no remote backends.
 # ============================================================================
 
 import os
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Mapping
-from typing import Optional
 
 from di_effect_data.artifacts.code.hashing import compute_hash_text
 from di_effect_data.ir.storage.constants import DEFAULT_IR_CAS_ROOT
@@ -25,7 +24,7 @@ from di_effect_stdlib.config.loaders.formats.json.write import write_json_docume
 # ============================================================================
 
 
-def cas_root(path: Optional[str] = None) -> Path:
+def cas_root(path: str | None = None) -> Path:
     """Return the CAS root path."""
     if path:
         return Path(path)
@@ -39,7 +38,7 @@ def write_cas_json(
     kind: str,
     payload: Mapping[str, object],
     *,
-    root: Optional[str] = None,
+    root: str | None = None,
 ) -> Mapping[str, object]:
     """Store a JSON payload in CAS and return metadata."""
     text = dump_json_document(payload, indent=None, sort_keys=True)

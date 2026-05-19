@@ -7,11 +7,9 @@
 import subprocess
 import sys
 import time
+from collections.abc import Callable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 import _hook.runtime.locking as hook_locking_module
 
@@ -88,10 +86,10 @@ def _run_with_index_lock_retry_operation(
 
 
 def _run_with_index_lock_retry_result(
-    command: List[str],
+    command: list[str],
     *,
     repo_root: Path,
-    env: Optional[dict] = None,
+    env: dict | None = None,
 ) -> subprocess.CompletedProcess:
     """Run command with bounded retries and return the final completed process."""
     return _run_with_index_lock_retry_operation(
@@ -105,10 +103,10 @@ def _run_with_index_lock_retry_result(
 
 
 def _run_with_index_lock_retry(
-    command: List[str],
+    command: list[str],
     *,
     repo_root: Path,
-    env: Optional[dict] = None,
+    env: dict | None = None,
 ) -> int:
     """Run command with bounded retries for transient git index lock conflicts."""
     return int(

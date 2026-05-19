@@ -13,13 +13,9 @@ Exit codes:
 
 from inspect import signature
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_tooling.cli.reporting.checks.report import emit_structured_check_outcome
 from di_effect_tooling.cli.reporting.presentation import section_payload
@@ -35,7 +31,7 @@ from di_effect_tooling.runtime.shape import string_sequence
 # Types and Constants
 # ============================================================================
 
-REQUIRED_SURFACES: Tuple[str, ...] = (
+REQUIRED_SURFACES: tuple[str, ...] = (
     'packages/',
     'tools/',
     'examples/',
@@ -44,7 +40,7 @@ REQUIRED_SURFACES: Tuple[str, ...] = (
 _SKILL_ACTIVATION_CONTRACTS = (
     Path('.config') / 'tooling' / 'repo' / 'skill_activation_contracts.toml'
 )
-FULL_SCOPE_DEFAULTS: Tuple[Tuple[str, bool], ...] = (
+FULL_SCOPE_DEFAULTS: tuple[tuple[str, bool], ...] = (
     (
         'di_effect_tooling.repo.autonomy.runtime.lifecycle_audit.DEFAULT_INCLUDE_TESTS',
         True,
@@ -60,7 +56,7 @@ FULL_SCOPE_DEFAULTS: Tuple[Tuple[str, bool], ...] = (
 # ============================================================================
 
 
-def _normalize_prefixes(prefixes: Iterable[object]) -> Tuple[str, ...]:
+def _normalize_prefixes(prefixes: Iterable[object]) -> tuple[str, ...]:
     normalized = []
     seen = set()
     for raw in prefixes:
@@ -96,7 +92,7 @@ def _load_skill_activation_contract(root: Path) -> Mapping[str, object]:
     return load_toml_mapping(root / _SKILL_ACTIVATION_CONTRACTS, encoding='utf-8')
 
 
-def _coverage_required_prefixes(payload: Mapping[str, object]) -> Tuple[str, ...]:
+def _coverage_required_prefixes(payload: Mapping[str, object]) -> tuple[str, ...]:
     coverage = mapping_or_empty(payload.get('coverage'))
     if not coverage:
         return ()
@@ -106,11 +102,11 @@ def _coverage_required_prefixes(payload: Mapping[str, object]) -> Tuple[str, ...
     return _normalize_prefixes(str(item).strip().strip('/') + '/' for item in roots)
 
 
-def _skill_path_prefixes(payload: Mapping[str, object]) -> Tuple[str, ...]:
+def _skill_path_prefixes(payload: Mapping[str, object]) -> tuple[str, ...]:
     rows = payload.get('skill')
     if not isinstance(rows, list):
         return ()
-    prefixes: List[str] = []
+    prefixes: list[str] = []
     for row in rows:
         if not isinstance(row, Mapping):
             continue
@@ -136,10 +132,10 @@ def _residue_boundary_include_tests_default() -> bool:
 
 def _collect_issues(
     *,
-    coverage_prefixes: Optional[Sequence[str]] = None,
-    skill_path_prefixes: Optional[Sequence[str]] = None,
-    root: Optional[Path] = None,
-) -> List[str]:
+    coverage_prefixes: Sequence[str] | None = None,
+    skill_path_prefixes: Sequence[str] | None = None,
+    root: Path | None = None,
+) -> list[str]:
     payload = None
     if coverage_prefixes is None or skill_path_prefixes is None:
         payload = _load_skill_activation_contract(root or repo_root())
@@ -154,7 +150,7 @@ def _collect_issues(
         if skill_path_prefixes is not None
         else _skill_path_prefixes(payload_mapping)
     )
-    issues: List[str] = []
+    issues: list[str] = []
     for required in REQUIRED_SURFACES:
         if not _covers_required_surface(prefixes=coverage_scope, required=required):
             issues.append(f'skill_activation.coverage.required_roots missing `{required}`')
@@ -178,7 +174,7 @@ def _collect_issues(
     return issues
 
 
-def _format_scope_snapshot(root: Optional[Path] = None) -> Dict[str, object]:
+def _format_scope_snapshot(root: Path | None = None) -> dict[str, object]:
     payload = _load_skill_activation_contract(root or repo_root())
     return {
         'coverage_prefixes': list(_coverage_required_prefixes(payload)),
@@ -190,7 +186,7 @@ def _format_scope_snapshot(root: Optional[Path] = None) -> Dict[str, object]:
     }
 
 
-def _failure_report_sections(issues: Sequence[str], snapshot: Dict[str, object]) -> List[dict]:
+def _failure_report_sections(issues: Sequence[str], snapshot: dict[str, object]) -> list[dict]:
     sections = [
         section_payload(
             'Summary',

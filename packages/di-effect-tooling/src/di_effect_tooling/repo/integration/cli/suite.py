@@ -10,10 +10,8 @@ Boundary: CLI binding only; compose orchestration and tests stay in ``repo.integ
 # ============================================================================
 
 import os
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 import di_effect_tooling.repo.integration.runtime.suite as integration_suite
 from di_effect_tooling.cli.runtime_support.command import build_single_command_entrypoint
@@ -43,7 +41,7 @@ _PYTEST_ARGS_OPTION = typer.Option(
 
 def command(
     ctx: typer.Context,
-    env_file: Optional[str] = env_file_option(default=integration_suite.DEFAULTS.env_file),
+    env_file: str | None = env_file_option(default=integration_suite.DEFAULTS.env_file),
     compose_file: str = typer.Option(
         integration_suite.DEFAULTS.compose_file,
         '--compose-file',
@@ -69,17 +67,17 @@ def command(
         '--wait-timeout',
         help='Service readiness timeout in seconds.',
     ),
-    pytest_args: Optional[List[str]] = _PYTEST_ARGS_OPTION,
-    evidence_dir: Optional[str] = evidence_dir_option(
+    pytest_args: list[str] | None = _PYTEST_ARGS_OPTION,
+    evidence_dir: str | None = evidence_dir_option(
         default=integration_suite.DEFAULTS.evidence_dir,
         help_text='Evidence directory override.',
     ),
-    evidence_tag: Optional[str] = evidence_tag_option(
+    evidence_tag: str | None = evidence_tag_option(
         default=integration_suite.DEFAULTS.evidence_tag,
         help_text='Evidence tag override.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the integration suite workflow."""
@@ -106,9 +104,9 @@ app, _run_command, _entrypoint_script_path = build_single_command_entrypoint(
 
 
 def main(
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
-    entrypoint_path: Optional[Path] = None,
+    entrypoint_path: Path | None = None,
 ) -> int:
     """CLI entrypoint."""
     os.environ.setdefault('PYTHONIOENCODING', 'utf-8')

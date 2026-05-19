@@ -10,8 +10,6 @@ Boundary: Pure target selection only; step assembly and execution stay in catalo
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 import di_effect_tooling.repo.policy.scope.change_flags as policy_change_flags
 from di_effect_stdlib.config.env import get_env_bool
@@ -42,12 +40,12 @@ _GUIDELINES_LINK_SKIP_PREFIXES = (
 # ============================================================================
 
 
-def collect_markdown_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
+def collect_markdown_targets(root: Path, changed_files: list[str] | None) -> list[str]:
     """Return changed Markdown targets."""
     if not changed_files:
         return []
     normalized = policy_change_flags._normalize_changed(changed_files)
-    targets: List[str] = []
+    targets: list[str] = []
     seen = set()
     for path in normalized:
         if not path.lower().endswith('.md'):
@@ -62,7 +60,7 @@ def collect_markdown_targets(root: Path, changed_files: Optional[List[str]]) -> 
     return targets
 
 
-def collect_guidelines_link_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
+def collect_guidelines_link_targets(root: Path, changed_files: list[str] | None) -> list[str]:
     """Return changed markdown files relevant to the guidelines-link audit."""
     markdown_targets = collect_markdown_targets(root, changed_files)
     return [
@@ -78,19 +76,19 @@ def include_changes_markdown(policy_mode: str) -> bool:
     )
 
 
-def filter_markdown_targets(markdown_targets: List[str], *, include_changes: bool) -> List[str]:
+def filter_markdown_targets(markdown_targets: list[str], *, include_changes: bool) -> list[str]:
     """Filter markdown targets according to include-changes policy."""
     if include_changes:
         return markdown_targets
     return [path for path in markdown_targets if not path.startswith('openspec/changes/')]
 
 
-def collect_bom_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
+def collect_bom_targets(root: Path, changed_files: list[str] | None) -> list[str]:
     """Return text files selected for BOM checks."""
     if not changed_files:
         return []
     normalized = policy_change_flags._normalize_changed(changed_files)
-    targets: List[str] = []
+    targets: list[str] = []
     seen = set()
     for path in normalized:
         if not policy_change_flags._is_text_path(path):
@@ -108,7 +106,7 @@ def collect_bom_targets(root: Path, changed_files: Optional[List[str]]) -> List[
     return targets
 
 
-def should_inline_targets(targets: List[str]) -> bool:
+def should_inline_targets(targets: list[str]) -> bool:
     """Return whether provided targets should be passed inline in a CLI command."""
     if not targets:
         return True

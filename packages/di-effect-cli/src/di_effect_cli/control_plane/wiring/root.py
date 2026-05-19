@@ -9,9 +9,6 @@ Boundary: CLI wiring only; delegates execution to command modules.
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Optional
-
 from di_effect_cli.control_plane.commands.lease.leases import run_lease_acquire
 from di_effect_cli.control_plane.commands.lease.leases import run_lease_release
 from di_effect_cli.control_plane.commands.lease.leases import run_note
@@ -105,12 +102,12 @@ def register_root_commands(app: TyperApp, typer_module: TyperModule) -> None:  #
         message: str,
         task_id: str = typer_module.Option('', '--task'),
         kind: str = typer_module.Option('note', '--kind', callback=note_kind_option),
-        related_task: Optional[List[str]] = typer_module.Option(  # noqa: B008
+        related_task: list[str] | None = typer_module.Option(  # noqa: B008
             None,
             '--related-task',
             help='Related task ids for coordination context (repeatable).',
         ),
-        ref: Optional[List[str]] = typer_module.Option(  # noqa: B008
+        ref: list[str] | None = typer_module.Option(  # noqa: B008
             None,
             '--ref',
             help='Repo-relative context refs or evidence paths (repeatable).',
@@ -215,17 +212,17 @@ def register_root_commands(app: TyperApp, typer_module: TyperModule) -> None:  #
             '--next-step',
             help='Explicit next-step summary to publish on the current heartbeat.',
         ),
-        blocker: Optional[List[str]] = typer_module.Option(  # noqa: B008
+        blocker: list[str] | None = typer_module.Option(  # noqa: B008
             None,
             '--blocker',
             help='Explicit progress blocker; repeat to supply multiple values.',
         ),
-        owned_path: Optional[List[str]] = typer_module.Option(  # noqa: B008
+        owned_path: list[str] | None = typer_module.Option(  # noqa: B008
             None,
             '--owned-path',
             help='Explicit owned path scope; repeat to supply multiple values.',
         ),
-        evidence_ref: Optional[List[str]] = typer_module.Option(  # noqa: B008
+        evidence_ref: list[str] | None = typer_module.Option(  # noqa: B008
             None,
             '--evidence-ref',
             help='Explicit evidence ref; repeat to supply multiple values.',
@@ -342,7 +339,7 @@ def register_root_commands(app: TyperApp, typer_module: TyperModule) -> None:  #
             '--use-mcp-auth-token-fallback/--no-mcp-auth-token-fallback',
             help=WORK_TRACKING_MCP_FALLBACK_OPTION_HELP,
         ),
-        responsible_agent_id: Optional[str] = typer_module.Option(
+        responsible_agent_id: str | None = typer_module.Option(
             None,
             '--responsible-agent-id',
             help='Responsible agent id recorded for provider-created or updated tasks.',
@@ -388,12 +385,12 @@ def register_root_commands(app: TyperApp, typer_module: TyperModule) -> None:  #
     @app.command('observe')
     def _observe(
         ctx: TyperContext,
-        task_ids: Optional[List[str]] = typer_module.Option(  # noqa: B008
+        task_ids: list[str] | None = typer_module.Option(  # noqa: B008
             None,
             '--task',
             help='Additional task ids to acknowledge as observed coordination context.',
         ),
-        refs: Optional[List[str]] = typer_module.Option(  # noqa: B008
+        refs: list[str] | None = typer_module.Option(  # noqa: B008
             None,
             '--ref',
             help='Additional repo-relative refs to acknowledge as observed context.',

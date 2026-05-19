@@ -10,10 +10,8 @@ Boundary: Prefer package topology policy and fall back to filesystem structure w
 # ============================================================================
 
 import re
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Optional
 
 from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.repo.layout.workspace import PACKAGES_DIRNAME
@@ -32,13 +30,13 @@ _PACKAGE_DISPOSITION_PATTERN = re.compile(r'^\s*disposition\s*=\s*"([^"]+)"')
 # ============================================================================
 
 
-def packages_root(root: Optional[Path] = None) -> Path:
+def packages_root(root: Path | None = None) -> Path:
     """Return the packages/ root."""
     base = root or _default_repo_root()
     return base / PACKAGES_DIRNAME
 
 
-def iter_package_dirs(root: Optional[Path] = None) -> Iterable[Path]:
+def iter_package_dirs(root: Path | None = None) -> Iterable[Path]:
     """Iterate over package directories."""
     base = root or _default_repo_root()
     packages_dir = packages_root(base)
@@ -47,7 +45,7 @@ def iter_package_dirs(root: Optional[Path] = None) -> Iterable[Path]:
     topology_order = _tracked_package_order(base)
     if topology_order is None:
         return [entry for entry in sorted(packages_dir.iterdir()) if entry.is_dir()]
-    package_dirs: List[Path] = []
+    package_dirs: list[Path] = []
     for package_name in topology_order:
         candidate = packages_dir / package_name
         if candidate.is_dir():
@@ -55,9 +53,9 @@ def iter_package_dirs(root: Optional[Path] = None) -> Iterable[Path]:
     return package_dirs
 
 
-def iter_package_pyprojects(root: Optional[Path] = None) -> Iterable[Path]:
+def iter_package_pyprojects(root: Path | None = None) -> Iterable[Path]:
     """Iterate over package pyproject.toml paths."""
-    paths: List[Path] = []
+    paths: list[Path] = []
     for entry in iter_package_dirs(root):
         pyproject = entry / 'pyproject.toml'
         if pyproject.is_file():
@@ -65,7 +63,7 @@ def iter_package_pyprojects(root: Optional[Path] = None) -> Iterable[Path]:
     return paths
 
 
-def package_path(package: str, root: Optional[Path] = None) -> Path:
+def package_path(package: str, root: Path | None = None) -> Path:
     """Return the path to a package directory."""
     return packages_root(root) / package
 
@@ -75,20 +73,20 @@ def package_module_name(package: str) -> str:
     return package.replace('-', '_')
 
 
-def package_src_path(package: str, root: Optional[Path] = None) -> Path:
+def package_src_path(package: str, root: Path | None = None) -> Path:
     """Return the src/ directory for a package."""
     return package_path(package, root) / 'src'
 
 
-def package_module_path(package: str, root: Optional[Path] = None) -> Path:
+def package_module_path(package: str, root: Path | None = None) -> Path:
     """Return the module path for a package."""
     return package_src_path(package, root) / package_module_name(package)
 
 
-def package_src_paths(root: Optional[Path] = None) -> List[Path]:
+def package_src_paths(root: Path | None = None) -> list[Path]:
     """Return all package src/ directories."""
     base = root or _default_repo_root()
-    paths: List[Path] = []
+    paths: list[Path] = []
     for entry in iter_package_dirs(base):
         src = entry / 'src'
         if src.is_dir():
@@ -101,7 +99,7 @@ def package_src_paths(root: Optional[Path] = None) -> List[Path]:
 # ============================================================================
 
 
-def _tracked_package_order(root: Path) -> Optional[List[str]]:
+def _tracked_package_order(root: Path) -> list[str] | None:
     policy_path = root / _PACKAGE_METADATA_POLICY_DEFAULT_PATH
     if not policy_path.is_file():
         return None
@@ -110,9 +108,9 @@ def _tracked_package_order(root: Path) -> Optional[List[str]]:
     except OSError as exc:
         message = f'Failed to read package metadata policy at {policy_path}: {exc}'
         raise ValueError(message) from exc
-    keep_packages: List[str] = []
-    current_name: Optional[str] = None
-    current_disposition: Optional[str] = None
+    keep_packages: list[str] = []
+    current_name: str | None = None
+    current_disposition: str | None = None
     for raw_line in lines:
         line = raw_line.strip()
         if line == _PACKAGE_SECTION_HEADER:
@@ -132,9 +130,9 @@ def _tracked_package_order(root: Path) -> Optional[List[str]]:
 
 
 def _append_keep_package(
-    packages: List[str],
-    name: Optional[str],
-    disposition: Optional[str],
+    packages: list[str],
+    name: str | None,
+    disposition: str | None,
 ) -> None:
     if not name or disposition != 'keep':
         return

@@ -9,13 +9,8 @@ Boundary: Example-only; not part of library APIs.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
-from typing import Union
 
 from di_effect_adapters.database.dolphindb.script import run_dolphindb_script
 from di_effect_adapters.database.dolphindb.sessions.factory import create_dolphindb_session
@@ -53,7 +48,7 @@ RESET_TABLE_TEMPLATE = TEMPLATE_DIR / 'reset_table.dos'
 # ============================================================================
 
 
-def _ddb_env_config() -> Dict[str, object]:
+def _ddb_env_config() -> dict[str, object]:
     """Return DolphinDB env config."""
     default_host = resolve_default_host()
     return {
@@ -73,7 +68,7 @@ def _render_ddb_template(path: Path, **params: object) -> str:
     return template
 
 
-def _connect_dolphindb_from_env(*, enabled: Optional[bool] = None) -> Tuple[Optional[object], bool]:
+def _connect_dolphindb_from_env(*, enabled: bool | None = None) -> tuple[object | None, bool]:
     """Connect DolphinDB from env config."""
     config = _ddb_env_config()
     if enabled is None:
@@ -88,7 +83,7 @@ def _connect_dolphindb_from_env(*, enabled: Optional[bool] = None) -> Tuple[Opti
     return session, True
 
 
-def _ddb_schema_spec(schema: str) -> Dict[str, object]:
+def _ddb_schema_spec(schema: str) -> dict[str, object]:
     """Build DDB schema spec."""
     key = str(schema or 'zipper').lower()
     if key == 'factor':
@@ -142,7 +137,7 @@ def _ddb_schema_spec(schema: str) -> Dict[str, object]:
 
 def _ensure_ddb_table(
     session: object, database: str, table_name: str, schema: str
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Ensure ddb table."""
     spec = _ddb_schema_spec(schema)
     columns = '`' + '`'.join(spec['columns'])
@@ -177,7 +172,7 @@ def _reset_dolphindb_tables(session: object) -> None:
 
 def _write_dolphindb(
     meta: Mapping[str, object],
-    rows: List[Row],
+    rows: list[Row],
     *,
     session: object,
     table_name: str,
@@ -207,12 +202,12 @@ def _write_dolphindb(
 def _run_dolphindb_factor_code(
     session: object,
     *,
-    code_path: Union[str, Path],
+    code_path: str | Path,
     trade_date: str,
     as_of_ts: str,
     source_table: str,
     target_table: str,
-) -> Optional[List[FactorRow]]:
+) -> list[FactorRow] | None:
     """Run dolphindb factor code."""
     _ensure_ddb_table(session, 'dfs://factor', target_table, 'factor')
     run_dolphindb_script(session, str(code_path), params={})

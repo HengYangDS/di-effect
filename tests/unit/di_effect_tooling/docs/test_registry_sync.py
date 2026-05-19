@@ -5,9 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 import pytest
 
@@ -24,7 +21,7 @@ from di_effect_stdlib.config.loaders.formats.toml import write_toml_mapping
 # ============================================================================
 
 
-def _write_taxonomy(path: Path, *, code: str, name: str, prefixes: List[str]) -> None:
+def _write_taxonomy(path: Path, *, code: str, name: str, prefixes: list[str]) -> None:
     write_toml_mapping(
         path,
         {'domains': [{'code': code, 'name': name, 'prefixes': prefixes}]},
@@ -56,14 +53,14 @@ def _write_docs_taxonomy(
     *,
     code: str = 'GUIDE',
     name: str = 'Guides',
-    prefixes: Optional[List[str]] = None,
+    prefixes: list[str] | None = None,
 ) -> Path:
     meta_dir = root / 'docs' / '_meta'
     _write_taxonomy(meta_dir / 'taxonomy.toml', code=code, name=name, prefixes=prefixes or [''])
     return meta_dir
 
 
-def _write_guide_registry(root: Path) -> Tuple[Path, Path, Path]:
+def _write_guide_registry(root: Path) -> tuple[Path, Path, Path]:
     docs_root = root / 'docs'
     guide = _write_doc(root, 'docs/guides/guide.md', '# Guide\n')
     meta_dir = _write_docs_taxonomy(root, prefixes=['guides/'])
@@ -76,7 +73,7 @@ def _patch_registry_cache(
     guide: Path,
     *,
     entries: object = None,
-    saved: Optional[List[dict]] = None,
+    saved: list[dict] | None = None,
 ) -> None:
     cache = registry_materialize.registry_sync_cache
     monkeypatch.setattr(cache, 'resolve_cache_enabled', lambda: True)

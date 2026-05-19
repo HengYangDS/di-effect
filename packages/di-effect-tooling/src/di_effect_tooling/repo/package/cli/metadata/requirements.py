@@ -11,8 +11,6 @@ Boundary: CLI binding only; dependency extraction lives in package inventory hel
 
 import sys
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 from di_effect_tooling.cli.metadata.package import collect_package_records_or_raise
 from di_effect_tooling.cli.metadata.package import resolve_package_records_or_raise
@@ -72,11 +70,11 @@ CHECK_OPTION = check_option(help_text='Check whether outputs are up to date.')
 @app.command()
 def run(
     ctx: typer.Context,
-    package: Optional[List[str]] = PACKAGE_OPTION,
+    package: list[str] | None = PACKAGE_OPTION,
     output_dir: str = OUTPUT_DIR_OPTION,
     check: bool = CHECK_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the package-requirements generate/check workflow."""

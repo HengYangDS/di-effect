@@ -10,9 +10,8 @@ Boundary: path rendering only; no filesystem mutation.
 # ============================================================================
 
 import os
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
-from typing import Tuple
 
 # ============================================================================
 # Public API
@@ -43,7 +42,7 @@ def normalize_repo_path(value: object) -> str:
     return '' if normalized == '.' else normalized
 
 
-def normalize_repo_paths(values: Iterable[object], *, dedupe: bool = True) -> Tuple[str, ...]:
+def normalize_repo_paths(values: Iterable[object], *, dedupe: bool = True) -> tuple[str, ...]:
     """Return normalized repo path tokens with empty entries removed."""
     paths = []
     seen = set()

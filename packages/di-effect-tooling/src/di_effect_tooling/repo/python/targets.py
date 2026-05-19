@@ -9,13 +9,10 @@ Boundary: path resolution and string grouping only; command execution and cache 
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
 from pathlib import PurePosixPath
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Union
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.paths import normalize_path
@@ -38,12 +35,12 @@ _PACKAGE_ROOT = 'packages'
 
 def resolve_python_targets(
     root: Path,
-    paths: Iterable[Union[str, Path]],
+    paths: Iterable[str | Path],
     *,
     expand_directories: bool = False,
-) -> List[str]:
+) -> list[str]:
     """Return normalized Python targets from one explicit path iterable."""
-    targets: List[str] = []
+    targets: list[str] = []
     seen = set()
     suffixes = list(PYTHON_SOURCE_SUFFIXES)
     for raw_path in paths:
@@ -74,10 +71,10 @@ def collect_changed_python_targets(
     changed_files: Sequence[str],
     *,
     roots: Sequence[str],
-) -> List[str]:
+) -> list[str]:
     """Return changed Python file targets that live under one set of roots."""
     normalized_roots = tuple(str(item).rstrip('/') for item in roots if str(item or '').strip())
-    scoped: List[str] = []
+    scoped: list[str] = []
     seen = set()
     for item in changed_files:
         normalized = Path(str(item or '')).as_posix()
@@ -97,7 +94,7 @@ def resolve_changed_python_targets(
     *,
     roots: Sequence[str],
     fallback: Sequence[str] = (),
-) -> List[str]:
+) -> list[str]:
     """Return changed Python targets from the working tree or one fallback scope."""
     changed = git_changed_files(root, base=None, head=None)
     if changed is None:
@@ -106,10 +103,10 @@ def resolve_changed_python_targets(
     return targets or list(fallback)
 
 
-def batch_python_targets_by_package(targets: Sequence[str]) -> List[List[str]]:
+def batch_python_targets_by_package(targets: Sequence[str]) -> list[list[str]]:
     """Return stable target batches grouped by `packages/<name>` when possible."""
     package_buckets = {}
-    misc_targets: List[str] = []
+    misc_targets: list[str] = []
     seen = set()
     for raw in targets:
         target = str(raw or '').strip().replace('\\', '/')
@@ -158,7 +155,7 @@ def _is_collectable_python_target(root: Path, target: str) -> bool:
     return full_path.is_file()
 
 
-def _package_key(target: str) -> Optional[str]:
+def _package_key(target: str) -> str | None:
     parts = PurePosixPath(target).parts
     if len(parts) < _PACKAGE_KEY_MIN_PARTS or parts[0] != _PACKAGE_ROOT:
         return None

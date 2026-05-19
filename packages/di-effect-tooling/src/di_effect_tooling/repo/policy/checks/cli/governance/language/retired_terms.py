@@ -7,12 +7,8 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Pattern
-from typing import Sequence
-from typing import Tuple
+from re import Pattern
+from collections.abc import Sequence
 from typing import cast
 from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.reporting.checks.command_lifecycle import run_no_arg_check_cli
@@ -39,14 +35,14 @@ CHECK_DESCRIPTION = 'Block retired kernel terms in active canonical surfaces.'
 def _collect_findings(
     root: Path,
     *,
-    targets: Optional[Sequence[str]] = None,
-    retired_term_policy: Optional[Dict[str, object]] = None,
-) -> Tuple[List[str], List[str]]:
+    targets: Sequence[str] | None = None,
+    retired_term_policy: dict[str, object] | None = None,
+) -> tuple[list[str], list[str]]:
     policy = retired_term_policy or load_retired_term_policy(root)
     selected_targets = tuple(targets or _select_target_paths(policy))
     resolved, missing = _resolve_targets(root, selected_targets)
-    issues: List[str] = list(missing)
-    observations: List[str] = []
+    issues: list[str] = list(missing)
+    observations: list[str] = []
     for rel in resolved:
         path = root / rel
         for line_no, line in enumerate(read_lines(path, encoding='utf-8'), 1):
@@ -68,9 +64,9 @@ def _collect_findings(
 def _collect_issues(
     root: Path,
     *,
-    targets: Optional[Sequence[str]] = None,
-    retired_term_policy: Optional[Dict[str, object]] = None,
-) -> List[str]:
+    targets: Sequence[str] | None = None,
+    retired_term_policy: dict[str, object] | None = None,
+) -> list[str]:
     issues, _observations = _collect_findings(
         root,
         targets=targets,
@@ -79,9 +75,9 @@ def _collect_issues(
     return issues
 
 
-def _resolve_targets(root: Path, targets: Sequence[str]) -> Tuple[List[str], List[str]]:
-    resolved: List[str] = []
-    missing: List[str] = []
+def _resolve_targets(root: Path, targets: Sequence[str]) -> tuple[list[str], list[str]]:
+    resolved: list[str] = []
+    missing: list[str] = []
     for rel in targets:
         path = root / rel
         if not path.is_file():
@@ -91,14 +87,14 @@ def _resolve_targets(root: Path, targets: Sequence[str]) -> Tuple[List[str], Lis
     return sorted(set(resolved)), missing
 
 
-def _select_target_paths(policy: Dict[str, object]) -> Tuple[str, ...]:
+def _select_target_paths(policy: dict[str, object]) -> tuple[str, ...]:
     selected = set(_string_tuple(policy.get('target_paths')))
     for item in _retired_term_rows(policy):
         selected.update(_string_tuple(item.get('target_paths')))
     return tuple(sorted(selected))
 
 
-def _allows_historical_context(line: str, *, policy: Dict[str, object]) -> bool:
+def _allows_historical_context(line: str, *, policy: dict[str, object]) -> bool:
     lower_line = line.lower()
     if any(
         pattern.search(lower_line)
@@ -108,7 +104,7 @@ def _allows_historical_context(line: str, *, policy: Dict[str, object]) -> bool:
     return any(token in line for token in _string_tuple(policy.get('allowed_context_tokens_cjk')))
 
 
-def _is_exempt_line(rel: str, line: str, *, policy: Dict[str, object]) -> bool:
+def _is_exempt_line(rel: str, line: str, *, policy: dict[str, object]) -> bool:
     if any(token in line for token in _string_tuple(policy.get('exempt_global_line_tokens'))):
         return True
     exemptions = _line_exemptions_by_path(policy.get('line_exemptions_by_path'))
@@ -123,8 +119,8 @@ def _match_retired_term(
     line: str,
     *,
     rel: str,
-    policy: Dict[str, object],
-) -> Optional[Dict[str, object]]:
+    policy: dict[str, object],
+) -> dict[str, object] | None:
     for item in _retired_term_rows(policy):
         target_paths = _string_tuple(item.get('target_paths'))
         if target_paths and rel not in target_paths:
@@ -135,7 +131,7 @@ def _match_retired_term(
     return None
 
 
-def _format_finding(rel: str, line_no: int, match: Dict[str, object]) -> str:
+def _format_finding(rel: str, line_no: int, match: dict[str, object]) -> str:
     replacement = str(match.get('replacement') or '').strip()
     prefix = 'observe-only retired term'
     if match['enforcement'] != 'observe':
@@ -146,20 +142,20 @@ def _format_finding(rel: str, line_no: int, match: Dict[str, object]) -> str:
     return f'{rel}:{line_no}: {detail}'
 
 
-def _retired_term_rows(policy: Dict[str, object]) -> Tuple[Dict[str, object], ...]:
+def _retired_term_rows(policy: dict[str, object]) -> tuple[dict[str, object], ...]:
     value = policy.get('retired_terms', ())
     if not isinstance(value, (list, tuple)):
         return ()
-    return tuple(cast(Dict[str, object], item) for item in value if isinstance(item, dict))
+    return tuple(cast(dict[str, object], item) for item in value if isinstance(item, dict))
 
 
-def _line_exemptions_by_path(value: object) -> Dict[str, Tuple[str, ...]]:
+def _line_exemptions_by_path(value: object) -> dict[str, tuple[str, ...]]:
     if not isinstance(value, dict):
         return {}
     return {str(path): _string_tuple(tokens) for path, tokens in value.items()}
 
 
-def _string_tuple(value: object) -> Tuple[str, ...]:
+def _string_tuple(value: object) -> tuple[str, ...]:
     if isinstance(value, str):
         values = (value,)
     elif isinstance(value, (list, tuple, set, frozenset)):
@@ -169,10 +165,10 @@ def _string_tuple(value: object) -> Tuple[str, ...]:
     return tuple(str(item).strip() for item in values if str(item or '').strip())
 
 
-def _pattern_tuple(value: object) -> Tuple[Pattern[str], ...]:
+def _pattern_tuple(value: object) -> tuple[Pattern[str], ...]:
     if not isinstance(value, (list, tuple)):
         return ()
-    return cast(Tuple[Pattern[str], ...], tuple(value))
+    return cast(tuple[Pattern[str], ...], tuple(value))
 
 
 def _run() -> int:
@@ -194,7 +190,7 @@ def _run() -> int:
 # ============================================================================
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     """CLI entrypoint."""
     return run_no_arg_check_cli(
         CHECK_TITLE,

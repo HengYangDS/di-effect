@@ -9,13 +9,9 @@ Boundary: tool target mapping only; dependency graph construction lives in sibli
 # Imports
 # ============================================================================
 
-from functools import lru_cache
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 
+from di_effect_foundation.runtime.cache import cache
 from di_effect_tooling.tests.changed.common import unique_existing_paths
 from di_effect_tooling.tests.changed.python_dependencies import _collect_reverse_dependency_targets
 from di_effect_tooling.tests.changed.python_dependencies import (
@@ -49,8 +45,8 @@ _ORCHESTRATION_TOOL_SURFACE_PREFIXES = (
 # ============================================================================
 
 
-def _collect_tool_test_files(root: Path, path: str) -> List[Path]:
-    selected: List[Path] = []
+def _collect_tool_test_files(root: Path, path: str) -> list[Path]:
+    selected: list[Path] = []
     selected.extend(_collect_mirrored_tool_tests(root, path))
     selected.extend(_collect_tool_namespace_tests(root, path))
     selected.extend(_collect_dependency_test_files(root, path))
@@ -58,7 +54,7 @@ def _collect_tool_test_files(root: Path, path: str) -> List[Path]:
     return unique_existing_paths(selected)
 
 
-def _map_tool_tests(root: Path, path: str) -> List[Path]:
+def _map_tool_tests(root: Path, path: str) -> list[Path]:
     tool_parts = _tool_python_parts(path)
     if not tool_parts:
         return []
@@ -72,7 +68,7 @@ def _map_tool_tests(root: Path, path: str) -> List[Path]:
     return [test_root]
 
 
-def _collect_mirrored_tool_tests(root: Path, path: str) -> List[Path]:
+def _collect_mirrored_tool_tests(root: Path, path: str) -> list[Path]:
     tool_parts = _tool_python_parts(path)
     if len(tool_parts) < _TOOL_NAMESPACE_PARTS_MIN:
         return []
@@ -82,7 +78,7 @@ def _collect_mirrored_tool_tests(root: Path, path: str) -> List[Path]:
     namespace_dir = _tool_namespace_test_dir(root, path)
     if namespace_dir is None:
         return []
-    selected: List[Path] = []
+    selected: list[Path] = []
     joined_stem = '_'.join(tool_parts[1:])
     candidates = [namespace_dir / f'test_{basename}.py']
     if joined_stem and joined_stem != basename:
@@ -93,7 +89,7 @@ def _collect_mirrored_tool_tests(root: Path, path: str) -> List[Path]:
     return unique_existing_paths(selected)
 
 
-def _collect_tool_namespace_tests(root: Path, path: str) -> List[Path]:
+def _collect_tool_namespace_tests(root: Path, path: str) -> list[Path]:
     if Path(path).stem != '__init__':
         return []
     namespace_dir = _tool_namespace_test_dir(root, path)
@@ -104,14 +100,14 @@ def _collect_tool_namespace_tests(root: Path, path: str) -> List[Path]:
     )
 
 
-def _collect_orchestration_projection_tests(root: Path, path: str) -> List[Path]:
+def _collect_orchestration_projection_tests(root: Path, path: str) -> list[Path]:
     if not any(path.startswith(prefix) for prefix in _ORCHESTRATION_TOOL_SURFACE_PREFIXES):
         return []
     candidate = root / _ORCHESTRATION_PROJECTION_ONLY_TEST
     return [candidate] if candidate.exists() else []
 
 
-def _tool_python_parts(path: str) -> List[str]:
+def _tool_python_parts(path: str) -> list[str]:
     if not path.endswith('.py'):
         return []
     normalized = Path(path).with_suffix('')
@@ -122,7 +118,7 @@ def _tool_python_parts(path: str) -> List[str]:
     return []
 
 
-def _tool_namespace_test_dir(root: Path, path: str) -> Optional[Path]:
+def _tool_namespace_test_dir(root: Path, path: str) -> Path | None:
     parts = _tool_python_parts(path)
     if len(parts) < _TOOL_NAMESPACE_PARTS_MIN or parts[0] != 'tools':
         return None
@@ -130,18 +126,18 @@ def _tool_namespace_test_dir(root: Path, path: str) -> Optional[Path]:
     return root / _TOOL_TESTS_ROOT / Path(*namespace_parts)
 
 
-@lru_cache(maxsize=None)
-def _tool_dependency_nodes(root: Path) -> Tuple[_PythonDependencyNode, ...]:
+@cache
+def _tool_dependency_nodes(root: Path) -> tuple[_PythonDependencyNode, ...]:
     relative_paths = _scan_python_paths(root, _TOOL_DEPENDENCY_SCAN_ROOTS)
     return _dependency_nodes_from_relative_paths(relative_paths)
 
 
-@lru_cache(maxsize=None)
-def _reverse_tool_dependency_graph(root: Path) -> Dict[str, Tuple[str, ...]]:
+@cache
+def _reverse_tool_dependency_graph(root: Path) -> dict[str, tuple[str, ...]]:
     return _reverse_dependency_graph(root, nodes=_tool_dependency_nodes(root))
 
 
-def _collect_dependency_test_files(root: Path, path: str) -> List[Path]:
+def _collect_dependency_test_files(root: Path, path: str) -> list[Path]:
     if not _tool_python_parts(path):
         return []
     return _collect_reverse_dependency_targets(

@@ -5,8 +5,6 @@
 # ============================================================================
 
 from typing import TYPE_CHECKING
-from typing import Dict
-from typing import Tuple
 
 from di_effect_tooling.repo.policy.contracts.imports.public.loading.payload import (
     load_policy_payload,
@@ -22,13 +20,17 @@ from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_policy_attri
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
+# ============================================================================
+# Type Checking
+# ============================================================================
+
 if TYPE_CHECKING:
     PUBLIC_IMPORT_STYLE_CHECK_TITLE: str
     PUBLIC_IMPORT_STYLE_CHECK_HINT: str
     PUBLIC_IMPORT_STYLE_SYMBOL_IMPORT_FORM: str
     PUBLIC_IMPORT_STYLE_MODULE_IMPORT_FORM: str
-    PUBLIC_IMPORT_STYLE_FORBID_ABSOLUTE_MODULE_PROJECTION_EXAMPLES: Tuple[str, ...]
-    PUBLIC_IMPORT_STYLE_ALLOWED_RELATIVE_MODULE_PROJECTION_EXAMPLES: Tuple[str, ...]
+    PUBLIC_IMPORT_STYLE_FORBID_ABSOLUTE_MODULE_PROJECTION_EXAMPLES: tuple[str, ...]
+    PUBLIC_IMPORT_STYLE_ALLOWED_RELATIVE_MODULE_PROJECTION_EXAMPLES: tuple[str, ...]
 
 # ============================================================================
 # Private Helpers
@@ -39,8 +41,8 @@ def _build_import_style_check_hint(
     *,
     symbol_import_form: str,
     module_import_form: str,
-    forbidden_absolute_projection_examples: Tuple[str, ...],
-    allowed_relative_projection_examples: Tuple[str, ...],
+    forbidden_absolute_projection_examples: tuple[str, ...],
+    allowed_relative_projection_examples: tuple[str, ...],
 ) -> str:
     if not forbidden_absolute_projection_examples:
         raise ValueError(
@@ -55,12 +57,12 @@ def _build_import_style_check_hint(
     return f'{hint}; relative same-package forms such as `{allowed_relative_projection_examples[0]}` remain allowed'
 
 
-def _load_style_contract_state() -> Dict[str, object]:
+def _load_style_contract_state() -> dict[str, object]:
     return _resolve_style_contract_state(load_policy_payload())
 
 
-def _resolve_style_contract_state(payload: Dict[str, object]) -> Dict[str, object]:
-    state: Dict[str, object] = {}
+def _resolve_style_contract_state(payload: dict[str, object]) -> dict[str, object]:
+    state: dict[str, object] = {}
     import_style = mapping_or_empty(payload.get('import_style'))
     bind_string_tuple_fields(
         state,
@@ -95,7 +97,7 @@ def _resolve_style_contract_state(payload: Dict[str, object]) -> Dict[str, objec
     return state
 
 
-def _state_string_tuple(state: Dict[str, object], key: str) -> Tuple[str, ...]:
+def _state_string_tuple(state: dict[str, object], key: str) -> tuple[str, ...]:
     value = state.get(key, ())
     if not isinstance(value, (list, tuple)):
         return ()

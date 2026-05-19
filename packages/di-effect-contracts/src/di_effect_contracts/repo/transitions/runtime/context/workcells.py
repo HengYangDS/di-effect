@@ -10,8 +10,7 @@ Boundary: projection only; no execution, proof IO, provider IO, or persistence.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 from typing import cast
 
 from di_effect_contracts.repo.transitions.runtime.outcomes import TransitionOutcome
@@ -33,9 +32,9 @@ TRANSITION_WORKCELL_MODEL = 'Declare -> Compile -> Run -> Prove -> Evolve'
 def build_transition_workcell(
     *,
     plan: TransitionPlan,
-    execution: Optional[Mapping[str, object]] = None,
-    run: Optional[TransitionRun] = None,
-    outcome: Optional[TransitionOutcome] = None,
+    execution: Mapping[str, object] | None = None,
+    run: TransitionRun | None = None,
+    outcome: TransitionOutcome | None = None,
 ) -> Mapping[str, object]:
     """Return one compact transition workcell projection."""
     execution = _mapping(execution)
@@ -151,8 +150,8 @@ def transition_workcell_summary_lines(workcell: Mapping[str, object]) -> tuple:
 
 def _status(
     *,
-    run: Optional[TransitionRun],
-    outcome: Optional[TransitionOutcome],
+    run: TransitionRun | None,
+    outcome: TransitionOutcome | None,
     execution: Mapping[str, object],
 ) -> str:
     if outcome is not None:

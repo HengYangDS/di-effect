@@ -9,10 +9,8 @@ Boundary: CLI smoke cache probing only; execution and reporting stay in CLI smok
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Sequence
 
 import di_effect_tooling.cli.metadata.smoke_cache as smoke_cache
 from di_effect_tooling.cli.metadata.inventory.build import build_cli_inventory
@@ -51,7 +49,7 @@ _CACHE_BINDING = PreflightCacheBindingSpec.from_authority(smoke_cache)
 # ============================================================================
 
 
-def cli_smoke_preflight_cache_hit(root: Path, step: dict, step_env: Dict[str, str]) -> bool:
+def cli_smoke_preflight_cache_hit(root: Path, step: dict, step_env: dict[str, str]) -> bool:
     """Return whether CLI smoke can be skipped because every entry is cached."""
     command = step_command(step)
     cache_context = CommandCacheContext(command, step_env, _CACHE_BINDING)
@@ -80,7 +78,7 @@ def cli_smoke_preflight_cache_hit(root: Path, step: dict, step_env: Dict[str, st
 # ============================================================================
 
 
-def _command_paths(command: Sequence[str]) -> List[Path]:
+def _command_paths(command: Sequence[str]) -> list[Path]:
     payload = _cli_smoke_payload(command)
     if not payload:
         return []
@@ -95,7 +93,7 @@ def _command_paths(command: Sequence[str]) -> List[Path]:
     return [Path(token) for token in parsed.positionals]
 
 
-def _cli_smoke_payload(command: Sequence[str]) -> List[str]:
+def _cli_smoke_payload(command: Sequence[str]) -> list[str]:
     if tuple(command[: len(_CLI_SMOKE_PREFIX)]) != _CLI_SMOKE_PREFIX:
         return []
     return [str(part) for part in command[len(_CLI_SMOKE_PREFIX) :]]

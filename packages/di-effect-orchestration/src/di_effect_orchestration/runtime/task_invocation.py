@@ -13,11 +13,10 @@ import argparse
 import importlib
 import json
 import sys
+from collections.abc import Callable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
 from typing import cast
 
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
@@ -33,7 +32,7 @@ def resolve_callable_ref(reference: str) -> object:
     if not token or '.' not in token:
         raise ValueError('callable reference must be module-qualified')
     parts = token.split('.')
-    last_error: Optional[Exception] = None
+    last_error: Exception | None = None
     for index in range(len(parts) - 1, 0, -1):
         module_name = '.'.join(parts[:index])
         attr_parts = parts[index:]
@@ -112,7 +111,7 @@ def _json_safe(value: object) -> object:
 # ============================================================================
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     """Execute one compiled task callable from CLI arguments."""
     args = build_parser().parse_args(list(sys.argv[1:] if argv is None else argv))
     try:

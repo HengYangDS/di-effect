@@ -10,18 +10,16 @@ Boundary: Filesystem reads only; no config mutation or process execution.
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def collect_lint_config_inventory(root: Path) -> Dict[str, object]:
+def collect_lint_config_inventory(root: Path) -> dict[str, object]:
     """Collect lint configuration files under .config/lint."""
     lint_root = root / Path('.config/lint')
-    files: List[str] = []
+    files: list[str] = []
     if lint_root.exists():
         for path in sorted(lint_root.rglob('*'), key=lambda item: item.as_posix().lower()):
             if not path.is_file():

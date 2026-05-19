@@ -9,10 +9,8 @@ Boundary: metadata, frontmatter, and latest ledger row only; decision prose edit
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Sequence
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.docs.decisions.ledger.evidence import evidence_type_summary
@@ -54,7 +52,7 @@ def run(args: object) -> int:
     report_title = str(getattr(args, 'report_title', '') or 'Decision update')
     root = repo_root()
     record_id = str(getattr(args, 'record_id', '') or '').strip().upper()
-    findings: List[str] = []
+    findings: list[str] = []
     location = DECISION_RECORDS.locate_record(root, record_id)
     if location is None:
         return emit_findings(report_title, [f'unknown decision record: {record_id}'])
@@ -239,7 +237,7 @@ def _required_arg(
     attr: str,
     option: str,
     record_id: str,
-    findings: List[str],
+    findings: list[str],
 ) -> str:
     value = str(getattr(args, attr, '') or '').strip()
     if not value:
@@ -249,12 +247,12 @@ def _required_arg(
 
 def _decision_update_version(
     record_id: str,
-    fields: Dict[str, str],
+    fields: dict[str, str],
     *,
     raw_version: object,
     bump: str,
     change_class: str,
-    findings: List[str],
+    findings: list[str],
 ) -> str:
     value = str(raw_version or '').strip()
     if value:
@@ -278,8 +276,8 @@ def _decision_update_version(
 
 def _update_invariant_findings(
     record_id: str,
-    fields: Dict[str, str],
-    ledger_rows: List[LedgerRow],
+    fields: dict[str, str],
+    ledger_rows: list[LedgerRow],
     *,
     from_version: str,
     version: str,
@@ -287,8 +285,8 @@ def _update_invariant_findings(
     review_date: str,
     change_class: str,
     bump: str,
-) -> List[str]:
-    findings: List[str] = []
+) -> list[str]:
+    findings: list[str] = []
     if version and not DECISION_RECORDS.VERSION_RE.match(version):
         findings.append(f'{record_id}: --version must use major.minor form')
     if change_date and not DECISION_RECORDS.DATE_RE.match(change_date):
@@ -324,12 +322,12 @@ def _update_invariant_findings(
 
 def _source_version_findings(
     record_id: str,
-    fields: Dict[str, str],
+    fields: dict[str, str],
     from_version: str,
-) -> List[str]:
+) -> list[str]:
     if not from_version:
         return []
-    findings: List[str] = []
+    findings: list[str] = []
     if not DECISION_RECORDS.VERSION_RE.match(from_version):
         findings.append(f'{record_id}: --from-version must use major.minor form')
         return findings
@@ -351,16 +349,16 @@ def _source_version_findings(
 
 def _version_progress_findings(
     record_id: str,
-    fields: Dict[str, str],
-    ledger_rows: List[LedgerRow],
+    fields: dict[str, str],
+    ledger_rows: list[LedgerRow],
     version: str,
     *,
     change_class: str,
     bump: str,
-) -> List[str]:
+) -> list[str]:
     if not DECISION_RECORDS.VERSION_RE.match(version or ''):
         return []
-    findings: List[str] = []
+    findings: list[str] = []
     current_version = fields.get('Decision Version', '')
     if DECISION_RECORDS.VERSION_RE.match(current_version) and DECISION_RECORDS.parse_version(
         version
@@ -387,9 +385,9 @@ def _version_progress_findings(
 
 def _change_date_progress_findings(
     record_id: str,
-    fields: Dict[str, str],
+    fields: dict[str, str],
     change_date: str,
-) -> List[str]:
+) -> list[str]:
     current_date = fields.get('Decision Change Date', '')
     if not (
         DECISION_RECORDS.DATE_RE.match(change_date or '')
@@ -410,7 +408,7 @@ def _preflight_bullets(
     bump: str,
     evidence_types: str = '-',
     impact_category: str = 'authority',
-) -> List[str]:
+) -> list[str]:
     bullets = [
         f'confirm semantic version bump policy is {bump}',
         f'confirm impact category is {impact_category}',

@@ -10,12 +10,9 @@ Boundary: package selection and git-tracked path scope only; issue collection li
 # ============================================================================
 
 import os
+from collections.abc import Callable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Set
 
 from di_effect_tooling.repo.package.inventory.loading import collect_package_records_strict
 from di_effect_tooling.repo.package.inventory.records import PackageRecord
@@ -35,10 +32,10 @@ _MIN_PACKAGE_PARTS = 2
 def collect_package_records(
     root: Path,
     *,
-    package_dirs: Optional[Set[Path]] = None,
-) -> List[PackageRecord]:
+    package_dirs: set[Path] | None = None,
+) -> list[PackageRecord]:
     """Return tracked package records with concrete module roots."""
-    packages: List[PackageRecord] = []
+    packages: list[PackageRecord] = []
     for package in collect_package_records_strict(root):
         if package_dirs is not None and package.directory not in package_dirs:
             continue
@@ -53,8 +50,8 @@ def resolve_manifest_package_dirs(
     *,
     packages_root: str,
     env_name: str = '',
-    changed_files_fn: Callable[..., Optional[Sequence[str]]],
-) -> Optional[Set[Path]]:
+    changed_files_fn: Callable[..., Sequence[str] | None],
+) -> set[Path] | None:
     """Return package directories touched by the current manifest scope."""
     if not _manifest_scope_requested(env_name):
         return None
@@ -69,8 +66,8 @@ def resolve_tracked_repo_relpaths(
     packages: Sequence[PackageRecord],
     *,
     packages_root: str,
-    ls_files_fn: Callable[..., Optional[Sequence[Path]]],
-) -> Optional[Set[str]]:
+    ls_files_fn: Callable[..., Sequence[Path] | None],
+) -> set[str] | None:
     """Return tracked repo-relative paths under the effective package selection."""
     if not (root / '.git').exists():
         return None
@@ -99,8 +96,8 @@ def _resolve_changed_package_dirs(
     changed: Sequence[str],
     *,
     packages_root: str,
-) -> Set[Path]:
-    package_dirs: Set[Path] = set()
+) -> set[Path]:
+    package_dirs: set[Path] = set()
     packages_prefix = Path(packages_root).as_posix().rstrip('/') + '/'
     for item in changed:
         normalized = str(item or '').strip().replace('\\', '/')
@@ -120,8 +117,8 @@ def _tracked_pathspecs(
     packages: Sequence[PackageRecord],
     *,
     packages_root: str,
-) -> List[str]:
-    pathspecs: List[str] = []
+) -> list[str]:
+    pathspecs: list[str] = []
     seen = set()
     for package in packages:
         try:

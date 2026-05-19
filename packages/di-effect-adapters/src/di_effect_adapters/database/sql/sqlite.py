@@ -9,8 +9,6 @@ Boundary: No database IO; string formatting only.
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 from di_effect_adapters.database.sql.syntax.identifiers import normalize_identifier
 from di_effect_core.normalize.strings import normalize_non_empty_str
 
@@ -19,7 +17,7 @@ from di_effect_core.normalize.strings import normalize_non_empty_str
 # ============================================================================
 
 
-def build_sqlite_pragma(name: str, value: Optional[object] = None) -> str:
+def build_sqlite_pragma(name: str, value: object | None = None) -> str:
     """Build a SQLite PRAGMA statement."""
     try:
         name = normalize_identifier(name, field='pragma')

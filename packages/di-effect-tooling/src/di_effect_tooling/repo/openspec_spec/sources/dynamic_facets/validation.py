@@ -9,11 +9,8 @@ Boundary: validation only; registry loading and metadata parsing stay in sibling
 # Imports
 # ============================================================================
 
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Iterable
+from collections.abc import Mapping
 
 from .loading import load_dynamic_facet_axes
 
@@ -33,11 +30,11 @@ _FORBIDDEN_EXECUTION_VALUES = frozenset({'cli', 'mcp', 'skills', 'docs', 'schema
 def validate_dynamic_facet_mapping(
     mapping: Mapping[str, Iterable[str]],
     *,
-    axes: Optional[Mapping[str, Tuple[str, ...]]] = None,
-) -> List[str]:
+    axes: Mapping[str, tuple[str, ...]] | None = None,
+) -> list[str]:
     """Validate one parsed facet mapping against the tracked registry."""
     registry = dict(axes or load_dynamic_facet_axes())
-    issues: List[str] = []
+    issues: list[str] = []
     for raw_axis, raw_values in mapping.items():
         axis = str(raw_axis or '').strip().lower()
         allowed = registry.get(axis)
@@ -64,11 +61,11 @@ def validate_dynamic_facet_mapping(
 
 
 def validate_dynamic_facet_axes(
-    axes: Mapping[str, Tuple[str, ...]],
-) -> List[str]:
+    axes: Mapping[str, tuple[str, ...]],
+) -> list[str]:
     """Validate the tracked axis registry for orthogonality and completeness."""
     registry = {str(axis).strip().lower(): tuple(values) for axis, values in axes.items()}
-    issues: List[str] = []
+    issues: list[str] = []
     for axis in _REQUIRED_AXES:
         if axis not in registry:
             issues.append(f'dynamic facet policy missing required axis `{axis}`')

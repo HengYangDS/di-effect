@@ -9,10 +9,6 @@ Boundary: Delegates persistence to state/io helpers; no CLI registration.
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Optional
-from typing import Tuple
-
 from di_effect_cli.control_plane.commands.operations.observation.command import (
     finalize_agent_observation_sync,
 )
@@ -112,7 +108,7 @@ def run_sync(_args: RuntimeNamespace) -> int:
 
 def _task_command_context(
     args: RuntimeNamespace,
-) -> Tuple[Optional[RuntimeNamespace], Optional[int]]:
+) -> tuple[RuntimeNamespace | None, int | None]:
     """Return shared task-command runtime context after precondition checks."""
     error = validate_task_id(args.task_id)
     if error:
@@ -128,7 +124,7 @@ def _task_command_context(
 
 def _shared_paths_or_exit(
     current_agent_id: object = None,
-) -> Tuple[RuntimeNamespace, Optional[int]]:
+) -> tuple[RuntimeNamespace, int | None]:
     """Return resolved paths and one fail exit code for shared-checkout conflicts."""
     paths = get_paths()
     session_error = checkout_single_writer_error(paths.root, current_agent_id=current_agent_id)
@@ -153,9 +149,9 @@ def _directive_adjusted_kernel_metadata(
     return merged
 
 
-def _merged_task_scope(*groups: object) -> List[str]:
+def _merged_task_scope(*groups: object) -> list[str]:
     """Merge normalized task-id groups while preserving first-seen order."""
-    task_ids: List[str] = []
+    task_ids: list[str] = []
     seen = set()
     for group in groups:
         for task_id in normalize_task_ids(group):
@@ -171,14 +167,14 @@ def _merged_context_scope(
     *,
     task_id: str,
     extra_context_refs: object,
-) -> List[str]:
+) -> list[str]:
     """Merge task context refs and extra refs while preserving first-seen order."""
     task = {}
     if str(task_id or '').strip():
         task = getattr(snapshot, 'tasks', {}).get(str(task_id or '').strip()) or {}
     task_context_refs = normalize_context_refs(task.get('context_refs'))
     extra_refs = normalize_context_refs(extra_context_refs)
-    context_refs: List[str] = []
+    context_refs: list[str] = []
     seen = set()
     for ref in task_context_refs + extra_refs:
         if ref in seen:
@@ -250,8 +246,8 @@ def _finalize_task_mutation(
 def _emit_task_report(
     title: str,
     *,
-    rows: Optional[List[Tuple[str, object]]] = None,
-    bullets: Optional[List[str]] = None,
+    rows: list[tuple[str, object]] | None = None,
+    bullets: list[str] | None = None,
 ) -> None:
     """Emit a human-facing task report to stdout."""
     sections = []

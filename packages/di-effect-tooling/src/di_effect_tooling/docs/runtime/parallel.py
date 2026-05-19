@@ -9,11 +9,9 @@ Boundary: No reporting or exception policy; callers own accumulation and error s
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import List
-from typing import Optional
-from typing import Sequence
 from typing import TypeVar
 
 from di_effect_tooling.docs.runtime.paths import resolve_worker_count
@@ -30,14 +28,14 @@ ResultT = TypeVar('ResultT')
 # ============================================================================
 
 
-def map_doc_files(
+def map_doc_files[ResultT](
     md_files: Sequence[Path],
     *,
     runner: Callable[[Path], ResultT],
     jobs: int,
     default_max_jobs: int,
-    serial_runner: Optional[Callable[[Path], ResultT]] = None,
-) -> List[ResultT]:
+    serial_runner: Callable[[Path], ResultT] | None = None,
+) -> list[ResultT]:
     """Return markdown-file task results in input order."""
     if not md_files:
         return []

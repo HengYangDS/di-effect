@@ -10,7 +10,7 @@ Boundary: command orchestration only; row compaction lives in repo.chronicle.
 # ============================================================================
 
 import sys
-from typing import Mapping
+from collections.abc import Mapping
 from typing import cast
 
 from di_effect_cli.control_plane.core.worktree import checkout_single_writer_error

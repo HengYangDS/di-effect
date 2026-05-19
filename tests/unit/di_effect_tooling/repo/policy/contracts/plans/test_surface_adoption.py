@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import List
-
 from tests._factories import repository_root
 
 # ============================================================================
@@ -41,7 +39,7 @@ _FORBIDDEN_SURFACE_FLOW_TOKENS = (
 
 
 def test_policy_surfaces_use_contract_plans_for_file_backed_contracts() -> None:
-    issues: List[str] = []
+    issues: list[str] = []
     for path in sorted(_SURFACE_ROOT.rglob('*.py')):
         if '__pycache__' in path.parts:
             continue

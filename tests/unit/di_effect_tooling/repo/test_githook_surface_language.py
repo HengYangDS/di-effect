@@ -6,8 +6,6 @@
 
 import re
 from pathlib import Path
-from typing import List
-from typing import Tuple
 
 from di_effect_tooling.repo.layout.githooks import GITHOOK_EXTENSIONLESS_ENTRYPOINT_PATHS
 from tests._factories import repository_root
@@ -28,7 +26,7 @@ _FORBIDDEN_TERMS = (
 # ============================================================================
 
 
-def _tracked_active_surfaces() -> Tuple[Path, ...]:
+def _tracked_active_surfaces() -> tuple[Path, ...]:
     """Return tracked active `.githooks` code surfaces."""
     root = repository_root()
     python_surfaces = tuple(
@@ -44,9 +42,9 @@ def _tracked_active_surfaces() -> Tuple[Path, ...]:
     return (*GITHOOK_EXTENSIONLESS_ENTRYPOINT_PATHS, *python_surfaces)
 
 
-def _collect_forbidden_term_hits(path: Path) -> List[str]:
+def _collect_forbidden_term_hits(path: Path) -> list[str]:
     """Return sorted residue-term hits for one tracked `.githooks` surface."""
-    hits: List[str] = []
+    hits: list[str] = []
     lines = (repository_root() / path).read_text(encoding='utf-8').splitlines()
 
     for line_no, line in enumerate(lines, 1):
@@ -62,7 +60,7 @@ def _collect_forbidden_term_hits(path: Path) -> List[str]:
 
 
 def test_active_githook_surfaces_avoid_residue_wording() -> None:
-    hits: List[str] = []
+    hits: list[str] = []
 
     for path in _tracked_active_surfaces():
         hits.extend(_collect_forbidden_term_hits(path))

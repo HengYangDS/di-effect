@@ -9,9 +9,9 @@ Boundary: selection only; reporting and cache flow live in the public entry modu
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Sequence
 from typing import TypeVar
 
 # ============================================================================
@@ -25,7 +25,7 @@ PackageRecordT = TypeVar('PackageRecordT')
 # ============================================================================
 
 
-def resolve_package_records(
+def resolve_package_records[PackageRecordT](
     root: Path,
     requested_paths: Sequence[str],
     *,

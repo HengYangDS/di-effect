@@ -10,13 +10,10 @@ Boundary: repository inspection logic only; no script bootstrap or terminal emis
 # ============================================================================
 
 import ast
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
 from di_effect_core.runtime.fingerprints.filesystem import append_path_stat_tokens
@@ -67,13 +64,13 @@ CACHE_KEY = 'json-rendering'
 def resolve_json_rendering_scope_paths(
     root: Path,
     *,
-    explicit_paths: Optional[Sequence[str]],
+    explicit_paths: Sequence[str] | None,
     changed_only: bool,
-    base: Optional[str],
-    head: Optional[str],
-) -> Tuple[Tuple[Path, ...], Optional[str]]:
+    base: str | None,
+    head: str | None,
+) -> tuple[tuple[Path, ...], str | None]:
     """Resolve governed paths from explicit inputs, diff scope, or full policy roots."""
-    scope_notice: Optional[str] = None
+    scope_notice: str | None = None
     if explicit_paths:
         candidates = tuple(resolve_repo_input_path(root, raw) for raw in explicit_paths)
     elif changed_only:
@@ -86,7 +83,7 @@ def resolve_json_rendering_scope_paths(
     else:
         candidates = tuple(_iter_scope_paths(root))
 
-    resolved: List[Path] = []
+    resolved: list[Path] = []
     seen = set()
     for candidate in candidates:
         if candidate is None or candidate in seen:
@@ -105,10 +102,10 @@ def resolve_json_rendering_scope_paths(
 def collect_json_rendering_check_result(
     root: Path,
     *,
-    explicit_paths: Optional[Sequence[str]],
+    explicit_paths: Sequence[str] | None,
     changed_only: bool,
-    base: Optional[str],
-    head: Optional[str],
+    base: str | None,
+    head: str | None,
 ) -> ScopedIssueResult:
     """Collect one full JSON-rendering check result."""
     scope_paths, scope_notice = resolve_json_rendering_scope_paths(
@@ -118,7 +115,7 @@ def collect_json_rendering_check_result(
         base=base,
         head=head,
     )
-    issues: List[str] = []
+    issues: list[str] = []
     for path in scope_paths:
         if _is_allowed(path, root):
             continue
@@ -133,11 +130,11 @@ def collect_json_rendering_check_result(
 def compute_json_rendering_fingerprint(
     root: Path,
     *,
-    explicit_paths: Optional[Sequence[str]] = None,
+    explicit_paths: Sequence[str] | None = None,
     changed_only: bool = False,
-    base: Optional[str] = None,
-    head: Optional[str] = None,
-) -> Optional[str]:
+    base: str | None = None,
+    head: str | None = None,
+) -> str | None:
     """Return a stat fingerprint for JSON-rendering policy inputs."""
     scope_paths, scope_notice = resolve_json_rendering_scope_paths(
         root,
@@ -168,8 +165,8 @@ def compute_json_rendering_fingerprint(
 def compute_json_rendering_repo_state(
     root: Path,
     *,
-    env: Optional[Mapping[str, str]] = None,
-) -> Optional[dict]:
+    env: Mapping[str, str] | None = None,
+) -> dict | None:
     """Return a cheap repo-state summary for full JSON-rendering cache hits."""
     return json_rendering_repo_state_scope(root).compute(root, env=env)
 
@@ -187,7 +184,7 @@ def json_rendering_repo_state_scope(root: Path) -> RepoStateScope:
 # ============================================================================
 
 
-def _json_rendering_repo_state_globs() -> Tuple[str, ...]:
+def _json_rendering_repo_state_globs() -> tuple[str, ...]:
     return tuple(
         f'{str(rel_root).strip().strip("/")}/**/*{suffix}'
         for rel_root in sorted(SCOPE_ROOTS)
@@ -270,7 +267,7 @@ def _is_raw_newline_json_render(node: ast.AST) -> bool:
     return has_newline and _is_json_render_expr(node)
 
 
-def _collect_path_issues(path: Path, root: Path) -> List[str]:
+def _collect_path_issues(path: Path, root: Path) -> list[str]:
     rel = relative_path(path, root, resolve=True) or ''
     if not rel or rel in ALLOWED_PATHS:
         return []
@@ -283,7 +280,7 @@ def _collect_path_issues(path: Path, root: Path) -> List[str]:
     except SyntaxError as exc:
         lineno = exc.lineno or 1
         return [f'{rel}:{lineno}: unable to parse while checking canonical JSON rendering']
-    issues: List[str] = []
+    issues: list[str] = []
     for node in ast.walk(tree):
         if isinstance(node, ast.Call):
             for keyword in node.keywords:

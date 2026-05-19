@@ -11,8 +11,6 @@ Boundary: template/env resolution only; no host normalization or payload merge b
 
 import os
 from pathlib import Path
-from typing import Dict
-from typing import Union
 
 from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_stdlib.config.loaders.formats.json.parse import parse_json_mapping
@@ -40,7 +38,7 @@ _TEMPLATE_PATH_DEFAULTS = {
 # ============================================================================
 
 
-def load_repo_example_template_env_values(root: Path) -> Dict[str, str]:
+def load_repo_example_template_env_values(root: Path) -> dict[str, str]:
     """Load MCP example template values from tracked env SSOT only."""
     example_path = (root / TOOLS_ENV_EXAMPLE_REL_PATH).resolve()
     if not example_path.is_file():
@@ -57,7 +55,7 @@ def load_repo_example_template_env_values(root: Path) -> Dict[str, str]:
     )
 
 
-def build_template_vars(repo_root: str, mcp_python: str) -> Dict[str, str]:
+def build_template_vars(repo_root: str, mcp_python: str) -> dict[str, str]:
     """Return the template substitution mapping."""
     root_path = Path(repo_root)
     root = normalize_slash_path(repo_root)
@@ -76,7 +74,7 @@ def build_template_vars(repo_root: str, mcp_python: str) -> Dict[str, str]:
     return template_vars
 
 
-def render_template_text(template: str, repo_root: str, mcp_python: str) -> Dict[str, object]:
+def render_template_text(template: str, repo_root: str, mcp_python: str) -> dict[str, object]:
     """Render an MCP server config template from text."""
     template = reject_utf8_bom(template, source='MCP template text')
     mapping = build_template_vars(repo_root, mcp_python)
@@ -85,7 +83,7 @@ def render_template_text(template: str, repo_root: str, mcp_python: str) -> Dict
     return parse_json_mapping(template)
 
 
-def render_template(path: Union[str, Path], repo_root: str, mcp_python: str) -> Dict[str, object]:
+def render_template(path: str | Path, repo_root: str, mcp_python: str) -> dict[str, object]:
     """Load and interpolate an MCP server config template."""
     template_path = Path(path)
     template = read_text_optional(template_path, encoding='utf-8', default='')
@@ -97,7 +95,7 @@ def render_template(path: Union[str, Path], repo_root: str, mcp_python: str) -> 
 # ============================================================================
 
 
-def _load_repo_template_env_values(root: Path) -> Dict[str, str]:
+def _load_repo_template_env_values(root: Path) -> dict[str, str]:
     repo_env = load_repo_env_values(root)
     return build_repo_template_env_values(
         root,

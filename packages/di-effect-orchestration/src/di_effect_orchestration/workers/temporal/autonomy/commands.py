@@ -10,7 +10,6 @@ Boundary: command planning only; no Temporal client calls or CLI entrypoints.
 # ============================================================================
 
 import sys
-from typing import List
 
 from di_effect_orchestration.workers.temporal.scheduling.triggers import build_invocation_context
 
@@ -24,6 +23,11 @@ _SINGLE_AGENT_COMMAND = ('repo', 'autonomy', 'single-agent')
 _LEARNING_TUNE_COMMAND = ('repo', 'opportunity', 'learning-tune')
 _LEARNING_INGEST_COMMAND = ('repo', 'autonomy', 'learning-ingest')
 _LEARNING_MEMORY_COMMAND = ('repo', 'autonomy', 'memory')
+
+# ============================================================================
+# Definition Support
+# ============================================================================
+
 _LEARNING_TUNE_PROFILE_DEFAULT = 'unattended'
 
 # ============================================================================
@@ -44,7 +48,7 @@ def build_single_agent_cycle_command(  # noqa: PLR0913 - stable command-builder 
     disable_opportunity_discovery: bool = False,
     disable_scout_role: bool = False,
     disable_curator_role: bool = False,
-) -> List[str]:
+) -> list[str]:
     """Build the delivery-lane single-agent cycle command."""
     resolved_executor_mode = resolve_single_agent_executor_mode(executor_mode)
     invocation_context = build_invocation_context(
@@ -85,7 +89,7 @@ def build_opportunity_discovery_command(
     invocation_reason: str,
     python_executable: str = sys.executable,
     cycle_dry_run: bool = False,
-) -> List[str]:
+) -> list[str]:
     """Build the discovery-lane scout-only command."""
     invocation_context = build_invocation_context(
         invocation_trigger=invocation_trigger,
@@ -119,7 +123,7 @@ def build_learning_tune_command(
     invocation_reason: str,
     profile: str = _LEARNING_TUNE_PROFILE_DEFAULT,
     fail_fast: bool = False,
-) -> List[str]:
+) -> list[str]:
     """Build the learning-tune bundle command."""
     normalized_profile = str(profile).strip().lower() or _LEARNING_TUNE_PROFILE_DEFAULT
     command = _build_command_plane_command(
@@ -143,7 +147,7 @@ def build_learning_ingest_command(
     invocation_trigger: str,
     invocation_reason: str,
     python_executable: str = sys.executable,
-) -> List[str]:
+) -> list[str]:
     """Build the learning-ingest command."""
     invocation_context = build_invocation_context(
         invocation_trigger=invocation_trigger,
@@ -164,7 +168,7 @@ def build_learning_memory_maintenance_command(
     invocation_trigger: str,
     invocation_reason: str,
     python_executable: str = sys.executable,
-) -> List[str]:
+) -> list[str]:
     """Build the learning-memory-maintenance command."""
     invocation_context = build_invocation_context(
         invocation_trigger=invocation_trigger,
@@ -193,7 +197,7 @@ def resolve_single_agent_executor_mode(raw: str) -> str:
 # ============================================================================
 
 
-def _build_single_agent_command(*args: str, python_executable: str) -> List[str]:
+def _build_single_agent_command(*args: str, python_executable: str) -> list[str]:
     """Build the converged single-agent root-command invocation."""
     return _build_command_plane_command(
         *_SINGLE_AGENT_COMMAND,
@@ -202,7 +206,7 @@ def _build_single_agent_command(*args: str, python_executable: str) -> List[str]
     )
 
 
-def _build_command_plane_command(*args: str, python_executable: str) -> List[str]:
+def _build_command_plane_command(*args: str, python_executable: str) -> list[str]:
     """Build one public root CLI invocation without importing repo-tooling helpers."""
     _ = python_executable
     return [_DI_EFFECT_EXECUTABLE, *list(args)]

@@ -6,8 +6,6 @@
 
 from pathlib import Path
 from typing import Any
-from typing import Dict
-from typing import Union
 
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_stdlib.config.loaders.formats.toml import parse_toml_mapping
@@ -19,14 +17,14 @@ from di_effect_stdlib.config.loaders.formats.toml import write_toml_text
 # ============================================================================
 
 
-def parse_toml_mapping_text(text: str) -> Dict[str, Any]:
+def parse_toml_mapping_text(text: str) -> dict[str, Any]:
     """Parse one TOML top-level mapping string for tests."""
     return parse_toml_mapping(text)
 
 
 def write_toml_mapping_file(
-    path: Union[str, Path],
-    payload: Dict[str, Any],
+    path: str | Path,
+    payload: dict[str, Any],
     *,
     encoding: str = 'utf-8',
     ensure_parent: bool = False,
@@ -41,7 +39,7 @@ def write_toml_mapping_file(
 
 
 def write_toml_mapping_text_file(
-    path: Union[str, Path],
+    path: str | Path,
     text: str,
     *,
     encoding: str = 'utf-8',
@@ -57,7 +55,7 @@ def write_toml_mapping_text_file(
 
 
 def write_toml_text_file(
-    path: Union[str, Path],
+    path: str | Path,
     text: str,
     *,
     encoding: str = 'utf-8',
@@ -72,6 +70,6 @@ def write_toml_text_file(
     )
 
 
-def load_toml_mapping_file(path: Union[str, Path], *, encoding: str = 'utf-8') -> Dict[str, Any]:
+def load_toml_mapping_file(path: str | Path, *, encoding: str = 'utf-8') -> dict[str, Any]:
     """Load one TOML mapping file for tests."""
     return load_toml_mapping(path, encoding=encoding)

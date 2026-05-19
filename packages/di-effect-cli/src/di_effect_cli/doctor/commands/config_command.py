@@ -10,9 +10,6 @@ Boundary: Does not implement config resolution logic.
 # ============================================================================
 
 import sys
-from typing import Dict
-from typing import List
-from typing import Optional
 
 import di_effect_cli.doctor.output.writers as output_writers
 import di_effect_cli.doctor.runtime.config as config_ops
@@ -116,19 +113,19 @@ def register_config_command(doctor: TyperApp, typer: TyperModule) -> None:  # no
 
     @doctor.command('config')
     def config_command(  # noqa: C901, PLR0912, PLR0913, PLR0915
-        surface: Optional[str] = surface_option,
-        env_prefix: Optional[str] = env_prefix_option,
-        config_path: Optional[str] = config_path_option,
-        config_section: Optional[str] = config_section_option,
-        keys: Optional[List[str]] = keys_option,
-        overrides: Optional[List[str]] = overrides_option,
+        surface: str | None = surface_option,
+        env_prefix: str | None = env_prefix_option,
+        config_path: str | None = config_path_option,
+        config_section: str | None = config_section_option,
+        keys: list[str] | None = keys_option,
+        overrides: list[str] | None = overrides_option,
         template: bool = template_option,
         template_format: str = template_format_option,
-        template_output: Optional[str] = template_output_option,
-        command_name: Optional[str] = command_name_option,
+        template_output: str | None = template_output_option,
+        command_name: str | None = command_name_option,
         export: bool = export_option,
         export_format: str = export_format_option,
-        export_output: Optional[str] = export_output_option,
+        export_output: str | None = export_output_option,
         json_output: bool = json_output_option,
         strict: bool = strict_option_value,
     ) -> None:
@@ -160,7 +157,7 @@ def register_config_command(doctor: TyperApp, typer: TyperModule) -> None:  # no
             fmt = template_format.strip().lower()
             if fmt not in TEMPLATE_FORMATS:
                 raise typer.BadParameter(f'Invalid template format: {template_format}')
-            template_values: Dict[str, object] = {}
+            template_values: dict[str, object] = {}
             if surface:
                 try:
                     template_values = surfaces.template_values_from_surface(

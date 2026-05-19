@@ -6,8 +6,6 @@
 
 import time
 from pathlib import Path
-from typing import Set
-from typing import Tuple
 
 import _hook.repo.loading as repo_loading
 from _hook.repo.surfaces.settings import load_repo_hook_settings_module
@@ -44,12 +42,12 @@ _PRE_PUSH_BUDGET_DEFAULTS = (
 _PARALLEL_TEMPLATE_WORKER_CAP = 2
 _ZERO_GIT_SHA = '0' * 40
 _PUSH_STDIN_REF_FIELD_COUNT = 4
-_CI_TEMPLATE_SCOPE_PREFIXES: Tuple[str, ...] = (
+_CI_TEMPLATE_SCOPE_PREFIXES: tuple[str, ...] = (
     '.config/ci/',
     '.github/workflows/',
     '.gitlab/',
 )
-_CI_TEMPLATE_SCOPE_PATHS: Set[str] = {
+_CI_TEMPLATE_SCOPE_PATHS: set[str] = {
     '.gitlab-ci.yml',
     '.config/tooling/repo/execution_boundary.toml',
     'packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/config/automation/ci_template_consistency.py',

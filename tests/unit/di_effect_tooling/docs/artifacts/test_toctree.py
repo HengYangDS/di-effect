@@ -5,9 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
 
 import di_effect_tooling.docs.artifacts.toctree as module
 from tests._json import write_json_mapping_file
@@ -19,8 +16,8 @@ from tests._json import write_json_mapping_file
 
 def _catalog(
     tmp_path: Path,
-    entries: List[Dict[str, object]],
-    collections: Optional[List[Dict[str, object]]] = None,
+    entries: list[dict[str, object]],
+    collections: list[dict[str, object]] | None = None,
 ) -> Path:
     catalog_path = tmp_path / 'catalog.json'
     write_json_mapping_file(

@@ -9,11 +9,9 @@ Boundary: MCP profile token extraction and ownership validation only.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Mapping
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_core.normalize.tokens.text import text_token
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
@@ -37,7 +35,7 @@ def collect_mcp_profile_token_ownership_issues(
     rows: Sequence[Mapping[str, object]],
     *,
     policy_path: Path,
-) -> List[str]:
+) -> list[str]:
     """Return MCP profile token ownership issues for activation contract rows."""
     profile_tokens, issues = _load_mcp_profile_intent_tokens(
         root,
@@ -92,7 +90,7 @@ def _load_mcp_profile_intent_tokens(
     root: Path,
     *,
     policy_path: Path,
-) -> Tuple[Tuple[str, ...], List[str]]:
+) -> tuple[tuple[str, ...], list[str]]:
     assembly_path = root / DEFAULT_ASSEMBLY_CONFIG_REL
     if not assembly_path.is_file():
         return (), []
@@ -103,8 +101,8 @@ def _load_mcp_profile_intent_tokens(
             f'{policy_path.as_posix()}: unable to load MCP profile token source '
             f'{DEFAULT_ASSEMBLY_CONFIG_REL.as_posix()!r}: {exc}'
         ]
-    issues: List[str] = []
-    raw_tokens: List[object] = []
+    issues: list[str] = []
+    raw_tokens: list[object] = []
     profiles = payload.get('profiles')
     if not isinstance(profiles, Mapping):
         issues.append(
@@ -142,7 +140,7 @@ def _load_mcp_profile_intent_tokens(
     return tokens, issues
 
 
-def _row_intent_tokens(row: Mapping[str, object]) -> Tuple[str, ...]:
+def _row_intent_tokens(row: Mapping[str, object]) -> tuple[str, ...]:
     intent_tokens = row.get('intent_tokens')
     if not isinstance(intent_tokens, (list, tuple)):
         return ()

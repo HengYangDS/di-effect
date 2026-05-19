@@ -9,8 +9,6 @@ Boundary: No file-format IO or orchestration behavior.
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 import di_effect_data.io.tabular.dependencies as tabular_dependencies
 from di_effect_core.exceptions.resolution.optional import DependencyError
 from di_effect_core.optional.core import require_callable
@@ -23,7 +21,7 @@ from di_effect_core.optional.core import require_callable
 def create_pandas_frame(
     data: object,
     *,
-    pandas_module: Optional[object] = None,
+    pandas_module: object | None = None,
     **kwargs: object,
 ) -> object:
     """Create a pandas DataFrame from data."""

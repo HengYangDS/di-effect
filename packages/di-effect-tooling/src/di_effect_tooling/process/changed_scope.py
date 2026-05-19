@@ -10,12 +10,9 @@ Boundary: env-bound manifest resolution and payload parsing only; no git fallbac
 # ============================================================================
 
 import os
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 import di_effect_tooling.process.control_plane_authority as control_plane_authority
 import di_effect_tooling.process.control_plane_env as control_plane_env
@@ -31,7 +28,7 @@ _VOLATILE_CHAT_HANDOFF_MARKER = '_chat_handoff'
 _VOLATILE_CHAT_HANDOFF_SUFFIX = '.md'
 _VOLATILE_ROOT_MERGE_FILE_PREFIX = '.merge_file_'
 _VOLATILE_GITLAB_LOCAL_ROOT = '.gitlab-ci-local/'
-_ScopeCache = Tuple[str, Optional[float], Optional[Tuple[str, ...]]]
+_ScopeCache = tuple[str, float | None, tuple[str, ...] | None]
 _GOVERNANCE_FACTS_CACHE = ('', None, None)  # type: _ScopeCache
 
 # ============================================================================
@@ -42,8 +39,8 @@ _GOVERNANCE_FACTS_CACHE = ('', None, None)  # type: _ScopeCache
 def load_changed_scope_paths(
     root: Path,
     *,
-    env: Optional[Mapping[str, str]] = None,
-) -> Optional[Tuple[str, ...]]:
+    env: Mapping[str, str] | None = None,
+) -> tuple[str, ...] | None:
     """Load normalized changed paths from changed-scope transport manifests."""
     env_mapping = os.environ if env is None else env
     governance_scope = _load_governance_facts_changed_scope(root, env=env_mapping)
@@ -64,9 +61,9 @@ def load_changed_scope_paths(
 def resolve_governance_facts_manifest_path(
     root: Path,
     *,
-    env: Optional[Mapping[str, str]] = None,
+    env: Mapping[str, str] | None = None,
     require_file: bool = False,
-) -> Optional[Path]:
+) -> Path | None:
     """Resolve the optional governance-facts manifest path."""
     return _resolve_manifest_path(
         root,
@@ -112,9 +109,9 @@ def _resolve_manifest_path(
     root: Path,
     *,
     env_name: str,
-    env: Optional[Mapping[str, str]],
+    env: Mapping[str, str] | None,
     require_file: bool,
-) -> Optional[Path]:
+) -> Path | None:
     env_mapping = os.environ if env is None else env
     raw = _normalized_env_value(env_mapping, env_name)
     if not raw:
@@ -129,8 +126,8 @@ def _resolve_manifest_path(
 def _load_governance_facts_changed_scope(
     root: Path,
     *,
-    env: Optional[Mapping[str, str]],
-) -> Optional[Tuple[str, ...]]:
+    env: Mapping[str, str] | None,
+) -> tuple[str, ...] | None:
     global _GOVERNANCE_FACTS_CACHE  # noqa: PLW0603
     manifest = resolve_governance_facts_manifest_path(root, env=env, require_file=True)
     if manifest is None:
@@ -181,7 +178,7 @@ def _bound_governance_manifest_issue(manifest: Path) -> str:
     )
 
 
-def _load_governance_facts_payload(manifest: Path) -> Optional[dict]:
+def _load_governance_facts_payload(manifest: Path) -> dict | None:
     try:
         payload = load_json_mapping(manifest, encoding='utf-8')
     except (OSError, TypeError, ValueError):
@@ -193,8 +190,8 @@ def _load_governance_facts_payload(manifest: Path) -> Optional[dict]:
     return payload
 
 
-def _normalize_scope_paths(paths: Sequence[object]) -> Tuple[str, ...]:
-    ordered: List[str] = []
+def _normalize_scope_paths(paths: Sequence[object]) -> tuple[str, ...]:
+    ordered: list[str] = []
     seen = set()
     for raw in paths:
         normalized_path = str(raw or '').strip().replace('\\', '/')

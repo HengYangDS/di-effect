@@ -4,12 +4,11 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Callable
-from typing import Mapping
+from typing import Protocol
 from typing import cast
-
-from typing_extensions import Protocol
 
 # isort: split
 from di_effect_stdlib.config.env import get_env
@@ -24,6 +23,10 @@ _REPO_ROOT = bootstrap_repo_paths()
 _DEFAULT_PATH = _REPO_ROOT / 'var' / 'tools' / 'data_map' / 'data_map.json'
 FASTAPI_MISSING_MESSAGE = 'fastapi is required to serve the data map API'
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
 
 class _FastAPIApp(Protocol):
     def get(self, route: str) -> Callable[[object], object]:
@@ -33,11 +36,6 @@ class _FastAPIApp(Protocol):
 
 class _FastAPIModule(Protocol):
     FastAPI: Callable[..., _FastAPIApp]
-
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
 
 
 def _load_snapshot() -> Mapping[str, object]:

@@ -9,8 +9,6 @@ Boundary: Format normalization only; no adapter manifests, provider SDK imports,
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_orchestration.runtime.providers.registry import provider_descriptor
 
@@ -26,9 +24,9 @@ def provider_default_export_format(provider: str) -> str:
 
 def resolve_provider_export_format(
     provider: str,
-    requested: Optional[str] = None,
+    requested: str | None = None,
     *,
-    configured: Optional[str] = None,
+    configured: str | None = None,
 ) -> str:
     """Return a validated provider export format.
 

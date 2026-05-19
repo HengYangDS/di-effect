@@ -9,7 +9,7 @@ Boundary: text-only coercion; list, path, numeric, and boolean helpers live in s
 # Imports
 # ============================================================================
 
-from typing import Iterable
+from collections.abc import Iterable
 
 # ============================================================================
 # Public API

@@ -10,8 +10,6 @@ Boundary: read tracked config files only; no mutation or process execution.
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import Optional
 from typing import cast
 
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
@@ -23,7 +21,7 @@ from di_effect_tooling.runtime.shape import mapping_or_empty
 # ============================================================================
 
 
-def load_toml_payload(path: Path, issues: list, *, label: str) -> Optional[object]:
+def load_toml_payload(path: Path, issues: list, *, label: str) -> object | None:
     """Load TOML payload and collect parse issues."""
     if not path.exists():
         issues.append(f'Missing {label}: {path.as_posix()}')
@@ -35,7 +33,7 @@ def load_toml_payload(path: Path, issues: list, *, label: str) -> Optional[objec
         return None
 
 
-def load_yaml_payload(path: Path, issues: list, *, label: str) -> Optional[object]:
+def load_yaml_payload(path: Path, issues: list, *, label: str) -> object | None:
     """Load YAML payload and collect parse issues."""
     if not path.exists():
         issues.append(f'Missing {label}: {path.as_posix()}')
@@ -55,7 +53,7 @@ def load_yaml_payload(path: Path, issues: list, *, label: str) -> Optional[objec
     return None
 
 
-def table(payload: object, key: str) -> Dict[str, object]:
+def table(payload: object, key: str) -> dict[str, object]:
     """Return a nested table payload when present."""
     nested = mapping_or_empty(payload).get(key)
     if isinstance(nested, dict):
@@ -63,7 +61,7 @@ def table(payload: object, key: str) -> Dict[str, object]:
     return {}
 
 
-def int_value(payload: object, key: str) -> Optional[int]:
+def int_value(payload: object, key: str) -> int | None:
     """Return integer value when present and valid."""
     value = mapping_or_empty(payload).get(key)
     if isinstance(value, bool):
@@ -73,7 +71,7 @@ def int_value(payload: object, key: str) -> Optional[int]:
     return None
 
 
-def str_value(payload: object, key: str) -> Optional[str]:
+def str_value(payload: object, key: str) -> str | None:
     """Return string value when present and valid."""
     value = mapping_or_empty(payload).get(key)
     if isinstance(value, str):
@@ -81,7 +79,7 @@ def str_value(payload: object, key: str) -> Optional[str]:
     return None
 
 
-def bool_value(payload: object, key: str) -> Optional[bool]:
+def bool_value(payload: object, key: str) -> bool | None:
     """Return boolean value when present and valid."""
     value = mapping_or_empty(payload).get(key)
     if isinstance(value, bool):
@@ -89,7 +87,7 @@ def bool_value(payload: object, key: str) -> Optional[bool]:
     return None
 
 
-def indent_size(value: object) -> Optional[int]:
+def indent_size(value: object) -> int | None:
     """Return indent width from a space-only indent string."""
     if not isinstance(value, str):
         return None

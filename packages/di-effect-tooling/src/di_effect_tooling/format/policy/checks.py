@@ -9,12 +9,9 @@ Boundary: repository file discovery only; no filesystem mutation.
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_tooling.git.commands.files import git_ls_files
 
@@ -27,10 +24,10 @@ from . import state
 
 
 def collect_extension_violations(
-    root: Path, scope_paths: Optional[Sequence[str]] = None
-) -> List[Tuple[str, str]]:
+    root: Path, scope_paths: Sequence[str] | None = None
+) -> list[tuple[str, str]]:
     """Collect extension violations under the repo root (optionally scoped)."""
-    violations: List[Tuple[str, str]] = []
+    violations: list[tuple[str, str]] = []
     for path in _iter_candidates(root, scope_paths):
         if not path.exists():
             continue
@@ -47,11 +44,11 @@ def collect_extension_violations(
 
 
 def collect_json_allowlist_violations(
-    root: Path, scope_paths: Optional[Sequence[str]] = None
-) -> List[str]:
+    root: Path, scope_paths: Sequence[str] | None = None
+) -> list[str]:
     """Collect JSON allowlist violations (optionally scoped)."""
     json_paths = _iter_json_candidates(root, scope_paths)
-    violations: List[str] = []
+    violations: list[str] = []
     for path in json_paths:
         if not path.exists():
             continue
@@ -67,11 +64,11 @@ def collect_json_allowlist_violations(
 
 
 def collect_json_violations(
-    root: Path, scope_paths: Optional[Sequence[str]] = None
-) -> List[Tuple[str, str]]:
+    root: Path, scope_paths: Sequence[str] | None = None
+) -> list[tuple[str, str]]:
     """Collect disallowed JSON violations (optionally scoped)."""
     scope = set(_normalize_scope_paths(scope_paths))
-    pairs: List[Tuple[str, str]] = []
+    pairs: list[tuple[str, str]] = []
     for rel, reason in state.DISALLOWED_JSON.items():
         if scope and rel not in scope:
             continue
@@ -85,11 +82,11 @@ def collect_json_violations(
 # ============================================================================
 
 
-def _iter_candidates(root: Path, scope_paths: Optional[Sequence[str]] = None) -> Iterable[Path]:
+def _iter_candidates(root: Path, scope_paths: Sequence[str] | None = None) -> Iterable[Path]:
     suffixes = tuple(state.EXT_ALLOWLIST)
     if scope_paths:
         normalized = _normalize_scope_paths(scope_paths)
-        candidates: List[Path] = []
+        candidates: list[Path] = []
         for rel in normalized:
             if not any(rel.endswith(suffix) for suffix in suffixes):
                 continue
@@ -99,7 +96,7 @@ def _iter_candidates(root: Path, scope_paths: Optional[Sequence[str]] = None) ->
     return git_ls_files(root, pathspecs, include_untracked=True, suffixes=suffixes) or []
 
 
-def _iter_json_candidates(root: Path, scope_paths: Optional[Sequence[str]] = None) -> List[Path]:
+def _iter_json_candidates(root: Path, scope_paths: Sequence[str] | None = None) -> list[Path]:
     if scope_paths:
         return [root / rel for rel in _normalize_scope_paths(scope_paths) if rel.endswith('.json')]
     return (
@@ -113,10 +110,10 @@ def _iter_json_candidates(root: Path, scope_paths: Optional[Sequence[str]] = Non
     )
 
 
-def _normalize_scope_paths(paths: Optional[Sequence[str]]) -> List[str]:
+def _normalize_scope_paths(paths: Sequence[str] | None) -> list[str]:
     if not paths:
         return []
-    normalized: List[str] = []
+    normalized: list[str] = []
     seen = set()
     for raw in paths:
         rel = raw.replace('\\', '/').strip()

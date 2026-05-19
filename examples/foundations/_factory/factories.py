@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Type
-
 from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
@@ -34,8 +32,8 @@ def _create_mysql_database(config: Inject[MySQLConfig]) -> Database:
 
 
 def _create_database_injector(
-    config_type: Type[ConfigT],
-    database_type: Type[DatabaseT],
+    config_type: type[ConfigT],
+    database_type: type[DatabaseT],
 ) -> Injector:
     """Factory helper to create injector with specific database implementation.
 

@@ -9,10 +9,7 @@ Boundary: dependency metadata transformation only; pyproject I/O and CLI orchest
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Sequence
 
 from di_effect_stdlib.packaging.requirements import parse_requirement_name
 from di_effect_tooling.cli.runtime_support.entrypoint import CLIError
@@ -28,14 +25,14 @@ from .models import _DependencyAlignment
 
 
 def _align_project_dependencies(
-    project: Dict[str, object],
+    project: dict[str, object],
     *,
     package_name: str,
     target_version: str,
     source_label: str,
 ) -> _DependencyAlignment:
     updated_project = dict(project)
-    replacements: List[Tuple[str, str]] = []
+    replacements: list[tuple[str, str]] = []
     total_updates = 0
     dependencies_changed = False
 
@@ -85,8 +82,8 @@ def _align_project_dependencies(
     )
 
 
-def _dedupe_replacements(replacements: Sequence[Tuple[str, str]]) -> List[Tuple[str, str]]:
-    unique: List[Tuple[str, str]] = []
+def _dedupe_replacements(replacements: Sequence[tuple[str, str]]) -> list[tuple[str, str]]:
+    unique: list[tuple[str, str]] = []
     seen = set()
     for replacement in replacements:
         if replacement in seen:
@@ -102,9 +99,9 @@ def _align_dependency_list(
     package_name: str,
     target_version: str,
     source_label: str,
-) -> Tuple[List[str], int, List[Tuple[str, str]]]:
-    updated_requirements: List[str] = []
-    replacements: List[Tuple[str, str]] = []
+) -> tuple[list[str], int, list[tuple[str, str]]]:
+    updated_requirements: list[str] = []
+    replacements: list[tuple[str, str]] = []
     update_count = 0
     for requirement in requirements:
         updated_requirement = _align_internal_dependency_requirement(

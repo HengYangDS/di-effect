@@ -12,13 +12,9 @@ Boundary: canonical governance-facts env projection only.
 # ============================================================================
 
 import os
+from collections.abc import Iterator
+from collections.abc import MutableMapping
 from contextlib import contextmanager
-from typing import Dict
-from typing import Iterator
-from typing import List
-from typing import MutableMapping
-from typing import Optional
-from typing import Tuple
 
 import di_effect_tooling.process.control_plane_authority as control_plane_authority
 import di_effect_tooling.process.control_plane_env as control_plane_env
@@ -32,7 +28,7 @@ from .binding.manifests import clear_governance_facts_manifest_env
 
 
 def append_governance_facts_env_args(
-    env_args: List[str],
+    env_args: list[str],
     *,
     governance_facts_manifest: str = '',
 ) -> None:
@@ -46,7 +42,7 @@ def append_governance_facts_env_args(
 def governance_facts_env_bindings(
     *,
     governance_facts_manifest: str = '',
-) -> Tuple[Tuple[str, str], ...]:
+) -> tuple[tuple[str, str], ...]:
     """Return canonical governance-facts changed-scope env bindings."""
     manifest_token = str(governance_facts_manifest or '').strip()
     if not manifest_token:
@@ -56,7 +52,7 @@ def governance_facts_env_bindings(
 
 @contextmanager
 def without_governance_facts_control_plane_env(
-    env: Optional[MutableMapping[str, str]] = None,
+    env: MutableMapping[str, str] | None = None,
 ) -> Iterator[None]:
     """Temporarily clear canonical changed-scope env bindings and restore them on exit."""
     env_mapping = os.environ if env is None else env
@@ -89,7 +85,7 @@ def _restore_env_value(
     env: MutableMapping[str, str],
     *,
     env_name: str,
-    value: Optional[str],
+    value: str | None,
 ) -> None:
     env.pop(env_name, None)
     if value is not None:
@@ -98,8 +94,8 @@ def _restore_env_value(
 
 def _take_noncanonical_changed_manifest_env(
     env: MutableMapping[str, str],
-) -> Dict[str, str]:
-    removed: Dict[str, str] = {}
+) -> dict[str, str]:
+    removed: dict[str, str] = {}
     for env_name in tuple(env):
         if env_name.startswith('DI_EFFECT_CHANGED_') and env_name.endswith('_MANIFEST'):
             removed[env_name] = env.pop(env_name)

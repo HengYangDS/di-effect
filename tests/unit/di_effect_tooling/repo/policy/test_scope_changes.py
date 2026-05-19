@@ -9,9 +9,8 @@ Boundary: path placement only; governance-facts payload construction is covered 
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Sequence
 
 import pytest
 
@@ -27,10 +26,10 @@ def test_policy_auto_governance_facts_manifest_uses_runtime_cache(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    captured: Dict[str, Path] = {}
+    captured: dict[str, Path] = {}
 
     def fake_materialize_and_bind(
-        env: Dict[str, str],
+        env: dict[str, str],
         *,
         root: Path,
         paths: Sequence[object],
@@ -50,7 +49,7 @@ def test_policy_auto_governance_facts_manifest_uses_runtime_cache(
         'materialize_changed_scope_governance_facts_and_bind_env',
         fake_materialize_and_bind,
     )
-    env: Dict[str, str] = {}
+    env: dict[str, str] = {}
 
     manifest = changes._configure_changed_scope_env(  # noqa: SLF001
         env,

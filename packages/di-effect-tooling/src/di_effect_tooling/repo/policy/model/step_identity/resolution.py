@@ -9,8 +9,7 @@ Boundary: resolution only; identity constants live in semantic sibling modules.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 # ============================================================================
 # Public API
@@ -18,9 +17,9 @@ from typing import Optional
 
 
 def resolve_policy_step_id(
-    step: Optional[Mapping[str, object]],
+    step: Mapping[str, object] | None,
     *,
-    fallback_label: Optional[str] = None,
+    fallback_label: str | None = None,
 ) -> str:
     """Return the stable policy step identity for one step mapping."""
     if isinstance(step, Mapping):

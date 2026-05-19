@@ -9,9 +9,6 @@ Boundary: pure payload shaping only; file IO and control-plane mutation live in 
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-
 from di_effect_cli.control_plane.core.time import now_ts
 from di_effect_cli.control_plane.state.analysis.closeout.contract import (
     resolve_transition_capsule_closeout_contract,
@@ -93,10 +90,10 @@ def build_handoff_payload(
     args: RuntimeNamespace,
     *,
     agent_id: str,
-    task: Dict,
-    lease: Dict,
-    execution: Dict,
-) -> Dict[str, object]:
+    task: dict,
+    lease: dict,
+    execution: dict,
+) -> dict[str, object]:
     """Build one durable task handoff payload with a canonical transition capsule."""
     updated = now_ts()
     task_id = text_token(task.get('id'))
@@ -165,7 +162,7 @@ def build_handoff_payload(
     return payload
 
 
-def render_handoff_markdown(payload: Dict[str, object]) -> str:
+def render_handoff_markdown(payload: dict[str, object]) -> str:
     """Render one handoff payload into stable Markdown."""
     capsule = resolve_transition_capsule_snapshot(payload)
     closeout_plan = _handoff_closeout_plan(payload)
@@ -296,7 +293,7 @@ def render_handoff_markdown(payload: Dict[str, object]) -> str:
     return '\n'.join(lines)
 
 
-def handoff_closeout_error(*, task_id: str, payload: Dict[str, object]) -> str:
+def handoff_closeout_error(*, task_id: str, payload: dict[str, object]) -> str:
     """Return one user-facing closeout readiness error for a handoff payload."""
     closeout_plan = _handoff_closeout_plan(payload, task_id=task_id)
     gap_fields = list_tokens(closeout_plan.get('closeout_gap_fields'))
@@ -308,8 +305,8 @@ def handoff_closeout_error(*, task_id: str, payload: Dict[str, object]) -> str:
 def handoff_contract_field_mismatch(
     *,
     task_id: str,
-    actual_source: Dict[str, object],
-    expected_source: Dict[str, object],
+    actual_source: dict[str, object],
+    expected_source: dict[str, object],
     field: str,
     detail_prefix: str,
 ) -> str:
@@ -326,7 +323,7 @@ def handoff_contract_field_mismatch(
 # ============================================================================
 
 
-def _append_markdown_list(lines: List[str], items: List[str], *, fenced: bool = False) -> None:
+def _append_markdown_list(lines: list[str], items: list[str], *, fenced: bool = False) -> None:
     if not items:
         lines.append('- None')
         return
@@ -341,10 +338,10 @@ def _normalized_contract_value(value: object, *, field: str) -> object:
 
 
 def _handoff_closeout_plan(
-    payload: Dict[str, object],
+    payload: dict[str, object],
     *,
     task_id: str = '',
-) -> Dict[str, object]:
+) -> dict[str, object]:
     capsule = resolve_transition_capsule_snapshot(payload)
     resolved_task_id = first_text_token(task_id, capsule.get('subject_id'), payload.get('task_id'))
     return resolve_transition_closeout_plan(

@@ -5,9 +5,6 @@
 # ============================================================================
 
 from typing import TYPE_CHECKING
-from typing import Dict
-from typing import List
-from typing import Tuple
 from typing import cast
 
 from di_effect_tooling.repo.policy.contracts.imports.public.loading.model import (
@@ -35,26 +32,30 @@ from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_string_tuple
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
+# ============================================================================
+# Type Checking
+# ============================================================================
+
 if TYPE_CHECKING:
-    PUBLIC_IMPORT_CONTRACTS_TARGETS: Tuple[str, ...]
-    PUBLIC_IMPORT_CONTRACTS_CODE_FENCE_LANGUAGES: Tuple[str, ...]
-    PUBLIC_IMPORT_CONTRACTS_ALLOW_CONTEXT_TOKENS: Tuple[str, ...]
-    PUBLIC_IMPORT_CONTRACTS_CONTRACTS: Tuple[PublicImportContract, ...]
-    PUBLIC_IMPORT_MODULE_CONTRACTS: Tuple[PublicImportModuleContract, ...]
+    PUBLIC_IMPORT_CONTRACTS_TARGETS: tuple[str, ...]
+    PUBLIC_IMPORT_CONTRACTS_CODE_FENCE_LANGUAGES: tuple[str, ...]
+    PUBLIC_IMPORT_CONTRACTS_ALLOW_CONTEXT_TOKENS: tuple[str, ...]
+    PUBLIC_IMPORT_CONTRACTS_CONTRACTS: tuple[PublicImportContract, ...]
+    PUBLIC_IMPORT_MODULE_CONTRACTS: tuple[PublicImportModuleContract, ...]
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _as_contracts(raw: object) -> Tuple[PublicImportContract, ...]:
+def _as_contracts(raw: object) -> tuple[PublicImportContract, ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
-    contracts: List[PublicImportContract] = []
+    contracts: list[PublicImportContract] = []
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError(f'Expected list[dict], got {type(item).__name__}')
-        item_mapping = cast(Dict[str, object], item)
+        item_mapping = cast(dict[str, object], item)
         symbol = require_string(item_mapping.get('symbol'), field='contract.symbol')
         canonical_import = require_string(
             item_mapping.get('canonical_import'),
@@ -76,15 +77,15 @@ def _as_contracts(raw: object) -> Tuple[PublicImportContract, ...]:
     return tuple(contracts)
 
 
-def _as_module_contracts(raw: object) -> Tuple[PublicImportModuleContract, ...]:
+def _as_module_contracts(raw: object) -> tuple[PublicImportModuleContract, ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
-    contracts: List[PublicImportModuleContract] = []
+    contracts: list[PublicImportModuleContract] = []
     seen = set()
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError(f'Expected list[dict], got {type(item).__name__}')
-        item_mapping = cast(Dict[str, object], item)
+        item_mapping = cast(dict[str, object], item)
         module = require_string(item_mapping.get('module'), field='module_contract.module')
         if module in seen:
             raise ValueError(f'Duplicate module import contract: {module}')
@@ -93,12 +94,12 @@ def _as_module_contracts(raw: object) -> Tuple[PublicImportModuleContract, ...]:
     return tuple(contracts)
 
 
-def _load_scan_contract_state() -> Dict[str, object]:
+def _load_scan_contract_state() -> dict[str, object]:
     return _resolve_scan_contract_state(load_policy_payload())
 
 
-def _resolve_scan_contract_state(payload: Dict[str, object]) -> Dict[str, object]:
-    state: Dict[str, object] = {}
+def _resolve_scan_contract_state(payload: dict[str, object]) -> dict[str, object]:
+    state: dict[str, object] = {}
     scan = mapping_or_empty(payload.get('scan'))
     bind_path_tuple_fields(
         state,

@@ -4,10 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Tuple
-
 import pytest
 
 from di_effect_data.io.connectors.database.dolphindb.source import read_dolphindb_source
@@ -34,7 +30,7 @@ DDB_RESOURCE_URI = 'res://di-effect/examples/ddb/examples/orders/derive_orders@v
 
 class _StubDdbClient:
     def __init__(self) -> None:
-        self.calls: List[Tuple[str, Dict[str, object]]] = []
+        self.calls: list[tuple[str, dict[str, object]]] = []
 
     def run_script(self, script_path: str, params: object) -> object:
         self.calls.append((script_path, dict(params)))

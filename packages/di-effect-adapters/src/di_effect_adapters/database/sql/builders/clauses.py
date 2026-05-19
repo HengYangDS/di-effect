@@ -9,7 +9,7 @@ Boundary: No full-statement DDL/DML assembly or SQL execution.
 # Imports
 # ============================================================================
 
-from typing import Sequence
+from collections.abc import Sequence
 
 from di_effect_adapters.database.sql.syntax.formatting import format_identifier
 from di_effect_adapters.database.sql.syntax.formatting import resolve_quote

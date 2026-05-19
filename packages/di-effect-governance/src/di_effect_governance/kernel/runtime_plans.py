@@ -10,8 +10,7 @@ Boundary: plan lowering only; no scanning, mutation, proof execution, persistenc
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 from di_effect_contracts.repo.governance.kernel.plans import GovernancePlan
 from di_effect_contracts.repo.transitions.runtime.context.profiles import TransitionPackManifest
@@ -29,8 +28,6 @@ from di_effect_contracts.repo.transitions.runtime.plans import build_transition_
 # Types and Constants
 # ============================================================================
 
-_DEFAULT_GOVERNANCE_PACK_ID = 'governance'
-_DEFAULT_GOVERNANCE_MODE = 'observe'
 _SUPPORTED_GATE_MODES = ('observe', 'advise')
 _SUPPORTED_EFFECT_LEVELS = ('dry-run', 'advise', 'apply')
 _UNSUPPORTED_GATE_ACTIONS = (
@@ -57,6 +54,13 @@ _GOVERNANCE_RUNTIME_OWNER_SURFACE = (
 )
 
 # ============================================================================
+# Definition Support
+# ============================================================================
+
+_DEFAULT_GOVERNANCE_PACK_ID = 'governance'
+_DEFAULT_GOVERNANCE_MODE = 'observe'
+
+# ============================================================================
 # Public API
 # ============================================================================
 
@@ -67,13 +71,13 @@ def build_governance_runtime_plan(
     mode: str = '',
     profile_id: str = '',
     pack_id: str = _DEFAULT_GOVERNANCE_PACK_ID,
-    profile: Optional[TransitionProfile] = None,
-    pack_manifest: Optional[TransitionPackManifest] = None,
+    profile: TransitionProfile | None = None,
+    pack_manifest: TransitionPackManifest | None = None,
     artifacts: object = None,
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> TransitionPlan:
     """Lower one governance plan into a provider-neutral transition runtime plan."""
-    merged_metadata = {
+    merged_metadata: dict[str, object] = {
         'governance_intent_id': plan.intent.intent_id,
         'governance_stage': plan.intent.stage,
     }
@@ -102,10 +106,10 @@ def build_governance_pack_manifest(
     pack_id: str = _DEFAULT_GOVERNANCE_PACK_ID,
     default_mode: str = _DEFAULT_GOVERNANCE_MODE,
     proof_set_ids: object = None,
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> TransitionPackManifest:
     """Build the current LTS governance transition pack manifest."""
-    merged_metadata = {
+    merged_metadata: dict[str, object] = {
         'runtime.scope': 'planning',
         'runtime.apply_closures': ('local-filesystem',),
         'runtime.mutation_modes': (),

@@ -10,8 +10,6 @@ Boundary: Local workspace orchestration only; concrete mutation/check logic stay
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import Tuple
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.mcp.runtime.configuration.projections.local_clients import (
@@ -191,7 +189,7 @@ def _sync_mcp(
     return _emit_mcp_result(result, check=check)
 
 
-def _emit_mcp_result(result: Dict[str, object], *, check: bool) -> int:
+def _emit_mcp_result(result: dict[str, object], *, check: bool) -> int:
     error = str(result.get('error') or '').strip()
     if error:
         emit_line(error)
@@ -214,7 +212,7 @@ def _emit_mcp_result(result: Dict[str, object], *, check: bool) -> int:
     return 0
 
 
-def _string_tuple(value: object) -> Tuple[str, ...]:
+def _string_tuple(value: object) -> tuple[str, ...]:
     if not isinstance(value, (list, tuple)):
         return ()
     return tuple(str(item) for item in value if str(item or '').strip())

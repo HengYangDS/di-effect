@@ -9,9 +9,9 @@ Boundary: Example-only; not part of library APIs.
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Iterable
-from typing import Mapping
 
 from di_effect_data.io.csv import write_csv_rows
 

@@ -10,8 +10,6 @@ Boundary: public release-doc issue surface only; detailed scanning and package-i
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 from .discovery import _latest_release_version
 from .package_impact.alignment import collect_package_impact_summary_alignment_issues
@@ -23,12 +21,12 @@ from .surface_scan import collect_release_hub_current_example_issues
 # ============================================================================
 
 
-def latest_release_version(root: Path) -> Optional[str]:
+def latest_release_version(root: Path) -> str | None:
     """Return semantic version encoded in the latest versioned release-notes path."""
     return _latest_release_version(root)
 
 
-def collect_release_surface_contract_issues(root: Path) -> List[str]:
+def collect_release_surface_contract_issues(root: Path) -> list[str]:
     """Collect release-surface deployment contract issues from tracked docs."""
     issues = collect_release_doc_contract_issues(root)
     issues.extend(collect_package_impact_summary_alignment_issues(root))

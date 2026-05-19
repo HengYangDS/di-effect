@@ -9,10 +9,6 @@ Boundary: Presentation adapter only; coordination selection and loop mutation st
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Optional
-
 import di_effect_cli.control_plane.commands.operations._control_loop.coordination as coordination
 import di_effect_cli.control_plane.commands.operations._control_loop.runtime as runtime
 from di_effect_cli.control_plane.commands.operations.observation.command import (
@@ -28,10 +24,10 @@ from di_effect_cli.control_plane.state.runtime.observation import project_agent_
 def emit_candidate_coordination_report(
     prefix: str,
     *,
-    snapshot: Optional[object],
-    candidate: Optional[Dict[str, object]],
+    snapshot: object | None,
+    candidate: dict[str, object] | None,
     agent_id: str,
-    awareness_override: Optional[Dict[str, object]] = None,
+    awareness_override: dict[str, object] | None = None,
 ) -> None:
     """Emit one coordination context report for the current candidate."""
     coordination.emit_candidate_coordination_report(
@@ -50,7 +46,7 @@ def candidate_coordination_actions(
     *,
     task_id: str,
     agent_id: str,
-) -> List[Dict[str, object]]:
+) -> list[dict[str, object]]:
     """Return actionable coordination rows for one candidate task."""
     return coordination.candidate_coordination_actions(
         snapshot,
@@ -61,7 +57,7 @@ def candidate_coordination_actions(
 
 
 def candidate_coordination_line(
-    action: Dict[str, object],
+    action: dict[str, object],
     *,
     agent_id: str = '',
 ) -> str:
@@ -94,7 +90,7 @@ def _candidate_report_awareness(
     *,
     task_id: str,
     agent_id: str,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return one runtime candidate report awareness payload."""
     task_token = str(task_id or '').strip()
     task_ids = [task_token] if task_token else ()

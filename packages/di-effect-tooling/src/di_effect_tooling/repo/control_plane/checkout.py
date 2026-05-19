@@ -11,10 +11,9 @@ Boundary: pure metadata projection only; git/process/path discovery lives in cal
 # ============================================================================
 
 import os
+from collections.abc import Mapping
+from collections.abc import MutableMapping
 from pathlib import Path
-from typing import Dict
-from typing import Mapping
-from typing import MutableMapping
 
 from di_effect_core.normalize.projection.execution import project_mapping
 from di_effect_core.normalize.projection.model import MISSING
@@ -111,9 +110,9 @@ def checkout_metadata_payload(
     checkout_head_sha: object = MISSING,
     primary_matches_expected: object = MISSING,
     expected_checkout_root: object = MISSING,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return one canonical checkout-metadata payload."""
-    raw: Dict[str, object] = {
+    raw: dict[str, object] = {
         'checkout_root': checkout_root,
         'checkout_branch': checkout_branch,
         'checkout_kind': checkout_kind,
@@ -129,7 +128,7 @@ def checkout_metadata_payload(
     return project_mapping(raw, _CHECKOUT_METADATA_PAYLOAD_FIELDS)
 
 
-def canonical_checkout_metadata(data: Mapping[str, object]) -> Dict[str, object]:
+def canonical_checkout_metadata(data: Mapping[str, object]) -> dict[str, object]:
     """Normalize one checkout metadata mapping with canonical keys."""
     return project_mapping(data, _CHECKOUT_METADATA_FIELDS)
 

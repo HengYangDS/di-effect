@@ -9,11 +9,9 @@ Boundary: Writes one contract artifact; validation lives in ``control_plane.chec
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import Optional
-from typing import Sequence
 
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
 from di_effect_stdlib.io.paths import format_path
@@ -37,12 +35,18 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 # ============================================================================
 
 _SCHEMA_VERSION = 2
-_DEFAULT_OUTPUT = Path(HANDOFF_RECOVERY_CONTRACT_JSON)
-_DEFAULT_HANDOFF_ROOT = Path(SESSION_HANDOFF_REPORTS_ROOT)
+
 _CONTEXT_SYNTHESIS = 'context-synthesis.md'
 _SESSION_INTENT_ABSTRACTION = 'session-intent-abstraction.md'
 _SESSION_INTENT_MATRIX = 'session-intent-matrix.md'
 _MARKDOWN_TABLE_DELIMITER = '|'
+
+# ============================================================================
+# Definition Support
+# ============================================================================
+
+_DEFAULT_OUTPUT = Path(HANDOFF_RECOVERY_CONTRACT_JSON)
+_DEFAULT_HANDOFF_ROOT = Path(SESSION_HANDOFF_REPORTS_ROOT)
 
 # ============================================================================
 # CLI
@@ -68,8 +72,8 @@ def run(
         help='Session handoff report root to inspect.',
     ),
     check: bool = check_option(help_text='Check without writing changes.'),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Generate handoff recovery contract."""
@@ -85,7 +89,7 @@ def build_handoff_recovery_contract(
     root: Path,
     *,
     handoff_root: Path = _DEFAULT_HANDOFF_ROOT,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Build one handoff recovery contract payload."""
     root_path = Path(root).resolve()
     handoff_root_path = _resolve_under_root(root_path, handoff_root)
@@ -151,7 +155,7 @@ def _run(args: object) -> int:
     return 0
 
 
-def _empty_contract(generated_at: str, *, handoff_root: Path) -> Dict[str, object]:
+def _empty_contract(generated_at: str, *, handoff_root: Path) -> dict[str, object]:
     return {
         'schema_version': _SCHEMA_VERSION,
         'generated_at_utc': generated_at,
@@ -196,7 +200,7 @@ def _resolve_under_root(root: Path, path: Path) -> Path:
     return candidate.resolve()
 
 
-def _latest_batch_dir(handoff_root: Path) -> Optional[Path]:
+def _latest_batch_dir(handoff_root: Path) -> Path | None:
     if not handoff_root.is_dir():
         return None
     batches = sorted(path for path in handoff_root.iterdir() if path.is_dir())
@@ -207,7 +211,7 @@ def _iter_files(root: Path) -> Iterable[Path]:
     return sorted(path for path in root.rglob('*') if path.is_file())
 
 
-def _tier_counts(files: Sequence[Path]) -> Dict[str, int]:
+def _tier_counts(files: Sequence[Path]) -> dict[str, int]:
     counts = {'A': 0, 'B': 0, 'C': 0, 'unknown': 0}
     for path in files:
         token = path.name[:1].upper()
@@ -218,7 +222,7 @@ def _tier_counts(files: Sequence[Path]) -> Dict[str, int]:
     return counts
 
 
-def _document_signals(batch_dir: Path) -> Dict[str, object]:
+def _document_signals(batch_dir: Path) -> dict[str, object]:
     return {
         'context_synthesis': {
             'all_sections_present': _has_required_sections(batch_dir / _CONTEXT_SYNTHESIS),

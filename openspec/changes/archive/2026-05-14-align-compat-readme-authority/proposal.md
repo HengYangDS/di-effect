@@ -4,10 +4,11 @@
 
 ## Why
 
-The architecture audit found that `docs/architecture` cited `di_effect_foundation.typing.dynamic` as an
-approved compatibility boundary while `packages/di-effect-foundation/README.md` did not list every
-canonical module already registered in `.config/tooling/repo/python_portability_authority.toml`.
-That made the human package surface lag behind the tracked machine authority.
+The architecture audit found that `docs/architecture` cited `di_effect_foundation.typing.dynamic` as
+an approved compatibility boundary while `packages/di-effect-foundation/README.md` did not list
+every canonical module already registered in
+`.config/tooling/repo/python_portability_authority.toml`. That made the human package surface lag
+behind the tracked machine authority.
 
 The fix is documentation-only, but it touches a package owner surface. The change should therefore
 record the authority invariant explicitly instead of treating the README edit as an untracked

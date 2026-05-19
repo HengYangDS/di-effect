@@ -11,12 +11,9 @@ Boundary: reads git worktree state and staged index scope only; never mutates re
 
 import os
 import subprocess
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_tooling.cli.reporting.checks.result.status import StatusCheckResult
 from di_effect_tooling.cli.reporting.checks.result.status import run_status_check
@@ -105,7 +102,7 @@ def _evaluate(*, root: Path, env: Mapping[str, str]) -> StatusCheckResult:
     )
 
 
-def _status_rows(status: PrimaryWorktreeStatus, staged_paths: Tuple[str, ...]) -> tuple:
+def _status_rows(status: PrimaryWorktreeStatus, staged_paths: tuple[str, ...]) -> tuple:
     rows = [
         ('Current checkout', status.current_worktree.path.as_posix()),
         ('Current branch', status.current_worktree.branch or 'DETACHED'),
@@ -121,7 +118,7 @@ def _status_rows(status: PrimaryWorktreeStatus, staged_paths: Tuple[str, ...]) -
     return tuple(rows)
 
 
-def _drift_issues(status: PrimaryWorktreeStatus) -> Tuple[str, ...]:
+def _drift_issues(status: PrimaryWorktreeStatus) -> tuple[str, ...]:
     issues = [
         f'Primary checkout must remain on {status.expected_branch} before commit-isolation checks can pass.',
         f'Run `{_REPAIR_COMMAND}` from a clean checkout first.',
@@ -138,8 +135,8 @@ def _drift_issues(status: PrimaryWorktreeStatus) -> Tuple[str, ...]:
 
 def _mutation_issues(
     status: PrimaryWorktreeStatus,
-    staged_paths: Tuple[str, ...],
-) -> Tuple[str, ...]:
+    staged_paths: tuple[str, ...],
+) -> tuple[str, ...]:
     preview = _staged_preview(staged_paths)
     issues = [
         'Refusing to commit tracked repo changes from the primary checkout.',
@@ -152,7 +149,7 @@ def _mutation_issues(
     return tuple(issues)
 
 
-def _pass_detail(status: PrimaryWorktreeStatus, staged_paths: Tuple[str, ...]) -> str:
+def _pass_detail(status: PrimaryWorktreeStatus, staged_paths: tuple[str, ...]) -> str:
     if status.primary_is_current:
         return (
             f'validated primary checkout on {status.expected_branch} with no staged tracked changes'
@@ -167,7 +164,7 @@ def _pass_detail(status: PrimaryWorktreeStatus, staged_paths: Tuple[str, ...]) -
     )
 
 
-def _staged_preview(staged_paths: Tuple[str, ...]) -> str:
+def _staged_preview(staged_paths: tuple[str, ...]) -> str:
     if not staged_paths:
         return ''
     head = list(staged_paths[:_STAGED_PREVIEW_LIMIT])
@@ -176,7 +173,7 @@ def _staged_preview(staged_paths: Tuple[str, ...]) -> str:
     return ', '.join(head)
 
 
-def _staged_tracked_files(root: Path) -> Optional[List[str]]:
+def _staged_tracked_files(root: Path) -> list[str] | None:
     result = run_command(
         ['git', 'diff', '--name-only', '--ignore-cr-at-eol', '--cached'],
         cwd=root,
@@ -194,6 +191,6 @@ def _staged_tracked_files(root: Path) -> Optional[List[str]]:
 # ============================================================================
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     """CLI entrypoint."""
     return _run_app(argv)

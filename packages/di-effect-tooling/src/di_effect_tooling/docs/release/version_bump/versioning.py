@@ -9,8 +9,6 @@ Boundary: semantic version parsing only; no filesystem access or mutation logic.
 # Imports
 # ============================================================================
 
-from typing import Tuple
-
 from di_effect_tooling.cli.runtime_support.entrypoint import CLIError
 
 from .config import BUMP_LEVELS
@@ -59,7 +57,7 @@ def bump_version(current_version: str, level: str) -> str:
     return f'{major}.{minor}.{patch}'
 
 
-def semver_key(version: str) -> Tuple[int, int, int]:
+def semver_key(version: str) -> tuple[int, int, int]:
     """Return sortable semantic-version components."""
     normalized = normalize_semver(version)
     major, minor, patch = normalized.split('.')

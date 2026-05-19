@@ -9,9 +9,6 @@ Boundary: Pure metadata normalization only; no IO, scoring, or markdown renderin
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-
 from di_effect_contracts.repo.payloads.access import MISSING
 from di_effect_contracts.repo.payloads.access import source_value
 
@@ -38,14 +35,14 @@ _TRUE_TOKENS = {'1', 'true', 'yes', 'on'}
 # ============================================================================
 
 
-def normalize_task_kernel_metadata_snapshot(source: object) -> Dict[str, object]:
+def normalize_task_kernel_metadata_snapshot(source: object) -> dict[str, object]:
     """Return full normalized metadata with defaults for every field."""
     payload = _task_kernel_metadata_defaults()
     payload.update(normalize_task_kernel_metadata_patch(source))
     return payload
 
 
-def merge_task_kernel_metadata_snapshots(*sources: object) -> Dict[str, object]:
+def merge_task_kernel_metadata_snapshots(*sources: object) -> dict[str, object]:
     """Return one merged metadata snapshot from explicit and derived sources.
 
     Merge semantics:
@@ -68,9 +65,9 @@ def merge_task_kernel_metadata_snapshots(*sources: object) -> Dict[str, object]:
     return payload
 
 
-def normalize_task_kernel_metadata_patch(source: object) -> Dict[str, object]:
+def normalize_task_kernel_metadata_patch(source: object) -> dict[str, object]:
     """Return normalized metadata for fields explicitly present on the source."""
-    payload: Dict[str, object] = {}
+    payload: dict[str, object] = {}
     for field in TASK_KERNEL_METADATA_FIELDS:
         raw = source_value(source, field)
         if raw is MISSING or raw is None:
@@ -86,7 +83,7 @@ def normalize_task_kernel_metadata_bool(value: object) -> bool:
     return str(value or '').strip().lower() in _TRUE_TOKENS
 
 
-def normalize_task_kernel_metadata_tokens(value: object) -> List[str]:
+def normalize_task_kernel_metadata_tokens(value: object) -> list[str]:
     """Normalize comma-separated/list metadata values to stable ordered tokens."""
     if isinstance(value, str):
         items = value.split(',')
@@ -94,7 +91,7 @@ def normalize_task_kernel_metadata_tokens(value: object) -> List[str]:
         items = list(value)
     else:
         return []
-    rows: List[str] = []
+    rows: list[str] = []
     seen = set()
     for item in items:
         token = str(item or '').strip()
@@ -110,7 +107,7 @@ def normalize_task_kernel_metadata_tokens(value: object) -> List[str]:
 # ============================================================================
 
 
-def _task_kernel_metadata_defaults() -> Dict[str, object]:
+def _task_kernel_metadata_defaults() -> dict[str, object]:
     return {
         'recommended_lane': '',
         'kernel_compaction_frontload': False,

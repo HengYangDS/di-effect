@@ -9,11 +9,8 @@ Boundary: No filesystem mutation or I/O.
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 # ============================================================================
 # Public API
@@ -36,13 +33,13 @@ def safe_resolve(path: Path) -> Path:
         return path
 
 
-def stable_paths(paths: Iterable[Path], *, resolve: bool = True) -> List[Path]:
+def stable_paths(paths: Iterable[Path], *, resolve: bool = True) -> list[Path]:
     """Return unique paths in stable POSIX order."""
     unique = {safe_resolve(path) if resolve else path for path in paths}
     return sorted(unique, key=lambda path: path.as_posix())
 
 
-def existing_files(paths: Iterable[Path]) -> Tuple[Path, ...]:
+def existing_files(paths: Iterable[Path]) -> tuple[Path, ...]:
     """Return unique existing files in stable POSIX order."""
     return tuple(path for path in stable_paths(paths) if path.is_file())
 
@@ -53,7 +50,7 @@ def relative_path(
     *,
     resolve: bool = False,
     fallback_unresolved: bool = False,
-) -> Optional[str]:
+) -> str | None:
     """Return path relative to root when possible."""
     candidate = safe_resolve(path) if resolve else path
     base = safe_resolve(root) if resolve else root

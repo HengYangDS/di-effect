@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
 
 import pytest
 
@@ -24,7 +23,7 @@ from tests._json import write_json_mapping_file
 # ============================================================================
 
 
-def _load_execution_record(path: Path, task_id: str) -> Dict[str, object]:
+def _load_execution_record(path: Path, task_id: str) -> dict[str, object]:
     payload = load_json_mapping_file(path)
     for record in payload.get('executions', {}).values():
         if record.get('task_id') == task_id:

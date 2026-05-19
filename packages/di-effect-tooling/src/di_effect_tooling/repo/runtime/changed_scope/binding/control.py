@@ -10,12 +10,10 @@ Boundary: scalar token binding only; manifest bindings live in sibling modules.
 # ============================================================================
 
 import json
+from collections.abc import Mapping
+from collections.abc import MutableMapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Mapping
-from typing import MutableMapping
-from typing import Optional
-from typing import Sequence
-from typing import Union
 
 import di_effect_tooling.process.control_plane_env as control_plane_env
 
@@ -26,7 +24,7 @@ import di_effect_tooling.process.control_plane_env as control_plane_env
 
 def bind_active_skill_names_env(
     env: MutableMapping[str, str],
-    skill_names: Optional[Union[str, Sequence[str]]],
+    skill_names: str | Sequence[str] | None,
 ) -> None:
     """Project one active-skill-name binding into an env mapping."""
     _bind_env_value(
@@ -38,7 +36,7 @@ def bind_active_skill_names_env(
 
 def bind_active_skill_obligations_env(
     env: MutableMapping[str, str],
-    obligations: Optional[Union[str, Mapping[str, object]]],
+    obligations: str | Mapping[str, object] | None,
 ) -> None:
     """Project one active-skill-obligation binding into an env mapping."""
     _bind_env_value(
@@ -50,7 +48,7 @@ def bind_active_skill_obligations_env(
 
 def bind_changed_scope_authority_env(
     env: MutableMapping[str, str],
-    authority: Optional[str],
+    authority: str | None,
 ) -> None:
     """Project one changed-scope authority token into an env mapping."""
     _bind_env_value(
@@ -60,17 +58,17 @@ def bind_changed_scope_authority_env(
     )
 
 
-def clear_active_skill_names_env(env: MutableMapping[str, str]) -> Optional[str]:
+def clear_active_skill_names_env(env: MutableMapping[str, str]) -> str | None:
     """Clear the active-skill-name binding and return the previous value."""
     return _clear_env_value(env, control_plane_env.ACTIVE_SKILL_NAMES_ENV)
 
 
-def clear_active_skill_obligations_env(env: MutableMapping[str, str]) -> Optional[str]:
+def clear_active_skill_obligations_env(env: MutableMapping[str, str]) -> str | None:
     """Clear the active-skill-obligation binding and return the previous value."""
     return _clear_env_value(env, control_plane_env.ACTIVE_SKILL_OBLIGATIONS_ENV)
 
 
-def clear_changed_scope_authority_env(env: MutableMapping[str, str]) -> Optional[str]:
+def clear_changed_scope_authority_env(env: MutableMapping[str, str]) -> str | None:
     """Clear the changed-scope authority binding and return the previous value."""
     return _clear_env_value(env, control_plane_env.CHANGED_SCOPE_AUTHORITY_ENV)
 
@@ -84,7 +82,7 @@ def _bind_env_path(
     env: MutableMapping[str, str],
     *,
     env_name: str,
-    value: Optional[Union[str, Path]],
+    value: str | Path | None,
 ) -> None:
     _bind_env_value(env, env_name=env_name, value='' if value is None else str(value))
 
@@ -101,11 +99,11 @@ def _bind_env_value(
         env[env_name] = token
 
 
-def _clear_env_value(env: MutableMapping[str, str], env_name: str) -> Optional[str]:
+def _clear_env_value(env: MutableMapping[str, str], env_name: str) -> str | None:
     return env.pop(env_name, None)
 
 
-def _normalize_skill_names(skill_names: Optional[Union[str, Sequence[str]]]) -> str:
+def _normalize_skill_names(skill_names: str | Sequence[str] | None) -> str:
     if isinstance(skill_names, str):
         return skill_names
     if skill_names is None:
@@ -113,7 +111,7 @@ def _normalize_skill_names(skill_names: Optional[Union[str, Sequence[str]]]) -> 
     return ','.join(str(item or '').strip() for item in skill_names if str(item or '').strip())
 
 
-def _normalize_skill_obligations(obligations: Optional[Union[str, Mapping[str, object]]]) -> str:
+def _normalize_skill_obligations(obligations: str | Mapping[str, object] | None) -> str:
     if obligations is None:
         return ''
     normalized = control_plane_env.active_skill_obligations(

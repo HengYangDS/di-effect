@@ -9,7 +9,7 @@ Boundary: No event normalization, sorting, or checkpoint persistence.
 # Imports
 # ============================================================================
 
-from typing import Mapping
+from collections.abc import Mapping
 
 # ============================================================================
 # Public API

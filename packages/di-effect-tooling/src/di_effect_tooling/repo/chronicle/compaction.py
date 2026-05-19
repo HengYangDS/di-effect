@@ -11,9 +11,6 @@ Boundary: Chronicle file mutation only; CLI output and control-plane view sync l
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from di_effect_stdlib.config.loaders.formats.jsonl.lines import jsonl_mapping_line
 from di_effect_stdlib.config.loaders.formats.jsonl.load import load_jsonl_mappings
@@ -29,9 +26,9 @@ from di_effect_tooling.repo.chronicle.loading import compact_chronicle_row
 def compact_chronicle_file(
     path: Path,
     *,
-    archive_dir: Optional[Path] = None,
+    archive_dir: Path | None = None,
     dry_run: bool = False,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Physically compact one Chronicle JSONL file and archive the original when changed."""
     chronicle_path = Path(path)
     if not chronicle_path.is_file():
@@ -93,13 +90,13 @@ def _result(
     *,
     status: str,
     path: Path,
-    rows: List[Dict[str, object]],
-    compacted_rows: List[Dict[str, object]],
+    rows: list[dict[str, object]],
+    compacted_rows: list[dict[str, object]],
     original_bytes: int,
     compacted_bytes: int,
-    archive_path: Optional[Path],
+    archive_path: Path | None,
     dry_run: bool,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     changed_rows = _changed_row_count(rows, compacted_rows)
     return {
         'status': status,
@@ -115,18 +112,22 @@ def _result(
     }
 
 
-def _jsonl_content(rows: List[Dict[str, object]]) -> str:
+def _jsonl_content(rows: list[dict[str, object]]) -> str:
     return ''.join(jsonl_mapping_line(row, ensure_ascii=True, sort_keys=True) for row in rows)
 
 
 def _changed_row_count(
-    rows: List[Dict[str, object]],
-    compacted_rows: List[Dict[str, object]],
+    rows: list[dict[str, object]],
+    compacted_rows: list[dict[str, object]],
 ) -> int:
-    return sum(1 for original, compacted in zip(rows, compacted_rows) if original != compacted)
+    return sum(
+        1
+        for original, compacted in zip(rows, compacted_rows, strict=False)
+        if original != compacted
+    )
 
 
-def _truncated_field_count(rows: List[Dict[str, object]]) -> int:
+def _truncated_field_count(rows: list[dict[str, object]]) -> int:
     count = 0
     for row in rows:
         if bool(row.get('inscription_refs_truncated')):

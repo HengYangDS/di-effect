@@ -9,7 +9,7 @@ Boundary: Pure value checks only; no normalization policy or domain graph assemb
 # Imports
 # ============================================================================
 
-from typing import Mapping
+from collections.abc import Mapping
 from typing import cast
 
 from di_effect_core.exceptions.configuration.config import ConfigError

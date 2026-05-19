@@ -9,8 +9,7 @@ Boundary: No SQL text loading, dispatch, or runtime parameter assembly.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 from di_effect_adapters.database.sql.keys import SQL_MODE
 from di_effect_core.normalize.strings import normalize_non_empty_str
@@ -28,9 +27,9 @@ SQL_MODE_FETCH = 'fetch'
 
 
 def resolve_sql_mode(
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
     *,
-    mode: Optional[str] = None,
+    mode: str | None = None,
 ) -> str:
     """Resolve SQL execution mode from metadata or override."""
     raw = mode

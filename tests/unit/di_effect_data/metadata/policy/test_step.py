@@ -4,9 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-
 from di_effect_adapters.database.sql.keys import SQL_DIALECT
 from di_effect_adapters.database.sql.keys import SQL_MODE
 from di_effect_core.diagnostics.validation import ValidationIssue
@@ -28,7 +25,7 @@ DDB_RESOURCE_URI = 'res://di-effect/examples/ddb/examples/orders/derive_orders@v
 # ============================================================================
 
 
-def _validate_step_metadata(payload: Dict[str, object]) -> List[ValidationIssue]:
+def _validate_step_metadata(payload: dict[str, object]) -> list[ValidationIssue]:
     return validate_metadata(
         payload,
         registry=DEFAULT_METADATA_REGISTRY,
@@ -38,15 +35,15 @@ def _validate_step_metadata(payload: Dict[str, object]) -> List[ValidationIssue]
 
 
 def _assert_step_metadata_messages(
-    payload: Dict[str, object],
-    expected: List[str],
+    payload: dict[str, object],
+    expected: list[str],
 ) -> None:
     messages = [issue.message for issue in _validate_step_metadata(payload)]
     for message in expected:
         assert any(message in text for text in messages)
 
 
-def _assert_step_metadata_ok(payload: Dict[str, object]) -> None:
+def _assert_step_metadata_ok(payload: dict[str, object]) -> None:
     assert _validate_step_metadata(payload) == []
 
 

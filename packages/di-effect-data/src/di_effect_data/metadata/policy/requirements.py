@@ -9,9 +9,7 @@ Boundary: Shared validation helpers only; policy orchestration lives in sibling 
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 
 from di_effect_core.diagnostics.validation import issue
 from di_effect_data.metadata.validation.issue_levels import LEVEL_ERROR
@@ -21,7 +19,7 @@ from di_effect_data.metadata.validation.issue_levels import LEVEL_ERROR
 # ============================================================================
 
 
-def as_int_value(value: object) -> Optional[int]:
+def as_int_value(value: object) -> int | None:
     """Return an int when value is a non-bool int."""
     if isinstance(value, int) and not isinstance(value, bool):
         return value
@@ -45,7 +43,7 @@ def require_any_when(
     metadata: Mapping[str, object],
     issues: list,
     *,
-    keys: Tuple[str, ...],
+    keys: tuple[str, ...],
     condition: bool,
     message: str,
     issue_key: str,

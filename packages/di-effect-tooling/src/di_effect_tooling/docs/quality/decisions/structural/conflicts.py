@@ -9,12 +9,9 @@ Boundary: blocking structural conflicts only; broad authority classification liv
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
 from typing import NamedTuple
-from typing import Sequence
-from typing import Set
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.docs.decisions.records.codec import DECISION_RECORDS
@@ -46,10 +43,10 @@ def run(args: object) -> int:
     )
 
 
-def decision_conflict_findings(root: Path) -> List[str]:
+def decision_conflict_findings(root: Path) -> list[str]:
     """Return blocking ADR/DEC structural conflict findings."""
     records = _records(root)
-    findings: List[str] = []
+    findings: list[str] = []
     findings.extend(_duplicate_id_findings(records))
     findings.extend(_path_status_findings(records))
     findings.extend(_ledger_status_findings(records))
@@ -69,12 +66,12 @@ class _ConflictRecord(NamedTuple):
     path: Path
     rel_path: str
     latest_class: str
-    supersedes: Set[str]
-    superseded_by: Set[str]
+    supersedes: set[str]
+    superseded_by: set[str]
 
 
-def _records(root: Path) -> List[_ConflictRecord]:
-    records: List[_ConflictRecord] = []
+def _records(root: Path) -> list[_ConflictRecord]:
+    records: list[_ConflictRecord] = []
     for family in decision_record_families(root):
         spec = family.metadata
         for path in DECISION_RECORDS.all_record_paths(root, spec):
@@ -104,9 +101,9 @@ def _records(root: Path) -> List[_ConflictRecord]:
     return records
 
 
-def _duplicate_id_findings(records: Sequence[_ConflictRecord]) -> List[str]:
-    findings: List[str] = []
-    by_id: Dict[str, List[_ConflictRecord]] = {}
+def _duplicate_id_findings(records: Sequence[_ConflictRecord]) -> list[str]:
+    findings: list[str] = []
+    by_id: dict[str, list[_ConflictRecord]] = {}
     for record in records:
         by_id.setdefault(record.record_id, []).append(record)
     for record_id, matches in sorted(by_id.items()):
@@ -118,8 +115,8 @@ def _duplicate_id_findings(records: Sequence[_ConflictRecord]) -> List[str]:
     return findings
 
 
-def _path_status_findings(records: Sequence[_ConflictRecord]) -> List[str]:
-    findings: List[str] = []
+def _path_status_findings(records: Sequence[_ConflictRecord]) -> list[str]:
+    findings: list[str] = []
     for record in records:
         if record.folder == 'accepted' and record.status != 'Accepted':
             findings.append(f'{record.rel_path}: accepted-path record status must be Accepted')
@@ -128,8 +125,8 @@ def _path_status_findings(records: Sequence[_ConflictRecord]) -> List[str]:
     return findings
 
 
-def _ledger_status_findings(records: Sequence[_ConflictRecord]) -> List[str]:
-    findings: List[str] = []
+def _ledger_status_findings(records: Sequence[_ConflictRecord]) -> list[str]:
+    findings: list[str] = []
     for record in records:
         if record.status == 'Accepted' and record.latest_class == 'Superseded':
             findings.append(f'{record.rel_path}: accepted record latest ledger class is Superseded')
@@ -140,9 +137,9 @@ def _ledger_status_findings(records: Sequence[_ConflictRecord]) -> List[str]:
     return findings
 
 
-def _supersession_conflict_findings(records: Sequence[_ConflictRecord]) -> List[str]:
+def _supersession_conflict_findings(records: Sequence[_ConflictRecord]) -> list[str]:
     by_id = {record.record_id: record for record in records}
-    findings: List[str] = []
+    findings: list[str] = []
     for record in records:
         if record.status == 'Accepted' and record.superseded_by:
             findings.append(f'{record.rel_path}: accepted record declares Superseded By')

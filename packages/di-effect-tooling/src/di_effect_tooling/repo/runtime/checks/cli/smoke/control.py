@@ -10,8 +10,6 @@ Boundary: CLI binding and orchestration only; execution, cache, and reporting li
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 from di_effect_tooling.cli.metadata.inventory.build import build_cli_inventory
 from di_effect_tooling.cli.metadata.inventory.build import filter_cli_inventory_entries
@@ -54,12 +52,12 @@ PATHS_ARGUMENT = typer.Argument(
 def run(
     ctx: typer.Context,
     verbose: bool = typer.Option(False, '--verbose', help='Print command output.'),
-    jobs: Optional[int] = typer.Option(
+    jobs: int | None = typer.Option(
         None,
         '--jobs',
         help='Parallel worker count (defaults to CPU-based).',
     ),
-    timeout: Optional[float] = typer.Option(
+    timeout: float | None = typer.Option(
         None,
         '--timeout',
         help='Timeout in seconds for each CLI call.',
@@ -69,14 +67,14 @@ def run(
         '--version/--no-version',
         help='Enable or disable --version smoke checks.',
     ),
-    cache: Optional[bool] = cache_option(
+    cache: bool | None = cache_option(
         'Use cached CLI smoke results when available.',
     ),
-    cache_path: Optional[str] = CACHE_PATH_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    cache_path: str | None = CACHE_PATH_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
-    paths: List[Path] = PATHS_ARGUMENT,
+    paths: list[Path] = PATHS_ARGUMENT,
 ) -> int:
     """Run CLI smoke checks."""
     return run_local_prepared_command(locals(), runner=_run_cli_smoke_check)

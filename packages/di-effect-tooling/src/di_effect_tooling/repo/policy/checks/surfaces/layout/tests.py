@@ -10,11 +10,6 @@ Boundary: repository issue collection only; no CLI bootstrap or terminal emissio
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Set
-from typing import Tuple
 
 # ============================================================================
 # Types and Constants
@@ -22,13 +17,13 @@ from typing import Tuple
 
 CHECK_TITLE = 'Test layout'
 CHECK_HINT = 'move tests under tests/<layer>/<component>/ or tests/e2e/<domain>/'
-TEST_LAYER_ALLOWED_FILES: Dict[str, Set[str]] = {
+TEST_LAYER_ALLOWED_FILES: dict[str, set[str]] = {
     'unit': {'__init__.py'},
     'integration': {'__init__.py'},
     'property': {'__init__.py'},
     'e2e': {'__init__.py'},
 }
-NESTED_ROOT_ALLOWED_FILES: Dict[Path, Set[str]] = {
+NESTED_ROOT_ALLOWED_FILES: dict[Path, set[str]] = {
     Path('unit/di_effect_tooling/repo/policy/checks/cli/portability'): {'__init__.py'},
     Path('unit/di_effect_tooling/docs/checks/commands/content'): {'__init__.py'},
     Path('unit/di_effect_tooling/docs/checks/commands/content/markdown'): {'__init__.py'},
@@ -42,7 +37,7 @@ NESTED_ROOT_ALLOWED_FILES: Dict[Path, Set[str]] = {
     Path('unit/di_effect_tooling/docs/checks/commands/quality/mermaid'): {'__init__.py'},
     Path('unit/di_effect_tooling/docs/checks/commands/quality/reporting'): {'__init__.py'},
 }
-NESTED_ROOT_BLOCKED_PREFIXES: Dict[Path, Tuple[str, ...]] = {
+NESTED_ROOT_BLOCKED_PREFIXES: dict[Path, tuple[str, ...]] = {
     Path('unit/di_effect_tooling/repo/policy/checks/cli/portability'): ('test_',),
     Path('unit/di_effect_tooling/docs/checks/commands/content'): ('test_',),
     Path('unit/di_effect_tooling/docs/checks/commands/content/markdown'): ('test_',),
@@ -56,7 +51,7 @@ NESTED_ROOT_BLOCKED_PREFIXES: Dict[Path, Tuple[str, ...]] = {
     Path('unit/di_effect_tooling/docs/checks/commands/quality/mermaid'): ('test_',),
     Path('unit/di_effect_tooling/docs/checks/commands/quality/reporting'): ('test_',),
 }
-NESTED_ROOT_BLOCKED_FILES: Dict[Path, Set[str]] = {
+NESTED_ROOT_BLOCKED_FILES: dict[Path, set[str]] = {
     Path('unit/di_effect_tooling'): {'test_repo_bootstrap.py'}
 }
 
@@ -65,13 +60,13 @@ NESTED_ROOT_BLOCKED_FILES: Dict[Path, Set[str]] = {
 # ============================================================================
 
 
-def collect_test_layout_issues(root: Path) -> Optional[List[str]]:
+def collect_test_layout_issues(root: Path) -> list[str] | None:
     """Collect flat-test layout issues or ``None`` when ``tests/`` is absent."""
     tests_root = root / 'tests'
     if not tests_root.exists():
         return None
 
-    offenders: List[Path] = []
+    offenders: list[Path] = []
     for layer, allowed in TEST_LAYER_ALLOWED_FILES.items():
         offenders.extend(_check_layer(tests_root / layer, allowed))
     for rel_root, allowed in NESTED_ROOT_ALLOWED_FILES.items():
@@ -94,11 +89,11 @@ def collect_test_layout_issues(root: Path) -> Optional[List[str]]:
 
 def _check_layer(
     layer_root: Path,
-    allowed_files: Set[str],
+    allowed_files: set[str],
     *,
-    blocked_prefixes: Tuple[str, ...] = (),
-) -> List[Path]:
-    offenders: List[Path] = []
+    blocked_prefixes: tuple[str, ...] = (),
+) -> list[Path]:
+    offenders: list[Path] = []
     if not layer_root.exists():
         return offenders
     for entry in sorted(layer_root.iterdir()):
@@ -112,8 +107,8 @@ def _check_layer(
     return offenders
 
 
-def _check_blocked_root_files(layer_root: Path, blocked_files: Set[str]) -> List[Path]:
-    offenders: List[Path] = []
+def _check_blocked_root_files(layer_root: Path, blocked_files: set[str]) -> list[Path]:
+    offenders: list[Path] = []
     if not layer_root.exists():
         return offenders
     for filename in sorted(blocked_files):

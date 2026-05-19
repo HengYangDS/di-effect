@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
 
 import pytest
 
@@ -27,10 +26,10 @@ def _entry(
     branch_name: str,
     *,
     classification: str,
-    worktree_path: Optional[Path] = None,
+    worktree_path: Path | None = None,
     worktree_dirty: object = None,
     landed_in_primary: bool,
-    recommended_command: Optional[str],
+    recommended_command: str | None,
 ) -> TaskCloseoutAuditEntry:
     return TaskCloseoutAuditEntry(
         branch_name=branch_name,

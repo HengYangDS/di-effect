@@ -10,10 +10,6 @@ Boundary: post-write validation only; command orchestration and report rendering
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_cli.control_plane.commands.tasking.handoff.capsule import (
     handoff_contract_field_mismatch,
@@ -43,7 +39,7 @@ def _handoff_payload_convergence_error(
     task_id: str,
     markdown_path: Path,
     json_path: Path,
-    expected_payload: Dict[str, object],
+    expected_payload: dict[str, object],
     execution_id: str,
 ) -> str:
     """Return one handoff payload projection error, if present."""
@@ -81,7 +77,7 @@ def _load_written_handoff_payload(
     task_id: str,
     markdown_path: Path,
     json_path: Path,
-) -> Tuple[Optional[Dict[str, object]], str]:
+) -> tuple[dict[str, object] | None, str]:
     if not markdown_path.is_file():
         return None, f'Handoff convergence failed for {task_id}: markdown missing.'
     if not json_path.is_file():
@@ -95,8 +91,8 @@ def _load_written_handoff_payload(
 def _handoff_written_execution_error(
     *,
     task_id: str,
-    payload: Dict[str, object],
-    capsule: Dict[str, object],
+    payload: dict[str, object],
+    capsule: dict[str, object],
     execution_id: str,
 ) -> str:
     if text_token(payload.get('execution_id')) != execution_id:
@@ -109,7 +105,7 @@ def _handoff_written_execution_error(
 def _handoff_capsule_closeout_error(
     *,
     task_id: str,
-    capsule: Dict[str, object],
+    capsule: dict[str, object],
     handoff_json_ref: str = '',
 ) -> str:
     gap_fields = _handoff_capsule_closeout_gap_fields(
@@ -128,9 +124,9 @@ def _handoff_capsule_closeout_error(
 def _handoff_capsule_closeout_gap_fields(
     *,
     task_id: str,
-    capsule: Dict[str, object],
+    capsule: dict[str, object],
     handoff_json_ref: str = '',
-) -> List[str]:
+) -> list[str]:
     closeout_plan = resolve_transition_closeout_plan(
         capsule,
         task_id=task_id,
@@ -143,9 +139,9 @@ def _handoff_capsule_closeout_gap_fields(
 def _handoff_payload_contract_error(
     *,
     task_id: str,
-    payload: Dict[str, object],
-    capsule: Dict[str, object],
-    expected_payload: Dict[str, object],
+    payload: dict[str, object],
+    capsule: dict[str, object],
+    expected_payload: dict[str, object],
 ) -> str:
     for field in TRANSITION_CAPSULE_CLOSEOUT_REQUIRED_FIELDS:
         detail = handoff_contract_field_mismatch(
@@ -172,10 +168,10 @@ def _handoff_payload_contract_error(
 def _handoff_execution_convergence_error(
     *,
     task_id: str,
-    execution: Dict,
+    execution: dict,
     execution_id: str,
     handoff_json_ref: str,
-    expected_payload: Dict[str, object],
+    expected_payload: dict[str, object],
 ) -> str:
     """Return one execution-registry convergence error for the written handoff."""
     capsule = mapping_payload(resolve_transition_capsule_snapshot(execution))

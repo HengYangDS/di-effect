@@ -5,7 +5,6 @@
 # ============================================================================
 
 import ast
-from typing import Optional
 
 from di_effect_tooling.repo.python_ast.patterns import AttributeCallIssueRule
 from di_effect_tooling.repo.python_ast.patterns import ImportAttributeIssueSpec
@@ -186,7 +185,7 @@ def test_collect_pattern_issues_flags_trivial_private_wrapper_after_docstring() 
         + '\n'
     )
 
-    def _resolve_helper(node: ast.AST) -> Optional[str]:
+    def _resolve_helper(node: ast.AST) -> str | None:
         if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Name):
             return None
         if node.func.id != 'write_json_mapping':
@@ -222,7 +221,7 @@ def test_collect_pattern_issues_ignores_non_trivial_private_wrapper() -> None:
         + '\n'
     )
 
-    def _resolve_helper(node: ast.AST) -> Optional[str]:
+    def _resolve_helper(node: ast.AST) -> str | None:
         if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Name):
             return None
         return node.func.id

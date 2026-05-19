@@ -6,8 +6,6 @@
 
 import ast
 from pathlib import Path
-from typing import List
-from typing import Tuple
 
 from tests._factories import repository_root
 
@@ -15,7 +13,7 @@ from tests._factories import repository_root
 # Test Data
 # ============================================================================
 
-_PACKAGE_BOUNDARIES: Tuple[Path, ...] = (
+_PACKAGE_BOUNDARIES: tuple[Path, ...] = (
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/__init__.py'),
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli/__init__.py'),
     Path(
@@ -23,7 +21,7 @@ _PACKAGE_BOUNDARIES: Tuple[Path, ...] = (
     ),
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/support/__init__.py'),
 )
-_IMPLEMENTATION_MODULES: Tuple[Path, ...] = (
+_IMPLEMENTATION_MODULES: tuple[Path, ...] = (
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/archive.py'),
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/handoff.py'),
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/identity.py'),
@@ -76,7 +74,7 @@ def test_task_branch_package_boundaries_remain_docstring_only() -> None:
 
 def test_task_branch_modules_do_not_declare_export_noise() -> None:
     root = repository_root()
-    violations: List[str] = []
+    violations: list[str] = []
 
     for rel_path in _IMPLEMENTATION_MODULES:
         for line_no, line in enumerate(

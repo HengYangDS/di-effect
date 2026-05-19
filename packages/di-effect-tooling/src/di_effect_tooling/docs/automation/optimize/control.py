@@ -4,11 +4,9 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Sequence
 
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
 from di_effect_stdlib.runtime.time import utc_now
@@ -28,7 +26,7 @@ from di_effect_tooling.workflow.execution.support.steps import run_labeled_comma
 # ============================================================================
 
 
-def run_auto_optimization(root: Path, *, options: AutoOptimizationOptions) -> Dict[str, object]:
+def run_auto_optimization(root: Path, *, options: AutoOptimizationOptions) -> dict[str, object]:
     """Run one docs auto-optimization cycle and write its JSON report."""
     scope = resolve_scope(
         root=root,
@@ -40,7 +38,7 @@ def run_auto_optimization(root: Path, *, options: AutoOptimizationOptions) -> Di
     if scope is None:
         return {'exit_code': 1, 'messages': ['Unable to resolve markdown scope from git diff.']}
     if not scope:
-        payload: Dict[str, object] = {
+        payload: dict[str, object] = {
             'generated_at': utc_now(),
             'scope_files': [],
             'summary': {'status': 'skipped', 'reason': 'empty_scope'},
@@ -101,17 +99,17 @@ def execute_opportunity_cycle(
     *,
     root: Path,
     scope: Sequence[Path],
-    detector: Callable[..., Dict[str, object]],
-    build_actions: Callable[[Dict[str, object]], Sequence[CommandSpec]],
-    build_checks: Callable[[Dict[str, object]], Sequence[CommandSpec]],
-    count_remaining: Callable[[Dict[str, object]], int],
+    detector: Callable[..., dict[str, object]],
+    build_actions: Callable[[dict[str, object]], Sequence[CommandSpec]],
+    build_checks: Callable[[dict[str, object]], Sequence[CommandSpec]],
+    count_remaining: Callable[[dict[str, object]], int],
     apply: bool,
     checks: bool,
     fail_on_unfixed: bool,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Execute a detect/action/check/detect opportunity cycle."""
     detected_before = detector(scope=list(scope), root=root)
-    action_records: List[Dict[str, object]] = []
+    action_records: list[dict[str, object]] = []
     if apply:
         for spec in build_actions(detected_before):
             code = run_labeled_command(spec.label, spec.command, cwd=root)
@@ -127,7 +125,7 @@ def execute_opportunity_cycle(
                     status='failed',
                 )
     detected_after = detector(scope=list(scope), root=root)
-    check_records: List[Dict[str, object]] = []
+    check_records: list[dict[str, object]] = []
     if checks:
         for spec in build_checks(detected_after):
             code = run_labeled_command(spec.label, spec.command, cwd=root)
@@ -163,14 +161,14 @@ def execute_opportunity_cycle(
 
 def _cycle_payload(
     *,
-    detected_before: Dict[str, object],
-    detected_after: Dict[str, object],
-    actions: List[Dict[str, object]],
-    checks_run: List[Dict[str, object]],
+    detected_before: dict[str, object],
+    detected_after: dict[str, object],
+    actions: list[dict[str, object]],
+    checks_run: list[dict[str, object]],
     remaining: int,
     exit_code: int,
     status: str,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     return {
         'detected_before': detected_before,
         'detected_after': detected_after,
@@ -184,7 +182,7 @@ def _cycle_payload(
     }
 
 
-def _options_payload(options: AutoOptimizationOptions) -> Dict[str, object]:
+def _options_payload(options: AutoOptimizationOptions) -> dict[str, object]:
     return {
         'apply': options.apply,
         'checks': options.checks,
@@ -201,7 +199,7 @@ def _options_payload(options: AutoOptimizationOptions) -> Dict[str, object]:
     }
 
 
-def _write_report(root: Path, report_path: Path, payload: Dict[str, object]) -> Path:
+def _write_report(root: Path, report_path: Path, payload: dict[str, object]) -> Path:
     target = report_path if report_path.is_absolute() else root / report_path
     write_json_document(
         target,

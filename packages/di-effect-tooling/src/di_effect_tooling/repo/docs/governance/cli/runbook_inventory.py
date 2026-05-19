@@ -13,10 +13,7 @@ import os
 import sys
 import time
 from pathlib import Path
-from typing import List
-from typing import Optional
-
-from typing_extensions import Protocol
+from typing import Protocol
 
 import di_effect_tooling.cli.metadata.inventory.build as inventory_build
 import di_effect_tooling.cli.metadata.inventory.cache as inventory_cache
@@ -84,12 +81,12 @@ def run(
         default=DEFAULT_CHECK,
         help_text='Check without writing updates.',
     ),
-    cache: Optional[bool] = cache_option(
+    cache: bool | None = cache_option(
         'Use cache to skip inventory sync when inputs are unchanged.',
     ),
-    cache_path: Optional[str] = CACHE_PATH_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    cache_path: str | None = CACHE_PATH_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Sync the CLI inventory block in the runbook registry."""
@@ -105,8 +102,8 @@ def run(
 
 
 class _RunbookInventoryArgs(Protocol):
-    cache: Optional[bool]
-    cache_path: Optional[str]
+    cache: bool | None
+    cache_path: str | None
     check: bool
 
 
@@ -124,7 +121,7 @@ def _render_source_cell(*, root: Path, runbook: Path, source: str) -> str:
     return f'[`{label}`]({href})'
 
 
-def _build_table(*, runbook: Path) -> List[str]:
+def _build_table(*, runbook: Path) -> list[str]:
     root = repo_root()
     entries = inventory_build.build_cli_inventory(root)
     lines = [
@@ -140,7 +137,7 @@ def _build_table(*, runbook: Path) -> List[str]:
     return lines
 
 
-def _build_formatted_table(*, path: Path, config_dir: Optional[Path]) -> List[str]:
+def _build_formatted_table(*, path: Path, config_dir: Path | None) -> list[str]:
     table_lines = _build_table(runbook=path)
     block = '\n'.join(table_lines) + '\n'
     try:
@@ -151,7 +148,7 @@ def _build_formatted_table(*, path: Path, config_dir: Optional[Path]) -> List[st
         return table_lines
 
 
-def _replace_block(lines: List[str], start: str, end: str, block_lines: List[str]) -> List[str]:
+def _replace_block(lines: list[str], start: str, end: str, block_lines: list[str]) -> list[str]:
     start_idx = None
     end_idx = None
     for idx, line in enumerate(lines):
@@ -191,12 +188,12 @@ def _emit_timing(*, enabled: bool, label: str, started: float) -> None:
     emit_line(f'CLI inventory timing: {label}={elapsed:.2f}s')
 
 
-def _source_token() -> Optional[str]:
+def _source_token() -> str | None:
     return path_stat_token(Path(__file__))
 
 
-def _collect_cli_sources(root: Path) -> List[Path]:
-    entries: List[Path] = []
+def _collect_cli_sources(root: Path) -> list[Path]:
+    entries: list[Path] = []
     seen = set()
     for path in inventory_discovery.iter_cli_command_sources(root):
         if inventory_discovery.is_noncanonical_cli_surface(path):
@@ -226,8 +223,8 @@ def _collect_cli_sources(root: Path) -> List[Path]:
 
 
 def _compute_fingerprint(  # noqa: C901
-    root: Path, runbook: Path, config_dir: Optional[Path]
-) -> Optional[str]:
+    root: Path, runbook: Path, config_dir: Path | None
+) -> str | None:
     tokens = [f'version:{CACHE_VERSION}']
     source_token = _source_token()
     if source_token:
@@ -271,17 +268,17 @@ def _compute_fingerprint(  # noqa: C901
 def _timed_fingerprint(
     root: Path,
     runbook: Path,
-    config_dir: Optional[Path],
+    config_dir: Path | None,
     *,
     timing_enabled: bool,
-) -> Optional[str]:
+) -> str | None:
     started = time.monotonic()
     fingerprint = _compute_fingerprint(root, runbook, config_dir)
     _emit_timing(enabled=timing_enabled, label='fingerprint', started=started)
     return fingerprint
 
 
-def _render_updated_runbook(*, content: str, runbook: Path, config_dir: Optional[Path]) -> str:
+def _render_updated_runbook(*, content: str, runbook: Path, config_dir: Path | None) -> str:
     lines = content.splitlines()
     updated_lines = _replace_block(
         lines,
@@ -334,7 +331,7 @@ def _run_inventory_sync(
     args: _RunbookInventoryArgs,
     *,
     runbook: Path,
-    config_dir: Optional[Path],
+    config_dir: Path | None,
     timing_enabled: bool,
 ) -> int:
     content = read_text(runbook, encoding='utf-8')

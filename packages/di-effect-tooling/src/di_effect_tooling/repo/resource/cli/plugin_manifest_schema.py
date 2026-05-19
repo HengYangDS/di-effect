@@ -6,8 +6,6 @@
 
 import json
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
 from di_effect_core.runtime.fingerprints.filesystem import append_path_stat_tokens
@@ -29,11 +27,11 @@ DEFAULT_CACHE_PATH = Path('var/cache/plugin_manifest_schema.json')
 # ============================================================================
 
 
-def _append_error(errors: List[str], message: str) -> None:
+def _append_error(errors: list[str], message: str) -> None:
     errors.append(message)
 
 
-def _check_schema(errors: List[str]) -> None:
+def _check_schema(errors: list[str]) -> None:
     from di_effect_core.events.constants import EVENT_SCHEMA_VERSION
     from di_effect_core.hooks.plugins import manifest_schema
     from di_effect_core.hooks.plugins import manifest_schema_json
@@ -62,7 +60,7 @@ def _check_schema(errors: List[str]) -> None:
         _append_error(errors, 'Schema JSON must be valid.')
 
 
-def _check_validation(errors: List[str]) -> None:
+def _check_validation(errors: list[str]) -> None:
     from di_effect_core.hooks.plugins import Manifest
     from di_effect_core.hooks.plugins import validate_manifest_payload
 
@@ -86,7 +84,7 @@ def _cache_key() -> str:
     return 'plugin_manifest_schema'
 
 
-def _compute_fingerprint(root: Path) -> Optional[str]:
+def _compute_fingerprint(root: Path) -> str | None:
     tokens = [f'version:{CACHE_VERSION}']
     paths = [
         Path(__file__).resolve(),
@@ -107,9 +105,9 @@ def main() -> int:
     """Run the plugin manifest schema check."""
     root = repo_root()
     apply_sys_path(root)
-    errors: List[str] = []
+    errors: list[str] = []
 
-    def _collect_errors() -> List[str]:
+    def _collect_errors() -> list[str]:
         _check_schema(errors)
         _check_validation(errors)
         return errors

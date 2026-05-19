@@ -7,7 +7,6 @@
 import time
 from datetime import date
 from typing import Any
-from typing import Dict
 
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
@@ -96,7 +95,7 @@ class FactorCalculator:
         )
         time.sleep(CALCULATION_SLEEP_S)
 
-        factor_data: Dict[str, Any] = {
+        factor_data: dict[str, Any] = {
             'factor_name': factor_name,
             'stock_count': stock_count,
             'values': [0.5] * stock_count,

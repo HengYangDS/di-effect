@@ -9,13 +9,10 @@ Boundary: Prefer TOML for repo config; JSON remains tool-native/backward-compati
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
-from typing import Callable
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Union
 
 from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_stdlib.config.loaders.dispatch import build_config_loaders
@@ -33,7 +30,7 @@ _TOOLING_EXTRA_LOADERS = {'.tml': load_toml_mapping}
 # ============================================================================
 
 
-def resolve_config_path(raw: Union[str, Path], *, base: Optional[Path] = None) -> Path:
+def resolve_config_path(raw: str | Path, *, base: Path | None = None) -> Path:
     """Resolve a config path with an optional base directory."""
     path = Path(raw).expanduser()
     if path.is_absolute() or base is None:
@@ -41,7 +38,7 @@ def resolve_config_path(raw: Union[str, Path], *, base: Optional[Path] = None) -
     return (base / path).resolve()
 
 
-def resolve_config_section(data: Mapping[str, Any], section: Optional[str]) -> Dict[str, Any]:
+def resolve_config_section(data: Mapping[str, Any], section: str | None) -> dict[str, Any]:
     """Resolve a config section from a mapping."""
     if not section:
         if isinstance(data, Mapping):
@@ -58,12 +55,12 @@ def resolve_config_section(data: Mapping[str, Any], section: Optional[str]) -> D
 
 
 def load_config_mapping(
-    path: Optional[Union[str, Path]],
+    path: str | Path | None,
     *,
-    section: Optional[str],
-    base: Optional[Path] = None,
-    loaders: Optional[Mapping[str, Callable[[str], Mapping[str, object]]]] = None,
-) -> Dict[str, Any]:
+    section: str | None,
+    base: Path | None = None,
+    loaders: Mapping[str, Callable[[str], Mapping[str, object]]] | None = None,
+) -> dict[str, Any]:
     """Load a config file into a mapping and resolve a section."""
     if not path:
         return {}
@@ -116,8 +113,8 @@ def _config_format_name(extension: str) -> str:
 
 
 def _build_loader_map(
-    loaders: Optional[Mapping[str, Callable[[str], Mapping[str, object]]]],
-) -> Dict[str, Callable[[str], Mapping[str, object]]]:
+    loaders: Mapping[str, Callable[[str], Mapping[str, object]]] | None,
+) -> dict[str, Callable[[str], Mapping[str, object]]]:
     if loaders is None:
         resolved_defaults = build_config_loaders()
         loader_map = {

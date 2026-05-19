@@ -9,11 +9,8 @@ Boundary: scan-scope and fingerprinting only; AST wrapper detection stays in the
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
 
 from di_effect_core.runtime.fingerprints.content import digest_tokens
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
@@ -62,9 +59,9 @@ _POLICY_DEFAULT_PATH = Path('.config/tooling/repo/python_portability_authority.t
 # ============================================================================
 
 
-def resolve_python_portability_authority_scan_paths(root: Path) -> Dict[str, Path]:
+def resolve_python_portability_authority_scan_paths(root: Path) -> dict[str, Path]:
     """Return governed files for Python portability authority validation."""
-    found: Dict[str, Path] = {}
+    found: dict[str, Path] = {}
     for rel_root in SCAN_ROOTS:
         base = root / rel_root
         if not base.exists():
@@ -77,7 +74,7 @@ def resolve_python_portability_authority_scan_paths(root: Path) -> Dict[str, Pat
     return {key: found[key] for key in sorted(found)}
 
 
-def compute_python_portability_authority_fingerprint(root: Path) -> Optional[str]:
+def compute_python_portability_authority_fingerprint(root: Path) -> str | None:
     """Return a fingerprint for full-scope Python portability authority inputs."""
     scope_fingerprint = compute_path_fingerprint(
         existing_files(
@@ -98,8 +95,8 @@ def compute_python_portability_authority_fingerprint(root: Path) -> Optional[str
 def compute_python_portability_authority_repo_state(
     root: Path,
     *,
-    env: Optional[Mapping[str, str]] = None,
-) -> Optional[Dict[str, str]]:
+    env: Mapping[str, str] | None = None,
+) -> dict[str, str] | None:
     """Return a cheap repo-state summary for full-scope authority cache hits."""
     return repo_state_scope(root).compute(root, env=env)
 
@@ -118,7 +115,12 @@ def repo_state_scope(root: Path) -> RepoStateScope:
     )
 
 
-def _python_portability_authority_repo_state_globs() -> Tuple[str, ...]:
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _python_portability_authority_repo_state_globs() -> tuple[str, ...]:
     return tuple(
         f'{str(rel_root).strip().strip("/")}/**/*{suffix}'
         for rel_root in sorted(SCAN_ROOTS)

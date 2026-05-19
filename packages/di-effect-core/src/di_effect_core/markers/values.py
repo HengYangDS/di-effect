@@ -6,21 +6,13 @@ Boundary: No parsing or resolution logic.
 """
 
 # ============================================================================
-# Imports
-# ============================================================================
-
-from typing import Generic
-
-from di_effect_core.types import T
-
-# ============================================================================
 # Public API
 # ============================================================================
 
 
-class Value(Generic[T]):
+class Value[T]:
     """Explicit value dependency marker (NameKey from parameter name)."""
 
 
-class ConfigKey(Generic[T]):
+class ConfigKey[T]:
     """Explicit config dependency marker (NameKey with config prefix)."""

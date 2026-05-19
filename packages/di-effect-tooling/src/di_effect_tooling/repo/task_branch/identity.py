@@ -10,7 +10,6 @@ Boundary: Pure normalization and validation only; no filesystem or git access.
 # ============================================================================
 
 import re
-from typing import Optional
 
 from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_TASK_BRANCH_PREFIX
 from di_effect_tooling.repo.task_branch.handoff import collapse_task_handoff_branch_name
@@ -27,7 +26,7 @@ TASK_ID_RE = re.compile(r'^[a-z0-9][a-z0-9_-]*$')
 # ============================================================================
 
 
-def validate_task_id(task_id: object) -> Optional[str]:
+def validate_task_id(task_id: object) -> str | None:
     """Validate one stable task identifier string."""
     token = str(task_id or '').strip()
     if not TASK_ID_RE.match(token):

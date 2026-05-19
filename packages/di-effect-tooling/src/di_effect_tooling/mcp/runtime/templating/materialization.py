@@ -9,10 +9,8 @@ Boundary: Pure payload construction only; no file IO.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from copy import deepcopy
-from typing import Dict
-from typing import Mapping
-from typing import Tuple
 from typing import cast
 
 from di_effect_core.exceptions.configuration.config import ConfigError
@@ -27,15 +25,15 @@ def materialize_catalog_component_payload(
     component_name: str,
     component: Mapping[str, object],
     *,
-    servers: Mapping[str, Dict[str, object]],
-) -> Dict[str, object]:
+    servers: Mapping[str, dict[str, object]],
+) -> dict[str, object]:
     """Materialize one catalog component into pkgdata MCP JSON payload."""
-    payload: Dict[str, object] = {}
+    payload: dict[str, object] = {}
     comment = str(component.get('comment', '') or '')
     if comment:
         payload['_comment'] = comment
-    mcp_servers: Dict[str, object] = {}
-    for export in cast(Tuple[Dict[str, object], ...], component['exports']):
+    mcp_servers: dict[str, object] = {}
+    for export in cast(tuple[dict[str, object], ...], component['exports']):
         server_id = cast(str, export.get('server_id', ''))
         if not server_id:
             raise ConfigError(
@@ -61,14 +59,14 @@ def materialize_catalog_component_payload(
                 export_id=cast(str, export['id']),
                 server=server_id,
             )
-        mcp_servers[source_server] = deepcopy(cast(Dict[str, object], server['payload']))
+        mcp_servers[source_server] = deepcopy(cast(dict[str, object], server['payload']))
     payload['mcpServers'] = mcp_servers
     return payload
 
 
-def materialize_catalog_resource_payloads(catalog: McpCatalog) -> Dict[str, Dict[str, object]]:
+def materialize_catalog_resource_payloads(catalog: McpCatalog) -> dict[str, dict[str, object]]:
     """Materialize all catalog components into pkgdata resource payloads."""
-    payloads: Dict[str, Dict[str, object]] = {}
+    payloads: dict[str, dict[str, object]] = {}
     for component_name, component in catalog.components.items():
         resource = cast(str, component['resource'])
         if resource in payloads:

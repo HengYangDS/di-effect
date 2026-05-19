@@ -9,14 +9,10 @@ Boundary: reads chronicle-backed task state and execution records only; no mutat
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Mapping
 from importlib import import_module
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
 
 from di_effect_contracts.repo.transitions.contract.normalization import (
     normalize_transition_contract_rows,
@@ -36,8 +32,8 @@ from di_effect_tooling.repo.task_execution.store.registry import current_executi
 def load_control_plane_task_rows(
     root: Path,
     *,
-    current_root: Optional[Path] = None,
-) -> Dict[str, Dict[str, object]]:
+    current_root: Path | None = None,
+) -> dict[str, dict[str, object]]:
     """Load control-plane task state from one explicit checkout context."""
     chronicle_file = (
         resolve_control_plane_state_root(root, current_root=current_root) / CHRONICLE_JSONL_REL
@@ -57,12 +53,12 @@ def load_control_plane_task_rows(
 def resolve_task_execution_transition_rows(
     task_id: str,
     *,
-    execution: Optional[Mapping[str, object]] = None,
-    executions: Optional[Dict[str, Dict[str, object]]] = None,
-    control_plane_tasks: Optional[Mapping[str, Mapping[str, object]]] = None,
-    root: Optional[Path] = None,
-    current_root: Optional[Path] = None,
-) -> List[Dict[str, object]]:
+    execution: Mapping[str, object] | None = None,
+    executions: dict[str, dict[str, object]] | None = None,
+    control_plane_tasks: Mapping[str, Mapping[str, object]] | None = None,
+    root: Path | None = None,
+    current_root: Path | None = None,
+) -> list[dict[str, object]]:
     """Resolve explicit governed transition rows for one task execution write."""
     normalized_task_id = str(task_id or '').strip()
     if not normalized_task_id:
@@ -100,7 +96,7 @@ def resolve_task_execution_transition_rows(
 # ============================================================================
 
 
-def _control_plane_build_state_callable() -> Optional[Callable[[object], Tuple[object, object]]]:
+def _control_plane_build_state_callable() -> Callable[[object], tuple[object, object]] | None:
     try:
         module = import_module('di_effect_cli.control_plane.state.storage.tasks')
     except ImportError:
@@ -109,10 +105,10 @@ def _control_plane_build_state_callable() -> Optional[Callable[[object], Tuple[o
     return candidate if callable(candidate) else None
 
 
-def _task_rows(rows: object) -> Dict[str, Dict[str, object]]:
+def _task_rows(rows: object) -> dict[str, dict[str, object]]:
     if not isinstance(rows, Mapping):
         return {}
-    normalized: Dict[str, Dict[str, object]] = {}
+    normalized: dict[str, dict[str, object]] = {}
     for key, value in rows.items():
         task_id = str(key or '').strip()
         if not task_id:

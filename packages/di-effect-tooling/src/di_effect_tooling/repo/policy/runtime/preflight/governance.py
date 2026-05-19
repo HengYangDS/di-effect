@@ -10,8 +10,6 @@ Boundary: Probe governance caches only; evidence emission stays outside this mod
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import Optional
 
 import di_effect_tooling.docs.docos.registry.cache as registry_sync_cache
 import di_effect_tooling.docs.docos.registry.sync as registry_sync
@@ -92,7 +90,7 @@ _TEXT_BOUNDARY_CACHE_BINDING = PreflightCacheBindingSpec.from_authority(text_bou
 def doc_registry_sync_preflight_cache_hit(
     root: Path,
     step: dict,
-    step_env: Dict[str, str],
+    step_env: dict[str, str],
 ) -> bool:
     """Return whether doc-registry sync cache can skip this step before spawning a process."""
     payload = resolve_probe_payload(step, step_env, spec=_DOC_REGISTRY_SYNC_PROBE)
@@ -150,7 +148,7 @@ def doc_registry_sync_preflight_cache_hit(
 def compliance_report_preflight_cache_hit(
     root: Path,
     step: dict,
-    step_env: Dict[str, str],
+    step_env: dict[str, str],
 ) -> bool:
     """Return whether compliance-report generation can be skipped from cache."""
     payload = resolve_probe_payload(step, step_env, spec=_COMPLIANCE_REPORT_PROBE)
@@ -194,7 +192,7 @@ def compliance_report_preflight_cache_hit(
 def text_boundary_preflight_cache_hit(
     root: Path,
     step: dict,
-    step_env: Dict[str, str],
+    step_env: dict[str, str],
 ) -> bool:
     """Return whether text-boundary usage can be skipped because cache is fresh."""
     cache_context = CommandCacheContext(
@@ -224,7 +222,7 @@ def text_boundary_preflight_cache_hit(
 def command_literals_preflight_cache_hit(
     root: Path,
     step: dict,
-    step_env: Dict[str, str],
+    step_env: dict[str, str],
 ) -> bool:
     """Return whether command-literal validation can be skipped because cache is fresh."""
     payload = resolve_probe_payload(step, step_env, spec=_COMMAND_LITERALS_PROBE)
@@ -256,7 +254,7 @@ def command_literals_preflight_cache_hit(
 def convergence_shape_preflight_cache_hit(
     root: Path,
     step: dict,
-    step_env: Dict[str, str],
+    step_env: dict[str, str],
 ) -> bool:
     """Return whether convergence-shape cache can skip this step before spawn."""
     payload = resolve_probe_payload(step, step_env, spec=_CONVERGENCE_SHAPE_PROBE)
@@ -284,7 +282,7 @@ def convergence_shape_preflight_cache_hit(
 # ============================================================================
 
 
-def _compliance_report_output_path(payload: object) -> Optional[Path]:
+def _compliance_report_output_path(payload: object) -> Path | None:
     if not isinstance(payload, (list, tuple)):
         return None
     output_path = None
@@ -309,9 +307,9 @@ def _compliance_report_output_path(payload: object) -> Optional[Path]:
 def _compliance_report_repo_state_cache_hit(
     root: Path,
     *,
-    step_env: Dict[str, str],
-    cache_entries: Dict[str, object],
-    output_fingerprint: Dict[str, str],
+    step_env: dict[str, str],
+    cache_entries: dict[str, object],
+    output_fingerprint: dict[str, str],
 ) -> bool:
     repo_state = compliance_report.compute_compliance_report_repo_state(root, env=step_env)
     return repo_state_entry_matches(

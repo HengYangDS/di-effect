@@ -9,9 +9,6 @@ Boundary: presentation details only; state mutation and selection stay elsewhere
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-
 from di_effect_cli.control_plane.commands.operations.coordination.scope import (
     coordination_scope_fragment,
 )
@@ -33,9 +30,9 @@ from di_effect_core.normalize.tokens.sequences.lists import list_tokens
 # ============================================================================
 
 
-def coordination_ack_details(actions: List[Dict[str, object]]) -> List[str]:
+def coordination_ack_details(actions: list[dict[str, object]]) -> list[str]:
     """Return human-readable acknowledgement detail lines."""
-    details: List[str] = []
+    details: list[str] = []
     for action in actions:
         kind = str(action.get('kind') or '').strip() or 'coordination'
         task_ids = list_tokens(action.get('task_ids'))
@@ -49,15 +46,15 @@ def coordination_ack_details(actions: List[Dict[str, object]]) -> List[str]:
 
 
 def coordination_claim_report_details(
-    claimed_actions: List[Dict[str, object]],
+    claimed_actions: list[dict[str, object]],
     *,
-    blocked_claim_actions: List[Dict[str, object]],
-    deferred_close_first_actions: List[Dict[str, object]],
+    blocked_claim_actions: list[dict[str, object]],
+    deferred_close_first_actions: list[dict[str, object]],
     agent_id: str,
-    tail_close_entries: List[Dict[str, object]],
-) -> List[str]:
+    tail_close_entries: list[dict[str, object]],
+) -> list[str]:
     """Return human-readable claim result detail lines."""
-    details: List[str] = []
+    details: list[str] = []
     for detail in _coordination_claim_details(claimed_actions):
         details.append(f'claimed: {detail}')
     for detail in _coordination_claim_deferred_details(
@@ -92,8 +89,8 @@ def coordination_claim_report_details(
 # ============================================================================
 
 
-def _coordination_claim_details(actions: List[Dict[str, object]]) -> List[str]:
-    details: List[str] = []
+def _coordination_claim_details(actions: list[dict[str, object]]) -> list[str]:
+    details: list[str] = []
     for action in actions:
         kind = str(action.get('kind') or '').strip() or 'coordination'
         task_ids = list_tokens(action.get('task_ids'))
@@ -115,16 +112,16 @@ def _coordination_claim_details(actions: List[Dict[str, object]]) -> List[str]:
 
 
 def _coordination_claim_deferred_details(
-    actions: List[Dict[str, object]],
+    actions: list[dict[str, object]],
     *,
-    tail_close_entries: List[Dict[str, object]],
-) -> List[str]:
+    tail_close_entries: list[dict[str, object]],
+) -> list[str]:
     tail_close_task_ids = coordination_tail_close_task_ids(tail_close_entries)
     if not actions or not tail_close_task_ids:
         return []
     debt_label = tail_close_debt_label(tail_close_entries)
     scope_preview = preview_tokens(tail_close_task_ids, fallback='current tail-close scope')
-    details: List[str] = []
+    details: list[str] = []
     for action in actions:
         kind = str(action.get('kind') or '').strip() or 'coordination'
         task_ids = list_tokens(action.get('task_ids'))

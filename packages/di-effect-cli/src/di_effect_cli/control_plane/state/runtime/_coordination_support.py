@@ -11,8 +11,6 @@ Boundary: Pure helper surface only; no file IO, event writes, or control-plane m
 
 from datetime import timedelta
 from pathlib import Path
-from typing import Dict
-from typing import Optional
 
 from di_effect_cli.control_plane.core.time import parse_ts
 from di_effect_core.normalize.tokens.sequences.lists import sorted_list_tokens
@@ -45,7 +43,7 @@ def _coordination_file(runtime_paths: object) -> Path:
     return base_dir / 'coordination.json'
 
 
-def _coordination_action_scope_key(action: Dict[str, object]) -> str:
+def _coordination_action_scope_key(action: dict[str, object]) -> str:
     agent_ids = sorted_list_tokens(action.get('agent_ids'))
     if not agent_ids:
         return ''
@@ -67,7 +65,7 @@ def _coordination_action_scope_key(action: Dict[str, object]) -> str:
     return '|'.join(segments)
 
 
-def _elapsed_seconds(start_ts: str, end_ts: str) -> Optional[int]:
+def _elapsed_seconds(start_ts: str, end_ts: str) -> int | None:
     start = parse_ts(start_ts)
     end = parse_ts(end_ts)
     if start is None or end is None:

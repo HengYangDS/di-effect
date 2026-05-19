@@ -6,9 +6,6 @@
 
 from datetime import datetime
 from datetime import timedelta
-from typing import List
-from typing import Tuple
-from typing import Type
 
 # ============================================================================
 # Tests
@@ -59,14 +56,14 @@ def test_infer_schedule_granularity_uses_croniter_when_available() -> None:
             self._current = base
             self._delta = delta
 
-        def get_next(self, _kind: Type[datetime]) -> datetime:
+        def get_next(self, _kind: type[datetime]) -> datetime:
             self._current = self._current + self._delta
             return self._current
 
     class _StubCroniterModule:
         def __init__(self, delta: timedelta) -> None:
             self._delta = delta
-            self.calls: List[Tuple[str, datetime]] = []
+            self.calls: list[tuple[str, datetime]] = []
 
         def croniter(self, schedule: str, base: datetime) -> _StubIterator:
             self.calls.append((schedule, base))

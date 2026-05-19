@@ -12,8 +12,6 @@ Boundary: CLI binding plus orchestration only; lane execution lives in sibling m
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -94,10 +92,10 @@ def command(  # noqa: PLR0913
         gitlab_local_emulation.DEFAULTS.dry_run,
         '--gitlab-dry-run',
     ),
-    act_extra_args: Optional[List[str]] = ACT_EXTRA_ARGS_OPTION,
-    gitlab_extra_args: Optional[List[str]] = GITLAB_EXTRA_ARGS_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    act_extra_args: list[str] | None = ACT_EXTRA_ARGS_OPTION,
+    gitlab_extra_args: list[str] | None = GITLAB_EXTRA_ARGS_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run CI emulators according to selected mode."""

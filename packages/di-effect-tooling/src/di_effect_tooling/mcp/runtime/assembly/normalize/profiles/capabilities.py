@@ -4,9 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Tuple
+from collections.abc import Mapping
 
 from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_tooling.mcp.runtime.assembly.constants import CAPABILITY_CARDINALITIES
@@ -18,10 +16,10 @@ from di_effect_tooling.mcp.runtime.configuration.schema.requirements import requ
 # ============================================================================
 
 
-def normalize_capabilities(value: object) -> Dict[str, Dict[str, object]]:
+def normalize_capabilities(value: object) -> dict[str, dict[str, object]]:
     """Normalize capability definitions."""
     payload = require_mapping(value, key='capabilities')
-    capabilities: Dict[str, Dict[str, object]] = {}
+    capabilities: dict[str, dict[str, object]] = {}
     for capability_name, raw_capability in payload.items():
         capability = require_non_empty_str(capability_name, key='capabilities').lower()
         if capability in capabilities:
@@ -52,7 +50,7 @@ def normalize_capabilities(value: object) -> Dict[str, Dict[str, object]]:
 
 
 def validate_capability_order(
-    capability_order: Tuple[str, ...], capabilities: Mapping[str, object]
+    capability_order: tuple[str, ...], capabilities: Mapping[str, object]
 ) -> None:
     """Validate that capability_order matches the capability set exactly."""
     capability_names = set(capabilities.keys())

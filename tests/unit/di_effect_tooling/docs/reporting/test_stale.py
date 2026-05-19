@@ -6,9 +6,6 @@
 
 from datetime import date
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Tuple
 
 from di_effect_tooling.docs.docos.reporting.stale import generate_stale_report
 from tests._json import write_json_mapping_file
@@ -21,9 +18,9 @@ from tests._toml import write_toml_mapping_text_file
 
 def _setup(
     tmp_path: Path,
-    entries: List[Dict[str, object]],
-    ownership: Dict[str, Dict[str, object]],
-) -> Tuple[Path, Path, Path]:
+    entries: list[dict[str, object]],
+    ownership: dict[str, dict[str, object]],
+) -> tuple[Path, Path, Path]:
     catalog_path = tmp_path / 'catalog.json'
     write_json_mapping_file(
         catalog_path,

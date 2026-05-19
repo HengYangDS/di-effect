@@ -6,8 +6,6 @@
 
 from collections import Counter
 from pathlib import Path
-from typing import Dict
-from typing import List
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_tooling.docs.docos.reporting.markdown import render_markdown_table
@@ -60,6 +58,6 @@ def generate_health_report(catalog_path: Path, manifest_path: Path, output_path:
 # ============================================================================
 
 
-def _zone_rows(entries: List[Dict[str, object]]) -> List[tuple]:
+def _zone_rows(entries: list[dict[str, object]]) -> list[tuple]:
     counts = Counter(str(entry.get('zone', 'unknown')) for entry in entries)
     return [(zone, counts[zone]) for zone in sorted(counts)]

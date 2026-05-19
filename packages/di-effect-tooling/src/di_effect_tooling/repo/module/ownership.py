@@ -9,11 +9,9 @@ Boundary: Pure filesystem and owned-path matching only; no policy parsing.
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Iterable
-from typing import Iterator
-from typing import Optional
-from typing import Set
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 
@@ -29,7 +27,7 @@ def owned_path_matches(rel_path: str, owned_path: str) -> bool:
     return rel_path == owned_path
 
 
-def best_module_scope_for_relpath(rel_path: str, scope_rows: Iterable[object]) -> Optional[object]:
+def best_module_scope_for_relpath(rel_path: str, scope_rows: Iterable[object]) -> object | None:
     """Return the best matching scope row for one repo-relative path."""
     best = None
     best_match_len = -1
@@ -46,7 +44,7 @@ def best_module_scope_for_relpath(rel_path: str, scope_rows: Iterable[object]) -
 
 def iter_scope_python_files(root: Path, scope_rows: Iterable[object]) -> Iterator[Path]:
     """Yield unique Python files owned by governed module scopes."""
-    seen: Set[str] = set()
+    seen: set[str] = set()
     for row in scope_rows:
         for owned_path in getattr(row, 'owned_paths', ()):
             rel = str(owned_path)

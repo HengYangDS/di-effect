@@ -9,10 +9,6 @@ Boundary: text-section inspection only; no schema loading, AST policy checks, or
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Optional
-from typing import Tuple
-
 from di_effect_tooling.repo.module_layout.rules.constants import DIVIDER_LINE
 
 # ============================================================================
@@ -20,31 +16,31 @@ from di_effect_tooling.repo.module_layout.rules.constants import DIVIDER_LINE
 # ============================================================================
 
 
-def divider_status(lines: List[str]) -> bool:
+def divider_status(lines: list[str]) -> bool:
     """Return whether one file uses section dividers."""
     return any(line.rstrip() == DIVIDER_LINE for line in lines)
 
 
-def skip_blank_lines(lines: List[str], idx: int) -> int:
+def skip_blank_lines(lines: list[str], idx: int) -> int:
     """Return the next non-blank line index."""
     while idx < len(lines) and lines[idx].strip() == '':
         idx += 1
     return idx
 
 
-def count_blank_before(lines: List[str], idx: int) -> Tuple[int, int]:
+def count_blank_before(lines: list[str], idx: int) -> tuple[int, int]:
     """Return adjacent blank count before one line index."""
     return _count_blank_in_direction(lines, idx, step=-1)
 
 
-def count_blank_after(lines: List[str], idx: int) -> Tuple[int, int]:
+def count_blank_after(lines: list[str], idx: int) -> tuple[int, int]:
     """Return adjacent blank count after one line index."""
     return _count_blank_in_direction(lines, idx, step=1)
 
 
-def extract_sections(lines: List[str]) -> List[Tuple[str, int, int]]:
+def extract_sections(lines: list[str]) -> list[tuple[str, int, int]]:
     """Return canonical section spans extracted from divider-marked text."""
-    sections: List[Tuple[str, int, int]] = []
+    sections: list[tuple[str, int, int]] = []
     idx = 0
     while idx < len(lines) - 2:
         if lines[idx].rstrip() != DIVIDER_LINE:
@@ -72,7 +68,7 @@ def normalize_section_name(
     name: str,
     *,
     context: str,
-    order: List[str],
+    order: list[str],
     aliases: dict,
 ) -> str:
     """Return one canonical section name for schema checks."""
@@ -84,7 +80,7 @@ def normalize_section_name(
     return normalized
 
 
-def section_bounds(lines: List[str], section_name: str) -> Tuple[Optional[int], Optional[int]]:
+def section_bounds(lines: list[str], section_name: str) -> tuple[int | None, int | None]:
     """Return content bounds for one named section."""
     for name, start, end in extract_sections(lines):
         if name == section_name:
@@ -97,7 +93,7 @@ def section_bounds(lines: List[str], section_name: str) -> Tuple[Optional[int], 
 # ============================================================================
 
 
-def _count_blank_in_direction(lines: List[str], idx: int, *, step: int) -> Tuple[int, int]:
+def _count_blank_in_direction(lines: list[str], idx: int, *, step: int) -> tuple[int, int]:
     count = 0
     cursor = idx + step
     while 0 <= cursor < len(lines) and lines[cursor].strip() == '':

@@ -9,8 +9,6 @@ Boundary: pure YAML parsing and payload validation only; no filesystem reads.
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Optional
 from typing import cast
 
 from .loading import bool_value
@@ -22,7 +20,7 @@ from .loading import str_value
 # ============================================================================
 
 
-def collect_hooks(content: str) -> Optional[dict]:
+def collect_hooks(content: str) -> dict | None:
     """Return pre-commit hook payloads keyed by hook id.
 
     Returns ``None`` when the YAML content cannot be parsed into a mapping.
@@ -87,7 +85,7 @@ def check_final_newline(issues: list, style_global: dict, hooks: dict) -> None:
 # ============================================================================
 
 
-def _args_list(value: object) -> Optional[List[str]]:
+def _args_list(value: object) -> list[str] | None:
     if value is None:
         return None
     if isinstance(value, list):
@@ -98,7 +96,7 @@ def _args_list(value: object) -> Optional[List[str]]:
     return None
 
 
-def _load_hook_payload(content: str) -> Optional[dict]:
+def _load_hook_payload(content: str) -> dict | None:
     try:
         import yaml
 
@@ -112,12 +110,12 @@ def _load_hook_payload(content: str) -> Optional[dict]:
     return None
 
 
-def _iter_hook_entries(payload: dict) -> List[dict]:
+def _iter_hook_entries(payload: dict) -> list[dict]:
     repos = payload.get('repos')
     if not isinstance(repos, list):
         return []
 
-    hooks: List[dict] = []
+    hooks: list[dict] = []
     for repo in repos:
         if not isinstance(repo, dict):
             continue
@@ -135,7 +133,7 @@ def _hook_id(payload: dict) -> str:
     return hook_id.strip()
 
 
-def _required_hook_args(issues: list, hooks: dict, hook_id: str) -> Optional[List[str]]:
+def _required_hook_args(issues: list, hooks: dict, hook_id: str) -> list[str] | None:
     args = _hook_args(hooks, hook_id)
     if args is not None:
         return args
@@ -143,7 +141,7 @@ def _required_hook_args(issues: list, hooks: dict, hook_id: str) -> Optional[Lis
     return None
 
 
-def _hook_args(hooks: dict, hook_id: str) -> Optional[List[str]]:
+def _hook_args(hooks: dict, hook_id: str) -> list[str] | None:
     payload = hooks.get(hook_id)
     if not isinstance(payload, dict):
         return None

@@ -9,9 +9,8 @@ Boundary: assumption JSON only; session lifecycle and location resolution stay e
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional
-from typing import Sequence
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_document
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
@@ -35,11 +34,11 @@ def load_assumptions(path: Path) -> list:
 
 
 def record_assumption(
-    evidence_dir: Optional[Path],
+    evidence_dir: Path | None,
     *,
     context: str,
     decision: str,
-    alternatives: Optional[Sequence[str]] = None,
+    alternatives: Sequence[str] | None = None,
     reason: str = '',
     revisit: bool = False,
 ) -> None:

@@ -9,9 +9,8 @@ Boundary: Pure in-memory row projection only; markdown/text rendering lives in s
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Sequence
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 from di_effect_tooling.repo.repo_ontology.model.authority import RepoAuthorityContract
 from di_effect_tooling.repo.repo_ontology.model.catalog import RepoAssetKind
@@ -26,7 +25,7 @@ from di_effect_tooling.repo.repo_ontology.surfaces import best_surface_for_path
 # ============================================================================
 
 
-def asset_kind_dict(entry: RepoAssetKind) -> Dict[str, object]:
+def asset_kind_dict(entry: RepoAssetKind) -> dict[str, object]:
     """Return JSON-ready asset-kind row."""
     return {
         'name': entry.name,
@@ -38,7 +37,7 @@ def asset_kind_dict(entry: RepoAssetKind) -> Dict[str, object]:
     }
 
 
-def relation_type_dict(entry: RepoRelationType) -> Dict[str, object]:
+def relation_type_dict(entry: RepoRelationType) -> dict[str, object]:
     """Return JSON-ready relation-type row."""
     return {'name': entry.name, 'description': entry.description}
 
@@ -47,7 +46,7 @@ def surface_dict(
     entry: RepoSurfaceRole,
     *,
     asset_kind_by_name: Mapping[str, RepoAssetKind],
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return JSON-ready surface-role row."""
     primary = asset_kind_by_name[entry.primary_asset_kind]
     return {
@@ -60,7 +59,7 @@ def surface_dict(
     }
 
 
-def surface_coverage_dict(entry: RepoSurfaceCoverage) -> Dict[str, object]:
+def surface_coverage_dict(entry: RepoSurfaceCoverage) -> dict[str, object]:
     """Return JSON-ready surface-coverage row."""
     return {
         'surface_path': entry.surface_path,
@@ -80,7 +79,7 @@ def projection_dict(
     entry: RepoProjectionContract,
     *,
     surfaces: Sequence[RepoSurfaceRole],
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return JSON-ready projection-contract row."""
     return {
         'name': entry.name,
@@ -98,7 +97,7 @@ def authority_dict(
     entry: RepoAuthorityContract,
     *,
     surfaces: Sequence[RepoSurfaceRole],
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return JSON-ready authority-contract row."""
     return {
         'name': entry.name,
@@ -124,7 +123,7 @@ def _projection_path_dict(
     path: str,
     *,
     surfaces: Sequence[RepoSurfaceRole],
-) -> Dict[str, object]:
+) -> dict[str, object]:
     surface = best_surface_for_path(path, surfaces)
     return {
         'path': path,

@@ -10,13 +10,8 @@ Boundary: Session wrapping, pooling, and script execution live in sibling module
 # ============================================================================
 
 import inspect
-from typing import Callable
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Tuple
-from typing import Union
+from collections.abc import Callable
+from collections.abc import Iterable
 
 from di_effect_adapters.database.dolphindb.config.connection.connect import connect_argument_items
 from di_effect_adapters.database.dolphindb.config.connection.endpoint import DdbEndpoint
@@ -31,7 +26,7 @@ from di_effect_adapters.integrations.registry import DEPENDENCY_DOLPHINDB
 # ============================================================================
 
 _DOLPHINDB = adapter_optional_dependency(DEPENDENCY_DOLPHINDB)
-_SESSION_KEYWORD_ALIASES: Dict[str, Tuple[str, ...]] = {
+_SESSION_KEYWORD_ALIASES: dict[str, tuple[str, ...]] = {
     'enableASYNC': ('enableASYN',),
 }
 
@@ -41,13 +36,13 @@ _SESSION_KEYWORD_ALIASES: Dict[str, Tuple[str, ...]] = {
 
 
 def create_dolphindb_session(
-    config: Union[DdbConnectionConfig, DdbEndpoint, str],
+    config: DdbConnectionConfig | DdbEndpoint | str,
     *,
-    module: Optional[object] = None,
-    session_factory: Optional[Callable[..., object]] = None,
-    connect: Optional[Callable[..., object]] = None,
-    user: Optional[str] = None,
-    password: Optional[str] = None,
+    module: object | None = None,
+    session_factory: Callable[..., object] | None = None,
+    connect: Callable[..., object] | None = None,
+    user: str | None = None,
+    password: str | None = None,
 ) -> object:
     """Create and connect a DolphinDB session."""
     resolved_module = module or _DOLPHINDB.require('create_dolphindb_session')
@@ -69,8 +64,8 @@ def _create_connected_session(
     config: DdbConnectionConfig,
     *,
     module: object,
-    session_factory: Optional[Callable[..., object]] = None,
-    connect: Optional[Callable[..., object]] = None,
+    session_factory: Callable[..., object] | None = None,
+    connect: Callable[..., object] | None = None,
 ) -> object:
     """Create and connect a DolphinDB session using the resolved config."""
     factory = session_factory or _resolve_session_factory(module)
@@ -90,7 +85,7 @@ def _resolve_session_factory(module: object) -> Callable[..., object]:
 
 def _instantiate_session(
     factory: Callable[..., object],
-    keyword_arguments: Iterable[Tuple[str, object]],
+    keyword_arguments: Iterable[tuple[str, object]],
 ) -> object:
     """Instantiate a session with DolphinDB `Session(...)` options when supported."""
     arguments = _prepare_keyword_arguments(
@@ -109,7 +104,7 @@ def _connect_session(
     session: object,
     config: DdbConnectionConfig,
     *,
-    connect: Optional[Callable[..., object]] = None,
+    connect: Callable[..., object] | None = None,
 ) -> None:
     """Connect a session using DolphinDB connect semantics when possible."""
     connector = connect or getattr(session, 'connect', None)
@@ -155,12 +150,12 @@ def _connect_session(
 def _connect_base_arguments(
     config: DdbConnectionConfig,
     host: str,
-    port: Optional[int],
-) -> Dict[str, object]:
+    port: int | None,
+) -> dict[str, object]:
     """Build identity arguments shared by connect keyword and positional calls."""
     if port is None:
         return {}
-    arguments: Dict[str, object] = {
+    arguments: dict[str, object] = {
         'host': host,
         'port': port,
     }
@@ -171,7 +166,7 @@ def _connect_base_arguments(
     return arguments
 
 
-def _normalize_collection_arguments(arguments: Dict[str, object]) -> None:
+def _normalize_collection_arguments(arguments: dict[str, object]) -> None:
     """Coerce collection-valued arguments to the shapes DolphinDB connect expects."""
     high_availability_sites = arguments.get('highAvailabilitySites')
     if isinstance(high_availability_sites, tuple):
@@ -183,12 +178,12 @@ def _connect_session_positionally(
     *,
     address: str,
     host: str,
-    port: Optional[int],
-    user: Optional[str],
-    password: Optional[str],
+    port: int | None,
+    user: str | None,
+    password: str | None,
 ) -> None:
     """Connect using compatibility positional fallbacks for stubs and alternate wrappers."""
-    attempts: List[Tuple[object, ...]] = []
+    attempts: list[tuple[object, ...]] = []
     if port is not None and user is not None and password is not None:
         attempts.append((host, port, user, password))
     if port is not None:
@@ -210,12 +205,12 @@ def _connect_session_positionally(
 
 def _prepare_keyword_arguments(
     handler: Callable[..., object],
-    kwargs: Dict[str, object],
+    kwargs: dict[str, object],
     *,
     label: str,
-    aliases: Optional[Dict[str, Tuple[str, ...]]] = None,
+    aliases: dict[str, tuple[str, ...]] | None = None,
     strict: bool,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Prepare keyword arguments against one callable signature."""
     if not kwargs:
         return {}
@@ -233,7 +228,7 @@ def _prepare_keyword_arguments(
     return resolved
 
 
-def _accepted_keyword_names(handler: Callable[..., object]) -> Optional[Tuple[str, ...]]:
+def _accepted_keyword_names(handler: Callable[..., object]) -> tuple[str, ...] | None:
     """Return accepted keyword names when a callable exposes a stable signature."""
     try:
         signature = inspect.signature(handler)
@@ -252,13 +247,13 @@ def _accepted_keyword_names(handler: Callable[..., object]) -> Optional[Tuple[st
 
 
 def _resolve_keyword_aliases(
-    kwargs: Dict[str, object],
-    accepted: Tuple[str, ...],
-    aliases: Dict[str, Tuple[str, ...]],
-) -> Dict[str, object]:
+    kwargs: dict[str, object],
+    accepted: tuple[str, ...],
+    aliases: dict[str, tuple[str, ...]],
+) -> dict[str, object]:
     """Rename keyword arguments onto accepted aliases when the runtime exposes them."""
     accepted_names = set(accepted)
-    resolved: Dict[str, object] = {}
+    resolved: dict[str, object] = {}
     for name, value in kwargs.items():
         if name in accepted_names:
             resolved[name] = value

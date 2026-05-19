@@ -10,9 +10,8 @@ Boundary: Does not manage registries or checkpoint persistence backends.
 # ============================================================================
 
 import hashlib
-from typing import Mapping
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 # ============================================================================
 # Public API
@@ -67,7 +66,7 @@ def validate_schema_checkpoint(
 # ============================================================================
 
 
-def _columns(data: object) -> Tuple[str, ...]:
+def _columns(data: object) -> tuple[str, ...]:
     """Return columns."""
     if isinstance(data, Mapping):
         return tuple(str(item) for item in data)

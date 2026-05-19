@@ -9,12 +9,9 @@ Boundary: host process inspection only; no repo policy, coordination, or mutatio
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
@@ -24,11 +21,17 @@ from di_effect_tooling.process.commands.results.access import command_stdout
 # Types and Constants
 # ============================================================================
 
-ProcessSnapshot = Sequence[Tuple[int, str]]
-_CommandRunner = Callable[..., object]
+ProcessSnapshot = Sequence[tuple[int, str]]
+
 _LSOF_MIN_LINE_COUNT = 2
 _LSOF_CWD_START_INDEX = 8
 _LSOF_MIN_FIELD_COUNT = _LSOF_CWD_START_INDEX + 1
+
+# ============================================================================
+# Definition Support
+# ============================================================================
+
+_CommandRunner = Callable[..., object]
 
 # ============================================================================
 # Public API
@@ -38,7 +41,7 @@ _LSOF_MIN_FIELD_COUNT = _LSOF_CWD_START_INDEX + 1
 def list_process_snapshot(
     *,
     command_runner: _CommandRunner = run_command,
-) -> List[Tuple[int, str]]:
+) -> list[tuple[int, str]]:
     """Return one normalized ``ps`` snapshot as ``(pid, command)`` tuples."""
     try:
         result = command_runner(['ps', 'ax', '-o', 'pid=,command='], capture_output=True)
@@ -46,7 +49,7 @@ def list_process_snapshot(
         return []
     if command_exit_code(result, default=0) != 0:
         return []
-    snapshot: List[Tuple[int, str]] = []
+    snapshot: list[tuple[int, str]] = []
     for raw_line in command_stdout(result).splitlines():
         line = raw_line.strip()
         if not line:
@@ -64,7 +67,7 @@ def resolve_process_cwd(
     pid: int,
     *,
     command_runner: _CommandRunner = run_command,
-) -> Optional[Path]:
+) -> Path | None:
     """Resolve the current working directory for one process id."""
     proc_cwd = Path('/proc') / str(pid) / 'cwd'
     if proc_cwd.exists():
@@ -97,7 +100,7 @@ def resolve_process_start_marker(
     pid: int,
     *,
     command_runner: _CommandRunner = run_command,
-) -> Optional[str]:
+) -> str | None:
     """Resolve one stable process start marker for PID reuse checks."""
     if pid <= 0:
         return None

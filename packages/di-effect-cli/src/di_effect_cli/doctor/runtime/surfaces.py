@@ -10,12 +10,9 @@ Boundary: surface lookup and command introspection only; no CLI execution.
 # ============================================================================
 
 import importlib
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 import di_effect_cli.doctor.runtime.command_support as script_introspection
 from di_effect_tooling.cli.runtime_support.config import resolve_env_prefix
@@ -37,7 +34,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.resolution.lookup imp
 # ============================================================================
 
 
-def resolve_surface_spec(surface: Optional[str]) -> CommandPlaneCommandSpec:
+def resolve_surface_spec(surface: str | None) -> CommandPlaneCommandSpec:
     """Resolve one canonical command-plane surface spec."""
     token = str(surface or '').strip()
     if not token:
@@ -66,7 +63,7 @@ def resolve_surface_config_stem(surface: str) -> str:
     return '-'.join(path_tokens) or 'config'
 
 
-def load_surface_command(surface: str, command_name: Optional[str]) -> object:
+def load_surface_command(surface: str, command_name: str | None) -> object:
     """Load one concrete Click command from a canonical command surface."""
     spec = resolve_surface_spec(surface)
     if spec.kind != COMMAND_PLANE_KIND_TYPER_APP:
@@ -79,9 +76,9 @@ def load_surface_command(surface: str, command_name: Optional[str]) -> object:
 def template_values_from_surface(
     surface: str,
     *,
-    command_name: Optional[str],
+    command_name: str | None,
     ignore_keys: Iterable[str],
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return template values for one canonical command surface."""
     command = load_surface_command(surface, command_name)
     return script_introspection.template_values_from_command(command, ignore_keys=ignore_keys)
@@ -90,9 +87,9 @@ def template_values_from_surface(
 def option_names_from_surface(
     surface: str,
     *,
-    command_name: Optional[str],
+    command_name: str | None,
     ignore_keys: Iterable[str],
-) -> List[str]:
+) -> list[str]:
     """Return option names for one canonical command surface."""
     command = load_surface_command(surface, command_name)
     return script_introspection.option_names_from_command(command, ignore_keys=ignore_keys)
@@ -109,7 +106,7 @@ def _load_module_attr(module: str, attr: str) -> object:
     return getattr(loaded, attr)
 
 
-def _resolve_surface_module_path(spec: CommandPlaneCommandSpec) -> Optional[Path]:
+def _resolve_surface_module_path(spec: CommandPlaneCommandSpec) -> Path | None:
     """Return the source file path for one command surface module."""
     module = importlib.import_module(spec.load_module or spec.module)
     module_file = getattr(module, '__file__', None)
@@ -122,7 +119,7 @@ def _resolve_surface_command(
     app: object,
     *,
     prefix: Sequence[str],
-    command_name: Optional[str],
+    command_name: str | None,
 ) -> object:
     """Resolve one concrete command after traversing the surface prefix."""
     command = get_typer_command(app)
@@ -146,7 +143,7 @@ def _select_child_command(command: object, token: str) -> object:
     return selected
 
 
-def _select_optional_child(command: object, command_name: Optional[str]) -> object:
+def _select_optional_child(command: object, command_name: str | None) -> object:
     """Resolve one optional subcommand selection after prefix traversal."""
     if command_name:
         return _select_child_command(command, command_name)

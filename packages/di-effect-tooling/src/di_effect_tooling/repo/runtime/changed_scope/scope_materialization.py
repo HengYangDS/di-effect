@@ -14,13 +14,9 @@ stay elsewhere.
 
 import os
 import subprocess
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
-from typing import Union
 
 import di_effect_tooling.process.control_plane_authority as control_plane_authority
 from di_effect_tooling.git.commands.changes import git_changed_files
@@ -57,12 +53,12 @@ def resolve_changed_scope_paths(
     root: Path,
     *,
     paths: Sequence[object] = (),
-    base: Optional[str] = None,
-    head: Optional[str] = None,
+    base: str | None = None,
+    head: str | None = None,
     working_tree_scope: bool = False,
     include_untracked: bool = False,
     merge_base: bool = False,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     """Resolve one canonical changed scope for governance-facts materialization."""
     normalized_paths = _filter_volatile_changed_scope_artifact_paths(normalize_paths(paths))
     if normalized_paths:
@@ -83,8 +79,8 @@ def resolve_changed_scope_paths(
 def load_bound_changed_scope_paths(
     root: Path,
     *,
-    env: Optional[Mapping[str, str]] = None,
-) -> Optional[Tuple[str, ...]]:
+    env: Mapping[str, str] | None = None,
+) -> tuple[str, ...] | None:
     """Load changed scope from a bound control-plane transport without git fallback."""
     scope = load_control_plane_changed_scope_paths(root, env=env)
     if scope is None:
@@ -95,8 +91,8 @@ def load_bound_changed_scope_paths(
 def require_frontloaded_changed_scope_paths(
     root: Path,
     *,
-    env: Optional[Mapping[str, str]] = None,
-) -> Tuple[str, ...]:
+    env: Mapping[str, str] | None = None,
+) -> tuple[str, ...]:
     """Load changed scope only from authoritative front-loaded governance facts."""
     return _filter_volatile_changed_scope_artifact_paths(
         normalize_paths(load_frontloaded_changed_scope_paths(root, env=env))
@@ -106,7 +102,7 @@ def require_frontloaded_changed_scope_paths(
 def resolve_explicit_governance_facts_changed_scope_paths(
     root: Path,
     manifest_path: str,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     """Resolve changed scope from one explicit governance-facts manifest."""
     try:
         changed_scope = load_bound_changed_scope_paths(
@@ -124,10 +120,10 @@ def resolve_explicit_governance_facts_changed_scope_paths(
 def resolve_effective_changed_scope_paths(
     root: Path,
     *,
-    env: Optional[Mapping[str, str]] = None,
+    env: Mapping[str, str] | None = None,
     include_untracked: bool = True,
     allow_working_tree_fallback: bool = True,
-) -> Optional[Tuple[str, ...]]:
+) -> tuple[str, ...] | None:
     """Resolve effective changed scope, preferring bound control-plane facts over git."""
     env_mapping = os.environ if env is None else env
     bound_scope = load_bound_changed_scope_paths(root, env=env_mapping)
@@ -152,14 +148,14 @@ def resolve_effective_changed_scope_paths(
 def materialize_changed_scope_governance_facts(
     root: Path,
     *,
-    output_path: Union[str, Path],
+    output_path: str | Path,
     paths: Sequence[object] = (),
-    base: Optional[str] = None,
-    head: Optional[str] = None,
+    base: str | None = None,
+    head: str | None = None,
     working_tree_scope: bool = False,
     include_untracked: bool = False,
     merge_base: bool = False,
-) -> Tuple[Dict[str, object], str]:
+) -> tuple[dict[str, object], str]:
     """Validate one changed scope and persist one canonical governance-facts manifest."""
     scope_paths = resolve_changed_scope_paths(
         root,
@@ -183,14 +179,14 @@ def materialize_changed_scope_governance_facts(
 # ============================================================================
 
 
-def _normalize_git_ref(value: Optional[str]) -> Optional[str]:
+def _normalize_git_ref(value: str | None) -> str | None:
     token = str(value or '').strip()
     if not token or token == _NULL_SHA:
         return None
     return token
 
 
-def _resolve_working_tree_scope(root: Path, *, include_untracked: bool) -> Tuple[str, ...]:
+def _resolve_working_tree_scope(root: Path, *, include_untracked: bool) -> tuple[str, ...]:
     scope = git_changed_files(
         root,
         base=None,
@@ -206,10 +202,10 @@ def _resolve_working_tree_scope(root: Path, *, include_untracked: bool) -> Tuple
 def _resolve_git_diff_scope(
     root: Path,
     *,
-    base: Optional[str],
+    base: str | None,
     head: str,
     merge_base: bool,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     resolved_base = base if base and git_ref_exists(root, base) else None
     if not git_ref_exists(root, head):
         message = f'failed to resolve changed-scope paths: head ref does not exist: {head}'
@@ -229,11 +225,11 @@ def _resolve_git_diff_scope(
     )
 
 
-def _filter_volatile_changed_scope_artifact_paths(paths: Sequence[str]) -> Tuple[str, ...]:
+def _filter_volatile_changed_scope_artifact_paths(paths: Sequence[str]) -> tuple[str, ...]:
     return tuple(path for path in paths if not is_volatile_changed_scope_artifact_path(path))
 
 
-def _between_refs_command(base: str, head: str) -> Tuple[str, ...]:
+def _between_refs_command(base: str, head: str) -> tuple[str, ...]:
     return (
         'git',
         'diff',
@@ -244,7 +240,7 @@ def _between_refs_command(base: str, head: str) -> Tuple[str, ...]:
     )
 
 
-def _merge_base_diff_command(base: str, head: str) -> Tuple[str, ...]:
+def _merge_base_diff_command(base: str, head: str) -> tuple[str, ...]:
     return (
         'git',
         'diff',
@@ -255,11 +251,11 @@ def _merge_base_diff_command(base: str, head: str) -> Tuple[str, ...]:
 
 
 def _diff_command(
-    resolved_base: Optional[str],
+    resolved_base: str | None,
     head: str,
     *,
     merge_base: bool,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     if resolved_base is None:
         return _root_diff_command(head)
     if merge_base:
@@ -267,7 +263,7 @@ def _diff_command(
     return _between_refs_command(resolved_base, head)
 
 
-def _root_diff_command(head: str) -> Tuple[str, ...]:
+def _root_diff_command(head: str) -> tuple[str, ...]:
     return (
         'git',
         'diff-tree',

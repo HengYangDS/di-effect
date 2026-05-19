@@ -9,8 +9,6 @@ Boundary: No orchestration or lifecycle management beyond session construction.
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 from di_effect_core.optional.core import require_callable
 from di_effect_core.optional.core import require_optional
 from di_effect_surface.transport.dependencies import transport_optional_dependency
@@ -31,7 +29,7 @@ def mcp_client_session(
     read_stream: object,
     write_stream: object,
     *,
-    mcp_module: Optional[object] = None,
+    mcp_module: object | None = None,
 ) -> object:
     """Create an MCP ``ClientSession`` from paired streams."""
     module = mcp_module or _ensure_mcp()

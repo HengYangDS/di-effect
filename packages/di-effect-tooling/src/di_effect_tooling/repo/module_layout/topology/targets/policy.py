@@ -9,8 +9,6 @@ Boundary: Private policy shaping only; no filesystem inspection or glob matching
 # Imports
 # ============================================================================
 
-from typing import Tuple
-
 from di_effect_tooling.repo.module_layout.policy_parsing import string_tuple
 
 # ============================================================================
@@ -18,7 +16,7 @@ from di_effect_tooling.repo.module_layout.policy_parsing import string_tuple
 # ============================================================================
 
 
-def _target_specs(policy: dict) -> Tuple[dict, ...]:
+def _target_specs(policy: dict) -> tuple[dict, ...]:
     raw = policy.get('targets')
     if not isinstance(raw, list):
         return ()
@@ -29,7 +27,7 @@ def _target_specs(policy: dict) -> Tuple[dict, ...]:
     return tuple(specs)
 
 
-def _path_exception_specs(policy: dict) -> Tuple[dict, ...]:
+def _path_exception_specs(policy: dict) -> tuple[dict, ...]:
     raw = policy.get('top_level_call_exceptions')
     if not isinstance(raw, list):
         return ()
@@ -40,5 +38,5 @@ def _path_exception_specs(policy: dict) -> Tuple[dict, ...]:
     return tuple(specs)
 
 
-def _spec_paths(spec: dict) -> Tuple[str, ...]:
+def _spec_paths(spec: dict) -> tuple[str, ...]:
     return string_tuple(spec.get('paths'))

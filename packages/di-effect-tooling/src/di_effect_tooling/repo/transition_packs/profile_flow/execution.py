@@ -9,9 +9,8 @@ Boundary: pure envelope construction only; no proof execution, provider executio
 # Imports
 # ============================================================================
 
-from typing import Iterable
-from typing import Mapping
-from typing import Tuple
+from collections.abc import Iterable
+from collections.abc import Mapping
 from typing import cast
 
 from di_effect_contracts.repo.transitions.runtime.context.providers import (
@@ -133,7 +132,7 @@ def build_transition_execution_envelope(
 # ============================================================================
 
 
-def _supported_effect_levels(pack: Mapping[str, object]) -> Tuple[str, ...]:
+def _supported_effect_levels(pack: Mapping[str, object]) -> tuple[str, ...]:
     levels = _tokens(pack.get('effect_levels'))
     if levels:
         return levels
@@ -146,8 +145,8 @@ def _blocked_reasons(
     pack: Mapping[str, object],
     effect_level: str,
     runtime_closure: str,
-    supported_levels: Tuple[str, ...],
-) -> Tuple[str, ...]:
+    supported_levels: tuple[str, ...],
+) -> tuple[str, ...]:
     reasons = []
     if not plan:
         reasons.append('transition plan is unavailable')
@@ -178,7 +177,7 @@ def _transaction_steps(
     effect_level: str,
     runtime_closure: str,
     blocked: bool,
-) -> Tuple[Mapping[str, object], ...]:
+) -> tuple[Mapping[str, object], ...]:
     if blocked:
         return (
             _step('resolve-plan', 'succeeded'),
@@ -341,7 +340,7 @@ def _mapping(value: object) -> Mapping[str, object]:
     return {}
 
 
-def _tokens(value: object) -> Tuple[str, ...]:
+def _tokens(value: object) -> tuple[str, ...]:
     if value in (None, ''):
         return ()
     if isinstance(value, (list, tuple)):

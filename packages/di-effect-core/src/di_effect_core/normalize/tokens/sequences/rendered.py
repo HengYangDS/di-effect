@@ -9,8 +9,6 @@ Boundary: rendered-value collection only.
 # Imports
 # ============================================================================
 
-from typing import List
-
 from di_effect_core.normalize.tokens.sequences._iteration import _iter_group_rendered_values
 
 # ============================================================================
@@ -18,14 +16,14 @@ from di_effect_core.normalize.tokens.sequences._iteration import _iter_group_ren
 # ============================================================================
 
 
-def rendered_values(values: object) -> List[str]:
+def rendered_values(values: object) -> list[str]:
     """Return exact rendered values from one scalar-or-sequence value."""
     return list(_iter_group_rendered_values(values))
 
 
-def unique_rendered_values(values: object) -> List[str]:
+def unique_rendered_values(values: object) -> list[str]:
     """Return unique exact rendered values from one scalar-or-sequence value."""
-    tokens: List[str] = []
+    tokens: list[str] = []
     seen = set()
     for token in _iter_group_rendered_values(values):
         if token in seen:

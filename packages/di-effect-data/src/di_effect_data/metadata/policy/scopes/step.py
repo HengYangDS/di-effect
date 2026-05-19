@@ -9,7 +9,7 @@ Boundary: Does not execute step logic or perform runtime IO.
 # Imports
 # ============================================================================
 
-from typing import Mapping
+from collections.abc import Mapping
 
 from di_effect_adapters.database.sql.keys import SQL_DIALECT
 from di_effect_adapters.database.sql.keys import SQL_MODE

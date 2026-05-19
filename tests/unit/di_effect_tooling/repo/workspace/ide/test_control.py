@@ -6,7 +6,6 @@
 
 import subprocess
 from pathlib import Path
-from typing import List
 
 import pytest
 
@@ -34,9 +33,9 @@ def _write_template(root: Path) -> None:
 
 def test_sync_template_refreshes_git_index_after_apply(tmp_path: Path) -> None:
     _write_template(tmp_path)
-    calls: List[List[str]] = []
+    calls: list[list[str]] = []
 
-    def _run_git(_root: Path, args: List[str]) -> subprocess.CompletedProcess:
+    def _run_git(_root: Path, args: list[str]) -> subprocess.CompletedProcess:
         calls.append(args)
         return subprocess.CompletedProcess(['git', *args], 1)
 
@@ -58,9 +57,9 @@ def test_sync_template_refreshes_git_index_after_apply(tmp_path: Path) -> None:
 
 def test_sync_template_check_does_not_refresh_git_index(tmp_path: Path) -> None:
     _write_template(tmp_path)
-    calls: List[List[str]] = []
+    calls: list[list[str]] = []
 
-    def _run_git(_root: Path, args: List[str]) -> subprocess.CompletedProcess:
+    def _run_git(_root: Path, args: list[str]) -> subprocess.CompletedProcess:
         calls.append(args)
         return subprocess.CompletedProcess(['git', *args], 0)
 
@@ -79,7 +78,7 @@ def test_sync_template_check_does_not_refresh_git_index(tmp_path: Path) -> None:
 def test_refresh_git_index_reports_unexpected_git_failure(
     tmp_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
-    def _run_git(_root: Path, args: List[str]) -> subprocess.CompletedProcess:
+    def _run_git(_root: Path, args: list[str]) -> subprocess.CompletedProcess:
         return subprocess.CompletedProcess(['git', *args], 128, stderr='not a repository')
 
     module._refresh_git_index(tmp_path, run_git_fn=_run_git)  # noqa: SLF001

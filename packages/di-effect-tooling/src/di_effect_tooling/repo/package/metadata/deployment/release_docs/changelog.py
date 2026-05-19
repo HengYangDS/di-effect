@@ -9,9 +9,6 @@ Boundary: changelog section extraction only; package-impact parsing and contract
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Optional
-
 from .config import CHANGELOG_RELEASE_HEADING_RE
 
 # ============================================================================
@@ -19,10 +16,10 @@ from .config import CHANGELOG_RELEASE_HEADING_RE
 # ============================================================================
 
 
-def extract_changelog_release_section(text: str, version: str) -> Optional[str]:
+def extract_changelog_release_section(text: str, version: str) -> str | None:
     """Return one changelog release section body for the requested version."""
     target_heading = f'## [{version}]'
-    current: List[str] = []
+    current: list[str] = []
     collecting = False
     for raw_line in text.splitlines():
         line = raw_line.strip()

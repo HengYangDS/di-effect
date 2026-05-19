@@ -10,7 +10,6 @@ Boundary: CLI parsing, report writing, and summary rendering only.
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -42,12 +41,12 @@ app = typer.Typer(
 @app.command()
 def run(
     ctx: typer.Context,
-    design_prep_root: Optional[str] = typer.Option(
+    design_prep_root: str | None = typer.Option(
         None,
         '--design-prep-root',
         help='Explicit design-prep worktree root override.',
     ),
-    resolution_policy_path: Optional[str] = typer.Option(
+    resolution_policy_path: str | None = typer.Option(
         None,
         '--resolution-policy-path',
         help='Explicit design-prep resolutions policy path.',
@@ -62,8 +61,8 @@ def run(
         '--max-paths-per-pack',
         help='Maximum path preview count per pack; negative keeps all paths.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Build a bounded deferred design-prep pack ledger."""

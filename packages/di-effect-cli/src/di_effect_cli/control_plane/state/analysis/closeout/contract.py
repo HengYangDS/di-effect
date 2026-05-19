@@ -10,10 +10,6 @@ Boundary: pure in-memory derivation only; no control-plane mutation or filesyste
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 from typing import cast
 
 from di_effect_cli.control_plane.state.analysis.closeout.state import continuity_handoff_ready
@@ -95,9 +91,9 @@ _KERNEL_CONVERGENCE_CLOSEOUT_SPEC_REFS = (
 
 def resolve_transition_capsule_closeout_contract(
     *,
-    task: Optional[Dict[str, object]] = None,
-    transition_capsule: Optional[Dict[str, object]] = None,
-) -> Dict[str, object]:
+    task: dict[str, object] | None = None,
+    transition_capsule: dict[str, object] | None = None,
+) -> dict[str, object]:
     """Return one transition capsule with canonical closeout-contract defaults applied."""
     resolved_task = task if isinstance(task, dict) else {}
     resolved_capsule = resolve_transition_capsule_snapshot(transition_capsule or {})
@@ -133,11 +129,11 @@ def resolve_transition_capsule_closeout_contract(
 
 
 def resolve_transition_start_contract(
-    transition_capsule: Optional[Dict[str, object]],
-) -> Dict[str, object]:
+    transition_capsule: dict[str, object] | None,
+) -> dict[str, object]:
     """Return one canonical task start contract from one transition-like payload."""
     payload = resolve_transition_capsule_closeout_contract(transition_capsule=transition_capsule)
-    contract: Dict[str, object] = {
+    contract: dict[str, object] = {
         field: text_token(payload.get(field)) for field in _TASK_START_TEXT_FIELDS
     }
     contract['file_manifest'] = text_tokens(payload.get('file_manifest'))
@@ -152,11 +148,11 @@ def resolve_transition_start_contract(
 
 def resolve_task_continuity_closeout_contract(
     *,
-    task: Optional[Dict[str, object]] = None,
-    execution: Optional[Dict[str, object]] = None,
-    root: Optional[Path] = None,
-    handoffs_dir: Optional[Path] = None,
-) -> Dict[str, object]:
+    task: dict[str, object] | None = None,
+    execution: dict[str, object] | None = None,
+    root: Path | None = None,
+    handoffs_dir: Path | None = None,
+) -> dict[str, object]:
     """Return one canonical continuity closeout contract with handoff facts."""
     resolved_task = task if isinstance(task, dict) else {}
     resolved_execution = execution if isinstance(execution, dict) else {}
@@ -184,12 +180,12 @@ def resolve_task_continuity_closeout_contract(
 
 def resolve_task_start_contract(
     *,
-    task: Optional[Dict[str, object]] = None,
-    transition_capsule: Optional[Dict[str, object]] = None,
-    execution: Optional[Dict[str, object]] = None,
-    root: Optional[Path] = None,
-    handoffs_dir: Optional[Path] = None,
-) -> Dict[str, object]:
+    task: dict[str, object] | None = None,
+    transition_capsule: dict[str, object] | None = None,
+    execution: dict[str, object] | None = None,
+    root: Path | None = None,
+    handoffs_dir: Path | None = None,
+) -> dict[str, object]:
     """Return one derived task start contract with readiness and gap state."""
     resolved_task = dict(task) if isinstance(task, dict) else {}
     if (
@@ -206,18 +202,18 @@ def resolve_task_start_contract(
     )
     closeout_contract = continuity.get('closeout_contract')
     return resolve_transition_start_contract(
-        cast(Dict[str, object], closeout_contract) if isinstance(closeout_contract, dict) else None
+        cast(dict[str, object], closeout_contract) if isinstance(closeout_contract, dict) else None
     )
 
 
 def task_start_contract_gaps(
     *,
-    task: Optional[Dict[str, object]] = None,
-    transition_capsule: Optional[Dict[str, object]] = None,
-    execution: Optional[Dict[str, object]] = None,
-    root: Optional[Path] = None,
-    handoffs_dir: Optional[Path] = None,
-) -> List[str]:
+    task: dict[str, object] | None = None,
+    transition_capsule: dict[str, object] | None = None,
+    execution: dict[str, object] | None = None,
+    root: Path | None = None,
+    handoffs_dir: Path | None = None,
+) -> list[str]:
     """Return missing start-contract fields for one task."""
     contract = resolve_task_start_contract(
         task=task,
@@ -231,11 +227,11 @@ def task_start_contract_gaps(
 
 def task_start_contract_ready(
     *,
-    task: Optional[Dict[str, object]] = None,
-    transition_capsule: Optional[Dict[str, object]] = None,
-    execution: Optional[Dict[str, object]] = None,
-    root: Optional[Path] = None,
-    handoffs_dir: Optional[Path] = None,
+    task: dict[str, object] | None = None,
+    transition_capsule: dict[str, object] | None = None,
+    execution: dict[str, object] | None = None,
+    root: Path | None = None,
+    handoffs_dir: Path | None = None,
 ) -> bool:
     """Return whether one task carries a complete start contract."""
     return not task_start_contract_gaps(
@@ -253,12 +249,12 @@ def task_start_contract_ready(
 
 
 def _required_field_gaps(
-    payload: Dict[str, object],
+    payload: dict[str, object],
     *,
-    text_fields: Tuple[str, ...],
-    list_fields: Tuple[str, ...],
-) -> List[str]:
-    gaps: List[str] = []
+    text_fields: tuple[str, ...],
+    list_fields: tuple[str, ...],
+) -> list[str]:
+    gaps: list[str] = []
     for field in text_fields:
         if text_token(payload.get(field)):
             continue
@@ -270,7 +266,7 @@ def _required_field_gaps(
     return gaps
 
 
-def _resolved_task_branch(task: Dict[str, object], transition_capsule: Dict[str, object]) -> str:
+def _resolved_task_branch(task: dict[str, object], transition_capsule: dict[str, object]) -> str:
     candidates = (
         task.get('task_branch'),
         transition_capsule.get('task_branch'),
@@ -289,7 +285,7 @@ def _default_rollback_boundary(task_branch: str) -> str:
     return f'branch:{branch}' if branch else ''
 
 
-def _default_closeout_commands(task_branch: str) -> List[str]:
+def _default_closeout_commands(task_branch: str) -> list[str]:
     branch = text_token(task_branch)
     if not branch:
         return []
@@ -298,8 +294,8 @@ def _default_closeout_commands(task_branch: str) -> List[str]:
 
 
 def _apply_transition_identity_defaults(
-    payload: Dict[str, object],
-    task: Dict[str, object],
+    payload: dict[str, object],
+    task: dict[str, object],
 ) -> None:
     owner_surface = text_token(payload.get('owner_surface')) or _single_transition_token(
         task,
@@ -316,7 +312,7 @@ def _apply_transition_identity_defaults(
 
 
 def _apply_transition_branch_defaults(
-    payload: Dict[str, object],
+    payload: dict[str, object],
     *,
     task_branch: str,
 ) -> None:
@@ -335,8 +331,8 @@ def _apply_transition_branch_defaults(
 
 
 def _apply_file_manifest_defaults(
-    payload: Dict[str, object],
-    task: Dict[str, object],
+    payload: dict[str, object],
+    task: dict[str, object],
 ) -> None:
     file_manifest = text_tokens(payload.get('file_manifest')) or collect_text_tokens(
         task.get('files'),
@@ -348,10 +344,10 @@ def _apply_file_manifest_defaults(
 
 def _resolve_transition_commands(
     *,
-    task: Dict[str, object],
-    transition_capsule: Dict[str, object],
+    task: dict[str, object],
+    transition_capsule: dict[str, object],
     next_action: str,
-) -> Tuple[List[str], List[str]]:
+) -> tuple[list[str], list[str]]:
     recovery_commands = text_tokens(transition_capsule.get('recovery_commands'))
     if not recovery_commands and next_action:
         recovery_commands = [next_action]
@@ -372,8 +368,8 @@ def _resolve_transition_commands(
 
 
 def _apply_spec_ref_defaults(
-    payload: Dict[str, object],
-    task: Dict[str, object],
+    payload: dict[str, object],
+    task: dict[str, object],
 ) -> None:
     spec_refs = text_tokens(payload.get('spec_refs')) or text_tokens(task.get('context_refs'))
     if spec_refs:
@@ -381,8 +377,8 @@ def _apply_spec_ref_defaults(
 
 
 def _apply_done_kernel_convergence_closeout_defaults(
-    payload: Dict[str, object],
-    task: Dict[str, object],
+    payload: dict[str, object],
+    task: dict[str, object],
     *,
     task_branch: str,
 ) -> None:
@@ -403,7 +399,7 @@ def _apply_done_kernel_convergence_closeout_defaults(
 
 def _is_done_kernel_convergence_task(
     *,
-    task: Dict[str, object],
+    task: dict[str, object],
     task_branch: str,
 ) -> bool:
     return (
@@ -412,12 +408,12 @@ def _is_done_kernel_convergence_task(
     )
 
 
-def _single_transition_token(task: Dict[str, object], *, field: str) -> str:
+def _single_transition_token(task: dict[str, object], *, field: str) -> str:
     tokens = _transition_tokens(task, field=field)
     return tokens[0] if len(tokens) == 1 else ''
 
 
-def _transition_tokens(task: Dict[str, object], *, field: str) -> List[str]:
+def _transition_tokens(task: dict[str, object], *, field: str) -> list[str]:
     rows = task.get('transitions')
     if not isinstance(rows, list):
         return []
@@ -426,7 +422,7 @@ def _transition_tokens(task: Dict[str, object], *, field: str) -> List[str]:
     for row in rows:
         if not isinstance(row, dict):
             continue
-        row_payload = cast(Dict[str, object], row)
+        row_payload = cast(dict[str, object], row)
         for token in text_tokens(row_payload.get(field)):
             if token in seen:
                 continue
@@ -437,11 +433,11 @@ def _transition_tokens(task: Dict[str, object], *, field: str) -> List[str]:
 
 def _resolved_task_continuity_sources(
     *,
-    task: Dict[str, object],
-    execution: Optional[Dict[str, object]],
-    root: Optional[Path],
-    handoffs_dir: Optional[Path],
-) -> Tuple[Dict[str, object], str]:
+    task: dict[str, object],
+    execution: dict[str, object] | None,
+    root: Path | None,
+    handoffs_dir: Path | None,
+) -> tuple[dict[str, object], str]:
     resolved_execution = execution if isinstance(execution, dict) else {}
     if root is not None:
         continuity = resolve_task_continuity_snapshot(
@@ -471,10 +467,10 @@ def _resolved_task_continuity_sources(
 
 def _kernel_convergence_defaults_needed(
     *,
-    task: Dict[str, object],
-    transition_capsule: Dict[str, object],
-    proof_commands: List[str],
-    recovery_commands: List[str],
+    task: dict[str, object],
+    transition_capsule: dict[str, object],
+    proof_commands: list[str],
+    recovery_commands: list[str],
     next_action: str,
 ) -> bool:
     if not _is_kernel_convergence_context(task=task, transition_capsule=transition_capsule):
@@ -490,8 +486,8 @@ def _kernel_convergence_defaults_needed(
 
 def _is_kernel_convergence_context(
     *,
-    task: Dict[str, object],
-    transition_capsule: Dict[str, object],
+    task: dict[str, object],
+    transition_capsule: dict[str, object],
 ) -> bool:
     values = [
         task.get('id'),
@@ -515,14 +511,14 @@ def _is_kernel_convergence_context(
     return False
 
 
-def _commands_mirror_next_action(commands: List[str], next_action: str) -> bool:
+def _commands_mirror_next_action(commands: list[str], next_action: str) -> bool:
     action = text_token(next_action)
     if not action or len(commands) != 1:
         return False
     return text_token(commands[0]) == action
 
 
-def _commands_look_executable(commands: List[str]) -> bool:
+def _commands_look_executable(commands: list[str]) -> bool:
     if not commands:
         return False
     return all(_looks_like_command(command) for command in commands)

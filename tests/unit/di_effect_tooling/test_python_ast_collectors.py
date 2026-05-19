@@ -6,9 +6,6 @@
 
 import ast
 from pathlib import Path
-from typing import List
-from typing import Set
-from typing import Tuple
 
 from di_effect_tooling.repo.python_ast.collectors import bind_governed_issue_collector
 from di_effect_tooling.repo.python_ast.collectors import collect_boundary_parse_issues
@@ -65,16 +62,16 @@ def test_collect_governed_python_issues_filters_allowlisted_and_extensionless_pa
 
 
 def test_bind_governed_issue_collector_prebinds_scan_arguments(tmp_path: Path) -> None:
-    captured: List[Tuple[Path, Tuple[Path, ...], Tuple[Path, ...], Tuple[Path, ...], str]] = []
+    captured: list[tuple[Path, tuple[Path, ...], tuple[Path, ...], tuple[Path, ...], str]] = []
 
     def _collector(
         root: Path,
         *,
-        rel_roots: Tuple[Path, ...],
-        include_extensionless_roots: Tuple[Path, ...],
-        allowed_paths: Tuple[Path, ...],
+        rel_roots: tuple[Path, ...],
+        include_extensionless_roots: tuple[Path, ...],
+        allowed_paths: tuple[Path, ...],
         marker: str,
-    ) -> List[str]:
+    ) -> list[str]:
         captured.append(
             (
                 root,
@@ -111,11 +108,11 @@ def test_collect_visitor_issues_builds_one_visitor_per_governed_module(tmp_path:
     _write_python_file(tmp_path, ALLOWED_COMMAND.as_posix(), 'value = 2\n')
     _write_python_file(tmp_path, PRE_PUSH_ENTRYPOINT_TEXT, '#!/usr/bin/env python\nvalue = 3\n')
 
-    built: List[str] = []
+    built: list[str] = []
 
     class _EchoVisitor:
         def __init__(self, rel_path: str) -> None:
-            self.issues: List[str] = []
+            self.issues: list[str] = []
             self._rel_path = rel_path
 
         def visit(self, _node: ast.AST) -> None:
@@ -150,9 +147,9 @@ def test_collect_pattern_rule_issues_builds_one_rule_set_per_governed_module(
         '#!/usr/bin/env python\nfrom pkg.loader import load_toml_file\n',
     )
 
-    built: List[str] = []
+    built: list[str] = []
 
-    def _rule_builder(module: object) -> Tuple[ImportFromIssueRule, ...]:
+    def _rule_builder(module: object) -> tuple[ImportFromIssueRule, ...]:
         built.append(module.rel_path_text)
         return (
             ImportFromIssueRule(
@@ -193,17 +190,17 @@ def test_collect_boundary_parse_issues_tracks_tainted_boundary_reads(tmp_path: P
         + '\n',
     )
 
-    def _module_aliases(_tree: ast.AST) -> Set[str]:
+    def _module_aliases(_tree: ast.AST) -> set[str]:
         return {'json'}
 
-    def _function_aliases(_tree: ast.AST) -> Set[str]:
+    def _function_aliases(_tree: ast.AST) -> set[str]:
         return set()
 
     def _call_matcher(
         node: ast.AST,
         *,
-        module_aliases: Set[str],
-        function_aliases: Set[str],
+        module_aliases: set[str],
+        function_aliases: set[str],
     ) -> bool:
         if not isinstance(node, ast.Call):
             return False
@@ -216,7 +213,7 @@ def test_collect_boundary_parse_issues_tracks_tainted_boundary_reads(tmp_path: P
             and node.func.attr == 'loads'
         )
 
-    def _source_matcher(node: ast.AST, *, tainted_names: Set[str]) -> bool:
+    def _source_matcher(node: ast.AST, *, tainted_names: set[str]) -> bool:
         if isinstance(node, ast.Name):
             return node.id in tainted_names
         return (

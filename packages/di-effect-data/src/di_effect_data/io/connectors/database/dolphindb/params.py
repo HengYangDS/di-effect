@@ -9,8 +9,8 @@ Boundary: No client execution, script dispatch, or generic metadata coercion.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import MutableMapping
+from collections.abc import Mapping
+from collections.abc import MutableMapping
 
 from di_effect_data.metadata.keys.database import DDB_DATABASE
 from di_effect_data.metadata.keys.database import DDB_PLUGIN_NAME

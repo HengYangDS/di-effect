@@ -9,13 +9,8 @@ Boundary: package metadata scanning and report emission only; dependency invento
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Set
-from typing import Tuple
 
 from di_effect_stdlib.packaging.requirements import parse_requirement_name
 from di_effect_tooling.cli.metadata.package import PACKAGE_METADATA_ERROR_EXIT_CODE
@@ -39,9 +34,9 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 # ============================================================================
 
 CHECK_TITLE = 'Dependency consistency'
-Entry = Tuple[str, str]
-MarkerSet = Set[Optional[str]]
-GroupMarkerUsage = Dict[str, Dict[str, Dict[str, MarkerSet]]]
+Entry = tuple[str, str]
+MarkerSet = set[str | None]
+GroupMarkerUsage = dict[str, dict[str, dict[str, MarkerSet]]]
 app, run, _run_app = build_prepared_command_entrypoint(
     app_help='Check dependency version consistency across tracked package metadata.',
     runner_attr='_run_dependency_consistency_check',
@@ -58,17 +53,17 @@ def _run_dependency_consistency_check(_args: object) -> int:
 
 
 class _RequirementState:
-    def __init__(self, *, internal: Set[str]) -> None:
+    def __init__(self, *, internal: set[str]) -> None:
         """Initialize state with internal package names."""
         self.internal = internal
-        self.seen: Dict[Tuple[str, Optional[str]], Dict[str, List[Entry]]] = {}
-        self.marker_usage: Dict[str, Dict[str, MarkerSet]] = {}
+        self.seen: dict[tuple[str, str | None], dict[str, list[Entry]]] = {}
+        self.marker_usage: dict[str, dict[str, MarkerSet]] = {}
         self.group_marker_usage: GroupMarkerUsage = {}
-        self.invalid_requirements: List[str] = []
-        self.missing_min_versions: List[str] = []
+        self.invalid_requirements: list[str] = []
+        self.missing_min_versions: list[str] = []
 
 
-def _iter_requirements(package: PackageRecord) -> Iterable[Tuple[str, str]]:
+def _iter_requirements(package: PackageRecord) -> Iterable[tuple[str, str]]:
     for dependency in extract_package_dependencies(package):
         yield dependency, 'dependencies'
     for extra_name, dependencies in extract_package_optional_dependencies(package).items():
@@ -76,7 +71,7 @@ def _iter_requirements(package: PackageRecord) -> Iterable[Tuple[str, str]]:
             yield dependency, f'extra:{extra_name}'
 
 
-def _parse_requirement(requirement: str) -> Tuple[Optional[str], Optional[str], str]:
+def _parse_requirement(requirement: str) -> tuple[str | None, str | None, str]:
     base, sep, marker = requirement.partition(';')
     base = base.strip()
     marker = ' '.join(marker.split()) if sep else None
@@ -137,13 +132,13 @@ def _process_requirement(
 
 def _collect_dependency_state(
     root: Path,
-) -> Tuple[
+) -> tuple[
     int,
-    Dict[Tuple[str, Optional[str]], Dict[str, List[Entry]]],
-    Dict[str, Dict[str, MarkerSet]],
+    dict[tuple[str, str | None], dict[str, list[Entry]]],
+    dict[str, dict[str, MarkerSet]],
     GroupMarkerUsage,
-    List[str],
-    List[str],
+    list[str],
+    list[str],
 ]:
     package_records = collect_package_records_or_raise(root=root)
     state = _RequirementState(internal=collect_internal_package_names(package_records))
@@ -168,8 +163,8 @@ def _collect_dependency_state(
 
 
 def _render_conflict_bullets(
-    conflicts: Dict[Tuple[str, Optional[str]], Dict[str, List[Entry]]],
-) -> List[str]:
+    conflicts: dict[tuple[str, str | None], dict[str, list[Entry]]],
+) -> list[str]:
     bullets = []
     for (name, marker), specs in sorted(conflicts.items()):
         lines = [f'{name} ({marker if marker else "no marker"})']
@@ -183,9 +178,9 @@ def _render_conflict_bullets(
 
 
 def _find_marker_mismatches(
-    marker_usage: Dict[str, Dict[str, MarkerSet]],
-) -> Dict[str, Dict[str, MarkerSet]]:
-    mismatches: Dict[str, Dict[str, MarkerSet]] = {}
+    marker_usage: dict[str, dict[str, MarkerSet]],
+) -> dict[str, dict[str, MarkerSet]]:
+    mismatches: dict[str, dict[str, MarkerSet]] = {}
     for name, usage in marker_usage.items():
         if len(usage) <= 1:
             continue
@@ -195,7 +190,7 @@ def _find_marker_mismatches(
     return mismatches
 
 
-def _render_marker_mismatch_bullets(mismatches: Dict[str, Dict[str, MarkerSet]]) -> List[str]:
+def _render_marker_mismatch_bullets(mismatches: dict[str, dict[str, MarkerSet]]) -> list[str]:
     bullets = []
     for name, usage in sorted(mismatches.items()):
         lines = [name]
@@ -221,7 +216,7 @@ def _find_group_marker_mismatches(group_usage: GroupMarkerUsage) -> GroupMarkerU
     return mismatches
 
 
-def _render_group_marker_mismatch_bullets(mismatches: GroupMarkerUsage) -> List[str]:
+def _render_group_marker_mismatch_bullets(mismatches: GroupMarkerUsage) -> list[str]:
     bullets = []
     for name, packages in sorted(mismatches.items()):
         lines = [name]
@@ -240,12 +235,12 @@ def _render_group_marker_mismatch_bullets(mismatches: GroupMarkerUsage) -> List[
 def _failure_report_sections(
     *,
     package_count: int,
-    conflicts: Dict[Tuple[str, Optional[str]], Dict[str, List[Entry]]],
-    marker_mismatches: Dict[str, Dict[str, MarkerSet]],
+    conflicts: dict[tuple[str, str | None], dict[str, list[Entry]]],
+    marker_mismatches: dict[str, dict[str, MarkerSet]],
     group_marker_mismatches: GroupMarkerUsage,
-    invalid_requirements: List[str],
-    missing_min_versions: List[str],
-) -> List[dict]:
+    invalid_requirements: list[str],
+    missing_min_versions: list[str],
+) -> list[dict]:
     issue_total = (
         len(conflicts)
         + len(marker_mismatches)

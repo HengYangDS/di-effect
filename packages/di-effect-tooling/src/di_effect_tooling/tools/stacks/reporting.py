@@ -9,9 +9,8 @@ Boundary: report-section composition only; CLI binding and process execution sta
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Sequence
 
 from di_effect_tooling.cli.reporting.presentation import section_payload
 from di_effect_tooling.repo.env.resolution import resolve_tools_env_cli_file
@@ -38,7 +37,7 @@ def build_stack_list_report_sections(
     area_filter: str,
     tier_filter: str,
     enabled_only: bool,
-) -> List[dict]:
+) -> list[dict]:
     """Build structured tool-stack list report sections."""
     sections = [
         section_payload(
@@ -71,7 +70,7 @@ def build_stack_list_report_sections(
 def build_stack_detail_report_sections(
     entry: ToolStackRegistryEntry,
     root: Path,
-) -> List[dict]:
+) -> list[dict]:
     """Build structured detail output for one tracked tool stack."""
     return _stack_detail_report_sections(
         entry,
@@ -104,7 +103,7 @@ def _stack_detail_report_sections(
     entry: ToolStackRegistryEntry,
     surface: ToolStackRuntimeSurface,
     root: Path,
-) -> List[dict]:
+) -> list[dict]:
     env_file = resolve_tools_env_cli_file(root, None)
     sections = [
         section_payload(

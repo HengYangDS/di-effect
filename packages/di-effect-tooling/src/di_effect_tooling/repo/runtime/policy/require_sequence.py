@@ -10,8 +10,6 @@ Boundary: sequence validation only; scalar validation lives in sibling modules.
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
-from typing import Tuple
 
 from .paths import normalize_rel_path
 from .require_scalar import require_string
@@ -24,12 +22,12 @@ from .require_scalar import require_string
 def require_string_tuple(
     raw: object,
     *,
-    field: Optional[str] = None,
-    label: Optional[str] = None,
+    field: str | None = None,
+    label: str | None = None,
     normalize_paths: bool = False,
     lower: bool = False,
     dedupe: bool = False,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     """Return one normalized tuple of strings from a TOML list field."""
     field_name = _field_name(field=field, label=label)
     strict_items = label is not None and field is None
@@ -54,9 +52,7 @@ def require_string_tuple(
     return tuple(values)
 
 
-def require_rel_path(
-    raw: object, *, field: Optional[str] = None, label: Optional[str] = None
-) -> Path:
+def require_rel_path(raw: object, *, field: str | None = None, label: str | None = None) -> Path:
     """Return one required repo-relative path field."""
     field_name = _field_name(field=field, label=label)
     token = require_string(raw, field=field_name, normalize_path=True).strip('/')
@@ -68,9 +64,9 @@ def require_rel_path(
 def require_rel_path_tuple(
     raw: object,
     *,
-    field: Optional[str] = None,
-    label: Optional[str] = None,
-) -> Tuple[Path, ...]:
+    field: str | None = None,
+    label: str | None = None,
+) -> tuple[Path, ...]:
     """Return one tuple of required repo-relative path fields."""
     field_name = _field_name(field=field, label=label)
     if not isinstance(raw, list):
@@ -81,8 +77,8 @@ def require_rel_path_tuple(
 def require_guidance_hint(
     raw: object,
     *,
-    field: Optional[str] = None,
-    label: Optional[str] = None,
+    field: str | None = None,
+    label: str | None = None,
 ) -> str:
     """Return a semicolon-joined guidance hint from one string list field."""
     return '; '.join(require_string_tuple(raw, field=field, label=label))
@@ -93,7 +89,7 @@ def require_guidance_hint(
 # ============================================================================
 
 
-def _field_name(*, field: Optional[str], label: Optional[str]) -> str:
+def _field_name(*, field: str | None, label: str | None) -> str:
     value = str(field or label or '').strip()
     if not value:
         raise ValueError('field must be non-empty')

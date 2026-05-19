@@ -11,10 +11,6 @@ Boundary: package source scanning and report emission only; optional-dependency 
 
 import ast
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Set
-from typing import Tuple
 
 import di_effect_core.optional.catalog as optional_catalog
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
@@ -69,8 +65,8 @@ app = typer.Typer(
 def run(
     ctx: typer.Context,
     verbose: bool = typer.Option(False, '--verbose', help='Emit blank lines between packages.'),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Validate optional() usage against package optional-dependencies."""
@@ -85,8 +81,8 @@ def run(
 # ============================================================================
 
 
-def _extract_optional_dependencies(package: PackageRecord) -> Set[str]:
-    names: Set[str] = set()
+def _extract_optional_dependencies(package: PackageRecord) -> set[str]:
+    names: set[str] = set()
     for dependencies in extract_package_optional_dependencies(package).values():
         for dependency in dependencies:
             if _is_self_extra(dependency, package.name):
@@ -97,8 +93,8 @@ def _extract_optional_dependencies(package: PackageRecord) -> Set[str]:
     return names
 
 
-def _scan_optional_usage(src_dir: Path) -> Set[str]:
-    names: Set[str] = set()
+def _scan_optional_usage(src_dir: Path) -> set[str]:
+    names: set[str] = set()
     for path in iter_repo_paths_by_suffix(src_dir, suffixes=['.py']):
         text = read_text(path, encoding='utf-8', errors='ignore')
         names.update(_scan_optional_usage_text(text, filename=path.as_posix()))
@@ -106,14 +102,14 @@ def _scan_optional_usage(src_dir: Path) -> Set[str]:
     return names
 
 
-def _scan_optional_usage_text(text: str, *, filename: str) -> Set[str]:
+def _scan_optional_usage_text(text: str, *, filename: str) -> set[str]:
     if not _may_need_optional_usage_scan(text):
         return set()
     try:
         tree = ast.parse(text, filename=filename)
     except SyntaxError:
         return set()
-    names: Set[str] = set()
+    names: set[str] = set()
     for node in ast.walk(tree):
         dependency_name = _optional_dependency_name(node)
         if dependency_name:
@@ -121,7 +117,7 @@ def _scan_optional_usage_text(text: str, *, filename: str) -> Set[str]:
     return names
 
 
-def _scan_registry_backed_optional_usage(src_dir: Path) -> Set[str]:
+def _scan_registry_backed_optional_usage(src_dir: Path) -> set[str]:
     if not (
         _has_registry_backed_optional_helper(src_dir)
         or _has_optional_dependency_probe_helper(src_dir)
@@ -180,8 +176,8 @@ def _has_optional_dependency_probe_helper_text(text: str) -> bool:
     ) and '.package' in text
 
 
-def _scan_provider_package_distributions(src_dir: Path) -> Set[str]:
-    names: Set[str] = set()
+def _scan_provider_package_distributions(src_dir: Path) -> set[str]:
+    names: set[str] = set()
     for path in iter_repo_paths_by_suffix(src_dir, suffixes=['.py']):
         text = read_text(path, encoding='utf-8', errors='ignore')
         if not _may_contain_static_package_distribution(text):
@@ -200,12 +196,12 @@ def _may_contain_static_package_distribution(text: str) -> bool:
     )
 
 
-def _scan_provider_package_distributions_text(text: str, *, filename: str) -> Set[str]:
+def _scan_provider_package_distributions_text(text: str, *, filename: str) -> set[str]:
     try:
         tree = ast.parse(text, filename=filename)
     except SyntaxError:
         return set()
-    names: Set[str] = set()
+    names: set[str] = set()
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call) or _call_name(node.func) not in (
             'ProviderPackage',
@@ -221,12 +217,12 @@ def _scan_provider_package_distributions_text(text: str, *, filename: str) -> Se
     return names
 
 
-def _scan_ecosystem_package_distributions_text(text: str, *, filename: str) -> Set[str]:
+def _scan_ecosystem_package_distributions_text(text: str, *, filename: str) -> set[str]:
     try:
         tree = ast.parse(text, filename=filename)
     except SyntaxError:
         return set()
-    names: Set[str] = set()
+    names: set[str] = set()
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call) or not node.args:
             continue
@@ -246,7 +242,7 @@ def _scan_ecosystem_package_distributions_text(text: str, *, filename: str) -> S
     return names
 
 
-def _catalog_package_id(node: ast.AST) -> Optional[str]:
+def _catalog_package_id(node: ast.AST) -> str | None:
     literal = string_literal_value(node)
     if literal is not None:
         return literal
@@ -260,7 +256,7 @@ def _may_need_optional_usage_scan(text: str) -> bool:
     return any(hint in text for hint in OPTIONAL_SOURCE_HINTS)
 
 
-def _optional_dependency_name(node: ast.AST) -> Optional[str]:
+def _optional_dependency_name(node: ast.AST) -> str | None:
     if not isinstance(node, ast.Call):
         return None
     if _call_name(node.func) not in ('optional', 'require_optional'):
@@ -270,7 +266,7 @@ def _optional_dependency_name(node: ast.AST) -> Optional[str]:
     return string_literal_value(node.args[0])
 
 
-def _call_name(node: ast.AST) -> Optional[str]:
+def _call_name(node: ast.AST) -> str | None:
     if isinstance(node, ast.Name):
         return node.id
     if isinstance(node, ast.Attribute):
@@ -278,7 +274,7 @@ def _call_name(node: ast.AST) -> Optional[str]:
     return None
 
 
-def _attribute_name(node: ast.AST) -> Optional[str]:
+def _attribute_name(node: ast.AST) -> str | None:
     if isinstance(node, ast.Attribute):
         return node.attr
     return None
@@ -295,12 +291,12 @@ def _is_self_extra(requirement: str, project_name: str) -> bool:
 
 def _render_mismatch_issue(
     package_name: str,
-    missing: Set[str],
-    unused: Set[str],
+    missing: set[str],
+    unused: set[str],
     *,
     verbose: bool,
 ) -> str:
-    details: List[str] = []
+    details: list[str] = []
     if missing:
         details.append(f'missing in optional-dependencies: {", ".join(sorted(missing))}')
     if unused:
@@ -313,7 +309,7 @@ def _render_mismatch_issue(
 def _run_optional_dependency_usage_check(args: object) -> int:
     cli_args = require_runtime_namespace(args)
     root = repo_root()
-    mismatches: List[Tuple[str, Set[str], Set[str]]] = []
+    mismatches: list[tuple[str, set[str], set[str]]] = []
     package_records = collect_package_records_or_emit_check_error(CHECK_TITLE, root=root)
     if package_records is None:
         return PACKAGE_METADATA_ERROR_EXIT_CODE

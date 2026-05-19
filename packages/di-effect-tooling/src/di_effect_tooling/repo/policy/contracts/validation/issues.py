@@ -9,8 +9,7 @@ Boundary: pure diagnostics projection only; no filesystem, policy loading, or co
 # Imports
 # ============================================================================
 
-from typing import Iterable
-from typing import List
+from collections.abc import Iterable
 
 from di_effect_core.diagnostics.validation import ValidationIssue
 
@@ -19,6 +18,6 @@ from di_effect_core.diagnostics.validation import ValidationIssue
 # ============================================================================
 
 
-def issue_messages(issues: Iterable[ValidationIssue]) -> List[str]:
+def issue_messages(issues: Iterable[ValidationIssue]) -> list[str]:
     """Return stable string messages for core validation issues."""
     return [item.message for item in issues]

@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-
 from di_effect_orchestration.runtime.web_flask_app import app
 from examples._runtime.output import example_output
 
@@ -36,7 +34,7 @@ def _start(status: object, headers: object) -> None:
     output.info('Headers: {headers}', headers=dict(headers))
 
 
-def _build_environ(path: str) -> Dict[str, str]:
+def _build_environ(path: str) -> dict[str, str]:
     """Build environ."""
     environ = {'PATH_INFO': path, 'REQUEST_METHOD': 'GET'}
     if path == '/':

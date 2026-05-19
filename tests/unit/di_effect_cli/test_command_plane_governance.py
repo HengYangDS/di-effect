@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
 
 import pytest
 
@@ -46,7 +45,7 @@ def test_frontloaded_governance_uses_canonical_control_plane_manifest(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    captured: Dict[str, object] = {}
+    captured: dict[str, object] = {}
 
     def _materialize(_env: object, **kwargs: object) -> object:
         captured.update(kwargs)

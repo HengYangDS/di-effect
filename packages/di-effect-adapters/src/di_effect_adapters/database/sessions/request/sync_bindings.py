@@ -9,11 +9,10 @@ Boundary: No async session management or request lookup helpers.
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Iterator
+from collections.abc import Mapping
 from contextlib import contextmanager
-from typing import Callable
-from typing import Iterator
-from typing import Mapping
-from typing import Optional
 
 from di_effect_adapters.database.sessions.connection import acquire_connection
 from di_effect_adapters.database.sessions.connection import release_connection
@@ -35,8 +34,8 @@ def session_scope(
     factory: Callable[[], object],
     *,
     key: str = DEFAULT_SESSION_KEY,
-    bindings: Optional[Mapping[str, object]] = None,
-    close: Optional[Callable[[object], object]] = None,
+    bindings: Mapping[str, object] | None = None,
+    close: Callable[[object], object] | None = None,
 ) -> Iterator[object]:
     """Bind a session to the request scope."""
     session = factory()
@@ -53,10 +52,10 @@ def transaction_scope(
     factory: Callable[[], object],
     *,
     key: str = DEFAULT_SESSION_KEY,
-    bindings: Optional[Mapping[str, object]] = None,
-    close: Optional[Callable[[object], object]] = None,
-    commit: Optional[Callable[[object], object]] = None,
-    rollback: Optional[Callable[[object], object]] = None,
+    bindings: Mapping[str, object] | None = None,
+    close: Callable[[object], object] | None = None,
+    commit: Callable[[object], object] | None = None,
+    rollback: Callable[[object], object] | None = None,
 ) -> Iterator[object]:
     """Bind a session and manage transaction commit/rollback."""
     session = factory()
@@ -78,9 +77,9 @@ def connection_scope(
     pool: object,
     *,
     key: str = DEFAULT_CONNECTION_KEY,
-    bindings: Optional[Mapping[str, object]] = None,
-    acquire: Optional[Callable[[object], object]] = None,
-    release: Optional[Callable[[object, object], object]] = None,
+    bindings: Mapping[str, object] | None = None,
+    acquire: Callable[[object], object] | None = None,
+    release: Callable[[object, object], object] | None = None,
 ) -> Iterator[object]:
     """Bind a connection from a pool to the request scope."""
     connection = acquire_connection(pool, acquire)

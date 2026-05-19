@@ -10,8 +10,6 @@ Boundary: No persistence or eviction policy.
 # ============================================================================
 
 import threading
-from typing import Optional
-from typing import Tuple
 
 from cachetools import TTLCache
 
@@ -106,8 +104,8 @@ class _GlobalCacheState:
     __slots__ = ('cache', 'config')
 
     def __init__(self) -> None:
-        self.cache: Optional[GlobalCache] = None
-        self.config: Optional[Tuple[int, int]] = None
+        self.cache: GlobalCache | None = None
+        self.config: tuple[int, int] | None = None
 
 
 # ============================================================================

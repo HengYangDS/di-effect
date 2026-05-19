@@ -10,11 +10,10 @@ Boundary: pure AST analysis only; no filesystem, policy loading, or diagnostics.
 # ============================================================================
 
 import ast
+from collections.abc import Callable
+from collections.abc import Collection
+from collections.abc import Iterable
 from functools import partial
-from typing import Callable
-from typing import Collection
-from typing import Iterable
-from typing import Optional
 
 from di_effect_tooling.repo.python_ast.resolution.literals import string_literal_value
 
@@ -33,7 +32,7 @@ def bind_recursive_source_matcher(
     attribute_chains: Iterable[str] = (),
     recursive_binop_add: bool = False,
     descendant_string_literal_suffixes: Iterable[str] = (),
-    call_matcher: Optional[Callable[[ast.AST], bool]] = None,
+    call_matcher: Callable[[ast.AST], bool] | None = None,
 ) -> Callable[..., bool]:
     """Return one recursive source matcher with bound call-chain policy tables."""
     return partial(
@@ -63,7 +62,7 @@ def _matches_recursive_source_node(
     direct_attribute_chains: Collection[str],
     recursive_binop_add: bool,
     string_literal_suffixes: Collection[str],
-    call_matcher: Optional[Callable[[ast.AST], bool]],
+    call_matcher: Callable[[ast.AST], bool] | None,
 ) -> bool:
     tainted_match = _match_tainted_name_or_subscript(
         node,
@@ -122,7 +121,7 @@ def _match_tainted_name_or_subscript(
     *,
     tainted_names: Collection[str],
     matcher: Callable[..., bool],
-) -> Optional[bool]:
+) -> bool | None:
     if isinstance(node, ast.Name):
         return str(node.id or '').strip() in tainted_names
     if isinstance(node, ast.Subscript):
@@ -136,7 +135,7 @@ def _match_recursive_binop_add(
     tainted_names: Collection[str],
     recursive_binop_add: bool,
     matcher: Callable[..., bool],
-) -> Optional[bool]:
+) -> bool | None:
     if (
         not recursive_binop_add
         or not isinstance(node, ast.BinOp)
@@ -173,7 +172,7 @@ def _matches_recursive_source_call(
     direct_attribute_chains: Collection[str],
     recursive_binop_add: bool,
     string_literal_suffixes: Collection[str],
-    call_matcher: Optional[Callable[[ast.AST], bool]],
+    call_matcher: Callable[[ast.AST], bool] | None,
 ) -> bool:
     if call_matcher is not None and call_matcher(node):
         return True

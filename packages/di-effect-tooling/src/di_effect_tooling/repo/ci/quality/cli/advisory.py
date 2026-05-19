@@ -9,9 +9,8 @@ Boundary: CLI binding only; advisory audit planning stays in ``repo.ci.quality.a
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional
-from typing import Sequence
 
 import di_effect_tooling.repo.ci.quality.advisory as advisory_runtime
 from di_effect_tooling.cli.runtime_support.command import build_single_command_entrypoint
@@ -28,18 +27,18 @@ from di_effect_tooling.cli.runtime_support.entrypoint import typer
 
 def command(
     ctx: typer.Context,
-    warn_only: Optional[bool] = typer.Option(
+    warn_only: bool | None = typer.Option(
         None,
         '--warn-only/--strict-fail',
         help='Report advisory findings without failing.',
     ),
-    diff_coverage_json: Optional[str] = typer.Option(
+    diff_coverage_json: str | None = typer.Option(
         None,
         '--diff-coverage-json',
         help='Coverage JSON path for diff coverage advisory audit.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run advisory-quality audits."""
@@ -72,9 +71,9 @@ app, _run_command, _entrypoint_script_path = build_single_command_entrypoint(
 
 
 def main(
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
-    entrypoint_path: Optional[Path] = None,
+    entrypoint_path: Path | None = None,
 ) -> int:
     """CLI entrypoint."""
     return _run_command(argv=argv, entrypoint_path=entrypoint_path)

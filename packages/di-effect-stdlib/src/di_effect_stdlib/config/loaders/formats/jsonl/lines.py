@@ -4,9 +4,8 @@
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Mapping
-from typing import Optional
+from collections.abc import Callable
+from collections.abc import Mapping
 
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_document
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_mapping
@@ -21,7 +20,7 @@ def jsonl_document_line(
     *,
     ensure_ascii: bool = True,
     sort_keys: bool = False,
-    default: Optional[Callable[[object], object]] = None,
+    default: Callable[[object], object] | None = None,
     dump_json_document_fn: Callable[..., str] = dump_json_document,
 ) -> str:
     """Return one compact JSONL document line with a trailing newline."""
@@ -42,7 +41,7 @@ def jsonl_mapping_line(
     *,
     ensure_ascii: bool = True,
     sort_keys: bool = True,
-    default: Optional[Callable[[object], object]] = None,
+    default: Callable[[object], object] | None = None,
     dump_json_mapping_fn: Callable[..., str] = dump_json_mapping,
 ) -> str:
     """Return one compact JSONL mapping line with a trailing newline."""

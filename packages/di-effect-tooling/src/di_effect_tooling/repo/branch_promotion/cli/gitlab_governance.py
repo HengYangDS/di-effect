@@ -10,9 +10,6 @@ Boundary: reads tracked branch-governance policy and contributor docs only; it d
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 import di_effect_tooling.repo.branch_promotion.policy as branch_promotion_policy
 import di_effect_tooling.repo.policy.checks.governance.gitlab.branch as gitlab_branch_governance_policy
@@ -48,8 +45,8 @@ app = typer.Typer(
 @app.command()
 def run(
     ctx: typer.Context,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the GitLab branch governance contract check."""
@@ -65,8 +62,8 @@ def _run_gitlab_governance_check(_args: object) -> int:
     return main()
 
 
-def _collect_issues(root: Path) -> List[str]:
-    issues: List[str] = []
+def _collect_issues(root: Path) -> list[str]:
+    issues: list[str] = []
     _validate_local_only_contract(issues)
     _validate_review_contract(issues)
     _validate_integration_contract(issues)
@@ -76,7 +73,7 @@ def _collect_issues(root: Path) -> List[str]:
     return issues
 
 
-def _validate_local_only_contract(issues: List[str]) -> None:
+def _validate_local_only_contract(issues: list[str]) -> None:
     _expect_tuple(
         'local_only.task_prefixes',
         gitlab_branch_governance_policy.GITLAB_BRANCH_GOVERNANCE_LOCAL_ONLY_TASK_PREFIXES,
@@ -103,7 +100,7 @@ def _validate_local_only_contract(issues: List[str]) -> None:
     )
 
 
-def _validate_review_contract(issues: List[str]) -> None:
+def _validate_review_contract(issues: list[str]) -> None:
     _expect_tuple(
         'review.prefixes',
         gitlab_branch_governance_policy.GITLAB_BRANCH_GOVERNANCE_REVIEW_PREFIXES,
@@ -124,7 +121,7 @@ def _validate_review_contract(issues: List[str]) -> None:
     )
 
 
-def _validate_integration_contract(issues: List[str]) -> None:
+def _validate_integration_contract(issues: list[str]) -> None:
     _expect_tuple(
         'integration.branches',
         gitlab_branch_governance_policy.GITLAB_BRANCH_GOVERNANCE_INTEGRATION_BRANCHES,
@@ -164,7 +161,7 @@ def _validate_integration_contract(issues: List[str]) -> None:
     )
 
 
-def _validate_release_contract(issues: List[str]) -> None:
+def _validate_release_contract(issues: list[str]) -> None:
     _expect_tuple(
         'release.branches',
         gitlab_branch_governance_policy.GITLAB_BRANCH_GOVERNANCE_RELEASE_BRANCHES,
@@ -197,7 +194,7 @@ def _validate_release_contract(issues: List[str]) -> None:
     )
 
 
-def _validate_merge_checks(issues: List[str]) -> None:
+def _validate_merge_checks(issues: list[str]) -> None:
     _expect_bool(
         'merge_checks.pipeline_must_pass',
         gitlab_branch_governance_policy.GITLAB_BRANCH_GOVERNANCE_PIPELINE_MUST_PASS,
@@ -224,7 +221,7 @@ def _validate_merge_checks(issues: List[str]) -> None:
     )
 
 
-def _validate_doc_contract(root: Path, issues: List[str]) -> None:
+def _validate_doc_contract(root: Path, issues: list[str]) -> None:
     doc_path = root / CONTRIBUTING_DOC_REL
     if not doc_path.is_file():
         issues.append(
@@ -259,7 +256,7 @@ def _validate_doc_contract(root: Path, issues: List[str]) -> None:
         )
 
 
-def _extract_marked_block(content: str) -> Optional[str]:
+def _extract_marked_block(content: str) -> str | None:
     marker_begin = gitlab_branch_governance_policy.GITLAB_BRANCH_GOVERNANCE_DOC_MARKER_BEGIN
     marker_end = gitlab_branch_governance_policy.GITLAB_BRANCH_GOVERNANCE_DOC_MARKER_END
     start = content.find(marker_begin)
@@ -294,27 +291,27 @@ def _normalize_markdown_block(content: str) -> str:
     return '\n'.join(normalized_lines)
 
 
-def _expect_bool(label: str, actual: bool, expected: bool, issues: List[str]) -> None:
+def _expect_bool(label: str, actual: bool, expected: bool, issues: list[str]) -> None:
     if actual != expected:
         issues.append(f'{label} must be {str(expected).lower()}, got {str(actual).lower()}')
 
 
-def _expect_string(label: str, actual: str, expected: str, issues: List[str]) -> None:
+def _expect_string(label: str, actual: str, expected: str, issues: list[str]) -> None:
     if actual != expected:
         issues.append(f'{label} must equal {expected!r}, got {actual!r}')
 
 
 def _expect_tuple(
     label: str,
-    actual: Tuple[str, ...],
-    expected: Tuple[str, ...],
-    issues: List[str],
+    actual: tuple[str, ...],
+    expected: tuple[str, ...],
+    issues: list[str],
 ) -> None:
     if actual != expected:
         issues.append(f'{label} must equal {_tuple_text(expected)}, got {_tuple_text(actual)}')
 
 
-def _tuple_text(values: Tuple[str, ...]) -> str:
+def _tuple_text(values: tuple[str, ...]) -> str:
     if not values:
         return '<none>'
     return ', '.join(values)

@@ -9,9 +9,6 @@ Boundary: Selection/capability metadata only; no command execution side effects.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Optional
-
 from di_effect_core.exceptions.configuration.config import ConfigError
 
 # ============================================================================
@@ -59,8 +56,8 @@ _RUNTIME_CAPABILITIES = {
 def resolve_runtime_provider(
     work_provider: str,
     *,
-    runtime_provider: Optional[str] = None,
-) -> Dict[str, object]:
+    runtime_provider: str | None = None,
+) -> dict[str, object]:
     """Resolve runtime executor provider and strategy."""
     work_token = str(work_provider or '').strip().lower()
     if not work_token:
@@ -92,7 +89,7 @@ def resolve_runtime_provider(
     }
 
 
-def runtime_provider_capabilities(runtime_provider: str) -> Dict[str, object]:
+def runtime_provider_capabilities(runtime_provider: str) -> dict[str, object]:
     """Return capability map for a runtime provider."""
     provider = _normalize_runtime_provider_token(runtime_provider)
     raw = dict(_RUNTIME_CAPABILITIES.get(provider) or {})

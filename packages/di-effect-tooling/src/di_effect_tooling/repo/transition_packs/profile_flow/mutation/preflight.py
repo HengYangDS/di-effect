@@ -10,9 +10,8 @@ Boundary: readiness projection only; no mutation, rollback, provider execution, 
 # ============================================================================
 
 from collections.abc import Iterable
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Mapping
-from typing import Tuple
 from typing import cast
 
 from di_effect_tooling.repo.transition_packs.explain import TRANSITION_PROFILE_KIND_AUTO
@@ -36,7 +35,6 @@ from di_effect_tooling.repo.transition_packs.profile_flow.planning import (
 TRANSITION_MUTATION_PREFLIGHT_SCHEMA_VERSION = 'di-effect.transition-mutation-preflight.v1'
 TRANSITION_MUTATION_PREFLIGHT_SCOPE = 'fail-closed-mutation-readiness'
 DEFAULT_MUTATION_PREFLIGHT_EFFECT_LEVEL = 'apply'
-
 _REQUIRED_MUTATION_GATES = (
     'transition-plan',
     'coordination',
@@ -181,7 +179,7 @@ def build_transition_mutation_readiness_gate(
 
 def transition_mutation_preflight_summary_lines(
     payload: Mapping[str, object],
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     """Return compact human-readable mutation preflight lines."""
     blockers = _tokens(payload.get('blockers'))
     lines = [
@@ -419,7 +417,7 @@ def _status_from_blockers(blockers: object) -> str:
     return 'blocked' if _tokens(blockers) else 'ready'
 
 
-def _peer_rows(value: object) -> Tuple[Mapping[str, object], ...]:
+def _peer_rows(value: object) -> tuple[Mapping[str, object], ...]:
     payload = _mapping(value)
     if payload:
         worktrees = payload.get('worktrees') or payload.get('peers')
@@ -452,28 +450,28 @@ def _gate_ready(payload: Mapping[str, object]) -> bool:
     return status in _READY_STATUSES
 
 
-def _refs_from_gate(payload: Mapping[str, object], *, keys: Tuple[str, ...]) -> Tuple[str, ...]:
+def _refs_from_gate(payload: Mapping[str, object], *, keys: tuple[str, ...]) -> tuple[str, ...]:
     rows = []
     for key in keys:
         rows.extend(_tokens(payload.get(key)))
     return _dedupe(rows)
 
 
-def _proof_refs_from_plan(plan_payload: Mapping[str, object]) -> Tuple[str, ...]:
+def _proof_refs_from_plan(plan_payload: Mapping[str, object]) -> tuple[str, ...]:
     return _merge_tokens(
         _mapping(plan_payload.get('plan')).get('proof_set_ids'),
         _mapping(plan_payload.get('profile')).get('proof_set_ids'),
     )
 
 
-def _evidence_refs_from_plan(plan_payload: Mapping[str, object]) -> Tuple[str, ...]:
+def _evidence_refs_from_plan(plan_payload: Mapping[str, object]) -> tuple[str, ...]:
     return _merge_tokens(
         _mapping(plan_payload.get('selected')).get('evidence_sink_refs'),
         _mapping(plan_payload.get('profile')).get('evidence_sink_refs'),
     )
 
 
-def _next_actions(blockers: Tuple[str, ...]) -> Tuple[str, ...]:
+def _next_actions(blockers: tuple[str, ...]) -> tuple[str, ...]:
     if not blockers:
         return ()
     return (
@@ -482,7 +480,7 @@ def _next_actions(blockers: Tuple[str, ...]) -> Tuple[str, ...]:
     )
 
 
-def _dedupe(values: object) -> Tuple[str, ...]:
+def _dedupe(values: object) -> tuple[str, ...]:
     rows = []
     seen = set()
     for value in _tokens(values):
@@ -493,11 +491,11 @@ def _dedupe(values: object) -> Tuple[str, ...]:
     return tuple(rows)
 
 
-def _merge_tokens(*rows: object) -> Tuple[str, ...]:
+def _merge_tokens(*rows: object) -> tuple[str, ...]:
     return _dedupe(token for row in rows for token in _tokens(row))
 
 
-def _tokens(value: object) -> Tuple[str, ...]:
+def _tokens(value: object) -> tuple[str, ...]:
     if value in (None, ''):
         return ()
     if isinstance(value, (list, tuple)):
@@ -510,7 +508,7 @@ def _tokens(value: object) -> Tuple[str, ...]:
     return (token,)
 
 
-def _tokens_or_rows(value: object) -> Tuple[object, ...]:
+def _tokens_or_rows(value: object) -> tuple[object, ...]:
     if isinstance(value, (list, tuple)):
         return tuple(value)
     return ()

@@ -9,8 +9,6 @@ Boundary: query helpers only; normalization and builder logic live in sibling mo
 # Imports
 # ============================================================================
 
-from typing import List
-
 from .fields import TRANSITION_CAPSULE_CLOSEOUT_REQUIRED_FIELDS
 from .fields import TRANSITION_CAPSULE_LIST_FIELDS
 from .normalization import resolve_handoff_json_ref_fields
@@ -29,10 +27,10 @@ def transition_capsule_has_handoff(source: object) -> bool:
     return bool(str(capsule.get('next_action') or '').strip())
 
 
-def transition_capsule_closeout_gaps(source: object) -> List[str]:
+def transition_capsule_closeout_gaps(source: object) -> list[str]:
     """Return missing closeout-contract fields for one normalized transition capsule."""
     capsule = resolve_transition_capsule_snapshot(source)
-    gaps: List[str] = []
+    gaps: list[str] = []
     for field in TRANSITION_CAPSULE_CLOSEOUT_REQUIRED_FIELDS:
         value = capsule.get(field)
         if field in TRANSITION_CAPSULE_LIST_FIELDS:

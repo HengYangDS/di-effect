@@ -9,8 +9,7 @@ Boundary: pure validation over provided strings; no filesystem access or policy 
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Sequence
+from collections.abc import Sequence
 
 from di_effect_core.diagnostics.validation import issue as validation_issue
 from di_effect_core.diagnostics.validation import validate_all
@@ -27,7 +26,7 @@ def collect_required_marker_issues(
     required_markers: Sequence[str],
     *,
     code: str = 'policy-contract.missing-marker',
-) -> List[str]:
+) -> list[str]:
     """Return missing-marker messages for one marker contract."""
     report = validate_all(
         (

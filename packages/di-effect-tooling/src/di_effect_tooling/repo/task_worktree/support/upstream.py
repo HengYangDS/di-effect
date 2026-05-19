@@ -9,9 +9,8 @@ Boundary: upstream inspection and cleanup only; branch planning and worktree orc
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
-from typing import Optional
 
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_stdout
@@ -28,7 +27,7 @@ def clear_branch_upstream_if_matches(
     branch_name: str,
     expected_branch: str,
     failure_label: str,
-    resolve_upstream: Optional[Callable[..., str]] = None,
+    resolve_upstream: Callable[..., str] | None = None,
     command_runner: Callable[..., object] = run_command,
 ) -> None:
     """Clear one branch upstream when it accidentally targets the integration branch."""

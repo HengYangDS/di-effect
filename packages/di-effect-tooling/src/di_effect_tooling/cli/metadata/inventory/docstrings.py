@@ -11,8 +11,6 @@ Boundary: Docstring parsing only; discovery and cache persistence live in siblin
 
 import ast
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 from di_effect_core.runtime.fingerprints.content import digest_text
 from di_effect_stdlib.io.text import read_text
@@ -32,12 +30,12 @@ from di_effect_tooling.cli.metadata.inventory.modules import resolve_cli_module_
 # ============================================================================
 
 
-def collect_cli_docstring_fingerprints(root: Path) -> Optional[List[str]]:
+def collect_cli_docstring_fingerprints(root: Path) -> list[str] | None:
     """Return docstring fingerprint tokens for CLI sources when cache is enabled."""
     cache_ctx = _resolve_docstring_cache(root)
     if cache_ctx is None:
         return None
-    tokens: List[str] = []
+    tokens: list[str] = []
     seen_modules = set()
     seen_doc_paths = set()
     for path in iter_cli_command_sources(root):
@@ -72,7 +70,7 @@ def collect_cli_docstring_fingerprints(root: Path) -> Optional[List[str]]:
 def module_docstring(
     path: Path,
     *,
-    cache_ctx: Optional[dict] = None,
+    cache_ctx: dict | None = None,
 ) -> str:
     """Return the first sentence of one module docstring, using cache when available."""
     cached = _docstring_cache_get(path, cache_ctx)
@@ -112,8 +110,8 @@ def _first_sentence(text: str) -> str:
 def _docstring_fingerprint(
     *,
     path: Path,
-    cache_ctx: Optional[dict],
-    prefix: Optional[str] = None,
+    cache_ctx: dict | None,
+    prefix: str | None = None,
 ) -> str:
     digest = digest_text(module_docstring(path, cache_ctx=cache_ctx))
     path_token = path.as_posix()

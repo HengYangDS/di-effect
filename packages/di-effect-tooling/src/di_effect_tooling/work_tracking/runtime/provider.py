@@ -10,11 +10,8 @@ Boundary: Pure config/env evaluation; no network calls and no side effects.
 # ============================================================================
 
 import os
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_tooling.repo.work_tracking.policy import WORK_TRACKING_ALLOWED_PROVIDERS
@@ -31,7 +28,7 @@ from di_effect_tooling.work_tracking.runtime.env_contract.placeholders import (
 # ============================================================================
 
 
-def resolve_work_provider_name(provider: Optional[str] = None) -> str:
+def resolve_work_provider_name(provider: str | None = None) -> str:
     """Resolve provider name from override or policy default."""
     token = (provider or WORK_TRACKING_DEFAULT_PROVIDER).strip().lower()
     if not token:
@@ -47,10 +44,10 @@ def resolve_work_provider_name(provider: Optional[str] = None) -> str:
 
 
 def resolve_work_provider_status(
-    provider: Optional[str] = None,
+    provider: str | None = None,
     *,
-    environ: Optional[Mapping[str, str]] = None,
-) -> Dict[str, object]:
+    environ: Mapping[str, str] | None = None,
+) -> dict[str, object]:
     """Resolve provider readiness status for runtime use."""
     provider_name = resolve_work_provider_name(provider)
     env_map = dict(environ or os.environ)
@@ -75,9 +72,9 @@ def resolve_work_provider_status(
 
 
 def resolve_work_provider_summary(
-    provider: Optional[str] = None,
+    provider: str | None = None,
     *,
-    environ: Optional[Mapping[str, str]] = None,
+    environ: Mapping[str, str] | None = None,
 ) -> str:
     """Render one-line provider summary for logs."""
     payload = resolve_work_provider_status(provider, environ=environ)
@@ -91,12 +88,12 @@ def resolve_work_provider_summary(
 
 
 def resolve_control_plane_lock_status(
-    provider: Optional[str] = None,
+    provider: str | None = None,
     *,
     allow_adapter_mode: bool = False,
     enforce_single_master: bool = True,
-    environ: Optional[Mapping[str, str]] = None,
-) -> Dict[str, object]:
+    environ: Mapping[str, str] | None = None,
+) -> dict[str, object]:
     """Resolve control-plane lock status for selected provider."""
     payload = resolve_work_provider_status(provider, environ=environ)
     provider_name = str(payload['provider'])
@@ -134,7 +131,7 @@ def resolve_control_plane_lock_status(
 def _missing_env_names(
     required_env: Sequence[str],
     environ: Mapping[str, str],
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     missing = []
     for name in required_env:
         raw = environ.get(name)
@@ -143,5 +140,5 @@ def _missing_env_names(
     return tuple(missing)
 
 
-def _is_missing_env_value(raw: Optional[str]) -> bool:
+def _is_missing_env_value(raw: str | None) -> bool:
     return is_generic_placeholder_value(str(raw or ''))

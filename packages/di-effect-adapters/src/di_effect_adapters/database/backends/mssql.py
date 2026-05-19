@@ -9,8 +9,6 @@ Boundary: No orchestration or lifecycle management beyond the adapter surface.
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 from di_effect_adapters.database.resource_pool import ResourcePool
 from di_effect_adapters.integrations.dependencies import adapter_optional_dependency
 from di_effect_adapters.integrations.registry import DEPENDENCY_MSSQL
@@ -31,7 +29,7 @@ _MSSQL = adapter_optional_dependency(DEPENDENCY_MSSQL)
 def create_mssql_connection(
     dsn: str,
     *,
-    module: Optional[object] = None,
+    module: object | None = None,
     **kwargs: object,
 ) -> object:
     """Create an MSSQL connection using pyodbc."""
@@ -46,8 +44,8 @@ def create_mssql_pool(
     dsn: str,
     *,
     max_size: int = 5,
-    keepalive_s: Optional[float] = None,
-    module: Optional[object] = None,
+    keepalive_s: float | None = None,
+    module: object | None = None,
     **kwargs: object,
 ) -> ResourcePool:
     """Create a simple MSSQL connection pool."""

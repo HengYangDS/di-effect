@@ -10,7 +10,6 @@ Boundary: dry-run by default; apply only removes duplicate task/head preservatio
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -25,7 +24,7 @@ from di_effect_tooling.repo.runtime.process.json_report import write_json_report
 from di_effect_tooling.repo.task_branch.preservation import run_preservation_gc
 
 # ============================================================================
-# Types and Constants
+# Definition Support
 # ============================================================================
 
 _DEFAULT_OUTPUT_JSON_PATH = 'var/artifacts/coordination/preservation_gc.json'
@@ -43,7 +42,7 @@ app = typer.Typer(
 @app.command()
 def run(
     ctx: typer.Context,
-    preservation_root: Optional[str] = typer.Option(
+    preservation_root: str | None = typer.Option(
         None,
         '--preservation-root',
         help='Explicit preservation root override.',
@@ -58,8 +57,8 @@ def run(
         '--apply',
         help='Remove duplicate task/head preservation entries. Default is dry-run.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Inspect or clean duplicate task-branch preservation entries."""

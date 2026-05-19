@@ -8,7 +8,6 @@ import os
 import sys
 import tempfile
 from pathlib import Path
-from typing import Dict
 
 import pytest
 
@@ -110,7 +109,7 @@ def test_run_module_main_bootstraps_entrypoint_and_dispatches_target_main(
     script_path = Path(
         '/tmp/repo/packages/di-effect-tooling/src/di_effect_tooling/repo/commands/demo.py'
     )
-    observed: Dict[str, object] = {}
+    observed: dict[str, object] = {}
 
     def _bootstrap_entrypoint(path: Path) -> Path:
         observed['script_path'] = path
@@ -288,7 +287,7 @@ def test_bootstrap_entrypoint_handoffs_direct_path_execution_to_ready_host_env(
     script_path.parent.mkdir(parents=True)
     script_path.write_text('pass\n', encoding='utf-8')
 
-    captured: Dict[str, str] = {}
+    captured: dict[str, str] = {}
     original = list(sys.path)
     try:
         sys.path[:] = ['/external/site-packages']
@@ -450,7 +449,7 @@ def test_bootstrap_entrypoint_skips_handoff_for_host_env_bootstrap_surfaces(
 def test_exec_entrypoint_in_host_env_sets_recursion_guard(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    captured: Dict[str, object] = {}
+    captured: dict[str, object] = {}
     monkeypatch.setattr(
         sys,
         'argv',

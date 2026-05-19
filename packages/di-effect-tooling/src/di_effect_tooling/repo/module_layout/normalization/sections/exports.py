@@ -10,9 +10,6 @@ Boundary: export-section cleanup only; AST parsing and file IO stay elsewhere.
 # ============================================================================
 
 import ast
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 # ============================================================================
 # Public API
@@ -20,12 +17,12 @@ from typing import Tuple
 
 
 def sync_literal_exports(
-    sections: List[Tuple[str, List[str]]],
-    tree: Optional[ast.Module],
+    sections: list[tuple[str, list[str]]],
+    tree: ast.Module | None,
     *,
     context: str,
     exports_policy: str = 'forbidden',
-) -> List[Tuple[str, List[str]]]:
+) -> list[tuple[str, list[str]]]:
     """Return normalized sections with legacy export surfaces removed."""
     _ = (tree, context, exports_policy)
     return _without_export_surface(sections)
@@ -37,9 +34,9 @@ def sync_literal_exports(
 
 
 def _without_export_surface(
-    sections: List[Tuple[str, List[str]]],
-) -> List[Tuple[str, List[str]]]:
-    output: List[Tuple[str, List[str]]] = []
+    sections: list[tuple[str, list[str]]],
+) -> list[tuple[str, list[str]]]:
+    output: list[tuple[str, list[str]]] = []
     for name, content in sections:
         if name == 'Exports':
             continue
@@ -48,8 +45,8 @@ def _without_export_surface(
     return output
 
 
-def _without_all_assignments(lines: List[str]) -> List[str]:
-    output: List[str] = []
+def _without_all_assignments(lines: list[str]) -> list[str]:
+    output: list[str] = []
     idx = 0
     while idx < len(lines):
         line = lines[idx]
@@ -77,7 +74,7 @@ def _is_all_assignment_start(line: str) -> bool:
     )
 
 
-def _skip_all_assignment(lines: List[str], start: int) -> int:
+def _skip_all_assignment(lines: list[str], start: int) -> int:
     idx = start + 1
     balance = _bracket_balance(lines[start])
     if lines[start].rstrip().endswith('\\'):

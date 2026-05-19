@@ -10,8 +10,7 @@ Boundary: environment classification only; no command execution or policy report
 # ============================================================================
 
 import os
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 # ============================================================================
 # Types and Constants
@@ -25,7 +24,7 @@ _FALSE_ENV_VALUES = {'0', 'false', 'no', 'off'}
 # ============================================================================
 
 
-def is_hosted_ci_environment(environ: Optional[Mapping[str, str]] = None) -> bool:
+def is_hosted_ci_environment(environ: Mapping[str, str] | None = None) -> bool:
     """Return whether one environment mapping represents a hosted CI process."""
     env = os.environ if environ is None else environ
     for name in HOSTED_CI_ENV_NAMES:

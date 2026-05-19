@@ -9,8 +9,6 @@ Boundary: No RDBMS, DuckDB, object-store, local-file, HTTP API, or Redis registr
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 from di_effect_adapters.database.dolphindb.sessions.protocol import DolphinDbClient
 from di_effect_data.io.connectors.registration.database.dolphindb.sink import (
     build_dolphindb_sink_handler,
@@ -31,9 +29,9 @@ from di_effect_data.io.runtime.manager import IOManager
 def register_dolphindb_io(
     io_manager: IOManager,
     *,
-    client: Optional[DolphinDbClient] = None,
-    reader: Optional[SourceHandler] = None,
-    writer: Optional[SinkHandler] = None,
+    client: DolphinDbClient | None = None,
+    reader: SourceHandler | None = None,
+    writer: SinkHandler | None = None,
 ) -> None:
     """Register DolphinDB source/sink handlers on an IOManager."""
     if reader is not None or client is not None:

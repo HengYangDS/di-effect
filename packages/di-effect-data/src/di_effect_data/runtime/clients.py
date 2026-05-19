@@ -9,11 +9,10 @@ Boundary: No orchestration or scheduler semantics beyond client/runtime lifecycl
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Iterator
+from collections.abc import Mapping
 from contextlib import contextmanager
-from typing import Callable
-from typing import Iterator
-from typing import Mapping
-from typing import Optional
 
 from di_effect_core.keys.core import NameKey
 from di_effect_core.optional.core import require_callable
@@ -36,9 +35,9 @@ DEFAULT_DISTRIBUTED_KEY = 'distributed.client'
 
 
 def create_dask_client(
-    scheduler_address: Optional[str] = None,
+    scheduler_address: str | None = None,
     *,
-    dask_module: Optional[object] = None,
+    dask_module: object | None = None,
     **kwargs: object,
 ) -> object:
     """Create a Dask distributed Client."""
@@ -54,12 +53,12 @@ def create_dask_client(
 
 @contextmanager
 def dask_client_scope(
-    scheduler_address: Optional[str] = None,
+    scheduler_address: str | None = None,
     *,
     key: str = DEFAULT_DISTRIBUTED_KEY,
-    bindings: Optional[Mapping[str, object]] = None,
-    close: Optional[Callable[[object], object]] = None,
-    dask_module: Optional[object] = None,
+    bindings: Mapping[str, object] | None = None,
+    close: Callable[[object], object] | None = None,
+    dask_module: object | None = None,
     **kwargs: object,
 ) -> Iterator[object]:
     """Create and bind a Dask client to the request scope."""
@@ -78,9 +77,9 @@ def dask_client_scope(
 
 
 def init_ray(
-    address: Optional[str] = None,
+    address: str | None = None,
     *,
-    ray_module: Optional[object] = None,
+    ray_module: object | None = None,
     **kwargs: object,
 ) -> object:
     """Initialize a Ray runtime."""
@@ -93,7 +92,7 @@ def init_ray(
     return initializer(**kwargs)
 
 
-def shutdown_ray(ray_module: Optional[object] = None) -> None:
+def shutdown_ray(ray_module: object | None = None) -> None:
     """Shutdown the Ray runtime when available."""
     module = ray_module or _RAY.require('ray')
     shutdown = getattr(module, 'shutdown', None)
@@ -103,9 +102,9 @@ def shutdown_ray(ray_module: Optional[object] = None) -> None:
 
 @contextmanager
 def ray_runtime_scope(
-    address: Optional[str] = None,
+    address: str | None = None,
     *,
-    ray_module: Optional[object] = None,
+    ray_module: object | None = None,
     **kwargs: object,
 ) -> Iterator[object]:
     """Initialize Ray and ensure shutdown on exit."""
@@ -116,7 +115,7 @@ def ray_runtime_scope(
         shutdown_ray(ray_module=ray_module)
 
 
-def get_distributed_client(key: str = DEFAULT_DISTRIBUTED_KEY) -> Optional[object]:
+def get_distributed_client(key: str = DEFAULT_DISTRIBUTED_KEY) -> object | None:
     """Return the current distributed client from the request scope."""
     return ScopeManager.get_request_instance(NameKey(key))
 
@@ -126,7 +125,7 @@ def get_distributed_client(key: str = DEFAULT_DISTRIBUTED_KEY) -> Optional[objec
 # ============================================================================
 
 
-def _close_client(client: object, close: Optional[Callable[[object], object]]) -> None:
+def _close_client(client: object, close: Callable[[object], object] | None) -> None:
     """Close client."""
     if close is not None:
         close(client)

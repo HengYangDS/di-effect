@@ -4,12 +4,10 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from functools import partial
 from typing import Any
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Sequence
 
 from di_effect_core.normalize.projection.execution import project_mapping
 from di_effect_core.normalize.projection.model import projection_field
@@ -44,16 +42,16 @@ def build_peer_presence_summary(
     *,
     current_checkout: Mapping[str, Any],
     stale_after_seconds: int = 120,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Return the canonical peer-projection summary for one convergence snapshot."""
     current_checkout_root = text_token(current_checkout.get('checkout_root'))
     current_primary_root = text_token(current_checkout.get('primary_root'))
     current_head_sha = text_token(current_checkout.get('checkout_head_sha'))
-    agents: List[Dict[str, Any]] = []
+    agents: list[dict[str, Any]] = []
     active_peers = 0
     stale_peers = 0
     stale_head_peers = 0
-    warnings: List[str] = []
+    warnings: list[str] = []
     for raw_heartbeat in heartbeats:
         heartbeat = dict(raw_heartbeat) if isinstance(raw_heartbeat, Mapping) else {}
         agent_id = text_token(heartbeat.get('agent_id'))
@@ -97,7 +95,7 @@ def build_peer_presence_summary(
                 ),
             }
         )
-        peer_payload: Dict[str, Any] = project_mapping(peer_source, _PEER_PRESENCE_FIELDS)
+        peer_payload: dict[str, Any] = project_mapping(peer_source, _PEER_PRESENCE_FIELDS)
         _apply_activation_control_plane_projection(peer_payload, heartbeat)
         if (
             peer_payload['kind'] == 'pulse'
@@ -173,7 +171,7 @@ def _peer_checkout_head_status(
 
 
 def _apply_activation_control_plane_projection(
-    payload: Dict[str, Any],
+    payload: dict[str, Any],
     source: Mapping[str, Any],
 ) -> None:
     if not activation_control_plane_present(source):
@@ -186,8 +184,8 @@ def _apply_activation_control_plane_projection(
     )
 
 
-def _normalize_task_ids(value: object) -> List[str]:
-    normalized: List[str] = []
+def _normalize_task_ids(value: object) -> list[str]:
+    normalized: list[str] = []
     for token in text_tokens(value, split_commas=True):
         if not TASK_ID_RE.match(token):
             continue
@@ -195,8 +193,8 @@ def _normalize_task_ids(value: object) -> List[str]:
     return normalized
 
 
-def _normalize_context_refs(value: object) -> List[str]:
-    normalized: List[str] = []
+def _normalize_context_refs(value: object) -> list[str]:
+    normalized: list[str] = []
     seen = set()
     for token in text_tokens(value, split_commas=True):
         item = token.replace('\\', '/')

@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import Iterable
+from collections.abc import Iterable
 
 from di_effect_core.normalize.tokens.text import text_token
 from di_effect_core.normalize.tokens.text import value_token

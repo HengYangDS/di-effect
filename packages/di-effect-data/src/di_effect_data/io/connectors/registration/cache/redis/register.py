@@ -9,8 +9,6 @@ Boundary: No database, object-store, local-file, or HTTP API registration.
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 from di_effect_data.io.connectors.registration.cache.redis.source import (
     build_redis_snapshot_source_handler,
 )
@@ -25,8 +23,8 @@ from di_effect_data.io.runtime.manager import IOManager
 def register_redis_snapshot_io(
     io_manager: IOManager,
     *,
-    client: Optional[object] = None,
-    module: Optional[object] = None,
+    client: object | None = None,
+    module: object | None = None,
 ) -> None:
     """Register Redis snapshot source handler on an IOManager."""
     io_manager.register_source(

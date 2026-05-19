@@ -9,9 +9,8 @@ Boundary: No public registration API ownership.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Mapping
-from typing import Optional
 
 from di_effect_adapters.database.dolphindb.sessions.protocol import DolphinDbClient
 from di_effect_data.io.connectors.access import resolve_params
@@ -42,8 +41,8 @@ from di_effect_stdlib.config.loaders.formats.json.write import write_json_mappin
 
 def build_dolphindb_sink_handler(
     *,
-    client: Optional[DolphinDbClient] = None,
-    writer: Optional[SinkHandler] = None,
+    client: DolphinDbClient | None = None,
+    writer: SinkHandler | None = None,
 ) -> SinkHandler:
     """Build one DolphinDB sink handler."""
     if writer is not None:
@@ -64,7 +63,7 @@ def _write_dolphindb_sink(
     meta: Mapping[str, object],
     data: object,
     *,
-    client: Optional[DolphinDbClient],
+    client: DolphinDbClient | None,
 ) -> object:
     """Write one DolphinDB sink payload."""
     script_path = meta.get(RESOURCE_URI)

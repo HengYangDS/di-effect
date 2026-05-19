@@ -11,8 +11,6 @@ Boundary: Pure payload assembly only; rules, facts, and follow-up guidance live 
 
 import hashlib
 import json
-from typing import Dict
-from typing import Optional
 
 from di_effect_cli.control_plane.state.analysis.awareness.model import latest_event_marker
 from di_effect_cli.control_plane.state.storage.events import control_plane_event_stream_descriptor
@@ -49,10 +47,10 @@ from di_effect_core.normalize.tokens.text import text_token
 def sync_state_payload(
     snapshot: object,
     *,
-    awareness: Dict[str, object],
-    base_awareness: Optional[Dict[str, object]] = None,
+    awareness: dict[str, object],
+    base_awareness: dict[str, object] | None = None,
     agent_id: str,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return one compact machine-first sync state payload for cross-host convergence."""
     awareness = mapping_payload(awareness)
     snapshot_awareness = getattr(snapshot, 'awareness', {})
@@ -84,12 +82,12 @@ def sync_state_payload(
         base_selected_agent=base_selected_view,
         base_agent_known=selected_token in base_agent_views,
     )
-    latest_event_payload: Dict[str, object] = {
+    latest_event_payload: dict[str, object] = {
         'event_id': latest_event.get('event_id') or '',
         'ts': latest_event.get('ts') or '',
         'count': len(events),
     }
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'token': '',
         'latest_event': latest_event_payload,
         'checkout': checkout,
@@ -122,11 +120,11 @@ def sync_state_payload(
 def sync_state_poll_payload(
     snapshot: object,
     *,
-    awareness: Dict[str, object],
-    base_awareness: Optional[Dict[str, object]] = None,
+    awareness: dict[str, object],
+    base_awareness: dict[str, object] | None = None,
     agent_id: str,
     since_token: str = '',
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return one incremental poll payload for machine-first sync-state consumers."""
     current = sync_state_payload(
         snapshot,
@@ -172,9 +170,9 @@ def sync_state_poll_payload(
 
 def _sync_token(
     *,
-    latest_event: Dict[str, object],
-    checkout: Dict[str, object],
-    changed_scope: Dict[str, object],
+    latest_event: dict[str, object],
+    checkout: dict[str, object],
+    changed_scope: dict[str, object],
     agents: object,
     base_agents: object,
     peer_heads: object,

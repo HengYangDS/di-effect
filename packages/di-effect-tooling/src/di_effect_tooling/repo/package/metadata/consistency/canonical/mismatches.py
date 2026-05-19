@@ -9,9 +9,6 @@ Boundary: mismatch reporting only; canonical loading lives elsewhere.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-
 from di_effect_tooling.repo.package.metadata.consistency.canonical.normalization import (
     normalize_authors,
 )
@@ -35,12 +32,12 @@ from di_effect_tooling.repo.package.metadata.consistency.canonical.record import
 
 def project_metadata_mismatches(
     name: str,
-    project: Dict[str, object],
-    data: Dict[str, object],
+    project: dict[str, object],
+    data: dict[str, object],
     canonical: CanonicalPackageMetadata,
-) -> List[str]:
+) -> list[str]:
     """Return per-package metadata mismatches against the canonical package."""
-    mismatches: List[str] = []
+    mismatches: list[str] = []
     version = project.get('version')
     requires = project.get('requires-python')
     license_value = normalize_license(project.get('license'))

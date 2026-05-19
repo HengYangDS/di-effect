@@ -10,14 +10,10 @@ Boundary: primary ADR/DEC Markdown shape only; CLI binding and quality orchestra
 # ============================================================================
 
 import re
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
 from typing import NamedTuple
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
@@ -89,20 +85,20 @@ class _DecisionRecordCodec:
     def family_spec_for_prefix(
         self,
         prefix: str,
-        root: Optional[Path] = None,
-    ) -> Optional[DecisionRecordMetadataSpec]:
+        root: Path | None = None,
+    ) -> DecisionRecordMetadataSpec | None:
         return decision_record_metadata_spec_for_prefix(prefix, root)
 
     def normalize_record_id(self, value: str) -> str:
         return _normalize_record_id(value)
 
-    def locate_record(self, root: Path, record_id: str) -> Optional[DecisionRecordLocation]:
+    def locate_record(self, root: Path, record_id: str) -> DecisionRecordLocation | None:
         return _locate_record(root, record_id)
 
-    def all_record_paths(self, root: Path, spec: DecisionRecordMetadataSpec) -> List[Path]:
+    def all_record_paths(self, root: Path, spec: DecisionRecordMetadataSpec) -> list[Path]:
         return _all_record_paths(root, spec)
 
-    def next_record_id(self, root: Path, prefix: str) -> Optional[str]:
+    def next_record_id(self, root: Path, prefix: str) -> str | None:
         return _next_record_id(root, prefix)
 
     def new_record_path(
@@ -112,13 +108,13 @@ class _DecisionRecordCodec:
         record_id: str,
         title: str,
         accepted: bool = True,
-    ) -> Optional[Path]:
+    ) -> Path | None:
         return _new_record_path(root, record_id=record_id, title=title, accepted=accepted)
 
     def read_record_text(self, location: DecisionRecordLocation) -> str:
         return _read_record_text(location)
 
-    def metadata_fields(self, text: str) -> Dict[str, str]:
+    def metadata_fields(self, text: str) -> dict[str, str]:
         return _metadata_fields(text)
 
     def replace_metadata_field(self, text: str, field: str, value: str) -> str:
@@ -132,7 +128,7 @@ class _DecisionRecordCodec:
     ) -> str:
         return _replace_metadata_record_ids(text, field, record_ids)
 
-    def metadata_record_ids(self, value: str, prefix: str) -> List[str]:
+    def metadata_record_ids(self, value: str, prefix: str) -> list[str]:
         return _metadata_record_ids(value, prefix)
 
     def replace_frontmatter(self, text: str, *, location: DecisionRecordLocation) -> str:
@@ -159,13 +155,13 @@ class _DecisionRecordCodec:
             evidence=evidence,
         )
 
-    def ledger_rows(self, text: str) -> List[LedgerRow]:
+    def ledger_rows(self, text: str) -> list[LedgerRow]:
         return _ledger_rows(text)
 
-    def ledger_insert_index(self, text: str) -> Optional[int]:
+    def ledger_insert_index(self, text: str) -> int | None:
         return _ledger_insert_index(text)
 
-    def parse_version(self, value: str) -> Tuple[int, int]:
+    def parse_version(self, value: str) -> tuple[int, int]:
         return _parse_version(value)
 
     def format_path(self, root: Path, path: Path) -> str:
@@ -184,7 +180,7 @@ def _normalize_record_id(value: str) -> str:
     return f'{match.group(1)}-{match.group(2).zfill(3)}'
 
 
-def _locate_record(root: Path, record_id: str) -> Optional[DecisionRecordLocation]:
+def _locate_record(root: Path, record_id: str) -> DecisionRecordLocation | None:
     """Locate a primary ADR/DEC record in accepted or archive directories."""
     normalized = _normalize_record_id(record_id)
     kind = normalized.split('-', 1)[0] if '-' in normalized else ''
@@ -203,14 +199,14 @@ def _locate_record(root: Path, record_id: str) -> Optional[DecisionRecordLocatio
     return None
 
 
-def _all_record_paths(root: Path, spec: DecisionRecordMetadataSpec) -> List[Path]:
+def _all_record_paths(root: Path, spec: DecisionRecordMetadataSpec) -> list[Path]:
     """Return all primary record paths for one family."""
     paths = list((root / spec.accepted_root).glob(f'{spec.prefix.lower()}-*.md'))
     paths.extend((root / spec.archive_root).glob(f'{spec.prefix.lower()}-*.md'))
     return sorted(path for path in paths if path.is_file())
 
 
-def _next_record_id(root: Path, prefix: str) -> Optional[str]:
+def _next_record_id(root: Path, prefix: str) -> str | None:
     """Return the next available record id for ``prefix``."""
     spec = decision_record_metadata_spec_for_prefix(prefix, root)
     if spec is None:
@@ -230,7 +226,7 @@ def _new_record_path(
     record_id: str,
     title: str,
     accepted: bool = True,
-) -> Optional[Path]:
+) -> Path | None:
     """Return the canonical path for a new primary decision record."""
     normalized = _normalize_record_id(record_id)
     kind = normalized.split('-', 1)[0] if '-' in normalized else ''
@@ -257,15 +253,15 @@ def _write_record_text(location: DecisionRecordLocation, text: str) -> None:
     write_text(location.path, text, encoding='utf-8', newline='\n')
 
 
-def _metadata_fields(text: str) -> Dict[str, str]:
+def _metadata_fields(text: str) -> dict[str, str]:
     """Return first-seen body metadata fields from one decision record."""
-    fields: Dict[str, str] = {}
+    fields: dict[str, str] = {}
     for match in FIELD_RE.finditer(text):
         fields.setdefault(match.group('name').strip(), match.group('value').strip())
     return fields
 
 
-def _record_heading(text: str) -> Optional[Tuple[str, str, str]]:
+def _record_heading(text: str) -> tuple[str, str, str] | None:
     """Return ``(record_id, kind, title)`` from the canonical H1."""
     match = HEADING_RE.search(text)
     if match is None:
@@ -289,7 +285,7 @@ def _replace_metadata_field(text: str, field: str, value: str) -> str:
     return f'{text[:insert_at]}{replacement}\n{text[insert_at:]}'
 
 
-def _metadata_insert_index(text: str, field: str) -> Optional[int]:
+def _metadata_insert_index(text: str, field: str) -> int | None:
     """Return the insertion offset for a missing body metadata field."""
     anchors = {
         'Supersedes': ('Scope', 'Reference map'),
@@ -314,7 +310,7 @@ def _replace_metadata_record_ids(
     return _replace_metadata_field(text, field, ', '.join(values))
 
 
-def _metadata_record_ids(value: str, prefix: str) -> List[str]:
+def _metadata_record_ids(value: str, prefix: str) -> list[str]:
     """Return normalized same-family record IDs from a body metadata value."""
     pattern = re.compile(rf'\b{prefix}[- ]?(\d{{3}})(?:-[a-z0-9-]+)?\b', re.IGNORECASE)
     return sorted({f'{prefix}-{match.group(1)}' for match in pattern.finditer(value)})
@@ -363,9 +359,9 @@ def _replace_frontmatter(text: str, *, location: DecisionRecordLocation) -> str:
     return '\n'.join(header) + '\n\n' + body.lstrip('\n')
 
 
-def _frontmatter_scalar_fields(text: str) -> Dict[str, str]:
+def _frontmatter_scalar_fields(text: str) -> dict[str, str]:
     """Return normalized top-level frontmatter scalar fields."""
-    fields: Dict[str, str] = {}
+    fields: dict[str, str] = {}
     for line in _frontmatter_lines(text):
         if line.startswith((' ', '\t')) or ':' not in line:
             continue
@@ -374,7 +370,7 @@ def _frontmatter_scalar_fields(text: str) -> Dict[str, str]:
     return fields
 
 
-def _frontmatter_lines(text: str) -> List[str]:
+def _frontmatter_lines(text: str) -> list[str]:
     """Return raw frontmatter lines without surrounding delimiters."""
     if not text.startswith('---\n'):
         return []
@@ -385,7 +381,7 @@ def _frontmatter_lines(text: str) -> List[str]:
     return block.splitlines()
 
 
-def _frontmatter_block_lines(text: str, field: str) -> List[str]:
+def _frontmatter_block_lines(text: str, field: str) -> list[str]:
     """Return the raw frontmatter block for a top-level field."""
     lines = _frontmatter_lines(text)
     for index, line in enumerate(lines):
@@ -441,13 +437,13 @@ def _prepend_ledger_row(
     return '\n'.join(lines).rstrip() + '\n'
 
 
-def _ledger_rows(text: str) -> List[LedgerRow]:
+def _ledger_rows(text: str) -> list[LedgerRow]:
     """Return parsed Decision Change Ledger rows."""
     table_range = _ledger_table_range(text)
     if table_range is None:
         return []
     lines = text.splitlines()
-    rows: List[LedgerRow] = []
+    rows: list[LedgerRow] = []
     for line in lines[table_range[0] + LEDGER_TABLE_HEADER_ROWS : table_range[1]]:
         if not line.startswith('|'):
             continue
@@ -479,7 +475,7 @@ def _ledger_row_from_cells(cells: Sequence[str]) -> LedgerRow:
     )
 
 
-def _ledger_insert_index(text: str) -> Optional[int]:
+def _ledger_insert_index(text: str) -> int | None:
     """Return the line index where a new ledger row would be inserted."""
     table_range = _ledger_table_range(text)
     if table_range is None:
@@ -487,13 +483,13 @@ def _ledger_insert_index(text: str) -> Optional[int]:
     return table_range[0] + LEDGER_TABLE_HEADER_ROWS
 
 
-def _ledger_table_range(text: str) -> Optional[Tuple[int, int]]:
+def _ledger_table_range(text: str) -> tuple[int, int] | None:
     """Return ``(start, end)`` line indexes for the Decision Change Ledger table."""
     if LEDGER_HEADING not in text:
         return None
     lines = text.splitlines()
     heading_index = lines.index(LEDGER_HEADING)
-    table_start: Optional[int] = None
+    table_start: int | None = None
     for index in range(heading_index + 1, len(lines)):
         line = lines[index]
         if line.startswith('## ') and index > heading_index + 1:
@@ -509,12 +505,12 @@ def _ledger_table_range(text: str) -> Optional[Tuple[int, int]]:
     return table_start, len(lines)
 
 
-def _table_cells(line: str) -> List[str]:
+def _table_cells(line: str) -> list[str]:
     """Return stripped cells from one Markdown table row."""
     return [cell.strip() for cell in line.strip().strip('|').split('|')]
 
 
-def _parse_version(value: str) -> Tuple[int, int]:
+def _parse_version(value: str) -> tuple[int, int]:
     """Parse a ``major.minor`` decision version."""
     major, minor = value.split('.', 1)
     return int(major), int(minor)
@@ -568,7 +564,7 @@ def _escape_table_cell(value: str) -> str:
     return str(value or '').replace('|', '\\|')
 
 
-def _ledger_table_widths(rows: Sequence[Sequence[str]]) -> List[int]:
+def _ledger_table_widths(rows: Sequence[Sequence[str]]) -> list[int]:
     """Return canonical widths for a Markdown table."""
     width = max((len(row) for row in rows), default=0)
     widths = [0] * width
@@ -593,7 +589,7 @@ def _render_separator_row(widths: Sequence[int]) -> str:
     return '| {} |'.format(' | '.join(cells))
 
 
-def _pad_cells(cells: List[str], width: int) -> List[str]:
+def _pad_cells(cells: list[str], width: int) -> list[str]:
     """Pad a row to ``width`` cells."""
     if len(cells) >= width:
         return cells

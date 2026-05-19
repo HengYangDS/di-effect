@@ -9,10 +9,8 @@ Boundary: command metadata only; no subprocess execution side effects.
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Mapping
+from collections.abc import Callable
+from collections.abc import Mapping
 
 from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
@@ -25,8 +23,8 @@ from di_effect_tooling.repo.work_tracking.policy import mcp_profile_for_provider
 # Types and Constants
 # ============================================================================
 
-Command = List[str]
-Step = Dict[str, object]
+Command = list[str]
+Step = dict[str, object]
 CommandBuilder = Callable[..., object]
 _RUNTIME_PROVIDER_STATUS_PROVIDERS = frozenset({'control_plane', 'gitlab', 'youtrack'})
 _PROVIDER_STATUS_TOOL = 'repo.check.runtime.work-tracking.provider-status'
@@ -55,7 +53,7 @@ def build_runtime_execution_steps(
     args: RuntimeNamespace,
     workflow_id: str,
     runtime_provider: str,
-) -> List[Step]:
+) -> list[Step]:
     """Build runtime health/autopilot execution steps for the selected provider."""
     provider = _normalize_runtime_provider(runtime_provider, purpose='execution steps')
     builder = _require_runtime_builder(provider, 'execution', purpose='execution steps')
@@ -114,9 +112,9 @@ def _as_command(value: object) -> Command:
     raise ConfigError(message, key='runtime_command')
 
 
-def _as_steps(value: object) -> List[Mapping[str, object]]:
+def _as_steps(value: object) -> list[Mapping[str, object]]:
     if isinstance(value, list):
-        rows: List[Mapping[str, object]] = []
+        rows: list[Mapping[str, object]] = []
         for item in value:
             if isinstance(item, Mapping):
                 rows.append({str(key): row_value for key, row_value in item.items()})
@@ -167,7 +165,7 @@ def _build_runtime_execution_steps_for_provider(
     *,
     args: RuntimeNamespace,
     workflow_id: str,
-) -> List[Step]:
+) -> list[Step]:
     return [
         {
             'label': f'Runtime health check ({provider})',
@@ -185,7 +183,7 @@ def _build_runtime_execution_steps_for_provider(
     ]
 
 
-def _build_runtime_execution_steps_for_noop(workflow_id: str) -> List[Step]:
+def _build_runtime_execution_steps_for_noop(workflow_id: str) -> list[Step]:
     _ = workflow_id
     return [
         {
@@ -242,7 +240,7 @@ def _build_projection_commit_command(
     return command
 
 
-def _build_control_plane_execution_command(**kwargs: object) -> List[Step]:
+def _build_control_plane_execution_command(**kwargs: object) -> list[Step]:
     return _build_runtime_execution_steps_for_provider(
         'control_plane',
         args=_runtime_args(kwargs),
@@ -250,7 +248,7 @@ def _build_control_plane_execution_command(**kwargs: object) -> List[Step]:
     )
 
 
-def _build_gitlab_execution_command(**kwargs: object) -> List[Step]:
+def _build_gitlab_execution_command(**kwargs: object) -> list[Step]:
     return _build_runtime_execution_steps_for_provider(
         'gitlab',
         args=_runtime_args(kwargs),
@@ -258,7 +256,7 @@ def _build_gitlab_execution_command(**kwargs: object) -> List[Step]:
     )
 
 
-def _build_youtrack_execution_command(**kwargs: object) -> List[Step]:
+def _build_youtrack_execution_command(**kwargs: object) -> list[Step]:
     return _build_runtime_execution_steps_for_provider(
         'youtrack',
         args=_runtime_args(kwargs),
@@ -266,7 +264,7 @@ def _build_youtrack_execution_command(**kwargs: object) -> List[Step]:
     )
 
 
-def _build_noop_execution_command(**kwargs: object) -> List[Step]:
+def _build_noop_execution_command(**kwargs: object) -> list[Step]:
     return _build_runtime_execution_steps_for_noop(str(kwargs['workflow_id']))
 
 
@@ -291,7 +289,7 @@ def _build_projection_commit_command_from_kwargs(**kwargs: object) -> Command:
     )
 
 
-def _runtime_command_builders() -> Dict[str, Dict[str, CommandBuilder]]:
+def _runtime_command_builders() -> dict[str, dict[str, CommandBuilder]]:
     return _RUNTIME_COMMAND_BUILDERS
 
 
@@ -299,7 +297,7 @@ def _runtime_command_builders() -> Dict[str, Dict[str, CommandBuilder]]:
 # Module State
 # ============================================================================
 
-_RUNTIME_COMMAND_BUILDERS: Dict[str, Dict[str, CommandBuilder]] = {
+_RUNTIME_COMMAND_BUILDERS: dict[str, dict[str, CommandBuilder]] = {
     'control_plane': {
         'init': _build_control_plane_init_command,
         'execution': _build_control_plane_execution_command,

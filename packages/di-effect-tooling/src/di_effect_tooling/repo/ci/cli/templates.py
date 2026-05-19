@@ -11,10 +11,6 @@ Boundary: template comparison and file writes only.
 
 import sys
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -32,7 +28,7 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 # Types and Constants
 # ============================================================================
 
-TARGETS: Dict[str, Tuple[Path, Path]] = {
+TARGETS: dict[str, tuple[Path, Path]] = {
     'github': (
         Path('.config/ci/github-actions.yml.template'),
         Path('.github/workflows/ci.yml'),
@@ -74,8 +70,8 @@ def run(
         '--require-present',
         help='In --check mode, fail when target files are missing.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Sync hosted CI files from templates."""
@@ -94,8 +90,8 @@ def _normalize(content: str) -> str:
     return content.replace('\r\n', '\n')
 
 
-def _parse_targets(raw: str) -> List[str]:
-    parsed: List[str] = []
+def _parse_targets(raw: str) -> list[str]:
+    parsed: list[str] = []
     seen = set()
     for token in raw.split(','):
         name = token.strip().lower()
@@ -127,7 +123,7 @@ def _normalize_artifact_content(content: str) -> str:
     return content
 
 
-def _load_template_content(*, source_path: Path, source_rel: Path) -> Optional[str]:
+def _load_template_content(*, source_path: Path, source_rel: Path) -> str | None:
     if not source_path.exists():
         emit_line(f'Missing template: {source_rel.as_posix()}', file=sys.stderr)
         return None

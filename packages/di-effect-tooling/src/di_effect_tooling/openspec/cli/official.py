@@ -10,7 +10,7 @@ Boundary: command discovery and passthrough only; OpenSpec remains the lifecycle
 # ============================================================================
 
 import sys
-from typing import Sequence
+from collections.abc import Sequence
 
 from di_effect_tooling.cli.reporting.output import emit_passthrough
 from di_effect_tooling.cli.runtime_support.entrypoint import report_cli_error
@@ -41,7 +41,16 @@ Use `{command_name} help` for the upstream OpenSpec help output.
 """
 
 # ============================================================================
-# Public API
+# Private Helpers
+# ============================================================================
+
+
+def _is_local_help_request(args: Sequence[str]) -> bool:
+    return not args or tuple(args) in {('--help',), ('-h',)}
+
+
+# ============================================================================
+# Main
 # ============================================================================
 
 
@@ -80,12 +89,3 @@ def main(
     if stderr:
         emit_passthrough(stderr, stream=sys.stderr, end='' if stderr.endswith('\n') else '\n')
     return command_exit_code(result)
-
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _is_local_help_request(args: Sequence[str]) -> bool:
-    return not args or tuple(args) in {('--help',), ('-h',)}

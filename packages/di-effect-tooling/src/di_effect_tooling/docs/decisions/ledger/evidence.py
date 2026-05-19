@@ -9,10 +9,8 @@ Boundary: evidence type policy only; Markdown reference resolution stays in ``re
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Sequence
-from typing import Set
 
 # ============================================================================
 # Types and Constants
@@ -51,7 +49,7 @@ def evidence_type_for_reference(reference: object) -> str:
     return evidence_type
 
 
-def evidence_types_for_references(references: Sequence[object]) -> List[str]:
+def evidence_types_for_references(references: Sequence[object]) -> list[str]:
     """Return ordered unique evidence types from resolved ledger references."""
     types = {evidence_type_for_reference(reference) for reference in references}
     return [evidence_type for evidence_type in EVIDENCE_TYPES if evidence_type in types]
@@ -61,7 +59,7 @@ def evidence_requirement_findings(
     label: str,
     change_class: str,
     references: Sequence[object],
-) -> List[str]:
+) -> list[str]:
     """Return change-class evidence requirement findings."""
     evidence_types = set(evidence_types_for_references(references))
     if not evidence_types:
@@ -88,7 +86,7 @@ def evidence_type_summary(references: Sequence[object]) -> str:
 # ============================================================================
 
 
-def _accepted_findings(label: str, evidence_types: Set[str]) -> List[str]:
+def _accepted_findings(label: str, evidence_types: set[str]) -> list[str]:
     if 'body' in evidence_types:
         return []
     return [f'{label}: Accepted ledger evidence must include decision-record body evidence']
@@ -97,8 +95,8 @@ def _accepted_findings(label: str, evidence_types: Set[str]) -> List[str]:
 def _semantic_change_findings(
     label: str,
     change_class: str,
-    evidence_types: Set[str],
-) -> List[str]:
+    evidence_types: set[str],
+) -> list[str]:
     if evidence_types.intersection({'body', 'repository', 'specification'}):
         return []
     return [
@@ -109,8 +107,8 @@ def _semantic_change_findings(
 def _mechanized_findings(
     label: str,
     references: Sequence[object],
-    evidence_types: Set[str],
-) -> List[str]:
+    evidence_types: set[str],
+) -> list[str]:
     if evidence_types.difference({'body'}):
         return []
     anchors = {
@@ -123,7 +121,7 @@ def _mechanized_findings(
     ]
 
 
-def _superseded_findings(label: str, evidence_types: Set[str]) -> List[str]:
+def _superseded_findings(label: str, evidence_types: set[str]) -> list[str]:
     if evidence_types.intersection({'body', 'repository', 'registry', 'generated-artifact'}):
         return []
     return [

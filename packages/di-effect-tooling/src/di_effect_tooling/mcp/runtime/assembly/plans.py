@@ -9,12 +9,8 @@ Boundary: Pure graph planning only; no filesystem or config loading.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Set
-from typing import Tuple
+from collections.abc import Iterable
+from collections.abc import Mapping
 from typing import cast
 
 from di_effect_core.exceptions.configuration.config import ConfigError
@@ -26,15 +22,15 @@ from di_effect_core.exceptions.configuration.config import ConfigError
 
 def resolve_profile_provider_selection(
     *,
-    profiles: Mapping[str, Dict[str, object]],
-    providers: Mapping[str, Mapping[str, Dict[str, object]]],
-    capability_order: Tuple[str, ...],
-) -> Dict[str, Dict[str, str]]:
+    profiles: Mapping[str, dict[str, object]],
+    providers: Mapping[str, Mapping[str, dict[str, object]]],
+    capability_order: tuple[str, ...],
+) -> dict[str, dict[str, str]]:
     """Resolve concrete provider selection for every profile."""
-    cache: Dict[str, Dict[str, str]] = {}
-    visiting: Set[str] = set()
+    cache: dict[str, dict[str, str]] = {}
+    visiting: set[str] = set()
 
-    def _resolve(profile_name: str) -> Dict[str, str]:
+    def _resolve(profile_name: str) -> dict[str, str]:
         if profile_name in cache:
             return dict(cache[profile_name])
         if profile_name in visiting:
@@ -45,7 +41,7 @@ def resolve_profile_provider_selection(
             )
         visiting.add(profile_name)
         profile = profiles[profile_name]
-        merged: Dict[str, str] = {}
+        merged: dict[str, str] = {}
         parent_name = profile.get('extends')
         if parent_name:
             parent = str(parent_name)
@@ -91,22 +87,22 @@ def build_profile_component_plan(  # noqa: C901
     *,
     profile_name: str,
     provider_selection: Mapping[str, str],
-    capability_order: Tuple[str, ...],
-    providers: Mapping[str, Mapping[str, Dict[str, object]]],
-    components: Mapping[str, Dict[str, object]],
-) -> Tuple[Tuple[str, ...], Tuple[str, ...], Tuple[Dict[str, object], ...], Tuple[str, ...]]:
+    capability_order: tuple[str, ...],
+    providers: Mapping[str, Mapping[str, dict[str, object]]],
+    components: Mapping[str, dict[str, object]],
+) -> tuple[tuple[str, ...], tuple[str, ...], tuple[dict[str, object], ...], tuple[str, ...]]:
     """Build ordered component/resource/export/env materialization for one profile."""
-    candidate_components: List[str] = []
-    ordered_required_env: List[str] = []
-    seen_components: Set[str] = set()
-    seen_env: Set[str] = set()
-    export_candidates: Dict[str, List[Dict[str, object]]] = {}
+    candidate_components: list[str] = []
+    ordered_required_env: list[str] = []
+    seen_components: set[str] = set()
+    seen_env: set[str] = set()
+    export_candidates: dict[str, list[dict[str, object]]] = {}
     for capability_name in capability_order:
         provider_name = provider_selection[capability_name]
         provider = providers[capability_name][provider_name]
-        provider_required_env = cast(Tuple[str, ...], provider['required_env'])
+        provider_required_env = cast(tuple[str, ...], provider['required_env'])
         _extend_unique_names(ordered_required_env, seen=seen_env, names=provider_required_env)
-        provider_components = cast(Tuple[str, ...], provider['components'])
+        provider_components = cast(tuple[str, ...], provider['components'])
         for component_name in provider_components:
             if component_name in seen_components:
                 continue
@@ -114,7 +110,7 @@ def build_profile_component_plan(  # noqa: C901
             candidate_components.append(component_name)
             component = components[component_name]
             resource = cast(str, component['resource'])
-            for export in cast(Tuple[Dict[str, object], ...], component['exports']):
+            for export in cast(tuple[dict[str, object], ...], component['exports']):
                 export_name = cast(str, export['export_name'])
                 if export_name not in export_candidates:
                     export_candidates[export_name] = []
@@ -125,11 +121,11 @@ def build_profile_component_plan(  # noqa: C901
                         'resource': resource,
                         'source_server': cast(str, export['source_server']),
                         'export_name': export_name,
-                        'replaces': cast(Tuple[str, ...], export['replaces']),
+                        'replaces': cast(tuple[str, ...], export['replaces']),
                     }
                 )
 
-    selected_export_ids: Dict[str, str] = {}
+    selected_export_ids: dict[str, str] = {}
     for export_name, candidates in export_candidates.items():
         selected = _resolve_profile_export_candidate(
             profile_name=profile_name,
@@ -138,12 +134,12 @@ def build_profile_component_plan(  # noqa: C901
         )
         selected_export_ids[export_name] = cast(str, selected['id'])
 
-    ordered_selected_exports: List[Dict[str, object]] = []
-    seen_export_names: Set[str] = set()
+    ordered_selected_exports: list[dict[str, object]] = []
+    seen_export_names: set[str] = set()
     for component_name in candidate_components:
         component = components[component_name]
         resource = cast(str, component['resource'])
-        for export in cast(Tuple[Dict[str, object], ...], component['exports']):
+        for export in cast(tuple[dict[str, object], ...], component['exports']):
             export_name = cast(str, export['export_name'])
             if export_name in seen_export_names:
                 continue
@@ -156,13 +152,13 @@ def build_profile_component_plan(  # noqa: C901
                     'resource': resource,
                     'source_server': cast(str, export['source_server']),
                     'export_name': export_name,
-                    'replaces': cast(Tuple[str, ...], export['replaces']),
+                    'replaces': cast(tuple[str, ...], export['replaces']),
                 }
             )
             seen_export_names.add(export_name)
 
-    ordered_components: List[str] = []
-    ordered_resources: List[str] = []
+    ordered_components: list[str] = []
+    ordered_resources: list[str] = []
     selected_components = {cast(str, export['component']) for export in ordered_selected_exports}
     for component_name in candidate_components:
         if component_name not in selected_components:
@@ -170,7 +166,7 @@ def build_profile_component_plan(  # noqa: C901
         ordered_components.append(component_name)
         component = components[component_name]
         ordered_resources.append(cast(str, component['resource']))
-        component_required_env = cast(Tuple[str, ...], component['required_env'])
+        component_required_env = cast(tuple[str, ...], component['required_env'])
         _extend_unique_names(
             ordered_required_env,
             seen=seen_env,
@@ -188,17 +184,17 @@ def build_profile_gate_required(
     *,
     profile_name: str,
     provider_selection: Mapping[str, str],
-    capability_order: Tuple[str, ...],
-    gate_stages: Tuple[str, ...],
-    gate_stage_required: Mapping[str, Tuple[str, ...]],
-    gate_provider_stage_required: Mapping[str, Mapping[str, Mapping[str, Tuple[str, ...]]]],
-    gate_profile_stage_edits: Mapping[str, Mapping[str, Mapping[str, Tuple[str, ...]]]],
-) -> Dict[str, Tuple[str, ...]]:
+    capability_order: tuple[str, ...],
+    gate_stages: tuple[str, ...],
+    gate_stage_required: Mapping[str, tuple[str, ...]],
+    gate_provider_stage_required: Mapping[str, Mapping[str, Mapping[str, tuple[str, ...]]]],
+    gate_profile_stage_edits: Mapping[str, Mapping[str, Mapping[str, tuple[str, ...]]]],
+) -> dict[str, tuple[str, ...]]:
     """Resolve gate-required servers for one profile across all stages."""
-    profile_stage_map: Dict[str, Tuple[str, ...]] = {}
+    profile_stage_map: dict[str, tuple[str, ...]] = {}
     profile_stage_edits = gate_profile_stage_edits.get(profile_name, {})
     for stage_name in gate_stages:
-        required: List[str] = list(gate_stage_required[stage_name])
+        required: list[str] = list(gate_stage_required[stage_name])
         for capability_name in capability_order:
             provider_name = provider_selection[capability_name]
             provider_stage_map = gate_provider_stage_required.get(capability_name, {}).get(
@@ -225,10 +221,10 @@ def build_profile_gate_required(
     return profile_stage_map
 
 
-def dedupe(names: Iterable[str]) -> List[str]:
+def dedupe(names: Iterable[str]) -> list[str]:
     """Deduplicate non-empty names while preserving first-seen order."""
-    deduped: List[str] = []
-    seen: Set[str] = set()
+    deduped: list[str] = []
+    seen: set[str] = set()
     for raw_name in names:
         name = str(raw_name).strip().lower()
         if not name or name in seen:
@@ -247,14 +243,14 @@ def _resolve_profile_export_candidate(
     *,
     profile_name: str,
     export_name: str,
-    candidates: List[Dict[str, object]],
-) -> Dict[str, object]:
+    candidates: list[dict[str, object]],
+) -> dict[str, object]:
     if len(candidates) == 1:
         return dict(candidates[0])
     candidates_by_id = {cast(str, candidate['id']): candidate for candidate in candidates}
-    replaced_ids: Set[str] = set()
+    replaced_ids: set[str] = set()
     for candidate in candidates:
-        replaces = cast(Tuple[str, ...], candidate['replaces'])
+        replaces = cast(tuple[str, ...], candidate['replaces'])
         for replaced_id in replaces:
             if replaced_id in candidates_by_id:
                 replaced_ids.add(replaced_id)
@@ -284,9 +280,9 @@ def _resolve_profile_export_candidate(
 
 
 def _extend_unique_names(
-    target: List[str],
+    target: list[str],
     *,
-    seen: Set[str],
+    seen: set[str],
     names: Iterable[str],
 ) -> None:
     for name in names:

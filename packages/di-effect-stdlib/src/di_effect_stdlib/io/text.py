@@ -9,15 +9,10 @@ Boundary: No format parsing or validation.
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
 from pathlib import Path
 from types import TracebackType
 from typing import IO
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Tuple
-from typing import Type
-from typing import Union
 from typing import cast
 
 from di_effect_core.constants import DEFAULT_ENCODING
@@ -36,12 +31,12 @@ _UTF8_BOM_BYTES = b'\xef\xbb\xbf'
 
 
 def open_text(
-    path: Union[str, Path],
+    path: str | Path,
     mode: str = 'r',
     *,
     encoding: str = DEFAULT_ENCODING,
-    errors: Optional[str] = None,
-    newline: Optional[str] = None,
+    errors: str | None = None,
+    newline: str | None = None,
     ensure_parent: bool = False,
 ) -> IO[str]:
     """Open a text file with consistent path normalization and defaults."""
@@ -70,7 +65,7 @@ def read_text(
     source: object,
     *,
     encoding: str = DEFAULT_ENCODING,
-    errors: Optional[str] = None,
+    errors: str | None = None,
 ) -> str:
     """Read text from one filesystem path or readable text resource."""
     if isinstance(source, (str, Path)):
@@ -83,9 +78,9 @@ def read_lines(
     source: object,
     *,
     encoding: str = DEFAULT_ENCODING,
-    errors: Optional[str] = None,
+    errors: str | None = None,
     keepends: bool = False,
-) -> List[str]:
+) -> list[str]:
     """Read text from path and split it into lines."""
     return read_text_lines(source, encoding=encoding, errors=errors, keepends=keepends)[1]
 
@@ -94,9 +89,9 @@ def read_text_lines(
     source: object,
     *,
     encoding: str = DEFAULT_ENCODING,
-    errors: Optional[str] = None,
+    errors: str | None = None,
     keepends: bool = False,
-) -> Tuple[str, List[str]]:
+) -> tuple[str, list[str]]:
     """Read text from path and return both the content and split lines."""
     content = read_text(source, encoding=encoding, errors=errors)
     return content, content.splitlines(keepends)
@@ -106,7 +101,7 @@ def read_text_optional(
     path: Path,
     *,
     encoding: str = DEFAULT_ENCODING,
-    errors: Optional[str] = None,
+    errors: str | None = None,
     default: str = '',
 ) -> str:
     """Read text or return default when missing."""
@@ -120,7 +115,7 @@ def reject_utf8_bom(
     content: str,
     *,
     encoding: str = DEFAULT_ENCODING,
-    source: Optional[object] = None,
+    source: object | None = None,
 ) -> str:
     """Reject a leading UTF-8 BOM marker for canonical UTF-8 text."""
     if _should_guard_utf8_bom(encoding) and str(content or '').startswith(_UTF8_BOM):
@@ -166,10 +161,10 @@ class _Utf8BomGuardTextHandle:
 
     def __exit__(
         self,
-        exc_type: Optional[Type[BaseException]],
-        exc: Optional[BaseException],
-        traceback: Optional[TracebackType],
-    ) -> Optional[bool]:
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> bool | None:
         return self._handle.__exit__(exc_type, exc, traceback)
 
     def __iter__(self) -> '_Utf8BomGuardTextHandle':
@@ -184,7 +179,7 @@ class _Utf8BomGuardTextHandle:
     def readline(self, size: int = -1) -> str:
         return self._validate_input_chunk(self._handle.readline(size))
 
-    def readlines(self, hint: int = -1) -> List[str]:
+    def readlines(self, hint: int = -1) -> list[str]:
         return self._validate_input_lines(self._handle.readlines(hint))
 
     def write(self, content: str) -> int:
@@ -211,7 +206,7 @@ class _Utf8BomGuardTextHandle:
         self._validated_input = True
         return reject_utf8_bom(chunk, source=self._source)
 
-    def _validate_input_lines(self, lines: List[str]) -> List[str]:
+    def _validate_input_lines(self, lines: list[str]) -> list[str]:
         if self._validated_input:
             return lines
         for line in lines:
@@ -240,7 +235,7 @@ def _read_resource_text(
     source: object,
     *,
     encoding: str,
-    errors: Optional[str],
+    errors: str | None,
 ) -> str:
     reader = getattr(source, 'read_text', None)
     if errors is None and callable(reader):
@@ -269,7 +264,7 @@ def _should_guard_utf8_bom(encoding: str) -> bool:
     return normalized in {'utf-8', 'utf8'}
 
 
-def _raise_utf8_bom_error(source: Optional[object]) -> None:
+def _raise_utf8_bom_error(source: object | None) -> None:
     reason = 'UTF-8 BOM is not allowed'
     if source is not None:
         reason = f'{source}: {reason}'

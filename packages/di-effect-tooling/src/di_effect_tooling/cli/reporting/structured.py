@@ -9,9 +9,7 @@ Boundary: report payload emission only; no CLI parsing, filesystem access, or pr
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Optional
-from typing import Sequence
+from collections.abc import Sequence
 
 from di_effect_tooling.cli.reporting.output import emit_report
 from di_effect_tooling.cli.reporting.presentation import render_report_payload
@@ -23,11 +21,11 @@ from di_effect_tooling.cli.reporting.presentation import render_report_payload
 
 def emit_structured_report(
     title: str,
-    sections: Sequence[Dict[str, object]],
+    sections: Sequence[dict[str, object]],
     *,
     report_type: str,
     level: str = 'info',
-    stream: Optional[object] = None,
+    stream: object | None = None,
     flush: bool = True,
 ) -> None:
     """Emit one rendered report while preserving its structured payload fields."""

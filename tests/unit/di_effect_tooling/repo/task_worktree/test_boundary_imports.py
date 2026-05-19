@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import List
-
 import di_effect_tooling.repo.policy.checks.surfaces.imports.public as public_imports
 import di_effect_tooling.repo.policy.checks.surfaces.imports.style as import_style
 from tests._factories import repository_root
@@ -38,7 +36,7 @@ SCAN_PATHS = (
 # ============================================================================
 
 
-def _collect_boundary_root_import_issues() -> List[str]:
+def _collect_boundary_root_import_issues() -> list[str]:
     """Return task-worktree boundary-root issues from the governed global scanners."""
     issues = list(public_imports.collect_public_import_contract_issues(REPO_ROOT, SCAN_PATHS))
     issues.extend(import_style.collect_import_style_issues(REPO_ROOT, SCAN_PATHS))

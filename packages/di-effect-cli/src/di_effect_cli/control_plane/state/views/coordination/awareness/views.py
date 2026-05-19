@@ -9,11 +9,6 @@ Boundary: Pure projection only; observation follow-up command construction lives
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
-
 from di_effect_cli.control_plane.core.text import preview_text
 from di_effect_cli.control_plane.core.time import parse_ts
 from di_effect_cli.control_plane.state.analysis.awareness.primitives import (
@@ -202,9 +197,9 @@ _PEER_SYNC_TARGET_FIELDS = (
 
 
 def selected_agent_view(
-    awareness: Dict[str, object],
+    awareness: dict[str, object],
     agent_id: str,
-) -> Optional[Dict[str, object]]:
+) -> dict[str, object] | None:
     """Return one normalized agent coordination view from awareness state."""
     token = text_token(agent_id)
     if not token:
@@ -213,7 +208,7 @@ def selected_agent_view(
 
 
 def selected_agent_observation_warning(
-    awareness: Dict[str, object],
+    awareness: dict[str, object],
     agent_id: str,
 ) -> str:
     """Return one selected-agent observation warning when coordination is stale."""
@@ -229,8 +224,8 @@ def selected_agent_observation_warning(
 def filtered_awareness_summary(
     summary: object,
     *,
-    agent_views: List[Dict[str, object]],
-) -> Dict[str, object]:
+    agent_views: list[dict[str, object]],
+) -> dict[str, object]:
     """Return one awareness summary recomputed from the selected agent view set."""
     payload = mapping_payload(summary)
     payload['tracked_agents'] = len(agent_views)
@@ -258,10 +253,10 @@ def filtered_awareness_summary(
 
 
 def filtered_awareness_payload(
-    awareness: Dict[str, object],
+    awareness: dict[str, object],
     *,
     agent_id: str,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return one normalized awareness payload scoped to the selected agent when present."""
     agent_view, agent_views = _filtered_awareness_agent_views(awareness, agent_id=agent_id)
     return {
@@ -276,11 +271,11 @@ def filtered_awareness_payload(
 
 
 def gated_awareness_payload(
-    awareness: Dict[str, object],
+    awareness: dict[str, object],
     *,
     agent_id: str,
     agent_view: object,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return one filtered awareness payload with one authoritative selected agent view."""
     payload = filtered_awareness_payload(awareness, agent_id=agent_id)
     selected_view = mapping_payload(agent_view)
@@ -296,7 +291,7 @@ def gated_awareness_payload(
     return payload
 
 
-def normalized_agent_views(awareness: Dict[str, object]) -> Dict[str, Dict[str, object]]:
+def normalized_agent_views(awareness: dict[str, object]) -> dict[str, dict[str, object]]:
     """Return one canonical normalized agent-view map keyed by agent id."""
     raw_agents = awareness.get('agents')
     rows = (
@@ -306,7 +301,7 @@ def normalized_agent_views(awareness: Dict[str, object]) -> Dict[str, Dict[str, 
         if isinstance(raw_agents, list)
         else []
     )
-    base_views: Dict[str, Dict[str, object]] = {}
+    base_views: dict[str, dict[str, object]] = {}
     for agent_id, raw_agent_view in rows:
         if not agent_id:
             continue
@@ -319,11 +314,11 @@ def normalized_agent_views(awareness: Dict[str, object]) -> Dict[str, Dict[str, 
 
 
 def awareness_with_agent_view(
-    awareness: Dict[str, object],
+    awareness: dict[str, object],
     *,
     agent_id: str,
-    agent_view: Dict[str, object],
-) -> Dict[str, object]:
+    agent_view: dict[str, object],
+) -> dict[str, object]:
     """Return awareness rewritten with one authoritative agent view."""
     payload = mapping_payload(awareness)
     token = text_token(agent_id)
@@ -346,7 +341,7 @@ def awareness_with_agent_view(
 # ============================================================================
 
 
-def _agent_base_view(agent_id: str, raw_view: Dict[str, object]) -> Dict[str, object]:
+def _agent_base_view(agent_id: str, raw_view: dict[str, object]) -> dict[str, object]:
     heartbeat_present = bool(raw_view.get('heartbeat_present'))
     stale = bool(raw_view.get('stale'))
     observed_ts = text_token(raw_view.get('observed_ts'))
@@ -383,15 +378,15 @@ def _agent_base_view(agent_id: str, raw_view: Dict[str, object]) -> Dict[str, ob
     }
 
 
-def _normalized_agent_scope_fields(raw_view: Dict[str, object]) -> Dict[str, object]:
+def _normalized_agent_scope_fields(raw_view: dict[str, object]) -> dict[str, object]:
     return project_mapping(raw_view, _AGENT_SCOPE_FIELDS)
 
 
 def _normalized_agent_progress_fields(
-    raw_view: Dict[str, object],
+    raw_view: dict[str, object],
     *,
     stale: bool,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     payload = project_mapping(raw_view, _AGENT_PROGRESS_FIELDS)
     progress_age_seconds = non_negative_int_token(payload.get('progress_age_seconds'))
     payload['progress_present'] = bool(
@@ -413,15 +408,15 @@ def _normalized_agent_progress_fields(
     return payload
 
 
-def _normalized_agent_task_state_fields(raw_view: Dict[str, object]) -> Dict[str, object]:
+def _normalized_agent_task_state_fields(raw_view: dict[str, object]) -> dict[str, object]:
     return project_mapping(raw_view, _AGENT_TASK_STATE_FIELDS)
 
 
 def _finalized_agent_view(
-    base_view: Dict[str, object],
+    base_view: dict[str, object],
     *,
-    agent_views: Dict[str, Dict[str, object]],
-) -> Dict[str, object]:
+    agent_views: dict[str, dict[str, object]],
+) -> dict[str, object]:
     view = dict(base_view)
     view['sync_targets'] = _enriched_sync_targets(
         mapping_list(base_view.get('sync_targets')),
@@ -432,10 +427,10 @@ def _finalized_agent_view(
 
 
 def _filtered_awareness_agent_views(
-    awareness: Dict[str, object],
+    awareness: dict[str, object],
     *,
     agent_id: str,
-) -> Tuple[Optional[Dict[str, object]], List[Dict[str, object]]]:
+) -> tuple[dict[str, object] | None, list[dict[str, object]]]:
     agent_views = normalized_agent_views(awareness)
     agent_view = agent_views.get(text_token(agent_id)) if agent_id else None
     if agent_view is not None:
@@ -449,11 +444,11 @@ def _agent_view_token(value: object) -> str:
 
 
 def _enriched_sync_targets(
-    sync_targets: List[Dict[str, object]],
+    sync_targets: list[dict[str, object]],
     *,
-    agent_views: Dict[str, Dict[str, object]],
-) -> List[Dict[str, object]]:
-    enriched: List[Dict[str, object]] = []
+    agent_views: dict[str, dict[str, object]],
+) -> list[dict[str, object]]:
+    enriched: list[dict[str, object]] = []
     for raw_target in sync_targets:
         target = _normalized_sync_target(raw_target)
         agent_id = text_token(target.get('agent_id'))
@@ -464,7 +459,7 @@ def _enriched_sync_targets(
     return enriched
 
 
-def _normalized_sync_target(raw_target: Dict[str, object]) -> Dict[str, object]:
+def _normalized_sync_target(raw_target: dict[str, object]) -> dict[str, object]:
     target = dict(raw_target)
     target['agent_id'] = text_token(target.get('agent_id'))
     target['task_ids'] = list_tokens(target.get('task_ids'))
@@ -482,7 +477,7 @@ def _normalized_sync_target(raw_target: Dict[str, object]) -> Dict[str, object]:
     return target
 
 
-def _peer_sync_target_projection(peer_view: Dict[str, object]) -> Dict[str, object]:
+def _peer_sync_target_projection(peer_view: dict[str, object]) -> dict[str, object]:
     projection = project_mapping(peer_view, _PEER_SYNC_TARGET_FIELDS, omit_empty=True)
     for source_key, target_key in (
         ('progress_stale', 'peer_progress_stale'),
@@ -493,7 +488,7 @@ def _peer_sync_target_projection(peer_view: Dict[str, object]) -> Dict[str, obje
     return projection
 
 
-def _sync_target_sort_key(target: Dict[str, object]) -> tuple:
+def _sync_target_sort_key(target: dict[str, object]) -> tuple:
     reasons = list_tokens(target.get('reasons'))
     best_reason_rank = min((_SYNC_REASON_ORDER.get(reason, 99) for reason in reasons), default=99)
     peer_active_task_ids = list_tokens(target.get('peer_active_task_ids'))
@@ -527,7 +522,7 @@ def _observation_state(
     return 'current'
 
 
-def _latest_item_ts(items: List[Dict[str, object]]) -> str:
+def _latest_item_ts(items: list[dict[str, object]]) -> str:
     latest_ts = ''
     for item in items:
         item_ts = text_token(item.get('ts'))
@@ -568,8 +563,8 @@ def _observation_summary(
     return ''
 
 
-def _normalized_break_glass_overrides(values: List[Dict[str, object]]) -> List[Dict[str, object]]:
-    normalized: List[Dict[str, object]] = []
+def _normalized_break_glass_overrides(values: list[dict[str, object]]) -> list[dict[str, object]]:
+    normalized: list[dict[str, object]] = []
     seen = set()
     for raw_value in values:
         payload = project_mapping(raw_value, _BREAK_GLASS_OVERRIDE_FIELDS, omit_empty=True)
@@ -587,8 +582,8 @@ def _normalized_break_glass_overrides(values: List[Dict[str, object]]) -> List[D
     return normalized
 
 
-def _normalized_tail_close_plans(values: List[Dict[str, object]]) -> List[Dict[str, object]]:
-    normalized: List[Dict[str, object]] = []
+def _normalized_tail_close_plans(values: list[dict[str, object]]) -> list[dict[str, object]]:
+    normalized: list[dict[str, object]] = []
     seen = set()
     for raw_value in values:
         key, payload = _normalized_tail_close_plan(raw_value)
@@ -602,8 +597,8 @@ def _normalized_tail_close_plans(values: List[Dict[str, object]]) -> List[Dict[s
 
 
 def _normalized_tail_close_plan(
-    raw_value: Dict[str, object],
-) -> Tuple[Tuple[object, ...], Dict[str, object]]:
+    raw_value: dict[str, object],
+) -> tuple[tuple[object, ...], dict[str, object]]:
     payload = project_mapping(raw_value, _TAIL_CLOSE_PLAN_FIELDS, omit_empty=True)
     task_id = text_token(payload.get('task_id'))
     state = text_token(payload.get('state'))

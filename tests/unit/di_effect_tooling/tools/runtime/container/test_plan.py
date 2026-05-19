@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
 
 import pytest
 
@@ -37,7 +36,7 @@ def test_run_container_plan_validates_required_env_before_exec(
 
 def test_run_container_plan_executes_declarative_sequence(monkeypatch: pytest.MonkeyPatch) -> None:
     calls = []
-    env: Dict[str, str] = {'REQUIRED_KEY': 'value', 'PORT': '1234'}
+    env: dict[str, str] = {'REQUIRED_KEY': 'value', 'PORT': '1234'}
     runtime = ContainerRuntimePlan(
         summary='demo',
         required_env=('REQUIRED_KEY',),

@@ -4,10 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Optional
-from typing import Tuple
-
 from di_effect_data.io.streaming.kafka.events import build_kafka_events
 
 # ============================================================================
@@ -31,7 +27,7 @@ class _Message:
         self.partition = partition
         self.offset = offset
         self.timestamp = timestamp
-        self.headers: Optional[List[Tuple[str, bytes]]] = None
+        self.headers: list[tuple[str, bytes]] | None = None
 
 
 # ============================================================================

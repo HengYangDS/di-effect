@@ -10,10 +10,7 @@ Boundary: AST bootstrap analysis only; no schema loading, filesystem IO, or repo
 # ============================================================================
 
 import ast
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Sequence
 
 from di_effect_tooling.repo.python_ast.resolution.literals import is_literal_value
 from di_effect_tooling.repo.python_ast.resolution.literals import literal_value
@@ -90,7 +87,7 @@ def has_main_guard(tree: ast.Module) -> bool:
     return any(_is_main_guard(node) for node in tree.body)
 
 
-def main_guard_span(tree: ast.Module) -> Tuple[Optional[int], Optional[int]]:
+def main_guard_span(tree: ast.Module) -> tuple[int | None, int | None]:
     """Return the line span of the top-level ``__main__`` guard."""
     for node in tree.body:
         if isinstance(node, ast.If) and _is_main_guard(node):
@@ -100,7 +97,7 @@ def main_guard_span(tree: ast.Module) -> Tuple[Optional[int], Optional[int]]:
     return None, None
 
 
-def main_def_line(tree: ast.Module) -> Optional[int]:
+def main_def_line(tree: ast.Module) -> int | None:
     """Return the line number of the top-level ``main`` execution surface."""
     callable_name = _main_guard_called_name(tree)
     for node in tree.body:
@@ -113,7 +110,7 @@ def main_def_line(tree: ast.Module) -> Optional[int]:
     return None
 
 
-def main_import_line(tree: ast.Module) -> Optional[int]:
+def main_import_line(tree: ast.Module) -> int | None:
     """Return the line number of the top-level import that binds the guard callable."""
     callable_name = _main_guard_called_name(tree)
     if not callable_name:
@@ -124,7 +121,7 @@ def main_import_line(tree: ast.Module) -> Optional[int]:
     return None
 
 
-def top_level_call_name(node: ast.AST) -> Optional[str]:
+def top_level_call_name(node: ast.AST) -> str | None:
     """Return a dotted top-level call name when available."""
     if isinstance(node, ast.Name):
         return node.id
@@ -186,7 +183,7 @@ def is_main_assignment_declaration(node: ast.AST) -> bool:
 # ============================================================================
 
 
-def _main_assignment_parts(node: ast.AST) -> Tuple[Optional[ast.Name], Optional[ast.AST]]:
+def _main_assignment_parts(node: ast.AST) -> tuple[ast.Name | None, ast.AST | None]:
     target = None
     value = None
     if isinstance(node, ast.Assign):
@@ -208,7 +205,7 @@ def _import_binds_name(node: ast.AST, name: str) -> bool:
     return any((alias.asname or alias.name) == name for alias in node.names)
 
 
-def _assignment_value(node: ast.AST) -> Optional[ast.AST]:
+def _assignment_value(node: ast.AST) -> ast.AST | None:
     if isinstance(node, ast.Assign):
         return node.value
     if isinstance(node, ast.AnnAssign):
@@ -230,7 +227,7 @@ def _is_bootstrap_call_assignment(
     return call_name in {*_BOOTSTRAP_CALL_NAMES, *allowed_calls}
 
 
-def _main_guard_called_name(tree: ast.Module) -> Optional[str]:
+def _main_guard_called_name(tree: ast.Module) -> str | None:
     for node in tree.body:
         if isinstance(node, ast.If) and _is_main_guard(node):
             callable_node = _main_guard_callable(node)
@@ -260,7 +257,7 @@ def _is_main_guard(node: ast.AST) -> bool:
     return (_is_name(left) and _is_main(right)) or (_is_name(right) and _is_main(left))
 
 
-def _main_guard_callable(node: ast.If) -> Optional[ast.Call]:
+def _main_guard_callable(node: ast.If) -> ast.Call | None:
     if len(node.body) != 1:
         return None
     raise_node = node.body[0]
@@ -279,7 +276,7 @@ def _main_guard_callable(node: ast.If) -> Optional[ast.Call]:
     return callable_node
 
 
-def _is_system_exit_call(node: Optional[ast.AST]) -> bool:
+def _is_system_exit_call(node: ast.AST | None) -> bool:
     if not isinstance(node, ast.Call):
         return False
     return (
@@ -309,7 +306,7 @@ def _is_empty_package_guard(node: ast.AST) -> bool:
     if not (isinstance(node.left, ast.Name) and node.left.id == '__package__'):
         return False
     comparator = node.comparators[0]
-    values: Tuple[object, ...]
+    values: tuple[object, ...]
     if isinstance(comparator, (ast.Set, ast.Tuple, ast.List)):
         values = tuple(
             value
@@ -325,8 +322,8 @@ def _is_empty_package_guard(node: ast.AST) -> bool:
     return isinstance(node.ops[0], (ast.In, ast.Eq)) and set(values) <= {None, ''}
 
 
-def _assignment_target_names(node: ast.AST) -> Tuple[str, ...]:
-    names: List[str] = []
+def _assignment_target_names(node: ast.AST) -> tuple[str, ...]:
+    names: list[str] = []
     if isinstance(node, ast.Assign):
         for target in node.targets:
             if isinstance(target, ast.Name):
@@ -342,7 +339,7 @@ def _is_bootstrap_binding_name(name: str) -> bool:
     return name.startswith(_BOOTSTRAP_ASSIGNMENT_PREFIXES)
 
 
-def _is_bootstrap_call_name(name: Optional[str], allowed_calls: Sequence[str]) -> bool:
+def _is_bootstrap_call_name(name: str | None, allowed_calls: Sequence[str]) -> bool:
     if name is None:
         return False
     if name in _BOOTSTRAP_CALL_NAMES:

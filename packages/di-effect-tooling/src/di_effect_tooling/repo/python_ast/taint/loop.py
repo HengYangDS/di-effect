@@ -10,9 +10,8 @@ Boundary: visitor state only; no filesystem, policy loading, or scan orchestrati
 # ============================================================================
 
 import ast
-from typing import Callable
-from typing import Generic
-from typing import Sequence
+from collections.abc import Callable
+from collections.abc import Sequence
 from typing import TypeVar
 
 from .assignment import AssignmentTrackingVisitor
@@ -43,25 +42,25 @@ class LoopAssignmentTrackingVisitor(AssignmentTrackingVisitor):
         self.generic_visit(node)
 
 
-class SingleScopeLoopAssignmentTrackingVisitor(LoopAssignmentTrackingVisitor, Generic[_ScopeT]):
+class SingleScopeLoopAssignmentTrackingVisitor[ScopeT](LoopAssignmentTrackingVisitor):
     """Loop-assignment visitor with one inherited scope stack."""
 
     def __init__(
         self,
         *,
         rel_path: str,
-        initial_scope: _ScopeT,
-        copy_scope: Callable[[_ScopeT], _ScopeT],
+        initial_scope: ScopeT,
+        copy_scope: Callable[[ScopeT], ScopeT],
     ) -> None:
         """Initialize one single-scope loop-assignment visitor."""
         super().__init__(rel_path=rel_path)
-        self._tracked_scopes: InheritedScopes[_ScopeT] = InheritedScopes(
+        self._tracked_scopes: InheritedScopes[ScopeT] = InheritedScopes(
             initial_scope,
             copy_scope=copy_scope,
         )
 
     @property
-    def current_scope(self) -> _ScopeT:
+    def current_scope(self) -> ScopeT:
         """Return the current inherited scope value."""
         return self._tracked_scopes.current
 

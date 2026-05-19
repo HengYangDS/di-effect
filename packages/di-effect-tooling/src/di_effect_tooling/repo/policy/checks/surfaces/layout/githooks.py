@@ -10,8 +10,6 @@ Boundary: repository issue collection only; no CLI bootstrap or terminal emissio
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 from di_effect_tooling.git.commands.changes import git_changed_files
 from di_effect_tooling.repo.layout.githooks import GITHOOK_EXTENSIONLESS_ENTRYPOINT_PATHS
@@ -37,12 +35,12 @@ CHECK_HINT = (
 # ============================================================================
 
 
-def iter_githook_layout_targets(root: Path) -> List[Path]:
+def iter_githook_layout_targets(root: Path) -> list[Path]:
     """Return tracked ``.githooks`` layout targets from disk."""
     hooks_dir = root / GITHOOKS_DIRNAME
     if not hooks_dir.is_dir():
         return []
-    targets: List[Path] = []
+    targets: list[Path] = []
     seen = set()
     for rel_path in GITHOOK_EXTENSIONLESS_ENTRYPOINT_PATHS:
         candidate = (root / rel_path).resolve()
@@ -64,14 +62,14 @@ def iter_githook_layout_targets(root: Path) -> List[Path]:
 def resolve_changed_githook_layout_targets(
     root: Path,
     *,
-    base: Optional[str],
-    head: Optional[str],
-) -> Optional[List[Path]]:
+    base: str | None,
+    head: str | None,
+) -> list[Path] | None:
     """Resolve changed ``.githooks`` layout targets when git diff state is available."""
     changed = git_changed_files(root, base, head)
     if changed is None:
         return None
-    targets: List[Path] = []
+    targets: list[Path] = []
     seen = set()
     for raw_path in changed:
         rel_path = Path(raw_path).as_posix()
@@ -91,10 +89,10 @@ def resolve_changed_githook_layout_targets(
 def collect_githook_layout_issues(
     root: Path,
     *,
-    target_files: Optional[List[Path]] = None,
-) -> List[str]:
+    target_files: list[Path] | None = None,
+) -> list[str]:
     """Collect githook layout-shell drift issues for one repository root."""
-    issues: List[str] = []
+    issues: list[str] = []
     targets = iter_githook_layout_targets(root) if target_files is None else target_files
     for path in targets:
         rel_path = path.relative_to(root).as_posix()
@@ -109,7 +107,7 @@ def collect_githook_layout_issues(
 # ============================================================================
 
 
-def _surface_layout_issue(path: Path, rel_path: str) -> Optional[str]:
+def _surface_layout_issue(path: Path, rel_path: str) -> str | None:
     if is_top_level_githook_python_module_path(rel_path) and path.name.startswith('_'):
         return (
             f'{rel_path}: top-level `.githooks/_*.py` helper modules are retired; use `.githooks/_hook/` '

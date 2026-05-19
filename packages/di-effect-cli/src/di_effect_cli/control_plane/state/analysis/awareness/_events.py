@@ -9,12 +9,9 @@ Boundary: pure event analysis only; no IO or mutation side effects.
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Mapping
 from typing import Any
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Set
 
 from di_effect_cli.control_plane.core.identity import normalize_context_refs
 from di_effect_cli.control_plane.core.identity import normalize_task_ids
@@ -49,14 +46,14 @@ _SIMPLE_EVENT_VERBS = {
 
 
 def _normalize_event_entry(
-    event: Dict[str, Any],
-    task_reports: Dict[str, Dict[str, Any]],
-) -> Dict[str, Any]:
+    event: dict[str, Any],
+    task_reports: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
     task_id = event_task_id(event)
     related_task_ids = normalize_task_ids(event_value(event, 'related_task_ids'))
     refs = normalize_context_refs(event_value(event, 'refs'))
     subject_ids = _sorted_valid_tokens(event_value(event, 'subject_ids') or [])
-    related_agent_ids: Set[str] = set()
+    related_agent_ids: set[str] = set()
     if task_id in task_reports:
         related_agent_ids.update(_valid_tokens(task_reports[task_id].get('agent_ids')))
     for related_task_id in related_task_ids:
@@ -78,9 +75,9 @@ def _normalize_event_entry(
 
 
 def _events_after_marker(
-    events: List[Dict[str, Any]],
-    heartbeat: Dict[str, Any],
-) -> List[Dict[str, Any]]:
+    events: list[dict[str, Any]],
+    heartbeat: dict[str, Any],
+) -> list[dict[str, Any]]:
     observed_event_id = text_token(heartbeat.get('observed_event_id'))
     if observed_event_id:
         for index, event in enumerate(events):
@@ -95,12 +92,12 @@ def _events_after_marker(
 def _event_relevant(
     *,
     task_id: str,
-    related_task_ids: List[str],
-    subject_ids: List[str],
-    refs: List[str],
-    relevant_task_ids: Set[str],
-    relevant_subject_ids: Set[str],
-    relevant_context_refs: Set[str],
+    related_task_ids: list[str],
+    subject_ids: list[str],
+    refs: list[str],
+    relevant_task_ids: set[str],
+    relevant_subject_ids: set[str],
+    relevant_context_refs: set[str],
 ) -> bool:
     return bool(
         (task_id and task_id in relevant_task_ids)
@@ -111,9 +108,9 @@ def _event_relevant(
 
 
 def _event_severity(
-    event: Dict[str, Any],
-    relevant_task_ids: Set[str],
-    task_reports: Dict[str, Dict[str, Any]],
+    event: dict[str, Any],
+    relevant_task_ids: set[str],
+    task_reports: dict[str, dict[str, Any]],
 ) -> str:
     kind = text_token(event.get('kind'))
     raw_type = text_token(event.get('type'))
@@ -155,7 +152,7 @@ def _event_kind(event: Mapping[str, Any]) -> str:
     return 'activity'
 
 
-def _event_summary(event: Dict[str, Any]) -> str:
+def _event_summary(event: dict[str, Any]) -> str:
     agent_id = _event_agent_id(event) or 'unknown'
     task_id = event_task_id(event)
     raw_type = event_type(event)
@@ -200,7 +197,7 @@ def _lease_acquire_summary(
     summary = _simple_event_summary(agent_id=agent_id, task_id=task_id, verb='leased')
     force_override_reasons = list_tokens(event_value(dict(event), 'force_override_reasons'))
     force_note = _preview_text(event_text(dict(event), 'force_note'), limit=48)
-    force_details: List[str] = []
+    force_details: list[str] = []
     if force_override_reasons:
         force_details.append('force: {}'.format(', '.join(force_override_reasons[:2])))
     if force_note:
@@ -242,7 +239,7 @@ def _coordination_scope_summary(
     return f'{base}{_event_scope_fragment(event)}'
 
 
-def _append_token_fragment(summary: str, *, prefix: str, values: List[str]) -> str:
+def _append_token_fragment(summary: str, *, prefix: str, values: list[str]) -> str:
     if not values:
         return summary
     return f'{summary}{prefix}{prefix}'
@@ -406,7 +403,7 @@ def _event_agent_id(event: Mapping[str, Any]) -> str:
 
 
 def _event_scope_fragment(event: Mapping[str, Any]) -> str:
-    details: List[str] = []
+    details: list[str] = []
     subject_ids = list_tokens(event_value(dict(event), 'subject_ids'))
     if subject_ids:
         details.append('subjects {}'.format(', '.join(subject_ids[:2])))
@@ -423,7 +420,7 @@ def _event_scope_fragment(event: Mapping[str, Any]) -> str:
 # ============================================================================
 
 _CoordinationSummaryBuilder = Callable[..., str]
-_COORDINATION_SUMMARY_BUILDERS: Dict[str, _CoordinationSummaryBuilder] = {
+_COORDINATION_SUMMARY_BUILDERS: dict[str, _CoordinationSummaryBuilder] = {
     'coordination.ack': _coordination_ack_summary,
     'coordination.claim': _coordination_claim_summary,
     'coordination.reclaimable': _coordination_reclaimable_summary,

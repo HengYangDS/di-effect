@@ -6,7 +6,6 @@
 
 import re
 from pathlib import Path
-from typing import List
 
 from tests._factories import repository_root
 
@@ -37,9 +36,9 @@ _TRACKED_ACTIVE_SURFACES = (
 # ============================================================================
 
 
-def _collect_forbidden_term_hits(path: Path) -> List[str]:
+def _collect_forbidden_term_hits(path: Path) -> list[str]:
     """Return sorted residue-term hits for one tracked package-boundary surface."""
-    hits: List[str] = []
+    hits: list[str] = []
     lines = (repository_root() / path).read_text(encoding='utf-8').splitlines()
 
     for line_no, line in enumerate(lines, 1):
@@ -55,7 +54,7 @@ def _collect_forbidden_term_hits(path: Path) -> List[str]:
 
 
 def test_active_package_boundary_surfaces_avoid_reexport_and_shim_wording() -> None:
-    hits: List[str] = []
+    hits: list[str] = []
 
     for path in _TRACKED_ACTIVE_SURFACES:
         hits.extend(_collect_forbidden_term_hits(path))

@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
@@ -24,7 +22,7 @@ class CacheService:
 
     def __init__(self) -> None:
         """Initialize cache service."""
-        self._cache: Dict[str, object] = {}
+        self._cache: dict[str, object] = {}
         example_output('di-effect.examples.factor_scheduler').info(
             '[CacheService] Initialized in-memory cache'
         )

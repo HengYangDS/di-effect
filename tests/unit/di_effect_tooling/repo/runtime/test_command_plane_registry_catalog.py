@@ -7,8 +7,6 @@
 import importlib
 import importlib.util
 from pathlib import Path
-from typing import Optional
-from typing import Tuple
 
 import pytest
 
@@ -60,7 +58,7 @@ from tests._json import load_json_mapping_file
 from tests._json import write_json_mapping_file
 
 # ============================================================================
-# Private Helpers
+# Test Data
 # ============================================================================
 
 _REMOVED_ROOT_ISSUE_FACADE_STEM = 'root_' + 'issues'
@@ -79,13 +77,17 @@ _REMOVED_ROOT_ISSUE_FACADE_PATHS = (
     _REMOVED_POLICY_CHECK_CLI_PATH_ROOT / _REMOVED_ROOT_ISSUE_FACADE_STEM,
 )
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
 
 def _tool_spec(
     tool_id: str,
     *,
-    path: Optional[Tuple[str, ...]] = None,
-    module: Optional[str] = None,
-    safe_example: Optional[str] = None,
+    path: tuple[str, ...] | None = None,
+    module: str | None = None,
+    safe_example: str | None = None,
     importable: bool = False,
 ) -> object:
     """Return one registered tool spec after asserting common metadata."""
@@ -105,8 +107,8 @@ def _tool_spec(
 def _module_spec(
     module_name: str,
     *,
-    tool_id: Optional[str] = None,
-    path: Optional[Tuple[str, ...]] = None,
+    tool_id: str | None = None,
+    path: tuple[str, ...] | None = None,
 ) -> object:
     """Return one module lookup spec after asserting common metadata."""
     spec = resolve_command_plane_command_spec_for_module(module_name)

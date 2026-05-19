@@ -10,9 +10,6 @@ Boundary: CLI option binding and host-env delegation only; profile loading and v
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
@@ -56,8 +53,8 @@ app = typer.Typer(
 @app.command()
 def run(
     ctx: typer.Context,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the OpenSpec capability-profile alignment check."""
@@ -78,7 +75,7 @@ def run(
 # ============================================================================
 
 
-def _collect_validation_state(root: Path) -> Tuple[List[str], int, int]:
+def _collect_validation_state(root: Path) -> tuple[list[str], int, int]:
     live_catalog = read_live_capability_catalog(root)
     profiles = load_openspec_capability_profiles(root)
     issues = validate_capability_profiles(

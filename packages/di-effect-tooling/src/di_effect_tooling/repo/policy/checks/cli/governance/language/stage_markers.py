@@ -8,10 +8,7 @@
 
 import re
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Sequence
 from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
@@ -35,7 +32,7 @@ TARGET_PATHS = (
     'docs/planning/archive/eco-004-architecture-map-and-progress-ledger.md',
     'docs/planning/archive/ir-001-execution-plan.md',
 )
-FORBIDDEN_PATTERNS: Tuple[Tuple[str, str], ...] = (
+FORBIDDEN_PATTERNS: tuple[tuple[str, str], ...] = (
     (
         r'\bP(?:[0-9]|1[0-9]|20)-[0-9]{2}\b',
         'replace step ids with semantic prefixes (for example BI-01, BH-02, RG-03)',
@@ -51,15 +48,15 @@ FORBIDDEN_PATTERNS: Tuple[Tuple[str, str], ...] = (
 # ============================================================================
 
 
-def _collect_issues(root: Path, *, targets: Optional[Sequence[str]] = None) -> List[str]:
+def _collect_issues(root: Path, *, targets: Sequence[str] | None = None) -> list[str]:
     selected_targets = tuple(targets or TARGET_PATHS)
     resolved_targets, missing_targets = _resolve_target_files(root, selected_targets)
-    issues: List[str] = list(missing_targets)
+    issues: list[str] = list(missing_targets)
     compiled = [(re.compile(pattern), guidance) for pattern, guidance in FORBIDDEN_PATTERNS]
     for rel in resolved_targets:
         path = root / rel
         for line_no, line in enumerate(read_lines(path, encoding='utf-8'), 1):
-            captured_spans: List[Tuple[int, int]] = []
+            captured_spans: list[tuple[int, int]] = []
             for regex, guidance in compiled:
                 for match in regex.finditer(line):
                     span = match.span()
@@ -72,9 +69,9 @@ def _collect_issues(root: Path, *, targets: Optional[Sequence[str]] = None) -> L
     return issues
 
 
-def _resolve_target_files(root: Path, targets: Sequence[str]) -> Tuple[List[str], List[str]]:
-    resolved: List[str] = []
-    missing: List[str] = []
+def _resolve_target_files(root: Path, targets: Sequence[str]) -> tuple[list[str], list[str]]:
+    resolved: list[str] = []
+    missing: list[str] = []
     for rel in targets:
         path = root / rel
         if path.is_file():
@@ -92,13 +89,13 @@ def _resolve_target_files(root: Path, targets: Sequence[str]) -> Tuple[List[str]
     return unique_resolved, missing
 
 
-def _overlaps_any(span: Tuple[int, int], captured: Sequence[Tuple[int, int]]) -> bool:
+def _overlaps_any(span: tuple[int, int], captured: Sequence[tuple[int, int]]) -> bool:
     left, right = span
     return any(left < old_right and right > old_left for old_left, old_right in captured)
 
 
 # ============================================================================
-# Module State
+# Main
 # ============================================================================
 
 main = RootIssueCheck(

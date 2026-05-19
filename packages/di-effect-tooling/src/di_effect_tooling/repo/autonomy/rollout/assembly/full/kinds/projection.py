@@ -9,9 +9,6 @@ Boundary: command construction only; no execution or report writing.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Optional
-
 from di_effect_tooling.process.commands.rows import build_command_row
 from di_effect_tooling.repo.autonomy.rollout.planning.primitives.model import StageCommandSpec
 from di_effect_tooling.repo.autonomy.rollout.planning.projection.assembly import (
@@ -36,7 +33,7 @@ def build_tool_stage_row(
     *args: str,
     python_executable: str,
     **metadata: object,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Build one public command-plane tool row."""
     _ = python_executable
     return build_command_row(
@@ -50,7 +47,7 @@ def build_public_module_stage_row(
     *args: str,
     python_executable: str,
     **metadata: object,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Build one public-module row for a repo-owned module command."""
     return build_command_row([python_executable, 'public', module_name, *args], **metadata)
 
@@ -59,9 +56,9 @@ def build_kind_row(
     spec: StageCommandSpec,
     *,
     python_executable: str,
-    metadata: Dict[str, object],
+    metadata: dict[str, object],
     mode: str = '',
-) -> Optional[Dict[str, object]]:
+) -> dict[str, object] | None:
     """Build one row for a full-rollout stage spec."""
     return build_standard_stage_row(
         spec,

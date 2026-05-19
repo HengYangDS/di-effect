@@ -9,9 +9,6 @@ Boundary: close-first decision only; runtime mutation stays in ``command.py``.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-
 from di_effect_cli.control_plane.commands.operations.coordination.scope import (
     coordination_action_matches_tail_close_scope,
 )
@@ -40,9 +37,9 @@ from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 def coordination_claim_close_first_resolution(
     *,
     snapshot: object,
-    awareness: Dict[str, object],
+    awareness: dict[str, object],
     agent_id: str,
-    matched_actions: List[Dict[str, object]],
+    matched_actions: list[dict[str, object]],
     force: bool,
 ) -> RuntimeNamespace:
     """Return close-first narrowed claim actions plus one blocking error when needed."""
@@ -66,8 +63,8 @@ def coordination_claim_close_first_resolution(
             matched_actions=list(matched_actions),
             tail_close_entries=[],
         )
-    close_first_actions: List[Dict[str, object]] = []
-    deferred_actions: List[Dict[str, object]] = []
+    close_first_actions: list[dict[str, object]] = []
+    deferred_actions: list[dict[str, object]] = []
     for action in matched_actions:
         if coordination_action_matches_tail_close_scope(
             action,
@@ -115,7 +112,7 @@ def coordination_claim_close_first_resolution(
 
 
 def _coordination_tail_close_detail_text(
-    entry: Dict[str, object],
+    entry: dict[str, object],
     *,
     snapshot: object,
     agent_id: str,

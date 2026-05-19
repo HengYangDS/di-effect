@@ -9,7 +9,7 @@ Boundary: Does not execute pipeline logic or perform runtime IO.
 # Imports
 # ============================================================================
 
-from typing import Mapping
+from collections.abc import Mapping
 
 from di_effect_core.diagnostics.validation import issue
 from di_effect_data.metadata.policy.requirements import require_any_when

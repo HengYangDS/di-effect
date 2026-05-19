@@ -9,9 +9,7 @@ Boundary: Does not emit to audit sinks.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_governance.catalog.assets import DataAssetRef
@@ -27,13 +25,13 @@ def build_audit_event(
     *,
     actor: object,
     asset: object,
-    run_id: Optional[str] = None,
-    ir: Optional[Mapping[str, object]] = None,
-    metadata: Optional[Mapping[str, object]] = None,
-    timestamp: Optional[str] = None,
+    run_id: str | None = None,
+    ir: Mapping[str, object] | None = None,
+    metadata: Mapping[str, object] | None = None,
+    timestamp: str | None = None,
 ) -> Mapping[str, object]:
     """Build a minimal audit event payload."""
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'action': normalize_non_empty_str(action, field='action'),
         'actor': _normalize_actor(actor),
         'asset': _normalize_asset(asset),

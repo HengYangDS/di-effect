@@ -9,9 +9,8 @@ Boundary: CLI option binding and user-facing output only; generation logic lives
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Mapping
-from typing import Optional
 from typing import cast
 
 from di_effect_tooling.cli.reporting.checks.result.cache import FingerprintCacheState
@@ -67,8 +66,8 @@ def run(
     output: Path = OUTPUT_OPTION,
     output_md: Path = OUTPUT_MD_OPTION,
     check: bool = CHECK_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Generate quality-tool inventory JSON and Markdown artifacts."""

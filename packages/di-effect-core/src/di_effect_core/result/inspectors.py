@@ -9,7 +9,7 @@ Boundary: No IO or effect execution.
 # Imports
 # ============================================================================
 
-from typing import Callable
+from collections.abc import Callable
 from typing import cast
 
 from di_effect_core.result.base import Result

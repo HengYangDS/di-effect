@@ -5,10 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 import pytest
 
@@ -31,19 +27,19 @@ from di_effect_data.memmap.spec.payload import memmap_dir_spec_from_metadata
 
 
 class _FakeArray:
-    def __init__(self, data: List[float], shape: Tuple[int, ...]) -> None:
+    def __init__(self, data: list[float], shape: tuple[int, ...]) -> None:
         self._data = list(data)
         self.shape = tuple(shape)
 
-    def reshape(self, shape: Tuple[int, ...]) -> '_FakeArray':
+    def reshape(self, shape: tuple[int, ...]) -> '_FakeArray':
         return _FakeArray(self._data, shape)
 
-    def flatten(self) -> List[float]:
+    def flatten(self) -> list[float]:
         return list(self._data)
 
 
 class _FakeMemmap:
-    def __init__(self, shape: Tuple[int, ...]) -> None:
+    def __init__(self, shape: tuple[int, ...]) -> None:
         self.shape = tuple(shape)
         size = 1
         for dim in self.shape:
@@ -59,12 +55,12 @@ class _FakeMemmap:
 
 class _FakeNumpy:
     def __init__(self) -> None:
-        self._store: Dict[str, _FakeMemmap] = {}
+        self._store: dict[str, _FakeMemmap] = {}
 
     def dtype(self, value: object) -> object:
         return value
 
-    def arange(self, count: int, dtype: Optional[object] = None) -> _FakeArray:
+    def arange(self, count: int, dtype: object | None = None) -> _FakeArray:
         del dtype
         values = [float(index) for index in range(int(count))]
         return _FakeArray(values, (int(count),))
@@ -78,7 +74,7 @@ class _FakeNumpy:
         *,
         mode: str,
         dtype: object,
-        shape: Tuple[int, ...],
+        shape: tuple[int, ...],
         order: str,
         offset: int,
     ) -> _FakeMemmap:
@@ -90,7 +86,7 @@ class _FakeNumpy:
         return self._store[path]
 
 
-def _flatten_value(value: object) -> List[float]:
+def _flatten_value(value: object) -> list[float]:
     if isinstance(value, _FakeArray):
         return value.flatten()
     if isinstance(value, _FakeMemmap):
@@ -277,9 +273,9 @@ def test_memmap_dir_missing_manifest_raises(tmp_path: Path) -> None:
 )
 def test_memmap_dir_shard_rows_validation(
     tmp_path: Path,
-    shape: Tuple[int, int],
+    shape: tuple[int, int],
     shard_rows: int,
-    data_shape: Tuple[int, int],
+    data_shape: tuple[int, int],
     message: str,
 ) -> None:
     np = require_numpy()
@@ -359,7 +355,7 @@ def test_write_memmap_sink_returns_payload_on_shape_error(tmp_path: Path) -> Non
             return None
 
         @property
-        def shape(self) -> Tuple[int, ...]:
+        def shape(self) -> tuple[int, ...]:
             raise RuntimeError('bad shape')
 
     class _BrokenNumpy:

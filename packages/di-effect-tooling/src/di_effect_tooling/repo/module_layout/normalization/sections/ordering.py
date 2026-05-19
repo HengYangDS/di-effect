@@ -9,10 +9,6 @@ Boundary: Section naming and ordering only; rendering and filesystem behavior st
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Tuple
-
 from di_effect_tooling.repo.module_layout.context.sections import helper_section_for_context
 from di_effect_tooling.repo.module_layout.normalization.sections.partition import has_real_content
 from di_effect_tooling.repo.module_layout.policy_parsing import context_spec
@@ -29,20 +25,20 @@ _PROOF_SECTION_CONTEXTS = {'test', 'scenario_suite', 'pytest_plugin', 'test_supp
 
 
 def reorder_sections(
-    sections: List[Tuple[str, List[str]]],
+    sections: list[tuple[str, list[str]]],
     context: str,
     schema: dict,
-) -> Tuple[List[Tuple[str, List[str]]], List[str]]:
+) -> tuple[list[tuple[str, list[str]]], list[str]]:
     """Return canonical module-layout sections reordered for one context."""
-    issues: List[str] = []
+    issues: list[str] = []
     resolved_context = context_spec(schema, context)
     if resolved_context is None:
         return sections, issues
     order = [str(item) for item in resolved_context.get('order', []) if isinstance(item, str)]
     allow_unknown = bool(resolved_context.get('allow_unknown', False))
 
-    merged_sections: Dict[str, List[str]] = {}
-    section_order: Dict[str, int] = {}
+    merged_sections: dict[str, list[str]] = {}
+    section_order: dict[str, int] = {}
     for name, content in sections:
         canonical = _proof_section_name(
             name,
@@ -86,7 +82,7 @@ def _canonicalize_section_name(name: str, context: str, schema: dict) -> str:
     return canonical if helper_section is None else helper_section
 
 
-def _section_contains_test_definition(lines: List[str]) -> bool:
+def _section_contains_test_definition(lines: list[str]) -> bool:
     for line in lines:
         if line != line.lstrip():
             continue
@@ -96,7 +92,7 @@ def _section_contains_test_definition(lines: List[str]) -> bool:
     return False
 
 
-def _section_contains_fake_definition(lines: List[str]) -> bool:
+def _section_contains_fake_definition(lines: list[str]) -> bool:
     for line in lines:
         if line != line.lstrip():
             continue
@@ -110,10 +106,10 @@ def _section_contains_fake_definition(lines: List[str]) -> bool:
 
 def _proof_section_name(
     name: str,
-    content: List[str],
+    content: list[str],
     *,
     context: str,
-    order: Tuple[str, ...],
+    order: tuple[str, ...],
     schema: dict,
 ) -> str:
     canonical = _canonicalize_section_name(name, context, schema)

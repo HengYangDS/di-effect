@@ -9,8 +9,7 @@ Boundary: No logging or formatting side effects.
 # Imports
 # ============================================================================
 
-from typing import Optional
-from typing import Sequence
+from collections.abc import Sequence
 
 from di_effect_core.exceptions.foundation.base import Error
 from di_effect_core.exceptions.foundation.context import build_error_context
@@ -31,10 +30,10 @@ class DependencyCycleError(Error):
         self,
         cycle: Sequence[DepKey],
         *,
-        entrypoint: Optional[DepKey] = None,
-        registry_version: Optional[int] = None,
-        scope: Optional[str] = None,
-        path: Optional[Sequence[DepKey]] = None,
+        entrypoint: DepKey | None = None,
+        registry_version: int | None = None,
+        scope: str | None = None,
+        path: Sequence[DepKey] | None = None,
         lazy: bool = False,
     ) -> None:
         """Initialize a dependency cycle error."""

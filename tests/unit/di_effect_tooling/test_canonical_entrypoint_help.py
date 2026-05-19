@@ -6,8 +6,6 @@
 
 import importlib
 from pathlib import Path
-from typing import Set
-from typing import Tuple
 
 import pytest
 
@@ -72,11 +70,11 @@ DELIVERY_COMMAND_PATHS = (
 )
 
 # ============================================================================
-# Tests
+# Private Helpers
 # ============================================================================
 
 
-def _registered_modules() -> Set[str]:
+def _registered_modules() -> set[str]:
     return {
         bound_module
         for spec in iter_command_plane_command_specs()
@@ -84,8 +82,13 @@ def _registered_modules() -> Set[str]:
     }
 
 
-def _registered_paths() -> Set[Tuple[str, ...]]:
+def _registered_paths() -> set[tuple[str, ...]]:
     return {spec.path for spec in iter_command_plane_command_specs()}
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 @pytest.mark.parametrize('module_name', MODULES)
@@ -103,5 +106,5 @@ def test_canonical_modules_do_not_depend_on_direct_path_guards(rel_path: str) ->
 
 
 @pytest.mark.parametrize('command_path', DELIVERY_COMMAND_PATHS)
-def test_delivery_subcommands_are_command_plane_paths(command_path: Tuple[str, ...]) -> None:
+def test_delivery_subcommands_are_command_plane_paths(command_path: tuple[str, ...]) -> None:
     assert command_path in _registered_paths()

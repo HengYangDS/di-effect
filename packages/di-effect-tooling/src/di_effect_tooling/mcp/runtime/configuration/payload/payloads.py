@@ -9,11 +9,8 @@ Boundary: JSON payload/file handling only; no template rendering or host normali
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Union
 from typing import cast
 
 from di_effect_stdlib.config.loaders.formats.json.parse import parse_json_mapping
@@ -25,7 +22,7 @@ from di_effect_stdlib.io.text import read_text_optional
 # ============================================================================
 
 
-def read_json(path: Union[str, Path]) -> Optional[Dict[str, object]]:
+def read_json(path: str | Path) -> dict[str, object] | None:
     """Read JSON from a file path or return None if empty or missing."""
     file_path = Path(path)
     raw = read_text_optional(file_path, encoding='utf-8', default='')
@@ -34,7 +31,7 @@ def read_json(path: Union[str, Path]) -> Optional[Dict[str, object]]:
     return parse_json_mapping(raw)
 
 
-def write_json(path: Union[str, Path], payload: object) -> None:
+def write_json(path: str | Path, payload: object) -> None:
     """Write JSON payload to a file path."""
     if not isinstance(payload, Mapping):
         raise TypeError('MCP config must be a JSON object.')
@@ -48,25 +45,25 @@ def write_json(path: Union[str, Path], payload: object) -> None:
     )
 
 
-def require_mcp_servers_map(payload: Dict[str, object], *, source: str) -> Dict[str, object]:
+def require_mcp_servers_map(payload: dict[str, object], *, source: str) -> dict[str, object]:
     """Return the ``mcpServers`` mapping from one MCP payload."""
     if 'mcpServers' not in payload:
         raise ValueError(f'Missing "mcpServers" object in {source}.')
     servers = payload['mcpServers']
     if not isinstance(servers, dict):
         raise TypeError(f'Expected "mcpServers" object in {source}.')
-    return cast(Dict[str, object], servers)
+    return cast(dict[str, object], servers)
 
 
 def merge_mcp_config(
-    existing: Optional[Dict[str, object]],
-    overlay: Dict[str, object],
+    existing: dict[str, object] | None,
+    overlay: dict[str, object],
     *,
     overwrite: bool = True,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Merge MCP server definitions into a config payload."""
     if existing is None:
-        existing_payload: Dict[str, object] = {}
+        existing_payload: dict[str, object] = {}
     elif not isinstance(existing, dict):
         raise TypeError('Existing MCP config must be a JSON object.')
     else:
@@ -75,7 +72,7 @@ def merge_mcp_config(
         servers = existing_payload['mcpServers']
         if not isinstance(servers, dict):
             raise TypeError('Existing MCP config field "mcpServers" must be an object.')
-        server_payloads = cast(Dict[str, object], servers)
+        server_payloads = cast(dict[str, object], servers)
     else:
         server_payloads = {}
         existing_payload['mcpServers'] = server_payloads
@@ -84,7 +81,7 @@ def merge_mcp_config(
     overlay_servers = overlay['mcpServers']
     if not isinstance(overlay_servers, dict):
         raise TypeError('MCP overlay field "mcpServers" must be an object.')
-    overlay_payloads = cast(Dict[str, object], overlay_servers)
+    overlay_payloads = cast(dict[str, object], overlay_servers)
     for raw_name, config in overlay_payloads.items():
         if not isinstance(raw_name, str) or not raw_name.strip():
             raise TypeError('MCP overlay server names must be non-empty strings.')

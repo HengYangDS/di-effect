@@ -9,14 +9,9 @@ Boundary: Repo scanning, AST analysis, and fingerprinting; no direct CLI interac
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
 
 import di_effect_tooling.repo.python_portability.imports.policy as policy_state
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
@@ -46,16 +41,16 @@ PORTABILITY_IMPORT_DEFAULTS = require_runtime_namespace(policy_state.DEFAULTS)
 
 def resolve_scan_targets(
     root: Path,
-    requested_paths: Optional[Sequence[Path]],
+    requested_paths: Sequence[Path] | None,
     *,
-    package_roots: Optional[Sequence[Path]] = None,
-    extra_paths: Optional[Sequence[str]] = None,
-) -> List[Path]:
+    package_roots: Sequence[Path] | None = None,
+    extra_paths: Sequence[str] | None = None,
+) -> list[Path]:
     """Resolve file or directory targets for portability-import scanning."""
     package_roots = package_src_paths(root) if package_roots is None else package_roots
     extra_paths = PORTABILITY_IMPORT_DEFAULTS.extra_paths if extra_paths is None else extra_paths
     if not requested_paths:
-        targets: List[Path] = list(package_roots)
+        targets: list[Path] = list(package_roots)
         for extra in extra_paths:
             extra_path = root / extra
             if extra_path.exists():
@@ -76,9 +71,9 @@ def resolve_scan_targets(
 def compute_fingerprint(
     root: Path,
     targets: Sequence[Path],
-    package_targets: Sequence[Tuple[Path, Path]],
-    script_path: Optional[Path] = None,
-) -> Optional[str]:
+    package_targets: Sequence[tuple[Path, Path]],
+    script_path: Path | None = None,
+) -> str | None:
     """Compute a stable fingerprint for a portability-import scan run."""
     input_paths = _iter_cache_input_paths(
         root,
@@ -92,10 +87,10 @@ def compute_fingerprint(
 def compute_portability_repo_state(
     root: Path,
     targets: Sequence[Path],
-    package_targets: Sequence[Tuple[Path, Path]],
+    package_targets: Sequence[tuple[Path, Path]],
     script_path: Path,
-    env: Optional[Dict[str, str]] = None,
-) -> Optional[dict]:
+    env: dict[str, str] | None = None,
+) -> dict | None:
     """Compute repository-wide metadata state for cache-hit validation."""
     return compute_repo_state(
         root=root,
@@ -110,7 +105,7 @@ def compute_portability_repo_state(
 def portability_repo_state_scope(
     root: Path,
     targets: Sequence[Path],
-    package_targets: Sequence[Tuple[Path, Path]],
+    package_targets: Sequence[tuple[Path, Path]],
     script_path: Path,
 ) -> RepoStateScope:
     """Return the portability-import repo-state scope with policy defaults bound."""
@@ -147,8 +142,8 @@ def _iter_scan_targets(root: Path, target: Path) -> Iterable[Path]:
 
 def _package_dir_for_path(
     path: Path,
-    package_targets: Sequence[Tuple[Path, Path]],
-) -> Optional[Path]:
+    package_targets: Sequence[tuple[Path, Path]],
+) -> Path | None:
     resolved = safe_resolve(path)
     for candidate_src, candidate_package_dir in package_targets:
         try:
@@ -162,10 +157,10 @@ def _package_dir_for_path(
 def _collect_target_scan_inputs(
     root: Path,
     targets: Sequence[Path],
-    package_targets: Sequence[Tuple[Path, Path]],
-) -> Tuple[List[Path], Set[Path]]:
-    input_paths: List[Path] = []
-    package_dirs: Set[Path] = set()
+    package_targets: Sequence[tuple[Path, Path]],
+) -> tuple[list[Path], set[Path]]:
+    input_paths: list[Path] = []
+    package_dirs: set[Path] = set()
     for target in targets:
         candidate_paths = (target,) if target.is_file() else _iter_scan_targets(root, target)
         for path in candidate_paths:
@@ -181,12 +176,12 @@ def _collect_target_scan_inputs(
 def _iter_cache_input_paths(
     root: Path,
     targets: Sequence[Path],
-    package_targets: Sequence[Tuple[Path, Path]],
-    script_path: Optional[Path] = None,
-) -> List[Path]:
-    inputs: List[Path] = []
-    seen: Set[Path] = set()
-    package_dirs: Set[Path] = set()
+    package_targets: Sequence[tuple[Path, Path]],
+    script_path: Path | None = None,
+) -> list[Path]:
+    inputs: list[Path] = []
+    seen: set[Path] = set()
+    package_dirs: set[Path] = set()
 
     def _add(path: Path) -> None:
         resolved = safe_resolve(path)

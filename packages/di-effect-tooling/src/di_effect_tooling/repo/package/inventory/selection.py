@@ -9,9 +9,7 @@ Boundary: record selection only; no filesystem access or CLI reporting.
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Sequence
-from typing import Set
+from collections.abc import Sequence
 
 from di_effect_tooling.repo.package.inventory.records import PackageRecord
 
@@ -23,14 +21,14 @@ from di_effect_tooling.repo.package.inventory.records import PackageRecord
 def resolve_package_records(
     packages: Sequence[PackageRecord],
     selections: Sequence[str],
-) -> List[PackageRecord]:
+) -> list[PackageRecord]:
     """Resolve user selections against package names or directory names."""
     normalized = {item.strip().lower() for item in selections if str(item).strip()}
     if not normalized:
         return list(packages)
 
-    resolved: List[PackageRecord] = []
-    matched: Set[str] = set()
+    resolved: list[PackageRecord] = []
+    matched: set[str] = set()
     for package in packages:
         aliases = {package.name.lower(), package.directory_name.lower()}
         if aliases.isdisjoint(normalized):

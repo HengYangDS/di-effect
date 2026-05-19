@@ -4,8 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 # ============================================================================
 # Fakes
@@ -13,7 +12,7 @@ from typing import Optional
 
 
 class FakeOptional:
-    def __init__(self, available: bool, module: Optional[object] = None) -> None:
+    def __init__(self, available: bool, module: object | None = None) -> None:
         self.available = available
         self._module = module
 
@@ -28,7 +27,7 @@ class DummyCursor:
         self.calls = []
         self.rowcount = 3
 
-    def execute(self, sql: str, params: Optional[Mapping[str, object]] = None) -> None:
+    def execute(self, sql: str, params: Mapping[str, object] | None = None) -> None:
         self.calls.append((sql, params))
 
     def fetch_arrow_table(self) -> object:

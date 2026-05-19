@@ -11,7 +11,6 @@ Boundary: CLI parsing, summary rendering, and delegation to handoff helpers only
 
 import sys
 from pathlib import Path
-from typing import Optional
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -74,15 +73,15 @@ _DELETE_OPTION = typer.Option(
 def run(
     ctx: typer.Context,
     source_branch: str = _SOURCE_BRANCH_ARGUMENT,
-    branch: Optional[str] = _BRANCH_OPTION,
-    path: Optional[str] = TARGET_WORKTREE_PATH_OPTION,
-    base_ref: Optional[str] = BASE_REF_OPTION,
+    branch: str | None = _BRANCH_OPTION,
+    path: str | None = TARGET_WORKTREE_PATH_OPTION,
+    base_ref: str | None = BASE_REF_OPTION,
     drop_source: bool = _DROP_SOURCE_OPTION,
     retire_source: bool = _RETIRE_SOURCE_OPTION,
     delete: bool = _DELETE_OPTION,
-    expected_primary_branch: Optional[str] = EXPECTED_PRIMARY_BRANCH_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    expected_primary_branch: str | None = EXPECTED_PRIMARY_BRANCH_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Hand off dirty task-worktree scope."""

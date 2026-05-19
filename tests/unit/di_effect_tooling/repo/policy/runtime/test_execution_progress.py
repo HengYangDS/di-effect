@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import List
 from typing import cast
 
 import di_effect_tooling.repo.policy.model.step_identity.repo.layout as layout_step_ids
@@ -18,7 +17,7 @@ from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
 
 def test_policy_step_progress_emits_sequential_heartbeat() -> None:
-    lines: List[str] = []
+    lines: list[str] = []
 
     class Evidence:
         def emit(self, message: str) -> None:

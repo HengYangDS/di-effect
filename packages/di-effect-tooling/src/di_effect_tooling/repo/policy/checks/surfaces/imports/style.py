@@ -15,15 +15,11 @@ import multiprocessing
 import os
 import re
 import textwrap
+from collections.abc import Sequence
 from concurrent.futures import ProcessPoolExecutor
 from importlib.machinery import PathFinder
 from multiprocessing.context import BaseContext
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 import di_effect_tooling.repo.policy.contracts.imports.public.loading.contracts as public_import_contracts
 import di_effect_tooling.repo.policy.contracts.imports.public.loading.style as public_import_style
@@ -70,8 +66,8 @@ def get_check_hint() -> str:
 
 def collect_import_style_issues(
     root: Path,
-    paths: Optional[Sequence[str]] = None,
-) -> List[str]:
+    paths: Sequence[str] | None = None,
+) -> list[str]:
     """Collect import-style drift issues."""
     target_paths = _import_style_target_paths(root, paths or ())
     workers = _import_style_workers(len(target_paths))
@@ -88,8 +84,8 @@ def collect_import_style_issues(
 
 def compute_import_style_fingerprint(
     root: Path,
-    paths: Optional[Sequence[str]] = None,
-) -> Optional[str]:
+    paths: Sequence[str] | None = None,
+) -> str | None:
     """Return a fingerprint for import-style scan inputs."""
     return compute_supported_targets_fingerprint(
         root,
@@ -109,8 +105,8 @@ def _collect_import_style_issues_serial(
     *,
     root: Path,
     paths: Sequence[Path],
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     for path in paths:
         issues.extend(_collect_path_import_style_issues(root, path))
     return issues
@@ -122,26 +118,26 @@ def _collect_import_style_issues_parallel(
     paths: Sequence[Path],
     workers: int,
     context: BaseContext,
-) -> List[str]:
+) -> list[str]:
     chunks = _chunk_paths(paths, chunk_count=workers * _IMPORT_STYLE_CHUNKS_PER_WORKER)
     task_args = [(root.as_posix(), tuple(path.as_posix() for path in chunk)) for chunk in chunks]
-    issues: List[str] = []
+    issues: list[str] = []
     with _open_process_pool(workers=workers, context=context) as executor:
         for chunk_issues in executor.map(_collect_import_style_issue_chunk, task_args):
             issues.extend(chunk_issues)
     return issues
 
 
-def _collect_import_style_issue_chunk(args: Tuple[str, Tuple[str, ...]]) -> List[str]:
+def _collect_import_style_issue_chunk(args: tuple[str, tuple[str, ...]]) -> list[str]:
     root_text, path_texts = args
     root = Path(root_text)
-    issues: List[str] = []
+    issues: list[str] = []
     for path_text in path_texts:
         issues.extend(_collect_path_import_style_issues(root, Path(path_text)))
     return issues
 
 
-def _collect_path_import_style_issues(root: Path, path: Path) -> List[str]:
+def _collect_path_import_style_issues(root: Path, path: Path) -> list[str]:
     if not path.is_file():
         return []
     rel = path.relative_to(root).as_posix()
@@ -157,7 +153,7 @@ def _collect_path_import_style_issues(root: Path, path: Path) -> List[str]:
     return _scan_numbered_python_source(root, rel, text, numbered_lines)
 
 
-def _import_style_target_paths(root: Path, paths: Sequence[str]) -> List[Path]:
+def _import_style_target_paths(root: Path, paths: Sequence[str]) -> list[Path]:
     return [path for path in iter_supported_targets(root, paths) if path.is_file()]
 
 
@@ -172,7 +168,7 @@ def _import_style_workers(file_count: int) -> int:
     return min(count, max(1, cpu_count // 3))
 
 
-def _env_int(name: str) -> Optional[int]:
+def _env_int(name: str) -> int | None:
     raw = os.environ.get(name)
     if not raw:
         return None
@@ -182,7 +178,7 @@ def _env_int(name: str) -> Optional[int]:
         return None
 
 
-def _chunk_paths(paths: Sequence[Path], *, chunk_count: int) -> List[List[Path]]:
+def _chunk_paths(paths: Sequence[Path], *, chunk_count: int) -> list[list[Path]]:
     if not paths:
         return []
     size = max(1, (len(paths) + max(1, chunk_count) - 1) // max(1, chunk_count))
@@ -193,14 +189,14 @@ def _open_process_pool(*, workers: int, context: BaseContext) -> ProcessPoolExec
     return ProcessPoolExecutor(max_workers=workers, mp_context=context)
 
 
-def _fork_process_context() -> Optional[BaseContext]:
+def _fork_process_context() -> BaseContext | None:
     if 'fork' not in multiprocessing.get_all_start_methods():
         return None
     return multiprocessing.get_context('fork')
 
 
-def _scan_markdown(root: Path, rel_path: str, text: str) -> List[str]:
-    issues: List[str] = []
+def _scan_markdown(root: Path, rel_path: str, text: str) -> list[str]:
+    issues: list[str] = []
     for language, block in iter_supported_markdown_blocks(text):
         block_text = textwrap.dedent('\n'.join(line for _line_no, line in block))
         if language == 'pycon':
@@ -214,10 +210,10 @@ def _scan_pycon_block(
     root: Path,
     rel_path: str,
     block_text: str,
-    numbered_lines: Sequence[Tuple[int, str]],
-) -> List[str]:
+    numbered_lines: Sequence[tuple[int, str]],
+) -> list[str]:
     parser = doctest.DocTestParser()
-    issues: List[str] = []
+    issues: list[str] = []
     examples = parser.get_examples(block_text)
     if not examples:
         return _scan_simple_numbered_lines(root, rel_path, numbered_lines)
@@ -239,15 +235,15 @@ def _scan_numbered_python_source(
     root: Path,
     rel_path: str,
     source_text: str,
-    numbered_lines: Sequence[Tuple[int, str]],
-) -> List[str]:
+    numbered_lines: Sequence[tuple[int, str]],
+) -> list[str]:
     if 'from ' not in source_text and 'from\t' not in source_text:
         return []
     try:
         tree = ast.parse(source_text, filename=rel_path)
     except SyntaxError:
         return _scan_simple_numbered_lines(root, rel_path, numbered_lines)
-    issues: List[str] = []
+    issues: list[str] = []
     scope_ids, attribute_usage = _scope_attribute_usage(tree)
     allow_context_tokens = _allow_context_tokens()
     nodes = sorted(
@@ -288,9 +284,9 @@ def _scan_numbered_python_source(
 def _scan_simple_numbered_lines(
     root: Path,
     rel_path: str,
-    numbered_lines: Sequence[Tuple[int, str]],
-) -> List[str]:
-    issues: List[str] = []
+    numbered_lines: Sequence[tuple[int, str]],
+) -> list[str]:
+    issues: list[str] = []
     previous_line = ''
     allow_context_tokens = _allow_context_tokens()
     for line_no, raw_line in numbered_lines:
@@ -332,9 +328,9 @@ def _node_import_style_issues(
     module: str,
     aliases: Sequence[ast.alias],
     scope_id: int,
-    attribute_usage: Dict[Tuple[int, str], Tuple[int, ...]],
-) -> List[str]:
-    issues: List[str] = []
+    attribute_usage: dict[tuple[int, str], tuple[int, ...]],
+) -> list[str]:
+    issues: list[str] = []
     for alias in aliases:
         imported_name = str(getattr(alias, 'name', '') or '').strip()
         if not imported_name or imported_name == '*':
@@ -380,7 +376,7 @@ def _render_issue(
     return f'{rel_path}:{line_no}: module namespace imports must use `{canonical}` instead of `{original}`'
 
 
-def _split_imported_bindings(raw: str) -> Tuple[Tuple[str, str], ...]:
+def _split_imported_bindings(raw: str) -> tuple[tuple[str, str], ...]:
     commentless = raw.split('#', 1)[0].replace('(', ' ').replace(')', ' ').strip()
     if not commentless:
         return ()
@@ -398,7 +394,7 @@ def _split_imported_bindings(raw: str) -> Tuple[Tuple[str, str], ...]:
     return tuple(bindings)
 
 
-def _allow_context_tokens() -> Tuple[str, ...]:
+def _allow_context_tokens() -> tuple[str, ...]:
     return tuple(
         str(token).strip().lower()
         for token in public_import_contracts.PUBLIC_IMPORT_CONTRACTS_ALLOW_CONTEXT_TOKENS
@@ -408,14 +404,14 @@ def _allow_context_tokens() -> Tuple[str, ...]:
 def _allows_context(
     comment_fragment_text: str,
     previous_line: str,
-    allow_context_tokens: Tuple[str, ...],
+    allow_context_tokens: tuple[str, ...],
 ) -> bool:
     haystack = '\n'.join(part for part in (previous_line, comment_fragment_text) if part)
     return any(token in haystack for token in allow_context_tokens)
 
 
 def _previous_nonempty_line(
-    numbered_lines: Sequence[Tuple[int, str]],
+    numbered_lines: Sequence[tuple[int, str]],
     source_line_no: int,
 ) -> str:
     index = source_line_no - 2
@@ -429,9 +425,9 @@ def _previous_nonempty_line(
 
 def _scope_attribute_usage(
     tree: ast.AST,
-) -> Tuple[Dict[int, int], Dict[Tuple[int, str], Tuple[int, ...]]]:
-    scope_ids: Dict[int, int] = {}
-    usage_rows: Dict[Tuple[int, str], List[int]] = {}
+) -> tuple[dict[int, int], dict[tuple[int, str], tuple[int, ...]]]:
+    scope_ids: dict[int, int] = {}
+    usage_rows: dict[tuple[int, str], list[int]] = {}
 
     class _ScopeVisitor(ast.NodeVisitor):
         def __init__(self) -> None:
@@ -473,7 +469,7 @@ def _binding_used_as_module(
     scope_id: int,
     local_name: str,
     source_line_no: int,
-    attribute_usage: Dict[Tuple[int, str], Tuple[int, ...]],
+    attribute_usage: dict[tuple[int, str], tuple[int, ...]],
 ) -> bool:
     return any(
         usage_line > source_line_no
@@ -481,7 +477,7 @@ def _binding_used_as_module(
     )
 
 
-def _repo_module_origin(root: Path, module: str) -> Optional[str]:
+def _repo_module_origin(root: Path, module: str) -> str | None:
     if not _could_be_repo_module(module):
         return None
     cache_key = (root.resolve().as_posix(), module)
@@ -503,7 +499,7 @@ def _could_be_repo_module(module: str) -> bool:
     )
 
 
-def _installed_module_origin(module: str) -> Optional[str]:
+def _installed_module_origin(module: str) -> str | None:
     cache_key = ('', module)
     cached = _MODULE_ORIGIN_CACHE.get(cache_key)
     if cached is not None:
@@ -515,7 +511,7 @@ def _installed_module_origin(module: str) -> Optional[str]:
     return None
 
 
-def _module_origin(root: Path, module: str) -> Optional[str]:
+def _module_origin(root: Path, module: str) -> str | None:
     cache_key = (root.resolve().as_posix(), module)
     cached = _MODULE_ORIGIN_CACHE.get(cache_key)
     if cached is not None:
@@ -598,6 +594,6 @@ _REPO_LOCAL_MODULE_ROOTS = {
 _MODULE_ORIGIN_REPO = 'repo'
 _MODULE_ORIGIN_INSTALLED = 'installed'
 _PYTHON_SUFFIXES = ('.py', '.pyi')
-_MODULE_ORIGIN_CACHE: Dict[Tuple[str, str], Optional[str]] = {}
+_MODULE_ORIGIN_CACHE: dict[tuple[str, str], str | None] = {}
 _IMPORT_STYLE_CHUNKS_PER_WORKER = 4
 _IMPORT_STYLE_PARALLEL_THRESHOLD = 128

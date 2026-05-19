@@ -9,10 +9,6 @@ Boundary: Assumes control-plane layout exists and only touches lease state.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Optional
-
 import di_effect_cli.control_plane.commands.lease._runtime.boundary as lease_runtime
 from di_effect_cli.control_plane.commands.lease.guardrails import lease_binding_error
 from di_effect_cli.control_plane.commands.lease.guardrails import lease_convergence_error
@@ -132,8 +128,8 @@ def acquire_task_lease(  # noqa: C901, PLR0911, PLR0912, PLR0915
     agent_id: str,
     ttl_minutes: int,
     force: bool = False,
-    paths: Optional[RuntimeNamespace] = None,
-    force_override_reasons: Optional[List[str]] = None,
+    paths: RuntimeNamespace | None = None,
+    force_override_reasons: list[str] | None = None,
     force_note: str = '',
 ) -> int:
     """Acquire or take over a task lease."""
@@ -337,7 +333,7 @@ def release_task_lease(
     task_id: str,
     agent_id: str,
     status: str,
-    paths: Optional[RuntimeNamespace] = None,
+    paths: RuntimeNamespace | None = None,
 ) -> int:
     """Release a task lease and emit a lease-release event."""
     paths = get_paths() if paths is None else paths
@@ -400,7 +396,7 @@ def release_task_lease(
         lease_path.unlink()
     except OSError:
         return fail('Failed to release lease.')
-    event: Dict[str, object] = {
+    event: dict[str, object] = {
         'type': LEASE_RELEASE_EVENT_TYPE,
         'agent': agent_id,
         'task_id': task_id,

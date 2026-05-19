@@ -4,11 +4,9 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Callable
-from typing import Mapping
-from typing import Optional
-from typing import Union
 
 from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_stdlib.config.loaders.formats.jsonl.lines import jsonl_document_line
@@ -21,15 +19,15 @@ from di_effect_stdlib.io.text import open_text
 
 
 def append_jsonl_document(
-    path: Union[str, Path],
+    path: str | Path,
     payload: object,
     *,
     ensure_ascii: bool = True,
     sort_keys: bool = False,
-    default: Optional[Callable[[object], object]] = None,
+    default: Callable[[object], object] | None = None,
     encoding: str = DEFAULT_ENCODING,
     ensure_parent: bool = False,
-    jsonl_document_line_fn: Optional[Callable[..., str]] = None,
+    jsonl_document_line_fn: Callable[..., str] | None = None,
 ) -> None:
     """Append one JSON document row to a JSONL file."""
     render_row = jsonl_document_line if jsonl_document_line_fn is None else jsonl_document_line_fn
@@ -47,15 +45,15 @@ def append_jsonl_document(
 
 
 def append_jsonl_mapping(
-    path: Union[str, Path],
+    path: str | Path,
     payload: Mapping[str, object],
     *,
     ensure_ascii: bool = True,
     sort_keys: bool = True,
-    default: Optional[Callable[[object], object]] = None,
+    default: Callable[[object], object] | None = None,
     encoding: str = DEFAULT_ENCODING,
     ensure_parent: bool = False,
-    jsonl_mapping_line_fn: Optional[Callable[..., str]] = None,
+    jsonl_mapping_line_fn: Callable[..., str] | None = None,
 ) -> None:
     """Append one top-level mapping row to a JSONL file."""
     render_row = jsonl_mapping_line if jsonl_mapping_line_fn is None else jsonl_mapping_line_fn
@@ -78,7 +76,7 @@ def append_jsonl_mapping(
 
 
 def _append_jsonl_row(
-    path: Union[str, Path],
+    path: str | Path,
     row: str,
     *,
     encoding: str,

@@ -9,9 +9,7 @@ Boundary: No parsing or conversion.
 # Imports
 # ============================================================================
 
-from typing import Union
-
-from typing_extensions import TypeGuard
+from typing import TypeGuard
 
 from di_effect_stdlib.constants.bools import VALID_BOOL_FLOATS
 from di_effect_stdlib.constants.bools import VALID_BOOL_INTS
@@ -32,12 +30,12 @@ def is_true_float(obj: object) -> TypeGuard[float]:
     return is_non_bool_instance(obj, float)
 
 
-def is_numeric(obj: object) -> TypeGuard[Union[int, float]]:
+def is_numeric(obj: object) -> TypeGuard[int | float]:
     """Return True when object is numeric (int or float, excluding bool)."""
     return is_non_bool_instance(obj, (int, float))
 
 
-def has_fractional_part(num: Union[int, float]) -> bool:
+def has_fractional_part(num: int | float) -> bool:
     """Return True when a number has a fractional part."""
     if is_true_int(num):
         return False

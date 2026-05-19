@@ -9,8 +9,8 @@ Boundary: CLI/report orchestration only; scan logic lives in package runtime hel
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
 import di_effect_tooling.repo.policy.checks.surfaces.imports.public as public_import_surface
 from di_effect_tooling.cli.reporting.checks.result.cache import FingerprintIssueCheckCache
@@ -49,7 +49,7 @@ def _cache_for_args(argv: Sequence[str]) -> FingerprintIssueCheckCache:
 
 
 # ============================================================================
-# Module State
+# Main
 # ============================================================================
 
 main = RootIssueCheck(

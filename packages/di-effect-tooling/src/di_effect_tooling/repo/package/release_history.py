@@ -6,12 +6,6 @@ Boundary: semantic constants and lightweight string renderers only; scanning, fi
 """
 
 # ============================================================================
-# Imports
-# ============================================================================
-
-from typing import Tuple
-
-# ============================================================================
 # Types and Constants
 # ============================================================================
 
@@ -75,7 +69,7 @@ _PACKAGES_ROOT_GUIDANCE_REQUIRED_TOKENS = (
 # ============================================================================
 
 
-def package_root_release_history_requirements() -> Tuple[Tuple[str, str], ...]:
+def package_root_release_history_requirements() -> tuple[tuple[str, str], ...]:
     """Return ordered `(link_target, canonical_line)` requirements for one package README."""
     return tuple(
         (
@@ -86,14 +80,14 @@ def package_root_release_history_requirements() -> Tuple[Tuple[str, str], ...]:
     )
 
 
-def render_package_root_release_history_lines() -> Tuple[str, ...]:
+def render_package_root_release_history_lines() -> tuple[str, ...]:
     """Return canonical release-history link lines for one package README."""
     return tuple(line for _, line in package_root_release_history_requirements())
 
 
 def render_release_history_hub_current_example_lines(
     current_example_version: str,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     """Return canonical current-example lines for the release hub README."""
     return (
         '- Versioned release notes (`release-notes-v<semver>.md`; current example',
@@ -101,7 +95,7 @@ def render_release_history_hub_current_example_lines(
     )
 
 
-def render_packages_root_guidance_lines() -> Tuple[str, ...]:
+def render_packages_root_guidance_lines() -> tuple[str, ...]:
     """Return canonical release-history guidance lines for `packages/README.md`."""
     return (
         '- package-local overview, public entrypoints, and the canonical release-doc links to '
@@ -113,6 +107,6 @@ def render_packages_root_guidance_lines() -> Tuple[str, ...]:
     )
 
 
-def packages_root_guidance_requirements() -> Tuple[Tuple[str, str], ...]:
+def packages_root_guidance_requirements() -> tuple[tuple[str, str], ...]:
     """Return normalized `(label, token)` requirements for `packages/README.md` guidance."""
     return _PACKAGES_ROOT_GUIDANCE_REQUIRED_TOKENS

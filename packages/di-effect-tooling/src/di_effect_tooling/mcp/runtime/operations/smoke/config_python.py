@@ -5,10 +5,8 @@
 # ============================================================================
 
 import re
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import Mapping
-from typing import Optional
 from typing import cast
 
 # ============================================================================
@@ -16,7 +14,7 @@ from typing import cast
 # ============================================================================
 
 
-def infer_python_from_config(config: Dict[str, object], *, root: Path) -> Optional[str]:
+def infer_python_from_config(config: dict[str, object], *, root: Path) -> str | None:
     """Infer the client Python command from a concrete MCP server config."""
     servers = config.get('mcpServers')
     if not isinstance(servers, Mapping):
@@ -40,7 +38,7 @@ def infer_python_from_config(config: Dict[str, object], *, root: Path) -> Option
 # ============================================================================
 
 
-def _config_python_command(command: str, *, root: Path) -> Optional[str]:
+def _config_python_command(command: str, *, root: Path) -> str | None:
     token = command.strip()
     if not token:
         return None

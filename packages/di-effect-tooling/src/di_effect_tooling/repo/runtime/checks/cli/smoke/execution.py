@@ -15,9 +15,6 @@ import shlex
 import sys
 from functools import partial
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_stdlib.runtime.parallel import available_cpu_count
 from di_effect_tooling.cli.metadata.inventory.entry import CliEntry
@@ -39,7 +36,7 @@ from di_effect_tooling.workflow.execution.support.parallel import map_ordered_ta
 # Types and Constants
 # ============================================================================
 
-Failure = Tuple[str, str, str]
+Failure = tuple[str, str, str]
 Timing = dict
 SMOKE_JOB_TIER_SMALL = 8
 SMOKE_JOB_TIER_MEDIUM = 32
@@ -61,7 +58,7 @@ _VERSION_VALUE_OPTION_RE = re.compile(
 # ============================================================================
 
 
-def resolve_jobs(entry_count: int, requested: Optional[int]) -> int:
+def resolve_jobs(entry_count: int, requested: int | None) -> int:
     """Resolve worker count for smoke checks."""
     if entry_count <= 0:
         return 1
@@ -71,7 +68,7 @@ def resolve_jobs(entry_count: int, requested: Optional[int]) -> int:
     return min(max(requested, 1), entry_count)
 
 
-def resolve_timeout(value: Optional[float]) -> Optional[float]:
+def resolve_timeout(value: float | None) -> float | None:
     """Resolve timeout from CLI or environment."""
     if value is not None:
         return value
@@ -102,15 +99,15 @@ def should_check_version(output: str) -> bool:
 
 
 def check_entries(
-    entries: List[CliEntry],
+    entries: list[CliEntry],
     *,
     env: dict,
     root: Path,
     args: RuntimeNamespace,
     jobs: int,
-    cache_entries: Optional[dict],
+    cache_entries: dict | None,
     use_cache: bool,
-) -> Tuple[List[Failure], List[str], List[Timing]]:
+) -> tuple[list[Failure], list[str], list[Timing]]:
     """Run smoke checks with ordered result collation."""
     runner = partial(
         _check_entry_task,
@@ -137,9 +134,9 @@ def _check_entry_task(
     env: dict,
     root: Path,
     args: RuntimeNamespace,
-    cache_entries: Optional[dict],
+    cache_entries: dict | None,
     use_cache: bool,
-) -> Tuple[List[Failure], List[str], Timing]:
+) -> tuple[list[Failure], list[str], Timing]:
     try:
         return _check_entry(
             entry,
@@ -161,12 +158,12 @@ def _check_entry(
     env: dict,
     root: Path,
     verbose: bool,
-    timeout: Optional[float],
+    timeout: float | None,
     check_version: bool,
-    cache_entries: Optional[dict],
+    cache_entries: dict | None,
     use_cache: bool,
-) -> Tuple[List[Failure], List[str], Timing]:
-    logs: List[str] = []
+) -> tuple[list[Failure], list[str], Timing]:
+    logs: list[str] = []
     timing = _timing(entry)
     cache_key = cache_entry_key(entry)
     fingerprint = entry_fingerprint(entry, root)
@@ -218,16 +215,16 @@ def _check_entry(
 
 def _check_flag(
     entry: CliEntry,
-    argv: List[str],
+    argv: list[str],
     flag: str,
     *,
     env: dict,
     root: Path,
     verbose: bool,
-    timeout: Optional[float],
-    logs: List[str],
+    timeout: float | None,
+    logs: list[str],
     timing: Timing,
-) -> List[Failure]:
+) -> list[Failure]:
     code, output, elapsed = _run_command(argv, env, root, timeout)
     timing['calls'].append({'flag': flag, 'seconds': elapsed, 'code': code})
     if flag == '--help':
@@ -240,8 +237,8 @@ def _check_flag(
 
 
 def _run_command(
-    argv: List[str], env: dict, root: Path, timeout: Optional[float]
-) -> Tuple[int, str, float]:
+    argv: list[str], env: dict, root: Path, timeout: float | None
+) -> tuple[int, str, float]:
     result = run_timed_command(argv, cwd=root, env=env, timeout=timeout)
     output = (result.stdout + result.stderr).strip()
     if result.timed_out:
@@ -250,7 +247,7 @@ def _run_command(
     return command_exit_code(result), output, result.elapsed
 
 
-def _command_to_argv(command: str, root: Path) -> Optional[List[str]]:
+def _command_to_argv(command: str, root: Path) -> list[str] | None:
     tokens = shlex.split(command.strip())
     if not tokens:
         return None
@@ -262,11 +259,11 @@ def _command_to_argv(command: str, root: Path) -> Optional[List[str]]:
 
 
 def _collect_results(
-    results: List[Tuple[List[Failure], List[str], Timing]],
-) -> Tuple[List[Failure], List[str], List[Timing]]:
-    failures: List[Failure] = []
-    logs: List[str] = []
-    timings: List[Timing] = []
+    results: list[tuple[list[Failure], list[str], Timing]],
+) -> tuple[list[Failure], list[str], list[Timing]]:
+    failures: list[Failure] = []
+    logs: list[str] = []
+    timings: list[Timing] = []
     for entry_failures, entry_logs, entry_timing in results:
         failures.extend(entry_failures)
         logs.extend(entry_logs)
@@ -274,7 +271,7 @@ def _collect_results(
     return failures, logs, timings
 
 
-def _annotate_worker_telemetry(timings: List[Timing], *, jobs: int) -> None:
+def _annotate_worker_telemetry(timings: list[Timing], *, jobs: int) -> None:
     worker_count = max(1, int(jobs or 1))
     for timing in timings:
         timing['workers'] = worker_count
@@ -284,7 +281,7 @@ def _timing(entry: CliEntry) -> Timing:
     return {'command': entry.command, 'source': entry.source, 'calls': []}
 
 
-def _env_int(name: str) -> Optional[int]:
+def _env_int(name: str) -> int | None:
     raw = os.environ.get(name)
     if not raw:
         return None

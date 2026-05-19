@@ -11,13 +11,10 @@ Boundary: repo control-plane projection only; callers provide the checkout root 
 # ============================================================================
 
 import os
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 import di_effect_tooling.process.control_plane_authority as control_plane_authority
 from di_effect_core.normalize.projection.execution import project_mapping
@@ -49,12 +46,17 @@ from di_effect_tooling.repo.runtime.skill_activation.policy.authority import (
 # Types and Constants
 # ============================================================================
 
-_PATH_PREVIEW_LIMIT = 25
 _PATH_STATE_FIELDS = (
     projection_field('bound', normalizer=bool, default=False),
     projection_field('path', normalizer=path_token, default=''),
     projection_field('exists', normalizer=bool, default=False),
 )
+
+# ============================================================================
+# Definition Support
+# ============================================================================
+
+_PATH_PREVIEW_LIMIT = 25
 
 # ============================================================================
 # Public API
@@ -64,9 +66,9 @@ _PATH_STATE_FIELDS = (
 def build_changed_scope_payload(
     root: object,
     *,
-    env: Optional[Mapping[str, str]],
+    env: Mapping[str, str] | None,
     path_preview_limit: int = _PATH_PREVIEW_LIMIT,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Return one convergence-facing changed-scope payload for a checkout."""
     root_token = str(root or '').strip()
     root_path = Path(root_token) if root_token else Path.cwd()
@@ -145,7 +147,7 @@ def build_changed_scope_payload(
 # ============================================================================
 
 
-def _path_state(path: Optional[Path]) -> Dict[str, Any]:
+def _path_state(path: Path | None) -> dict[str, Any]:
     return project_mapping(
         {
             'bound': bool(path),
@@ -161,7 +163,7 @@ def _resolve_changed_scope_activation_facts(
     *,
     paths: Sequence[str],
     env: Mapping[str, str],
-) -> Tuple[Dict[str, object], str]:
+) -> tuple[dict[str, object], str]:
     if paths:
         try:
             return (

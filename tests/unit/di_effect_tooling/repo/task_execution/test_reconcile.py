@@ -5,8 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import Optional
 
 import pytest
 
@@ -78,7 +76,7 @@ def test_reconcile_task_executions_materializes_active_execution(
 
     monkeypatch.setattr(module, 'audit_task_closeout', _audit_task_closeout)
 
-    def _fake_record(*args: object, **kwargs: object) -> Dict[str, str]:
+    def _fake_record(*args: object, **kwargs: object) -> dict[str, str]:
         calls['record'] = (args, kwargs)
         return {
             'execution_id': 'exec-1',
@@ -126,8 +124,8 @@ def test_reconcile_task_executions_forwards_normalized_control_plane_transitions
         )
 
     def _fake_load_control_plane_task_rows(
-        root: Path, *, current_root: Optional[Path] = None
-    ) -> Dict[str, Dict[str, object]]:
+        root: Path, *, current_root: Path | None = None
+    ) -> dict[str, dict[str, object]]:
         calls['load'] = (root, current_root)
         return {
             'demo': {
@@ -142,7 +140,7 @@ def test_reconcile_task_executions_forwards_normalized_control_plane_transitions
             }
         }
 
-    def _fake_record(*args: object, **kwargs: object) -> Dict[str, str]:
+    def _fake_record(*args: object, **kwargs: object) -> dict[str, str]:
         calls['record'] = (args, kwargs)
         return {
             'execution_id': 'exec-1',
@@ -192,7 +190,7 @@ def test_reconcile_task_executions_materializes_preserved_execution_for_landed_h
 
     monkeypatch.setattr(module, 'audit_task_closeout', _audit_task_closeout)
 
-    def _fake_record(*args: object, **kwargs: object) -> Dict[str, str]:
+    def _fake_record(*args: object, **kwargs: object) -> dict[str, str]:
         calls['record'] = (args, kwargs)
         return {
             'execution_id': 'exec-2',

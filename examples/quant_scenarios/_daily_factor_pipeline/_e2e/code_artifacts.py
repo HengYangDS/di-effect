@@ -4,9 +4,8 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import Mapping
 
 from di_effect_data.artifacts.code.hashing import compute_hash_path
 from di_effect_data.artifacts.code.model import CodeArtifact
@@ -21,7 +20,7 @@ from examples.quant_scenarios._daily_factor_pipeline.constants import TABLE_NAME
 # ============================================================================
 
 
-def _register_code_artifacts(base_dir: Path) -> Dict[str, object]:
+def _register_code_artifacts(base_dir: Path) -> dict[str, object]:
     """Register code artifacts."""
     registry = CodeArtifactRegistry()
     sql_path = resolve_resource_path(str(SQL_RESOURCE_URI), resource_type='sql')

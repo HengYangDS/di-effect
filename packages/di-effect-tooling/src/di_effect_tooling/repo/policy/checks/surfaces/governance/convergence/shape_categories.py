@@ -10,10 +10,7 @@ Boundary: AST category predicates only; snapshot, budget, and reporting stay in 
 # ============================================================================
 
 import ast
-from typing import FrozenSet
-from typing import Iterable
-from typing import Optional
-from typing import Tuple
+from collections.abc import Iterable
 
 from di_effect_tooling.repo.policy.checks.surfaces.governance.convergence.categories.cli_contracts import (
     cli_contract_copy_category_records,
@@ -130,14 +127,14 @@ _CALL_COPY_RULES = (
     ('direct_container_plan_calls', ('run_container_plan',), ('run_container_plan',), ('/tools/runtime/container/plan.py', '/tools/runtime/container/test_plan.py')),
 )
 
-# fmt: on
-
 # ============================================================================
 # Public API
 # ============================================================================
 
+# fmt: on
 
-def module_shape_categories(rel: str, tree: ast.Module, text: str = '') -> Tuple[str, ...]:
+
+def module_shape_categories(rel: str, tree: ast.Module, text: str = '') -> tuple[str, ...]:
     """Return structural shape categories detected in one parsed module."""
     detected = (
         (
@@ -330,7 +327,7 @@ def _is_path_file_expr(node: ast.AST) -> bool:
     return False
 
 
-def _name(node: ast.AST) -> Optional[str]:
+def _name(node: ast.AST) -> str | None:
     if isinstance(node, ast.Name):
         return node.id
     return None
@@ -359,7 +356,7 @@ def _import_copy_category_records(
     rel: str,
     tree: ast.AST,
     text: str,
-) -> Tuple[Tuple[str, bool], ...]:
+) -> tuple[tuple[str, bool], ...]:
     return tuple(
         (
             category,
@@ -375,7 +372,7 @@ def _call_copy_category_records(
     rel: str,
     tree: ast.AST,
     text: str,
-) -> Tuple[Tuple[str, bool], ...]:
+) -> tuple[tuple[str, bool], ...]:
     calls = _called_names(tree)
     return tuple(
         (
@@ -525,7 +522,7 @@ def _has_lazy_policy_attribute_annotation_copy(tree: ast.Module) -> bool:
     )
 
 
-def _string_sequence_values(node: ast.AST) -> Tuple[str, ...]:
+def _string_sequence_values(node: ast.AST) -> tuple[str, ...]:
     if not isinstance(node, (ast.Tuple, ast.List, ast.Set)):
         return ()
     return tuple(value for item in node.elts for value in (string_literal_value(item),) if value)
@@ -547,7 +544,7 @@ def _rel_ends_any(rel: str, suffixes: Iterable[str]) -> bool:
     return any(rel.endswith(suffix) for suffix in suffixes)
 
 
-def _imported_names_from(tree: ast.AST, module: str) -> FrozenSet[str]:
+def _imported_names_from(tree: ast.AST, module: str) -> frozenset[str]:
     imports = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.ImportFrom) and node.module == module:
@@ -555,7 +552,7 @@ def _imported_names_from(tree: ast.AST, module: str) -> FrozenSet[str]:
     return frozenset(imports)
 
 
-def _call_name(node: ast.AST) -> Optional[str]:
+def _call_name(node: ast.AST) -> str | None:
     if isinstance(node, ast.Name):
         return node.id
     if isinstance(node, ast.Attribute):
@@ -563,7 +560,7 @@ def _call_name(node: ast.AST) -> Optional[str]:
     return None
 
 
-def _called_names(tree: ast.AST) -> FrozenSet[str]:
+def _called_names(tree: ast.AST) -> frozenset[str]:
     return frozenset(
         name
         for node in ast.walk(tree)

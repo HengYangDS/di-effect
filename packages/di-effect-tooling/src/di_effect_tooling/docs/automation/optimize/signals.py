@@ -7,10 +7,6 @@
 import json
 import re
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 from typing import cast
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
@@ -47,12 +43,12 @@ _DEFAULT_SPACING_BASELINE = {
 # ============================================================================
 
 
-def analyze_scope(*, scope: List[Path], root: Path) -> Dict[str, object]:
+def analyze_scope(*, scope: list[Path], root: Path) -> dict[str, object]:
     """Analyze selected Markdown files and return optimization signals."""
-    files: List[Dict[str, object]] = []
+    files: list[dict[str, object]] = []
     global_renderer = _read_global_mermaid_renderer(root=root)
     spacing_baseline = _read_mermaid_spacing_baseline(root=root)
-    totals: Dict[str, int] = {
+    totals: dict[str, int] = {
         'mermaid_blocks': 0,
         'mermaid_inline_default_renderer': 0,
         'mermaid_inline_default_renderer_redundant': 0,
@@ -80,7 +76,7 @@ def analyze_scope(*, scope: List[Path], root: Path) -> Dict[str, object]:
             inline_renderer_total += total
             inline_renderer_redundant += redundant
             inline_renderer_override += override
-        record: Dict[str, object] = {
+        record: dict[str, object] = {
             'path': path.relative_to(root).as_posix(),
             'mermaid_blocks': len(blocks),
             'mermaid_inline_default_renderer': inline_renderer_total,
@@ -107,12 +103,12 @@ def analyze_scope(*, scope: List[Path], root: Path) -> Dict[str, object]:
 # ============================================================================
 
 
-def _extract_mermaid_blocks(text: str) -> List[str]:
-    blocks: List[str] = []
+def _extract_mermaid_blocks(text: str) -> list[str]:
+    blocks: list[str] = []
     in_mermaid = False
     fence_char = ''
     fence_len = 0
-    current: List[str] = []
+    current: list[str] = []
     for line in text.splitlines():
         stripped = line.strip()
         if not in_mermaid:
@@ -137,7 +133,7 @@ def _extract_mermaid_blocks(text: str) -> List[str]:
     return blocks
 
 
-def _count_compact_metric_lines(lines: List[str]) -> int:
+def _count_compact_metric_lines(lines: list[str]) -> int:
     count = 0
     for line in lines:
         stripped = line.strip()
@@ -168,8 +164,8 @@ def _count_long_mermaid_labels(block: str, *, limit: int = _DEFAULT_LONG_LABEL_L
 def _count_inline_renderer_signals(
     block: str,
     *,
-    global_renderer: Optional[str],
-) -> Tuple[int, int, int]:
+    global_renderer: str | None,
+) -> tuple[int, int, int]:
     total = 0
     redundant = 0
     override = 0
@@ -186,7 +182,7 @@ def _count_inline_renderer_signals(
 def _count_compact_spacing_overrides(
     block: str,
     *,
-    spacing_baseline: Dict[str, float],
+    spacing_baseline: dict[str, float],
 ) -> int:
     for line in block.splitlines():
         init_match = _INIT_RE.match(line.strip())
@@ -199,7 +195,7 @@ def _count_compact_spacing_overrides(
         flowchart = payload.get('flowchart') if isinstance(payload, dict) else None
         if not isinstance(flowchart, dict):
             continue
-        flowchart_mapping = cast(Dict[str, object], flowchart)
+        flowchart_mapping = cast(dict[str, object], flowchart)
         for key, threshold in spacing_baseline.items():
             value = flowchart_mapping.get(key)
             if isinstance(value, (int, float)) and float(value) < float(threshold):
@@ -208,7 +204,7 @@ def _count_compact_spacing_overrides(
     return 0
 
 
-def _read_global_mermaid_renderer(*, root: Path) -> Optional[str]:
+def _read_global_mermaid_renderer(*, root: Path) -> str | None:
     path = root / _DEFAULT_MERMAID_CONFIG_PATH
     if not path.is_file():
         return None
@@ -217,12 +213,12 @@ def _read_global_mermaid_renderer(*, root: Path) -> Optional[str]:
     except (OSError, TypeError, ValueError):
         return None
     flowchart = payload.get('flowchart') if isinstance(payload, dict) else None
-    flowchart_mapping = cast(Dict[str, object], flowchart) if isinstance(flowchart, dict) else {}
+    flowchart_mapping = cast(dict[str, object], flowchart) if isinstance(flowchart, dict) else {}
     renderer = flowchart_mapping.get('defaultRenderer')
     return renderer if isinstance(renderer, str) and renderer in _VALID_RENDERERS else None
 
 
-def _read_mermaid_spacing_baseline(*, root: Path) -> Dict[str, float]:
+def _read_mermaid_spacing_baseline(*, root: Path) -> dict[str, float]:
     baseline = dict(_DEFAULT_SPACING_BASELINE)
     path = root / _DEFAULT_MERMAID_CONFIG_PATH
     if not path.is_file():
@@ -234,7 +230,7 @@ def _read_mermaid_spacing_baseline(*, root: Path) -> Dict[str, float]:
     flowchart = payload.get('flowchart') if isinstance(payload, dict) else None
     if not isinstance(flowchart, dict):
         return baseline
-    flowchart_mapping = cast(Dict[str, object], flowchart)
+    flowchart_mapping = cast(dict[str, object], flowchart)
     for key in baseline:
         value = flowchart_mapping.get(key)
         if isinstance(value, (int, float)):

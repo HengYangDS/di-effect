@@ -9,10 +9,8 @@ Boundary: Resolution only; no direct backend-specific persistence logic.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from typing import Any
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
 
 from di_effect_data.checkpoints.store import CheckpointStore
 from di_effect_data.checkpoints.stores.file import FileCheckpointStore
@@ -26,8 +24,8 @@ def resolve_checkpoint_store(
     metadata: Mapping[str, object],
     *,
     default_type: str = 'file',
-    factories: Optional[Mapping[str, Any]] = None,
-) -> Tuple[str, CheckpointStore]:
+    factories: Mapping[str, Any] | None = None,
+) -> tuple[str, CheckpointStore]:
     """Resolve a checkpoint store based on metadata."""
     store_type = str(metadata.get('checkpoint.store.type') or default_type)
     store_uri = metadata.get('checkpoint.store.uri')

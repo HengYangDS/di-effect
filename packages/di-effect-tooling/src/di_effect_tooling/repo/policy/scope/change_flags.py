@@ -10,9 +10,6 @@ Boundary: pure path classification helpers and constants only; no git diff resol
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from di_effect_tooling.cli.metadata.inventory.discovery import is_cli_command_source
 from di_effect_tooling.docs.runtime.paths import is_ssot_doc_path
@@ -79,15 +76,15 @@ _QUALITY_INVENTORY_CLI_PATHS = (
 # ============================================================================
 
 
-def _normalize_changed(paths: List[str]) -> List[str]:
+def _normalize_changed(paths: list[str]) -> list[str]:
     return [Path(path).as_posix() for path in paths]
 
 
-def _has_prefix(paths: List[str], prefixes: List[str]) -> bool:
+def _has_prefix(paths: list[str], prefixes: list[str]) -> bool:
     return any(path.startswith(prefix) for path in paths for prefix in prefixes)
 
 
-def _has_suffix(paths: List[str], suffixes: List[str]) -> bool:
+def _has_suffix(paths: list[str], suffixes: list[str]) -> bool:
     return any(path.endswith(suffix) for path in paths for suffix in suffixes)
 
 
@@ -165,9 +162,9 @@ def _is_handoff_report_path(path: str) -> bool:
     )
 
 
-def _build_change_flags(paths: List[str]) -> Dict[str, bool]:
+def _build_change_flags(paths: list[str]) -> dict[str, bool]:
     normalized = _normalize_changed(paths)
-    flags: Dict[str, bool] = {
+    flags: dict[str, bool] = {
         'packages': _has_prefix(normalized, [f'{PACKAGES_DIRNAME}/']),
         'tools': _has_prefix(normalized, [f'{TOOLS_DIRNAME}/']),
         'tests': _has_prefix(normalized, ['tests/']),
@@ -282,11 +279,11 @@ def _is_cli_command_source_file(path: Path) -> bool:
     return path.exists() and path.is_file()
 
 
-def _collect_cli_smoke_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
+def _collect_cli_smoke_targets(root: Path, changed_files: list[str] | None) -> list[str]:
     if not changed_files:
         return []
     normalized = _normalize_changed(changed_files)
-    targets: List[str] = []
+    targets: list[str] = []
     seen = set()
     cli_prefix = f'{PACKAGES_DIRNAME}/{CLI_PACKAGE}/'
     if any(path.startswith(cli_prefix) for path in normalized):
@@ -308,7 +305,7 @@ def _collect_cli_smoke_targets(root: Path, changed_files: Optional[List[str]]) -
     return targets
 
 
-def _has_missing_cli_surfaces(root: Path, normalized: List[str]) -> bool:
+def _has_missing_cli_surfaces(root: Path, normalized: list[str]) -> bool:
     for path in normalized:
         if not _is_cli_command_source_path(path):
             continue
@@ -318,8 +315,8 @@ def _has_missing_cli_surfaces(root: Path, normalized: List[str]) -> bool:
     return False
 
 
-def _resolve_cli_change_flags(root: Path, changed_files: Optional[List[str]]) -> Dict[str, bool]:
-    flags: Dict[str, bool] = {
+def _resolve_cli_change_flags(root: Path, changed_files: list[str] | None) -> dict[str, bool]:
+    flags: dict[str, bool] = {
         'cli_apps': False,
         'cli_inventory': False,
         'cli_completions': False,

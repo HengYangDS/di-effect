@@ -9,11 +9,9 @@ Boundary: generation logic only; public CLI binding lives in the data-map runtim
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Dict
-from typing import Mapping
-from typing import Optional
 from typing import cast
 
 from di_effect_stdlib.config.env import get_env
@@ -33,36 +31,10 @@ if TYPE_CHECKING:
     from di_effect_data.pipeline.spec.core import PipelineSpec
 
 # ============================================================================
-# Types and Constants
+# Bootstrap
 # ============================================================================
 
 _REPO_ROOT = bootstrap_repo_paths()
-
-# ============================================================================
-# Public API
-# ============================================================================
-
-
-def main() -> int:
-    """Materialize the demo data-map snapshot."""
-    from di_effect_data.artifacts.snapshots.data_map import build_data_map_snapshot
-
-    spec = _build_spec()
-    snapshot = build_data_map_snapshot((spec,), snapshot_time=utc_now())
-    health_overrides = _load_health_overrides()
-    if health_overrides:
-        _apply_health_overrides(snapshot, health_overrides)
-    base = str(get_env('DI_EFFECT_DATA_MAP_OUT_DIR', default='') or '').strip()
-    if base:
-        out_dir = Path(base)
-        if not out_dir.is_absolute():
-            out_dir = _REPO_ROOT / out_dir
-    else:
-        out_dir = _REPO_ROOT / 'var' / 'tools' / 'data_map'
-    path = out_dir / 'data_map.json'
-    write_json_mapping(path, snapshot, ensure_parent=True)
-    return 0
-
 
 # ============================================================================
 # Private Helpers
@@ -82,7 +54,7 @@ def _load_health_overrides() -> Mapping[str, Mapping[str, object]]:
         payload = load_toml_mapping(path)
     else:
         payload = load_json_mapping(path)
-    overrides: Dict[str, Dict[str, object]] = {}
+    overrides: dict[str, dict[str, object]] = {}
     for dataset_id, fields in payload.items():
         if isinstance(fields, Mapping):
             overrides[str(dataset_id)] = {str(key): value for key, value in fields.items()}
@@ -90,7 +62,7 @@ def _load_health_overrides() -> Mapping[str, Mapping[str, object]]:
 
 
 def _apply_health_overrides(
-    snapshot: Dict[str, object],
+    snapshot: dict[str, object],
     overrides: Mapping[str, Mapping[str, object]],
 ) -> None:
     datasets = snapshot.get('datasets')
@@ -109,10 +81,10 @@ def _apply_health_overrides(
                 dataset_payload[str(key)] = value
 
 
-def _mutable_string_mapping(value: object) -> Optional[Dict[str, object]]:
+def _mutable_string_mapping(value: object) -> dict[str, object] | None:
     if not isinstance(value, dict):
         return None
-    return cast(Dict[str, object], value)
+    return cast(dict[str, object], value)
 
 
 def _build_spec() -> 'PipelineSpec':
@@ -146,3 +118,29 @@ def _build_spec() -> 'PipelineSpec':
         .steps(extract_raw, compute_factor)
         .build()
     )
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main() -> int:
+    """Materialize the demo data-map snapshot."""
+    from di_effect_data.artifacts.snapshots.data_map import build_data_map_snapshot
+
+    spec = _build_spec()
+    snapshot = build_data_map_snapshot((spec,), snapshot_time=utc_now())
+    health_overrides = _load_health_overrides()
+    if health_overrides:
+        _apply_health_overrides(snapshot, health_overrides)
+    base = str(get_env('DI_EFFECT_DATA_MAP_OUT_DIR', default='') or '').strip()
+    if base:
+        out_dir = Path(base)
+        if not out_dir.is_absolute():
+            out_dir = _REPO_ROOT / out_dir
+    else:
+        out_dir = _REPO_ROOT / 'var' / 'tools' / 'data_map'
+    path = out_dir / 'data_map.json'
+    write_json_mapping(path, snapshot, ensure_parent=True)
+    return 0

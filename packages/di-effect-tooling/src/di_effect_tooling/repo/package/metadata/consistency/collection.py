@@ -9,10 +9,8 @@ Boundary: issue collection only; canonical normalization and topology rules live
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Sequence
 
 from di_effect_tooling.repo.package.inventory.records import PackageRecord
 from di_effect_tooling.repo.package.policy.topology.loading import PackageTopologyPolicy
@@ -33,9 +31,9 @@ from .canonical.record import CanonicalPackageMetadata
 def collect_package_metadata_consistency_issues(
     package_records: Sequence[PackageRecord],
     topology_policy: PackageTopologyPolicy,
-) -> List[str]:
+) -> list[str]:
     """Return metadata consistency issues for one package selection."""
-    packages: Dict[str, Path] = {
+    packages: dict[str, Path] = {
         package.name: package.pyproject_path for package in package_records
     }
     mismatches = topology_module.topology_metadata_mismatches(packages, topology_policy)
@@ -67,7 +65,7 @@ def collect_package_metadata_consistency_issues(
 
 
 def _load_canonical_package_metadata(
-    packages: Dict[str, Path],
+    packages: dict[str, Path],
     package_records: Sequence[PackageRecord],
     *,
     canonical_package: str,

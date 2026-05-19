@@ -4,9 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Mapping
-from typing import Tuple
+from collections.abc import Mapping
 
 from di_effect_tooling.repo.openspec_change.metadata.capabilities import (
     MODIFIED_CAPABILITIES_SECTION,
@@ -32,12 +30,12 @@ from di_effect_tooling.repo.openspec_spec.sources.dynamic_facets.validation impo
 
 def validate_proposal_contract(
     *,
-    sections: Mapping[str, Tuple[ProposalCapabilityEntry, ...]],
-    seen_titles: Tuple[str, ...],
-    parse_errors: Tuple[str, ...],
-) -> Tuple[str, ...]:
+    sections: Mapping[str, tuple[ProposalCapabilityEntry, ...]],
+    seen_titles: tuple[str, ...],
+    parse_errors: tuple[str, ...],
+) -> tuple[str, ...]:
     """Return diagnostics for one parsed proposal capability contract."""
-    issues: List[str] = [f'proposal.md {issue}' for issue in parse_errors]
+    issues: list[str] = [f'proposal.md {issue}' for issue in parse_errors]
     facet_axes = None
     facet_policy_issue = None
 

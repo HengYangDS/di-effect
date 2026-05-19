@@ -9,11 +9,9 @@ Boundary: No metadata parsing, file IO, or backend execution.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Sequence
 from typing import cast
 
 # ============================================================================
@@ -38,14 +36,14 @@ def normalize_rows(rows: object) -> object:
     return normalized
 
 
-def count_rows(data: object) -> Optional[int]:
+def count_rows(data: object) -> int | None:
     """Return a row count for sequence-like data."""
     if isinstance(data, (list, tuple)):
         return len(data)
     return None
 
 
-def mapping_rows(rows: object) -> Optional[Sequence[Mapping[str, object]]]:
+def mapping_rows(rows: object) -> Sequence[Mapping[str, object]] | None:
     """Return rows when the payload is a sequence of mappings."""
     if isinstance(rows, (list, tuple)) and (not rows or isinstance(rows[0], MappingABC)):
         normalized = []
@@ -57,7 +55,7 @@ def mapping_rows(rows: object) -> Optional[Sequence[Mapping[str, object]]]:
     return None
 
 
-def coerce_row_payload(rows: object) -> Tuple[Sequence[Mapping[str, object]], Optional[int]]:
+def coerce_row_payload(rows: object) -> tuple[Sequence[Mapping[str, object]], int | None]:
     """Coerce row payload into a sequence of mappings."""
     row_list = mapping_rows(rows)
     if row_list is not None:

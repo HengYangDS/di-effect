@@ -5,12 +5,10 @@
 # ============================================================================
 
 import csv
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Iterable
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
@@ -97,7 +95,7 @@ def _ensure_parent(path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
 
 
-def _lookup_db_path(meta: Mapping[str, object], prefix: str) -> Optional[object]:
+def _lookup_db_path(meta: Mapping[str, object], prefix: str) -> object | None:
     """Resolve a database path key from metadata."""
     for key in (f'{prefix}.database', f'{prefix}.path'):
         value = meta.get(key)
@@ -116,7 +114,7 @@ def _lookup_db_path(meta: Mapping[str, object], prefix: str) -> Optional[object]
     return None
 
 
-def _collect_fieldnames(rows: Sequence[object]) -> Tuple[str, ...]:
+def _collect_fieldnames(rows: Sequence[object]) -> tuple[str, ...]:
     """Collect stable fieldnames from mapping rows."""
     fieldnames = []
     seen = set()

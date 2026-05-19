@@ -10,11 +10,6 @@ Boundary: pure analysis only; no IO or mutation side effects.
 # ============================================================================
 
 from typing import Any
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Set
-from typing import Tuple
 
 from di_effect_core.normalize.tokens.numbers import int_token
 from di_effect_core.normalize.tokens.sequences.text import collect_text_tokens
@@ -60,7 +55,7 @@ _COORDINATION_ACTION_KIND_ORDER = {
 # ============================================================================
 
 
-def latest_event_marker(events: List[Dict[str, Any]]) -> Dict[str, str]:
+def latest_event_marker(events: list[dict[str, Any]]) -> dict[str, str]:
     """Return the latest stable event marker from one event stream."""
     if not events:
         return {'event_id': '', 'ts': ''}
@@ -73,9 +68,9 @@ def latest_event_marker(events: List[Dict[str, Any]]) -> Dict[str, str]:
 
 def agent_presence_context(
     agent_id: str,
-    tasks: Dict[str, Dict[str, Any]],
-    leases: Dict[str, Dict[str, Any]],
-) -> Dict[str, List[str]]:
+    tasks: dict[str, dict[str, Any]],
+    leases: dict[str, dict[str, Any]],
+) -> dict[str, list[str]]:
     """Return active-task context used when refreshing one agent heartbeat."""
     if not text_token(agent_id):
         return {
@@ -98,15 +93,15 @@ def agent_presence_context(
 
 
 def build_coordination_awareness(
-    tasks: Dict[str, Dict[str, Any]],
-    leases: Dict[str, Dict[str, Any]],
-    events: List[Dict[str, Any]],
-    coordination: Dict[str, Any],
-    heartbeats: List[Dict[str, Any]],
+    tasks: dict[str, dict[str, Any]],
+    leases: dict[str, dict[str, Any]],
+    events: list[dict[str, Any]],
+    coordination: dict[str, Any],
+    heartbeats: list[dict[str, Any]],
     *,
     paths: object = None,
-    task_executions: Optional[Dict[str, Dict[str, Any]]] = None,
-) -> Dict[str, Any]:
+    task_executions: dict[str, dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     """Build one agent-centric coordination awareness snapshot."""
     task_reports = _build_task_reports(
         tasks,
@@ -125,8 +120,8 @@ def build_coordination_awareness(
         )
         if agent_id
     }
-    agents: Dict[str, Dict[str, Any]] = {}
-    warnings: List[str] = []
+    agents: dict[str, dict[str, Any]] = {}
+    warnings: list[str] = []
     for agent_id in sorted(_agent_ids(tasks, leases, heartbeats)):
         heartbeat = heartbeats_by_agent.get(agent_id) or {}
         view = _build_agent_view(
@@ -216,7 +211,7 @@ def build_coordination_awareness(
 
 
 def coordination_action_is_actionable_for_agent(
-    action: Dict[str, Any],
+    action: dict[str, Any],
     *,
     agent_id: str,
 ) -> bool:
@@ -245,11 +240,11 @@ def coordination_action_is_actionable_for_agent(
 
 
 def _agent_ids(
-    tasks: Dict[str, Dict[str, Any]],
-    leases: Dict[str, Dict[str, Any]],
-    heartbeats: List[Dict[str, Any]],
-) -> Set[str]:
-    agent_ids: Set[str] = set()
+    tasks: dict[str, dict[str, Any]],
+    leases: dict[str, dict[str, Any]],
+    heartbeats: list[dict[str, Any]],
+) -> set[str]:
+    agent_ids: set[str] = set()
     for task in tasks.values():
         responsible_agent_id = _task_responsible_agent_id(task)
         if responsible_agent_id:
@@ -265,7 +260,7 @@ def _agent_ids(
     return agent_ids
 
 
-def _apply_observation_gap_targets(agents: Dict[str, Dict[str, Any]]) -> None:
+def _apply_observation_gap_targets(agents: dict[str, dict[str, Any]]) -> None:
     for observer_agent_id, observer_view in agents.items():
         recent_items = list(observer_view.pop('_recent_items', []) or [])
         for item in recent_items:
@@ -285,13 +280,13 @@ def _apply_observation_gap_targets(agents: Dict[str, Dict[str, Any]]) -> None:
 
 
 def _merge_peer_observation_gap(
-    source_view: Dict[str, Any],
+    source_view: dict[str, Any],
     *,
     peer_agent_id: str,
-    item: Dict[str, Any],
+    item: dict[str, Any],
 ) -> None:
     sync_targets = list(source_view.get('sync_targets') or [])
-    target: Optional[Dict[str, Any]] = None
+    target: dict[str, Any] | None = None
     for candidate in sync_targets:
         if text_token(candidate.get('agent_id')) == peer_agent_id:
             target = candidate
@@ -337,8 +332,8 @@ def _merge_peer_observation_gap(
     sync_targets.sort(key=lambda candidate: text_token(candidate.get('agent_id')))
 
 
-def _build_sync_edges(agents: Dict[str, Dict[str, Any]]) -> List[Dict[str, Any]]:
-    indexed_edges: Dict[tuple, Dict[str, Any]] = {}
+def _build_sync_edges(agents: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+    indexed_edges: dict[tuple, dict[str, Any]] = {}
     for agent_id, view in agents.items():
         _merge_agent_sync_edges(indexed_edges, agents, agent_id, view)
     edges = [_finalize_sync_edge(edge) for edge in indexed_edges.values()]
@@ -353,10 +348,10 @@ def _build_sync_edges(agents: Dict[str, Dict[str, Any]]) -> List[Dict[str, Any]]
 
 
 def _merge_agent_sync_edges(
-    indexed_edges: Dict[tuple, Dict[str, Any]],
-    agents: Dict[str, Dict[str, Any]],
+    indexed_edges: dict[tuple, dict[str, Any]],
+    agents: dict[str, dict[str, Any]],
     agent_id: str,
-    view: Dict[str, Any],
+    view: dict[str, Any],
 ) -> None:
     """Merge one agent view's sync targets into indexed edge buckets."""
     for target in list(view.get('sync_targets') or []):
@@ -377,8 +372,8 @@ def _merge_agent_sync_edges(
 
 
 def _sync_edge_target_fields(
-    target: Dict[str, Any],
-) -> Tuple[List[str], List[str], List[str], List[str]]:
+    target: dict[str, Any],
+) -> tuple[list[str], list[str], list[str], list[str]]:
     """Return normalized sync-edge target fields."""
     return (
         collect_text_tokens(
@@ -393,10 +388,10 @@ def _sync_edge_target_fields(
 
 def _sync_edge_key(
     pair: tuple,
-    task_ids: List[str],
-    subject_ids: List[str],
-    context_refs: List[str],
-    reasons: List[str],
+    task_ids: list[str],
+    subject_ids: list[str],
+    context_refs: list[str],
+    reasons: list[str],
 ) -> tuple:
     """Return the indexing key for one sync edge."""
     if task_ids:
@@ -404,7 +399,7 @@ def _sync_edge_key(
     return (pair, tuple(subject_ids), tuple(context_refs), tuple(reasons))
 
 
-def _sync_edge_seed(pair: tuple, task_ids: List[str]) -> Dict[str, Any]:
+def _sync_edge_seed(pair: tuple, task_ids: list[str]) -> dict[str, Any]:
     """Return the initial mutable bucket for one sync edge."""
     return {
         'agent_ids': list(pair),
@@ -421,10 +416,10 @@ def _sync_edge_seed(pair: tuple, task_ids: List[str]) -> Dict[str, Any]:
 
 
 def _merge_sync_edge_observation_gap(
-    edge: Dict[str, Any],
-    agents: Dict[str, Dict[str, Any]],
+    edge: dict[str, Any],
+    agents: dict[str, dict[str, Any]],
     peer_agent_id: str,
-    target: Dict[str, Any],
+    target: dict[str, Any],
 ) -> None:
     """Merge unread observation-gap metadata into one sync edge."""
     pending_observation_gaps = max(0, int_token(target.get('peer_unread_count')))
@@ -442,7 +437,7 @@ def _merge_sync_edge_observation_gap(
         edge['stale_observation_agent_ids'].add(peer_agent_id)
 
 
-def _finalize_sync_edge(edge: Dict[str, Any]) -> Dict[str, Any]:
+def _finalize_sync_edge(edge: dict[str, Any]) -> dict[str, Any]:
     """Return one normalized sync-edge payload."""
     directions = sorted(edge['directions'])
     payload = {
@@ -456,7 +451,7 @@ def _finalize_sync_edge(edge: Dict[str, Any]) -> Dict[str, Any]:
     return payload
 
 
-def _apply_taskless_scope_payload(edge: Dict[str, Any], payload: Dict[str, Any]) -> None:
+def _apply_taskless_scope_payload(edge: dict[str, Any], payload: dict[str, Any]) -> None:
     """Apply subject/context scope when one sync payload has no task ids."""
     if payload.get('task_ids'):
         return
@@ -468,7 +463,7 @@ def _apply_taskless_scope_payload(edge: Dict[str, Any], payload: Dict[str, Any])
         payload['context_refs'] = context_refs
 
 
-def _apply_sync_edge_observation_payload(edge: Dict[str, Any], payload: Dict[str, Any]) -> None:
+def _apply_sync_edge_observation_payload(edge: dict[str, Any], payload: dict[str, Any]) -> None:
     """Apply observation-gap metadata to one sync-edge payload."""
     pending_observation_gaps = int(edge.get('pending_observation_gaps') or 0)
     if pending_observation_gaps <= 0:
@@ -489,7 +484,7 @@ def _apply_sync_edge_observation_payload(edge: Dict[str, Any], payload: Dict[str
     )
 
 
-def _pending_observation_gap_counts(edge: Dict[str, Any]) -> Dict[str, int]:
+def _pending_observation_gap_counts(edge: dict[str, Any]) -> dict[str, int]:
     """Return normalized pending observation-gap counts keyed by agent id."""
     counts = {
         text_token(agent_id): int_token(count)
@@ -500,9 +495,9 @@ def _pending_observation_gap_counts(edge: Dict[str, Any]) -> Dict[str, int]:
 
 
 def _sync_edge_observation_gap_state(
-    reasons: List[str],
+    reasons: list[str],
     *,
-    stale_observation_agent_ids: List[str],
+    stale_observation_agent_ids: list[str],
 ) -> str:
     if stale_observation_agent_ids:
         return 'stalled'
@@ -511,8 +506,8 @@ def _sync_edge_observation_gap_state(
     return 'pending'
 
 
-def _build_coordination_actions(sync_edges: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    actions: List[Dict[str, Any]] = []
+def _build_coordination_actions(sync_edges: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    actions: list[dict[str, Any]] = []
     for edge in sync_edges:
         actions.extend(_coordination_actions_from_sync_edge(edge))
     actions.sort(
@@ -533,10 +528,10 @@ def _build_coordination_actions(sync_edges: List[Dict[str, Any]]) -> List[Dict[s
 
 
 def _observation_gap_actions(
-    edge: Dict[str, Any],
-    reasons: List[str],
-    base_payload: Dict[str, Any],
-) -> List[Dict[str, Any]]:
+    edge: dict[str, Any],
+    reasons: list[str],
+    base_payload: dict[str, Any],
+) -> list[dict[str, Any]]:
     """Return per-agent observation-gap actions for one sync edge."""
     stale_observation_agent_ids = set(text_tokens(edge.get('stale_observation_agent_ids')))
     pending_observation_gap_counts = _pending_observation_gap_counts(edge)
@@ -554,13 +549,13 @@ def _observation_gap_actions(
 
 
 def _pending_observation_gap_action(
-    base_payload: Dict[str, Any],
+    base_payload: dict[str, Any],
     *,
     pending_agent_id: str,
-    pending_observation_gap_counts: Dict[str, int],
-    stale_observation_agent_ids: Set[str],
-    reasons: List[str],
-) -> Dict[str, Any]:
+    pending_observation_gap_counts: dict[str, int],
+    stale_observation_agent_ids: set[str],
+    reasons: list[str],
+) -> dict[str, Any]:
     """Return one per-agent observation-gap action payload."""
     payload = dict(base_payload)
     payload['pending_observation_gaps'] = (
@@ -583,7 +578,7 @@ def _pending_observation_gap_action(
     return payload
 
 
-def _observation_gap_action_identity(observation_gap_state: str) -> Tuple[str, str]:
+def _observation_gap_action_identity(observation_gap_state: str) -> tuple[str, str]:
     """Return the action kind and severity for one observation-gap state."""
     if observation_gap_state == 'stalled':
         return 'stalled-observation-gap', 'blocking'
@@ -593,10 +588,10 @@ def _observation_gap_action_identity(observation_gap_state: str) -> Tuple[str, s
 
 
 def _steady_sync_actions(
-    edge: Dict[str, Any],
-    reasons: List[str],
-    base_payload: Dict[str, Any],
-) -> List[Dict[str, Any]]:
+    edge: dict[str, Any],
+    reasons: list[str],
+    base_payload: dict[str, Any],
+) -> list[dict[str, Any]]:
     """Return non-observation-gap sync actions for one edge."""
     payload = dict(base_payload)
     reason_set = set(reasons)
@@ -619,7 +614,7 @@ def _steady_sync_actions(
     return []
 
 
-def _coordination_actions_from_sync_edge(edge: Dict[str, Any]) -> List[Dict[str, Any]]:
+def _coordination_actions_from_sync_edge(edge: dict[str, Any]) -> list[dict[str, Any]]:
     reasons = _sorted_reasons(list(edge.get('reasons') or []))
     base_payload = {
         'agent_ids': list(edge.get('agent_ids') or []),
@@ -634,10 +629,10 @@ def _coordination_actions_from_sync_edge(edge: Dict[str, Any]) -> List[Dict[str,
 
 
 def _build_activity_index(
-    normalized_events: List[Dict[str, Any]],
-    task_reports: Dict[str, Dict[str, Any]],
-) -> Dict[str, List[Dict[str, Any]]]:
-    activity_index: Dict[str, List[Dict[str, Any]]] = {}
+    normalized_events: list[dict[str, Any]],
+    task_reports: dict[str, dict[str, Any]],
+) -> dict[str, list[dict[str, Any]]]:
+    activity_index: dict[str, list[dict[str, Any]]] = {}
     for event in normalized_events:
         agent_id = text_token(event.get('agent_id'))
         event_ts = text_token(event.get('ts'))

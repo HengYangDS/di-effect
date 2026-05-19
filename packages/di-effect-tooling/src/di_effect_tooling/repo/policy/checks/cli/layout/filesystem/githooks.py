@@ -9,9 +9,6 @@ Boundary: CLI binding only; layout issue collection lives in package policy help
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Optional
-
 from di_effect_tooling.cli.reporting.checks.lifecycle.changed_scope import changed_scope_check_main
 from di_effect_tooling.cli.reporting.checks.report import emit_check_notice
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
@@ -46,7 +43,7 @@ CHECK_USAGE = (
 
 def _run_githook_layout_check(args: ChangedScopeCliArgs) -> int:
     root = repo_root()
-    targets: Optional[List] = None
+    targets: list | None = None
     if args.changed_only:
         targets = resolve_changed_githook_layout_targets(
             root,

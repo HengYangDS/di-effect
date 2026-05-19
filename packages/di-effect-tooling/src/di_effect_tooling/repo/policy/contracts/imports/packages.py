@@ -9,11 +9,8 @@ Boundary: Repo scanning, AST analysis, and fingerprinting; no direct CLI interac
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Set
 
 import di_effect_tooling.repo.package.boundaries.imports.cache_inputs as package_import_contracts_cache_inputs
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
@@ -34,13 +31,13 @@ from di_effect_tooling.repo.policy.contracts.fingerprint import (
 def resolve_selected_package_records(
     root: Path,
     package_records: Sequence[PackageRecord],
-    requested_paths: Optional[Sequence[Path]],
-) -> List[PackageRecord]:
+    requested_paths: Sequence[Path] | None,
+) -> list[PackageRecord]:
     """Resolve package records for full or scoped package-import scans."""
     if not requested_paths:
         return list(package_records)
-    resolved_records: List[PackageRecord] = []
-    seen: Set[Path] = set()
+    resolved_records: list[PackageRecord] = []
+    seen: set[Path] = set()
     for raw in requested_paths:
         candidate = raw if raw.is_absolute() else (root / raw)
         if not candidate.exists():
@@ -64,9 +61,9 @@ def cache_key(package_dirs: Sequence[Path]) -> str:
 def compute_fingerprint(
     root: Path,
     package_dirs: Sequence[Path],
-    input_paths: Optional[Sequence[Path]] = None,
-    script_path: Optional[Path] = None,
-) -> Optional[str]:
+    input_paths: Sequence[Path] | None = None,
+    script_path: Path | None = None,
+) -> str | None:
     """Compute a stable fingerprint for a package-import scan run."""
     contributor_paths = _iter_cache_input_paths(
         root,
@@ -89,7 +86,7 @@ def compute_fingerprint(
 def _resolve_requested_package_record(
     path: Path,
     package_records: Sequence[PackageRecord],
-) -> Optional[PackageRecord]:
+) -> PackageRecord | None:
     resolved = safe_resolve(path)
     for package in package_records:
         try:
@@ -104,10 +101,10 @@ def _iter_cache_input_paths(
     root: Path,
     package_dirs: Sequence[Path],
     input_paths: Sequence[Path],
-    script_path: Optional[Path] = None,
-) -> List[Path]:
-    inputs: List[Path] = []
-    seen: Set[Path] = set()
+    script_path: Path | None = None,
+) -> list[Path]:
+    inputs: list[Path] = []
+    seen: set[Path] = set()
 
     def _add(path: Path) -> None:
         resolved = safe_resolve(path)

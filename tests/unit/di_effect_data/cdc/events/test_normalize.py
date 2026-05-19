@@ -5,7 +5,6 @@
 # ============================================================================
 
 import json
-from typing import Dict
 
 import pytest
 
@@ -18,7 +17,7 @@ from di_effect_data.cdc.events.normalize import payload_text
 # ============================================================================
 
 
-def _sample_event() -> Dict[str, object]:
+def _sample_event() -> dict[str, object]:
     return {
         'pk': '1',
         'op': 'c',

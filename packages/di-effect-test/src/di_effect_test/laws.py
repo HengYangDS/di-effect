@@ -9,7 +9,7 @@ Boundary: No orchestration or lifecycle management beyond the adapter surface.
 # Imports
 # ============================================================================
 
-from typing import Callable
+from collections.abc import Callable
 
 # ============================================================================
 # Public API

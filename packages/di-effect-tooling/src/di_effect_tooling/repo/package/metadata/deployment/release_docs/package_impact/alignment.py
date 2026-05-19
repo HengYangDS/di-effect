@@ -10,10 +10,6 @@ Boundary: cross-document package-impact alignment only; package-impact link pars
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Set
-from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.package.metadata.deployment.release_docs.changelog import (
@@ -45,7 +41,7 @@ from .summary import package_name_from_readme_target
 # ============================================================================
 
 
-def collect_package_impact_summary_alignment_issues(root: Path) -> List[str]:
+def collect_package_impact_summary_alignment_issues(root: Path) -> list[str]:
     """Validate release-notes package-impact summaries align with changelog release sections."""
     changelog_rel_path = PACKAGE_RELEASE_HISTORY_CHANGELOG_PATH
     changelog_path = root / changelog_rel_path
@@ -62,8 +58,8 @@ def collect_package_impact_summary_alignment_issues(root: Path) -> List[str]:
     if PACKAGE_RELEASE_HISTORY_SUMMARY_HEADING not in changelog_text:
         return []
 
-    tracked_targets: Set[str] = set(_tracked_package_readme_targets(root))
-    issues: List[str] = []
+    tracked_targets: set[str] = set(_tracked_package_readme_targets(root))
+    issues: list[str] = []
     for notes_rel_path in notes_paths:
         issues.extend(
             _check_release_notes_package_impact_alignment(
@@ -82,7 +78,7 @@ def collect_package_impact_summary_alignment_issues(root: Path) -> List[str]:
 # ============================================================================
 
 
-def _extract_release_notes_version(text: str) -> Optional[str]:
+def _extract_release_notes_version(text: str) -> str | None:
     for line in text.splitlines():
         match = RELEASE_TAG_LINE_RE.match(line.strip())
         if match:
@@ -93,7 +89,7 @@ def _extract_release_notes_version(text: str) -> Optional[str]:
 def _resolve_release_notes_alignment_version(
     notes_rel_path: str,
     notes_text: str,
-) -> Tuple[Optional[str], Optional[str]]:
+) -> tuple[str | None, str | None]:
     filename_version = _version_from_release_notes_path(notes_rel_path)
     if filename_version is None:
         return None, None
@@ -116,9 +112,9 @@ def _package_impact_mismatch_issue(
     notes_rel_path: str,
     changelog_rel_path: str,
     version: str,
-    changelog_links: Tuple[str, ...],
-    notes_links: Tuple[str, ...],
-) -> Optional[str]:
+    changelog_links: tuple[str, ...],
+    notes_links: tuple[str, ...],
+) -> str | None:
     changelog_set = set(changelog_links)
     notes_set = set(notes_links)
     if changelog_set == notes_set and changelog_links == notes_links:
@@ -126,7 +122,7 @@ def _package_impact_mismatch_issue(
 
     missing = sorted(package_name_from_readme_target(item) for item in changelog_set - notes_set)
     extra = sorted(package_name_from_readme_target(item) for item in notes_set - changelog_set)
-    details: List[str] = []
+    details: list[str] = []
     if missing:
         details.append('missing {}'.format(', '.join(missing)))
     if extra:
@@ -152,9 +148,9 @@ def _check_release_notes_package_impact_alignment(
     *,
     changelog_rel_path: str,
     changelog_text: str,
-    tracked_targets: Set[str],
+    tracked_targets: set[str],
     notes_rel_path: str,
-) -> List[str]:
+) -> list[str]:
     notes_text = read_text(root / notes_rel_path, encoding='utf-8')
     if PACKAGE_RELEASE_HISTORY_SUMMARY_HEADING not in notes_text:
         return []

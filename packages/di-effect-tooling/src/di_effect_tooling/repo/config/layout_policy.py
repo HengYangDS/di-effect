@@ -11,13 +11,30 @@ Boundary: Parse policy file with strict validation.
 
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Dict
-from typing import Tuple
 from typing import cast
 
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.repo.runtime.policy.paths import normalize_rel_path
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_string_tuple
+
+# ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    CONFIG_ALLOWED_DIRS: tuple[str, ...]
+    CONFIG_ALLOWED_FILES: tuple[str, ...]
+    LINT_ALLOWED_FILES: tuple[str, ...]
+    LINT_ALLOWED_DIRS: tuple[str, ...]
+    LINT_ALLOWED_SUBDIR_FILES: dict[str, tuple[str, ...]]
+    LINT_REQUIRED_FILES: tuple[str, ...]
+    LINT_FORBIDDEN_PATHS: tuple[str, ...]
+    AGENT_AUTOMATION_ALLOWED_SUFFIXES: tuple[str, ...]
+    CONFIG_INI_SYNTAX_SUFFIXES: tuple[str, ...]
+    CONFIG_INI_SYNTAX_SKIP_DIRS: tuple[str, ...]
+    CONFIG_INI_SYNTAX_SKIP_PATHS: tuple[str, ...]
+    TOOLING_REPO_DIR: Path
+    TOOLING_REPO_REQUIRED_FILES: tuple[tuple[str, str], ...]
 
 # ============================================================================
 # Types and Constants
@@ -26,7 +43,6 @@ from di_effect_tooling.repo.runtime.policy.require_sequence import require_strin
 _CONFIG_LAYOUT_POLICY_ENV = 'DI_EFFECT_CONFIG_LAYOUT_POLICY_PATH'
 _CONFIG_LAYOUT_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/config_layout.toml')
 CONFIG_LAYOUT_POLICY_PATH = _CONFIG_LAYOUT_POLICY_DEFAULT_PATH.as_posix()
-
 _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'CONFIG_ALLOWED_DIRS',
     'CONFIG_ALLOWED_FILES',
@@ -43,38 +59,23 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'TOOLING_REPO_REQUIRED_FILES',
 )
 
-if TYPE_CHECKING:
-    CONFIG_ALLOWED_DIRS: Tuple[str, ...]
-    CONFIG_ALLOWED_FILES: Tuple[str, ...]
-    LINT_ALLOWED_FILES: Tuple[str, ...]
-    LINT_ALLOWED_DIRS: Tuple[str, ...]
-    LINT_ALLOWED_SUBDIR_FILES: Dict[str, Tuple[str, ...]]
-    LINT_REQUIRED_FILES: Tuple[str, ...]
-    LINT_FORBIDDEN_PATHS: Tuple[str, ...]
-    AGENT_AUTOMATION_ALLOWED_SUFFIXES: Tuple[str, ...]
-    CONFIG_INI_SYNTAX_SUFFIXES: Tuple[str, ...]
-    CONFIG_INI_SYNTAX_SKIP_DIRS: Tuple[str, ...]
-    CONFIG_INI_SYNTAX_SKIP_PATHS: Tuple[str, ...]
-    TOOLING_REPO_DIR: Path
-    TOOLING_REPO_REQUIRED_FILES: Tuple[Tuple[str, str], ...]
-
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _parse_subdirs(raw: object) -> Dict[str, Tuple[str, ...]]:
+def _parse_subdirs(raw: object) -> dict[str, tuple[str, ...]]:
     if not isinstance(raw, dict):
         raise TypeError(f'Expected dict, got {type(raw).__name__}')
-    parsed: Dict[str, Tuple[str, ...]] = {}
-    raw_dict = cast(Dict[str, object], raw)
+    parsed: dict[str, tuple[str, ...]] = {}
+    raw_dict = cast(dict[str, object], raw)
     for raw_name, raw_table in raw_dict.items():
         if not isinstance(raw_name, str) or not isinstance(raw_table, dict):
             raise TypeError('lint.subdirs entries must be table values with string keys')
         name = raw_name.strip()
         if not name:
             raise ValueError('lint.subdirs keys must be non-empty')
-        raw_table_dict = cast(Dict[str, object], raw_table)
+        raw_table_dict = cast(dict[str, object], raw_table)
         parsed[name] = require_string_tuple(
             raw_table_dict['allowed_files'],
             field=f'lint.subdirs.{name}.allowed_files',
@@ -82,14 +83,14 @@ def _parse_subdirs(raw: object) -> Dict[str, Tuple[str, ...]]:
     return parsed
 
 
-def _parse_required_entries(raw: object) -> Tuple[Tuple[str, str], ...]:
+def _parse_required_entries(raw: object) -> tuple[tuple[str, str], ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
     parsed = []
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError(f'Expected list[dict], got {type(item).__name__}')
-        item_dict = cast(Dict[str, object], item)
+        item_dict = cast(dict[str, object], item)
         raw_path = item_dict['path']
         raw_label = item_dict['label']
         if not isinstance(raw_path, str) or not isinstance(raw_label, str):
@@ -102,7 +103,7 @@ def _parse_required_entries(raw: object) -> Tuple[Tuple[str, str], ...]:
     return tuple(parsed)
 
 
-def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
+def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
     module_globals = namespace
     config_root = payload['config_root']
     module_globals['CONFIG_ALLOWED_DIRS'] = require_string_tuple(

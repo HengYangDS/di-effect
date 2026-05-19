@@ -11,10 +11,8 @@ elsewhere.
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text_lines
@@ -50,8 +48,8 @@ def write_project_version(path: Path, *, version: str) -> None:
 def render_updated_pyproject_content(
     path: Path,
     *,
-    version: Optional[str],
-    dependency_replacements: Sequence[Tuple[str, str]],
+    version: str | None,
+    dependency_replacements: Sequence[tuple[str, str]],
 ) -> str:
     """Return updated pyproject text with any requested version and dependency edits applied."""
     content, lines = read_text_lines(path, encoding='utf-8')

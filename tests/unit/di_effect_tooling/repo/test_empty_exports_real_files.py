@@ -6,7 +6,6 @@
 
 import re
 from pathlib import Path
-from typing import List
 
 from di_effect_tooling.git.commands.files import git_ls_files
 from tests._factories import repository_root
@@ -22,7 +21,7 @@ _EMPTY_ALL_PATTERN = re.compile(r'__all__\s*=\s*\[\s*\]')
 # ============================================================================
 
 
-def _tracked_non_test_python_files(root: Path) -> List[Path]:
+def _tracked_non_test_python_files(root: Path) -> list[Path]:
     """Return tracked non-test Python files in stable order."""
     paths = git_ls_files(root, ['.'], include_untracked=False, suffixes=('.py',)) or []
     return sorted(

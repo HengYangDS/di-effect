@@ -11,13 +11,22 @@ Boundary: Parse policy file with strict validation.
 
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Dict
-from typing import Tuple
 
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_bool_fields
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_float_fields
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_string_tuple
+
+# ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    DIFF_COVERAGE_DEFAULT_COVERAGE_JSON: str
+    DIFF_COVERAGE_DEFAULT_HEAD: str
+    DIFF_COVERAGE_DEFAULT_FAIL_UNDER: float
+    DIFF_COVERAGE_DEFAULT_SHOW_MISSING: bool
+    DIFF_COVERAGE_IGNORED_PREFIXES: tuple[str, ...]
 
 # ============================================================================
 # Types and Constants
@@ -26,7 +35,6 @@ from di_effect_tooling.repo.runtime.policy.require_sequence import require_strin
 DIFF_COVERAGE_POLICY_ENV = 'DI_EFFECT_DIFF_COVERAGE_POLICY_PATH'
 DIFF_COVERAGE_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/diff_coverage.toml')
 DIFF_COVERAGE_POLICY_PATH = DIFF_COVERAGE_POLICY_DEFAULT_PATH.as_posix()
-
 _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'DIFF_COVERAGE_DEFAULT_COVERAGE_JSON',
     'DIFF_COVERAGE_DEFAULT_HEAD',
@@ -34,13 +42,6 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'DIFF_COVERAGE_DEFAULT_SHOW_MISSING',
     'DIFF_COVERAGE_IGNORED_PREFIXES',
 )
-
-if TYPE_CHECKING:
-    DIFF_COVERAGE_DEFAULT_COVERAGE_JSON: str
-    DIFF_COVERAGE_DEFAULT_HEAD: str
-    DIFF_COVERAGE_DEFAULT_FAIL_UNDER: float
-    DIFF_COVERAGE_DEFAULT_SHOW_MISSING: bool
-    DIFF_COVERAGE_IGNORED_PREFIXES: Tuple[str, ...]
 
 # ============================================================================
 # Private Helpers
@@ -53,7 +54,7 @@ def _as_string(raw: object) -> str:
     return raw.strip()
 
 
-def _as_prefix_tuple(raw: object) -> Tuple[str, ...]:
+def _as_prefix_tuple(raw: object) -> tuple[str, ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
     for item in raw:
@@ -74,7 +75,7 @@ def _as_prefix_tuple(raw: object) -> Tuple[str, ...]:
     return tuple(values)
 
 
-def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
+def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
     module_globals = namespace
     defaults = payload['defaults']
     module_globals['DIFF_COVERAGE_DEFAULT_COVERAGE_JSON'] = _as_string(defaults['coverage_json'])

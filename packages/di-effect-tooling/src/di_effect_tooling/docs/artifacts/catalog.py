@@ -11,9 +11,6 @@ Boundary: Reads and writes local repo files only; no command execution.
 
 from pathlib import Path
 from typing import Any
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_document
 from di_effect_stdlib.config.loaders.formats.toml import load_optional_toml_mapping
@@ -38,9 +35,9 @@ _DEFAULT_OUTPUT = Path('docs/_meta/catalog.json')
 def build_catalog_payload(
     root: Path,
     *,
-    registry_path: Optional[Path] = None,
-    collections_path: Optional[Path] = None,
-) -> Dict[str, Any]:
+    registry_path: Path | None = None,
+    collections_path: Path | None = None,
+) -> dict[str, Any]:
     """Build one in-memory ``catalog.json`` payload."""
     reg_file = root / (registry_path or _DEFAULT_REGISTRY)
     col_file = root / (collections_path or _DEFAULT_COLLECTIONS)
@@ -48,13 +45,13 @@ def build_catalog_payload(
     registry = load_toml_mapping(reg_file)
     collections = load_optional_toml_mapping(col_file)
 
-    entries: List[Dict[str, Any]] = []
+    entries: list[dict[str, Any]] = []
     for entry in iter_registry_documents(registry):
         path = entry.get('path', '')
         zone = entry.get('zone', entry.get('domain', 'unknown'))
         full = resolve_registry_document_path(root, reg_file, path)
         exists = full.is_file()
-        cat_entry: Dict[str, Any] = {
+        cat_entry: dict[str, Any] = {
             'path': path,
             'zone': zone,
             'exists': exists,
@@ -77,8 +74,8 @@ def build_catalog_payload(
 def render_catalog(
     root: Path,
     *,
-    registry_path: Optional[Path] = None,
-    collections_path: Optional[Path] = None,
+    registry_path: Path | None = None,
+    collections_path: Path | None = None,
 ) -> str:
     """Render ``catalog.json`` as normalized JSON text."""
     catalog = build_catalog_payload(
@@ -92,9 +89,9 @@ def render_catalog(
 def generate_catalog(
     root: Path,
     *,
-    registry_path: Optional[Path] = None,
-    collections_path: Optional[Path] = None,
-    output_path: Optional[Path] = None,
+    registry_path: Path | None = None,
+    collections_path: Path | None = None,
+    output_path: Path | None = None,
 ) -> Path:
     """Build ``catalog.json`` from registry and collection metadata."""
     out_file = root / (output_path or _DEFAULT_OUTPUT)

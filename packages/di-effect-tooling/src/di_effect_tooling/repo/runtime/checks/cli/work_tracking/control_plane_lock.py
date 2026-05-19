@@ -6,7 +6,6 @@
 # Imports
 # ============================================================================
 
-from typing import Optional
 from di_effect_tooling.cli.runtime_support.command import run_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
@@ -61,8 +60,8 @@ def run(
         '--use-mcp-auth-token-fallback/--no-mcp-auth-token-fallback',
         help=WORK_TRACKING_MCP_FALLBACK_OPTION_HELP,
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run control-plane lock checks."""

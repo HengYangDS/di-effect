@@ -9,11 +9,8 @@ Boundary: module-root payload scanning only; package selection and wheel include
 # Imports
 # ============================================================================
 
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Iterator
-from typing import List
-from typing import Optional
-from typing import Set
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.package.layout.policy import PackageDataLayoutPolicy
@@ -26,10 +23,10 @@ from di_effect_tooling.repo.package.layout.policy import PackageDataLayoutPolicy
 def _collect_module_payload_issues(
     module_root: Path,
     root: Path,
-    tracked: Optional[Set[str]],
+    tracked: set[str] | None,
     *,
     policy: PackageDataLayoutPolicy,
-) -> List[str]:
+) -> list[str]:
     issues = _check_typed_marker_contents(module_root, root, tracked, policy=policy)
     issues.extend(_check_forbidden_dir_names(module_root, root, tracked, policy=policy))
     issues.extend(_check_disallowed_storage_dirs(module_root, root, tracked, policy=policy))
@@ -48,11 +45,11 @@ def _collect_module_payload_issues(
 def _check_forbidden_dir_names(
     module_root: Path,
     root: Path,
-    tracked: Optional[Set[str]],
+    tracked: set[str] | None,
     *,
     policy: PackageDataLayoutPolicy,
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     forbidden_names = {token for token in policy.forbidden_dir_names if token.strip()}
     for name in sorted(forbidden_names):
         for directory in module_root.rglob(name):
@@ -70,10 +67,10 @@ def _check_forbidden_dir_names(
 def _check_typed_marker_contents(
     module_root: Path,
     root: Path,
-    tracked: Optional[Set[str]],
+    tracked: set[str] | None,
     *,
     policy: PackageDataLayoutPolicy,
-) -> List[str]:
+) -> list[str]:
     path = module_root / policy.package_typed_marker
     if not path.is_file():
         return []
@@ -93,11 +90,11 @@ def _check_typed_marker_contents(
 def _check_disallowed_storage_dirs(
     module_root: Path,
     root: Path,
-    tracked: Optional[Set[str]],
+    tracked: set[str] | None,
     *,
     policy: PackageDataLayoutPolicy,
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     for name in policy.disallowed_storage_dirs:
         for directory in module_root.rglob(name):
             if not directory.is_dir():
@@ -114,11 +111,11 @@ def _check_disallowed_storage_dirs(
 def _check_static_files_outside_package_data_dir(
     module_root: Path,
     root: Path,
-    tracked: Optional[Set[str]],
+    tracked: set[str] | None,
     *,
     policy: PackageDataLayoutPolicy,
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     for path in _iter_tracked_files(module_root, root, tracked, policy=policy):
         if policy.pkgdata_dir in path.parts:
             continue
@@ -134,11 +131,11 @@ def _check_static_files_outside_package_data_dir(
 def _check_package_data_logic_files(
     module_root: Path,
     root: Path,
-    tracked: Optional[Set[str]],
+    tracked: set[str] | None,
     *,
     policy: PackageDataLayoutPolicy,
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     for directory in module_root.rglob(policy.pkgdata_dir):
         if not directory.is_dir():
             continue
@@ -153,7 +150,7 @@ def _check_package_data_logic_files(
 def _contains_payload_files(
     directory: Path,
     root: Path,
-    tracked: Optional[Set[str]],
+    tracked: set[str] | None,
     *,
     policy: PackageDataLayoutPolicy,
 ) -> bool:
@@ -168,7 +165,7 @@ def _contains_payload_files(
 def _iter_tracked_files(
     directory: Path,
     root: Path,
-    tracked: Optional[Set[str]],
+    tracked: set[str] | None,
     *,
     policy: PackageDataLayoutPolicy,
 ) -> Iterator[Path]:
@@ -201,12 +198,12 @@ def _is_python_module(path: Path, *, policy: PackageDataLayoutPolicy) -> bool:
     return path.suffix.lower() in policy.python_module_suffixes
 
 
-def _is_tracked(path: Path, root: Path, tracked: Optional[Set[str]]) -> bool:
+def _is_tracked(path: Path, root: Path, tracked: set[str] | None) -> bool:
     if tracked is None:
         return True
     return path.relative_to(root).as_posix() in tracked
 
 
-def _is_python_package_dir(directory: Path, root: Path, tracked: Optional[Set[str]]) -> bool:
+def _is_python_package_dir(directory: Path, root: Path, tracked: set[str] | None) -> bool:
     init_path = directory / '__init__.py'
     return init_path.is_file() and _is_tracked(init_path, root, tracked)

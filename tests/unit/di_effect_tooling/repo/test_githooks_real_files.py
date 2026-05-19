@@ -7,7 +7,6 @@
 import ast
 import re
 from pathlib import Path
-from typing import List
 
 import pytest
 
@@ -87,7 +86,7 @@ _OLD_HOOK_OPERATOR_ENVS = (
 # ============================================================================
 
 
-def _tracked_githook_python_files(root: Path) -> List[Path]:
+def _tracked_githook_python_files(root: Path) -> list[Path]:
     """Return tracked `.githooks/**/*.py` files in stable order."""
     return sorted(
         [path.relative_to(root) for path in (root / '.githooks').rglob('*.py')],
@@ -95,7 +94,7 @@ def _tracked_githook_python_files(root: Path) -> List[Path]:
     )
 
 
-def _tracked_top_level_githook_files(root: Path) -> List[Path]:
+def _tracked_top_level_githook_files(root: Path) -> list[Path]:
     """Return tracked `.githooks/*` files in stable order."""
     return sorted(
         [path.relative_to(root) for path in (root / '.githooks').glob('*') if path.is_file()],
@@ -203,7 +202,7 @@ def test_tracked_githook_package_boundaries_remain_declaration_only() -> None:
 
 def test_tracked_githook_private_modules_do_not_declare_export_noise() -> None:
     root = repository_root()
-    violations: List[str] = []
+    violations: list[str] = []
 
     for path in _tracked_githook_python_files(root):
         if path.name == '__init__.py':

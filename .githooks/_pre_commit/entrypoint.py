@@ -4,8 +4,8 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
 import _hook.repo.loading as repo_loading
 from _hook.repo.surfaces.settings import load_repo_hook_settings_module

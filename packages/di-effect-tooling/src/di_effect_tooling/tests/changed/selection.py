@@ -9,10 +9,8 @@ Boundary: selection only; no CLI parsing or subprocess execution.
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Sequence
-from typing import Set
 
 from di_effect_tooling.repo.layout.workspace import EXAMPLES_DIRNAME
 from di_effect_tooling.repo.layout.workspace import PACKAGES_DIRNAME
@@ -34,8 +32,8 @@ from .targets.tool import _map_tool_tests
 # ============================================================================
 
 
-def _collect_precise_targets(root: Path, path: str) -> List[Path]:
-    selected: List[Path] = []
+def _collect_precise_targets(root: Path, path: str) -> list[Path]:
+    selected: list[Path] = []
     selected.extend(_collect_test_path_targets(root, path))
     selected.extend(_collect_hook_tests(root, path))
     selected.extend(_collect_executable_surface_tests(root, path))
@@ -44,7 +42,7 @@ def _collect_precise_targets(root: Path, path: str) -> List[Path]:
     return unique_existing_paths(selected)
 
 
-def _collect_fallback_targets(root: Path, path: str) -> List[Path]:
+def _collect_fallback_targets(root: Path, path: str) -> list[Path]:
     if matches_path_glob(path, f'{EXAMPLES_DIRNAME}/**'):
         integration_path = root / TESTS_DIRNAME / 'integration'
         return [integration_path] if integration_path.exists() else []
@@ -62,8 +60,8 @@ def _collect_tests(
     files: Sequence[str],
     include_integration: bool,
     include_e2e: bool,
-) -> Set[Path]:
-    selected: Set[Path] = set()
+) -> set[Path]:
+    selected: set[Path] = set()
     for raw_path in files:
         path = normalize_path(raw_path)
         precise_targets = _collect_precise_targets(root, path)

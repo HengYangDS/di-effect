@@ -9,8 +9,7 @@ Boundary: No orchestration or lifecycle management beyond the adapter surface.
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Optional
+from collections.abc import Callable
 
 from di_effect_adapters.integrations.dependencies import adapter_optional_dependency
 from di_effect_adapters.integrations.registry import DEPENDENCY_POSTGRES
@@ -31,7 +30,7 @@ _POSTGRES = adapter_optional_dependency(DEPENDENCY_POSTGRES)
 def create_postgres_connection(
     dsn: str,
     *,
-    module: Optional[object] = None,
+    module: object | None = None,
     **kwargs: object,
 ) -> object:
     """Create a PostgreSQL connection using psycopg2."""
@@ -47,8 +46,8 @@ def create_postgres_pool(
     *,
     min_size: int = 1,
     max_size: int = 5,
-    module: Optional[object] = None,
-    pool_factory: Optional[Callable[..., object]] = None,
+    module: object | None = None,
+    pool_factory: Callable[..., object] | None = None,
     **kwargs: object,
 ) -> object:
     """Create a PostgreSQL connection pool using psycopg2.pool."""

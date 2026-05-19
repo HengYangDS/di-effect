@@ -9,9 +9,7 @@ Boundary: Byte payload transfer lives in the sibling IO module.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 from urllib.parse import urlparse
 
 from di_effect_core.normalize.numbers import normalize_int
@@ -29,9 +27,9 @@ def resolve_sftp_client(
     uri: str,
     *,
     params: Mapping[str, object],
-    client: Optional[object] = None,
-    paramiko_module: Optional[object] = None,
-) -> Tuple[object, str, Optional[object]]:
+    client: object | None = None,
+    paramiko_module: object | None = None,
+) -> tuple[object, str, object | None]:
     """Resolve an SFTP client, normalized path, and optional transport owner."""
     parsed = urlparse(normalize_non_empty_str(uri, field='sftp uri'))
     if parsed.scheme != CONNECTOR_SFTP:

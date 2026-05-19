@@ -7,9 +7,7 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
+from collections.abc import Sequence
 from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
@@ -45,9 +43,9 @@ FORBIDDEN_TOKENS = (
 # ============================================================================
 
 
-def _collect_issues(root: Path, *, targets: Optional[Sequence[str]] = None) -> List[str]:
+def _collect_issues(root: Path, *, targets: Sequence[str] | None = None) -> list[str]:
     selected_targets = tuple(targets or TARGET_PATHS)
-    issues: List[str] = []
+    issues: list[str] = []
     for rel in selected_targets:
         path = root / rel
         source_paths = _target_source_paths(path)
@@ -64,12 +62,12 @@ def _collect_issues(root: Path, *, targets: Optional[Sequence[str]] = None) -> L
     return issues
 
 
-def _target_source_paths(path: Path) -> List[Path]:
+def _target_source_paths(path: Path) -> list[Path]:
     if path.is_file():
         return [path]
     if not path.is_dir():
         return []
-    found: List[Path] = []
+    found: list[Path] = []
     for source_path in sorted(path.rglob('*.py')):
         if '__pycache__' in source_path.parts:
             continue
@@ -78,7 +76,7 @@ def _target_source_paths(path: Path) -> List[Path]:
 
 
 # ============================================================================
-# Module State
+# Main
 # ============================================================================
 
 main = RootIssueCheck(

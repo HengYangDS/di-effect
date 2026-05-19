@@ -10,8 +10,6 @@ Boundary: one semantic owner for OpenSpec spec validation checks.
 # ============================================================================
 
 import re
-from typing import List
-from typing import Tuple
 
 from di_effect_tooling.repo.openspec_spec.validation.findings import (
     OPENSPEC_SPEC_FINDING_DELTA_SPEC,
@@ -60,12 +58,12 @@ _REQUIREMENT_BLOCK_RE = re.compile(
 # ============================================================================
 
 
-def validate_delta_spec(path: str, text: str) -> Tuple[str, ...]:
+def validate_delta_spec(path: str, text: str) -> tuple[str, ...]:
     """Validate one change delta spec and render normalized issue strings."""
     return render_spec_findings(validate_delta_spec_findings(path, text))
 
 
-def validate_delta_spec_findings(path: str, text: str) -> Tuple[OpenSpecSpecFinding, ...]:
+def validate_delta_spec_findings(path: str, text: str) -> tuple[OpenSpecSpecFinding, ...]:
     """Validate one change delta spec into typed findings."""
     h2_headings = _h2_headings(text)
     found_delta = any(heading in VALID_DELTA_SECTIONS for heading in h2_headings)
@@ -98,7 +96,7 @@ def extract_purpose_section_text(text: str) -> str:
     return ' '.join(line.strip() for line in stripped).strip()
 
 
-def validate_live_capability_spec(path: str, text: str) -> Tuple[str, ...]:
+def validate_live_capability_spec(path: str, text: str) -> tuple[str, ...]:
     """Validate one live capability spec and render normalized issue strings."""
     return render_spec_findings(validate_live_capability_spec_findings(path, text))
 
@@ -106,9 +104,9 @@ def validate_live_capability_spec(path: str, text: str) -> Tuple[str, ...]:
 def validate_live_capability_spec_findings(
     path: str,
     text: str,
-) -> Tuple[OpenSpecSpecFinding, ...]:
+) -> tuple[OpenSpecSpecFinding, ...]:
     """Validate one live capability spec into typed findings."""
-    findings: List[OpenSpecSpecFinding] = []
+    findings: list[OpenSpecSpecFinding] = []
     h2_headings = _h2_headings(text)
     if 'Purpose' not in h2_headings:
         findings.append(
@@ -157,8 +155,8 @@ def validate_live_capability_spec_findings(
 # ============================================================================
 
 
-def _requirement_findings(path: str, text: str) -> Tuple[OpenSpecSpecFinding, ...]:
-    findings: List[OpenSpecSpecFinding] = []
+def _requirement_findings(path: str, text: str) -> tuple[OpenSpecSpecFinding, ...]:
+    findings: list[OpenSpecSpecFinding] = []
     for match in _REQUIREMENT_BLOCK_RE.finditer(text):
         body = match.group('body')
         requirement_text, scenario_found = _requirement_body_facts(body)
@@ -211,8 +209,8 @@ def _spec_finding(
     )
 
 
-def _renamed_requirement_findings(path: str, text: str) -> Tuple[OpenSpecSpecFinding, ...]:
-    findings: List[OpenSpecSpecFinding] = []
+def _renamed_requirement_findings(path: str, text: str) -> tuple[OpenSpecSpecFinding, ...]:
+    findings: list[OpenSpecSpecFinding] = []
     for match in _RENAMED_SECTION_RE.finditer(text):
         body = match.group('body')
         blocks = list(_RENAMED_BLOCK_RE.finditer(body))
@@ -252,11 +250,11 @@ def _renamed_requirement_findings(path: str, text: str) -> Tuple[OpenSpecSpecFin
     return tuple(findings)
 
 
-def _h2_headings(text: str) -> Tuple[str, ...]:
+def _h2_headings(text: str) -> tuple[str, ...]:
     return tuple(match.strip() for match in _H2_HEADING_RE.findall(text))
 
 
-def _select_section_text(text: str, *, section_titles: Tuple[str, ...]) -> str:
+def _select_section_text(text: str, *, section_titles: tuple[str, ...]) -> str:
     selected = []
     allowed_titles = set(section_titles)
     for match in _SECTION_BLOCK_RE.finditer(text):
@@ -267,7 +265,7 @@ def _select_section_text(text: str, *, section_titles: Tuple[str, ...]) -> str:
     return '\n\n'.join(selected)
 
 
-def _requirement_body_facts(body: str) -> Tuple[str, bool]:
+def _requirement_body_facts(body: str) -> tuple[str, bool]:
     requirement_text = ''
     scenario_found = False
     for raw_line in body.splitlines():

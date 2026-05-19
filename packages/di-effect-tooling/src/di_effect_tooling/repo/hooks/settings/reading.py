@@ -9,8 +9,7 @@ Boundary: reading only; stage-specific accessors live in sibling modules.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 from di_effect_tooling.repo.hooks.settings.model import HookSettings
 from di_effect_tooling.repo.hooks.settings.parsing import PRE_COMMIT_PROOF_CHOICES
@@ -25,7 +24,7 @@ from di_effect_tooling.repo.hooks.settings.parsing import resolve_pre_push_mode
 # ============================================================================
 
 
-def read_hook_settings(env: Optional[Mapping[str, str]] = None) -> HookSettings:
+def read_hook_settings(env: Mapping[str, str] | None = None) -> HookSettings:
     """Return resolved hook operator settings from one environment mapping."""
     values = hook_values(env)
     pre_push_mode = hook_choice(

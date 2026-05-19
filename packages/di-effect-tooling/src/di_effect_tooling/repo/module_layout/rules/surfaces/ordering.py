@@ -10,7 +10,6 @@ Boundary: ordering analysis only; no export validation, wrapper checks, or schem
 # ============================================================================
 
 import ast
-from typing import List
 
 from di_effect_tooling.repo.module_layout.rules.ast_nodes import is_docstring
 from di_effect_tooling.repo.module_layout.rules.definitions import _definition_time_private_names
@@ -20,9 +19,9 @@ from di_effect_tooling.repo.module_layout.rules.definitions import _definition_t
 # ============================================================================
 
 
-def public_private_violations(tree: ast.Module) -> List[str]:
+def public_private_violations(tree: ast.Module) -> list[str]:
     """Return public/private ordering violations."""
-    issues: List[str] = []
+    issues: list[str] = []
     definition_time_private_names = set(_definition_time_private_names(tree))
     saw_private = False
     saw_public_after_private = False
@@ -44,9 +43,9 @@ def public_private_violations(tree: ast.Module) -> List[str]:
     return issues
 
 
-def module_state_violations(tree: ast.Module) -> List[str]:
+def module_state_violations(tree: ast.Module) -> list[str]:
     """Return module-state placement violations."""
-    issues: List[str] = []
+    issues: list[str] = []
     saw_def = False
     saw_state = False
     for node in tree.body:

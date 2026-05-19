@@ -10,12 +10,9 @@ Boundary: TOML loading and lightweight policy projection only.
 # ============================================================================
 
 import re
+from collections.abc import Iterable
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Tuple
 
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_tooling.runtime.shape import mapping_or_empty
@@ -33,19 +30,19 @@ VOCABULARY_PATH = Path('.config/tooling/repo/meta/vocabulary.toml')
 # ============================================================================
 
 
-def load_principles_payload(root: Path) -> Dict[str, object]:
+def load_principles_payload(root: Path) -> dict[str, object]:
     """Load the tracked governance principle registry."""
     return load_toml_mapping(root / PRINCIPLES_PATH)
 
 
-def load_vocabulary_payload(root: Path) -> Dict[str, object]:
+def load_vocabulary_payload(root: Path) -> dict[str, object]:
     """Load the tracked governance vocabulary registry."""
     return load_toml_mapping(root / VOCABULARY_PATH)
 
 
-def collect_principle_registry_issues(payload: Mapping[str, object]) -> List[str]:
+def collect_principle_registry_issues(payload: Mapping[str, object]) -> list[str]:
     """Collect structural issues in the governance principle registry."""
-    issues: List[str] = []
+    issues: list[str] = []
     principles = mapping_sequence(payload.get('principle'))
     if not principles:
         issues.append('principle registry has no [[principle]] entries')
@@ -83,9 +80,9 @@ def collect_principle_registry_issues(payload: Mapping[str, object]) -> List[str
     return issues
 
 
-def collect_principle_coverage_issues(payload: Mapping[str, object]) -> List[str]:
+def collect_principle_coverage_issues(payload: Mapping[str, object]) -> list[str]:
     """Collect coverage issues in the governance principle registry."""
-    issues: List[str] = []
+    issues: list[str] = []
     coverage = mapping_or_empty(payload.get('coverage'))
     principles = mapping_sequence(payload.get('principle'))
     principle_ids = {str(item.get('id') or '').strip() for item in principles}
@@ -109,7 +106,7 @@ def collect_principle_coverage_issues(payload: Mapping[str, object]) -> List[str
     return issues
 
 
-def load_retired_term_policy(root: Path) -> Dict[str, object]:
+def load_retired_term_policy(root: Path) -> dict[str, object]:
     """Load retired-term policy projected from the tracked vocabulary registry."""
     payload = load_vocabulary_payload(root)
     active_scope = mapping_or_empty(payload.get('active_scope'))
@@ -135,7 +132,7 @@ def load_retired_term_policy(root: Path) -> Dict[str, object]:
 # ============================================================================
 
 
-def _string_list(value: object) -> Tuple[str, ...]:
+def _string_list(value: object) -> tuple[str, ...]:
     if isinstance(value, str):
         values: Iterable[object] = (value,)
     elif isinstance(value, (list, tuple)):
@@ -154,8 +151,8 @@ def _field_is_missing(row: Mapping[str, object], field: str) -> bool:
     return value is None
 
 
-def _line_exemptions_by_path(value: object) -> Dict[str, Tuple[str, ...]]:
-    exemptions: Dict[str, Tuple[str, ...]] = {}
+def _line_exemptions_by_path(value: object) -> dict[str, tuple[str, ...]]:
+    exemptions: dict[str, tuple[str, ...]] = {}
     for row in mapping_sequence(value):
         path = str(row.get('path') or '').strip()
         tokens = tuple(token.lower() for token in _string_list(row.get('tokens')))
@@ -164,8 +161,8 @@ def _line_exemptions_by_path(value: object) -> Dict[str, Tuple[str, ...]]:
     return exemptions
 
 
-def _retired_term_rows(value: object) -> List[Dict[str, object]]:
-    rows: List[Dict[str, object]] = []
+def _retired_term_rows(value: object) -> list[dict[str, object]]:
+    rows: list[dict[str, object]] = []
     for row in mapping_sequence(value):
         flags = re.IGNORECASE if row.get('ignore_case') is not False else 0
         patterns = tuple(

@@ -11,11 +11,8 @@ Boundary: execution control only; timing telemetry and generated-artifact reprob
 
 import os
 import time
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
 
 import di_effect_tooling.repo.policy.runtime.preflight_cache as policy_preflight_cache
 from di_effect_core.result.base import Result
@@ -126,7 +123,7 @@ def _parallel_workers(
     policy_mode: str,
     task_count: int,
     resource_class: str,
-    controls_env: Dict[str, str],
+    controls_env: dict[str, str],
 ) -> int:
     return _parallel_worker_count(
         _parallel_worker_decision(
@@ -142,8 +139,8 @@ def _parallel_worker_decision(
     policy_mode: str,
     task_count: int,
     resource_class: str,
-    controls_env: Dict[str, str],
-) -> Dict[str, object]:
+    controls_env: dict[str, str],
+) -> dict[str, object]:
     count = max(1, int(task_count or 1))
     resource = _normalized_parallel_resource(resource_class)
     cpu_count = available_cpu_count()
@@ -184,7 +181,7 @@ def _parallel_worker_decision(
 
 def _parallel_worker_override_value(
     policy_mode: str,
-    controls_env: Dict[str, str],
+    controls_env: dict[str, str],
 ) -> tuple:
     if str(policy_mode or '').strip().lower() == 'full':
         override = _env_auto_int(controls_env, _POLICY_PARALLEL_FULL_WORKERS_ENV)
@@ -196,7 +193,7 @@ def _parallel_worker_override_value(
     return None, None
 
 
-def _parallel_worker_count(decision: Dict[str, object]) -> int:
+def _parallel_worker_count(decision: dict[str, object]) -> int:
     value = decision.get('workers', 1)
     if isinstance(value, int):
         return value
@@ -216,7 +213,7 @@ def _auto_parallel_desired_workers(cpu_count: int, resource_class: str) -> int:
 def _parallel_worker_cap(
     policy_mode: str,
     resource_class: str,
-    controls_env: Dict[str, str],
+    controls_env: dict[str, str],
     *,
     cpu_count: int,
 ) -> int:
@@ -233,10 +230,10 @@ def _parallel_worker_cap(
 def _parallel_worker_cap_decision(
     policy_mode: str,
     resource_class: str,
-    controls_env: Dict[str, str],
+    controls_env: dict[str, str],
     *,
     cpu_count: int,
-) -> Dict[str, int]:
+) -> dict[str, int]:
     mode_cap = _env_control_int(
         controls_env,
         _POLICY_PARALLEL_FULL_CAP_ENV
@@ -291,7 +288,7 @@ def _resource_parallel_cap_default(resource_class: str, cpu_count: int) -> int:
     return max(2, cpu - 1)
 
 
-def _env_auto_int(controls_env: Dict[str, str], name: str) -> Optional[int]:
+def _env_auto_int(controls_env: dict[str, str], name: str) -> int | None:
     raw = _env_control_value(controls_env, name).lower()
     if not raw or raw == 'auto':
         return None
@@ -303,7 +300,7 @@ def _env_auto_int(controls_env: Dict[str, str], name: str) -> Optional[int]:
 
 
 def _env_control_int(
-    controls_env: Dict[str, str],
+    controls_env: dict[str, str],
     name: str,
     *,
     default: int,
@@ -317,7 +314,7 @@ def _env_control_int(
     return value if value >= minimum else minimum
 
 
-def _env_control_value(controls_env: Dict[str, str], name: str) -> str:
+def _env_control_value(controls_env: dict[str, str], name: str) -> str:
     if name in controls_env:
         return str(controls_env.get(name, '') or '').strip()
     return str(os.environ.get(name, '') or '').strip()
@@ -345,7 +342,7 @@ def _parallel_resource_class(step: dict) -> str:
     return _POLICY_PARALLEL_RESOURCE_STANDARD
 
 
-def _is_python_module_command(command: List[str], module: str) -> bool:
+def _is_python_module_command(command: list[str], module: str) -> bool:
     return (
         len(command) >= _PYTHON_MODULE_COMMAND_MIN_LEN
         and command[1] == '-m'
@@ -353,7 +350,7 @@ def _is_python_module_command(command: List[str], module: str) -> bool:
     )
 
 
-def _is_compliance_reporting_write(command: List[str], lowered: List[str]) -> bool:
+def _is_compliance_reporting_write(command: list[str], lowered: list[str]) -> bool:
     if '--check' in lowered:
         return False
     return any(
@@ -361,7 +358,7 @@ def _is_compliance_reporting_write(command: List[str], lowered: List[str]) -> bo
     )
 
 
-def _is_sync_write(command: List[str], joined: str, *, has_check: bool) -> bool:
+def _is_sync_write(command: list[str], joined: str, *, has_check: bool) -> bool:
     if has_check:
         return False
     if (
@@ -413,7 +410,7 @@ def _run_step_result(
     step: dict,
     *,
     args: RuntimeNamespace,
-    env: Dict[str, str],
+    env: dict[str, str],
     root: Path,
     evidence: EvidenceSession,
     execute: Callable,
@@ -452,10 +449,10 @@ def _run_step_result(
 
 
 def _run_parallel_batch(
-    batch: List[dict],
+    batch: list[dict],
     *,
     args: RuntimeNamespace,
-    env: Dict[str, str],
+    env: dict[str, str],
     root: Path,
     evidence: EvidenceSession,
     execute: Callable,
@@ -506,22 +503,22 @@ def _run_parallel_batch(
 
 
 def _run_group_steps(
-    group_run: List[dict],
+    group_run: list[dict],
     *,
     parallel_enabled: bool,
     args: RuntimeNamespace,
-    env: Dict[str, str],
+    env: dict[str, str],
     root: Path,
     evidence: EvidenceSession,
     execute: Callable,
 ) -> tuple:
-    timings: List[Result[PolicyStepFailure, PolicyStepSuccess]] = []
+    timings: list[Result[PolicyStepFailure, PolicyStepSuccess]] = []
     index = 0
     while index < len(group_run):
         step = group_run[index]
         if parallel_enabled and _is_read_only_parallel_step(step):
             resource_class = _parallel_resource_class(step)
-            batch: List[dict] = []
+            batch: list[dict] = []
             while index < len(group_run):
                 candidate = group_run[index]
                 if not _is_read_only_parallel_step(candidate):
@@ -581,18 +578,18 @@ def _run_group_steps(
 
 
 def _run_steps(
-    steps: List[dict],
+    steps: list[dict],
     *,
     args: RuntimeNamespace,
-    env: Dict[str, str],
+    env: dict[str, str],
     root: Path,
     evidence: EvidenceSession,
-    change_flags: Dict[str, bool],
-    changed_files: Optional[List[str]],
+    change_flags: dict[str, bool],
+    changed_files: list[str] | None,
 ) -> tuple:
     exit_code = 0
     ran_any = False
-    timings: List[Result[PolicyStepFailure, PolicyStepSuccess]] = []
+    timings: list[Result[PolicyStepFailure, PolicyStepSuccess]] = []
     execute = make_evidence_execute(evidence)
     grouped = group_policy_steps_with_decisions(
         steps,

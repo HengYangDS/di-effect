@@ -5,13 +5,9 @@
 # ============================================================================
 
 import datetime
+from collections import deque
 from decimal import Decimal
-from typing import Deque
-from typing import Dict
-from typing import List
 from typing import NoReturn
-from typing import Optional
-from typing import Tuple
 from typing import Union
 
 import pytest
@@ -52,17 +48,17 @@ def test_cast_result_and_try_cast() -> None:
 
 
 def test_cast_generics_and_union() -> None:
-    assert casting_module.cast('1,2,3', List[int]) == [1, 2, 3]
-    assert casting_module.cast('{"a": 1}', Dict[str, int]) == {'a': 1}
-    assert casting_module.cast('1,2', Tuple[int, ...]) == (1, 2)
+    assert casting_module.cast('1,2,3', list[int]) == [1, 2, 3]
+    assert casting_module.cast('{"a": 1}', dict[str, int]) == {'a': 1}
+    assert casting_module.cast('1,2', tuple[int, ...]) == (1, 2)
 
-    assert casting_module.cast(None, Optional[int]) is None
-    assert casting_module.cast('123', Union[int, str]) == 123
+    assert casting_module.cast(None, int | None) is None
+    assert casting_module.cast('123', int | str) == 123
 
     with pytest.raises(TypeError):
-        casting_module.cast('abc', Union[int, float])
+        casting_module.cast('abc', int | float)
     with pytest.raises(TypeError):
-        casting_module.cast('1,2', Tuple[int, str])
+        casting_module.cast('1,2', tuple[int, str])
 
 
 def test_cast_temporal_and_bytes() -> None:
@@ -147,15 +143,12 @@ def test_cast_additional_branches() -> None:
         casting_module.cast(2, bool)
 
     assert casting_module.cast({'a': '1'}, dict) == {'a': '1'}
-    assert casting_module.cast({'a': '1'}, Dict[str, str]) == {'a': '1'}
+    assert casting_module.cast({'a': '1'}, dict[str, str]) == {'a': '1'}
 
     assert casting_module.cast('1|2|3', set, delim='|') == {'1', '2', '3'}
     assert casting_module.cast('1|2', frozenset, delim='|') == frozenset(['1', '2'])
 
-    assert (
-        casting_module.cast(1234567890, datetime.datetime, tz=datetime.timezone.utc).tzinfo
-        is not None
-    )
+    assert casting_module.cast(1234567890, datetime.datetime, tz=datetime.UTC).tzinfo is not None
 
     with pytest.raises(TypeError):
         casting_module.cast(5, bytes)
@@ -184,7 +177,7 @@ def test_cast_edge_cases_basic() -> None:
         casting_module.cast('maybe', bool)
 
     assert casting_module.cast('1.25', Decimal) == Decimal('1.25')
-    assert casting_module.cast('1,2', List[int]) == [1, 2]
+    assert casting_module.cast('1,2', list[int]) == [1, 2]
 
     assert casting_module.cast(None, dict) == {}
     assert casting_module.cast((1, 2), list) == [1, 2]
@@ -205,11 +198,11 @@ def test_cast_edge_cases_basic() -> None:
     assert ok is False
     assert isinstance(result, datetime.datetime)
 
-    assert casting_module.cast('5', Optional[int]) == 5
-    assert casting_module.cast('1,2', Tuple) == ('1', '2')
+    assert casting_module.cast('5', int | None) == 5
+    assert casting_module.cast('1,2', tuple) == ('1', '2')
 
     with pytest.raises(TypeError):
-        casting_module.cast('1,2', Deque[int])
+        casting_module.cast('1,2', deque[int])
 
 
 def test_cast_edge_cases_custom_and_strategies() -> None:
@@ -314,7 +307,7 @@ def test_cast_edge_cases_internal_helpers(monkeypatch: pytest.MonkeyPatch) -> No
 
 
 def test_cast_edge_cases_generic_helpers() -> None:
-    ok, result = strategies_module._try_identity_cast('x', List[int])
+    ok, result = strategies_module._try_identity_cast('x', list[int])
     assert ok is False
     assert result == 'x'
 

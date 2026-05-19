@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
 
 import di_effect_tooling.repo.docs.governance.registry.orphans as module
 from tests._toml import write_toml_mapping_file
@@ -21,7 +20,7 @@ def _touch_md(root: Path, rel_path: str) -> None:
     path.write_text('# Title\n', encoding='utf-8')
 
 
-def _write_registry(path: Path, entries: List[str]) -> None:
+def _write_registry(path: Path, entries: list[str]) -> None:
     write_toml_mapping_file(
         path,
         {

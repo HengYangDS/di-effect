@@ -9,10 +9,8 @@ Boundary: Byte payload transfer lives in the sibling IO module.
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Callable
+from collections.abc import Mapping
 from typing import cast
 from urllib.parse import urlparse
 
@@ -30,8 +28,8 @@ def resolve_ftp_client(  # noqa: C901
     uri: str,
     *,
     params: Mapping[str, object],
-    ftp_class: Optional[object],
-) -> Tuple[object, str]:
+    ftp_class: object | None,
+) -> tuple[object, str]:
     """Resolve an FTP client and normalized path."""
     parsed = urlparse(normalize_non_empty_str(uri, field='ftp uri'))
     if parsed.scheme != CONNECTOR_FTP:

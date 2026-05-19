@@ -4,9 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Optional
-from typing import Sequence
+from collections.abc import Sequence
 
 from _hook.planning.steps import _HookStep
 
@@ -40,7 +38,7 @@ def _materialized_pre_push_steps(
     *,
     runtime: object,
     state: _RunState,
-) -> List[_HookStep]:
+) -> list[_HookStep]:
     """Build the final pre-push steps after Docker readiness is resolved."""
     return list(
         runtime.build_pre_push_steps(
@@ -58,7 +56,7 @@ def _prepare_docker_runtime(
     runtime: object,
     state: _RunState,
     needs_docker_gate: bool,
-) -> Optional[int]:
+) -> int | None:
     """Start Docker gate when required and return one early-exit code if needed."""
     if state.host_mode or not needs_docker_gate:
         return None
@@ -78,7 +76,7 @@ def _resolve_pre_push_docker_runtime(
     runtime: object,
     state: _RunState,
     scope_plan: _ScopePlanResolution,
-) -> Optional[int]:
+) -> int | None:
     """Resolve Docker runtime readiness for one already-planned pre-push run."""
     return _prepare_docker_runtime(
         runtime=runtime,

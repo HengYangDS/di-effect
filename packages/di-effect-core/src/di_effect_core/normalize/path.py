@@ -9,7 +9,7 @@ Boundary: No policy or IO.
 # Imports
 # ============================================================================
 
-from typing import Sequence
+from collections.abc import Sequence
 
 # ============================================================================
 # Public API

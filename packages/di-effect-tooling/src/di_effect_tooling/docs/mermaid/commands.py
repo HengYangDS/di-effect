@@ -9,11 +9,8 @@ Boundary: command construction only; no subprocess execution or file mutation.
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Union
 
 from di_effect_tooling.repo.runtime.commands.checks.docs.commands import (
     build_docs_quality_check_command,
@@ -26,15 +23,15 @@ from di_effect_tooling.repo.runtime.commands.checks.docs.commands import (
 
 def build_mermaid_check_command(
     *,
-    root: Union[Path, str],
-    jobs: Optional[int],
-    cache: Optional[bool],
-    mermaid_config: Optional[Union[Path, str]] = None,
-    output_dir: Optional[Union[Path, str]] = None,
+    root: Path | str,
+    jobs: int | None,
+    cache: bool | None,
+    mermaid_config: Path | str | None = None,
+    output_dir: Path | str | None = None,
     forbid_inline_neutral_theme: bool = False,
     strip_default_renderer: bool = False,
     paths: Sequence[Path] = (),
-) -> List[str]:
+) -> list[str]:
     """Build one Mermaid checker command with optional rendering overrides."""
     command = build_docs_quality_check_command('mermaid-render', '--root', str(root))
     if output_dir is not None:

@@ -9,8 +9,7 @@ Boundary: No registry mutation or IO.
 # Imports
 # ============================================================================
 
-from typing import Optional
-from typing import Sequence
+from collections.abc import Sequence
 
 from di_effect_core.keys.core import DepKey
 from di_effect_core.keys.core import NameKey
@@ -43,7 +42,7 @@ def normalize_dep_key(value: object) -> DepKey:
     raise TypeError('DepKey must be TypeKey or NameKey')
 
 
-def name_key_from_path(path: Sequence[str], display: Optional[str] = None) -> NameKey:
+def name_key_from_path(path: Sequence[str], display: str | None = None) -> NameKey:
     """Construct a NameKey from path segments."""
     canonical = normalize_path(path)
     return NameKey(canonical=canonical, display=display)

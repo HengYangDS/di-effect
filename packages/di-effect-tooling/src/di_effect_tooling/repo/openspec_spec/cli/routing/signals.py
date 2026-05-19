@@ -9,10 +9,8 @@ Boundary: CLI option binding and host-env delegation only; routing snapshot and 
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
+from collections.abc import Mapping
+from collections.abc import Sequence
 from typing import cast
 
 from di_effect_stdlib.runtime.time import utc_now
@@ -67,8 +65,8 @@ def run(
         '--output-markdown',
         help='Markdown summary report path.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Generate the OpenSpec routing-signal reports."""
@@ -112,7 +110,7 @@ def _run(args: RuntimeNamespace) -> int:
         return reexec_exit_code
 
     snapshot = build_routing_signal_snapshot(root)
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'schema_version': REPORT_SCHEMA_VERSION,
         'generated_at': utc_now(),
         **snapshot,

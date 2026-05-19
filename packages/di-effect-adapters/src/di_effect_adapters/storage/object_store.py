@@ -9,7 +9,6 @@ Boundary: No provider-specific SDK calls or credential resolution.
 # Imports
 # ============================================================================
 
-from typing import Tuple
 from urllib.parse import urlparse
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
@@ -19,7 +18,7 @@ from di_effect_core.normalize.strings import normalize_non_empty_str
 # ============================================================================
 
 
-def parse_object_store_uri(uri: str, *, scheme: str) -> Tuple[str, str]:
+def parse_object_store_uri(uri: str, *, scheme: str) -> tuple[str, str]:
     """Parse one object-store URI into bucket and key."""
     normalized_scheme = normalize_non_empty_str(scheme, field='scheme')
     normalized_uri = normalize_non_empty_str(uri, field=f'{normalized_scheme} uri')

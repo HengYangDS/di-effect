@@ -10,13 +10,9 @@ Boundary: mypy-specific cache context only; generic scoped cache lifecycle stays
 # ============================================================================
 
 import importlib.util
+from collections.abc import Sequence
 from pathlib import Path
 from types import ModuleType
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_tooling.process.commands.results.access import command_ok
 from di_effect_tooling.process.commands.results.access import command_stdout
@@ -28,7 +24,7 @@ from . import execution as mypy_execution
 # ============================================================================
 
 
-def current_mypy_module_path(module: ModuleType, python_exe: Path) -> Optional[Path]:
+def current_mypy_module_path(module: ModuleType, python_exe: Path) -> Path | None:
     """Return the resolved mypy module file for one interpreter."""
     if module._is_current_python(python_exe):
         spec = importlib.util.find_spec('mypy')
@@ -62,12 +58,12 @@ def current_mypy_module_path(module: ModuleType, python_exe: Path) -> Optional[P
 def compute_fingerprint(
     module: ModuleType,
     root: Path,
-    targets: List[str],
+    targets: list[str],
     *,
     python_exe: Path,
-    python_version: Tuple[int, int],
-    env: Dict[str, str],
-) -> Optional[str]:
+    python_version: tuple[int, int],
+    env: dict[str, str],
+) -> str | None:
     """Return the cache fingerprint for one mypy target batch."""
     module_file = module._current_mypy_module_path(python_exe)
     if module_file is None:
@@ -101,18 +97,16 @@ def compute_fingerprint(
 def run_with_cache_if_possible(
     module: ModuleType,
     root: Path,
-    env: Dict[str, str],
+    env: dict[str, str],
     python_exe: Path,
-    targets: List[str],
+    targets: list[str],
     *,
     use_daemon: bool,
-    requested_target: Tuple[int, int],
-    effective_target: Tuple[int, int],
-    allow_typed_ast_fallback: bool,
-) -> Optional[int]:
+    effective_target: tuple[int, int],
+) -> int | None:
     """Run mypy through the scoped cache path when the context is cache-safe."""
 
-    def fingerprint_for_targets(items: Sequence[str]) -> Optional[str]:
+    def fingerprint_for_targets(items: Sequence[str]) -> str | None:
         return module._compute_fingerprint(
             root,
             list(items),
@@ -136,10 +130,5 @@ def run_with_cache_if_possible(
             python_version=effective_target,
         ),
         emit_cache_hit=lambda: module.emit_check_skip('Mypy', reason='cache hit'),
-        can_cache_context=lambda: module._can_cache_context(
-            python_exe,
-            requested_target,
-            effective_target,
-            allow_typed_ast_fallback=allow_typed_ast_fallback,
-        ),
+        can_cache_context=lambda: module._can_cache_context(python_exe),
     )

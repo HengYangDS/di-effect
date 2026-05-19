@@ -5,11 +5,8 @@
 # ============================================================================
 
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 import _hook.runtime.changed_scope as hook_changed_scope
 from _hook.repo.surfaces.settings import load_repo_hook_settings_module
@@ -58,9 +55,9 @@ def _merged_skip_value(existing: str, extra_hooks: Sequence[str]) -> str:
     return ','.join(sorted(merged))
 
 
-def _merge_unique_paths(paths: Sequence[str], extra_paths: Sequence[str]) -> List[str]:
+def _merge_unique_paths(paths: Sequence[str], extra_paths: Sequence[str]) -> list[str]:
     """Return a stable path scope with extras appended once."""
-    merged: List[str] = []
+    merged: list[str] = []
     seen = set()
     for raw in [*paths, *extra_paths]:
         token = str(raw or '').strip()
@@ -79,11 +76,11 @@ def _has_unstaged_overlap(staged_paths: Sequence[str], unstaged_paths: Sequence[
 
 def _build_pre_commit_env(
     *,
-    repo_root: Optional[Path] = None,
-    governance_manifest_rel_path: Optional[str] = None,
-    governance_manifest_env: Optional[str] = None,
+    repo_root: Path | None = None,
+    governance_manifest_rel_path: str | None = None,
+    governance_manifest_env: str | None = None,
     heavy_hook_ids: Sequence[str],
-) -> Dict[str, str]:
+) -> dict[str, str]:
     """Build environment for pre-commit runs with default fast-lane skips."""
     env = hook_changed_scope._build_control_plane_runtime_env(
         root=repo_root,
@@ -108,10 +105,10 @@ def _build_pre_commit_env(
 
 def _build_semantic_gate_env(
     *,
-    repo_root: Optional[Path] = None,
-    governance_manifest_rel_path: Optional[str] = None,
-    governance_manifest_env: Optional[str] = None,
-) -> Dict[str, str]:
+    repo_root: Path | None = None,
+    governance_manifest_rel_path: str | None = None,
+    governance_manifest_env: str | None = None,
+) -> dict[str, str]:
     """Build environment for semantic changed-scope gate runs."""
     return hook_changed_scope._build_control_plane_runtime_env(
         root=repo_root,

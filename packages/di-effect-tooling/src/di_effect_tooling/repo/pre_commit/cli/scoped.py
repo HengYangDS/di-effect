@@ -9,10 +9,8 @@ Boundary: CLI binding only; scope planning and subprocess behavior stay in ``rep
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 import di_effect_tooling.repo.pre_commit.scoped as scoped_pre_commit
 from di_effect_tooling.cli.runtime_support.command import build_single_command_entrypoint
@@ -82,14 +80,14 @@ def run(
     ctx: typer.Context,
     pre_commit_config: str = _PRE_COMMIT_CONFIG_OPTION,
     hook_stage: str = _HOOK_STAGE_OPTION,
-    hook: Optional[str] = _HOOK_OPTION,
-    files: Optional[List[str]] = _FILES_OPTION,
+    hook: str | None = _HOOK_OPTION,
+    files: list[str] | None = _FILES_OPTION,
     verbose: bool = _VERBOSE_OPTION,
     color: bool = _COLOR_OPTION,
     fail_fast: bool = _FAIL_FAST_OPTION,
     show_diff_on_failure: bool = _SHOW_DIFF_ON_FAILURE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run one scoped pre-commit invocation."""
@@ -107,7 +105,7 @@ def run(
 # ============================================================================
 
 
-def _resolve_cli_files(ctx: typer.Context, files: Optional[List[str]]) -> List[str]:
+def _resolve_cli_files(ctx: typer.Context, files: list[str] | None) -> list[str]:
     explicit = list(files or [])
     trailing = [str(token) for token in list(ctx.args or []) if str(token)]
     if not trailing:
@@ -142,9 +140,9 @@ app, _run_command, _entrypoint_script_path = build_single_command_entrypoint(
 
 
 def main(
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
-    entrypoint_path: Optional[Path] = None,
+    entrypoint_path: Path | None = None,
 ) -> int:
     """CLI entrypoint."""
     return _run_command(argv=argv, entrypoint_path=entrypoint_path)

@@ -9,11 +9,8 @@ Boundary: read-only payload projection only; contract loading and manifest I/O s
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import MutableMapping
-from typing import Tuple
+from collections.abc import Mapping
+from collections.abc import MutableMapping
 
 from di_effect_core.normalize.tokens.sequences.text import text_tokens
 from di_effect_core.normalize.tokens.text import text_token
@@ -46,12 +43,12 @@ _ACTIVATION_CONTROL_PLANE_FIELDS = (
 # ============================================================================
 
 
-def activation_skill_names(payload: Mapping[str, object]) -> Tuple[str, ...]:
+def activation_skill_names(payload: Mapping[str, object]) -> tuple[str, ...]:
     """Return ordered active skill names from one activation payload."""
     skills = mapping_sequence(payload.get('skills'))
     if not skills:
         return tuple(text_tokens(payload.get('active_skill_names')))
-    names: List[str] = []
+    names: list[str] = []
     for raw_skill in skills:
         token = text_token(raw_skill.get('name'))
         if token:
@@ -59,12 +56,12 @@ def activation_skill_names(payload: Mapping[str, object]) -> Tuple[str, ...]:
     return tuple(names)
 
 
-def activation_skill_obligations(payload: Mapping[str, object]) -> Dict[str, List[str]]:
+def activation_skill_obligations(payload: Mapping[str, object]) -> dict[str, list[str]]:
     """Return ordered unique activation obligations from one payload."""
     return collect_activation_obligations(payload)
 
 
-def activation_governance_summary_fields(payload: Mapping[str, object]) -> Dict[str, object]:
+def activation_governance_summary_fields(payload: Mapping[str, object]) -> dict[str, object]:
     """Project one activation payload into canonical governance-facing summary fields."""
     activation_summary = mapping_or_empty(payload.get('summary'))
     skill_names = activation_skill_names(payload)
@@ -92,7 +89,7 @@ def activation_control_plane_fields(
     payload: Mapping[str, object],
     *,
     activation_source: object = None,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Project one activation payload into canonical control-plane summary fields."""
     fields = activation_governance_summary_fields(payload)
     raw_source = (

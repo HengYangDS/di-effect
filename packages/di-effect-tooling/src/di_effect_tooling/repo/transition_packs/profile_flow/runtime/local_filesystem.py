@@ -12,9 +12,8 @@ provider persistence, rollback, or mutation.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Mapping
-from typing import Tuple
 from typing import cast
 
 from di_effect_contracts.repo.governance.kernel.errors import GovernanceError
@@ -310,7 +309,7 @@ def _mapping(value: object) -> Mapping[str, object]:
     return {}
 
 
-def _tokens(value: object) -> Tuple[str, ...]:
+def _tokens(value: object) -> tuple[str, ...]:
     if value in (None, ''):
         return ()
     if isinstance(value, (list, tuple)):

@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
 
 import pytest
 
@@ -32,7 +31,7 @@ def test_spec_deltas_main_returns_zero_when_no_code_changes(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    captured: List[str] = []
+    captured: list[str] = []
     _patch_spec_deltas_common(
         monkeypatch, tmp_path, captured, ['openspec/specs/change-lifecycle/spec.md']
     )
@@ -54,7 +53,7 @@ def test_spec_deltas_main_passes_when_spec_delta_audit_has_no_issues(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    captured: List[str] = []
+    captured: list[str] = []
     _patch_spec_deltas_common(monkeypatch, tmp_path, captured, ['packages/demo.py'])
     monkeypatch.setattr(
         spec_deltas_module,
@@ -74,7 +73,7 @@ def test_spec_deltas_main_fails_when_spec_delta_audit_reports_issues(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    captured: List[str] = []
+    captured: list[str] = []
     reports = []
     _patch_spec_deltas_common(monkeypatch, tmp_path, captured, ['packages/demo.py'])
     surface_aggregate = _aggregate(
@@ -111,7 +110,7 @@ def test_spec_deltas_main_fails_when_spec_delta_audit_reports_change_issues(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    captured: List[str] = []
+    captured: list[str] = []
     reports = []
     _patch_spec_deltas_common(monkeypatch, tmp_path, captured, ['packages/demo.py'])
     surface_aggregate = _surface_aggregate(
@@ -156,7 +155,7 @@ def test_spec_deltas_main_emits_supplemental_routing_diagnostics_on_failure(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    captured: List[str] = []
+    captured: list[str] = []
     reports = []
     _patch_spec_deltas_common(monkeypatch, tmp_path, captured, ['packages/demo.py'])
     surface_aggregate = _surface_aggregate(
@@ -250,7 +249,7 @@ def test_spec_deltas_main_requires_spec_delta_for_code_changes(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    captured: List[str] = []
+    captured: list[str] = []
     reports = []
     _patch_spec_deltas_common(monkeypatch, tmp_path, captured, ['packages/demo.py'])
     surface_aggregate = _aggregate(

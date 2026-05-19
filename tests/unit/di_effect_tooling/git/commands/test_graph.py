@@ -6,7 +6,6 @@
 
 from pathlib import Path
 from subprocess import CompletedProcess
-from typing import List
 
 import pytest
 
@@ -34,7 +33,7 @@ def test_git_ref_is_landed_accepts_patch_equivalent_history(tmp_path: Path) -> N
         ]
     )
 
-    def _run_git(_root: Path, _args: List[str], *, capture_output: bool) -> CompletedProcess:
+    def _run_git(_root: Path, _args: list[str], *, capture_output: bool) -> CompletedProcess:
         assert capture_output is True
         return next(results)
 
@@ -57,7 +56,7 @@ def test_git_ref_is_landed_rejects_unique_patch_history(tmp_path: Path) -> None:
         ]
     )
 
-    def _run_git(_root: Path, _args: List[str], *, capture_output: bool) -> CompletedProcess:
+    def _run_git(_root: Path, _args: list[str], *, capture_output: bool) -> CompletedProcess:
         assert capture_output is True
         return next(results)
 
@@ -73,7 +72,7 @@ def test_git_ref_is_landed_rejects_unique_patch_history(tmp_path: Path) -> None:
 
 
 def test_git_patch_equivalent_commits_parses_minus_rows(tmp_path: Path) -> None:
-    def _run_git(_root: Path, _args: List[str], *, capture_output: bool) -> CompletedProcess:
+    def _run_git(_root: Path, _args: list[str], *, capture_output: bool) -> CompletedProcess:
         assert capture_output is True
         return _completed(stdout='- c1 one\n+ c2 two\n- c3\n')
 

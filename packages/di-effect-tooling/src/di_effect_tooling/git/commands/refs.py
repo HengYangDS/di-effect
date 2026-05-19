@@ -11,8 +11,6 @@ Boundary: ref inspection only; no changed-file policy or manifest scope logic.
 
 import subprocess
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_ok
@@ -23,18 +21,18 @@ from di_effect_tooling.process.commands.results.access import command_stdout
 # ============================================================================
 
 
-def git_head_branch(root: Path) -> Optional[str]:
+def git_head_branch(root: Path) -> str | None:
     """Return the current branch name."""
     return _git_output(root, ['rev-parse', '--abbrev-ref', 'HEAD'])
 
 
-def git_head_sha(root: Path, *, short: bool = False) -> Optional[str]:
+def git_head_sha(root: Path, *, short: bool = False) -> str | None:
     """Return the current commit SHA."""
     args = ['rev-parse', '--short', 'HEAD'] if short else ['rev-parse', 'HEAD']
     return _git_output(root, args)
 
 
-def git_is_dirty(root: Path) -> Optional[bool]:
+def git_is_dirty(root: Path) -> bool | None:
     """Return whether the working tree has uncommitted changes."""
     output = _run_git(root, ['status', '--porcelain'])
     if output is None:
@@ -54,7 +52,7 @@ def git_ref_exists(root: Path, ref: str) -> bool:
     return command_ok(result)
 
 
-def resolve_upstream(root: Path, *, branch_name: Optional[str] = None) -> str:
+def resolve_upstream(root: Path, *, branch_name: str | None = None) -> str:
     """Resolve git upstream ref for HEAD or one explicit branch."""
     if branch_name:
         result = run_command(
@@ -83,7 +81,7 @@ def resolve_upstream(root: Path, *, branch_name: Optional[str] = None) -> str:
     return upstream or ''
 
 
-def resolve_remote_default_branch(root: Path, remote: str = 'origin') -> Optional[str]:
+def resolve_remote_default_branch(root: Path, remote: str = 'origin') -> str | None:
     """Resolve the remote default branch ref."""
     result = run_command(
         ['git', 'symbolic-ref', '--quiet', '--short', f'refs/remotes/{remote}/HEAD'],
@@ -103,7 +101,7 @@ def resolve_remote_default_branch(root: Path, remote: str = 'origin') -> Optiona
 # ============================================================================
 
 
-def _git_output(root: Path, args: List[str]) -> Optional[str]:
+def _git_output(root: Path, args: list[str]) -> str | None:
     output = _run_git(root, args)
     if output is None:
         return None
@@ -111,7 +109,7 @@ def _git_output(root: Path, args: List[str]) -> Optional[str]:
     return stripped or None
 
 
-def _run_git(root: Path, args: List[str]) -> Optional[str]:
+def _run_git(root: Path, args: list[str]) -> str | None:
     result = run_command(
         ['git', *args],
         cwd=root,

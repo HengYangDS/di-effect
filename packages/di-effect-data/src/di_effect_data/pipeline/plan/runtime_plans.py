@@ -9,9 +9,8 @@ Boundary: plan lowering only; no pipeline execution, adapter export, proof execu
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
+from typing import cast
 
 from di_effect_contracts.repo.transitions.contract.build import build_transition_contract
 from di_effect_contracts.repo.transitions.runtime.artifacts import TransitionArtifact
@@ -32,8 +31,6 @@ from di_effect_data.pipeline.plan.compiled import PipelinePlan
 # Types and Constants
 # ============================================================================
 
-_DEFAULT_PIPELINE_PACK_ID = 'data-pipeline'
-_DEFAULT_PIPELINE_MODE = 'observe'
 _PIPELINE_CONTRACT_ID = 'pipeline-ir'
 _PIPELINE_OWNER_SURFACE = 'packages/di-effect-data/src/di_effect_data/pipeline/spec/core.py'
 _SUPPORTED_GATE_MODES = ('observe', 'advise')
@@ -56,6 +53,13 @@ _OPTIONAL_PROFILE_FIELDS = (
 )
 
 # ============================================================================
+# Definition Support
+# ============================================================================
+
+_DEFAULT_PIPELINE_PACK_ID = 'data-pipeline'
+_DEFAULT_PIPELINE_MODE = 'observe'
+
+# ============================================================================
 # Public API
 # ============================================================================
 
@@ -66,10 +70,10 @@ def build_pipeline_runtime_plan(
     mode: str = '',
     profile_id: str = '',
     pack_id: str = _DEFAULT_PIPELINE_PACK_ID,
-    profile: Optional[TransitionProfile] = None,
-    pack_manifest: Optional[TransitionPackManifest] = None,
+    profile: TransitionProfile | None = None,
+    pack_manifest: TransitionPackManifest | None = None,
     proof_set_ids: object = None,
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> TransitionPlan:
     """Lower one compiled pipeline plan into a provider-neutral transition runtime plan."""
     subject_ref = build_pipeline_subject_ref(plan)
@@ -85,7 +89,7 @@ def build_pipeline_runtime_plan(
         verbs=['construct', 'verify'],
         inscription_refs=[ref for artifact in artifacts for ref in artifact.source_refs],
     )
-    merged_metadata = {
+    merged_metadata: dict[str, object] = {
         'pipeline.name': plan.spec.name,
         'pipeline.order': plan.order,
         'pipeline.edges': plan.edges,
@@ -114,7 +118,7 @@ def build_pipeline_subject_ref(plan: PipelinePlan) -> str:
     return 'pipeline.{}'.format(str(plan.spec.name or '').strip() or 'unnamed')
 
 
-def pipeline_transition_artifacts(plan: PipelinePlan) -> Tuple[TransitionArtifact, ...]:
+def pipeline_transition_artifacts(plan: PipelinePlan) -> tuple[TransitionArtifact, ...]:
     """Return transition artifacts from the compiled pipeline IR payload."""
     ir_artifacts = plan.ir or {}
     subject_ref = build_pipeline_subject_ref(plan)
@@ -147,10 +151,10 @@ def build_pipeline_pack_manifest(
     default_mode: str = _DEFAULT_PIPELINE_MODE,
     proof_set_ids: object = None,
     evidence_sink_refs: object = None,
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> TransitionPackManifest:
     """Build the current LTS data pipeline capability pack manifest."""
-    merged_metadata = {
+    merged_metadata: dict[str, object] = {
         'capability.kind': 'data-pipeline',
         'runtime.scope': 'compile',
         'runtime.apply_closures': ('local-filesystem',),
@@ -204,7 +208,8 @@ def _artifact_from_cas(
 def _mapping_value(source: object, key: str) -> Mapping[str, object]:
     if not isinstance(source, Mapping):
         return {}
-    value = source.get(key)
+    mapping = cast(Mapping[str, object], source)
+    value = mapping.get(key)
     if isinstance(value, Mapping):
-        return value
+        return cast(Mapping[str, object], value)
     return {}

@@ -6,7 +6,6 @@
 
 from pathlib import Path
 from typing import Any
-from typing import Dict
 
 import pytest
 import yaml
@@ -60,7 +59,7 @@ def _read_surface(path: Path) -> str:
     return (repo_root() / path).read_text(encoding='utf-8')
 
 
-def _read_yaml_surface(path: Path) -> Dict[str, Any]:
+def _read_yaml_surface(path: Path) -> dict[str, Any]:
     payload = yaml.safe_load(_read_surface(path))
     assert isinstance(payload, dict)
     return payload
@@ -202,14 +201,14 @@ def test_gitlab_ci_enables_cli_debug_for_ci_failure_diagnostics(surface: Path) -
 
 
 @pytest.mark.parametrize('surface', _GITLAB_PYTHON_PORTABILITY_MATRIX_SURFACES)
-def test_gitlab_python_portability_matrix_applies_legacy_aarch64_constraints(
+def test_gitlab_python_portability_matrix_uses_python312_epoch_requirements(
     surface: Path,
 ) -> None:
     content = _read_surface(surface)
 
-    assert 'compat_constraints=""' in content
-    assert 'requirements-gitlab-python-compat-aarch64.txt' in content
-    assert '-c "${compat_constraints}" -r .config/requirements/requirements-dev.txt' in content
+    assert 'compat_constraints=""' not in content
+    assert 'requirements-gitlab-python-compat-aarch64.txt' not in content
+    assert '-r .config/requirements/requirements-dev.txt' in content
 
 
 @pytest.mark.parametrize('surface', _HOSTED_GITHUB_CI_SURFACES)

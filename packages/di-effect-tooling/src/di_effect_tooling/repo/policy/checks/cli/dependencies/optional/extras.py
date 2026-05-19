@@ -9,13 +9,9 @@ Boundary: pyproject scanning and report emission only; optional-dependency polic
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Set
 
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
@@ -36,7 +32,7 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 # Types and Constants
 # ============================================================================
 
-EXCLUDED_PARTS: Set[str] = set(DEFAULT_SKIP_PARTS)
+EXCLUDED_PARTS: set[str] = set(DEFAULT_SKIP_PARTS)
 CHECK_TITLE = 'Optional extras'
 CHECK_USAGE = (
     build_command_plane_tool_text('repo.check.dependencies.optional-extras') + ' [--root PATH]'
@@ -55,9 +51,9 @@ def _iter_pyprojects(root: Path) -> Iterable[Path]:
     return iter_paths_by_glob(root, ['pyproject.toml'], skip_parts=EXCLUDED_PARTS)
 
 
-def _collect_duplicates(values: List[str]) -> Set[str]:
-    seen: Set[str] = set()
-    duplicates: Set[str] = set()
+def _collect_duplicates(values: list[str]) -> set[str]:
+    seen: set[str] = set()
+    duplicates: set[str] = set()
     for value in values:
         if value in seen:
             duplicates.add(value)
@@ -69,8 +65,8 @@ def _normalize_optional_deps(
     project: Mapping[str, object],
     *,
     rel_path: str,
-    errors: List[str],
-) -> Optional[Dict[str, List[str]]]:
+    errors: list[str],
+) -> dict[str, list[str]] | None:
     try:
         normalized = extract_project_optional_dependencies(
             project,
@@ -90,12 +86,12 @@ def _normalize_optional_deps(
 
 
 def _validate_mece(
-    groups: Dict[str, List[str]],
+    groups: dict[str, list[str]],
     *,
     rel_path: str,
-    errors: List[str],
+    errors: list[str],
 ) -> None:
-    name_to_groups: Dict[str, Set[str]] = {}
+    name_to_groups: dict[str, set[str]] = {}
     for group, deps in groups.items():
         if group == 'all':
             continue
@@ -111,7 +107,7 @@ def _validate_mece(
         errors.append(f'{rel_path}: optional dependency overlaps across groups: {details}')
 
 
-def _parse_self_extra(requirement: str, project_name: str) -> Optional[str]:
+def _parse_self_extra(requirement: str, project_name: str) -> str | None:
     base = requirement.split(';', 1)[0].strip()
     if not base.startswith(f'{project_name}[') or not base.endswith(']'):
         return None
@@ -122,18 +118,18 @@ def _parse_self_extra(requirement: str, project_name: str) -> Optional[str]:
 
 
 def _validate_all_group(
-    groups: Dict[str, List[str]],
+    groups: dict[str, list[str]],
     *,
     project_name: str,
     rel_path: str,
-    errors: List[str],
+    errors: list[str],
 ) -> None:
     if 'all' not in groups:
         if groups:
             errors.append(f'{rel_path}: optional group "all" is required')
         return
     all_group = groups['all']
-    extras: List[str] = []
+    extras: list[str] = []
     for requirement in all_group:
         extra = _parse_self_extra(requirement, project_name)
         if extra is None:
@@ -173,7 +169,7 @@ def _format_pyproject_error(rel_path: str, exc: ValueError) -> str:
 def _run_optional_extras_check(args: object) -> int:
     cli_args = require_runtime_namespace(args)
     root = repo_root() if cli_args.root is None else Path(cli_args.root).resolve()
-    errors: List[str] = []
+    errors: list[str] = []
     checked_projects = 0
 
     for path in _iter_pyprojects(root):
@@ -216,7 +212,7 @@ def _run_optional_extras_check(args: object) -> int:
 
 
 # ============================================================================
-# Module State
+# Main
 # ============================================================================
 
 main = parsed_check_main(

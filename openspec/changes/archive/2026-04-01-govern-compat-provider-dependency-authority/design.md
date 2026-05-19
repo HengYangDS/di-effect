@@ -14,8 +14,8 @@ separate assembly policy as `core_forbidden_external_dependencies = ["attrs"]`, 
 symptom for one package instead of the actual invariant. That made the policy incomplete in two
 ways:
 
-- it covered only `attrs`, even though `di-effect-foundation` already owns several other raw provider
-  dependencies such as `tomli`, `backports.zoneinfo`, and `importlib_metadata`
+- it covered only `attrs`, even though `di-effect-foundation` already owns several other raw
+  provider dependencies such as `tomli`, `backports.zoneinfo`, and `importlib_metadata`
 - it forced dependency ownership to be reviewed in a second policy surface rather than in the
   canonical authority registry that already represents capability ownership
 

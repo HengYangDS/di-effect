@@ -11,10 +11,8 @@ Boundary: Environment/path normalization only; no JSON IO or process execution.
 
 import os
 import re
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import Mapping
-from typing import Optional
 
 from di_effect_tooling.mcp.runtime.templating.template_contract import MCP_TEMPLATE_DIRECT_ENV_KEYS
 from di_effect_tooling.mcp.runtime.templating.template_contract import (
@@ -42,13 +40,13 @@ _MYSQL_ENV_KEYS = {
 
 def build_repo_template_env_values(
     root: Path,
-    repo_env: Dict[str, str],
+    repo_env: dict[str, str],
     *,
     prefer_process_env: bool,
     allow_process_env: bool,
-) -> Dict[str, str]:
+) -> dict[str, str]:
     """Build env-derived MCP template values from one env mapping."""
-    values: Dict[str, str] = {}
+    values: dict[str, str] = {}
     for name in MCP_TEMPLATE_REPO_PATH_ENV_KEYS:
         path_value = resolve_repo_relative_env_path(
             name,
@@ -89,10 +87,10 @@ def resolve_repo_relative_env_path(
     name: str,
     *,
     root: Path,
-    fallback: Optional[Dict[str, str]] = None,
+    fallback: dict[str, str] | None = None,
     prefer_process_env: bool = True,
     allow_process_env: bool = True,
-) -> Optional[str]:
+) -> str | None:
     """Resolve one repo env path as an absolute normalized path when possible."""
     value = _resolve_env_value(
         name,
@@ -116,10 +114,10 @@ def resolve_repo_relative_env_path(
 def _resolve_env_value(
     name: str,
     *,
-    fallback: Optional[Dict[str, str]] = None,
+    fallback: dict[str, str] | None = None,
     prefer_process_env: bool = True,
     allow_process_env: bool = True,
-) -> Optional[str]:
+) -> str | None:
     raw = None
     if allow_process_env and prefer_process_env:
         raw = os.environ.get(name)
@@ -147,11 +145,11 @@ def _is_absolute_env_path(value: str) -> bool:
 def _resolve_env_values(
     names: Mapping[str, str],
     *,
-    fallback: Dict[str, str],
+    fallback: dict[str, str],
     prefer_process_env: bool,
     allow_process_env: bool,
-) -> Dict[str, str]:
-    values: Dict[str, str] = {}
+) -> dict[str, str]:
+    values: dict[str, str] = {}
     for key, name in names.items():
         value = _resolve_env_value(
             name,
@@ -165,12 +163,12 @@ def _resolve_env_values(
 
 
 def _build_mysql_template_env_values(
-    fallback: Dict[str, str],
+    fallback: dict[str, str],
     *,
     prefer_process_env: bool,
     allow_process_env: bool,
-) -> Dict[str, str]:
-    values: Dict[str, str] = {}
+) -> dict[str, str]:
+    values: dict[str, str] = {}
     fields = _resolve_env_values(
         _MYSQL_ENV_KEYS,
         fallback=fallback,
@@ -192,11 +190,11 @@ def _build_mysql_template_env_values(
 
 
 def _build_mssql_template_env_values(
-    fallback: Dict[str, str],
+    fallback: dict[str, str],
     *,
     prefer_process_env: bool,
     allow_process_env: bool,
-) -> Dict[str, str]:
+) -> dict[str, str]:
     dsn = _resolve_env_value(
         'DI_EFFECT_IT_MSSQL_DSN',
         fallback=fallback,
@@ -206,7 +204,7 @@ def _build_mssql_template_env_values(
     if dsn is None:
         return {}
     fields = _parse_semicolon_mapping(dsn)
-    values: Dict[str, str] = {}
+    values: dict[str, str] = {}
     server_name = fields.get('server')
     database_name = fields.get('database')
     username = fields.get('uid') or fields.get('user id')
@@ -223,8 +221,8 @@ def _build_mssql_template_env_values(
     return values
 
 
-def _parse_semicolon_mapping(value: str) -> Dict[str, str]:
-    fields: Dict[str, str] = {}
+def _parse_semicolon_mapping(value: str) -> dict[str, str]:
+    fields: dict[str, str] = {}
     for segment in value.split(';'):
         token = segment.strip()
         if not token or '=' not in token:

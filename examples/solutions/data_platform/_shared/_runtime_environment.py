@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Tuple
 
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
@@ -32,7 +31,7 @@ def env_bool(name: str, default: bool = False) -> bool:
     return get_env_bool(name, default=default)
 
 
-def resolve_e2e_artifacts_dir(subdir: str, *, keep_default: bool = True) -> Tuple[Path, bool]:
+def resolve_e2e_artifacts_dir(subdir: str, *, keep_default: bool = True) -> tuple[Path, bool]:
     """Resolve artifacts directory and keep policy."""
     base = env('DI_EFFECT_E2E_ARTIFACTS_DIR', str(DEFAULT_E2E_ARTIFACTS_DIR))
     path = Path(base) / subdir

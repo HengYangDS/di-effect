@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
 
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 
@@ -14,7 +13,7 @@ from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 # ============================================================================
 
 
-def load_profile_payload(path: Path) -> Dict[str, object]:
+def load_profile_payload(path: Path) -> dict[str, object]:
     """Load one capability profile TOML payload."""
     try:
         return load_toml_mapping(path, encoding='utf-8')
@@ -26,7 +25,7 @@ def load_profile_payload(path: Path) -> Dict[str, object]:
         raise ValueError(message) from exc
 
 
-def load_family_catalog_payload(path: Path) -> Dict[str, object]:
+def load_family_catalog_payload(path: Path) -> dict[str, object]:
     """Load one capability family catalog TOML payload."""
     try:
         return load_toml_mapping(path, encoding='utf-8')

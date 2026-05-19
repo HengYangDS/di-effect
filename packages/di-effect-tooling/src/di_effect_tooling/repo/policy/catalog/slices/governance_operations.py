@@ -9,8 +9,6 @@ Boundary: static step definitions only; no runtime execution logic.
 # Imports
 # ============================================================================
 
-from typing import List
-
 import di_effect_tooling.repo.policy.model.constants as policy_constants
 import di_effect_tooling.repo.policy.model.step_identity.repo.governance as policy_step_identity_governance
 from di_effect_tooling.repo.policy.catalog.model.context import PolicyStep
@@ -33,7 +31,7 @@ from di_effect_tooling.repo.runtime.commands.checks.repo.worktree import (
 # ============================================================================
 
 
-def _build_governance_operations_steps(context: PolicyStepContext) -> List[PolicyStep]:
+def _build_governance_operations_steps(context: PolicyStepContext) -> list[PolicyStep]:
     work_tracking_control_plane_lock_command = context['work_tracking_control_plane_lock_command']
     work_tracking_provider_contract_command = context['work_tracking_provider_contract_command']
     work_tracking_task_closeout_audit_command = context['work_tracking_task_closeout_audit_command']

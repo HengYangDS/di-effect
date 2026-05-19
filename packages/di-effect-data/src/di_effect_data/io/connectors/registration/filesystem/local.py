@@ -9,8 +9,7 @@ Boundary: No binlog, database, object-store, HTTP API, or Redis registration.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 from di_effect_data.io.connectors.files.local import read_file_source
 from di_effect_data.io.connectors.files.local import write_file_sink
@@ -25,9 +24,9 @@ from di_effect_data.io.runtime.manager import IOManager
 def register_file_io(
     io_manager: IOManager,
     *,
-    pandas_module: Optional[object] = None,
-    polars_module: Optional[object] = None,
-    arrow_module: Optional[object] = None,
+    pandas_module: object | None = None,
+    polars_module: object | None = None,
+    arrow_module: object | None = None,
 ) -> None:
     """Register file IO handlers on an IOManager."""
 

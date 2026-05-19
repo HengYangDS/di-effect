@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
 
 import pytest
 
@@ -37,7 +36,7 @@ def _write_module(root: Path, package: str, module_name: str, content: str) -> P
     return module_file
 
 
-def _scan_markdown(rel_path: str, text: str) -> List[str]:
+def _scan_markdown(rel_path: str, text: str) -> list[str]:
     contracts_by_symbol = {
         contract.symbol: contract
         for contract in public_import_policy.PUBLIC_IMPORT_CONTRACTS_CONTRACTS

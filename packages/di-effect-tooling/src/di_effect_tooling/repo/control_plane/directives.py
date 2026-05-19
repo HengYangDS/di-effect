@@ -9,13 +9,10 @@ Boundary: JSON loading and in-memory normalization only; no control-plane mutati
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
 from pathlib import Path
 from typing import Any
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
 
 from di_effect_contracts.repo.metadata.task_kernel import TASK_KERNEL_METADATA_BOOL_FIELDS
 from di_effect_contracts.repo.metadata.task_kernel import TASK_KERNEL_METADATA_LIST_FIELDS
@@ -45,8 +42,8 @@ _DIRECTIVE_REVISION_KEY = 'revision'
 def load_active_command_plane_directive(
     root: Path,
     *,
-    directive_path: Optional[Path] = None,
-) -> Dict[str, object]:
+    directive_path: Path | None = None,
+) -> dict[str, object]:
     """Load and normalize the tracked active directive payload."""
     path = _resolve_directive_path(root, directive_path=directive_path)
     try:
@@ -62,16 +59,16 @@ def load_active_command_plane_directive(
 
 def normalize_command_plane_directive_payload(
     payload: Mapping[str, object],
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return one normalized active-directive payload mapping."""
     return _normalize_directive_payload(mapping_or_empty(payload))
 
 
 def build_runtime_directive_projection(
-    directive: Dict[str, object],
+    directive: dict[str, object],
     *,
     projected_at: str,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return the runtime projection payload for one tracked directive."""
     if not directive:
         return {}
@@ -80,7 +77,7 @@ def build_runtime_directive_projection(
     return payload
 
 
-def build_agent_directive_ack(directive: Dict[str, object]) -> Dict[str, object]:
+def build_agent_directive_ack(directive: dict[str, object]) -> dict[str, object]:
     """Return heartbeat fields that acknowledge one directive revision."""
     if not directive:
         return {}
@@ -91,16 +88,16 @@ def build_agent_directive_ack(directive: Dict[str, object]) -> Dict[str, object]
 
 
 def build_task_directive_kernel_patch(
-    task: Dict[str, object],
-    directive: Dict[str, object],
-) -> Dict[str, object]:
+    task: dict[str, object],
+    directive: dict[str, object],
+) -> dict[str, object]:
     """Return the kernel-metadata patch needed to contract one governed task."""
     if not _directive_governed_task_refs(task, directive):
         return {}
     current = normalize_task_kernel_metadata_snapshot(task)
     defaults = normalize_task_kernel_metadata_patch(directive.get('task_kernel_defaults') or {})
     required = normalize_task_kernel_metadata_patch(directive.get('task_kernel_required') or {})
-    patch: Dict[str, object] = {}
+    patch: dict[str, object] = {}
 
     default_lane = text_token(defaults.get('recommended_lane'))
     if default_lane and not text_token(current.get('recommended_lane')):
@@ -129,9 +126,9 @@ def build_task_directive_kernel_patch(
 
 
 def evaluate_task_directive_alignment(
-    task: Dict[str, object],
-    directive: Dict[str, object],
-) -> Dict[str, object]:
+    task: dict[str, object],
+    directive: dict[str, object],
+) -> dict[str, object]:
     """Return directive-alignment details for one task."""
     governed_refs = _directive_governed_task_refs(task, directive)
     patch = build_task_directive_kernel_patch(task, directive)
@@ -146,9 +143,9 @@ def evaluate_task_directive_alignment(
 
 
 def evaluate_agent_directive_ack(
-    heartbeat: Dict[str, object],
-    directive: Dict[str, object],
-) -> Dict[str, object]:
+    heartbeat: dict[str, object],
+    directive: dict[str, object],
+) -> dict[str, object]:
     """Return whether one heartbeat acknowledges the active directive revision."""
     expected_id = text_token(directive.get(_DIRECTIVE_ID_KEY))
     expected_revision = _positive_revision(directive.get(_DIRECTIVE_REVISION_KEY))
@@ -167,10 +164,10 @@ def evaluate_agent_directive_ack(
 
 
 def summarize_directive_compliance(
-    directive: Dict[str, object],
-    tasks: Dict[str, Dict[str, object]],
-    heartbeats: List[Dict[str, object]],
-) -> Dict[str, object]:
+    directive: dict[str, object],
+    tasks: dict[str, dict[str, object]],
+    heartbeats: list[dict[str, object]],
+) -> dict[str, object]:
     """Return one stable compliance summary for the active directive."""
     if not directive:
         return {}
@@ -244,19 +241,19 @@ def summarize_directive_compliance(
 # ============================================================================
 
 
-def _resolve_directive_path(root: Path, *, directive_path: Optional[Path] = None) -> Path:
+def _resolve_directive_path(root: Path, *, directive_path: Path | None = None) -> Path:
     relative = directive_path if directive_path is not None else DEFAULT_ACTIVE_DIRECTIVE_PATH
     return root / relative
 
 
 def _directive_governed_task_refs(
-    task: Dict[str, object], directive: Dict[str, object]
-) -> List[str]:
+    task: dict[str, object], directive: dict[str, object]
+) -> list[str]:
     prefixes = _directive_path_prefixes(directive)
     if not prefixes:
         return []
     refs = _task_refs(task)
-    matches: List[str] = []
+    matches: list[str] = []
     for ref in refs:
         if not any(_path_matches_prefix(ref, prefix) for prefix in prefixes):
             continue
@@ -265,7 +262,7 @@ def _directive_governed_task_refs(
     return matches
 
 
-def _normalize_directive_payload(payload: Dict[str, Any]) -> Dict[str, object]:
+def _normalize_directive_payload(payload: dict[str, Any]) -> dict[str, object]:
     directive_id = text_token(payload.get(_DIRECTIVE_ID_KEY))
     revision = _positive_revision(payload.get(_DIRECTIVE_REVISION_KEY))
     if not directive_id or revision <= 0:
@@ -289,13 +286,13 @@ def _normalize_directive_payload(payload: Dict[str, Any]) -> Dict[str, object]:
     }
 
 
-def _normalize_mapping(value: object) -> Dict[str, object]:
+def _normalize_mapping(value: object) -> dict[str, object]:
     if not isinstance(value, MappingABC):
         return {}
     return mapping_or_empty(value)
 
 
-def _directive_tokens(value: object) -> List[str]:
+def _directive_tokens(value: object) -> list[str]:
     return text_tokens(normalize_task_kernel_metadata_tokens(value))
 
 
@@ -304,12 +301,12 @@ def _positive_revision(value: object) -> int:
     return revision if revision > 0 else 0
 
 
-def _directive_path_prefixes(directive: Dict[str, object]) -> List[str]:
+def _directive_path_prefixes(directive: dict[str, object]) -> list[str]:
     return _directive_tokens(directive.get('governed_path_prefixes'))
 
 
-def _task_refs(task: Dict[str, object]) -> List[str]:
-    refs: List[str] = []
+def _task_refs(task: dict[str, object]) -> list[str]:
+    refs: list[str] = []
     for key in ('files', 'shared_files', 'context_refs'):
         candidates = string_sequence(task.get(key))
         refs.extend(ref for ref in text_tokens(candidates) if ref not in refs)
@@ -328,8 +325,8 @@ def _path_matches_prefix(path: str, prefix: str) -> bool:
     return normalized_path.startswith(f'{normalized_prefix}/')
 
 
-def _patch_missing_labels(patch: Dict[str, object]) -> List[str]:
-    labels: List[str] = []
+def _patch_missing_labels(patch: dict[str, object]) -> list[str]:
+    labels: list[str] = []
     for key, value in patch.items():
         if key in TASK_KERNEL_METADATA_BOOL_FIELDS:
             labels.append(key)

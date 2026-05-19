@@ -9,12 +9,8 @@ Boundary: Resolve metadata and command plans only; does not execute the planned 
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.process.commands.discovery import find_executable
 from di_effect_tooling.repo.ci.catalog import external_quality_tool_catalog
@@ -24,10 +20,10 @@ from di_effect_tooling.runtime.shape import mapping_or_empty
 from di_effect_tooling.runtime.shape import string_sequence
 
 # ============================================================================
-# Types and Constants
+# Definition Support
 # ============================================================================
 
-_AuditPlanRow = Tuple[str, List[str], str]
+_AuditPlanRow = tuple[str, list[str], str]
 
 # ============================================================================
 # Public API
@@ -38,9 +34,9 @@ def build_external_quality_tool_audits(
     *,
     root: Path,
     name: str,
-    targets: List[Path],
-    gitlab_command_builder: Callable[..., List[str]] = build_gitlab_validation_command,
-) -> List[_AuditPlanRow]:
+    targets: list[Path],
+    gitlab_command_builder: Callable[..., list[str]] = build_gitlab_validation_command,
+) -> list[_AuditPlanRow]:
     """Build advisory audit rows for one external-quality tool."""
     definition = external_quality_tool_definition(name)
     advisory = mapping_or_empty(definition.get('advisory'))
@@ -118,15 +114,15 @@ def build_external_quality_tool_audits(
 def plan_external_quality_tool_audits(
     root: Path,
     *,
-    availability_checker: Optional[Callable[[str], bool]] = None,
+    availability_checker: Callable[[str], bool] | None = None,
     catalog_loader: Callable[
-        [Optional[Path]], List[Dict[str, object]]
+        [Path | None], list[dict[str, object]]
     ] = external_quality_tool_catalog,
-    gitlab_command_builder: Callable[..., List[str]] = build_gitlab_validation_command,
-) -> Tuple[List[_AuditPlanRow], List[str]]:
+    gitlab_command_builder: Callable[..., list[str]] = build_gitlab_validation_command,
+) -> tuple[list[_AuditPlanRow], list[str]]:
     """Plan advisory audits and skip messages from the shared external-tool catalog."""
-    audits: List[_AuditPlanRow] = []
-    skipped: List[str] = []
+    audits: list[_AuditPlanRow] = []
+    skipped: list[str] = []
     for tool in catalog_loader(root):
         name = str(tool.get('name') or '').strip().lower()
         targets = [Path(item) for item in string_sequence(tool.get('targets'))]
@@ -159,7 +155,7 @@ def plan_external_quality_tool_audits(
 def _external_quality_tool_available(
     name: str,
     *,
-    resolver: Optional[Callable[[str], Optional[str]]] = None,
+    resolver: Callable[[str], str | None] | None = None,
 ) -> bool:
     normalized = str(name or '').strip().lower()
     if not normalized:
@@ -185,9 +181,9 @@ def _external_audit_skip_message(name: str, *, no_targets: bool) -> str:
 def _external_quality_tool_target_tokens(
     *,
     root: Path,
-    targets: List[Path],
+    targets: list[Path],
     target_mode: str,
-) -> List[str]:
+) -> list[str]:
     if target_mode == 'relative':
         return [path.as_posix() for path in targets]
     return [str(root / path) for path in targets]

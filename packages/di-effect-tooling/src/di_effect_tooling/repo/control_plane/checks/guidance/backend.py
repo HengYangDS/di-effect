@@ -6,12 +6,10 @@
 
 import posixpath
 import re
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Match
-from typing import Optional
-from typing import Sequence
+from re import Match
 
 from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.reporting.checks.command_lifecycle import run_no_arg_check_cli
@@ -25,6 +23,10 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 from di_effect_tooling.repo.runtime.paths.globs import matches_any_path_glob
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.repo.runtime.policy.paths import normalize_rel_path
+
+# ============================================================================
+# Bootstrap
+# ============================================================================
 
 ROOT_DEPENDENCY_PHRASES = (
     'repository truth',
@@ -125,8 +127,8 @@ _AGENT_PROTOCOL_CONTEXT_EXEMPTIONS = (
 # ============================================================================
 
 
-def _scan_paths(root: Path) -> List[Path]:
-    paths: List[Path] = []
+def _scan_paths(root: Path) -> list[Path]:
+    paths: list[Path] = []
     seen = set()
     for pattern in SCAN_GLOBS:
         for path in root.glob(pattern):
@@ -140,8 +142,8 @@ def _scan_paths(root: Path) -> List[Path]:
     return sorted(paths)
 
 
-def _collect_issues(root: Path, paths: Iterable[Path]) -> List[str]:
-    issues: List[str] = []
+def _collect_issues(root: Path, paths: Iterable[Path]) -> list[str]:
+    issues: list[str] = []
     for path in paths:
         rel = path.relative_to(root).as_posix()
         skill_path_issue = _canonical_skill_interface_path_issue(rel)
@@ -186,7 +188,7 @@ def _collect_issues(root: Path, paths: Iterable[Path]) -> List[str]:
     return issues
 
 
-def _canonical_skill_interface_path_issue(rel: str) -> Optional[str]:
+def _canonical_skill_interface_path_issue(rel: str) -> str | None:
     match = CANONICAL_SKILL_INTERFACE_PATH_RE.fullmatch(rel)
     if match is None:
         return None
@@ -216,11 +218,11 @@ def _collect_agent_protocol_reference_issues(
     line_no: int,
     line: str,
     skip_backend_specific: bool = False,
-) -> List[str]:
+) -> list[str]:
     normalized_line = ' ' + ' '.join(str(line).lower().split()) + ' '
     if any(token in normalized_line for token in _AGENT_PROTOCOL_CONTEXT_EXEMPTIONS):
         return []
-    issues: List[str] = []
+    issues: list[str] = []
     seen = set()
     for candidate in _iter_agent_protocol_reference_paths(rel_path=rel_path, line=line):
         if candidate in seen or _matches_allowlisted_agent_protocol_surface(candidate):
@@ -237,8 +239,8 @@ def _collect_agent_protocol_reference_issues(
     return issues
 
 
-def _iter_agent_protocol_reference_paths(*, rel_path: str, line: str) -> List[str]:
-    paths: List[str] = []
+def _iter_agent_protocol_reference_paths(*, rel_path: str, line: str) -> list[str]:
+    paths: list[str] = []
     for match in _LINK_RE.finditer(line):
         resolved = _resolve_reference_token(rel_path=rel_path, token=str(match.group('target')))
         if _looks_like_agent_protocol_reference_path(resolved):
@@ -312,7 +314,7 @@ def _run_backend_contract_check() -> int:
 
 
 def main(
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
     command_name: str = build_command_plane_tool_text('control-plane.check.backend'),
 ) -> int:

@@ -10,8 +10,6 @@ Boundary: Pure string validation only.
 # ============================================================================
 
 import re
-from typing import Optional
-from typing import Tuple
 
 # ============================================================================
 # Types and Constants
@@ -55,7 +53,7 @@ def validate_proposal_capability_metadata(
     section: str,
     capability: str,
     metadata: str,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     """Validate structured metadata for one proposal capability bullet."""
     errors = []
     metadata_text = str(metadata or '').strip()
@@ -92,7 +90,7 @@ def validate_proposal_capability_metadata(
 # ============================================================================
 
 
-def _reuse_value(metadata_text: str) -> Optional[str]:
+def _reuse_value(metadata_text: str) -> str | None:
     match = _REUSE_TOKEN_RE.search(metadata_text)
     if match is None:
         return None
@@ -105,7 +103,7 @@ def _reuse_metadata_issues(
     section: str,
     capability: str,
     metadata: str,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     reuse_value = _reuse_value(metadata)
     if reuse_value is None:
         return (f'capability `{capability}` missing `reuse=` metadata',)

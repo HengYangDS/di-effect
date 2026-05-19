@@ -9,10 +9,6 @@ Boundary: Does not perform commit or push operations.
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Optional
-from typing import Tuple
-
 from di_effect_cli.control_plane.git.run import git_run
 from di_effect_tooling.process.commands.results.access import command_detail
 from di_effect_tooling.process.commands.results.access import command_ok
@@ -23,10 +19,10 @@ from di_effect_tooling.process.commands.results.access import command_ok
 
 
 def stage_files(
-    candidates: List[str],
+    candidates: list[str],
     *,
-    cwd: Optional[object] = None,
-) -> Tuple[bool, str]:
+    cwd: object | None = None,
+) -> tuple[bool, str]:
     """Stage candidate files in git."""
     result = git_run(['add', '--', *candidates], cwd=cwd)
     if result and command_ok(result):
@@ -47,10 +43,10 @@ def stage_files(
 # ============================================================================
 
 
-def _chunk_git_add(candidates: List[str]) -> List[List[str]]:
+def _chunk_git_add(candidates: list[str]) -> list[list[str]]:
     """Chunk git add arguments to avoid command length limits."""
-    batches: List[List[str]] = []
-    batch: List[str] = []
+    batches: list[list[str]] = []
+    batch: list[str] = []
     size = 0
     max_items = 150
     max_chars = 8000

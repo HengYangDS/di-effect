@@ -9,9 +9,6 @@ Boundary: Pure formatting only; no control-plane reads, writes, or awareness pro
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-
 from di_effect_cli.control_plane.core.text import preview_text
 from di_effect_cli.control_plane.core.text import preview_tokens
 from di_effect_core.normalize.numbers import normalize_int
@@ -19,7 +16,7 @@ from di_effect_core.normalize.tokens.sequences.lists import list_tokens
 from di_effect_core.normalize.tokens.text import text_token
 
 # ============================================================================
-# Types and Constants
+# Definition Support
 # ============================================================================
 
 _DEFAULT_SYNC_TARGET_PREVIEW_LIMIT = 3
@@ -29,12 +26,12 @@ _DEFAULT_SYNC_TARGET_PREVIEW_LIMIT = 3
 # ============================================================================
 
 
-def sync_target_brief(target: Dict[str, object]) -> str:
+def sync_target_brief(target: dict[str, object]) -> str:
     """Return a compact sync target label."""
     agent_id = text_token(target.get('agent_id')) or 'unknown'
     task_ids = list_tokens(target.get('task_ids'))
     reasons = list_tokens(target.get('reasons'))
-    details: List[str] = []
+    details: list[str] = []
     peer_summary = _sync_target_peer_summary(target)
     if peer_summary:
         details.append(peer_summary)
@@ -50,12 +47,12 @@ def sync_target_brief(target: Dict[str, object]) -> str:
     return '{} ({})'.format(agent_id, '; '.join(details))
 
 
-def sync_target_detail(target: Dict[str, object]) -> str:
+def sync_target_detail(target: dict[str, object]) -> str:
     """Return a detailed sync target label."""
     agent_id = text_token(target.get('agent_id')) or 'unknown'
     task_ids = list_tokens(target.get('task_ids'))
     reasons = list_tokens(target.get('reasons'))
-    details: List[str] = []
+    details: list[str] = []
     if task_ids:
         details.append(f'tasks {preview_tokens(task_ids)}')
     details.extend(_sync_target_peer_details(target))
@@ -77,7 +74,7 @@ def sync_target_detail(target: Dict[str, object]) -> str:
 
 
 def sync_target_preview(
-    sync_targets: List[Dict[str, object]],
+    sync_targets: list[dict[str, object]],
     *,
     limit: int = _DEFAULT_SYNC_TARGET_PREVIEW_LIMIT,
     overflow: str = 'count',
@@ -100,7 +97,7 @@ def sync_target_preview(
 # ============================================================================
 
 
-def _sync_target_peer_summary(target: Dict[str, object]) -> str:
+def _sync_target_peer_summary(target: dict[str, object]) -> str:
     peer_progress_stale = bool(target.get('peer_progress_stale'))
     peer_progress_age_seconds = max(
         0,
@@ -144,7 +141,7 @@ def _sync_target_peer_summary(target: Dict[str, object]) -> str:
     return ''
 
 
-def _sync_target_peer_details(target: Dict[str, object]) -> List[str]:
+def _sync_target_peer_details(target: dict[str, object]) -> list[str]:
     details = _sync_target_peer_progress_details(target)
     details.extend(_sync_target_peer_task_details(target))
     if bool(target.get('peer_stale')):
@@ -152,8 +149,8 @@ def _sync_target_peer_details(target: Dict[str, object]) -> List[str]:
     return details
 
 
-def _sync_target_peer_progress_details(target: Dict[str, object]) -> List[str]:
-    details: List[str] = []
+def _sync_target_peer_progress_details(target: dict[str, object]) -> list[str]:
+    details: list[str] = []
     peer_progress_age_seconds = max(
         0,
         normalize_int(target.get('peer_progress_age_seconds'), default=0),
@@ -181,8 +178,8 @@ def _sync_target_peer_progress_details(target: Dict[str, object]) -> List[str]:
     return details
 
 
-def _sync_target_peer_task_details(target: Dict[str, object]) -> List[str]:
-    details: List[str] = []
+def _sync_target_peer_task_details(target: dict[str, object]) -> list[str]:
+    details: list[str] = []
     peer_active_task_ids = list_tokens(target.get('peer_active_task_ids'))
     peer_coordination_task_ids = list_tokens(target.get('peer_coordination_task_ids'))
     peer_responsible_task_ids = list_tokens(target.get('peer_responsible_task_ids'))

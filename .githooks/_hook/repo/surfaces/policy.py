@@ -5,7 +5,6 @@
 # ============================================================================
 
 from types import ModuleType
-from typing import FrozenSet
 
 import _hook.repo.loading as repo_loading
 
@@ -40,7 +39,7 @@ def load_branch_promotion_policy() -> ModuleType:
     )
 
 
-def load_execution_boundary_step_ids(attribute_name: str) -> FrozenSet[str]:
+def load_execution_boundary_step_ids(attribute_name: str) -> frozenset[str]:
     """Return one normalized execution-boundary step-id set."""
     module = _load_execution_boundary_policy()
     raw = getattr(module, attribute_name, ())

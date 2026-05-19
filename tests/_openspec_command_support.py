@@ -10,8 +10,6 @@ Boundary: test support only; production OpenSpec runtime remains package-owned.
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Tuple
 
 import pytest
 
@@ -69,7 +67,7 @@ def _disable_reexec(monkeypatch: pytest.MonkeyPatch, module: object) -> None:  #
 def _patch_change_completeness_common(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
-    captured: List[str],
+    captured: list[str],
     audits: object,
 ) -> None:
     def _capture(message: object, **kwargs: object) -> None:  # noqa: ANN001
@@ -135,10 +133,10 @@ def _consistency(
 
 def _aggregate(
     *,
-    normalized_paths: Tuple[str, ...] = (),
+    normalized_paths: tuple[str, ...] = (),
     spec_touched: bool,
     code_touched: bool,
-    issues: Tuple[str, ...] = (),
+    issues: tuple[str, ...] = (),
 ) -> OpenSpecChangedSurfaceAggregate:
     return _surface_aggregate(
         normalized_paths=normalized_paths,
@@ -169,7 +167,7 @@ def _aggregate(
 def _patch_spec_deltas_common(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
-    captured: List[str],
+    captured: list[str],
     changed_files: object,
 ) -> None:
     def _capture(message: object, **kwargs: object) -> None:  # noqa: ANN001
@@ -183,7 +181,7 @@ def _patch_spec_deltas_common(
 
 def _surface_aggregate(
     *,
-    normalized_paths: Tuple[str, ...],
+    normalized_paths: tuple[str, ...],
     spec_touched: bool,
     code_touched: bool,
     changed_change_aggregate: object = None,
@@ -211,9 +209,9 @@ def _surface_aggregate(
 
 def _routing_surface_aggregate(
     *,
-    entries: Tuple[ChangeRoutingEntry, ...] = (),
-    governance_findings: Tuple[OpenSpecRoutingFinding, ...] = (),
-    findings: Tuple[OpenSpecRoutingFinding, ...] = (),
+    entries: tuple[ChangeRoutingEntry, ...] = (),
+    governance_findings: tuple[OpenSpecRoutingFinding, ...] = (),
+    findings: tuple[OpenSpecRoutingFinding, ...] = (),
 ) -> OpenSpecChangedRoutingSurfaceAggregate:
     return OpenSpecChangedRoutingSurfaceAggregate(
         routing_surfaces=(
@@ -231,7 +229,7 @@ def _routing_surface_aggregate(
 def _changed_change_aggregate(
     *,
     relative_folder: str,
-    findings: Tuple[OpenSpecChangeFinding, ...],
+    findings: tuple[OpenSpecChangeFinding, ...],
 ) -> OpenSpecChangedChangeAggregate:
     folder = Path(*relative_folder.split('/'))
     snapshot = OpenSpecChangeSnapshot(

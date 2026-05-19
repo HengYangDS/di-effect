@@ -9,10 +9,8 @@ Boundary: Module spec and path resolution only; script discovery lives in siblin
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import Optional
 
 from di_effect_tooling.repo.paths.packages import package_src_paths
 from di_effect_tooling.repo.runtime.command_plane_registry.model.constants import (
@@ -36,7 +34,7 @@ _EXTRA_CLI_MODULES = (
 # ============================================================================
 
 
-def iter_cli_module_specs() -> Iterable[Dict[str, str]]:
+def iter_cli_module_specs() -> Iterable[dict[str, str]]:
     """Yield package-backed CLI module specs exposed through the command plane."""
     return _EXTRA_CLI_MODULES
 
@@ -55,7 +53,7 @@ def iter_cli_module_paths(root: Path) -> Iterable[Path]:
         yield path
 
 
-def resolve_cli_module_path(root: Path, module: str) -> Optional[Path]:
+def resolve_cli_module_path(root: Path, module: str) -> Path | None:
     """Resolve a dotted module path against repo package `src/` roots."""
     rel = Path(*module.split('.')).with_suffix('.py')
     for src in package_src_paths(root):

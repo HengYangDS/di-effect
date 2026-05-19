@@ -11,7 +11,7 @@ Boundary: inspection only; pack mutation and catalog sync live elsewhere.
 
 import json
 from collections import Counter
-from typing import Callable
+from collections.abc import Callable
 
 from di_effect_stdlib.io.text import open_text
 from di_effect_tooling.cli.reporting.output import emit_line

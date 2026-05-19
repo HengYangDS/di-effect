@@ -9,9 +9,6 @@ Boundary: pure context extraction only; task scope and presentation stay in ``sc
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-
 from di_effect_core.normalize.tokens.sequences.lists import list_tokens
 
 # ============================================================================
@@ -19,9 +16,9 @@ from di_effect_core.normalize.tokens.sequences.lists import list_tokens
 # ============================================================================
 
 
-def coordination_scope_subject_ids(actions: List[Dict[str, object]]) -> List[str]:
+def coordination_scope_subject_ids(actions: list[dict[str, object]]) -> list[str]:
     """Return unique subject ids referenced by coordination actions."""
-    subject_ids: List[str] = []
+    subject_ids: list[str] = []
     for action in actions:
         for subject_id in list_tokens(action.get('subject_ids')):
             if subject_id not in subject_ids:
@@ -29,9 +26,9 @@ def coordination_scope_subject_ids(actions: List[Dict[str, object]]) -> List[str
     return subject_ids
 
 
-def coordination_scope_refs(actions: List[Dict[str, object]]) -> List[str]:
+def coordination_scope_refs(actions: list[dict[str, object]]) -> list[str]:
     """Return unique context refs referenced by coordination actions."""
-    refs: List[str] = []
+    refs: list[str] = []
     for action in actions:
         for ref in list_tokens(action.get('context_refs')):
             if ref not in refs:

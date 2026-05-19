@@ -9,14 +9,10 @@ Boundary: package metadata comparison only; no CLI reporting or cache persistenc
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
+from collections.abc import Set
 from pathlib import Path
-from typing import AbstractSet
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
 
 import di_effect_tooling.repo.policy.contracts.dependencies.assembly as assembly_dependency_policy
 from di_effect_stdlib.packaging.requirements import parse_requirement_name
@@ -36,9 +32,9 @@ from di_effect_tooling.repo.package.inventory.records import PackageRecord
 def collect_package_import_contract_finding(
     package: PackageRecord,
     *,
-    root: Optional[Path] = None,
-    allowed_internal_dependencies: Optional[Mapping[str, AbstractSet[str]]] = None,
-) -> Optional[PackageImportContractFinding]:
+    root: Path | None = None,
+    allowed_internal_dependencies: Mapping[str, Set[str]] | None = None,
+) -> PackageImportContractFinding | None:
     """Return package import-contract findings for one package record."""
     src_dir = package.src_path
     if not src_dir.exists():
@@ -72,13 +68,13 @@ def collect_package_import_contract_finding(
 def collect_package_import_contract_summary(
     packages: Sequence[PackageRecord],
     *,
-    root: Optional[Path] = None,
-    allowed_internal_dependencies: Optional[Mapping[str, AbstractSet[str]]] = None,
+    root: Path | None = None,
+    allowed_internal_dependencies: Mapping[str, Set[str]] | None = None,
 ) -> PackageImportContractSummary:
     """Return aggregated import-contract results for one package set."""
-    missing_contracts: List[str] = []
-    violations: List[PackageImportContractFinding] = []
-    unused_dependencies: List[Tuple[str, Tuple[str, ...]]] = []
+    missing_contracts: list[str] = []
+    violations: list[PackageImportContractFinding] = []
+    unused_dependencies: list[tuple[str, tuple[str, ...]]] = []
     for package in packages:
         finding = collect_package_import_contract_finding(
             package,
@@ -106,7 +102,7 @@ def collect_package_import_contract_summary(
 # ============================================================================
 
 
-def _allowed_internal_dependencies() -> Mapping[str, AbstractSet[str]]:
+def _allowed_internal_dependencies() -> Mapping[str, Set[str]]:
     return {
         assembly: set(dependencies)
         for assembly, dependencies in (
@@ -115,8 +111,8 @@ def _allowed_internal_dependencies() -> Mapping[str, AbstractSet[str]]:
     }
 
 
-def _internal_deps(package: PackageRecord, *, source_label: str = 'project') -> Set[str]:
-    internal: Set[str] = set()
+def _internal_deps(package: PackageRecord, *, source_label: str = 'project') -> set[str]:
+    internal: set[str] = set()
     for dep in collect_project_requirements(
         package.project,
         source_label=source_label,
@@ -139,7 +135,7 @@ def _is_self_extra(requirement: str, project_name: str) -> bool:
     return base.endswith(']')
 
 
-def _path_label(path: Path, root: Optional[Path] = None) -> str:
+def _path_label(path: Path, root: Path | None = None) -> str:
     if root is None:
         return path.as_posix()
     try:

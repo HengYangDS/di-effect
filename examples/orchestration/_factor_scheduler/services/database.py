@@ -7,7 +7,6 @@
 import time
 from datetime import date
 from typing import Any
-from typing import Dict
 
 from _factor_scheduler.constants import DB_QUERY_SLEEP_S
 from di_effect_core.result.base import Result
@@ -39,7 +38,7 @@ class DatabaseConnection:
         universe: str,
         start_date: date,
         end_date: date,
-    ) -> Result[str, Dict[str, Any]]:
+    ) -> Result[str, dict[str, Any]]:
         """Query OHLCV (Open, High, Low, Close, Volume) data.
 
         Args:
@@ -48,7 +47,7 @@ class DatabaseConnection:
             end_date (date): End date for historical data.
 
         Returns:
-            Result[str, Dict[str, Any]]: OHLCV data payload or error message.
+            Result[str, dict[str, Any]]: OHLCV data payload or error message.
 
         Example:
             >>> db = DatabaseConnection()

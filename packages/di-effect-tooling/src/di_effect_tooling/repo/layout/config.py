@@ -10,11 +10,8 @@ Boundary: No implicit IO at import time; callers opt into loading.
 # ============================================================================
 
 import os
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Union
 
 from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_tooling.config.files import load_config_mapping
@@ -34,11 +31,11 @@ DEFAULT_LAYOUT_CONFIG_REL = Path('.config') / 'tooling' / 'repo' / 'layout.toml'
 
 
 def resolve_layout_config_path(
-    root: Optional[Path] = None,
+    root: Path | None = None,
     *,
     env_key: str = DEFAULT_LAYOUT_CONFIG_ENV,
     default_rel: Path = DEFAULT_LAYOUT_CONFIG_REL,
-) -> Optional[Path]:
+) -> Path | None:
     """Resolve the repo layout config path when available."""
     env_value = os.environ.get(env_key)
     if env_value:
@@ -51,10 +48,10 @@ def resolve_layout_config_path(
 
 
 def load_layout_overrides(
-    path: Optional[Union[str, Path]] = None,
+    path: str | Path | None = None,
     *,
-    root: Optional[Path] = None,
-) -> Dict[str, str]:
+    root: Path | None = None,
+) -> dict[str, str]:
     """Load layout overrides from a TOML/JSON config file."""
     resolved = _resolve_override_path(path, root=root)
     if resolved is None:
@@ -69,17 +66,17 @@ def load_layout_overrides(
 
 
 def _resolve_override_path(
-    path: Optional[Union[str, Path]],
+    path: str | Path | None,
     *,
-    root: Optional[Path],
-) -> Optional[Path]:
+    root: Path | None,
+) -> Path | None:
     if path is None:
         return resolve_layout_config_path(root)
     return resolve_config_path(path, base=root)
 
 
-def _coerce_layout_mapping(data: Mapping[str, object]) -> Dict[str, str]:
-    resolved: Dict[str, str] = {}
+def _coerce_layout_mapping(data: Mapping[str, object]) -> dict[str, str]:
+    resolved: dict[str, str] = {}
     for key, value in data.items():
         if key == 'meta' and isinstance(value, Mapping):
             continue

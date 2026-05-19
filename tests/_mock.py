@@ -4,9 +4,8 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from typing import Any
-from typing import Mapping
-from typing import Tuple
 from unittest.mock import Mock
 
 # ============================================================================
@@ -14,7 +13,7 @@ from unittest.mock import Mock
 # ============================================================================
 
 
-def mock_call_positional_args(mock: Mock) -> Tuple[Any, ...]:
+def mock_call_positional_args(mock: Mock) -> tuple[Any, ...]:
     """Return the latest mock call's positional args on Python 3.7+."""
     return mock.call_args[0]
 

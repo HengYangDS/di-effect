@@ -10,7 +10,6 @@ Boundary: visitor bookkeeping only; no filesystem, policy loading, or scanner or
 # ============================================================================
 
 import ast
-from typing import List
 
 # ============================================================================
 # Public API
@@ -23,10 +22,10 @@ class IssueCollectingVisitor(ast.NodeVisitor):
     def __init__(self, *, rel_path: str) -> None:
         """Initialize the visitor with one normalized repo-relative path label."""
         self._rel_path = rel_path
-        self._issues: List[str] = []
+        self._issues: list[str] = []
 
     @property
-    def issues(self) -> List[str]:
+    def issues(self) -> list[str]:
         """Return collected issues."""
         return list(self._issues)
 

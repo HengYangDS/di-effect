@@ -10,13 +10,9 @@ Boundary: ledger parsing only; record discovery and navigation checks live in si
 # ============================================================================
 
 import re
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
 from typing import NamedTuple
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_tooling.docs.decisions.ledger.evidence import evidence_requirement_findings
 from di_effect_tooling.docs.decisions.ledger.guardrails import authoring_guardrail_findings
@@ -49,13 +45,13 @@ _LEDGER_COLUMN_COUNT = len(LEDGER_COLUMNS)
 def decision_change_ledger_findings(
     rel: str,
     text: str,
-    fields: Dict[str, str],
+    fields: dict[str, str],
     *,
-    root: Optional[Path] = None,
-    record_path: Optional[Path] = None,
-) -> List[str]:
+    root: Path | None = None,
+    record_path: Path | None = None,
+) -> list[str]:
     """Return semantic change-ledger findings for one decision record."""
-    findings: List[str] = []
+    findings: list[str] = []
     decision_version = fields.get('Decision Version', '')
     decision_changed = fields.get('Decision Change Date', '')
     status = _normalize_status(fields.get('Status', ''))
@@ -96,8 +92,8 @@ def _latest_row_findings(
     decision_version: str,
     decision_changed: str,
     status: str,
-) -> List[str]:
-    findings: List[str] = []
+) -> list[str]:
+    findings: list[str] = []
     if decision_version and row.version != decision_version:
         findings.append(
             f'{rel}: Decision Version {decision_version} does not match Decision Change Ledger latest row {row.version}'
@@ -116,14 +112,14 @@ def _latest_row_findings(
 def _ledger_rows(
     rel: str,
     text: str,
-    findings: List[str],
+    findings: list[str],
     *,
-    root: Optional[Path],
-    record_path: Optional[Path],
-) -> List[_LedgerRow]:
+    root: Path | None,
+    record_path: Path | None,
+) -> list[_LedgerRow]:
     if _LEDGER_HEADING not in text:
         return []
-    rows: List[_LedgerRow] = []
+    rows: list[_LedgerRow] = []
     header_checked = False
     for line in _ledger_table_lines(text):
         cells = _table_cells(line)
@@ -149,7 +145,7 @@ def _ledger_rows(
     return rows
 
 
-def _ledger_table_lines(text: str) -> List[str]:
+def _ledger_table_lines(text: str) -> list[str]:
     section = text.split(_LEDGER_HEADING, 1)[1]
     lines = []
     for line in section.splitlines():
@@ -160,7 +156,7 @@ def _ledger_table_lines(text: str) -> List[str]:
     return lines
 
 
-def _table_cells(line: str) -> List[str]:
+def _table_cells(line: str) -> list[str]:
     return [cell.strip() for cell in line.strip().strip('|').split('|')]
 
 
@@ -173,7 +169,7 @@ def _is_separator(cells: Sequence[str]) -> bool:
     return set(token) <= {' '}
 
 
-def _header_findings(rel: str, cells: Sequence[str]) -> List[str]:
+def _header_findings(rel: str, cells: Sequence[str]) -> list[str]:
     if tuple(cell.lower() for cell in cells[: len(_LEDGER_HEADER)]) == _LEDGER_HEADER:
         return []
     return [f'{rel}: Decision Change Ledger header is not canonical']
@@ -184,11 +180,11 @@ def _parse_ledger_row(
     text: str,
     line: str,
     cells: Sequence[str],
-    findings: List[str],
+    findings: list[str],
     *,
-    root: Optional[Path],
-    record_path: Optional[Path],
-) -> Optional[_LedgerRow]:
+    root: Path | None,
+    record_path: Path | None,
+) -> _LedgerRow | None:
     del line
     if not cells or not _VERSION_RE.match(cells[0]):
         return None
@@ -212,10 +208,10 @@ def _row_value_findings(
     text: str,
     row: _LedgerRow,
     *,
-    root: Optional[Path],
-    record_path: Optional[Path],
-) -> List[str]:
-    findings: List[str] = []
+    root: Path | None,
+    record_path: Path | None,
+) -> list[str]:
+    findings: list[str] = []
     if not _DATE_RE.match(row.date):
         findings.append(f'{rel}: Decision Change Ledger date must use YYYY-MM-DD')
     if row.change_class not in CHANGE_CLASSES:
@@ -296,11 +292,11 @@ def _row_value_findings(
     return findings
 
 
-def _ledger_order_findings(rel: str, rows: Sequence[_LedgerRow]) -> List[str]:
-    findings: List[str] = []
+def _ledger_order_findings(rel: str, rows: Sequence[_LedgerRow]) -> list[str]:
+    findings: list[str] = []
     seen = set()
-    previous_version: Optional[Tuple[int, int]] = None
-    previous_date: Optional[str] = None
+    previous_version: tuple[int, int] | None = None
+    previous_date: str | None = None
     for row in rows:
         parsed_version = _parse_version(row.version)
         if row.version in seen:
@@ -316,9 +312,9 @@ def _ledger_order_findings(rel: str, rows: Sequence[_LedgerRow]) -> List[str]:
 def _version_order_findings(
     rel: str,
     row: _LedgerRow,
-    parsed_version: Tuple[int, int],
-    previous_version: Optional[Tuple[int, int]],
-) -> List[str]:
+    parsed_version: tuple[int, int],
+    previous_version: tuple[int, int] | None,
+) -> list[str]:
     if previous_version is None or parsed_version <= previous_version:
         return []
     return [
@@ -333,8 +329,8 @@ def _version_order_findings(
 def _date_order_findings(
     rel: str,
     row_date: str,
-    previous_date: Optional[str],
-) -> List[str]:
+    previous_date: str | None,
+) -> list[str]:
     if previous_date is None or row_date <= previous_date:
         return []
     return [
@@ -342,7 +338,7 @@ def _date_order_findings(
     ]
 
 
-def _parse_version(value: str) -> Tuple[int, int]:
+def _parse_version(value: str) -> tuple[int, int]:
     major, minor = value.split('.', 1)
     return int(major), int(minor)
 

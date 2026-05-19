@@ -7,35 +7,35 @@ Boundary: test-only helpers for monkeypatching modules that expose ``emit_line``
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
+from collections.abc import Callable
 
 import pytest
 
 from di_effect_tooling.cli.reporting.presentation import render_report_payload
 
 # ============================================================================
-# Public API
+# Test Data
 # ============================================================================
 
-EmitCall = Tuple[Tuple[object, ...], Dict[str, object]]
-IssueCheckCall = Tuple[str, object, Dict[str, object]]
+EmitCall = tuple[tuple[object, ...], dict[str, object]]
+IssueCheckCall = tuple[str, object, dict[str, object]]
 MessageSink = Callable[[str], None]
 MessageFileSink = Callable[..., None]
 
+# ============================================================================
+# Public API
+# ============================================================================
 
-def capture_message_sink() -> Tuple[List[str], MessageSink]:
+
+def capture_message_sink() -> tuple[list[str], MessageSink]:
     """Return a message list plus append sink for injected emit callbacks."""
-    messages: List[str] = []
+    messages: list[str] = []
     return messages, messages.append
 
 
-def capture_message_file_sink() -> Tuple[List[Tuple[object, object]], MessageFileSink]:
+def capture_message_file_sink() -> tuple[list[tuple[object, object]], MessageFileSink]:
     """Return emitted ``(message, file)`` pairs plus a matching sink."""
-    messages: List[Tuple[object, object]] = []
+    messages: list[tuple[object, object]] = []
 
     def _emit(message: object, *, file: object = None) -> None:
         messages.append((message, file))
@@ -48,9 +48,9 @@ def capture_emit_lines(
     target: object,
     *,
     attr: str = 'emit_line',
-) -> List[str]:
+) -> list[str]:
     """Capture messages emitted through one line-emitter attribute."""
-    messages: List[str] = []
+    messages: list[str] = []
     monkeypatch.setattr(
         target,
         attr,
@@ -64,9 +64,9 @@ def capture_emit_calls(
     target: object,
     *,
     attr: str = 'emit_line',
-) -> List[EmitCall]:
+) -> list[EmitCall]:
     """Capture full calls emitted through one output attribute."""
-    calls: List[EmitCall] = []
+    calls: list[EmitCall] = []
     monkeypatch.setattr(target, attr, lambda *values, **kwargs: calls.append((values, kwargs)))
     return calls
 
@@ -76,9 +76,9 @@ def capture_structured_reports(
     target: object,
     *,
     attr: str = 'emit_structured_report',
-) -> List[str]:
+) -> list[str]:
     """Capture rendered reports emitted through one structured report attribute."""
-    messages: List[str] = []
+    messages: list[str] = []
     monkeypatch.setattr(
         target,
         attr,
@@ -92,10 +92,10 @@ def capture_issue_check_calls(
     target: object,
     *,
     attr: str = 'emit_issue_check',
-    exit_code: Optional[int] = None,
-) -> List[IssueCheckCall]:
+    exit_code: int | None = None,
+) -> list[IssueCheckCall]:
     """Capture direct calls to the shared issue-check emitter."""
-    calls: List[IssueCheckCall] = []
+    calls: list[IssueCheckCall] = []
 
     def _emit(title: str, subject: object, **kwargs: object) -> int:
         calls.append((title, subject, kwargs))
@@ -112,8 +112,8 @@ def capture_check_skips(
     monkeypatch: pytest.MonkeyPatch,
     target: object,
     *,
-    messages: Optional[List[str]] = None,
-) -> List[str]:
+    messages: list[str] | None = None,
+) -> list[str]:
     """Capture standard ``emit_check_skip`` messages."""
     captured = messages if messages is not None else []
     monkeypatch.setattr(

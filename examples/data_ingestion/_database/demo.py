@@ -5,7 +5,6 @@
 # ============================================================================
 
 from typing import Any
-from typing import Dict
 
 from di_effect_adapters.cache.redis import create_redis_client
 from di_effect_adapters.database.backends.duckdb import create_duckdb_connection
@@ -46,7 +45,7 @@ from examples.data_ingestion._database.fakes import _FakeRedis
 # ============================================================================
 
 
-def build_connector_demo() -> Dict[str, Any]:
+def build_connector_demo() -> dict[str, Any]:
     """Build a connector payload using stubbed database and stream clients."""
     postgres = create_postgres_connection(
         POSTGRES_DSN,

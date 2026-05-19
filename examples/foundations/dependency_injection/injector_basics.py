@@ -18,7 +18,6 @@ Run: di-effect repo workflow examples --example examples.foundations.dependency_
 # ============================================================================
 
 from typing import Any
-from typing import Dict
 
 from di_effect_adapters.database.sql.builders.clauses import append_where_clause
 from di_effect_adapters.database.sql.builders.clauses import build_where_equal
@@ -50,7 +49,7 @@ class _UserRepository:
         """Store the injector-provided database service."""
         self.db = db
 
-    def find_by_id(self, user_id: int) -> Dict[str, Any]:
+    def find_by_id(self, user_id: int) -> dict[str, Any]:
         """Return user data loaded through the injected database."""
         sql = append_where_clause(
             build_select_sql('users', ['*']),

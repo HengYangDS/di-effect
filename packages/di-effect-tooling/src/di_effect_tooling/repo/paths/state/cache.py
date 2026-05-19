@@ -10,7 +10,6 @@ Boundary: Path resolution only; no filesystem mutation.
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
 
 from di_effect_tooling.repo.layout.dirnames import CACHE_DIRNAME
 from di_effect_tooling.repo.layout.dirnames import HYPOTHESIS_DIRNAME
@@ -72,7 +71,7 @@ def cache_file_path(
     *,
     var_dirname: str = VAR_DIRNAME,
     cache_dirname: str = CACHE_DIRNAME,
-    root: Optional[Path] = None,
+    root: Path | None = None,
 ) -> Path:
     """Return a cache file path (repo-relative by default)."""
     return var_file_path(

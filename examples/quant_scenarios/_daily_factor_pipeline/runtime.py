@@ -10,15 +10,13 @@ Boundary: Example-only; not part of library APIs.
 # ============================================================================
 
 import os
+from collections.abc import Mapping
+from collections.abc import Sequence
 from contextlib import suppress
+from datetime import UTC
 from datetime import datetime
 from datetime import timedelta
-from datetime import timezone
 from pathlib import Path
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_orchestration.platforms.xcom import safe_path_component
 from di_effect_stdlib.config.env import get_env
@@ -65,7 +63,7 @@ def _ensure_integration_env(keys: Sequence[str]) -> None:
         raise RuntimeError(f'Missing required env: {", ".join(missing)}')
 
 
-def _resolve_artifacts_dir(trade_date: str) -> Tuple[Path, bool]:
+def _resolve_artifacts_dir(trade_date: str) -> tuple[Path, bool]:
     """Resolve artifacts dir."""
     return resolve_e2e_artifacts_dir(trade_date, keep_default=False)
 
@@ -86,7 +84,7 @@ def _ts_for(trade_date: str, minutes: int) -> str:
 # Airflow Helpers
 
 
-def _resolve_airflow_trade_date(default: Optional[str] = None) -> str:
+def _resolve_airflow_trade_date(default: str | None = None) -> str:
     """Resolve airflow trade date."""
     override = get_env('DI_EFFECT_E2E_TRADE_DATE')
     if override:
@@ -97,7 +95,7 @@ def _resolve_airflow_trade_date(default: Optional[str] = None) -> str:
             return raw.strip()[:10]
     if default:
         return default
-    return _trade_date(datetime(2026, 1, 2, tzinfo=timezone.utc))
+    return _trade_date(datetime(2026, 1, 2, tzinfo=UTC))
 
 
 def _resolve_airflow_run_id(context: Mapping[str, object]) -> str:

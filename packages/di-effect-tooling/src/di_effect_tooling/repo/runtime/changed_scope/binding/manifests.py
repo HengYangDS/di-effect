@@ -11,10 +11,8 @@ Boundary: canonical governance-facts manifest binding only.
 # Imports
 # ============================================================================
 
+from collections.abc import MutableMapping
 from pathlib import Path
-from typing import MutableMapping
-from typing import Optional
-from typing import Union
 
 import di_effect_tooling.process.control_plane_env as control_plane_env
 
@@ -28,7 +26,7 @@ from .control import _clear_env_value
 
 def bind_governance_facts_manifest_env(
     env: MutableMapping[str, str],
-    manifest_path: Optional[Union[str, Path]],
+    manifest_path: str | Path | None,
 ) -> None:
     """Project one governance-facts manifest binding into an env mapping."""
     _bind_env_path(
@@ -40,7 +38,7 @@ def bind_governance_facts_manifest_env(
 
 def bind_active_skill_manifest_env(
     env: MutableMapping[str, str],
-    manifest_path: Optional[Union[str, Path]],
+    manifest_path: str | Path | None,
 ) -> None:
     """Project one active-skill manifest binding into an env mapping."""
     _bind_env_path(
@@ -50,11 +48,11 @@ def bind_active_skill_manifest_env(
     )
 
 
-def clear_governance_facts_manifest_env(env: MutableMapping[str, str]) -> Optional[str]:
+def clear_governance_facts_manifest_env(env: MutableMapping[str, str]) -> str | None:
     """Clear the governance-facts manifest binding and return the previous value."""
     return _clear_env_value(env, control_plane_env.GOVERNANCE_FACTS_MANIFEST_ENV)
 
 
-def clear_active_skill_manifest_env(env: MutableMapping[str, str]) -> Optional[str]:
+def clear_active_skill_manifest_env(env: MutableMapping[str, str]) -> str | None:
     """Clear the active-skill manifest binding and return the previous value."""
     return _clear_env_value(env, control_plane_env.ACTIVE_SKILL_MANIFEST_ENV)

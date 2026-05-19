@@ -10,15 +10,12 @@ Boundary: Example-only; not part of library APIs.
 # ============================================================================
 
 import random
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
+from datetime import UTC
 from datetime import datetime
 from datetime import timedelta
-from datetime import timezone
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
@@ -37,7 +34,7 @@ FAKER = optional('faker')
 # ============================================================================
 
 
-def _build_symbols() -> List[str]:
+def _build_symbols() -> list[str]:
     """Build symbols."""
     return [
         '600000.SH',
@@ -63,11 +60,11 @@ def _build_snapshot(
     symbols: Sequence[str],
     *,
     seed: int,
-) -> List[Row]:
+) -> list[Row]:
     """Build snapshot."""
     rng = random.Random(seed)
     fake = _build_faker(seed)
-    rows: List[Row] = []
+    rows: list[Row] = []
     for symbol in symbols:
         base_price = rng.uniform(8, 120)
         open_price = round(base_price, 3)
@@ -88,10 +85,10 @@ def _build_snapshot(
 
 
 def _apply_overwrites(
-    rows: List[Row],
+    rows: list[Row],
     *,
     seed: int,
-) -> List[Row]:
+) -> list[Row]:
     """Apply overwrites."""
     rng = random.Random(seed)
     updated = []
@@ -117,7 +114,7 @@ def _apply_overwrites(
     return updated
 
 
-def _row_signature(row: Mapping[str, object]) -> Tuple[object, ...]:
+def _row_signature(row: Mapping[str, object]) -> tuple[object, ...]:
     """Build row signature."""
     return (
         row.get('open'),
@@ -126,7 +123,7 @@ def _row_signature(row: Mapping[str, object]) -> Tuple[object, ...]:
     )
 
 
-def _snapshot_map(rows: Iterable[Row]) -> Dict[str, Row]:
+def _snapshot_map(rows: Iterable[Row]) -> dict[str, Row]:
     """Build snapshot map."""
     mapped = {}
     for row in rows:
@@ -140,11 +137,11 @@ def _build_cdc_events(
     current_rows: Iterable[Row],
     *,
     table: str,
-) -> List[Event]:
+) -> list[Event]:
     """Build cdc events."""
     prev_map = _snapshot_map(prev_rows)
     curr_map = _snapshot_map(current_rows)
-    events: List[Event] = []
+    events: list[Event] = []
     seq = 0
 
     for key in sorted(curr_map):
@@ -193,7 +190,7 @@ def _build_cdc_events(
 
 def _shift_ts(value: str, seconds: int) -> str:
     """Shift timestamp."""
-    shifted = datetime.strptime(value, '%Y-%m-%dT%H:%M:%S').replace(
-        tzinfo=timezone.utc
-    ) + timedelta(seconds=seconds)
+    shifted = datetime.strptime(value, '%Y-%m-%dT%H:%M:%S').replace(tzinfo=UTC) + timedelta(
+        seconds=seconds
+    )
     return shifted.strftime('%Y-%m-%dT%H:%M:%S')

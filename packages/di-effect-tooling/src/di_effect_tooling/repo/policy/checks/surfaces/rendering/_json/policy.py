@@ -11,8 +11,6 @@ Boundary: parse policy file with strict validation only.
 
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Dict
-from typing import Tuple
 
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_bool_fields
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_string_fields
@@ -20,6 +18,17 @@ from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_path_tuple
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_string_tuple_fields
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.runtime.shape import mapping_or_empty
+
+# ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    JSON_RENDERING_SCAN_ROOTS: tuple[str, ...]
+    JSON_RENDERING_SCAN_SUFFIXES: tuple[str, ...]
+    JSON_RENDERING_ALLOWED_PATHS: tuple[str, ...]
+    JSON_RENDERING_FORBIDDEN_KEYWORD: str
+    JSON_RENDERING_FORBIDDEN_BOOL: bool
 
 # ============================================================================
 # Types and Constants
@@ -36,19 +45,12 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'JSON_RENDERING_FORBIDDEN_BOOL',
 )
 
-if TYPE_CHECKING:
-    JSON_RENDERING_SCAN_ROOTS: Tuple[str, ...]
-    JSON_RENDERING_SCAN_SUFFIXES: Tuple[str, ...]
-    JSON_RENDERING_ALLOWED_PATHS: Tuple[str, ...]
-    JSON_RENDERING_FORBIDDEN_KEYWORD: str
-    JSON_RENDERING_FORBIDDEN_BOOL: bool
-
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _apply_payload(namespace: Dict[str, object], payload: Dict[str, object]) -> None:
+def _apply_payload(namespace: dict[str, object], payload: dict[str, object]) -> None:
     scan = mapping_or_empty(payload.get('scan'))
     rule = mapping_or_empty(payload.get('rule'))
     bind_path_tuple_fields(

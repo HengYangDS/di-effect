@@ -9,9 +9,8 @@ Boundary: Pure validation only; no normalization policy or domain graph assembly
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 from di_effect_core.exceptions.configuration.config import ConfigError
 
@@ -45,7 +44,7 @@ def validate_mapping_keys(
     allowed_keys: Sequence[str],
     *,
     context: str,
-    required_keys: Optional[Sequence[str]] = None,
+    required_keys: Sequence[str] | None = None,
 ) -> None:
     """Validate allowed and required mapping keys."""
     allowed = set(allowed_keys)

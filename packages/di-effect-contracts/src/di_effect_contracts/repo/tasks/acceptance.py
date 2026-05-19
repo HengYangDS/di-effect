@@ -6,17 +6,11 @@ Boundary: Pure task-contract normalization only; no IO, rendering, or CLI wiring
 """
 
 # ============================================================================
-# Imports
-# ============================================================================
-
-from typing import List
-
-# ============================================================================
 # Public API
 # ============================================================================
 
 
-def normalize_task_acceptance_rows(value: object) -> List[str]:
+def normalize_task_acceptance_rows(value: object) -> list[str]:
     """Normalize stored acceptance rows into unique ordered text entries."""
     if value is None:
         return []
@@ -26,7 +20,7 @@ def normalize_task_acceptance_rows(value: object) -> List[str]:
         candidates = [str(item) for item in value]
     else:
         return []
-    rows: List[str] = []
+    rows: list[str] = []
     seen = set()
     for item in candidates:
         token = str(item or '').strip()
@@ -37,7 +31,7 @@ def normalize_task_acceptance_rows(value: object) -> List[str]:
     return rows
 
 
-def parse_task_acceptance_input(value: object) -> List[str]:
+def parse_task_acceptance_input(value: object) -> list[str]:
     """Parse shorthand task acceptance input into unique ordered rows."""
     if value is None:
         return []
@@ -47,7 +41,7 @@ def parse_task_acceptance_input(value: object) -> List[str]:
         candidates = [str(item) for item in value]
     else:
         candidates = [str(value)]
-    rows: List[str] = []
+    rows: list[str] = []
     for item in candidates:
         for line in str(item).replace('\r', '\n').split('\n'):
             rows.extend(line.split(','))

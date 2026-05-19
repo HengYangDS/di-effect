@@ -9,9 +9,8 @@ Boundary: IDE template command execution only; launcher discovery lives in launc
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Mapping
-from typing import Optional
 
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.checked import require_command_ok
@@ -30,7 +29,7 @@ from di_effect_tooling.repo.task_worktree.post_create.environment import (
 def apply_ide_template(
     worktree_root: Path,
     *,
-    env: Optional[Mapping[str, str]] = None,
+    env: Mapping[str, str] | None = None,
 ) -> None:
     """Apply the tracked PyCharm template inside one task worktree."""
     command = build_required_command_plane_tool_command(

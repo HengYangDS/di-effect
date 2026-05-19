@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
 
 import pytest
 
@@ -159,7 +158,7 @@ def test_change_completeness_main_returns_zero_when_no_active_change_folders(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    captured: List[str] = []
+    captured: list[str] = []
     _patch_change_completeness_common(monkeypatch, tmp_path, captured, ())
 
     assert change_completeness_module.main([]) == 0
@@ -170,7 +169,7 @@ def test_change_completeness_main_returns_zero_when_all_audits_are_clean(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    captured: List[str] = []
+    captured: list[str] = []
     _patch_change_completeness_common(monkeypatch, tmp_path, captured, (_audit(), _audit()))
 
     assert change_completeness_module.main([]) == 0
@@ -181,7 +180,7 @@ def test_change_completeness_main_fails_when_active_and_archived_slug_overlap_ex
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    captured: List[str] = []
+    captured: list[str] = []
     _patch_change_completeness_common(monkeypatch, tmp_path, captured, (_audit(),))
     monkeypatch.setattr(
         change_completeness_module,
@@ -204,7 +203,7 @@ def test_change_completeness_main_warns_when_post_archive_closeout_is_pending(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    captured: List[str] = []
+    captured: list[str] = []
     _patch_change_completeness_common(monkeypatch, tmp_path, captured, ())
     monkeypatch.setattr(
         change_completeness_module,
@@ -235,7 +234,7 @@ def test_change_completeness_main_bounds_post_archive_pending_paths(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    captured: List[str] = []
+    captured: list[str] = []
     _patch_change_completeness_common(monkeypatch, tmp_path, captured, ())
     pending = tuple(f'openspec/changes/archive/demo/path-{index}.md' for index in range(23))
     monkeypatch.setattr(
@@ -257,7 +256,7 @@ def test_change_completeness_main_emits_warning_report_and_passes_when_only_advi
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    captured: List[str] = []
+    captured: list[str] = []
     _patch_change_completeness_common(
         monkeypatch,
         tmp_path,
@@ -289,7 +288,7 @@ def test_change_completeness_main_emits_warnings_and_fails_on_errors(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    captured: List[str] = []
+    captured: list[str] = []
     _patch_change_completeness_common(
         monkeypatch,
         tmp_path,
@@ -326,7 +325,7 @@ def test_change_completeness_main_fails_when_active_subject_is_reused_across_cha
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    captured: List[str] = []
+    captured: list[str] = []
     _patch_change_completeness_common(monkeypatch, tmp_path, captured, (_audit(), _audit()))
     monkeypatch.setattr(
         change_completeness_module,
@@ -364,7 +363,7 @@ def test_spec_deltas_main_returns_zero_when_no_changed_files(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    captured: List[str] = []
+    captured: list[str] = []
     _patch_spec_deltas_common(monkeypatch, tmp_path, captured, [])
 
     assert spec_deltas_module.main([]) == 0

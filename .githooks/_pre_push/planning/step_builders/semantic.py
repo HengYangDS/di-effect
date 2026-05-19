@@ -4,8 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import List
+from collections.abc import Callable
 
 from _hook.planning.steps import _build_hook_step
 from _hook.planning.steps import _HookStep
@@ -76,7 +75,7 @@ def _strict_semantic_steps(
     detail: str,
     commands: _PrePushSemanticCommands,
     host_safe: Callable[[str], bool],
-) -> List[_HookStep]:
+) -> list[_HookStep]:
     """Return strict-only semantic validation steps."""
     return [
         _build_hook_step(
@@ -137,7 +136,7 @@ def _core_pre_push_steps(
     details: _PrePushPlanDetails,
     commands: _PrePushSemanticCommands,
     host_safe: Callable[[str], bool],
-) -> List[_HookStep]:
+) -> list[_HookStep]:
     """Return the always-present pre-push semantic steps."""
     return [
         _collaboration_hardening_step(

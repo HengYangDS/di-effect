@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Tuple
 
 import di_effect_tooling.repo.openspec_changed.surface.reading as reading_module
 from di_effect_tooling.repo.openspec_change.metadata.capabilities import (
@@ -55,7 +54,7 @@ from tests._surface_governance import assert_modules_do_not_declare_export_noise
 def _change_aggregate(
     *,
     name: str,
-    findings: Tuple[OpenSpecChangeFinding, ...],
+    findings: tuple[OpenSpecChangeFinding, ...],
 ) -> OpenSpecChangeSurfaceAggregate:
     folder = Path('openspec') / 'changes' / name
     snapshot = OpenSpecChangeSnapshot(

@@ -4,11 +4,9 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from datetime import UTC
 from datetime import datetime
-from datetime import timezone
-from typing import Dict
-from typing import Mapping
-from typing import Tuple
 
 # ============================================================================
 # Private Helpers
@@ -17,13 +15,13 @@ from typing import Tuple
 
 def _parse_ts(value: str) -> datetime:
     """Parse ts."""
-    return datetime.strptime(value, '%Y-%m-%dT%H:%M:%S').replace(tzinfo=timezone.utc)
+    return datetime.strptime(value, '%Y-%m-%dT%H:%M:%S').replace(tzinfo=UTC)
 
 
-def _checkpoint_key(checkpoint: Mapping[str, object]) -> Tuple[datetime, int]:
+def _checkpoint_key(checkpoint: Mapping[str, object]) -> tuple[datetime, int]:
     """Build checkpoint key."""
     if not checkpoint:
-        return (datetime.min.replace(tzinfo=timezone.utc), 0)
+        return (datetime.min.replace(tzinfo=UTC), 0)
     ts = _parse_ts(str(checkpoint.get('last_source_ts')))
     seq = int(checkpoint.get('last_source_seq', 0))
     return ts, seq
@@ -34,7 +32,7 @@ def _checkpoint_consistency(
     stream_checkpoint: Mapping[str, object],
     bars_checkpoint: Mapping[str, object],
     fundamentals_checkpoint: Mapping[str, object],
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Build checkpoint consistency."""
     stream_key = _checkpoint_key(stream_checkpoint)
     bars_key = _checkpoint_key(bars_checkpoint)

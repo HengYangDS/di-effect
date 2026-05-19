@@ -10,9 +10,8 @@ Boundary: text inspection only; governed-path discovery and cache fingerprinting
 # ============================================================================
 
 import re
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
-from typing import List
 
 from di_effect_stdlib.io.text import read_lines
 
@@ -62,9 +61,9 @@ _NONCANONICAL_PATH_PATTERNS = (
 # ============================================================================
 
 
-def collect_issues(root: Path, paths: Iterable[Path]) -> List[str]:
+def collect_issues(root: Path, paths: Iterable[Path]) -> list[str]:
     """Return noncanonical OpenSpec artifact-path issues from governed text files."""
-    issues: List[str] = []
+    issues: list[str] = []
     for path in paths:
         try:
             lines = read_lines(path, encoding='utf-8')

@@ -5,9 +5,8 @@
 # ============================================================================
 
 import ast
+from collections.abc import Iterable
 from textwrap import dedent
-from typing import Iterable
-from typing import Set
 
 from di_effect_tooling.repo.python_ast.taint.assignment import SingleScopeAssignmentTrackingVisitor
 from di_effect_tooling.repo.python_ast.taint.dual_scope import DualScopeAssignmentTrackingVisitor
@@ -21,7 +20,7 @@ from di_effect_tooling.repo.python_ast.taint.targets import iter_with_optional_t
 # ============================================================================
 
 
-class _AssignmentProbeVisitor(SingleScopeAssignmentTrackingVisitor[Set[str]]):
+class _AssignmentProbeVisitor(SingleScopeAssignmentTrackingVisitor[set[str]]):
     """Track simple name taint through assignments and nested scopes."""
 
     def __init__(self) -> None:
@@ -47,7 +46,7 @@ class _AssignmentProbeVisitor(SingleScopeAssignmentTrackingVisitor[Set[str]]):
         self.generic_visit(node)
 
 
-class _LoopProbeVisitor(SingleScopeLoopAssignmentTrackingVisitor[Set[str]]):
+class _LoopProbeVisitor(SingleScopeLoopAssignmentTrackingVisitor[set[str]]):
     """Track simple name taint through loop iterables."""
 
     def __init__(self) -> None:
@@ -73,7 +72,7 @@ class _LoopProbeVisitor(SingleScopeLoopAssignmentTrackingVisitor[Set[str]]):
         self.generic_visit(node)
 
 
-class _DualScopeProbeVisitor(DualScopeAssignmentTrackingVisitor[Set[str], Set[str]]):
+class _DualScopeProbeVisitor(DualScopeAssignmentTrackingVisitor[set[str], set[str]]):
     """Track one tainted value scope plus one handle-binding scope."""
 
     def __init__(self) -> None:
@@ -140,7 +139,7 @@ def test_iter_target_names_collects_nested_tuple_and_list_targets() -> None:
 
 
 def test_inherited_scopes_copy_parent_and_discard_child_mutations() -> None:
-    scopes: InheritedScopes[Set[str]] = InheritedScopes({'root'}, copy_scope=set)
+    scopes: InheritedScopes[set[str]] = InheritedScopes({'root'}, copy_scope=set)
 
     scopes.push(mutate=lambda names: names.add('child'))
     scopes.current.add('leaf')

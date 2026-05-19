@@ -12,12 +12,8 @@ Boundary: local process execution and report assembly only; file writes and term
 import platform
 import subprocess
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_tooling.process.commands.discovery import resolve_local_openspec_command
 from di_effect_tooling.process.commands.discovery import resolve_npx_command
@@ -54,11 +50,11 @@ def collect_probe_report(
     *,
     continue_on_failure: bool,
     command_timeout_seconds: int,
-    env: Optional[Dict[str, str]] = None,
-) -> Dict[str, object]:
+    env: dict[str, str] | None = None,
+) -> dict[str, object]:
     """Execute the probe command matrix and return one JSON-ready payload."""
     environment = merge_process_env(env)
-    rows: List[Dict[str, object]] = []
+    rows: list[dict[str, object]] = []
 
     for row in probe_commands():
         label = str(row['label'])
@@ -106,7 +102,7 @@ def collect_probe_report(
     return _build_probe_report_payload(root=root, rows=rows)
 
 
-def probe_commands() -> List[Dict[str, object]]:
+def probe_commands() -> list[dict[str, object]]:
     """Return the OpenSpec toolchain probe command matrix."""
     spec_delta_command = build_required_command_plane_module_command(
         'di_effect_tooling.repo.openspec_spec.cli.checks.spec_deltas',
@@ -147,9 +143,9 @@ def probe_commands() -> List[Dict[str, object]]:
     ]
 
 
-def openspec_probe_command_candidates() -> List[List[str]]:
+def openspec_probe_command_candidates() -> list[list[str]]:
     """Return local-first OpenSpec probe command candidates."""
-    candidates: List[List[str]] = []
+    candidates: list[list[str]] = []
     local_openspec = resolve_local_openspec_command()
     if local_openspec is not None:
         candidates.append([*local_openspec, '--help'])
@@ -207,9 +203,9 @@ def infer_failure_category(*, exit_code: int, stdout: str, stderr: str) -> str:
     return 'command_failed'
 
 
-def build_step_remediation(*, label: str, category: str) -> List[str]:
+def build_step_remediation(*, label: str, category: str) -> list[str]:
     """Return recommended remediation commands for one failed step."""
-    suggestions: Dict[str, Dict[str, List[str]]] = {
+    suggestions: dict[str, dict[str, list[str]]] = {
         'openspec': {
             'tool_unavailable': [
                 'Install OpenSpec CLI: npm install -g @fission-ai/openspec',
@@ -255,9 +251,9 @@ def build_step_remediation(*, label: str, category: str) -> List[str]:
     return default_suggestion
 
 
-def build_next_actions(rows: List[Dict[str, object]]) -> List[str]:
+def build_next_actions(rows: list[dict[str, object]]) -> list[str]:
     """Collect unique remediation actions from failed rows."""
-    ordered: List[str] = []
+    ordered: list[str] = []
     for row in rows:
         if bool(row.get('ok', False)):
             continue
@@ -277,14 +273,14 @@ def build_next_actions(rows: List[Dict[str, object]]) -> List[str]:
 
 def run_probe_command(
     *,
-    row: Dict[str, object],
+    row: dict[str, object],
     cwd: Path,
-    env: Dict[str, str],
+    env: dict[str, str],
     command_timeout_seconds: int,
-) -> Tuple[Sequence[str], int, str, str]:
+) -> tuple[Sequence[str], int, str, str]:
     """Run one probe command with optional local-first fallbacks."""
     candidates_raw = row.get('command_candidates')
-    candidates: List[List[str]] = []
+    candidates: list[list[str]] = []
     if isinstance(candidates_raw, list):
         for item in candidates_raw:
             if isinstance(item, list):
@@ -295,7 +291,7 @@ def run_probe_command(
     if not candidates:
         return ([], TOOL_UNAVAILABLE_EXIT_CODE, '', 'Missing probe command definition.')
 
-    errors: List[str] = []
+    errors: list[str] = []
     for candidate in candidates:
         try:
             result = run_command(
@@ -336,8 +332,8 @@ def run_probe_command(
 def _build_probe_report_payload(
     *,
     root: Path,
-    rows: Sequence[Dict[str, object]],
-) -> Dict[str, object]:
+    rows: Sequence[dict[str, object]],
+) -> dict[str, object]:
     return build_report_payload(
         {'schema_version': REPORT_SCHEMA_VERSION},
         static_fields={
@@ -350,7 +346,7 @@ def _build_probe_report_payload(
     )
 
 
-def _build_probe_summary(rows: Sequence[Dict[str, object]]) -> Dict[str, object]:
+def _build_probe_summary(rows: Sequence[dict[str, object]]) -> dict[str, object]:
     required_failures = [row for row in rows if bool(row['required']) and not bool(row['ok'])]
     optional_failures = [row for row in rows if not bool(row['required']) and not bool(row['ok'])]
     return {
@@ -362,7 +358,7 @@ def _build_probe_summary(rows: Sequence[Dict[str, object]]) -> Dict[str, object]
     }
 
 
-def _build_probe_diagnostics(root: Path) -> Dict[str, object]:
+def _build_probe_diagnostics(root: Path) -> dict[str, object]:
     return {
         'repo_root': str(root),
         'python_executable': str(sys.executable),
@@ -371,10 +367,10 @@ def _build_probe_diagnostics(root: Path) -> Dict[str, object]:
     }
 
 
-def _safe_exit_codes(raw: object, *, default: List[int]) -> List[int]:
+def _safe_exit_codes(raw: object, *, default: list[int]) -> list[int]:
     if not isinstance(raw, list):
         return list(default)
-    parsed: List[int] = []
+    parsed: list[int] = []
     for item in raw:
         try:
             parsed.append(int_value(item, default=0))

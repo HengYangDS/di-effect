@@ -10,11 +10,9 @@ Boundary: repo-runtime detection only; changed-file/governance-fact manifest own
 # ============================================================================
 
 import os
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 import di_effect_tooling.process.control_plane_authority as control_plane_authority
 import di_effect_tooling.process.control_plane_env as control_plane_env
@@ -33,7 +31,7 @@ from di_effect_tooling.process.changed_scope import (
 
 def control_plane_manifest_requested(
     *,
-    env: Optional[Mapping[str, str]] = None,
+    env: Mapping[str, str] | None = None,
     names: Sequence[str] = control_plane_env_groups.CONTROL_PLANE_MANIFEST_ENV_NAMES,
 ) -> bool:
     """Return whether any tracked control-plane manifest binding is present."""
@@ -44,9 +42,9 @@ def control_plane_manifest_requested(
 def resolve_active_skill_manifest_path(
     root: Path,
     *,
-    env: Optional[Mapping[str, str]] = None,
+    env: Mapping[str, str] | None = None,
     require_file: bool = False,
-) -> Optional[Path]:
+) -> Path | None:
     """Resolve the optional active-skill manifest path."""
     return _resolve_manifest_value_path(
         root,
@@ -58,8 +56,8 @@ def resolve_active_skill_manifest_path(
 def load_changed_scope_paths(
     root: Path,
     *,
-    env: Optional[Mapping[str, str]] = None,
-) -> Optional[Tuple[str, ...]]:
+    env: Mapping[str, str] | None = None,
+) -> tuple[str, ...] | None:
     """Load normalized changed-scope paths through the repo-runtime owner boundary."""
     return load_process_changed_scope_paths(root, env=env)
 
@@ -67,8 +65,8 @@ def load_changed_scope_paths(
 def load_frontloaded_changed_scope_paths(
     root: Path,
     *,
-    env: Optional[Mapping[str, str]] = None,
-) -> Tuple[str, ...]:
+    env: Mapping[str, str] | None = None,
+) -> tuple[str, ...]:
     """Load one changed scope only when governance-facts authority is already bound."""
     env_mapping = os.environ if env is None else env
     if not control_plane_authority.governance_facts_authority_required(env_mapping):
@@ -82,9 +80,9 @@ def load_frontloaded_changed_scope_paths(
 def resolve_governance_facts_manifest_path(
     root: Path,
     *,
-    env: Optional[Mapping[str, str]] = None,
+    env: Mapping[str, str] | None = None,
     require_file: bool = False,
-) -> Optional[Path]:
+) -> Path | None:
     """Resolve the optional governance-facts manifest path through the repo-runtime boundary."""
     return resolve_process_governance_facts_manifest_path(
         root,
@@ -111,7 +109,7 @@ def _resolve_manifest_value_path(
     *,
     raw: str,
     require_file: bool,
-) -> Optional[Path]:
+) -> Path | None:
     if not raw:
         return None
     candidate = Path(raw)

@@ -4,9 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import List
-from typing import Tuple
+from collections.abc import Callable
 
 from _hook.planning.steps import _build_hook_step
 from _hook.planning.steps import _HookStep
@@ -24,7 +22,7 @@ def _build_template_step(
     step_id: str,
     label: str,
     tool_id: str,
-    command_args: Tuple[str, ...],
+    command_args: tuple[str, ...],
     enabled: bool,
     detail: str,
     host_safe: Callable[[str], bool],
@@ -55,7 +53,7 @@ def _template_steps(
     enabled: bool,
     detail: str,
     host_safe: Callable[[str], bool],
-) -> List[_HookStep]:
+) -> list[_HookStep]:
     """Return hosted CI template validation steps."""
     return [
         _build_template_step(

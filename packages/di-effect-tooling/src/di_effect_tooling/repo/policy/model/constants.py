@@ -10,8 +10,6 @@ Boundary: constant definitions only; no runtime branching or process control.
 # ============================================================================
 
 from typing import TYPE_CHECKING
-from typing import List
-from typing import Set
 
 import di_effect_tooling.lint.text_suffixes as lint_text_suffixes
 from di_effect_tooling.repo.section_governance.policy.loading import (
@@ -99,13 +97,13 @@ if TYPE_CHECKING:
     SECTION_GOVERNANCE_STAGE_WARN: str
     SECTION_GOVERNANCE_STAGE_CHANGED: str
     SECTION_GOVERNANCE_STAGE_FULL: str
-    SECTION_GOVERNANCE_STAGES: Set[str]
-    POLICY_MODES: Set[str]
+    SECTION_GOVERNANCE_STAGES: set[str]
+    POLICY_MODES: set[str]
     POLICY_CHANGES_MD_ENV: str
     MAX_INLINE_TARGETS: int
     MAX_INLINE_TARGETS_LEN: int
-    CLI_TOOLING_PATHS: Set[str]
-    FAST_POLICY_MODES: Set[str]
+    CLI_TOOLING_PATHS: set[str]
+    FAST_POLICY_MODES: set[str]
 
 # ============================================================================
 # Types and Constants
@@ -295,10 +293,9 @@ POLICY_CHANGES_MD_ENV = 'DI_EFFECT_POLICY_CHANGES_MD'
 MAX_INLINE_TARGETS = 500
 MAX_INLINE_TARGETS_LEN = 6000
 CLI_TOOLING_PATHS = {'packages/di-effect-tooling/src/di_effect_tooling/cli/metadata/inventory'}
-TEXT_SUFFIXES: Set[str] = lint_text_suffixes.TEXT_SUFFIXES
+TEXT_SUFFIXES: set[str] = lint_text_suffixes.TEXT_SUFFIXES
 # Safe cache-backed overrides apply to full scans too; they do not alter scan scope.
 FAST_POLICY_MODES = {POLICY_MODE_FAST, POLICY_MODE_LOCAL, POLICY_MODE_FULL}
-
 _PUBLIC_CONSTANT_NAMES = (
     'POLICY_MODE_ENV',
     'POLICY_DOCS_CHANGED_ENV',
@@ -387,6 +384,10 @@ _PUBLIC_CONSTANT_NAMES = (
     'FAST_POLICY_MODES',
 )
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
 
 def __getattr__(name: str) -> object:
     """Return lazily exposed policy model constants."""
@@ -396,6 +397,6 @@ def __getattr__(name: str) -> object:
     return globals()[name]
 
 
-def __dir__() -> List[str]:
+def __dir__() -> list[str]:
     """Return module attributes including lazily exposed constants."""
     return sorted(set(globals()) | set(_PUBLIC_CONSTANT_NAMES))

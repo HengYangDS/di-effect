@@ -6,15 +6,11 @@
 
 import re
 import shlex
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Iterator
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Iterable
-from typing import Iterator
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
 from typing import cast
 
 from di_effect_tooling.repo.runtime.command_plane_registry.resolution.argv import (
@@ -120,7 +116,7 @@ def _normalize_residue_token(token: str) -> str:
     return surface_module_source_path(cleaned) or cleaned
 
 
-def _normalized_residue_parts(token: str, *, prefix: str = '') -> Tuple[str, str, Tuple[str, ...]]:
+def _normalized_residue_parts(token: str, *, prefix: str = '') -> tuple[str, str, tuple[str, ...]]:
     normalized = _normalize_residue_token(token)
     if not (
         normalized.endswith(_REPO_PYTHON_SOURCE_SUFFIX)
@@ -135,7 +131,7 @@ def _normalized_residue_parts(token: str, *, prefix: str = '') -> Tuple[str, str
     return normalized, module_path, _split_nonempty(module_path, separator='/')
 
 
-def _residue_path_candidates(token: str) -> Tuple[str, ...]:
+def _residue_path_candidates(token: str) -> tuple[str, ...]:
     normalized, module_path, _parts = _normalized_residue_parts(token)
     return _entrypoint_path_candidates(module_path, current=normalized) if normalized else ()
 
@@ -152,8 +148,8 @@ def _residue_path_to_module_token(token: str) -> str:
 def _resolve_command_plane_source_alias(
     token: str,
     *,
-    known_paths: Optional[Set[str]] = None,
-    root: Optional[Path] = None,
+    known_paths: set[str] | None = None,
+    root: Path | None = None,
 ) -> str:
     for spec in (
         resolve_command_plane_command_spec_for_tool(token),
@@ -173,7 +169,7 @@ def _resolve_command_plane_source_alias(
 
 
 def _resolve_command_plane_source_spec(
-    spec: object, *, known_paths: Optional[Set[str]] = None, root: Optional[Path] = None
+    spec: object, *, known_paths: set[str] | None = None, root: Path | None = None
 ) -> str:
     modules = getattr(spec, 'bound_modules', None)
     if modules is None:
@@ -220,7 +216,7 @@ def _resolve_command_plane_spec_for_dotted_token(token: str) -> object:
 
 
 def _resolve_projected_surface_path(
-    canonical_path: str, *, known_paths: Optional[Set[str]] = None, root: Optional[Path] = None
+    canonical_path: str, *, known_paths: set[str] | None = None, root: Path | None = None
 ) -> str:
     cleaned = canonical_surface_source_path(canonical_path)
     if not cleaned:
@@ -235,8 +231,8 @@ def _resolve_projected_surface_path(
 def _first_allowed_path(
     paths: Iterable[str],
     *,
-    known_paths: Optional[Set[str]] = None,
-    root: Optional[Path] = None,
+    known_paths: set[str] | None = None,
+    root: Path | None = None,
 ) -> str:
     return next(
         (path for path in paths if path and _path_allowed(path, known_paths, root=root)),
@@ -247,8 +243,8 @@ def _first_allowed_path(
 def _first_repo_source_path(
     paths: Iterable[str],
     *,
-    known_paths: Optional[Set[str]] = None,
-    root: Optional[Path] = None,
+    known_paths: set[str] | None = None,
+    root: Path | None = None,
 ) -> str:
     return next(
         (
@@ -264,23 +260,23 @@ def _is_repo_python_source_path(path: str) -> bool:
     return path.endswith(_REPO_PYTHON_SOURCE_SUFFIX) and path.startswith(_REPO_PATH_PREFIXES)
 
 
-def _split_nonempty(value: str, *, separator: str) -> Tuple[str, ...]:
+def _split_nonempty(value: str, *, separator: str) -> tuple[str, ...]:
     return tuple(part for part in value.split(separator) if part)
 
 
-def _unique_strings(values: Iterable[str]) -> Tuple[str, ...]:
+def _unique_strings(values: Iterable[str]) -> tuple[str, ...]:
     return tuple(dict.fromkeys(value for value in values if value))
 
 
-def _entrypoint_path_candidates(base_path: str, *, current: str = '') -> Tuple[str, ...]:
+def _entrypoint_path_candidates(base_path: str, *, current: str = '') -> tuple[str, ...]:
     return _unique_strings((current, *(base_path + suffix for suffix in _ENTRYPOINT_PATH_SUFFIXES)))
 
 
 def _path_allowed(
     path: str,
-    known_paths: Optional[Set[str]],
+    known_paths: set[str] | None,
     *,
-    root: Optional[Path] = None,
+    root: Path | None = None,
 ) -> bool:
     return (
         known_paths is None or path in known_paths or (root is not None and (root / path).is_file())
@@ -290,10 +286,10 @@ def _path_allowed(
 def _extract_repo_refs(
     value: str,
     *,
-    known_paths: Optional[Set[str]],
-    root: Optional[Path],
+    known_paths: set[str] | None,
+    root: Path | None,
     resolver: object,
-) -> Set[str]:
+) -> set[str]:
     text = _clean_token(value)
     if not text:
         return set()
@@ -323,7 +319,7 @@ def _normalize_command_token(token: str, *, index: int, root_prefix: str) -> str
     return 'python' if index == 0 and Path(cleaned).name.lower().startswith('python') else cleaned
 
 
-def _split_shell_like_command(command: str) -> List[str]:
+def _split_shell_like_command(command: str) -> list[str]:
     text = _clean_token(command)
     if not text:
         return []
@@ -373,7 +369,7 @@ def _iter_command_candidates(text: str) -> Iterator[str]:
             yield match.group(0)
 
 
-def _public_env_spec_from_command(command: Sequence[str]) -> Tuple[str, str]:
+def _public_env_spec_from_command(command: Sequence[str]) -> tuple[str, str]:
     prefix = command_plane_path_from_argv(command)
     if len(prefix) < _PYTHON_DIRECT_COMMAND_MIN_LEN or prefix[0] != 'env':
         return ('', '')
@@ -392,7 +388,7 @@ def _package_module_token(token: str) -> str:
     )
 
 
-def _package_module_residue_path_candidates(token: str) -> Tuple[str, ...]:
+def _package_module_residue_path_candidates(token: str) -> tuple[str, ...]:
     source_path = surface_module_source_path(token)
     return (source_path,) if source_path else ()
 
@@ -400,8 +396,8 @@ def _package_module_residue_path_candidates(token: str) -> Tuple[str, ...]:
 def _resolve_residue_package_source_alias(
     token: str,
     *,
-    known_paths: Optional[Set[str]] = None,
-    root: Optional[Path] = None,
+    known_paths: set[str] | None = None,
+    root: Path | None = None,
 ) -> str:
     del token, known_paths, root
     return ''

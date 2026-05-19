@@ -9,9 +9,9 @@ Boundary: pure payload projection; checkpoint construction stays in the checkpoi
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Mapping
+from collections.abc import Sequence
+from typing import cast
 
 from di_effect_tooling.repo.autonomy.longrun.checkpoint import LONGRUN_CAPSULE_SCHEMA_VERSION
 from di_effect_tooling.repo.autonomy.longrun.checkpoint import LONGRUN_NEXT_ACTION_SCHEMA_VERSION
@@ -129,7 +129,7 @@ def longrun_context_capsule(payload: Mapping[str, object]) -> Mapping[str, objec
     }
 
 
-def longrun_status_summary_lines(payload: Mapping[str, object]) -> Tuple[str, ...]:
+def longrun_status_summary_lines(payload: Mapping[str, object]) -> tuple[str, ...]:
     """Return compact human-readable status lines."""
     status = longrun_status_payload(payload)
     return (
@@ -148,7 +148,7 @@ def longrun_status_summary_lines(payload: Mapping[str, object]) -> Tuple[str, ..
     )
 
 
-def longrun_next_action_summary_lines(payload: Mapping[str, object]) -> Tuple[str, ...]:
+def longrun_next_action_summary_lines(payload: Mapping[str, object]) -> tuple[str, ...]:
     """Return compact human-readable next-action card lines."""
     card = longrun_next_action_card(payload)
     return (
@@ -165,7 +165,7 @@ def longrun_next_action_summary_lines(payload: Mapping[str, object]) -> Tuple[st
     )
 
 
-def longrun_capsule_summary_lines(payload: Mapping[str, object]) -> Tuple[str, ...]:
+def longrun_capsule_summary_lines(payload: Mapping[str, object]) -> tuple[str, ...]:
     """Return compact human-readable capsule lines."""
     capsule = longrun_context_capsule(payload)
     checkpoint = _mapping(capsule.get('checkpoint'))
@@ -212,7 +212,7 @@ def _summary_tokens(value: object) -> str:
 
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, Mapping):
-        return value
+        return cast(Mapping[str, object], value)
     return {}
 
 

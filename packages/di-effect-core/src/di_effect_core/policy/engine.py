@@ -9,9 +9,7 @@ Boundary: No IO or persistence.
 # Imports
 # ============================================================================
 
-from typing import Iterable
-from typing import Optional
-from typing import Tuple
+from collections.abc import Iterable
 
 from di_effect_core.diagnostics.validation import ValidationIssue
 from di_effect_core.policy.context import PolicyContext
@@ -28,7 +26,7 @@ class PolicyEngine:
 
     __slots__ = ('_rules',)
 
-    def __init__(self, rules: Optional[Iterable[PolicyRule]] = None) -> None:
+    def __init__(self, rules: Iterable[PolicyRule] | None = None) -> None:
         """Initialize the policy engine."""
         self._rules: StrategyRegistry[PolicyRule] = StrategyRegistry()
         if rules:
@@ -47,11 +45,11 @@ class PolicyEngine:
         """Remove all policy rules."""
         self._rules.clear()
 
-    def snapshot(self) -> Tuple[PolicyRule, ...]:
+    def snapshot(self) -> tuple[PolicyRule, ...]:
         """Return a stable snapshot of policy rules in execution order."""
         return tuple(self._rules.snapshot())
 
-    def evaluate(self, context: PolicyContext) -> Tuple[ValidationIssue, ...]:
+    def evaluate(self, context: PolicyContext) -> tuple[ValidationIssue, ...]:
         """Evaluate all rules for the given context."""
         issues = []
         for rule in self._rules:

@@ -5,10 +5,8 @@
 # ============================================================================
 
 import subprocess
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 import _hook.runtime.shadow as hook_shadow_module
 from _hook.repo.surfaces.command_plane import _build_public_tool_command
@@ -24,7 +22,7 @@ from _pre_commit.runtime.step_runners.pre_commit.model import _PreCommitRunSpec
 def _docker_pre_commit_shadow_root(
     repo_root: Path,
     *,
-    shadow_root: Optional[str],
+    shadow_root: str | None,
     runtime: _PreCommitCommandRuntime,
 ) -> str:
     """Return the effective docker shadow root for one pre-commit run."""
@@ -41,7 +39,7 @@ def _build_docker_pre_commit_command(
     docker_config_arg: str,
     file_args: Sequence[str],
     use_scoped_runner: bool,
-) -> List[str]:
+) -> list[str]:
     """Return the docker-side pre-commit command."""
     if use_scoped_runner:
         return _build_public_tool_command(
@@ -65,7 +63,7 @@ def _build_docker_pre_commit_command(
 def _run_docker_pre_commit_result(
     repo_root: Path,
     *,
-    shadow_root: Optional[str],
+    shadow_root: str | None,
     reuse_shadow_root: bool,
     run_spec: _PreCommitRunSpec,
     runtime: _PreCommitCommandRuntime,

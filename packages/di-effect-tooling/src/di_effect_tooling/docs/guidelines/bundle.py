@@ -8,9 +8,7 @@
 
 import re
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
+from collections.abc import Sequence
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -79,9 +77,9 @@ OUTPUT_PATH_OPTION = typer.Option(
 def run(
     ctx: typer.Context,
     check: bool = CHECK_OPTION,
-    output_path: Optional[str] = OUTPUT_PATH_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    output_path: str | None = OUTPUT_PATH_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Generate or validate the bundled guidelines markdown."""
@@ -104,7 +102,7 @@ def _resolve_output_path(raw: object) -> Path:
     return DEFAULT_OUTPUT_PATH
 
 
-def _validate_sources(paths: Sequence[Path]) -> Optional[int]:
+def _validate_sources(paths: Sequence[Path]) -> int | None:
     missing = [path for path in paths if not path.exists()]
     if not missing:
         return None
@@ -114,7 +112,7 @@ def _validate_sources(paths: Sequence[Path]) -> Optional[int]:
 
 
 def _shift_headings(text: str, shift: int = 1) -> str:
-    lines: List[str] = []
+    lines: list[str] = []
     in_fence = False
     for line in text.splitlines():
         current = line

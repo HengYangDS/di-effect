@@ -4,10 +4,8 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
-from typing import Optional
-from typing import Union
 
 from di_effect_tooling.repo.runtime.artifacts.loading import resolve_artifact_output_path
 
@@ -17,13 +15,13 @@ from di_effect_tooling.repo.runtime.artifacts.loading import resolve_artifact_ou
 
 
 def _write_artifact_payload(
-    artifact_dir: Optional[Path],
-    filename: Union[str, Path],
+    artifact_dir: Path | None,
+    filename: str | Path,
     payload: object,
     *,
     writer: Callable[..., None],
     **kwargs: object,
-) -> Optional[Path]:
+) -> Path | None:
     if artifact_dir is None:
         return None
     target = artifact_dir / Path(filename)
@@ -32,7 +30,7 @@ def _write_artifact_payload(
 
 
 def _write_path_payload(
-    path: Union[str, Path],
+    path: str | Path,
     payload: object,
     *,
     writer: Callable[..., None],
@@ -45,7 +43,7 @@ def _write_path_payload(
 
 def _write_output_payload(
     root: Path,
-    output_path: Union[str, Path],
+    output_path: str | Path,
     payload: object,
     *,
     writer: Callable[..., None],

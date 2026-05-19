@@ -10,10 +10,6 @@ Boundary: Uses git_run(); no policy logic.
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_cli.control_plane.git.run import git_run
 from di_effect_cli.control_plane.io.files import normalize_file_entry
@@ -32,17 +28,17 @@ _MIN_DIFF_PARTS = 3
 
 
 def git_diff_numstat(
-    paths: List[str],
+    paths: list[str],
     *,
-    cwd: Optional[object] = None,
-) -> Dict[str, Tuple[Optional[int], Optional[int]]]:
+    cwd: object | None = None,
+) -> dict[str, tuple[int | None, int | None]]:
     """Return added/deleted line counts for paths from git diff --numstat."""
     if not paths:
         return {}
     result = git_run(['diff', '--numstat', '--', *paths], cwd=cwd)
     if result is None or not command_ok(result):
         return {}
-    stats: Dict[str, Tuple[Optional[int], Optional[int]]] = {}
+    stats: dict[str, tuple[int | None, int | None]] = {}
     for line in command_stdout(result).splitlines():
         parts = line.split('\t', 2)
         if len(parts) < _MIN_DIFF_PARTS:

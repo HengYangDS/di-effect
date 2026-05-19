@@ -10,12 +10,9 @@ Boundary: Stream writes only; no validation logic or filesystem access.
 # ============================================================================
 
 import sys
+from collections.abc import Sequence
 from typing import Any
-from typing import List
-from typing import Optional
-from typing import Sequence
 from typing import TextIO
-from typing import Tuple
 
 import di_effect_tooling.cli.reporting.checks.rendering as check_rendering
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -31,9 +28,9 @@ from di_effect_tooling.cli.reporting.presentation import section_payload
 def emit_check_failure_report(
     title: str,
     *,
-    rows: Sequence[Tuple[str, Any]] = (),
+    rows: Sequence[tuple[str, Any]] = (),
     issues: Sequence[str] = (),
-    hint: Optional[str] = None,
+    hint: str | None = None,
     issue_title: str = 'Issues',
 ) -> None:
     """Emit one standard failure report for a check script."""
@@ -64,7 +61,7 @@ def emit_structured_check_report(
     *,
     level: str,
     report_type: str,
-    report_title: Optional[str] = None,
+    report_title: str | None = None,
 ) -> None:
     """Emit one structured check report from pre-built sections."""
     materialized_sections = list(sections)
@@ -83,8 +80,8 @@ def emit_structured_check_outcome(
     failed: bool,
     sections: Sequence[dict],
     report_type: str,
-    success_detail: Optional[str] = None,
-    failure_title: Optional[str] = None,
+    success_detail: str | None = None,
+    failure_title: str | None = None,
 ) -> int:
     """Emit a structured failure or standard success and return its command exit code."""
     if failed:
@@ -99,7 +96,7 @@ def emit_structured_check_outcome(
     return 0
 
 
-def emit_check_usage(title: str, *, usage: str, description: Optional[str] = None) -> None:
+def emit_check_usage(title: str, *, usage: str, description: str | None = None) -> None:
     """Emit one structured usage/help report for a check script."""
     sections = _check_usage_sections(usage=usage, description=description)
     emit_report(
@@ -110,7 +107,7 @@ def emit_check_usage(title: str, *, usage: str, description: Optional[str] = Non
     )
 
 
-def emit_check_error(title: str, *, reason: str, file: Optional[TextIO] = None) -> None:
+def emit_check_error(title: str, *, reason: str, file: TextIO | None = None) -> None:
     """Emit one compact fatal error line for a check script."""
     message = check_rendering.render_check_error(title, reason=reason)
     try:
@@ -131,7 +128,7 @@ def emit_check_skip(title: str, *, reason: str) -> None:
     emit_line(check_rendering.render_check_skip(title, reason=reason))
 
 
-def emit_check_success(title: str, *, detail: Optional[str] = None) -> None:
+def emit_check_success(title: str, *, detail: str | None = None) -> None:
     """Emit one compact success line for a check script."""
     emit_line(check_rendering.render_check_success(title, detail=detail))
 
@@ -143,12 +140,12 @@ def emit_check_success(title: str, *, detail: Optional[str] = None) -> None:
 
 def _check_failure_sections(
     *,
-    rows: Sequence[Tuple[str, Any]] = (),
+    rows: Sequence[tuple[str, Any]] = (),
     issues: Sequence[str] = (),
-    hint: Optional[str] = None,
+    hint: str | None = None,
     issue_title: str = 'Issues',
-) -> List[dict]:
-    summary_rows: List[Tuple[str, Any]] = [('Status', 'failed')]
+) -> list[dict]:
+    summary_rows: list[tuple[str, Any]] = [('Status', 'failed')]
     summary_rows.extend(rows)
     summary_rows.append(('Issues', len(issues)))
     sections = [section_payload('Summary', rows=summary_rows)]
@@ -159,7 +156,7 @@ def _check_failure_sections(
     return sections
 
 
-def _check_usage_sections(*, usage: str, description: Optional[str] = None) -> List[dict]:
+def _check_usage_sections(*, usage: str, description: str | None = None) -> list[dict]:
     sections = [section_payload('Usage', body=[usage])]
     if description:
         sections.append(section_payload('Purpose', body=[description]))

@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-
 from di_effect_core.graph.lineage import LineageGraph
 from di_effect_data.artifacts.snapshots.data_map import build_data_map_snapshot
 from di_effect_governance.catalog.assets import DataAssetRef
@@ -27,7 +25,7 @@ from examples.advanced_production._feature_store.workflow.steps import publish_o
 # ============================================================================
 
 
-def _build_stage5_feature_store_payload() -> Dict[str, object]:
+def _build_stage5_feature_store_payload() -> dict[str, object]:
     """Build stage5 feature store payload."""
     spec = build_stage5_feature_store_spec()
     training_rows = sample_training_rows()
@@ -72,7 +70,7 @@ def _build_stage5_feature_store_payload() -> Dict[str, object]:
     }
 
 
-def _build_stage5_feature_store_payload_summary() -> Dict[str, object]:
+def _build_stage5_feature_store_payload_summary() -> dict[str, object]:
     """Build stage5 feature store payload summary."""
     payload = _build_stage5_feature_store_payload()
     payload['stage'] = 'stage5'

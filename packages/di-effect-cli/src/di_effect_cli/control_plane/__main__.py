@@ -11,10 +11,9 @@ Boundary: CLI composition only; delegates command wiring and execution elsewhere
 
 import os
 import sys
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
 
 from di_effect_cli.control_plane.io.paths import get_paths
 from di_effect_cli.control_plane.wiring.commit import register_commit_commands
@@ -83,9 +82,9 @@ def build_app() -> object:
     @app.callback()
     def _callback(
         ctx: typer.Context,
-        agent: Optional[str] = agent_option,
-        config_path: Optional[str] = CONFIG_OPTION,
-        config_section: Optional[str] = CONFIG_SECTION_OPTION,
+        agent: str | None = agent_option,
+        config_path: str | None = CONFIG_OPTION,
+        config_section: str | None = CONFIG_SECTION_OPTION,
         log_json: bool = LOG_JSON_OPTION,
     ) -> None:
         _route_callback_current_checkout()
@@ -149,7 +148,7 @@ def _run_current_checkout_module(repo_root: Path) -> int:
     return command_exit_code(run_command(command, env=env, cwd=Path.cwd()))
 
 
-def _route_current_checkout(repo_root: Path, module_root: Path) -> Optional[int]:
+def _route_current_checkout(repo_root: Path, module_root: Path) -> int | None:
     """Route execution to the current checkout when the module came from elsewhere."""
     if repo_root == module_root:
         return None
@@ -185,7 +184,7 @@ def _callback_invocation_tokens(ctx: typer.Context) -> Sequence[str]:
 
 
 def _bootstrap_current_checkout_governance(
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
 ) -> None:
     """Front-load working-tree governance facts for real control-plane commands."""
     if not _should_bootstrap_current_checkout_governance(argv):
@@ -205,7 +204,7 @@ def _bootstrap_current_checkout_governance(
 
 
 def _bootstrap_current_checkout_repo_local_mcp(
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
 ) -> None:
     """Converge repo-local MCP configs for real control-plane commands."""
     if not _should_bootstrap_current_checkout_governance(argv):
@@ -233,9 +232,9 @@ def _bootstrap_current_checkout_repo_local_mcp(
 
 
 def _should_bootstrap_current_checkout_governance(
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
-    env: Optional[Mapping[str, str]] = None,
+    env: Mapping[str, str] | None = None,
 ) -> bool:
     """Return whether this invocation should front-load checkout governance facts."""
     args = tuple(

@@ -11,9 +11,6 @@ Boundary: Reads local registry content only.
 
 import re
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
@@ -48,13 +45,13 @@ app = typer.Typer(help='di-effect runbook MCP server.', add_completion=False)
 @app.callback(invoke_without_command=True)
 def run(
     ctx: typer.Context,
-    root: Optional[str] = typer.Option(
+    root: str | None = typer.Option(
         None,
         '--root',
         help='Repo root (default: auto-detected).',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> None:
     """Run the MCP server."""
@@ -78,13 +75,13 @@ def run(
 
 
 @mcp.tool(name='runbook_search')
-def runbook_search(query: str, limit: int = 10) -> Dict[str, object]:
+def runbook_search(query: str, limit: int = 10) -> dict[str, object]:
     """Search the runbook registry for matching commands."""
     blocked = _server_checkout_drift_block('runbook_search')
     if blocked is not None:
         return blocked
     rows = load_runbook_cli_inventory(REPO_PATHS.runbook_registry)
-    scored: List[Dict[str, object]] = []
+    scored: list[dict[str, object]] = []
     for row in rows:
         payload = _normalize_row(row)
         score = _match_score(
@@ -108,7 +105,7 @@ def runbook_search(query: str, limit: int = 10) -> Dict[str, object]:
             }
         )
     scored.sort(key=lambda item: int(item.get('score', 0)), reverse=True)
-    result: Dict[str, object] = {'query': query, 'limit': limit, 'results': scored[: max(1, limit)]}
+    result: dict[str, object] = {'query': query, 'limit': limit, 'results': scored[: max(1, limit)]}
     _record_tool_invocation(
         'runbook_search',
         ok=True,
@@ -118,7 +115,7 @@ def runbook_search(query: str, limit: int = 10) -> Dict[str, object]:
 
 
 @mcp.tool(name='runbook_get')
-def runbook_get(command: str) -> Dict[str, object]:
+def runbook_get(command: str) -> dict[str, object]:
     """Get a specific command entry from the runbook registry."""
     blocked = _server_checkout_drift_block('runbook_get')
     if blocked is not None:
@@ -127,10 +124,10 @@ def runbook_get(command: str) -> Dict[str, object]:
     for row in rows:
         payload = _normalize_row(row)
         if payload['command'] == command:
-            found_result: Dict[str, object] = {'ok': True, **payload}
+            found_result: dict[str, object] = {'ok': True, **payload}
             _record_tool_invocation('runbook_get', ok=True, payload={'command': command})
             return found_result
-    missing_result: Dict[str, object] = {'ok': False, 'error': f'Command not found: {command}'}
+    missing_result: dict[str, object] = {'ok': False, 'error': f'Command not found: {command}'}
     _record_tool_invocation('runbook_get', ok=False, payload={'command': command})
     return missing_result
 
@@ -151,7 +148,7 @@ def _match_score(text: str, query: str) -> int:
     return sum(1 for token in tokens if token and token in text_lower)
 
 
-def _normalize_row(row: Dict[str, str]) -> Dict[str, str]:
+def _normalize_row(row: dict[str, str]) -> dict[str, str]:
     command = str(row.get('command') or '')
     purpose = str(row.get('purpose') or '')
     source = str(row.get('source') or '')
@@ -171,7 +168,7 @@ def _activate_repo_paths(repo_paths: RepoPaths) -> None:
     _SERVER_BOOT_CHECKOUT = activate_server_checkout(REPO_PATHS, server_name=APP_NAME)
 
 
-def _server_checkout_drift_block(action_label: str) -> Optional[Dict[str, object]]:
+def _server_checkout_drift_block(action_label: str) -> dict[str, object] | None:
     return server_repo_paths_checkout_drift_payload(
         repo_paths=REPO_PATHS,
         boot_checkout=_SERVER_BOOT_CHECKOUT,
@@ -184,7 +181,7 @@ def _record_tool_invocation(
     tool: str,
     *,
     ok: bool,
-    payload: Optional[Dict[str, object]] = None,
+    payload: dict[str, object] | None = None,
 ) -> None:
     append_mcp_tool_invocation_event(
         REPO_PATHS.root,
@@ -200,7 +197,7 @@ def _record_tool_invocation(
 # ============================================================================
 
 REPO_PATHS = build_repo_paths()  # type: RepoPaths
-_SERVER_BOOT_CHECKOUT = {}  # type: Dict[str, str]
+_SERVER_BOOT_CHECKOUT: dict[str, str] = {}
 
 # ============================================================================
 # Main

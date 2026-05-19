@@ -9,7 +9,7 @@ Boundary: presentation only; command construction and execution stay in sibling 
 # Imports
 # ============================================================================
 
-from typing import Sequence
+from collections.abc import Sequence
 
 # ============================================================================
 # Public API

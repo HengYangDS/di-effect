@@ -10,9 +10,8 @@ Boundary: may mutate git state only when `--repair` is requested.
 # ============================================================================
 
 import os
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Mapping
-from typing import Optional
 
 from di_effect_tooling.cli.reporting.checks.result.status import StatusCheckResult
 from di_effect_tooling.cli.reporting.checks.result.status import run_status_check
@@ -69,9 +68,9 @@ _EXPECTED_BRANCH_OPTION = typer.Option(
 def run(
     ctx: typer.Context,
     repair: bool = _REPAIR_OPTION,
-    expected_branch: Optional[str] = _EXPECTED_BRANCH_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    expected_branch: str | None = _EXPECTED_BRANCH_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the primary-worktree branch check."""
@@ -109,7 +108,7 @@ def _evaluate_or_repair(
     root: Path,
     env: Mapping[str, str],
     repair: bool,
-    expected_branch: Optional[str],
+    expected_branch: str | None,
 ) -> StatusCheckResult:
     if is_hosted_ci_environment(env):
         return StatusCheckResult(

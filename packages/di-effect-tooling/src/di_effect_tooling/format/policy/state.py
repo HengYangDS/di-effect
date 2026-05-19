@@ -11,11 +11,29 @@ Boundary: strict policy loading and parsing only; no path classification or sele
 
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Dict
-from typing import Set
 
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.repo.runtime.policy.paths import normalize_rel_path
+
+# ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    ROOT_ALLOWED_FILES: set[str]
+    _YAML_PREFIXES: set[str]
+    _XML_PREFIXES: set[str]
+    _INI_PREFIXES: set[str]
+    TOOL_PREFIXES: set[str]
+    _LOG_PREFIXES: set[str]
+    _JSONL_PREFIXES: set[str]
+    TXT_PREFIXES: set[str]
+    TXT_ALLOWED_FILES: set[str]
+    DISALLOWED_EXTENSIONS: set[str]
+    DISALLOWED_JSON: dict[str, str]
+    JSON_ALLOWED_FILES: set[str]
+    JSON_ALLOWED_PREFIXES: set[str]
+    EXT_ALLOWLIST: dict[str, set[str]]
 
 # ============================================================================
 # Types and Constants
@@ -24,7 +42,6 @@ from di_effect_tooling.repo.runtime.policy.paths import normalize_rel_path
 _FORMAT_SELECTION_POLICY_ENV = 'DI_EFFECT_FORMAT_SELECTION_POLICY_PATH'
 _FORMAT_SELECTION_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/format_selection.toml')
 _FORMAT_SELECTION_POLICY_PATH = _FORMAT_SELECTION_POLICY_DEFAULT_PATH.as_posix()
-
 _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'ROOT_ALLOWED_FILES',
     '_YAML_PREFIXES',
@@ -42,22 +59,6 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'EXT_ALLOWLIST',
 )
 
-if TYPE_CHECKING:
-    ROOT_ALLOWED_FILES: Set[str]
-    _YAML_PREFIXES: Set[str]
-    _XML_PREFIXES: Set[str]
-    _INI_PREFIXES: Set[str]
-    TOOL_PREFIXES: Set[str]
-    _LOG_PREFIXES: Set[str]
-    _JSONL_PREFIXES: Set[str]
-    TXT_PREFIXES: Set[str]
-    TXT_ALLOWED_FILES: Set[str]
-    DISALLOWED_EXTENSIONS: Set[str]
-    DISALLOWED_JSON: Dict[str, str]
-    JSON_ALLOWED_FILES: Set[str]
-    JSON_ALLOWED_PREFIXES: Set[str]
-    EXT_ALLOWLIST: Dict[str, Set[str]]
-
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -67,10 +68,10 @@ def _normalize_prefix(value: str) -> str:
     return value.replace('\\', '/').strip()
 
 
-def _as_string_set(raw: object, *, normalize_paths: bool = False) -> Set[str]:
+def _as_string_set(raw: object, *, normalize_paths: bool = False) -> set[str]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
-    values: Set[str] = set()
+    values: set[str] = set()
     for item in raw:
         if not isinstance(item, str):
             raise TypeError(f'Expected list[str], got {type(item).__name__}')
@@ -80,10 +81,10 @@ def _as_string_set(raw: object, *, normalize_paths: bool = False) -> Set[str]:
     return values
 
 
-def _parse_disallowed_json(table: object) -> Dict[str, str]:
+def _parse_disallowed_json(table: object) -> dict[str, str]:
     if not isinstance(table, dict):
         raise TypeError(f'Expected dict, got {type(table).__name__}')
-    parsed: Dict[str, str] = {}
+    parsed: dict[str, str] = {}
     for raw_path, raw_reason in table.items():
         if not isinstance(raw_path, str) or not isinstance(raw_reason, str):
             raise TypeError('json.disallowed keys and values must be strings')
@@ -95,10 +96,10 @@ def _parse_disallowed_json(table: object) -> Dict[str, str]:
     return parsed
 
 
-def _parse_extension_allowlist(table: object) -> Dict[str, Set[str]]:
+def _parse_extension_allowlist(table: object) -> dict[str, set[str]]:
     if not isinstance(table, dict):
         raise TypeError(f'Expected dict, got {type(table).__name__}')
-    parsed: Dict[str, Set[str]] = {}
+    parsed: dict[str, set[str]] = {}
     for raw_ext, raw_prefixes in table.items():
         if not isinstance(raw_ext, str):
             raise TypeError('extension_allowlist keys must be strings')
@@ -111,7 +112,7 @@ def _parse_extension_allowlist(table: object) -> Dict[str, Set[str]]:
     return parsed
 
 
-def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
+def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
     root_table = payload['root']
     namespace['ROOT_ALLOWED_FILES'] = _as_string_set(
         root_table['allowed_files'],

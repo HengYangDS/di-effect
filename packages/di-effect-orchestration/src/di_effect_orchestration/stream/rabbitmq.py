@@ -9,8 +9,6 @@ Boundary: No orchestration or lifecycle management beyond the adapter surface.
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import require_callable
 from di_effect_orchestration.runtime.integrations.dependencies import require_integration_dependency
@@ -24,7 +22,7 @@ from di_effect_orchestration.runtime.integrations.registry import INTEGRATION_RA
 def create_rabbitmq_connection(
     url: str,
     *,
-    module: Optional[object] = None,
+    module: object | None = None,
 ) -> object:
     """Create a RabbitMQ connection using pika."""
     url = normalize_non_empty_str(url, field='url')

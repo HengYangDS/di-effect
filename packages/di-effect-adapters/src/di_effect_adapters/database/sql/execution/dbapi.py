@@ -9,12 +9,9 @@ Boundary: No dependency loading, SQL construction, result modeling, or transacti
 # Imports
 # ============================================================================
 
-from typing import Iterable
-from typing import Optional
-from typing import Tuple
+from collections.abc import Iterable
+from typing import Protocol
 from typing import cast
-
-from typing_extensions import Protocol
 
 from di_effect_core.optional.core import require_callable
 
@@ -29,10 +26,10 @@ class DbApiCursor(Protocol):
     def execute(self, operation: str, parameters: object = None) -> object:
         """Execute one SQL operation."""
 
-    def fetchall(self) -> Iterable[Tuple[object, ...]]:
+    def fetchall(self) -> Iterable[tuple[object, ...]]:
         """Return all rows from the cursor."""
 
-    def fetchone(self) -> Optional[Tuple[object, ...]]:
+    def fetchone(self) -> tuple[object, ...] | None:
         """Return one row from the cursor."""
 
 

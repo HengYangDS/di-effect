@@ -10,8 +10,6 @@ Boundary: Parse policy file with strict validation.
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import Tuple
 
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_string_fields
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_string_tuple_fields
@@ -28,7 +26,6 @@ PIPELINE_SPECS_POLICY_ENV = 'DI_EFFECT_PIPELINE_SPECS_POLICY_PATH'
 PIPELINE_SPECS_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/pipeline_specs.toml')
 PIPELINE_SPECS_POLICY_PATH = PIPELINE_SPECS_POLICY_DEFAULT_PATH.as_posix()
 _ALLOWED_BUILDER_MODES = ('base_dir', 'base_dir_db_csv', 'no_args')
-
 _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'PIPELINE_SPECS_VALIDATION_STRICT',
     'PIPELINE_SPECS_VALIDATION_PROFILE',
@@ -41,7 +38,7 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
 # ============================================================================
 
 
-def _parse_builders(raw: object) -> Tuple[Tuple[str, str, str, str], ...]:
+def _parse_builders(raw: object) -> tuple[tuple[str, str, str, str], ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
     rows = []
@@ -64,7 +61,7 @@ def _parse_builders(raw: object) -> Tuple[Tuple[str, str, str, str], ...]:
     return tuple(rows)
 
 
-def _apply_payload(namespace: Dict[str, object], payload: object) -> None:
+def _apply_payload(namespace: dict[str, object], payload: object) -> None:
     module_globals = namespace
     payload_mapping = mapping_or_empty(payload)
     validation = mapping_or_empty(payload_mapping.get('validation'))

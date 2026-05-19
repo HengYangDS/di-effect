@@ -9,11 +9,6 @@ Boundary: Pure presentation only; no control-plane reads or mutation side effect
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
-
 from di_effect_cli.control_plane.core.text import preview_tokens
 from di_effect_cli.control_plane.state.runtime.coordination_claims import (
     coordination_action_claim_status,
@@ -67,13 +62,13 @@ _PAIR_PREVIEW_COUNT = 2
 
 
 def coordination_awareness_section(
-    awareness: Dict[str, object],
+    awareness: dict[str, object],
     *,
     agent_id: str,
 ) -> dict:
     """Return one global coordination summary section."""
     summary = mapping_or_empty(awareness.get('summary'))
-    rows: List[Tuple[str, object]] = [
+    rows: list[tuple[str, object]] = [
         ('Tracked agents', int_value(summary.get('tracked_agents'), default=0)),
         ('Active agents', int_value(summary.get('active_agents'), default=0)),
         ('Agents with unread', int_value(summary.get('agents_with_unread'), default=0)),
@@ -108,7 +103,7 @@ def coordination_awareness_section(
 
 
 def coordination_edges_section(
-    awareness: Dict[str, object],
+    awareness: dict[str, object],
     *,
     title: str = 'Coordination Edges',
     agent_id: str = '',
@@ -150,7 +145,7 @@ def coordination_edges_section(
 
 
 def coordination_priority_section(
-    awareness: Dict[str, object],
+    awareness: dict[str, object],
     *,
     title: str = 'Coordination Priorities',
     agent_id: str = '',
@@ -234,7 +229,7 @@ def coordination_priority_section(
 
 
 def agent_coordination_section(
-    agent_view: Dict[str, object],
+    agent_view: dict[str, object],
     *,
     title: str = 'Agent Coordination',
     candidate_task_id: str = '',
@@ -288,13 +283,13 @@ def agent_coordination_section(
 
 def coordination_action_sections(
     *,
-    rows: List[Tuple[str, object]],
-    awareness: Dict[str, object],
+    rows: list[tuple[str, object]],
+    awareness: dict[str, object],
     agent_id: str,
     task_id: str = '',
-    details: Optional[List[str]] = None,
-    agent_view_override: Optional[Dict[str, object]] = None,
-) -> List[dict]:
+    details: list[str] | None = None,
+    agent_view_override: dict[str, object] | None = None,
+) -> list[dict]:
     """Build one reusable action-report section list with coordination context."""
     sections = [section_payload('Summary', rows=rows)]
     if details:
@@ -329,7 +324,7 @@ def coordination_action_sections(
 
 
 def recent_coordination_section(
-    awareness: Dict[str, object],
+    awareness: dict[str, object],
     *,
     title: str = 'Recent Coordination',
 ) -> dict:
@@ -351,7 +346,7 @@ def recent_coordination_section(
 # ============================================================================
 
 
-def _sync_edge_line(edge: Dict[str, object]) -> str:
+def _sync_edge_line(edge: dict[str, object]) -> str:
     agent_ids = list_tokens(edge.get('agent_ids'))
     direction = str(edge.get('direction') or '').strip()
     task_ids = list_tokens(edge.get('task_ids'))
@@ -365,7 +360,7 @@ def _sync_edge_line(edge: Dict[str, object]) -> str:
         agents = f'{agent_ids[0]} <-> {agent_ids[1]}'
     else:
         agents = ' / '.join(agent_ids) or 'unknown'
-    details: List[str] = []
+    details: list[str] = []
     if task_ids:
         details.append(f'tasks {preview_tokens(task_ids)}')
     details.extend(_scope_detail_fragments(edge))
@@ -388,7 +383,7 @@ def _sync_edge_line(edge: Dict[str, object]) -> str:
 
 
 def _coordination_action_line(
-    action: Dict[str, object],
+    action: dict[str, object],
     *,
     agent_id: str = '',
 ) -> str:
@@ -421,11 +416,11 @@ def _coordination_action_line(
 
 
 def _coordination_action_lifecycle_fragment(
-    action: Dict[str, object],
+    action: dict[str, object],
     *,
     agent_id: str = '',
 ) -> str:
-    details: List[str] = []
+    details: list[str] = []
     if bool(action.get('claimed')):
         claim_status = coordination_action_claim_status(action, agent_id=agent_id)
         claimed_by_agent_id = str(claim_status.get('claimed_by_agent_id') or '').strip()
@@ -453,12 +448,12 @@ def _coordination_action_lifecycle_fragment(
 
 
 def _coordination_takeover_details(
-    action: Dict[str, object],
+    action: dict[str, object],
     *,
     agent_id: str = '',
-) -> List[str]:
+) -> list[str]:
     claim_status = coordination_action_claim_status(action, agent_id=agent_id)
-    details: List[str] = []
+    details: list[str] = []
     if bool(claim_status.get('takeover_requires_force')):
         details.append('force required')
     if bool(claim_status.get('takeover_now')):
@@ -476,8 +471,8 @@ def _coordination_takeover_details(
     return details
 
 
-def _coordination_escalation_details(action: Dict[str, object]) -> List[str]:
-    details: List[str] = []
+def _coordination_escalation_details(action: dict[str, object]) -> list[str]:
+    details: list[str] = []
     if bool(action.get('escalated')):
         overdue_seconds = int_value(
             action.get('blocking_escalation_overdue_seconds'),
@@ -497,10 +492,10 @@ def _coordination_escalation_details(action: Dict[str, object]) -> List[str]:
     return details
 
 
-def _scope_detail_fragments(payload: Dict[str, object]) -> List[str]:
+def _scope_detail_fragments(payload: dict[str, object]) -> list[str]:
     if list_tokens(payload.get('task_ids')):
         return []
-    details: List[str] = []
+    details: list[str] = []
     subject_ids = list_tokens(payload.get('subject_ids'))
     if subject_ids:
         details.append(f'subjects {preview_tokens(subject_ids)}')
@@ -510,7 +505,7 @@ def _scope_detail_fragments(payload: Dict[str, object]) -> List[str]:
     return details
 
 
-def _scope_sentence_fragment(payload: Dict[str, object]) -> str:
+def _scope_sentence_fragment(payload: dict[str, object]) -> str:
     details = _scope_detail_fragments(payload)
     if not details:
         return ''
@@ -518,14 +513,14 @@ def _scope_sentence_fragment(payload: Dict[str, object]) -> str:
 
 
 def _filtered_sync_edges(
-    sync_edges: List[Dict[str, object]],
+    sync_edges: list[dict[str, object]],
     *,
     agent_id: str,
     task_id: str,
-) -> List[Dict[str, object]]:
+) -> list[dict[str, object]]:
     agent_token = str(agent_id or '').strip()
     task_token = str(task_id or '').strip()
-    filtered: List[Dict[str, object]] = []
+    filtered: list[dict[str, object]] = []
     for edge in sync_edges:
         agent_ids = list_tokens(edge.get('agent_ids'))
         if agent_token and agent_token not in agent_ids:
@@ -533,7 +528,7 @@ def _filtered_sync_edges(
         filtered.append(edge)
     if not task_token:
         return filtered
-    task_filtered: List[Dict[str, object]] = []
+    task_filtered: list[dict[str, object]] = []
     for edge in filtered:
         task_ids = list_tokens(edge.get('task_ids'))
         if task_token in task_ids:
@@ -542,14 +537,14 @@ def _filtered_sync_edges(
 
 
 def _filtered_coordination_actions(
-    actions: List[Dict[str, object]],
+    actions: list[dict[str, object]],
     *,
     agent_id: str,
     task_id: str,
-) -> List[Dict[str, object]]:
+) -> list[dict[str, object]]:
     agent_token = str(agent_id or '').strip()
     task_token = str(task_id or '').strip()
-    filtered: List[Dict[str, object]] = []
+    filtered: list[dict[str, object]] = []
     for action in actions:
         agent_ids = list_tokens(action.get('agent_ids'))
         if agent_token and agent_token not in agent_ids:
@@ -557,7 +552,7 @@ def _filtered_coordination_actions(
         filtered.append(action)
     if not task_token:
         return filtered
-    task_filtered: List[Dict[str, object]] = []
+    task_filtered: list[dict[str, object]] = []
     for action in filtered:
         task_ids = list_tokens(action.get('task_ids'))
         if task_token in task_ids:

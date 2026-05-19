@@ -12,9 +12,7 @@ Boundary: host-command normalization only; no JSON file IO.
 import os
 from copy import deepcopy
 from typing import TYPE_CHECKING
-from typing import Dict
 from typing import Optional
-from typing import Tuple
 from typing import cast
 
 # ============================================================================
@@ -31,11 +29,11 @@ if TYPE_CHECKING:
 
 
 def normalize_mcp_payload_for_host(
-    payload: Optional[Dict[str, object]],
+    payload: dict[str, object] | None,
     *,
-    windows: Optional[bool] = None,
+    windows: bool | None = None,
     runtime_spec: Optional['McpRuntimeSpec'] = None,
-) -> Optional[Dict[str, object]]:
+) -> dict[str, object] | None:
     """Return an MCP payload with host-specific command wrappers applied."""
     if payload is None:
         return None
@@ -58,7 +56,7 @@ def normalize_mcp_payload_for_host(
 # ============================================================================
 
 
-def _is_windows_host(*, windows: Optional[bool]) -> bool:
+def _is_windows_host(*, windows: bool | None) -> bool:
     if windows is not None:
         return windows
     return os.name == 'nt'
@@ -102,11 +100,11 @@ def _resolve_host_command_policy(
     return runtime_spec.host_command_policy
 
 
-def _command_has_suffix(command: str, suffixes: Tuple[str, ...]) -> bool:
+def _command_has_suffix(command: str, suffixes: tuple[str, ...]) -> bool:
     return _match_suffix(command, suffixes) is not None
 
 
-def _match_suffix(command: str, suffixes: Tuple[str, ...]) -> Optional[str]:
+def _match_suffix(command: str, suffixes: tuple[str, ...]) -> str | None:
     for suffix in suffixes:
         if command.endswith(suffix):
             return suffix
@@ -114,21 +112,21 @@ def _match_suffix(command: str, suffixes: Tuple[str, ...]) -> Optional[str]:
 
 
 def _collect_host_command_rewrites(
-    payload: Dict[str, object],
+    payload: dict[str, object],
     *,
     windows: bool,
     policy: 'McpHostCommandPolicy',
-) -> Dict[str, str]:
+) -> dict[str, str]:
     servers = payload.get('mcpServers')
     if not isinstance(servers, dict):
         return {}
-    rewrites: Dict[str, str] = {}
-    server_payloads = cast(Dict[str, object], servers)
+    rewrites: dict[str, str] = {}
+    server_payloads = cast(dict[str, object], servers)
     for raw_server_name, server in server_payloads.items():
         if not isinstance(server, dict):
             continue
         server_name = raw_server_name.strip()
-        server_payload = cast(Dict[str, object], server)
+        server_payload = cast(dict[str, object], server)
         command = server_payload.get('command')
         if not isinstance(command, str) or not command.strip():
             continue
@@ -142,13 +140,13 @@ def _collect_host_command_rewrites(
     return rewrites
 
 
-def _apply_host_command_rewrites(payload: Dict[str, object], rewrites: Dict[str, str]) -> None:
+def _apply_host_command_rewrites(payload: dict[str, object], rewrites: dict[str, str]) -> None:
     servers = payload.get('mcpServers')
     if not isinstance(servers, dict):
         return
-    server_payloads = cast(Dict[str, object], servers)
+    server_payloads = cast(dict[str, object], servers)
     for server_name, normalized_command in rewrites.items():
         server = server_payloads.get(server_name)
         if isinstance(server, dict):
-            server_payload = cast(Dict[str, object], server)
+            server_payload = cast(dict[str, object], server)
             server_payload['command'] = normalized_command

@@ -5,8 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
 from typing import cast
 
 import pytest
@@ -25,13 +23,18 @@ from tests._namespace import TestNamespace
 from tests._toml import write_toml_text_file
 
 # ============================================================================
-# Private Helpers
+# Fixtures
 # ============================================================================
 
 
 @pytest.fixture(autouse=True)
 def _seed_registry(tmp_path: Path) -> None:
     seed_decision_family_registry(tmp_path)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _write(path: Path, text: str) -> Path:
@@ -207,7 +210,7 @@ def test_decision_artifacts_update_rewrites_indexes_and_maps(
     assert '"manifest_path": "docs/_meta/decision_record_manifest.json"' in manifest
     assert '"id": "ADR-001"' in manifest
     assert '"family": "adr"' in manifest
-    families_payload = cast(List[Dict[str, object]], manifest_payload['families'])
+    families_payload = cast(list[dict[str, object]], manifest_payload['families'])
     families = {str(row['prefix']): row for row in families_payload}
     assert families['ADR']['template_root'] == 'docs/adr/templates'
     assert families['ADR']['authority_surface'] == 'Architecture authority'

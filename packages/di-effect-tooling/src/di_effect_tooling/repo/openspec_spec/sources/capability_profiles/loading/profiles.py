@@ -5,8 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import Optional
 
 from di_effect_tooling.repo.openspec_spec.sources.capability_profiles.loading.discovery import (
     capability_profile_path,
@@ -37,11 +35,11 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 
 def load_openspec_capability_profiles(
-    root: Optional[Path] = None,
-) -> Dict[str, CapabilityProfile]:
+    root: Path | None = None,
+) -> dict[str, CapabilityProfile]:
     """Return capability-local profiles keyed by live capability name."""
     resolved_root = (root or repo_root()).resolve()
-    profiles: Dict[str, CapabilityProfile] = {}
+    profiles: dict[str, CapabilityProfile] = {}
     for capability_dir in live_capability_dirs(resolved_root):
         capability = capability_dir.name
         profile_path = capability_profile_path(capability_dir)

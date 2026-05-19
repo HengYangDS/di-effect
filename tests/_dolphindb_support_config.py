@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 from di_effect_adapters.database.dolphindb.config.connection.connect import DdbConnectOptions
 from di_effect_adapters.database.dolphindb.config.connection.endpoint import DdbEndpoint
 from di_effect_adapters.database.dolphindb.config.connection.profile import DdbConnectionConfig
@@ -27,10 +25,10 @@ DDB_RESOURCE_URI = 'res://di-effect/examples/ddb/examples/orders/derive_orders@v
 def build_ddb_connection_config(
     address: str = 'ddb://localhost',
     *,
-    user: Optional[str] = None,
-    password: Optional[str] = None,
-    session: Optional[DdbSessionOptions] = None,
-    connect: Optional[DdbConnectOptions] = None,
+    user: str | None = None,
+    password: str | None = None,
+    session: DdbSessionOptions | None = None,
+    connect: DdbConnectOptions | None = None,
 ) -> DdbConnectionConfig:
     """Build one DolphinDB session config for tests."""
     if session is None:
@@ -47,11 +45,11 @@ def build_ddb_connection_config(
 def build_ddb_session_reuse_config(
     address: str = 'ddb://localhost',
     *,
-    user: Optional[str] = None,
-    password: Optional[str] = None,
-    session: Optional[DdbSessionOptions] = None,
-    connect: Optional[DdbConnectOptions] = None,
-    connection: Optional[DdbConnectionConfig] = None,
+    user: str | None = None,
+    password: str | None = None,
+    session: DdbSessionOptions | None = None,
+    connect: DdbConnectOptions | None = None,
+    connection: DdbConnectionConfig | None = None,
     max_size: int = 5,
     keepalive_s: float = 0.0,
 ) -> DdbSessionReuseConfig:

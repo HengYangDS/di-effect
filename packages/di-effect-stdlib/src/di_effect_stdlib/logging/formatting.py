@@ -10,8 +10,7 @@ Boundary: No logging configuration or stream I/O.
 # ============================================================================
 
 import json
-from typing import Dict
-from typing import Mapping
+from collections.abc import Mapping
 
 import di_effect_stdlib.runtime.time as stdlib_time
 from di_effect_core.serde.core import safe_encode
@@ -48,7 +47,7 @@ def format_message(message: str, fields: Mapping[str, object]) -> str:
 
 def format_json_message(message: str, level: str, fields: Mapping[str, object]) -> str:
     """Format message as JSON payload."""
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'ts': stdlib_time.utc_now(),
         'level': level,
         'message': message,

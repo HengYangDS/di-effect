@@ -10,10 +10,8 @@ naming scan logic lives in runtime.
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_tooling.cli.reporting.checks.root_issue_check import ScopedIssueCheck
 from di_effect_tooling.git.commands.changes import git_changed_files
@@ -62,10 +60,10 @@ def _resolve_targets(
     root: Path,
     *,
     changed_only: bool,
-    base: Optional[str],
-    head: Optional[str],
+    base: str | None,
+    head: str | None,
     paths: Sequence[str],
-) -> Tuple[Sequence[str], Optional[str]]:
+) -> tuple[Sequence[str], str | None]:
     if paths:
         return (
             sorted(
@@ -100,10 +98,10 @@ def _resolve_targets(
 def _collect_check_result(
     root: Path,
     *,
-    explicit_paths: Optional[Sequence[str]],
+    explicit_paths: Sequence[str] | None,
     changed_only: bool,
-    base: Optional[str],
-    head: Optional[str],
+    base: str | None,
+    head: str | None,
 ) -> ScopedIssueResult:
     issues = validate_semantic_naming_exception_inventory(root)
     targets, notice = _resolve_targets(
@@ -122,7 +120,7 @@ def _collect_check_result(
 
 
 # ============================================================================
-# Module State
+# Main
 # ============================================================================
 
 main = ScopedIssueCheck(

@@ -9,12 +9,10 @@ Boundary: report orchestration only; no scanning, scope resolution, or CLI parsi
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Sequence
 from typing import Any
-from typing import Callable
-from typing import Iterable
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 from typing import TypeVar
 
 from di_effect_core.diagnostics.checks import IssueCheck
@@ -38,10 +36,10 @@ def emit_scoped_issue_check_result(
     *,
     title: str,
     result: object,
-    hint: Optional[str] = None,
-    rows: Sequence[Tuple[str, Any]] = (),
+    hint: str | None = None,
+    rows: Sequence[tuple[str, Any]] = (),
     issue_title: str = 'Issues',
-    success_detail: Optional[str] = None,
+    success_detail: str | None = None,
 ) -> int:
     """Emit one issue-sequence result and return its command exit code."""
     scope_notice = str(getattr(result, 'scope_notice', '') or '')
@@ -71,18 +69,18 @@ def emit_issue_check_result(result: IssueCheckResult) -> int:
     )
 
 
-def emit_issue_check(
+def emit_issue_check[TSubject](
     title: str,
     subject: TSubject,
     *,
     collect_issues: Callable[[TSubject], Iterable[object]],
-    rows: Sequence[Tuple[str, Any]] = (),
-    rows_provider: Optional[Callable[[TSubject], Iterable[Tuple[str, Any]]]] = None,
-    hint: Optional[str] = None,
-    hint_provider: Optional[Callable[[TSubject, Sequence[str]], Optional[str]]] = None,
+    rows: Sequence[tuple[str, Any]] = (),
+    rows_provider: Callable[[TSubject], Iterable[tuple[str, Any]]] | None = None,
+    hint: str | None = None,
+    hint_provider: Callable[[TSubject, Sequence[str]], str | None] | None = None,
     issue_title: str = 'Issues',
-    success_title: Optional[str] = None,
-    success_detail: Optional[str] = None,
+    success_title: str | None = None,
+    success_detail: str | None = None,
 ) -> int:
     """Evaluate and emit one issue-check contract."""
     return emit_issue_check_result(
@@ -104,12 +102,12 @@ def emit_issue_check_outcome(
     title: str,
     *,
     issues: Sequence[str],
-    rows: Sequence[Tuple[str, Any]] = (),
-    hint: Optional[str] = None,
+    rows: Sequence[tuple[str, Any]] = (),
+    hint: str | None = None,
     issue_title: str = 'Issues',
-    success_title: Optional[str] = None,
-    success_detail: Optional[str] = None,
-    failed: Optional[bool] = None,
+    success_title: str | None = None,
+    success_detail: str | None = None,
+    failed: bool | None = None,
 ) -> int:
     """Emit a standard issue-list check outcome and return its command exit code."""
     return _emit_issue_outcome(
@@ -133,12 +131,12 @@ def _emit_issue_outcome(
     title: str,
     *,
     issues: Sequence[str],
-    rows: Sequence[Tuple[str, Any]] = (),
-    hint: Optional[str] = None,
+    rows: Sequence[tuple[str, Any]] = (),
+    hint: str | None = None,
     issue_title: str = 'Issues',
     success_title: str,
-    success_detail: Optional[str] = None,
-    failed: Optional[bool] = None,
+    success_detail: str | None = None,
+    failed: bool | None = None,
 ) -> int:
     if failed is None:
         failed = bool(issues)

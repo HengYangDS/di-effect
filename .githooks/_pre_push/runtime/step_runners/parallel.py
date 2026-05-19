@@ -5,11 +5,9 @@
 # ============================================================================
 
 import sys
+from collections.abc import Callable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from _pre_push.runtime.step_runners.parallel_capture import _parallel_capture_context
 from _pre_push.runtime.step_runners.parallel_capture import _serial_capture_runtime
@@ -27,10 +25,10 @@ def _run_parallel_steps_serially(
     root: Path,
     *,
     host_mode: bool,
-    steps: Sequence[Tuple[str, Sequence[str]]],
+    steps: Sequence[tuple[str, Sequence[str]]],
     runtime: object,
     run_named_step: Callable[..., int],
-    shared_env: Optional[dict],
+    shared_env: dict | None,
     capture_context: dict,
 ) -> int:
     """Run the parallel-capable steps serially when worker capacity is one."""
@@ -54,7 +52,7 @@ def _run_parallel_steps_serially(
 
 def _emit_parallel_batch_start(
     *,
-    steps: Sequence[Tuple[str, Sequence[str]]],
+    steps: Sequence[tuple[str, Sequence[str]]],
     workers: int,
 ) -> None:
     """Emit the batch header for one parallel template run."""
@@ -67,10 +65,10 @@ def _run_parallel_named_steps(
     root: Path,
     *,
     host_mode: bool,
-    steps: Sequence[Tuple[str, Sequence[str]]],
+    steps: Sequence[tuple[str, Sequence[str]]],
     runtime: object,
     run_named_step: Callable[..., int],
-    shared_env: Optional[dict] = None,
+    shared_env: dict | None = None,
     shared_shadow: bool,
 ) -> int:
     """Run named steps in parallel and emit deterministic output."""

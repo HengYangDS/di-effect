@@ -10,10 +10,8 @@ Boundary: visitor state only; no filesystem, policy loading, or scan orchestrati
 # ============================================================================
 
 import ast
-from typing import Callable
-from typing import Generic
-from typing import Optional
-from typing import Sequence
+from collections.abc import Callable
+from collections.abc import Sequence
 from typing import TypeVar
 
 from .assignment import AssignmentTrackingVisitor
@@ -31,9 +29,8 @@ _AuxScopeT = TypeVar('_AuxScopeT')
 # ============================================================================
 
 
-class DualScopeAssignmentTrackingVisitor(
+class DualScopeAssignmentTrackingVisitor[ScopeT, AuxScopeT](
     AssignmentTrackingVisitor,
-    Generic[_ScopeT, _AuxScopeT],
 ):
     """Assignment-tracking visitor with two inherited scope stacks."""
 
@@ -41,29 +38,29 @@ class DualScopeAssignmentTrackingVisitor(
         self,
         *,
         rel_path: str,
-        primary_initial_scope: _ScopeT,
-        primary_copy_scope: Callable[[_ScopeT], _ScopeT],
-        secondary_initial_scope: _AuxScopeT,
-        secondary_copy_scope: Callable[[_AuxScopeT], _AuxScopeT],
+        primary_initial_scope: ScopeT,
+        primary_copy_scope: Callable[[ScopeT], ScopeT],
+        secondary_initial_scope: AuxScopeT,
+        secondary_copy_scope: Callable[[AuxScopeT], AuxScopeT],
     ) -> None:
         """Initialize one dual-scope assignment-tracking visitor."""
         super().__init__(rel_path=rel_path)
-        self._primary_scopes: InheritedScopes[_ScopeT] = InheritedScopes(
+        self._primary_scopes: InheritedScopes[ScopeT] = InheritedScopes(
             primary_initial_scope,
             copy_scope=primary_copy_scope,
         )
-        self._secondary_scopes: InheritedScopes[_AuxScopeT] = InheritedScopes(
+        self._secondary_scopes: InheritedScopes[AuxScopeT] = InheritedScopes(
             secondary_initial_scope,
             copy_scope=secondary_copy_scope,
         )
 
     @property
-    def current_primary_scope(self) -> _ScopeT:
+    def current_primary_scope(self) -> ScopeT:
         """Return the current primary inherited scope value."""
         return self._primary_scopes.current
 
     @property
-    def current_secondary_scope(self) -> _AuxScopeT:
+    def current_secondary_scope(self) -> AuxScopeT:
         """Return the current secondary inherited scope value."""
         return self._secondary_scopes.current
 
@@ -74,8 +71,8 @@ class DualScopeAssignmentTrackingVisitor(
         self,
         node: ast.AST,
         *,
-        primary_mutate: Optional[Callable[[_ScopeT], None]] = None,
-        secondary_mutate: Optional[Callable[[_AuxScopeT], None]] = None,
+        primary_mutate: Callable[[ScopeT], None] | None = None,
+        secondary_mutate: Callable[[AuxScopeT], None] | None = None,
     ) -> None:
         self._primary_scopes.push(mutate=primary_mutate)
         self._secondary_scopes.push(mutate=secondary_mutate)

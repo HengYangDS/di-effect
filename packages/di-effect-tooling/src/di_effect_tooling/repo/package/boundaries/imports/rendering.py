@@ -9,10 +9,7 @@ Boundary: text rendering only; no repository scanning or dependency inference.
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Sequence
 
 from di_effect_tooling.repo.package.boundaries.imports.results import PackageImportContractFinding
 
@@ -21,7 +18,7 @@ from di_effect_tooling.repo.package.boundaries.imports.results import PackageImp
 # ============================================================================
 
 
-def missing_contract_issues(missing_contracts: Sequence[str]) -> List[str]:
+def missing_contract_issues(missing_contracts: Sequence[str]) -> list[str]:
     """Return failure issues for missing assembly dependency contract rows."""
     return [
         f'missing assembly dependency contract row: {package_name}'
@@ -29,9 +26,9 @@ def missing_contract_issues(missing_contracts: Sequence[str]) -> List[str]:
     ]
 
 
-def violation_issues(violations: Sequence[PackageImportContractFinding]) -> List[str]:
+def violation_issues(violations: Sequence[PackageImportContractFinding]) -> list[str]:
     """Return flattened failure issues for package import-contract violations."""
-    issues: List[str] = []
+    issues: list[str] = []
     for finding in violations:
         if finding.missing:
             issues.append(
@@ -51,8 +48,8 @@ def violation_issues(violations: Sequence[PackageImportContractFinding]) -> List
 
 
 def unused_dependency_notice(
-    unused_dependencies: Sequence[Tuple[str, Sequence[str]]],
-) -> Optional[str]:
+    unused_dependencies: Sequence[tuple[str, Sequence[str]]],
+) -> str | None:
     """Return one compact notice for unused declared internal dependencies."""
     if not unused_dependencies:
         return None

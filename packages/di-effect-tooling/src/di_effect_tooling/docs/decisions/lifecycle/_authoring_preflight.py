@@ -9,9 +9,8 @@ Boundary: report text only; transaction planning and writes stay in authoring/tr
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Sequence
 
 from di_effect_tooling.docs.decisions.records.codec import DECISION_RECORDS
 
@@ -23,7 +22,7 @@ from di_effect_tooling.docs.decisions.records.codec import DECISION_RECORDS
 def authoring_preflight_bullets(
     root: Path,
     artifact_updates: Sequence[object],
-) -> List[str]:
+) -> list[str]:
     """Return dry-run preflight guidance for decision lifecycle transactions."""
     bullets = [
         'review generated artifact plan before applying the transaction',

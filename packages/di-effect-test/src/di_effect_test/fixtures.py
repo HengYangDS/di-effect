@@ -12,7 +12,6 @@ Boundary: Not for production usage.
 import importlib
 from typing import TYPE_CHECKING
 from typing import Any
-from typing import List
 from typing import cast
 
 # ============================================================================
@@ -37,6 +36,11 @@ else:
 # ============================================================================
 
 _pluggy = cast(Any, importlib.import_module('pluggy'))
+
+# ============================================================================
+# Definition Support
+# ============================================================================
+
 _pytest = cast(Any, importlib.import_module('pytest'))
 _hookimpl = _pluggy.HookimplMarker('di_effect_core')
 
@@ -50,7 +54,7 @@ class HookRecorder:
 
     def __init__(self) -> None:
         """Initialize an empty hook event buffer."""
-        self.events: List[_EventEnvelope] = []
+        self.events: list[_EventEnvelope] = []
 
     @_hookimpl
     def on_event(self, event: _EventEnvelope) -> None:

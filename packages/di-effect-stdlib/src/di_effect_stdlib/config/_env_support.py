@@ -10,10 +10,8 @@ Boundary: internal env parsing only; no public config API.
 # ============================================================================
 
 import typing
-from typing import Callable
-from typing import List
-from typing import Mapping
-from typing import Optional
+from collections.abc import Callable
+from collections.abc import Mapping
 
 import di_effect_core.config.env as env_module
 from di_effect_core.exceptions.configuration.config import ConfigError
@@ -40,7 +38,7 @@ def _describe_type(value: object) -> str:
     return getattr(value, '__name__', repr(value))
 
 
-def _resolve_env_target_type(target_type: Optional[str], default: object) -> str:
+def _resolve_env_target_type(target_type: str | None, default: object) -> str:
     """Resolve the fallback target type label for one env cast."""
     if target_type:
         return target_type
@@ -76,9 +74,9 @@ def _cast_env_value(
     raw: str,
     *,
     default: object,
-    caster: Optional[Callable[[str], object]],
+    caster: Callable[[str], object] | None,
     delimiter: str,
-    target_type: Optional[str] = None,
+    target_type: str | None = None,
 ) -> object:
     """Cast one raw env value with optional target-type reporting."""
     if caster is not None:
@@ -107,11 +105,11 @@ def _get_env_value(
     *,
     default: object,
     empty_default: object,
-    caster: Optional[Callable[[str], object]],
+    caster: Callable[[str], object] | None,
     delimiter: str,
     case_insensitive: bool,
-    environ: Optional[Mapping[str, str]],
-    target_type: Optional[str] = None,
+    environ: Mapping[str, str] | None,
+    target_type: str | None = None,
 ) -> object:
     """Read one env value and apply default and casting rules."""
     raw = env_module.read_env_value(
@@ -138,11 +136,11 @@ def _get_env_value_typed(
     *,
     default: object,
     empty_default: object = None,
-    caster: Optional[Callable[[str], object]] = None,
+    caster: Callable[[str], object] | None = None,
     delimiter: str = DEFAULT_DELIMITER,
     case_insensitive: bool = True,
-    environ: Optional[Mapping[str, str]] = None,
-    target_type: Optional[str] = None,
+    environ: Mapping[str, str] | None = None,
+    target_type: str | None = None,
 ) -> object:
     """Read one env value with typed empty-default handling."""
     if empty_default is None:
@@ -159,7 +157,7 @@ def _get_env_value_typed(
     )
 
 
-def _cast_list_items(key: str, items: List[object], element_type: type) -> List[object]:
+def _cast_list_items(key: str, items: list[object], element_type: type) -> list[object]:
     """Cast one list payload item-by-item with normalized errors."""
     casted = []
     for item in items:
@@ -176,7 +174,7 @@ def _cast_list_items(key: str, items: List[object], element_type: type) -> List[
     return casted
 
 
-def _resolve_collection_default(default: Optional[object], factory: Callable[[], object]) -> object:
+def _resolve_collection_default(default: object | None, factory: Callable[[], object]) -> object:
     """Resolve the effective default for one collection env value."""
     if default is None:
         return factory()
@@ -186,13 +184,13 @@ def _resolve_collection_default(default: Optional[object], factory: Callable[[],
 def _get_env_collection(
     key: str,
     *,
-    default: Optional[object],
+    default: object | None,
     factory: Callable[[], object],
     caster: Callable[[str], object],
     delimiter: str,
     case_insensitive: bool,
     target_type: str,
-    environ: Optional[Mapping[str, str]],
+    environ: Mapping[str, str] | None,
 ) -> object:
     """Read one collection env value using canonical fallback behavior."""
     fallback = _resolve_collection_default(default, factory)
@@ -214,7 +212,7 @@ def _get_env_scalar(
     default: object,
     value_type: type,
     case_insensitive: bool,
-    environ: Optional[Mapping[str, str]],
+    environ: Mapping[str, str] | None,
 ) -> object:
     """Read and cast one scalar environment value."""
     return _get_env_value_typed(

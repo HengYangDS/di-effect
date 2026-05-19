@@ -11,13 +11,22 @@ Boundary: Parse policy file with strict validation.
 
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Dict
 
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_int_fields
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_path_fields
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_string_fields
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.runtime.shape import mapping_or_empty
+
+# ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    BOM_CACHE_ENABLE_ENV: str
+    BOM_CACHE_PATH_ENV: str
+    BOM_DEFAULT_CACHE_PATH: str
+    BOM_CACHE_VERSION: int
 
 # ============================================================================
 # Types and Constants
@@ -33,18 +42,12 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'BOM_CACHE_VERSION',
 )
 
-if TYPE_CHECKING:
-    BOM_CACHE_ENABLE_ENV: str
-    BOM_CACHE_PATH_ENV: str
-    BOM_DEFAULT_CACHE_PATH: str
-    BOM_CACHE_VERSION: int
-
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _apply_payload(namespace: Dict[str, object], payload: Dict[str, object]) -> None:
+def _apply_payload(namespace: dict[str, object], payload: dict[str, object]) -> None:
     module_globals = namespace
     cache = mapping_or_empty(payload.get('cache'))
     bind_string_fields(

@@ -9,9 +9,8 @@ Boundary: No caching or lifecycle management.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import require_callable
@@ -32,8 +31,8 @@ _FSSPEC = data_runtime_optional_dependency(DEPENDENCY_FSSPEC)
 def filesystem_for(
     protocol: str,
     *,
-    storage_options: Optional[Mapping[str, object]] = None,
-    fsspec_module: Optional[object] = None,
+    storage_options: Mapping[str, object] | None = None,
+    fsspec_module: object | None = None,
     **kwargs: object,
 ) -> object:
     """Build an fsspec filesystem for a protocol."""
@@ -50,8 +49,8 @@ def open_file(
     path: str,
     *,
     mode: str = 'rb',
-    storage_options: Optional[Mapping[str, object]] = None,
-    fsspec_module: Optional[object] = None,
+    storage_options: Mapping[str, object] | None = None,
+    fsspec_module: object | None = None,
     **kwargs: object,
 ) -> object:
     """Open a single file via fsspec."""
@@ -68,8 +67,8 @@ def open_files(
     paths: Sequence[str],
     *,
     mode: str = 'rb',
-    storage_options: Optional[Mapping[str, object]] = None,
-    fsspec_module: Optional[object] = None,
+    storage_options: Mapping[str, object] | None = None,
+    fsspec_module: object | None = None,
     **kwargs: object,
 ) -> object:
     """Open multiple files via fsspec."""
@@ -88,7 +87,7 @@ def open_files(
 # ============================================================================
 
 
-def _resolve_fsspec(module: Optional[object]) -> object:
+def _resolve_fsspec(module: object | None) -> object:
     """Resolve fsspec."""
     if module is not None:
         return module

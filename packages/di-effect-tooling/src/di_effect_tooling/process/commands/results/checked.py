@@ -9,8 +9,6 @@ Boundary: result interpretation only; command execution stays in sibling runtime
 # Imports
 # ============================================================================
 
-from typing import Type
-
 from .access import command_detail
 from .access import command_ok
 
@@ -44,7 +42,7 @@ def require_command_ok(
     label: str,
     *,
     default_detail: str = 'unknown error',
-    error_type: Type[Exception] = RuntimeError,
+    error_type: type[Exception] = RuntimeError,
 ) -> object:
     """Return one successful result or raise with canonical failure phrasing."""
     if command_ok(result):

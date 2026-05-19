@@ -9,11 +9,7 @@ Boundary: metadata normalization only; no filesystem traversal or catalog emissi
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Tuple
+from collections.abc import Iterable
 
 from di_effect_stdlib.resources.paths import DEFAULT_SQL_DIALECT
 
@@ -26,10 +22,10 @@ def build_catalog_entry_tags(
     pack_tags: Iterable[str],
     resource_type: str,
     domain: Iterable[str],
-    dialect: Optional[str],
-) -> List[str]:
+    dialect: str | None,
+) -> list[str]:
     """Build deduplicated default tags for one generated resource entry."""
-    tags: List[str] = []
+    tags: list[str] = []
     tags.extend(pack_tags)
     tags.append(resource_type)
     tags.extend(domain)
@@ -38,7 +34,7 @@ def build_catalog_entry_tags(
     return _dedupe_tags(tags)
 
 
-def apply_catalog_metadata_override(entry: dict, override: dict) -> Optional[str]:  # noqa: C901
+def apply_catalog_metadata_override(entry: dict, override: dict) -> str | None:  # noqa: C901
     """Apply one metadata override payload to a generated resource entry."""
     if not override:
         return None
@@ -74,11 +70,11 @@ def apply_catalog_metadata_override(entry: dict, override: dict) -> Optional[str
     return None
 
 
-def extract_catalog_metadata_overrides(metadata: dict) -> Tuple[Dict[str, dict], List[str]]:
+def extract_catalog_metadata_overrides(metadata: dict) -> tuple[dict[str, dict], list[str]]:
     """Extract normalized per-resource metadata overrides from one metadata payload."""
     if not metadata:
         return {}, []
-    errors: List[str] = []
+    errors: list[str] = []
     overrides_payload = None
     for key in ('resources', 'overrides'):
         if key in metadata:
@@ -88,7 +84,7 @@ def extract_catalog_metadata_overrides(metadata: dict) -> Tuple[Dict[str, dict],
         return {}, errors
     if not isinstance(overrides_payload, dict):
         return {}, ['metadata overrides must be a mapping']
-    overrides: Dict[str, dict] = {}
+    overrides: dict[str, dict] = {}
     for uri, payload in overrides_payload.items():
         if not isinstance(uri, str) or not uri.strip():
             errors.append('metadata override keys must be non-empty strings')
@@ -107,9 +103,9 @@ def extract_catalog_metadata_overrides(metadata: dict) -> Tuple[Dict[str, dict],
 # ============================================================================
 
 
-def _dedupe_tags(tags: Iterable[str]) -> List[str]:
+def _dedupe_tags(tags: Iterable[str]) -> list[str]:
     seen = set()
-    ordered: List[str] = []
+    ordered: list[str] = []
     for tag in tags:
         if tag in seen:
             continue
@@ -118,7 +114,7 @@ def _dedupe_tags(tags: Iterable[str]) -> List[str]:
     return ordered
 
 
-def _normalize_override_payload(payload: object, *, uri: str) -> Tuple[dict, Optional[str]]:
+def _normalize_override_payload(payload: object, *, uri: str) -> tuple[dict, str | None]:
     if payload is None:
         return {}, None
     if not isinstance(payload, dict):
@@ -131,12 +127,12 @@ def _normalize_override_tag_list(
     *,
     field: str,
     uri: str,
-) -> Tuple[Optional[List[str]], Optional[str]]:
+) -> tuple[list[str] | None, str | None]:
     if value is None:
         return None, None
     if not isinstance(value, list):
         return None, f'override {field} must be a list of strings for {uri}'
-    items: List[str] = []
+    items: list[str] = []
     for item in value:
         if not isinstance(item, str):
             return None, f'override {field} must be a list of strings for {uri}'

@@ -9,8 +9,7 @@ Boundary: No public registration API ownership.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 from di_effect_data.io.connectors.database.duckdb.sink import write_duckdb_sink
 from di_effect_data.io.runtime.handlers import SinkHandler
@@ -22,7 +21,7 @@ from di_effect_data.io.runtime.handlers import SinkHandler
 
 def build_duckdb_sink_handler(
     *,
-    module: Optional[object] = None,
+    module: object | None = None,
 ) -> SinkHandler:
     """Build one DuckDB sink handler."""
 

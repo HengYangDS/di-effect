@@ -5,7 +5,6 @@
 # ============================================================================
 
 import ast
-from typing import List
 
 import di_effect_tooling.repo.policy.checks.cli.layout.module_layout as check_module_layout
 from di_effect_tooling.repo.module_layout.rules.constants import DIVIDER_LINE
@@ -23,7 +22,7 @@ def _schema() -> dict:
     return check_module_layout.runtime_load_schema(check_module_layout.SCHEMA_PATH)
 
 
-def _section_source(section: str) -> List[str]:
+def _section_source(section: str) -> list[str]:
     return [
         DIVIDER_LINE,
         f'# {section}',

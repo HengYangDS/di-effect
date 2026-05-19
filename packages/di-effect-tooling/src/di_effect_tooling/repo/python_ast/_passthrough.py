@@ -10,13 +10,7 @@ Boundary: pure AST inspection only; no filesystem, CLI, or policy loading.
 # ============================================================================
 
 import ast
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Set
-from typing import Tuple
-from typing import Union
+from collections.abc import Mapping
 
 from di_effect_tooling.repo.python_ast.patterns import is_docstring_expr
 
@@ -24,7 +18,7 @@ from di_effect_tooling.repo.python_ast.patterns import is_docstring_expr
 # Types and Constants
 # ============================================================================
 
-_FunctionNode = Union[ast.FunctionDef, ast.AsyncFunctionDef]
+_FunctionNode = ast.FunctionDef | ast.AsyncFunctionDef
 
 # ============================================================================
 # Public API
@@ -35,7 +29,7 @@ def import_aliases(
     node: ast.AST,
     *,
     include_relative: bool = True,
-) -> Dict[str, str]:
+) -> dict[str, str]:
     """Return local import bindings introduced by one import statement."""
     if isinstance(node, ast.Import):
         return _plain_import_aliases(node)
@@ -48,18 +42,18 @@ def module_import_aliases(
     tree: ast.AST,
     *,
     include_relative: bool = True,
-) -> Dict[str, str]:
+) -> dict[str, str]:
     """Return module-level import bindings by local name."""
-    aliases: Dict[str, str] = {}
+    aliases: dict[str, str] = {}
     for node in getattr(tree, 'body', ()):
         if isinstance(node, (ast.Import, ast.ImportFrom)):
             aliases.update(import_aliases(node, include_relative=include_relative))
     return aliases
 
 
-def module_function_names(tree: ast.AST) -> Set[str]:
+def module_function_names(tree: ast.AST) -> set[str]:
     """Return module-level function names."""
-    names: Set[str] = set()
+    names: set[str] = set()
     for node in getattr(tree, 'body', ()):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             names.add(node.name)
@@ -78,7 +72,7 @@ def resolve_dotted_name(node: ast.AST, aliases: Mapping[str, str]) -> str:
     return f'{parent}.{node.attr}'
 
 
-def function_body_without_docstring(node: ast.AST) -> List[ast.stmt]:
+def function_body_without_docstring(node: ast.AST) -> list[ast.stmt]:
     """Return a function body without one leading docstring statement."""
     if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
         return []
@@ -95,7 +89,7 @@ def function_passthrough_target(
     node: ast.AST,
     *,
     module_aliases: Mapping[str, str],
-    module_functions: Set[str],
+    module_functions: set[str],
     allow_local_imports: bool = False,
     allow_expression_call: bool = False,
     require_private: bool = False,
@@ -131,8 +125,8 @@ def function_passthrough_target(
 # ============================================================================
 
 
-def _plain_import_aliases(node: ast.Import) -> Dict[str, str]:
-    aliases: Dict[str, str] = {}
+def _plain_import_aliases(node: ast.Import) -> dict[str, str]:
+    aliases: dict[str, str] = {}
     for alias in node.names:
         target = str(alias.name or '').strip()
         if not target:
@@ -147,7 +141,7 @@ def _from_import_aliases(
     node: ast.ImportFrom,
     *,
     include_relative: bool,
-) -> Dict[str, str]:
+) -> dict[str, str]:
     level = int(node.level or 0)
     if level and not include_relative:
         return {}
@@ -155,7 +149,7 @@ def _from_import_aliases(
     if not module and not level:
         return {}
     prefix = '.' * level
-    aliases: Dict[str, str] = {}
+    aliases: dict[str, str] = {}
     for alias in node.names:
         symbol = str(alias.name or '').strip()
         if not symbol or symbol == '*':
@@ -170,10 +164,10 @@ def _from_import_aliases(
 def _function_passthrough_call(
     node: _FunctionNode,
     *,
-    aliases: Dict[str, str],
+    aliases: dict[str, str],
     allow_local_imports: bool,
     allow_expression_call: bool,
-) -> Optional[ast.Call]:
+) -> ast.Call | None:
     body = function_body_without_docstring(node)
     if not body:
         return None
@@ -193,7 +187,7 @@ def _function_passthrough_call(
 
 def _call_forwards_signature(node: _FunctionNode, call: ast.Call) -> bool:
     positional, posonly_count, kwonly, vararg, kwarg = _forward_signature(node)
-    used: Set[str] = set()
+    used: set[str] = set()
     if not _consume_positional_forwarding(call.args, positional, vararg, used):
         return False
     if not _consume_keyword_forwarding(
@@ -209,10 +203,10 @@ def _call_forwards_signature(node: _FunctionNode, call: ast.Call) -> bool:
 
 
 def _consume_positional_forwarding(
-    arguments: List[ast.expr],
-    positional: Tuple[str, ...],
+    arguments: list[ast.expr],
+    positional: tuple[str, ...],
     vararg: str,
-    used: Set[str],
+    used: set[str],
 ) -> bool:
     positional_index = 0
     saw_vararg = False
@@ -246,7 +240,7 @@ def _consume_starred_forward(
     expected_index: int,
     positional_count: int,
     saw_vararg: bool,
-    used: Set[str],
+    used: set[str],
 ) -> bool:
     if not vararg or saw_vararg or expected_index != positional_count:
         return False
@@ -257,13 +251,13 @@ def _consume_starred_forward(
 
 
 def _consume_keyword_forwarding(
-    keywords: List[ast.keyword],
+    keywords: list[ast.keyword],
     *,
-    positional: Tuple[str, ...],
+    positional: tuple[str, ...],
     posonly_count: int,
-    kwonly: Tuple[str, ...],
+    kwonly: tuple[str, ...],
     kwarg: str,
-    used: Set[str],
+    used: set[str],
 ) -> bool:
     saw_kwarg = False
     for keyword in keywords:
@@ -288,7 +282,7 @@ def _consume_kwargs_forward(
     *,
     kwarg: str,
     saw_kwarg: bool,
-    used: Set[str],
+    used: set[str],
 ) -> bool:
     if not kwarg or saw_kwarg or _forwarded_name(keyword.value) != kwarg:
         return False
@@ -299,10 +293,10 @@ def _consume_kwargs_forward(
 def _consume_named_keyword_forward(
     keyword: ast.keyword,
     *,
-    positional: Tuple[str, ...],
+    positional: tuple[str, ...],
     posonly_count: int,
-    kwonly: Tuple[str, ...],
-    used: Set[str],
+    kwonly: tuple[str, ...],
+    used: set[str],
 ) -> bool:
     if keyword.arg in used or keyword.arg in positional[:posonly_count]:
         return False
@@ -315,11 +309,11 @@ def _consume_named_keyword_forward(
 
 
 def _expected_forward_names(
-    positional: Tuple[str, ...],
-    kwonly: Tuple[str, ...],
+    positional: tuple[str, ...],
+    kwonly: tuple[str, ...],
     vararg: str,
     kwarg: str,
-) -> Set[str]:
+) -> set[str]:
     expected_names = set(positional) | set(kwonly)
     if vararg:
         expected_names.add(vararg)
@@ -334,7 +328,7 @@ def _forwarded_name(value: ast.AST) -> str:
 
 def _forward_signature(
     node: _FunctionNode,
-) -> Tuple[Tuple[str, ...], int, Tuple[str, ...], str, str]:
+) -> tuple[tuple[str, ...], int, tuple[str, ...], str, str]:
     args = node.args
     posonly = tuple(arg.arg for arg in getattr(args, 'posonlyargs', ()))
     pos_or_kw = tuple(arg.arg for arg in args.args)

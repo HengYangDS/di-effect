@@ -9,10 +9,7 @@ Boundary: mapping normalization only; no config file IO.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 from typing import cast
 
 from di_effect_core.exceptions.configuration.config import ConfigError
@@ -54,7 +51,7 @@ def _validate_keys(mapping: Mapping[str, object]) -> None:
     validate_mapping_keys(mapping, EXPECTED_KEYS, context='MCP runtime config')
 
 
-def _merge_mapping_value(base_value: object, override_value: object) -> Dict[str, object]:
+def _merge_mapping_value(base_value: object, override_value: object) -> dict[str, object]:
     if not isinstance(base_value, Mapping) or not isinstance(override_value, Mapping):
         raise ConfigError('Expected mapping override for MCP runtime config')
     merged = dict(base_value)
@@ -63,7 +60,7 @@ def _merge_mapping_value(base_value: object, override_value: object) -> Dict[str
     return merged
 
 
-def _merge_spec(base: Mapping[str, object], overrides: Mapping[str, object]) -> Dict[str, object]:
+def _merge_spec(base: Mapping[str, object], overrides: Mapping[str, object]) -> dict[str, object]:
     if not overrides:
         return dict(base)
     merged = dict(base)
@@ -90,7 +87,7 @@ def _normalize_suffix(value: object, key: str) -> str:
     return suffix
 
 
-def _normalize_suffix_list(value: object, key: str) -> Tuple[str, ...]:
+def _normalize_suffix_list(value: object, key: str) -> tuple[str, ...]:
     if not isinstance(value, list):
         raise ConfigError('Expected list of suffixes', key=key)
     suffixes = []
@@ -99,7 +96,7 @@ def _normalize_suffix_list(value: object, key: str) -> Tuple[str, ...]:
     return tuple(suffixes)
 
 
-def _normalize_import_checks(value: object) -> Tuple[Tuple[str, str], ...]:
+def _normalize_import_checks(value: object) -> tuple[tuple[str, str], ...]:
     if not isinstance(value, list):
         raise ConfigError('Expected runtime_import_checks list', key='runtime_import_checks')
     checks = []
@@ -109,7 +106,7 @@ def _normalize_import_checks(value: object) -> Tuple[Tuple[str, str], ...]:
     return tuple(checks)
 
 
-def _normalize_attr_checks(value: object) -> Tuple[Tuple[str, str, str], ...]:
+def _normalize_attr_checks(value: object) -> tuple[tuple[str, str, str], ...]:
     if not isinstance(value, list):
         raise ConfigError('Expected runtime_attr_checks list', key='runtime_attr_checks')
     checks = []
@@ -123,7 +120,7 @@ def _normalize_check_mapping(
     entry: object,
     *,
     expect_attr: bool,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     if isinstance(entry, (list, tuple)):
         if expect_attr:
             if len(entry) != CHECK_TUPLE_LEN_ATTR:
@@ -158,7 +155,7 @@ def _normalize_check_mapping(
 
 def _normalize_smoke_tool_calls(
     value: object,
-) -> Tuple[Tuple[str, str, Optional[Dict[str, object]]], ...]:
+) -> tuple[tuple[str, str, dict[str, object] | None], ...]:
     if not isinstance(value, list):
         raise ConfigError('Expected smoke_tool_calls list', key='smoke_tool_calls')
     calls = []

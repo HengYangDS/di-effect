@@ -6,7 +6,6 @@
 
 import ast
 from pathlib import Path
-from typing import List
 
 # ============================================================================
 # Public API
@@ -21,7 +20,7 @@ def repo_root() -> Path:
     raise AssertionError('repository root not found')
 
 
-def python_files(source_root: Path) -> List[Path]:
+def python_files(source_root: Path) -> list[Path]:
     """Return all Python files under one repo subtree relative to the repo root."""
     root = repo_root()
     return sorted(path.relative_to(root) for path in (root / source_root).rglob('*.py'))
@@ -50,7 +49,7 @@ def assert_docstring_only_package_boundaries(source_root: Path) -> None:
 def assert_modules_do_not_declare_export_noise(source_root: Path) -> None:
     """Assert that implementation modules avoid export declarations and import-only shells."""
     root = repo_root()
-    violations: List[str] = []
+    violations: list[str] = []
 
     for rel_path in python_files(source_root):
         if rel_path.name == '__init__.py':

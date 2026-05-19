@@ -51,7 +51,8 @@ implementation details.
 ## Validation
 
 - `di-effect test run --pytest-args "tests/unit/di_effect_stdlib/test_context_logging_validation.py
-  tests/unit/di_effect_foundation/test_map_backend.py tests/unit/di_effect_tooling/test_mcp_clients.py
+  tests/unit/di_effect_foundation/test_map_backend.py
+  tests/unit/di_effect_tooling/test_mcp_clients.py
   tests/unit/di_effect_tooling/test_lint_gate_policy.py tests/unit/di_effect_cli/test_run_policy.py
   --no-cov"`
 - `openspec validate --changes`

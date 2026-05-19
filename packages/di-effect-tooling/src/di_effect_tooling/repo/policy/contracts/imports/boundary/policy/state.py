@@ -4,11 +4,8 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from typing import TYPE_CHECKING
-from typing import Dict
-from typing import FrozenSet
-from typing import Mapping
-from typing import Tuple
 from typing import cast
 
 from di_effect_tooling.repo.policy.contracts.imports.boundary.model import (
@@ -45,34 +42,38 @@ from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_string_tuple
 
+# ============================================================================
+# Type Checking
+# ============================================================================
+
 if TYPE_CHECKING:
-    IMPORT_BOUNDARY_SCAN_ROOTS: Tuple[str, ...]
-    IMPORT_BOUNDARY_INTERNAL_MODULE_EXEMPT_PATH_PREFIXES: Tuple[str, ...]
-    IMPORT_BOUNDARY_FORBIDDEN_INTERNAL_MODULE_PREFIXES: Tuple[str, ...]
-    IMPORT_BOUNDARY_FORBIDDEN_CORE_PRIMITIVE_CLASS_NAMES: FrozenSet[str]
-    IMPORT_BOUNDARY_FORBIDDEN_MODULE_IMPORT_ROWS: Tuple[
+    IMPORT_BOUNDARY_SCAN_ROOTS: tuple[str, ...]
+    IMPORT_BOUNDARY_INTERNAL_MODULE_EXEMPT_PATH_PREFIXES: tuple[str, ...]
+    IMPORT_BOUNDARY_FORBIDDEN_INTERNAL_MODULE_PREFIXES: tuple[str, ...]
+    IMPORT_BOUNDARY_FORBIDDEN_CORE_PRIMITIVE_CLASS_NAMES: frozenset[str]
+    IMPORT_BOUNDARY_FORBIDDEN_MODULE_IMPORT_ROWS: tuple[
         ImportBoundaryForbiddenModuleImportContract,
         ...,
     ]
     IMPORT_BOUNDARY_CONTRACTS_TARGET_ASSET_KIND: str
     IMPORT_BOUNDARY_CONTRACTS_TARGET_SURFACE_ROLE: str
-    IMPORT_BOUNDARY_SOURCE_SCOPE_ROWS: Tuple[ImportBoundarySourceScopeContract, ...]
-    IMPORT_BOUNDARY_ALLOWED_TARGET_IDS_BY_PATH_PREFIX: Dict[str, Tuple[str, ...]]
-    IMPORT_BOUNDARY_ALLOWED_TARGET_PACKAGES_BY_PATH_PREFIX: Dict[str, Tuple[str, ...]]
+    IMPORT_BOUNDARY_SOURCE_SCOPE_ROWS: tuple[ImportBoundarySourceScopeContract, ...]
+    IMPORT_BOUNDARY_ALLOWED_TARGET_IDS_BY_PATH_PREFIX: dict[str, tuple[str, ...]]
+    IMPORT_BOUNDARY_ALLOWED_TARGET_PACKAGES_BY_PATH_PREFIX: dict[str, tuple[str, ...]]
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def scan_roots() -> Tuple[str, ...]:
+def scan_roots() -> tuple[str, ...]:
     """Return the canonical import-boundary scan roots."""
-    return cast(Tuple[str, ...], _default_policy_values()['IMPORT_BOUNDARY_SCAN_ROOTS'])
+    return cast(tuple[str, ...], _default_policy_values()['IMPORT_BOUNDARY_SCAN_ROOTS'])
 
 
 def parse_forbidden_module_import_rows(
     raw: object,
-) -> Tuple[ImportBoundaryForbiddenModuleImportContract, ...]:
+) -> tuple[ImportBoundaryForbiddenModuleImportContract, ...]:
     """Parse module-import rules that are owner-bound rather than package-public."""
     if not isinstance(raw, list):
         raise TypeError(f'Expected forbidden_module_import list, got {type(raw).__name__}')
@@ -107,12 +108,12 @@ def parse_forbidden_module_import_rows(
 # ============================================================================
 
 
-def _apply_policy_payload(values: Dict[str, object], payload: dict) -> None:
+def _apply_policy_payload(values: dict[str, object], payload: dict) -> None:
     asset_kind_prefixes, role_asset_kinds = repo_contract_binding_indexes()
 
-    scan = cast(Dict[str, object], payload['scan'])
-    rules = cast(Dict[str, object], payload['rules'])
-    contracts = cast(Dict[str, object], payload['contracts'])
+    scan = cast(dict[str, object], payload['scan'])
+    rules = cast(dict[str, object], payload['rules'])
+    contracts = cast(dict[str, object], payload['contracts'])
 
     target_asset_kind = require_string(
         contracts['target_asset_kind'],

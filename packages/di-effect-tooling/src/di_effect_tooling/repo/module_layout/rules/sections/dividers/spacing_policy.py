@@ -10,11 +10,7 @@ Boundary: divider-adjacent spacing only; section ordering and content validation
 # ============================================================================
 
 import ast
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
-from typing import Union
+from collections.abc import Sequence
 
 from di_effect_tooling.repo.module_layout.rules.constants import DIVIDER_BLANK_ADJACENT
 from di_effect_tooling.repo.module_layout.rules.constants import DIVIDER_BLANK_DEFAULT
@@ -24,8 +20,8 @@ from di_effect_tooling.repo.python_ast.patterns import top_level_statement_spans
 # Types and Constants
 # ============================================================================
 
-DefinitionNode = Union[ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef]
-DefinitionSpan = Tuple[int, int]
+DefinitionNode = ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef
+DefinitionSpan = tuple[int, int]
 TOP_LEVEL_DEFINITION_NODES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
 
 # ============================================================================
@@ -35,11 +31,11 @@ TOP_LEVEL_DEFINITION_NODES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDe
 
 def top_level_definition_spans(
     tree: ast.Module,
-    total_lines: Optional[int] = None,
-) -> List[DefinitionSpan]:
+    total_lines: int | None = None,
+) -> list[DefinitionSpan]:
     """Return source-line spans for top-level definitions, including decorators."""
     line_count = total_lines if total_lines is not None else _module_total_lines(tree)
-    spans: List[DefinitionSpan] = []
+    spans: list[DefinitionSpan] = []
     for node, _start_index, end_index in top_level_statement_spans(tree.body, line_count):
         if not isinstance(node, TOP_LEVEL_DEFINITION_NODES):
             continue
@@ -133,14 +129,14 @@ def _section_ends_with_top_level_definition(lines: Sequence[str]) -> bool:
     return _line_inside_definition(last_line, top_level_definition_spans(tree, len(normalized)))
 
 
-def _first_content_line(lines: Sequence[str]) -> Union[str, None]:
+def _first_content_line(lines: Sequence[str]) -> str | None:
     for line in lines:
         if line.strip():
             return line
     return None
 
 
-def _strip_blank_edges(lines: Sequence[str]) -> List[str]:
+def _strip_blank_edges(lines: Sequence[str]) -> list[str]:
     output = list(lines)
     while output and output[0].strip() == '':
         output.pop(0)

@@ -4,9 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-
 from di_effect_tooling.repo.runtime.commands.checks.docs.commands import build_docs_tool_command
 
 # ============================================================================
@@ -14,7 +11,7 @@ from di_effect_tooling.repo.runtime.commands.checks.docs.commands import build_d
 # ============================================================================
 
 
-def rollout_command_signature() -> Dict[str, List[str]]:
+def rollout_command_signature() -> dict[str, list[str]]:
     """Return the public DocOS rollout command signature used by generated API docs."""
     return {
         'command': build_docs_tool_command('release.rollout'),

@@ -10,13 +10,10 @@ Boundary: package-metadata access policy plus AST issue collection only.
 # ============================================================================
 
 import ast
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Set
 from pathlib import Path
-from typing import AbstractSet
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Set
 
 from di_effect_stdlib.io.text import read_text
 
@@ -61,9 +58,9 @@ def iter_command_surface_paths(root: Path) -> Iterable[Path]:
     return sorted(command_root.rglob('*.py'))
 
 
-def collect_package_metadata_access_issues(root: Path) -> List[str]:
+def collect_package_metadata_access_issues(root: Path) -> list[str]:
     """Return direct restricted package-metadata access issues from tracked Python surfaces."""
-    issues: List[str] = []
+    issues: list[str] = []
     for path in iter_command_surface_paths(root):
         issues.extend(_collect_command_surface_issues(path, root=root))
     return issues
@@ -74,7 +71,7 @@ def collect_package_metadata_access_issues(root: Path) -> List[str]:
 # ============================================================================
 
 
-def _collect_command_surface_issues(path: Path, *, root: Path) -> List[str]:
+def _collect_command_surface_issues(path: Path, *, root: Path) -> list[str]:
     rel_path = path.relative_to(root).as_posix()
     try:
         tree = ast.parse(read_text(path, encoding='utf-8'), filename=rel_path)
@@ -98,9 +95,9 @@ def _collect_command_surface_issues(path: Path, *, root: Path) -> List[str]:
 def _restricted_imported_names(
     tree: ast.AST,
     *,
-    restricted_imports: Mapping[str, AbstractSet[str]],
-) -> Set[str]:
-    imported_names: Set[str] = set()
+    restricted_imports: Mapping[str, Set[str]],
+) -> set[str]:
+    imported_names: set[str] = set()
     for node in ast.walk(tree):
         if not isinstance(node, ast.ImportFrom):
             continue
@@ -127,7 +124,7 @@ def _iter_restricted_import_issues(
     tree: ast.AST,
     rel_path: str,
     *,
-    restricted_imports: Mapping[str, AbstractSet[str]],
+    restricted_imports: Mapping[str, Set[str]],
 ) -> Iterable[str]:
     for node in ast.walk(tree):
         if not isinstance(node, ast.ImportFrom):
@@ -155,7 +152,7 @@ def _iter_restricted_import_issues(
 def _iter_restricted_call_issues(
     tree: ast.AST,
     rel_path: str,
-    imported_names: Set[str],
+    imported_names: set[str],
 ) -> Iterable[str]:
     for node in ast.walk(tree):
         issue = _call_issue(node, rel_path, imported_names=imported_names)
@@ -167,8 +164,8 @@ def _call_issue(
     node: ast.AST,
     rel_path: str,
     *,
-    imported_names: Set[str],
-) -> Optional[str]:
+    imported_names: set[str],
+) -> str | None:
     if not isinstance(node, ast.Call):
         return None
     call_name = _call_name(node)

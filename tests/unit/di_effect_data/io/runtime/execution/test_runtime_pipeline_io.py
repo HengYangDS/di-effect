@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import List
-
 import pytest
 
 from di_effect_data.io.runtime.execution.pipeline import run_pipeline_with_io
@@ -21,7 +19,7 @@ from di_effect_data.pipeline.dsl.steps import step
 
 
 @step(name='transform', inputs=('raw',), outputs=('curated',))
-def _transform(rows: List[int]) -> List[int]:
+def _transform(rows: list[int]) -> list[int]:
     return [value * 2 for value in rows]
 
 
@@ -66,7 +64,7 @@ def test_run_pipeline_with_io_executes_multi_sink() -> None:
     )
 
     @step(name='transform', inputs=('raw',), outputs=('curated',))
-    def transform(rows: List[int]) -> List[int]:
+    def transform(rows: list[int]) -> list[int]:
         return [value * 2 for value in rows]
 
     load_a = load_step(
@@ -98,7 +96,7 @@ def test_run_pipeline_with_io_uses_step_name_when_outputs_missing() -> None:
     )
 
     @step(name='transform', inputs=('extract',))
-    def transform(rows: List[int]) -> List[int]:
+    def transform(rows: list[int]) -> list[int]:
         return [rows[0] + 1]
 
     spec = (
@@ -124,7 +122,7 @@ def test_run_pipeline_with_io_raises_on_missing_input() -> None:
     manager = IOManager()
 
     @step(name='transform', inputs=('missing',))
-    def transform(rows: List[object]) -> List[object]:
+    def transform(rows: list[object]) -> list[object]:
         return rows
 
     spec = pipeline('etl').steps(transform).build()

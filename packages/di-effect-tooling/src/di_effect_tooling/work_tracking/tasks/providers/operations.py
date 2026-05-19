@@ -10,9 +10,7 @@ Boundary: Provider-agnostic client invocation only; env loading and HTTP details
 # ============================================================================
 
 import re
-from typing import Callable
-from typing import Dict
-from typing import Optional
+from collections.abc import Callable
 from typing import cast
 
 from di_effect_core.exceptions.configuration.config import ConfigError
@@ -76,7 +74,7 @@ def _client_callable(client: object, callable_name: str) -> Callable[..., object
     return cast(Callable[..., object], candidate)
 
 
-def _state_error_metadata(exc: Exception, *, provider: str) -> Dict[str, object]:
+def _state_error_metadata(exc: Exception, *, provider: str) -> dict[str, object]:
     message = str(exc)
     status = _extract_error_status(message)
     return {
@@ -87,7 +85,7 @@ def _state_error_metadata(exc: Exception, *, provider: str) -> Dict[str, object]
     }
 
 
-def _extract_error_status(message: str) -> Optional[int]:
+def _extract_error_status(message: str) -> int | None:
     match = _STATE_ERROR_STATUS_RE.search(str(message or ''))
     if not match:
         return None
@@ -100,7 +98,7 @@ def _extract_error_status(message: str) -> Optional[int]:
 def _classify_state_error(  # noqa: PLR0911
     message: str,
     *,
-    status: Optional[int],
+    status: int | None,
 ) -> str:
     text = str(message or '').strip().lower()
     if status == _HTTP_STATUS_UNAUTHORIZED:

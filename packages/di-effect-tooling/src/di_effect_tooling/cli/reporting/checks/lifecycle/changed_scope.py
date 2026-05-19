@@ -10,12 +10,10 @@ Boundary: changed-scope command handling only; check-specific issue collection s
 # ============================================================================
 
 import sys
+from collections.abc import Callable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_tooling.cli.reporting.checks.lifecycle.targets import TARGETS_FILE_APPEND_OPTIONS
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
@@ -31,16 +29,16 @@ from di_effect_tooling.repo.python.target_files import merge_scoped_target_strin
 
 def run_changed_scope_check_cli(
     title: str,
-    argv: Optional[Sequence[str]],
+    argv: Sequence[str] | None,
     *,
     usage: str,
     description: str,
     run_check: Callable[[ChangedScopeCliArgs], int],
-    parse_args: Optional[Callable[[Sequence[str]], ChangedScopeCliArgs]] = None,
-    flag_options: Optional[Mapping[str, Tuple[str, object]]] = None,
-    value_options: Optional[Mapping[str, str]] = None,
-    append_value_options: Optional[Mapping[str, str]] = None,
-    defaults: Optional[Mapping[str, object]] = None,
+    parse_args: Callable[[Sequence[str]], ChangedScopeCliArgs] | None = None,
+    flag_options: Mapping[str, tuple[str, object]] | None = None,
+    value_options: Mapping[str, str] | None = None,
+    append_value_options: Mapping[str, str] | None = None,
+    defaults: Mapping[str, object] | None = None,
     allow_positionals: bool = True,
     missing_value_message: str = 'missing value for option: {option}',
     unsupported_option_message: str = 'unsupported option: {option}',
@@ -89,20 +87,20 @@ def changed_scope_check_main(
     usage: str,
     description: str,
     run_check: Callable[[ChangedScopeCliArgs], int],
-    parse_args: Optional[Callable[[Sequence[str]], ChangedScopeCliArgs]] = None,
-    flag_options: Optional[Mapping[str, Tuple[str, object]]] = None,
-    value_options: Optional[Mapping[str, str]] = None,
-    append_value_options: Optional[Mapping[str, str]] = None,
-    defaults: Optional[Mapping[str, object]] = None,
+    parse_args: Callable[[Sequence[str]], ChangedScopeCliArgs] | None = None,
+    flag_options: Mapping[str, tuple[str, object]] | None = None,
+    value_options: Mapping[str, str] | None = None,
+    append_value_options: Mapping[str, str] | None = None,
+    defaults: Mapping[str, object] | None = None,
     allow_positionals: bool = True,
     missing_value_message: str = 'missing value for option: {option}',
     unsupported_option_message: str = 'unsupported option: {option}',
     unexpected_argument_message: str = 'unexpected argument: {argument}',
     error_exit_code: int = 2,
-) -> Callable[[Optional[Sequence[str]]], int]:
+) -> Callable[[Sequence[str] | None], int]:
     """Return a standard ``main(argv=None)`` callable for one changed-scope check."""
 
-    def main(argv: Optional[Sequence[str]] = None) -> int:
+    def main(argv: Sequence[str] | None = None) -> int:
         """CLI entrypoint."""
         return run_changed_scope_check_cli(
             title,
@@ -148,7 +146,7 @@ def _expand_changed_scope_targets(args: ChangedScopeCliArgs) -> ChangedScopeCliA
     )
 
 
-def _value_sequence(value: object) -> Tuple[object, ...]:
+def _value_sequence(value: object) -> tuple[object, ...]:
     if value is None:
         return ()
     if isinstance(value, tuple):

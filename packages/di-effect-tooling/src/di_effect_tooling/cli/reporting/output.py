@@ -12,10 +12,8 @@ Boundary: output formatting and stream emission only; no CLI parsing, filesystem
 import json
 import os
 import sys
+from collections.abc import Iterator
 from contextlib import contextmanager
-from typing import Dict
-from typing import Iterator
-from typing import Optional
 from typing import TextIO
 from typing import cast
 
@@ -59,7 +57,7 @@ def emit(
     message: str,
     *,
     level: str = 'info',
-    stream: Optional[object] = None,
+    stream: object | None = None,
     **fields: object,
 ) -> None:
     """Emit a structured log line."""
@@ -75,8 +73,8 @@ def emit_line(
     *values: object,
     sep: str = ' ',
     end: str = '\n',
-    file: Optional[object] = None,
-    stream: Optional[object] = None,
+    file: object | None = None,
+    stream: object | None = None,
     flush: bool = True,
     level: str = 'info',
     **fields: object,
@@ -104,7 +102,7 @@ def emit_line(
 def emit_report(
     message: str,
     *,
-    stream: Optional[object] = None,
+    stream: object | None = None,
     level: str = 'info',
     flush: bool = True,
     **fields: object,
@@ -126,7 +124,7 @@ def emit_report(
 def emit_passthrough(
     message: str,
     *,
-    stream: Optional[object] = None,
+    stream: object | None = None,
     end: str = '\n',
     flush: bool = True,
 ) -> None:
@@ -140,7 +138,7 @@ def emit_passthrough(
 def emit_json_document(
     payload: object,
     *,
-    stream: Optional[object] = None,
+    stream: object | None = None,
     flush: bool = True,
     indent: int = 2,
     ensure_ascii: bool = True,
@@ -191,9 +189,9 @@ def _emit_with_output(message: str, *, level: str, **fields: object) -> None:
 def _should_emit_plain_multiline(
     *,
     message: str,
-    fields: Dict[str, object],
-    stream: Optional[object],
-    file: Optional[object],
+    fields: dict[str, object],
+    stream: object | None,
+    file: object | None,
     end: str,
 ) -> bool:
     if stream is not None or file is not None:
@@ -243,7 +241,7 @@ def _safe_flush(target: object) -> None:
 
 
 def _get_output() -> ConsoleOutput:
-    output: Optional[ConsoleOutput] = _OUTPUT['value']
+    output: ConsoleOutput | None = _OUTPUT['value']
     if output is None:
         output = ConsoleOutput(name=_OUTPUT_NAME, json_output=is_log_json())
         _OUTPUT['value'] = output
@@ -259,4 +257,4 @@ def _reset_output() -> None:
 # ============================================================================
 
 _SUPPRESS_COUNT = 0
-_OUTPUT: Dict[str, Optional[ConsoleOutput]] = {'value': None}
+_OUTPUT: dict[str, ConsoleOutput | None] = {'value': None}

@@ -13,10 +13,9 @@ execution.
 import argparse
 import json
 import sys
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
@@ -40,76 +39,10 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 # ============================================================================
-# Types and Constants
+# Definition Support
 # ============================================================================
 
 _DEFAULT_COMMAND_NAME = build_command_plane_tool_text('repo.autonomy.longrun')
-
-# ============================================================================
-# Public API
-# ============================================================================
-
-
-def main(
-    args: Optional[Sequence[str]] = None,
-    *,
-    command_name: str = _DEFAULT_COMMAND_NAME,
-) -> int:
-    """Run the autonomy long-run checkpoint command."""
-    namespace = _parser(command_name).parse_args(list(args or ()))
-    root = repo_root()
-    if namespace.resume_from:
-        checkpoint_path = _repo_path(root, namespace.resume_from)
-        try:
-            payload = _load_checkpoint(checkpoint_path)
-        except (OSError, TypeError, ValueError) as exc:
-            _emit_error('longrun resume invalid', exc)
-            return 2
-        _emit_payload(
-            payload,
-            output=namespace.output,
-            checkpoint_path=checkpoint_path,
-            view=_view_from_namespace(namespace),
-        )
-        return 0
-    payload = build_longrun_checkpoint(
-        goal=namespace.goal,
-        profile=namespace.profile,
-        role=namespace.role,
-        owner_surface=namespace.owner_surface,
-        phase_specs=tuple(namespace.phase or ()),
-        completed_phase_ids=tuple(namespace.complete_phase or ()),
-        active_phase_id=namespace.active_phase,
-        evidence_refs=tuple(namespace.evidence_ref or ()),
-        workcell_refs=tuple(namespace.workcell_ref or ()),
-        required_evidence_refs=tuple(namespace.required_evidence_ref or ()),
-        touched_paths=tuple(namespace.touched_path or ()),
-        allowed_paths=tuple(namespace.allowed_path or ()),
-        validation_commands=tuple(namespace.validation_command or ()),
-        proof_commands=tuple(namespace.proof_command or ()),
-        closeout_commands=tuple(namespace.closeout_command or ()),
-        blockers=tuple(namespace.blocker or ()),
-        assumptions=tuple(namespace.assumption or ()),
-        rollback_notes=tuple(namespace.rollback_note or ()),
-        branch_ref=namespace.branch_ref,
-        commit_ref=namespace.commit_ref,
-        worktree_ref=namespace.worktree_ref,
-        next_action=namespace.next_action,
-        allow_autocontinue=not bool(namespace.no_autocontinue),
-    )
-    checkpoint_path = _repo_path(root, namespace.report_path)
-    events_path = _repo_path(root, namespace.events_log_path)
-    _write_checkpoint(checkpoint_path, payload)
-    _append_event(events_path, payload)
-    _emit_payload(
-        payload,
-        output=namespace.output,
-        checkpoint_path=checkpoint_path,
-        events_path=events_path,
-        view=_view_from_namespace(namespace),
-    )
-    return 0
-
 
 # ============================================================================
 # Private Helpers
@@ -265,7 +198,7 @@ def _emit_payload(
     *,
     output: str,
     checkpoint_path: Path,
-    events_path: Optional[Path] = None,
+    events_path: Path | None = None,
     view: str = 'checkpoint',
 ) -> None:
     selected_payload = _selected_payload(payload, view)
@@ -346,3 +279,69 @@ def _append_event(path: Path, payload: Mapping[str, object]) -> None:
         sort_keys=True,
         ensure_parent=True,
     )
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main(
+    args: Sequence[str] | None = None,
+    *,
+    command_name: str = _DEFAULT_COMMAND_NAME,
+) -> int:
+    """Run the autonomy long-run checkpoint command."""
+    namespace = _parser(command_name).parse_args(list(args or ()))
+    root = repo_root()
+    if namespace.resume_from:
+        checkpoint_path = _repo_path(root, namespace.resume_from)
+        try:
+            payload = _load_checkpoint(checkpoint_path)
+        except (OSError, TypeError, ValueError) as exc:
+            _emit_error('longrun resume invalid', exc)
+            return 2
+        _emit_payload(
+            payload,
+            output=namespace.output,
+            checkpoint_path=checkpoint_path,
+            view=_view_from_namespace(namespace),
+        )
+        return 0
+    payload = build_longrun_checkpoint(
+        goal=namespace.goal,
+        profile=namespace.profile,
+        role=namespace.role,
+        owner_surface=namespace.owner_surface,
+        phase_specs=tuple(namespace.phase or ()),
+        completed_phase_ids=tuple(namespace.complete_phase or ()),
+        active_phase_id=namespace.active_phase,
+        evidence_refs=tuple(namespace.evidence_ref or ()),
+        workcell_refs=tuple(namespace.workcell_ref or ()),
+        required_evidence_refs=tuple(namespace.required_evidence_ref or ()),
+        touched_paths=tuple(namespace.touched_path or ()),
+        allowed_paths=tuple(namespace.allowed_path or ()),
+        validation_commands=tuple(namespace.validation_command or ()),
+        proof_commands=tuple(namespace.proof_command or ()),
+        closeout_commands=tuple(namespace.closeout_command or ()),
+        blockers=tuple(namespace.blocker or ()),
+        assumptions=tuple(namespace.assumption or ()),
+        rollback_notes=tuple(namespace.rollback_note or ()),
+        branch_ref=namespace.branch_ref,
+        commit_ref=namespace.commit_ref,
+        worktree_ref=namespace.worktree_ref,
+        next_action=namespace.next_action,
+        allow_autocontinue=not bool(namespace.no_autocontinue),
+    )
+    checkpoint_path = _repo_path(root, namespace.report_path)
+    events_path = _repo_path(root, namespace.events_log_path)
+    _write_checkpoint(checkpoint_path, payload)
+    _append_event(events_path, payload)
+    _emit_payload(
+        payload,
+        output=namespace.output,
+        checkpoint_path=checkpoint_path,
+        events_path=events_path,
+        view=_view_from_namespace(namespace),
+    )
+    return 0

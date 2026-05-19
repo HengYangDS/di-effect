@@ -9,9 +9,6 @@ Boundary: Pure payload rules only; no subprocess execution, MCP registration, or
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Optional
 from typing import cast
 
 from di_effect_core.normalize.numbers import normalize_int
@@ -37,14 +34,14 @@ _SYNC_STATE_STRUCTURAL_REASONS = frozenset(
 
 def mutation_preflight_payload(
     *,
-    status_result: Dict[str, object],
+    status_result: dict[str, object],
     action_label: str,
     payload_task_id: str,
     remediation_task_id: str,
     focus_result: bool,
-    leased: Optional[bool],
+    leased: bool | None,
     require_peer_convergence: bool,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return one normalized kernel-convergence preflight payload for mutation flows."""
     structured = _mapping_value(status_result.get('stdout'))
     awareness = _mapping_value(structured.get('awareness'))
@@ -52,7 +49,7 @@ def mutation_preflight_payload(
     convergence = _mapping_value(structured.get('convergence'))
     sync_state = _mapping_value(structured.get('sync_state'))
     warnings = collect_text_tokens(structured.get('warnings'), [status_result.get('stderr')])
-    blocking_reasons: List[str] = []
+    blocking_reasons: list[str] = []
     if not bool(status_result.get('ok')):
         blocking_reasons.append(
             f'Control-plane status preflight failed; refusing {action_label} without a readable live snapshot.'
@@ -82,7 +79,7 @@ def mutation_preflight_payload(
         )
     )
     blocking_reasons = collect_text_tokens(blocking_reasons)
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'action': action_label,
         'status': 'blocked' if blocking_reasons else 'ok',
         'blocked': bool(blocking_reasons),
@@ -126,34 +123,34 @@ def mutation_preflight_payload(
 # ============================================================================
 
 
-def _mapping_value(value: object) -> Dict[str, object]:
+def _mapping_value(value: object) -> dict[str, object]:
     if isinstance(value, dict):
-        return cast(Dict[str, object], value)
+        return cast(dict[str, object], value)
     return {}
 
 
-def _mapping_list(value: object) -> List[Dict[str, object]]:
+def _mapping_list(value: object) -> list[dict[str, object]]:
     if not isinstance(value, list):
         return []
-    mappings: List[Dict[str, object]] = []
+    mappings: list[dict[str, object]] = []
     for item in value:
         if isinstance(item, dict):
-            mappings.append(dict(cast(Dict[str, object], item)))
+            mappings.append(dict(cast(dict[str, object], item)))
     return mappings
 
 
 def _agent_preflight_blocking_reasons(
-    agent_view: Dict[str, object],
+    agent_view: dict[str, object],
     *,
     action_label: str,
-) -> List[str]:
+) -> list[str]:
     agent_id = str(agent_view.get('agent_id') or '').strip()
     if not agent_id:
         return [
             f'Selected agent view missing from control-plane status; refusing {action_label} until the '
             'current worktree observes live state.'
         ]
-    reasons: List[str] = []
+    reasons: list[str] = []
     if not bool(agent_view.get('heartbeat_present')):
         reasons.append(
             f'Agent {agent_id} does not publish a current heartbeat; refusing {action_label} from a blind session.'
@@ -178,10 +175,10 @@ def _agent_preflight_blocking_reasons(
 
 
 def _convergence_preflight_blocking_reasons(
-    convergence: Dict[str, object],
+    convergence: dict[str, object],
     *,
     require_peer_convergence: bool,
-) -> List[str]:
+) -> list[str]:
     if not require_peer_convergence:
         return []
     summary = _mapping_value(convergence.get('summary'))
@@ -200,12 +197,12 @@ def _convergence_preflight_blocking_reasons(
 
 
 def _sync_state_preflight_blocking_reasons(
-    sync_state: Dict[str, object],
+    sync_state: dict[str, object],
     *,
-    agent_view: Dict[str, object],
+    agent_view: dict[str, object],
     action_label: str,
     require_peer_convergence: bool,
-) -> List[str]:
+) -> list[str]:
     if not sync_state:
         return []
     reason_tokens = collect_text_tokens(sync_state.get('reasons'))
@@ -233,7 +230,7 @@ def _sync_state_preflight_blocking_reasons(
 def _sync_state_reason_blocks_preflight(
     reason: str,
     *,
-    agent_view: Dict[str, object],
+    agent_view: dict[str, object],
     require_peer_convergence: bool,
 ) -> bool:
     if reason in _SYNC_STATE_STRUCTURAL_REASONS:
@@ -250,12 +247,12 @@ def _sync_state_reason_blocks_preflight(
 
 
 def _mutation_preflight_remediation(
-    agent_view: Dict[str, object],
+    agent_view: dict[str, object],
     *,
-    sync_state: Dict[str, object],
+    sync_state: dict[str, object],
     remediation_task_id: str,
-    blocking_reasons: List[str],
-) -> List[Dict[str, object]]:
+    blocking_reasons: list[str],
+) -> list[dict[str, object]]:
     state = _agent_preflight_state(agent_view)
     if state == 'lagging':
         return [_observe_remediation(agent_view, remediation_task_id=remediation_task_id)]
@@ -269,7 +266,7 @@ def _mutation_preflight_remediation(
     return _diagnostic_remediation(blocking_reasons)
 
 
-def _agent_preflight_state(agent_view: Dict[str, object]) -> str:
+def _agent_preflight_state(agent_view: dict[str, object]) -> str:
     if not str(agent_view.get('agent_id') or '').strip():
         return 'unknown'
     if not bool(agent_view.get('heartbeat_present')):
@@ -284,10 +281,10 @@ def _agent_preflight_state(agent_view: Dict[str, object]) -> str:
 
 
 def _observe_remediation(
-    agent_view: Dict[str, object],
+    agent_view: dict[str, object],
     *,
     remediation_task_id: str,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     task_ids = collect_text_tokens(
         [remediation_task_id],
         agent_view.get('coordination_task_ids'),
@@ -315,11 +312,11 @@ def _observe_remediation(
 
 
 def _pulse_remediation(
-    agent_view: Optional[Dict[str, object]] = None,
+    agent_view: dict[str, object] | None = None,
     *,
     require_explicit_progress: bool = False,
-) -> Dict[str, object]:
-    remediation: Dict[str, object] = {
+) -> dict[str, object]:
+    remediation: dict[str, object] = {
         'tool': 'control_plane_pulse',
         'silent': True,
         'message': 'Refresh the current agent heartbeat before retrying.',
@@ -354,18 +351,18 @@ def _pulse_remediation(
     return remediation
 
 
-def _sync_state_followups(sync_state: Dict[str, object]) -> List[Dict[str, object]]:
+def _sync_state_followups(sync_state: dict[str, object]) -> list[dict[str, object]]:
     return _mapping_list(sync_state.get('followups'))
 
 
-def _stale_progress_summary(agent_view: Dict[str, object]) -> str:
+def _stale_progress_summary(agent_view: dict[str, object]) -> str:
     progress_age_seconds = normalize_int(agent_view.get('progress_age_seconds'))
     if progress_age_seconds > 0:
         return f'publishing stale progress; last live progress update was {progress_age_seconds} seconds ago'
     return 'publishing stale progress; fresh live progress has not been published'
 
 
-def _diagnostic_remediation(blocking_reasons: List[str]) -> List[Dict[str, object]]:
+def _diagnostic_remediation(blocking_reasons: list[str]) -> list[dict[str, object]]:
     if not blocking_reasons:
         return []
     return [

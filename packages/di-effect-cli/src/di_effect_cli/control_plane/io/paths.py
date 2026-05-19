@@ -13,7 +13,6 @@ import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
-from typing import Optional
 from typing import cast
 
 from di_effect_tooling.repo.chronicle.paths import CHRONICLE_JSONL_REL
@@ -42,14 +41,14 @@ def get_paths() -> RuntimeNamespace:
     return _cached_paths(root.as_posix(), override)
 
 
-def resolve_runtime_paths(paths: Optional[object] = None) -> RuntimeNamespace:
+def resolve_runtime_paths(paths: object | None = None) -> RuntimeNamespace:
     """Return runtime paths from an optional dynamic paths boundary."""
     if paths is None:
         return get_paths()
     return cast(RuntimeNamespace, paths)
 
 
-def ensure_layout(*, paths: Optional[RuntimeNamespace] = None) -> None:
+def ensure_layout(*, paths: RuntimeNamespace | None = None) -> None:
     """Ensure the control-plane on-disk layout exists.
 
     Notes:
@@ -64,19 +63,19 @@ def ensure_layout(*, paths: Optional[RuntimeNamespace] = None) -> None:
         write_text_path(runtime_paths.chronicle_file, '', encoding='utf-8', newline='\n')
 
 
-def handoff_markdown_path(task_id: str, *, handoffs_dir: Optional[Path] = None) -> Path:
+def handoff_markdown_path(task_id: str, *, handoffs_dir: Path | None = None) -> Path:
     """Return the markdown handoff artifact path for one task id."""
     base_dir = handoffs_dir if handoffs_dir is not None else get_paths().handoffs_dir
     return base_dir / '{}.md'.format(str(task_id or '').strip())
 
 
-def handoff_json_path(task_id: str, *, handoffs_dir: Optional[Path] = None) -> Path:
+def handoff_json_path(task_id: str, *, handoffs_dir: Path | None = None) -> Path:
     """Return the JSON handoff artifact path for one task id."""
     base_dir = handoffs_dir if handoffs_dir is not None else get_paths().handoffs_dir
     return base_dir / '{}.json'.format(str(task_id or '').strip())
 
 
-def path_ref(path: Path, *, root: Optional[Path] = None) -> str:
+def path_ref(path: Path, *, root: Path | None = None) -> str:
     """Return one repo-relative path ref, falling back to the absolute path."""
     effective_root = root if root is not None else get_paths().root
     try:

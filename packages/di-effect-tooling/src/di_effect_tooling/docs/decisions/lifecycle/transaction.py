@@ -11,12 +11,10 @@ Boundary: file replacement, rollback, and dry-run diff reporting only.
 
 import difflib
 import tempfile
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
-from typing import List
 from typing import NamedTuple
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_tooling.cli.reporting.checks.report import emit_structured_check_report
 from di_effect_tooling.cli.reporting.presentation import section_payload
@@ -46,7 +44,7 @@ def emit_dry_run_report(
     *,
     record_id: str,
     root: Path,
-    updates: List[TextUpdate],
+    updates: list[TextUpdate],
     from_version: str,
     version: str,
     preflight_bullets: Sequence[str] = (),
@@ -72,12 +70,12 @@ def emit_text_plan_report(
     root: Path,
     updates: Sequence[TextUpdate],
     deletes: Sequence[TextDelete] = (),
-    rows: Sequence[Tuple[str, Any]] = (),
+    rows: Sequence[tuple[str, Any]] = (),
     preflight_bullets: Sequence[str] = (),
     report_type: str,
 ) -> None:
     """Emit a structured report for a planned local text transaction."""
-    diff_lines: List[str] = []
+    diff_lines: list[str] = []
     for update in updates:
         diff_lines.extend(_unified_diff(root, update))
     for delete in deletes:
@@ -104,10 +102,10 @@ def emit_text_plan_report(
     )
 
 
-def apply_text_updates(updates: List[TextUpdate], deletes: Sequence[TextDelete] = ()) -> None:
+def apply_text_updates(updates: list[TextUpdate], deletes: Sequence[TextDelete] = ()) -> None:
     """Apply planned text updates with rollback for files already replaced in this process."""
-    temp_paths: List[Path] = []
-    applied: List[_AppliedTextUpdate] = []
+    temp_paths: list[Path] = []
+    applied: list[_AppliedTextUpdate] = []
     try:
         prepared = [
             (_prepare_temp_file(update), update, update.path.exists()) for update in updates
@@ -145,7 +143,7 @@ class _AppliedTextUpdate(NamedTuple):
     existed: bool
 
 
-def _unified_diff(root: Path, update: TextUpdate) -> List[str]:
+def _unified_diff(root: Path, update: TextUpdate) -> list[str]:
     rel = _format_path(root, update.path)
     return list(
         difflib.unified_diff(
@@ -158,7 +156,7 @@ def _unified_diff(root: Path, update: TextUpdate) -> List[str]:
     )
 
 
-def _delete_unified_diff(root: Path, delete: TextDelete) -> List[str]:
+def _delete_unified_diff(root: Path, delete: TextDelete) -> list[str]:
     rel = _format_path(root, delete.path)
     return list(
         difflib.unified_diff(
@@ -184,7 +182,7 @@ def _prepare_temp_file(update: TextUpdate) -> Path:
         return Path(handle.name)
 
 
-def _rollback_text_updates(updates: List[_AppliedTextUpdate]) -> None:
+def _rollback_text_updates(updates: list[_AppliedTextUpdate]) -> None:
     for update in reversed(updates):
         if update.existed:
             rollback = TextUpdate(path=update.path, before='', after=update.before)

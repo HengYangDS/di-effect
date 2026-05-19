@@ -10,12 +10,8 @@ Boundary: Adapter-facing compilation only; provider projection and durable execu
 # ============================================================================
 
 import re
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Mapping
+from collections.abc import Sequence
 from typing import cast
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
@@ -56,13 +52,13 @@ def callable_ref(fn: object) -> str:
 
 def compile_orchestration_plan(
     spec: PipelineSpec,
-    context: Optional[AdapterContext],
+    context: AdapterContext | None,
     *,
-    registry: Optional[MetadataRegistry] = None,
-    defaults: Optional[Mapping[str, object]] = None,
+    registry: MetadataRegistry | None = None,
+    defaults: Mapping[str, object] | None = None,
     strict: bool = True,
-    profile: Optional[str] = 'base',
-    policy_engine: Optional[PolicyEngine] = None,
+    profile: str | None = 'base',
+    policy_engine: PolicyEngine | None = None,
 ) -> CompiledOrchestrationPlan:
     """Compile adapter-facing orchestration semantics from ``PipelineSpec``."""
     registry = registry or DEFAULT_METADATA_REGISTRY
@@ -76,7 +72,7 @@ def compile_orchestration_plan(
     )
     pipeline_meta = merge_metadata(None, spec.metadata.to_dict(), defaults=defaults).to_dict()
     graph_projection = spec.graph_projection()
-    edges = cast(Tuple[Tuple[str, str], ...], graph_projection['edges'])
+    edges = cast(tuple[tuple[str, str], ...], graph_projection['edges'])
     upstream_map, downstream_map = _dependency_maps(edges)
     trigger = _build_trigger(pipeline_meta, spec.schedule, context)
     context_payload = _context_payload(context, trigger, pipeline_meta)
@@ -125,9 +121,9 @@ def compile_orchestration_plan(
         name=spec.name,
         description=_optional_str(pipeline_meta.get('description')),
         schedule=spec.schedule,
-        order=cast(Tuple[str, ...], graph_projection['order']),
+        order=cast(tuple[str, ...], graph_projection['order']),
         edges=edges,
-        roots=cast(Tuple[str, ...], graph_projection['roots']),
+        roots=cast(tuple[str, ...], graph_projection['roots']),
         metadata=pipeline_meta,
         provider_policies=compile_provider_policies(pipeline_meta),
         trigger=trigger,
@@ -142,13 +138,13 @@ def compile_orchestration_plan(
 
 def compile_orchestration_source(
     spec: PipelineSpec,
-    context: Optional[AdapterContext],
+    context: AdapterContext | None,
     *,
-    registry: Optional[MetadataRegistry] = None,
-    defaults: Optional[Mapping[str, object]] = None,
+    registry: MetadataRegistry | None = None,
+    defaults: Mapping[str, object] | None = None,
     strict: bool = True,
-    profile: Optional[str] = 'base',
-    policy_engine: Optional[PolicyEngine] = None,
+    profile: str | None = 'base',
+    policy_engine: PolicyEngine | None = None,
 ) -> CompiledOrchestrationSource:
     """Compile one reusable source for multiple adapter projections."""
     plan = compile_orchestration_plan(
@@ -168,7 +164,7 @@ def compile_orchestration_source(
 # ============================================================================
 
 
-def _asset_bindings(names: Sequence[str]) -> Tuple[CompiledAssetBinding, ...]:
+def _asset_bindings(names: Sequence[str]) -> tuple[CompiledAssetBinding, ...]:
     """Return normalized lineage bindings for logical inputs or outputs."""
     return tuple(_asset_binding(name) for name in names or ())
 
@@ -194,7 +190,7 @@ def _asset_binding(name: str) -> CompiledAssetBinding:
     return CompiledAssetBinding(name=raw_name, key=_asset_key_segments(raw_name), kind='value')
 
 
-def _asset_key_segments(value: str) -> Tuple[str, ...]:
+def _asset_key_segments(value: str) -> tuple[str, ...]:
     """Normalize one logical asset key into stable segments."""
     segments = []
     for chunk in value.split('/'):
@@ -209,8 +205,8 @@ def _asset_key_segments(value: str) -> Tuple[str, ...]:
 
 def _build_trigger(
     metadata: Mapping[str, object],
-    schedule: Optional[str],
-    context: Optional[AdapterContext],
+    schedule: str | None,
+    context: AdapterContext | None,
 ) -> CompiledOrchestrationTrigger:
     """Compile trigger semantics from pipeline metadata and adapter context."""
     trigger_type = _optional_str(metadata.get('trigger.type'))
@@ -243,7 +239,7 @@ def _build_trigger(
 
 
 def _context_payload(
-    context: Optional[AdapterContext],
+    context: AdapterContext | None,
     trigger: CompiledOrchestrationTrigger,
     metadata: Mapping[str, object],
 ) -> Mapping[str, object]:
@@ -259,11 +255,11 @@ def _context_payload(
 
 
 def _dependency_maps(
-    edges: Sequence[Tuple[str, str]],
-) -> Tuple[Mapping[str, Tuple[str, ...]], Mapping[str, Tuple[str, ...]]]:
+    edges: Sequence[tuple[str, str]],
+) -> tuple[Mapping[str, tuple[str, ...]], Mapping[str, tuple[str, ...]]]:
     """Build deterministic upstream and downstream maps from edges."""
-    upstream_map: Dict[str, List[str]] = {}
-    downstream_map: Dict[str, List[str]] = {}
+    upstream_map: dict[str, list[str]] = {}
+    downstream_map: dict[str, list[str]] = {}
     for upstream, downstream in edges:
         upstream_map.setdefault(downstream, []).append(upstream)
         upstream_map.setdefault(upstream, [])
@@ -277,9 +273,9 @@ def _dependency_maps(
 
 def _derive_run_id(
     metadata: Mapping[str, object],
-    context: Optional[AdapterContext],
+    context: AdapterContext | None,
     trigger: CompiledOrchestrationTrigger,
-) -> Optional[str]:
+) -> str | None:
     """Derive a deterministic run identifier from context or trigger metadata."""
     if trigger.kind == 'event':
         return trigger.run_key
@@ -290,9 +286,9 @@ def _derive_run_id(
 
 def _event_run_key(
     metadata: Mapping[str, object],
-    event: Optional[str],
-    context: Optional[AdapterContext],
-) -> Optional[str]:
+    event: str | None,
+    context: AdapterContext | None,
+) -> str | None:
     """Return a deterministic event-oriented run key template."""
     event_id = (
         _optional_str(metadata.get('event.id'))
@@ -330,7 +326,7 @@ def _io_kind(metadata: Mapping[str, object]) -> str:
     return 'compute'
 
 
-def _optional_str(value: object) -> Optional[str]:
+def _optional_str(value: object) -> str | None:
     """Return a stripped string value or ``None``."""
     if value is None:
         return None
@@ -338,7 +334,7 @@ def _optional_str(value: object) -> Optional[str]:
     return text or None
 
 
-def _run_context_payload(spec: PipelineSpec, step: StepSpec) -> Optional[Mapping[str, object]]:
+def _run_context_payload(spec: PipelineSpec, step: StepSpec) -> Mapping[str, object] | None:
     """Return the effective run context payload for one step."""
     run_context = spec.run_context_for_step(step)
     if run_context is None:

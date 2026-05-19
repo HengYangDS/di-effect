@@ -9,14 +9,10 @@ Boundary: read-only policy projection only; no worktree, branch, OpenSpec, or de
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 from typing import cast
 
 from di_effect_stdlib.config.loaders.formats.toml import load_optional_toml_mapping
@@ -45,8 +41,8 @@ _DECISION_TO_DISPOSITION = {
 def build_design_prep_resolution_ledger(
     primary_root: Path,
     *,
-    design_prep_root: Optional[Path] = None,
-    policy_path: Optional[Path] = None,
+    design_prep_root: Path | None = None,
+    policy_path: Path | None = None,
 ) -> Mapping[str, object]:
     """Build a read-only report for tracked design-prep resolution decisions."""
     root = Path(primary_root).resolve()
@@ -105,13 +101,13 @@ def build_design_prep_resolution_ledger(
 def load_design_prep_resolution_overrides(
     primary_root: Path,
     *,
-    policy_path: Optional[Path] = None,
+    policy_path: Path | None = None,
 ) -> Mapping[str, Mapping[str, object]]:
     """Load valid path-indexed resolution entries for terminal disposition overrides."""
     root = Path(primary_root).resolve()
     entries = _resolution_entries(root, policy_path=policy_path)
     duplicate_paths = _duplicate_paths(entries)
-    overrides: Dict[str, Mapping[str, object]] = {}
+    overrides: dict[str, Mapping[str, object]] = {}
     for entry in entries:
         path = str(entry.get('path') or '')
         if (
@@ -128,8 +124,8 @@ def load_design_prep_resolution_overrides(
 def load_design_prep_resolution_rules(
     primary_root: Path,
     *,
-    policy_path: Optional[Path] = None,
-) -> Tuple[Mapping[str, object], ...]:
+    policy_path: Path | None = None,
+) -> tuple[Mapping[str, object], ...]:
     """Load valid resolution entries for exact-path and path-prefix matching."""
     root = Path(primary_root).resolve()
     entries = _resolution_entries(root, policy_path=policy_path)
@@ -178,14 +174,14 @@ def disposition_for_resolution(entry: Mapping[str, object]) -> str:
 def _resolution_entries(
     primary_root: Path,
     *,
-    policy_path: Optional[Path],
-) -> Tuple[Mapping[str, object], ...]:
+    policy_path: Path | None,
+) -> tuple[Mapping[str, object], ...]:
     payload = load_optional_toml_mapping(_resolve_policy_path(primary_root, policy_path))
     raw_rows = _sequence(payload.get('resolution'))
     return tuple(_parse_resolution_row(row) for row in raw_rows)
 
 
-def _resolve_policy_path(primary_root: Path, policy_path: Optional[Path]) -> Path:
+def _resolve_policy_path(primary_root: Path, policy_path: Path | None) -> Path:
     if policy_path is None:
         return Path(primary_root).resolve() / DESIGN_PREP_RESOLUTION_POLICY_PATH
     candidate = Path(policy_path)
@@ -272,10 +268,10 @@ def _entry_errors(
     evidence: Sequence[str],
     resolved_by: str,
     date: str,
-    match_requires_openspec: Optional[bool],
+    match_requires_openspec: bool | None,
     raw_match_requires_openspec: object,
-) -> Tuple[str, ...]:
-    errors: List[str] = []
+) -> tuple[str, ...]:
+    errors: list[str] = []
     selector_count = sum(1 for value in (path, path_prefix) if value)
     if selector_count != 1:
         errors.append('resolution selector must contain exactly one of path or path_prefix')
@@ -302,8 +298,8 @@ def _entry_errors(
     return tuple(errors)
 
 
-def _duplicate_paths(entries: Sequence[Mapping[str, object]]) -> Tuple[str, ...]:
-    counts: Dict[str, int] = {}
+def _duplicate_paths(entries: Sequence[Mapping[str, object]]) -> tuple[str, ...]:
+    counts: dict[str, int] = {}
     for entry in entries:
         selector_key = _selector_key(entry)
         if not selector_key:
@@ -312,7 +308,7 @@ def _duplicate_paths(entries: Sequence[Mapping[str, object]]) -> Tuple[str, ...]
     return tuple(sorted(selector for selector, count in counts.items() if count > 1))
 
 
-def _selector(*, path: str, path_prefix: str) -> Tuple[str, str]:
+def _selector(*, path: str, path_prefix: str) -> tuple[str, str]:
     if path:
         return 'path', path
     if path_prefix:
@@ -369,7 +365,7 @@ def _resolution_matches_entry(
     )
 
 
-def _resolution_specificity(path: str, entry: Mapping[str, object]) -> Tuple[int, int, str]:
+def _resolution_specificity(path: str, entry: Mapping[str, object]) -> tuple[int, int, str]:
     selector_kind = str(entry.get('selector_kind') or '')
     selector = str(entry.get('selector') or '')
     if selector_kind == 'path' and path == selector:
@@ -379,7 +375,7 @@ def _resolution_specificity(path: str, entry: Mapping[str, object]) -> Tuple[int
     return (0, 0, '')
 
 
-def _resolution_filter_specificity(entry: Mapping[str, object]) -> Tuple[int, str, str]:
+def _resolution_filter_specificity(entry: Mapping[str, object]) -> tuple[int, str, str]:
     filter_count = sum(
         1
         for value in (
@@ -412,7 +408,7 @@ def _normalize_match_token(value: object) -> str:
     return str(value or '').strip().replace('\\', '/')
 
 
-def _optional_bool_token(value: object) -> Optional[bool]:
+def _optional_bool_token(value: object) -> bool | None:
     if value in (None, ''):
         return None
     if isinstance(value, bool):
@@ -433,7 +429,7 @@ def _normalize_path_prefix(value: object) -> str:
 
 
 def _counts(values: Iterable[str]) -> Mapping[str, int]:
-    counts: Dict[str, int] = {}
+    counts: dict[str, int] = {}
     for value in values:
         key = value or 'unknown'
         counts[key] = counts.get(key, 0) + 1
@@ -446,7 +442,7 @@ def _mapping(value: object) -> Mapping[str, object]:
     return {}
 
 
-def _mappings(value: object) -> Tuple[Mapping[str, object], ...]:
+def _mappings(value: object) -> tuple[Mapping[str, object], ...]:
     return tuple(_mapping(item) for item in _sequence(value))
 
 
@@ -456,7 +452,7 @@ def _sequence(value: object) -> Sequence[object]:
     return ()
 
 
-def _strings(values: Sequence[object]) -> Tuple[str, ...]:
+def _strings(values: Sequence[object]) -> tuple[str, ...]:
     return tuple(str(value).strip() for value in values if str(value).strip())
 
 

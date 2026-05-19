@@ -10,10 +10,8 @@ Boundary: CLI binding only; layout normalization lives in packaging helpers.
 # ============================================================================
 
 import sys
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Optional
 
 from di_effect_tooling.cli.metadata.package import collect_package_records_or_raise
 from di_effect_tooling.cli.metadata.package import resolve_package_records_or_raise
@@ -55,10 +53,10 @@ CHECK_OPTION = check_option(help_text='Check whether layouts are up to date.')
 @app.command()
 def run(
     ctx: typer.Context,
-    package: Optional[List[str]] = PACKAGE_OPTION,
+    package: list[str] | None = PACKAGE_OPTION,
     check: bool = CHECK_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the pyproject-layout generate/check workflow."""
@@ -74,7 +72,7 @@ def run(
 # ============================================================================
 
 
-def _iter_targets(root: Path, selections: List[str]) -> Iterable[Path]:
+def _iter_targets(root: Path, selections: list[str]) -> Iterable[Path]:
     package_records = collect_package_records_or_raise(root=root)
     if not selections:
         return [package.pyproject_path for package in package_records]

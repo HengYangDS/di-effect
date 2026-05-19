@@ -10,9 +10,6 @@ Boundary: requirement gating only; spacing and section-content checks stay in si
 # ============================================================================
 
 import ast
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.repo.module_layout.rules.ast_nodes import is_docstring
 from di_effect_tooling.repo.module_layout.rules.bindings import is_all_assign
@@ -25,7 +22,7 @@ from di_effect_tooling.repo.module_layout.rules.constants import MIN_CONTENT_SEC
 # ============================================================================
 
 
-def divider_required(tree: ast.Module, _lines: List[str], context: str) -> bool:
+def divider_required(tree: ast.Module, _lines: list[str], context: str) -> bool:
     """Return whether divider structure is required for one module."""
     if context == 'package_boundary':
         return False
@@ -50,7 +47,7 @@ def _has_non_docstring_content(tree: ast.Module) -> bool:
     return any(not is_docstring(node) for node in tree.body)
 
 
-def _definition_layout_flags(tree: ast.Module) -> Tuple[Optional[int], bool, bool]:
+def _definition_layout_flags(tree: ast.Module) -> tuple[int | None, bool, bool]:
     definitions = [
         node
         for node in tree.body
@@ -65,9 +62,9 @@ def _definition_layout_flags(tree: ast.Module) -> Tuple[Optional[int], bool, boo
 def _assignment_layout_flags(
     tree: ast.Module,
     *,
-    first_def_line: Optional[int],
+    first_def_line: int | None,
     context: str,
-) -> Tuple[bool, bool]:
+) -> tuple[bool, bool]:
     has_constants = False
     has_module_state = False
     for node in tree.body:

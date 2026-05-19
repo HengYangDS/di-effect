@@ -6,9 +6,6 @@
 
 import tempfile
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Tuple
 
 from di_effect_data.io.connectors.registration.database.dolphindb.register import (
     register_dolphindb_io,
@@ -28,7 +25,7 @@ from di_effect_data.metadata.keys.resource import RESOURCE_URI
 
 class _StubDdbClient:
     def __init__(self) -> None:
-        self.calls: List[Tuple[str, Dict[str, object]]] = []
+        self.calls: list[tuple[str, dict[str, object]]] = []
 
     def run_script(self, script_path: str, params: object) -> object:
         self.calls.append((script_path, dict(params)))

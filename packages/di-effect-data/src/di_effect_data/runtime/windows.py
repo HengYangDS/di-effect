@@ -11,11 +11,9 @@ Boundary: Does not schedule or execute backfills.
 
 import calendar
 import re
+from datetime import UTC
 from datetime import datetime
 from datetime import timedelta
-from datetime import timezone
-from typing import Optional
-from typing import Tuple
 
 # ============================================================================
 # Types and Constants
@@ -30,7 +28,7 @@ _DURATION_RE = re.compile(
 # ============================================================================
 
 
-def parse_backfill_window(window: str) -> Tuple[datetime, datetime]:
+def parse_backfill_window(window: str) -> tuple[datetime, datetime]:
     """Parse a backfill window string into start/end datetimes."""
     if not window or '/' not in window:
         raise ValueError('backfill window must be start/end')
@@ -62,8 +60,8 @@ def split_backfill_window(
     window: str,
     *,
     granularity: str,
-    max_runs: Optional[int] = None,
-) -> Tuple[Tuple[str, str], ...]:
+    max_runs: int | None = None,
+) -> tuple[tuple[str, str], ...]:
     """Split a backfill window into smaller ranges."""
     start, end = parse_backfill_window(window)
     granularity = granularity.lower()
@@ -99,8 +97,8 @@ def _parse_datetime(value: str) -> datetime:
     """Parse datetime."""
     value = value.strip()
     if 'T' in value:
-        return datetime.strptime(value, '%Y-%m-%dT%H:%M:%S').replace(tzinfo=timezone.utc)
-    return datetime.strptime(value, '%Y-%m-%d').replace(tzinfo=timezone.utc)
+        return datetime.strptime(value, '%Y-%m-%dT%H:%M:%S').replace(tzinfo=UTC)
+    return datetime.strptime(value, '%Y-%m-%d').replace(tzinfo=UTC)
 
 
 def _add_months(value: datetime, months: int) -> datetime:

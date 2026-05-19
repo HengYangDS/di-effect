@@ -10,13 +10,10 @@ Boundary: No file IO, rendering, policy, or command execution.
 # ============================================================================
 
 from collections.abc import Iterable as IterableABC
+from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
 from os import PathLike
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
 from typing import cast
 
 from di_effect_tooling.process.commands.results.access import decode_external_text
@@ -26,7 +23,7 @@ from di_effect_tooling.process.commands.results.access import decode_external_te
 # ============================================================================
 
 
-def mapping_or_empty(value: object) -> Dict[str, object]:
+def mapping_or_empty(value: object) -> dict[str, object]:
     """Return a string-keyed mapping copy or an empty mapping."""
     if not isinstance(value, MappingABC):
         return {}
@@ -34,7 +31,7 @@ def mapping_or_empty(value: object) -> Dict[str, object]:
     return {str(key): item for key, item in value_mapping.items()}
 
 
-def mapping_values(value: object) -> List[Dict[str, object]]:
+def mapping_values(value: object) -> list[dict[str, object]]:
     """Return string-keyed mapping values from a dynamic mapping-like object."""
     if not isinstance(value, MappingABC):
         return []
@@ -45,14 +42,14 @@ def mapping_values(value: object) -> List[Dict[str, object]]:
     return values
 
 
-def mapping_sequence(value: object) -> List[Dict[str, object]]:
+def mapping_sequence(value: object) -> list[dict[str, object]]:
     """Return string-keyed mappings from a dynamic sequence-like object."""
     if not isinstance(value, (list, tuple)):
         return []
     return [mapping_or_empty(item) for item in value if isinstance(item, MappingABC)]
 
 
-def string_sequence(value: object) -> List[str]:
+def string_sequence(value: object) -> list[str]:
     """Return strings from a dynamic sequence-like object."""
     if value is None:
         return []
@@ -65,7 +62,7 @@ def string_sequence(value: object) -> List[str]:
     return [str(item) for item in value]
 
 
-def path_sequence(value: object) -> List[Path]:
+def path_sequence(value: object) -> list[Path]:
     """Return paths from a dynamic scalar or sequence-like object."""
     if value is None:
         return []
@@ -74,7 +71,7 @@ def path_sequence(value: object) -> List[Path]:
     return [Path(item) for item in string_sequence(value)]
 
 
-def optional_text(value: object) -> Optional[str]:
+def optional_text(value: object) -> str | None:
     """Return stripped text or ``None``."""
     token = str(value or '').strip()
     return token or None

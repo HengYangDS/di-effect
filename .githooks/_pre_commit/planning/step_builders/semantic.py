@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import Callable
+from collections.abc import Callable
 
 from _hook.planning.steps import _build_hook_step
 from _hook.planning.steps import _HookStep

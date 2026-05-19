@@ -9,11 +9,8 @@ Boundary: metadata translation only; no IO behavior.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 from di_effect_core.normalize.numbers import normalize_int
 from di_effect_core.normalize.strings import normalize_non_empty_str
@@ -42,16 +39,16 @@ def build_memmap_metadata(
     *,
     dtype: str,
     shape: Sequence[int],
-    mode: Optional[str] = None,
-    order: Optional[str] = None,
-    offset: Optional[int] = None,
-    layout: Optional[str] = None,
-    manifest: Optional[str] = None,
-    shard_rows: Optional[int] = None,
-    files: Optional[Sequence[str]] = None,
+    mode: str | None = None,
+    order: str | None = None,
+    offset: int | None = None,
+    layout: str | None = None,
+    manifest: str | None = None,
+    shard_rows: int | None = None,
+    files: Sequence[str] | None = None,
 ) -> Mapping[str, object]:
     """Build one normalized memmap metadata mapping."""
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         MEMMAP_DTYPE_KEY: normalize_non_empty_str(dtype, field=MEMMAP_DTYPE_KEY),
         MEMMAP_SHAPE_KEY: format_memmap_shape(shape),
     }
@@ -158,7 +155,7 @@ def _resolve_common_spec_fields(
     *,
     path_key: str,
     default_mode: str,
-) -> Tuple[str, str, Tuple[int, ...], str, str, int]:
+) -> tuple[str, str, tuple[int, ...], str, str, int]:
     """Resolve fields shared by file and directory memmap specs."""
     resolved = _require_metadata_mapping(metadata)
     path = normalize_non_empty_str(resolved.get(path_key), field=path_key)
@@ -179,7 +176,7 @@ def _resolve_common_spec_fields(
     )
 
 
-def _resolve_file_list(value: object) -> Tuple[str, ...]:
+def _resolve_file_list(value: object) -> tuple[str, ...]:
     """Resolve optional memmap file names."""
     if value is None:
         return ()

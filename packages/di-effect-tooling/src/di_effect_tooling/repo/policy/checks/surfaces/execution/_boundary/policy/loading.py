@@ -11,15 +11,43 @@ Boundary: parse policy file with strict validation only.
 
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Dict
-from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_path_object_fields
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_string_fields
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_string_tuple_fields
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_string_tuple
+
+# ============================================================================
+# Type Checking
+# ============================================================================
+
+if TYPE_CHECKING:
+    JUSTFILE_PATH: Path
+    PRE_COMMIT_HOOK_PATH: Path
+    PRE_PUSH_HOOK_PATH: Path
+    CI_PIPELINE_PATH: Path
+    GIT_POLICY_PATH: Path
+    UNATTENDED_GIT_POLICY_PATH: Path
+    INTERACTIVE_PROFILE_PATH: Path
+    UNATTENDED_PROFILE_PATH: Path
+    DOCKER_REQUIRED_RECIPES: tuple[str, ...]
+    DOCKER_GATE_DEFAULT_SERVICE: str
+    DOCKER_GATE_SERVICES: tuple[str, ...]
+    RECIPE_DOCKER_SERVICE_MAP: dict[str, str]
+    PRE_COMMIT_HOST_SAFE_STEPS: tuple[str, ...]
+    PRE_PUSH_HOST_SAFE_STEPS: tuple[str, ...]
+    PRE_COMMIT_REQUIRED_MARKERS: tuple[str, ...]
+    PRE_PUSH_REQUIRED_MARKERS: tuple[str, ...]
+    CI_PIPELINE_REQUIRED_MARKERS: tuple[str, ...]
+    UNATTENDED_POLICY_EXPECTED: dict[str, object]
+    COLLABORATION_PROFILE_SHARED_EXPECTED: dict[str, object]
+    COLLABORATION_PROFILE_UNATTENDED_ALIGNMENT_KEYS: tuple[str, ...]
+    INTERACTIVE_PROFILE_REQUIRED_PRE_COMMIT_COMMAND: str
+    UNATTENDED_PROFILE_REQUIRED_PRE_COMMIT_COMMAND: str
+    MODULE_EXECUTION_PACKAGE_SRC_GLOBS: tuple[str, ...]
+    MODULE_EXECUTION_TEXT_SURFACE_GLOBS: tuple[str, ...]
+    MODULE_EXECUTION_RUN_CONFIGURATION_GLOBS: tuple[str, ...]
 
 # ============================================================================
 # Types and Constants
@@ -92,42 +120,15 @@ _MODULE_EXECUTION_GLOB_BINDINGS = (
     ('MODULE_EXECUTION_RUN_CONFIGURATION_GLOBS', 'run_configuration_globs'),
 )
 
-if TYPE_CHECKING:
-    JUSTFILE_PATH: Path
-    PRE_COMMIT_HOOK_PATH: Path
-    PRE_PUSH_HOOK_PATH: Path
-    CI_PIPELINE_PATH: Path
-    GIT_POLICY_PATH: Path
-    UNATTENDED_GIT_POLICY_PATH: Path
-    INTERACTIVE_PROFILE_PATH: Path
-    UNATTENDED_PROFILE_PATH: Path
-    DOCKER_REQUIRED_RECIPES: Tuple[str, ...]
-    DOCKER_GATE_DEFAULT_SERVICE: str
-    DOCKER_GATE_SERVICES: Tuple[str, ...]
-    RECIPE_DOCKER_SERVICE_MAP: Dict[str, str]
-    PRE_COMMIT_HOST_SAFE_STEPS: Tuple[str, ...]
-    PRE_PUSH_HOST_SAFE_STEPS: Tuple[str, ...]
-    PRE_COMMIT_REQUIRED_MARKERS: Tuple[str, ...]
-    PRE_PUSH_REQUIRED_MARKERS: Tuple[str, ...]
-    CI_PIPELINE_REQUIRED_MARKERS: Tuple[str, ...]
-    UNATTENDED_POLICY_EXPECTED: Dict[str, object]
-    COLLABORATION_PROFILE_SHARED_EXPECTED: Dict[str, object]
-    COLLABORATION_PROFILE_UNATTENDED_ALIGNMENT_KEYS: Tuple[str, ...]
-    INTERACTIVE_PROFILE_REQUIRED_PRE_COMMIT_COMMAND: str
-    UNATTENDED_PROFILE_REQUIRED_PRE_COMMIT_COMMAND: str
-    MODULE_EXECUTION_PACKAGE_SRC_GLOBS: Tuple[str, ...]
-    MODULE_EXECUTION_TEXT_SURFACE_GLOBS: Tuple[str, ...]
-    MODULE_EXECUTION_RUN_CONFIGURATION_GLOBS: Tuple[str, ...]
-
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _parse_expected(raw: object) -> Dict[str, object]:
+def _parse_expected(raw: object) -> dict[str, object]:
     if not isinstance(raw, dict):
         raise TypeError(f'Expected dict, got {type(raw).__name__}')
-    parsed: Dict[str, object] = {}
+    parsed: dict[str, object] = {}
     for key, value in raw.items():
         if not isinstance(key, str):
             raise TypeError('unattended_policy.expected keys must be strings')
@@ -143,10 +144,10 @@ def _parse_expected(raw: object) -> Dict[str, object]:
     return parsed
 
 
-def _parse_recipe_service_map(raw: object) -> Dict[str, str]:
+def _parse_recipe_service_map(raw: object) -> dict[str, str]:
     if not isinstance(raw, dict):
         raise TypeError(f'Expected dict, got {type(raw).__name__}')
-    parsed: Dict[str, str] = {}
+    parsed: dict[str, str] = {}
     for key, value in raw.items():
         if not isinstance(key, str) or not isinstance(value, str):
             raise TypeError('recipes.service_map must contain string keys and values')
@@ -163,16 +164,16 @@ def _optional_string_tuple(
     *,
     field: str,
     normalize_paths: bool = False,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     if raw is None:
         return ()
     return require_string_tuple(raw, field=field, normalize_paths=normalize_paths)
 
 
-def _mapping(raw: object, *, label: str) -> Dict[str, object]:
+def _mapping(raw: object, *, label: str) -> dict[str, object]:
     if not isinstance(raw, dict):
         raise TypeError(f'Expected {label} dict, got {type(raw).__name__}')
-    parsed: Dict[str, object] = {}
+    parsed: dict[str, object] = {}
     for key, value in raw.items():
         if not isinstance(key, str):
             raise TypeError(f'{label} keys must be strings')
@@ -181,11 +182,11 @@ def _mapping(raw: object, *, label: str) -> Dict[str, object]:
 
 
 def _bind_required_nested_string_tuple_fields(
-    namespace: Dict[str, object],
-    table: Dict[str, object],
+    namespace: dict[str, object],
+    table: dict[str, object],
     *,
     section: str,
-    bindings: Tuple[Tuple[str, str], ...],
+    bindings: tuple[tuple[str, str], ...],
 ) -> None:
     for target_name, key in bindings:
         nested = _mapping(table[key], label=f'{section}.{key}')
@@ -196,11 +197,11 @@ def _bind_required_nested_string_tuple_fields(
 
 
 def _bind_optional_nested_host_safe_step_fields(
-    namespace: Dict[str, object],
-    table: Dict[str, object],
+    namespace: dict[str, object],
+    table: dict[str, object],
     *,
     section: str,
-    bindings: Tuple[Tuple[str, str], ...],
+    bindings: tuple[tuple[str, str], ...],
 ) -> None:
     for target_name, key in bindings:
         nested = _mapping(table.get(key, {}), label=f'{section}.{key}')
@@ -211,11 +212,11 @@ def _bind_optional_nested_host_safe_step_fields(
 
 
 def _bind_optional_path_tuple_fields(
-    namespace: Dict[str, object],
-    table: Dict[str, object],
+    namespace: dict[str, object],
+    table: dict[str, object],
     *,
     section: str,
-    bindings: Tuple[Tuple[str, str], ...],
+    bindings: tuple[tuple[str, str], ...],
 ) -> None:
     for target_name, key in bindings:
         namespace[target_name] = _optional_string_tuple(
@@ -226,8 +227,8 @@ def _bind_optional_path_tuple_fields(
 
 
 def _apply_payload(
-    namespace_or_payload: Dict[str, object],
-    payload: Optional[Dict[str, object]] = None,
+    namespace_or_payload: dict[str, object],
+    payload: dict[str, object] | None = None,
 ) -> None:
     namespace = globals() if payload is None else namespace_or_payload
     payload = namespace_or_payload if payload is None else payload

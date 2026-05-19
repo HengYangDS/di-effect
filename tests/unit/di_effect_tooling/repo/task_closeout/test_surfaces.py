@@ -6,8 +6,6 @@
 
 import ast
 from pathlib import Path
-from typing import List
-from typing import Tuple
 
 from tests._factories import repository_root
 
@@ -15,11 +13,11 @@ from tests._factories import repository_root
 # Test Data
 # ============================================================================
 
-_PACKAGE_BOUNDARIES: Tuple[Path, ...] = (
+_PACKAGE_BOUNDARIES: tuple[Path, ...] = (
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_closeout/__init__.py'),
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_closeout/cli/__init__.py'),
 )
-_IMPLEMENTATION_MODULES: Tuple[Path, ...] = (
+_IMPLEMENTATION_MODULES: tuple[Path, ...] = (
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_closeout/audit.py'),
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_closeout/classification.py'),
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/task_closeout/closeout.py'),
@@ -68,7 +66,7 @@ def test_task_closeout_package_boundaries_remain_docstring_only() -> None:
 
 def test_task_closeout_implementation_module_registry_tracks_live_files() -> None:
     root = repository_root()
-    missing_paths: List[str] = []
+    missing_paths: list[str] = []
 
     for rel_path in _IMPLEMENTATION_MODULES:
         if (root / rel_path).exists():

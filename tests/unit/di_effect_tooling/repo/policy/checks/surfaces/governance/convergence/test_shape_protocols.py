@@ -4,9 +4,8 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
-from typing import Tuple
 
 import di_effect_tooling.repo.policy.checks.surfaces.governance.convergence.shape as module
 from tests._factories import write_text_fixture
@@ -16,7 +15,7 @@ from tests._factories import write_text_fixture
 # ============================================================================
 
 
-def _write_specs(root: Path, specs: Sequence[Tuple[str, str]]) -> None:
+def _write_specs(root: Path, specs: Sequence[tuple[str, str]]) -> None:
     """Write repository-relative fixture files."""
     for rel, text in specs:
         write_text_fixture(root / rel, text)

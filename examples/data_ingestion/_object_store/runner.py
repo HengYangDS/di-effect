@@ -6,7 +6,6 @@
 
 import tempfile
 from pathlib import Path
-from typing import Dict
 
 from di_effect_data.io.runtime.execution.pipeline import run_pipeline_with_io
 from di_effect_data.pipeline.plan.render import export_mermaid
@@ -22,7 +21,7 @@ from examples.data_ingestion._object_store.pipeline import build_object_store_po
 # ============================================================================
 
 
-def build_object_store_payload() -> Dict[str, object]:
+def build_object_store_payload() -> dict[str, object]:
     """Build the object-store ingestion payload with stubbed IO clients."""
     with tempfile.TemporaryDirectory() as tmpdir:
         _ = Path(tmpdir)

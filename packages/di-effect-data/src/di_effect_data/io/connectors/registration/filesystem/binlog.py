@@ -9,7 +9,7 @@ Boundary: No local-file, database, object-store, HTTP API, or Redis registration
 # Imports
 # ============================================================================
 
-from typing import Mapping
+from collections.abc import Mapping
 
 from di_effect_data.io.connectors.files.binlog import read_binlog_source
 from di_effect_data.io.connectors.semantics import CONNECTOR_BINLOG

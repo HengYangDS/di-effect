@@ -9,8 +9,7 @@ Boundary: No runtime behavior beyond policy-engine assembly and evaluation.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 from typing import cast
 
 from di_effect_core.policy.context import PolicyContext
@@ -33,9 +32,9 @@ DEFAULT_POLICY_ENGINE = cast(PolicyEngine, None)
 def validate_policy_semantics(
     metadata: Mapping[str, object],
     *,
-    scope: Optional[str],
+    scope: str | None,
     strict: bool = False,
-    policy_engine: Optional[PolicyEngine] = None,
+    policy_engine: PolicyEngine | None = None,
 ) -> list:
     """Apply semantic validation rules for policy metadata."""
     if not metadata:

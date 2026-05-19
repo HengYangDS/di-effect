@@ -9,10 +9,9 @@ Boundary: No SQL execution, file loading, or executor dispatch.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from datetime import date
 from datetime import datetime
-from typing import Mapping
-from typing import Optional
 from typing import cast
 
 from di_effect_adapters.database.sql.keys import SQL_PARAMS
@@ -24,7 +23,7 @@ from di_effect_adapters.database.sql.keys import SQL_PARAMS
 
 def build_sql_params(
     metadata: Mapping[str, object],
-    runtime_ctx: Optional[Mapping[str, object]] = None,
+    runtime_ctx: Mapping[str, object] | None = None,
 ) -> Mapping[str, object]:
     """Build SQL params from metadata and runtime context."""
     raw_params = metadata.get(SQL_PARAMS, {})
@@ -45,7 +44,7 @@ def build_sql_params(
 # ============================================================================
 
 
-def _normalize_schedule_partition(value: object) -> Optional[str]:
+def _normalize_schedule_partition(value: object) -> str | None:
     """Normalize one schedule value into a `ds` partition string."""
     if value is None:
         return None

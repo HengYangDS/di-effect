@@ -9,11 +9,6 @@ Boundary: Pure transformations over event data; no I/O beyond caller-provided ev
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
-
 from di_effect_cli.control_plane.core.constants import STATUS_ORDER
 from di_effect_cli.control_plane.core.identity import normalize_context_refs
 from di_effect_cli.control_plane.core.identity import normalize_task_ids
@@ -53,7 +48,7 @@ _TASK_MUTATION_EVENT_TYPES = frozenset(
         'task.update',
     }
 )
-_TASK_TEXT_FIELDS: Tuple[Tuple[str, bool], ...] = (
+_TASK_TEXT_FIELDS: tuple[tuple[str, bool], ...] = (
     ('title', True),
     ('commit_type', False),
     ('task_branch', False),
@@ -71,11 +66,11 @@ _TASK_TEXT_FIELDS: Tuple[Tuple[str, bool], ...] = (
 
 
 def build_state(
-    events: List[Dict],
-) -> Tuple[Dict[str, Dict], List[Dict]]:
+    events: list[dict],
+) -> tuple[dict[str, dict], list[dict]]:
     """Build task state and notes from control-plane events."""
-    tasks: Dict[str, Dict] = {}
-    notes: List[Dict] = []
+    tasks: dict[str, dict] = {}
+    notes: list[dict] = []
     for event in events:
         _apply_state_event(tasks, notes, event)
     return tasks, notes
@@ -87,7 +82,7 @@ def task_exists(task_id: str) -> bool:
     return task_id in tasks
 
 
-def status_counts(tasks: Dict[str, Dict]) -> Dict[str, int]:
+def status_counts(tasks: dict[str, dict]) -> dict[str, int]:
     """Return counts of tasks per control-plane status."""
     counts = dict.fromkeys(STATUS_ORDER, 0)
     for task in tasks.values():
@@ -98,9 +93,9 @@ def status_counts(tasks: Dict[str, Dict]) -> Dict[str, int]:
     return counts
 
 
-def task_dependency_entries(task: Dict, tasks: Dict[str, Dict]) -> List[Dict[str, object]]:
+def task_dependency_entries(task: dict, tasks: dict[str, dict]) -> list[dict[str, object]]:
     """Return resolved dependency entries for one task."""
-    entries: List[Dict[str, object]] = []
+    entries: list[dict[str, object]] = []
     for dependency_id in normalize_task_ids(task.get('depends_on_task_ids')):
         dependency_task = tasks.get(dependency_id) or {}
         dependency_status = str(dependency_task.get('status') or 'missing').strip() or 'missing'
@@ -114,7 +109,7 @@ def task_dependency_entries(task: Dict, tasks: Dict[str, Dict]) -> List[Dict[str
     return entries
 
 
-def unresolved_dependency_entries(task: Dict, tasks: Dict[str, Dict]) -> List[Dict[str, object]]:
+def unresolved_dependency_entries(task: dict, tasks: dict[str, dict]) -> list[dict[str, object]]:
     """Return unresolved dependency entries for one task."""
     return [entry for entry in task_dependency_entries(task, tasks) if not entry['resolved']]
 
@@ -124,7 +119,7 @@ def unresolved_dependency_entries(task: Dict, tasks: Dict[str, Dict]) -> List[Di
 # ============================================================================
 
 
-def _task_entry(task_id: str) -> Dict:
+def _task_entry(task_id: str) -> dict:
     return {
         'id': task_id,
         'title': 'UNDEFINED',
@@ -155,7 +150,7 @@ def _task_entry(task_id: str) -> Dict:
     }
 
 
-def _apply_state_event(tasks: Dict[str, Dict], notes: List[Dict], event: Dict) -> None:
+def _apply_state_event(tasks: dict[str, dict], notes: list[dict], event: dict) -> None:
     """Apply one event into task state and note projections."""
     event_type = event_text(event, 'type')
     task_id = event_text(event, 'task_id')
@@ -169,10 +164,10 @@ def _apply_state_event(tasks: Dict[str, Dict], notes: List[Dict], event: Dict) -
 
 
 def _append_note_event(
-    tasks: Dict[str, Dict],
-    notes: List[Dict],
+    tasks: dict[str, dict],
+    notes: list[dict],
     task_id: str,
-    event: Dict,
+    event: dict,
 ) -> None:
     """Record one note event and update note-derived task timestamps."""
     notes.append(event)
@@ -180,7 +175,7 @@ def _append_note_event(
         _update_task_note(tasks, task_id, event)
 
 
-def _event_force_status(event_type: str) -> Optional[str]:
+def _event_force_status(event_type: str) -> str | None:
     """Return a forced status override for one event type, when required."""
     if event_type in _TASK_MUTATION_EVENT_TYPES or is_lease_release_event_type(event_type):
         return ''
@@ -189,7 +184,7 @@ def _event_force_status(event_type: str) -> Optional[str]:
     return None
 
 
-def _apply_task_fields(task: Dict, event: Dict) -> None:
+def _apply_task_fields(task: dict, event: dict) -> None:
     _apply_text_fields(task, event)
     _apply_kernel_compaction_fields(task, event)
     _apply_acceptance_field(task, event)
@@ -203,7 +198,7 @@ def _apply_task_fields(task: Dict, event: Dict) -> None:
     _apply_handoff_fields(task, event)
 
 
-def _apply_text_fields(task: Dict, event: Dict) -> None:
+def _apply_text_fields(task: dict, event: dict) -> None:
     """Apply direct text fields from one task event."""
     for field_name, require_value in _TASK_TEXT_FIELDS:
         if not event_has(event, field_name):
@@ -214,13 +209,13 @@ def _apply_text_fields(task: Dict, event: Dict) -> None:
         task[field_name] = value
 
 
-def _apply_acceptance_field(task: Dict, event: Dict) -> None:
+def _apply_acceptance_field(task: dict, event: dict) -> None:
     """Apply normalized acceptance rows from one task event."""
     if event_has(event, 'acceptance'):
         task['acceptance'] = normalize_task_acceptance_rows(event_value(event, 'acceptance'))
 
 
-def _apply_dependency_fields(task: Dict, event: Dict) -> None:
+def _apply_dependency_fields(task: dict, event: dict) -> None:
     """Apply normalized dependency identifiers from one task event."""
     if event_has(event, 'depends_on_task_ids'):
         task['depends_on_task_ids'] = normalize_task_ids(event_value(event, 'depends_on_task_ids'))
@@ -229,7 +224,7 @@ def _apply_dependency_fields(task: Dict, event: Dict) -> None:
         task['depends_on_task_ids'] = normalize_task_ids(event_value(event, 'depends_on'))
 
 
-def _apply_context_ref_fields(task: Dict, event: Dict) -> None:
+def _apply_context_ref_fields(task: dict, event: dict) -> None:
     """Apply normalized context references from one task event."""
     if event_has(event, 'context_refs'):
         task['context_refs'] = normalize_context_refs(event_value(event, 'context_refs'))
@@ -238,7 +233,7 @@ def _apply_context_ref_fields(task: Dict, event: Dict) -> None:
         task['context_refs'] = normalize_context_refs(event_value(event, 'context_ref'))
 
 
-def _apply_file_fields(task: Dict, event: Dict) -> None:
+def _apply_file_fields(task: dict, event: dict) -> None:
     """Apply normalized task file lists from one task event."""
     if event_has(event, 'files'):
         task['files'] = normalize_files(event_value(event, 'files'))
@@ -246,26 +241,26 @@ def _apply_file_fields(task: Dict, event: Dict) -> None:
         task['shared_files'] = normalize_files(event_value(event, 'shared_files'))
 
 
-def _apply_integer_field(task: Dict, event: Dict, field_name: str) -> None:
+def _apply_integer_field(task: dict, event: dict, field_name: str) -> None:
     """Apply one integer-like event field when present."""
     if event_has(event, field_name):
         task[field_name] = _event_int(event, field_name)
 
 
-def _apply_status_field(task: Dict, event: Dict) -> None:
+def _apply_status_field(task: dict, event: dict) -> None:
     """Apply a valid control-plane status from one task event."""
     status = event_text(event, 'status')
     if event_has(event, 'status') and status in STATUS_ORDER:
         task['status'] = status
 
 
-def _apply_transition_fields(task: Dict, event: Dict) -> None:
+def _apply_transition_fields(task: dict, event: dict) -> None:
     """Apply normalized transition contract rows from one task event."""
     if event_has(event, 'transitions'):
         task['transitions'] = normalize_transition_contract_rows(event_value(event, 'transitions'))
 
 
-def _apply_handoff_fields(task: Dict, event: Dict) -> None:
+def _apply_handoff_fields(task: dict, event: dict) -> None:
     """Apply handoff continuity surfaces from one task event."""
     if handoff_locator_fields_present(event):
         task['handoff_json_ref'] = resolve_handoff_json_ref_fields(event)
@@ -274,7 +269,7 @@ def _apply_handoff_fields(task: Dict, event: Dict) -> None:
 
 
 def _update_task(
-    tasks: Dict[str, Dict], task_id: str, event: Dict, *, force_status: str = ''
+    tasks: dict[str, dict], task_id: str, event: dict, *, force_status: str = ''
 ) -> None:
     task = tasks.get(task_id, _task_entry(task_id))
     _apply_task_fields(task, event)
@@ -285,12 +280,12 @@ def _update_task(
     tasks[task_id] = task
 
 
-def _event_has_handoff_continuity(event: Dict) -> bool:
+def _event_has_handoff_continuity(event: dict) -> bool:
     """Return whether one event carries task-handoff continuity fields."""
     return event_has(event, 'transition_capsule') or transition_capsule_has_handoff(event)
 
 
-def _update_task_note(tasks: Dict[str, Dict], task_id: str, event: Dict) -> None:
+def _update_task_note(tasks: dict[str, dict], task_id: str, event: dict) -> None:
     task = tasks.get(task_id, _task_entry(task_id))
     message = event_text(event, 'message').strip().lower()
     if message.startswith('commit '):
@@ -300,7 +295,7 @@ def _update_task_note(tasks: Dict[str, Dict], task_id: str, event: Dict) -> None
     tasks[task_id] = task
 
 
-def _event_int(event: Dict, key: str) -> int:
+def _event_int(event: dict, key: str) -> int:
     value = event_value(event, key)
     try:
         if value is None:
@@ -318,6 +313,6 @@ def _event_int(event: Dict, key: str) -> int:
         return 0
 
 
-def _apply_kernel_compaction_fields(task: Dict, event: Dict) -> None:
+def _apply_kernel_compaction_fields(task: dict, event: dict) -> None:
     """Apply compaction-aware kernel metadata from one task event."""
     task.update(normalize_task_kernel_metadata_patch(event))

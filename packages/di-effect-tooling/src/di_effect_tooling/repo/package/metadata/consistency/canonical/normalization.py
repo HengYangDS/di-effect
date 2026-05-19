@@ -10,9 +10,6 @@ Boundary: normalization only; loading and mismatch reporting live elsewhere.
 # ============================================================================
 
 from collections.abc import Mapping as MappingABC
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.runtime.shape import mapping_or_empty
 from di_effect_tooling.runtime.shape import string_sequence
@@ -27,7 +24,7 @@ def normalize_license(value: object) -> object:
     return value
 
 
-def normalize_readme(value: object) -> Optional[Tuple[str, Optional[str], Optional[str]]]:
+def normalize_readme(value: object) -> tuple[str, str | None, str | None] | None:
     """Normalize readme metadata for comparison."""
     if value is None:
         return None
@@ -44,13 +41,13 @@ def normalize_readme(value: object) -> Optional[Tuple[str, Optional[str], Option
     return ('other', str(value), None)
 
 
-def normalize_authors(value: object) -> Tuple[Tuple[str, str], ...]:
+def normalize_authors(value: object) -> tuple[tuple[str, str], ...]:
     """Normalize authors metadata for comparison."""
     if not value:
         return ()
     if not isinstance(value, list):
         return ((str(value), ''),)
-    entries: List[Tuple[str, str]] = []
+    entries: list[tuple[str, str]] = []
     for entry in value:
         if isinstance(entry, MappingABC):
             entry_mapping = mapping_or_empty(entry)
@@ -62,7 +59,7 @@ def normalize_authors(value: object) -> Tuple[Tuple[str, str], ...]:
     return tuple(sorted(entries))
 
 
-def normalize_build_system(value: object) -> Tuple[Tuple[str, ...], Optional[str]]:
+def normalize_build_system(value: object) -> tuple[tuple[str, ...], str | None]:
     """Normalize build-system metadata for comparison."""
     if not isinstance(value, MappingABC):
         return (), None
@@ -78,7 +75,7 @@ def normalize_build_system(value: object) -> Tuple[Tuple[str, ...], Optional[str
 # ============================================================================
 
 
-def _optional_string(value: object) -> Optional[str]:
+def _optional_string(value: object) -> str | None:
     if value is None:
         return None
     return str(value)

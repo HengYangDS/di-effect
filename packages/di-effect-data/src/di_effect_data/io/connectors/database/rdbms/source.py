@@ -10,9 +10,8 @@ Boundary: No sink writes or registration wiring.
 # ============================================================================
 
 import tempfile
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Mapping
-from typing import Optional
 from typing import cast
 
 from di_effect_adapters.database.sql.builders.statements import build_select_sql
@@ -43,8 +42,8 @@ from di_effect_data.metadata.keys.resource import RESOURCE_URI
 def read_rdbms_source(
     metadata: Mapping[str, object],
     *,
-    executor: Optional[object] = None,
-    sqlalchemy_module: Optional[object] = None,
+    executor: object | None = None,
+    sqlalchemy_module: object | None = None,
 ) -> object:
     """Read rows from an RDBMS source using SQLAlchemy or sqlite fallback."""
     params = resolve_params(metadata, SOURCE_PARAMS_KEY)

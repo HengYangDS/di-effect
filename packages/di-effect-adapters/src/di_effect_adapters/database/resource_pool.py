@@ -12,11 +12,9 @@ Boundary: No provider-specific connection, session, or scope semantics.
 import queue
 import threading
 import time
+from collections.abc import Callable
+from collections.abc import Iterator
 from contextlib import contextmanager
-from typing import Callable
-from typing import Iterator
-from typing import Optional
-from typing import Tuple
 
 # ============================================================================
 # Public API
@@ -30,7 +28,7 @@ def normalize_pool_size(value: int, *, field: str) -> int:
     return value
 
 
-def normalize_keepalive(value: Optional[float], *, field: str) -> float:
+def normalize_keepalive(value: float | None, *, field: str) -> float:
     """Normalize keepalive."""
     if value is None:
         return 0.0
@@ -47,15 +45,15 @@ class ResourcePool:
         factory: Callable[[], object],
         *,
         max_size: int = 5,
-        keepalive_s: Optional[float] = None,
-        close: Optional[Callable[[object], object]] = None,
+        keepalive_s: float | None = None,
+        close: Callable[[object], object] | None = None,
     ) -> None:
         """Initialize a resource pool."""
         self._factory = factory
         self._max_size = normalize_pool_size(max_size, field='max_size')
         self._keepalive_s = normalize_keepalive(keepalive_s, field='keepalive_s')
         self._close = close
-        self._queue: queue.LifoQueue[Tuple[object, float]] = queue.LifoQueue(maxsize=self._max_size)
+        self._queue: queue.LifoQueue[tuple[object, float]] = queue.LifoQueue(maxsize=self._max_size)
         self._lock = threading.Lock()
         self._created = 0
         self._closed = False
@@ -70,7 +68,7 @@ class ResourcePool:
         """Return the keepalive interval in seconds."""
         return self._keepalive_s
 
-    def acquire(self, *, timeout: Optional[float] = None) -> object:
+    def acquire(self, *, timeout: float | None = None) -> object:
         """Acquire a resource from the pool."""
         if self._closed:
             raise RuntimeError('ResourcePool is closed')
@@ -135,7 +133,7 @@ class ResourcePool:
             self._created = 0
 
     @contextmanager
-    def resource_scope(self, *, timeout: Optional[float] = None) -> Iterator[object]:
+    def resource_scope(self, *, timeout: float | None = None) -> Iterator[object]:
         """Yield a resource from the pool."""
         resource = self.acquire(timeout=timeout)
         try:
@@ -161,7 +159,7 @@ def _should_refresh_resource(
     return (now - last_used) > keepalive_s
 
 
-def _close_resource(resource: object, close: Optional[Callable[[object], object]]) -> None:
+def _close_resource(resource: object, close: Callable[[object], object] | None) -> None:
     """Close a resource using the configured strategy when possible."""
     if close is not None:
         close(resource)

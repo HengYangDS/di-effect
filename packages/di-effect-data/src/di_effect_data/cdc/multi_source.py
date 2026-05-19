@@ -9,12 +9,9 @@ Boundary: Does not perform ingestion or storage.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 from di_effect_core.normalize.numbers import normalize_int
 from di_effect_data.cdc.events.normalize import normalize_cdc_events
@@ -23,7 +20,7 @@ from di_effect_data.cdc.events.normalize import normalize_cdc_events
 # Types and Constants
 # ============================================================================
 
-_Event = Dict[str, object]
+_Event = dict[str, object]
 
 # ============================================================================
 # Public API
@@ -36,8 +33,8 @@ def build_fused_cdc_payload(
     key_field: str = 'id',
     ts_field: str = 'updated_at',
     source_field: str = 'source',
-    after_fields: Optional[Sequence[str]] = None,
-) -> Dict[str, object]:
+    after_fields: Sequence[str] | None = None,
+) -> dict[str, object]:
     """Build a fused CDC payload from an arbitrary number of sources."""
     all_rows = []
     source_counts = {}
@@ -50,10 +47,10 @@ def build_fused_cdc_payload(
             row_dict[source_field] = name
             all_rows.append(row_dict)
 
-    events: List[_Event] = []
-    seq_by_pk: Dict[str, int] = {}
-    sources_by_pk: Dict[str, set] = {}
-    latest_source: Dict[str, str] = {}
+    events: list[_Event] = []
+    seq_by_pk: dict[str, int] = {}
+    sources_by_pk: dict[str, set] = {}
+    latest_source: dict[str, str] = {}
 
     combined_sorted = sorted(all_rows, key=lambda item: normalize_int(item[ts_field]))
     excluded_fields = {source_field, ts_field}
@@ -105,9 +102,9 @@ def merge_latest_rows(
     *sources: Iterable[Mapping[str, object]],
     key_field: str,
     ts_field: str,
-) -> List[Mapping[str, object]]:
+) -> list[Mapping[str, object]]:
     """Merge rows keeping the latest by timestamp per key."""
-    merged: Dict[str, Mapping[str, object]] = {}
+    merged: dict[str, Mapping[str, object]] = {}
     for row in [item for source in sources for item in list(source)]:
         key = str(row[key_field])
         ts_value = normalize_int(row[ts_field])
@@ -124,15 +121,15 @@ def build_multi_source_cdc_payload(
     key_field: str = 'order_id',
     ts_field: str = 'updated_at',
     source_field: str = 'source',
-    after_fields: Optional[Sequence[str]] = None,
-) -> Dict[str, object]:
+    after_fields: Sequence[str] | None = None,
+) -> dict[str, object]:
     """Build a CDC payload from multiple source rows."""
     rdbms_list = list(rdbms_rows)
     csv_list = list(csv_rows)
-    events: List[_Event] = []
-    seq_by_pk: Dict[str, int] = {}
-    sources_by_pk: Dict[str, set] = {}
-    latest_source: Dict[str, str] = {}
+    events: list[_Event] = []
+    seq_by_pk: dict[str, int] = {}
+    sources_by_pk: dict[str, set] = {}
+    latest_source: dict[str, str] = {}
 
     combined = rdbms_list + csv_list
     combined_sorted = sorted(combined, key=lambda item: normalize_int(item[ts_field]))

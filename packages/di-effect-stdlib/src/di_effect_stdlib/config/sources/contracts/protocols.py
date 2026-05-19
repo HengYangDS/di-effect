@@ -10,11 +10,7 @@ Boundary: No registry state.
 # ============================================================================
 
 from typing import Any
-from typing import Dict
-from typing import Optional
-from typing import Type
-
-from typing_extensions import Protocol
+from typing import Protocol
 
 from di_effect_stdlib.config.sources.contracts.candidates import ConfigCandidate
 
@@ -29,7 +25,7 @@ class ConfigSource(Protocol):
     def get(
         self,
         name: str,
-        owner: Type[Any],
-        overrides: Dict[str, Any],
-    ) -> Optional[ConfigCandidate]:
+        owner: type[Any],
+        overrides: dict[str, Any],
+    ) -> ConfigCandidate | None:
         """Return a candidate value or None if not available."""

@@ -10,8 +10,6 @@ Boundary: path contracts only; no filesystem inspection or command execution.
 # ============================================================================
 
 from pathlib import Path
-from typing import FrozenSet
-from typing import Tuple
 
 from di_effect_tooling.repo.resource.governance import RESOURCE_RULES_POLICY_PATH
 from di_effect_tooling.repo.resource.governance import RESOURCE_URI_REGISTRY_PATH
@@ -24,7 +22,7 @@ from di_effect_tooling.repo.runtime.surface_registry.projection import surface_m
 # Types and Constants
 # ============================================================================
 
-RESOURCE_SCOPE_PATHS: FrozenSet[str] = frozenset(
+RESOURCE_SCOPE_PATHS: frozenset[str] = frozenset(
     {
         RESOURCE_RULES_POLICY_PATH,
         Path(RESOURCE_URI_REGISTRY_PATH).as_posix(),
@@ -36,7 +34,7 @@ RESOURCE_SCOPE_PATHS: FrozenSet[str] = frozenset(
         'packages/di-effect-tooling/src/di_effect_tooling/repo/resource/cli/registry.py',
     }
 )
-RESOURCE_URI_FULL_SCAN_PATHS: FrozenSet[str] = frozenset(
+RESOURCE_URI_FULL_SCAN_PATHS: frozenset[str] = frozenset(
     {
         RESOURCE_RULES_POLICY_PATH,
         Path(RESOURCE_URI_REGISTRY_PATH).as_posix(),
@@ -44,6 +42,6 @@ RESOURCE_URI_FULL_SCAN_PATHS: FrozenSet[str] = frozenset(
         'packages/di-effect-tooling/src/di_effect_tooling/repo/resource/registry.py',
     }
 )
-RESOURCE_URI_SCAN_SUFFIXES: Tuple[str, ...] = tuple(
+RESOURCE_URI_SCAN_SUFFIXES: tuple[str, ...] = tuple(
     str(item).lower() for item in RESOURCE_URI_SOURCE_SCAN_SUFFIXES
 )

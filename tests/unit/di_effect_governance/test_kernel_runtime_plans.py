@@ -4,8 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Tuple
+from collections.abc import Mapping
 
 from di_effect_contracts.repo.governance.kernel.errors import build_governance_error
 from di_effect_contracts.repo.governance.kernel.intents import build_governance_intent
@@ -45,7 +44,7 @@ class _EvidencePublisher:
 
 
 class _ChroniclePublisher:
-    def publish_chronicle(self, chronicle_event: object) -> Tuple[str, ...]:
+    def publish_chronicle(self, chronicle_event: object) -> tuple[str, ...]:
         return ('chronicle://repo.kernel/event',)
 
 

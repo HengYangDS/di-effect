@@ -11,9 +11,6 @@ Boundary: Does not implement scaffold generation logic.
 
 import subprocess
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
 
 import di_effect_cli.doctor.extensions.scaffold as scaffold
 import di_effect_cli.doctor.output.writers as output_writers
@@ -113,18 +110,18 @@ def register_init_command(app: TyperApp, typer: TyperModule) -> None:  # noqa: C
 
     @app.command('init')
     def init(  # noqa: C901, PLR0912, PLR0913, PLR0915
-        surface: Optional[str] = surface_option,
-        config_output: Optional[str] = config_output_option,
-        config_section: Optional[str] = config_section_option,
-        keys: Optional[List[str]] = keys_option,
+        surface: str | None = surface_option,
+        config_output: str | None = config_output_option,
+        config_section: str | None = config_section_option,
+        keys: list[str] | None = keys_option,
         template_format: str = template_format_option,
-        command_name: Optional[str] = command_name_option,
-        env_prefix: Optional[str] = env_prefix_option,
-        plugin_name: Optional[str] = plugin_name_option,
-        plugin_dir: Optional[str] = plugin_dir_option,
+        command_name: str | None = command_name_option,
+        env_prefix: str | None = env_prefix_option,
+        plugin_name: str | None = plugin_name_option,
+        plugin_dir: str | None = plugin_dir_option,
         completions: bool = completions_option,
-        completions_output: Optional[str] = completions_output_option,
-        shells: Optional[List[str]] = shells_option,
+        completions_output: str | None = completions_output_option,
+        shells: list[str] | None = shells_option,
         dry_run: bool = dry_run_option_value,
         force: bool = force_option,
     ) -> None:
@@ -132,9 +129,9 @@ def register_init_command(app: TyperApp, typer: TyperModule) -> None:  # noqa: C
         if fmt not in TEMPLATE_FORMATS:
             raise typer.BadParameter(f'Invalid template format: {template_format}')
         did_any = False
-        created: List[Path] = []
-        planned: List[Path] = []
-        messages: List[str] = []
+        created: list[Path] = []
+        planned: list[Path] = []
+        messages: list[str] = []
 
         if surface or keys or config_output:
             did_any = True
@@ -147,7 +144,7 @@ def register_init_command(app: TyperApp, typer: TyperModule) -> None:  # noqa: C
                     raise typer.BadParameter(str(exc)) from exc
             if prefix is None:
                 prefix = default_env_prefix()
-            template_values: Dict[str, object] = {}
+            template_values: dict[str, object] = {}
             if surface:
                 try:
                     template_values = surfaces.template_values_from_surface(
@@ -282,7 +279,7 @@ def register_init_command(app: TyperApp, typer: TyperModule) -> None:  # noqa: C
 # ============================================================================
 
 
-def _render_init_report(*, dry_run: bool, paths: List[Path], messages: List[str]) -> str:
+def _render_init_report(*, dry_run: bool, paths: list[Path], messages: list[str]) -> str:
     title = 'Init Preview' if dry_run else 'Init Results'
     sections = [
         section_payload(

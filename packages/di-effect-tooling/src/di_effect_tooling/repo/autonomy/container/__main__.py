@@ -12,11 +12,9 @@ Boundary: environment bootstrap and process replacement only; no lifecycle orche
 
 import os
 import sys
+from collections.abc import MutableMapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import MutableMapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_core.normalize.tokens.sequences.text import collect_text_tokens
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -40,7 +38,7 @@ _HELP_TOKENS = frozenset({'-h', '--help'})
 def run_bootstrap(
     argv: Sequence[str],
     *,
-    env: Optional[MutableMapping[str, str]] = None,
+    env: MutableMapping[str, str] | None = None,
 ) -> int:
     """Prepare the container environment and exec the requested command."""
     active_env = os.environ if env is None else env
@@ -74,7 +72,7 @@ def _prepend_repo_pythonpath(root: Path, env: MutableMapping[str, str]) -> None:
     env['PYTHONPATH'] = os.pathsep.join(collect_text_tokens(entries))
 
 
-def _normalize_command(argv: Sequence[str], env: MutableMapping[str, str]) -> Tuple[str, ...]:
+def _normalize_command(argv: Sequence[str], env: MutableMapping[str, str]) -> tuple[str, ...]:
     tokens = [str(token) for token in argv if str(token)]
     if tokens[:1] == ['--']:
         tokens = tokens[1:]
@@ -90,7 +88,7 @@ def _normalize_command(argv: Sequence[str], env: MutableMapping[str, str]) -> Tu
 
 
 def main(
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
     command_name: str = build_command_plane_tool_text('repo.autonomy.container.bootstrap'),
 ) -> int:

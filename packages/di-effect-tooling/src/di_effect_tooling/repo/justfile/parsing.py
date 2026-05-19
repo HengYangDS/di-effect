@@ -10,9 +10,6 @@ Boundary: text parsing only; no filesystem access, policy loading, or command ex
 # ============================================================================
 
 import re
-from typing import Dict
-from typing import List
-from typing import Optional
 
 # ============================================================================
 # Types and Constants
@@ -25,10 +22,10 @@ _RECIPE_LINE_RE = re.compile(r'^([A-Za-z0-9][A-Za-z0-9_-]*)(?:\s+[^:]+)?:(?:\s+.
 # ============================================================================
 
 
-def parse_justfile_recipes(content: str) -> Dict[str, List[str]]:
+def parse_justfile_recipes(content: str) -> dict[str, list[str]]:
     """Return justfile recipes keyed by recipe name with normalized command lines."""
-    recipes: Dict[str, List[str]] = {}
-    current: Optional[str] = None
+    recipes: dict[str, list[str]] = {}
+    current: str | None = None
     for raw in content.splitlines():
         line = raw.rstrip()
         stripped = line.strip()

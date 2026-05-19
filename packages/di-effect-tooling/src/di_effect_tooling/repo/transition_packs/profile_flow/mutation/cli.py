@@ -12,9 +12,8 @@ Boundary: presentation only; no mutation, rollback, provider execution, persiste
 import argparse
 import json
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional
-from typing import Sequence
 
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
@@ -34,45 +33,10 @@ from di_effect_tooling.repo.transition_packs.profile_flow.mutation.preflight imp
 )
 
 # ============================================================================
-# Types and Constants
+# Definition Support
 # ============================================================================
 
 _DEFAULT_COMMAND_NAME = build_command_plane_tool_text('repo.transition.mutation-preflight')
-
-# ============================================================================
-# Public API
-# ============================================================================
-
-
-def main(
-    args: Optional[Sequence[str]] = None,
-    *,
-    command_name: str = _DEFAULT_COMMAND_NAME,
-) -> int:
-    """Run the transition mutation preflight command."""
-    namespace = _parser(command_name).parse_args(list(args or ()))
-    try:
-        payload = build_transition_mutation_preflight_path(
-            Path(namespace.profile),
-            kind=namespace.kind,
-            pack_id=namespace.pack,
-            mode=namespace.mode,
-            effect_level=namespace.effect_level,
-            filesystem_runtime=namespace.filesystem_runtime,
-        )
-    except (OSError, TypeError, ValueError) as exc:
-        _emit_error('transition mutation preflight invalid', exc)
-        return 2
-    if namespace.output == 'summary':
-        sys.stdout.write('\n'.join(transition_mutation_preflight_summary_lines(payload)))
-        sys.stdout.write('\n')
-    else:
-        sys.stdout.write(json.dumps(payload, indent=2, sort_keys=True))
-        sys.stdout.write('\n')
-    if payload.get('status') == 'blocked' and not namespace.allow_blocked:
-        return 1
-    return 0
-
 
 # ============================================================================
 # Private Helpers
@@ -132,3 +96,38 @@ def _emit_error(reason: str, exc: BaseException) -> None:
         )
     )
     sys.stderr.write('\n')
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main(
+    args: Sequence[str] | None = None,
+    *,
+    command_name: str = _DEFAULT_COMMAND_NAME,
+) -> int:
+    """Run the transition mutation preflight command."""
+    namespace = _parser(command_name).parse_args(list(args or ()))
+    try:
+        payload = build_transition_mutation_preflight_path(
+            Path(namespace.profile),
+            kind=namespace.kind,
+            pack_id=namespace.pack,
+            mode=namespace.mode,
+            effect_level=namespace.effect_level,
+            filesystem_runtime=namespace.filesystem_runtime,
+        )
+    except (OSError, TypeError, ValueError) as exc:
+        _emit_error('transition mutation preflight invalid', exc)
+        return 2
+    if namespace.output == 'summary':
+        sys.stdout.write('\n'.join(transition_mutation_preflight_summary_lines(payload)))
+        sys.stdout.write('\n')
+    else:
+        sys.stdout.write(json.dumps(payload, indent=2, sort_keys=True))
+        sys.stdout.write('\n')
+    if payload.get('status') == 'blocked' and not namespace.allow_blocked:
+        return 1
+    return 0

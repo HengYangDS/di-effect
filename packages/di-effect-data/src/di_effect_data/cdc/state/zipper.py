@@ -9,11 +9,8 @@ Boundary: Does not validate sources beyond normalization.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
+from collections.abc import Iterable
+from collections.abc import Mapping
 
 from di_effect_core.normalize.numbers import normalize_int
 from di_effect_data.cdc.events.normalize import Row
@@ -45,7 +42,7 @@ def build_zipper_row(
     version: int,
     valid_to_ts: str,
     is_current: bool,
-    payload_hash_value: Optional[str] = None,
+    payload_hash_value: str | None = None,
 ) -> Row:
     """Build a zipper table row."""
     row: Row = {
@@ -65,13 +62,13 @@ def build_zipper_row(
     return row
 
 
-def merge_cdc_events(events: Iterable[Mapping[str, object]]) -> List[Row]:
+def merge_cdc_events(events: Iterable[Mapping[str, object]]) -> list[Row]:
     """Merge CDC events into zipper rows."""
     ordered = sorted(normalize_cdc_events(events), key=event_sort_key)
-    rows: List[Row] = []
-    current_index: Dict[str, int] = {}
-    current_hash: Dict[str, str] = {}
-    current_version: Dict[str, int] = {}
+    rows: list[Row] = []
+    current_index: dict[str, int] = {}
+    current_hash: dict[str, str] = {}
+    current_version: dict[str, int] = {}
     for event in ordered:
         pk = str(event['pk'])
         op = str(event.get('op'))
@@ -133,16 +130,16 @@ def merge_cdc_events(events: Iterable[Mapping[str, object]]) -> List[Row]:
 def apply_cdc_events(
     existing_rows: Iterable[Mapping[str, object]],
     events: Iterable[Mapping[str, object]],
-) -> List[Row]:
+) -> list[Row]:
     """Apply CDC events to an existing zipper table."""
-    rows: List[Row] = [dict(row) for row in existing_rows]
+    rows: list[Row] = [dict(row) for row in existing_rows]
     ordered = sorted(normalize_cdc_events(events), key=event_sort_key)
     if not ordered:
         return rows
 
-    current_index: Dict[str, int] = {}
-    current_hash: Dict[str, str] = {}
-    current_version: Dict[str, int] = {}
+    current_index: dict[str, int] = {}
+    current_hash: dict[str, str] = {}
+    current_version: dict[str, int] = {}
     for idx, row in enumerate(rows):
         if not row.get('is_current'):
             continue

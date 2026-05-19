@@ -11,10 +11,8 @@ caller-specific owners.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from typing import Any
-from typing import Dict
-from typing import List
-from typing import Mapping
 
 from di_effect_core.normalize.tokens.numbers import int_token
 from di_effect_core.normalize.tokens.sequences.text import text_tokens
@@ -80,14 +78,14 @@ def convergence_gate_required(payload: Mapping[str, Any]) -> bool:
     return current_signals or peer_signals or linked_peer_coordination
 
 
-def convergence_remediation(convergence: object) -> List[Dict[str, Any]]:
+def convergence_remediation(convergence: object) -> list[dict[str, Any]]:
     """Return one stable top-level remediation list from a convergence payload."""
     payload = _mapping_payload(convergence)
     repo_local_mcp = _mapping_payload(payload.get('repo_local_mcp'))
     return [_mapping_payload(item) for item in mapping_sequence(repo_local_mcp.get('remediation'))]
 
 
-def convergence_action_gate(convergence: object, *, action_label: str) -> Dict[str, Any]:
+def convergence_action_gate(convergence: object, *, action_label: str) -> dict[str, Any]:
     """Return one fail-closed mutation gate when convergence prerequisites are missing."""
     payload = _mapping_payload(convergence)
     readiness = convergence_readiness(payload)
@@ -146,7 +144,7 @@ def convergence_action_gate(convergence: object, *, action_label: str) -> Dict[s
     }
 
 
-def convergence_readiness(payload: Mapping[str, Any]) -> Dict[str, Any]:
+def convergence_readiness(payload: Mapping[str, Any]) -> dict[str, Any]:
     """Return the strongest machine-readable convergence readiness state."""
     summary = _mapping_payload(payload.get('summary'))
     stale_head_peers = int_token(summary.get('stale_head_peers'))
@@ -260,7 +258,7 @@ def convergence_action_error(convergence: object, *, action_label: str) -> str:
     return str(convergence_action_gate(convergence, action_label=action_label).get('error') or '')
 
 
-def focus_convergence_gate(convergence: object, *, task_id: str) -> Dict[str, Any]:
+def focus_convergence_gate(convergence: object, *, task_id: str) -> dict[str, Any]:
     """Return one fail-closed focus gate when convergence prerequisites are missing."""
     return convergence_action_gate(
         convergence,
@@ -277,7 +275,7 @@ def focus_convergence_gate(convergence: object, *, task_id: str) -> Dict[str, An
 # ============================================================================
 
 
-def _convergence_gate_ok() -> Dict[str, Any]:
+def _convergence_gate_ok() -> dict[str, Any]:
     return {
         'action': '',
         'status': 'ok',
@@ -289,11 +287,11 @@ def _convergence_gate_ok() -> Dict[str, Any]:
     }
 
 
-def _mapping_payload(value: object) -> Dict[str, Any]:
+def _mapping_payload(value: object) -> dict[str, Any]:
     return dict(mapping_or_empty(value))
 
 
-def _current_worktree_directive_drift(payload: Mapping[str, Any]) -> Dict[str, Any]:
+def _current_worktree_directive_drift(payload: Mapping[str, Any]) -> dict[str, Any]:
     worktree_intent = _mapping_payload(payload.get('worktree_intent'))
     for row in mapping_sequence(worktree_intent.get('worktrees')):
         if bool(row.get('current')) and bool(row.get('directive_drift')):
@@ -304,7 +302,7 @@ def _current_worktree_directive_drift(payload: Mapping[str, Any]) -> Dict[str, A
     return {}
 
 
-def _current_worktree_mutation_disabled(payload: Mapping[str, Any]) -> Dict[str, Any]:
+def _current_worktree_mutation_disabled(payload: Mapping[str, Any]) -> dict[str, Any]:
     worktree_intent = _mapping_payload(payload.get('worktree_intent'))
     for row in mapping_sequence(worktree_intent.get('worktrees')):
         if bool(row.get('current')) and bool(row.get('mutation_disabled')):
@@ -328,7 +326,7 @@ def _current_worktree_mutation_disabled_message(row: Mapping[str, Any]) -> str:
     return f'Current worktree mutation disabled for {label}{detail}'
 
 
-def _peer_dirty_worktrees(payload: Mapping[str, Any]) -> List[Dict[str, Any]]:
+def _peer_dirty_worktrees(payload: Mapping[str, Any]) -> list[dict[str, Any]]:
     worktree_intent = _mapping_payload(payload.get('worktree_intent'))
     return [
         _mapping_payload(row)
@@ -337,7 +335,7 @@ def _peer_dirty_worktrees(payload: Mapping[str, Any]) -> List[Dict[str, Any]]:
     ]
 
 
-def _peer_dirty_worktree_message(rows: List[Dict[str, Any]]) -> str:
+def _peer_dirty_worktree_message(rows: list[dict[str, Any]]) -> str:
     count = len(rows)
     labels = [_worktree_label(row) for row in rows[:3]]
     suffix = ''

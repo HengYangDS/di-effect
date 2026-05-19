@@ -9,9 +9,8 @@ Boundary: No orchestration or lifecycle management beyond the adapter surface.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from typing import Any
-from typing import Mapping
-from typing import Optional
 from typing import cast
 
 from di_effect_adapters.storage.credentials import aws_credentials_from_mapping
@@ -29,9 +28,9 @@ from di_effect_adapters.storage.object_store import read_object_payload_bytes
 def read_s3_object(
     uri: str,
     *,
-    client: Optional[object] = None,
-    params: Optional[Mapping[str, object]] = None,
-    boto3_module: Optional[object] = None,
+    client: object | None = None,
+    params: Mapping[str, object] | None = None,
+    boto3_module: object | None = None,
 ) -> bytes:
     """Read an S3 object into bytes."""
     bucket, key = parse_object_store_uri(uri, scheme='s3')
@@ -45,9 +44,9 @@ def write_s3_object(
     uri: str,
     data: object,
     *,
-    client: Optional[object] = None,
-    params: Optional[Mapping[str, object]] = None,
-    boto3_module: Optional[object] = None,
+    client: object | None = None,
+    params: Mapping[str, object] | None = None,
+    boto3_module: object | None = None,
 ) -> int:
     """Write bytes to an S3 object."""
     bucket, key = parse_object_store_uri(uri, scheme='s3')
@@ -63,10 +62,10 @@ def write_s3_object(
 
 
 def _resolve_s3_client(
-    params: Optional[Mapping[str, object]],
+    params: Mapping[str, object] | None,
     *,
-    client: Optional[object] = None,
-    boto3_module: Optional[object] = None,
+    client: object | None = None,
+    boto3_module: object | None = None,
 ) -> object:
     """Resolve s3 client."""
     if client is not None:

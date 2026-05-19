@@ -9,9 +9,8 @@ Boundary: Minimal shape validation only; full JSON Schema validation stays with 
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
-from typing import List
-from typing import Mapping
 
 from di_effect_tooling.runtime.shape import mapping_or_empty
 from di_effect_tooling.runtime.shape import string_sequence
@@ -25,7 +24,7 @@ def append_json_schema_shape_errors(
     payload: object,
     schema: object,
     path: str,
-    errors: List[str],
+    errors: list[str],
     *,
     required_property_messages: bool = False,
 ) -> None:
@@ -75,7 +74,7 @@ def _validate_schema_object(
     payload: object,
     schema: Mapping[str, object],
     path: str,
-    errors: List[str],
+    errors: list[str],
     *,
     required_property_messages: bool,
 ) -> None:
@@ -112,7 +111,7 @@ def _validate_schema_additional_properties(
     properties: Mapping[str, object],
     additional: object,
     path: str,
-    errors: List[str],
+    errors: list[str],
     *,
     required_property_messages: bool,
 ) -> None:
@@ -145,7 +144,7 @@ def _validate_schema_array(
     payload: object,
     schema: Mapping[str, object],
     path: str,
-    errors: List[str],
+    errors: list[str],
     *,
     required_property_messages: bool,
 ) -> None:
@@ -172,7 +171,7 @@ def _validate_schema_string(
     payload: object,
     schema: Mapping[str, object],
     path: str,
-    errors: List[str],
+    errors: list[str],
 ) -> None:
     if not isinstance(payload, str):
         errors.append(f'{path}: expected string')
@@ -186,7 +185,7 @@ def _validate_schema_integer(
     payload: object,
     schema: Mapping[str, object],
     path: str,
-    errors: List[str],
+    errors: list[str],
 ) -> None:
     if not isinstance(payload, int) or isinstance(payload, bool):
         errors.append(f'{path}: expected integer')

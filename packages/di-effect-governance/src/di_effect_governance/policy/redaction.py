@@ -9,19 +9,16 @@ Boundary: Does not apply storage-level enforcement.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Iterable
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def normalize_redact_keys(keys: Optional[object]) -> Tuple[str, ...]:
+def normalize_redact_keys(keys: object | None) -> tuple[str, ...]:
     """Normalize redaction keys input into a tuple."""
     if keys is None:
         return ()
@@ -42,7 +39,7 @@ def redact_record(
     redact_keys = {str(key) for key in keys}
     if not redact_keys:
         return dict(record)
-    redacted: Dict[str, object] = {}
+    redacted: dict[str, object] = {}
     for key, value in record.items():
         if str(key) in redact_keys:
             redacted[key] = mask
@@ -56,7 +53,7 @@ def redact_records(
     *,
     keys: Sequence[str],
     mask: str = '***',
-) -> Tuple[Mapping[str, object], ...]:
+) -> tuple[Mapping[str, object], ...]:
     """Redact keys in a collection of records."""
     return tuple(redact_record(record, keys=keys, mask=mask) for record in records)
 
@@ -66,7 +63,7 @@ def redact_from_metadata(
     metadata: Mapping[str, object],
     *,
     mask: str = '***',
-) -> Tuple[Mapping[str, object], ...]:
+) -> tuple[Mapping[str, object], ...]:
     """Redact records using metadata-defined keys."""
     if not isinstance(metadata, Mapping):
         raise TypeError('metadata must be a mapping')

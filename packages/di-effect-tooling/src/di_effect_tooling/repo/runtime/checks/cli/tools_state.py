@@ -13,9 +13,7 @@ Boundary: scans tracked paths only; it does not move or delete runtime state.
 
 import os
 from pathlib import Path
-from typing import List
-from typing import Tuple
-from typing_extensions import Protocol
+from typing import Protocol
 from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
 from di_effect_stdlib.io.paths import stable_paths
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
@@ -30,8 +28,8 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 
 class _ToolsStatePolicy(Protocol):
-    state_patterns: Tuple[str, ...]
-    cache_patterns: Tuple[str, ...]
+    state_patterns: tuple[str, ...]
+    cache_patterns: tuple[str, ...]
 
 
 def _tools_policy() -> _ToolsStatePolicy:
@@ -45,7 +43,7 @@ def _tools_policy() -> _ToolsStatePolicy:
     return TOOLS_POLICY
 
 
-def _collect_issues(root: Path) -> List[str]:
+def _collect_issues(root: Path) -> list[str]:
     tools_policy = _tools_policy()
     state_targets = stable_paths(iter_paths_by_root_glob(root, tools_policy.state_patterns))
     cache_targets = stable_paths(iter_paths_by_root_glob(root, tools_policy.cache_patterns))
@@ -55,7 +53,7 @@ def _collect_issues(root: Path) -> List[str]:
 
 
 # ============================================================================
-# Module State
+# Main
 # ============================================================================
 
 main = RootIssueCheck(

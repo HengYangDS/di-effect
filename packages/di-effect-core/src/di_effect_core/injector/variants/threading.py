@@ -10,10 +10,9 @@ Boundary: Not for async-only workflows.
 # ============================================================================
 
 import threading
+from collections.abc import Iterator
+from contextlib import AbstractContextManager
 from contextlib import contextmanager
-from typing import ContextManager
-from typing import Iterator
-from typing import Optional
 
 from di_effect_core.graph.core import DependencyGraph
 from di_effect_core.hooks.core import HookManager
@@ -35,11 +34,11 @@ class ThreadSafeInjector(Injector):
     # Initialization
     def __init__(
         self,
-        config: Optional[DIConfig] = None,
+        config: DIConfig | None = None,
         *,
-        registry: Optional[Registry] = None,
-        graph: Optional[DependencyGraph] = None,
-        hooks: Optional[HookManager] = None,
+        registry: Registry | None = None,
+        graph: DependencyGraph | None = None,
+        hooks: HookManager | None = None,
     ) -> None:
         """Initialize the thread-safe injector."""
         super().__init__(registry=registry, graph=graph, hooks=hooks, config=config)
@@ -50,7 +49,7 @@ class ThreadSafeInjector(Injector):
             map_backend_factory=self._map_backend_factory,
         )
 
-    def session_scope(self, **bindings: object) -> ContextManager[SessionToken]:
+    def session_scope(self, **bindings: object) -> AbstractContextManager[SessionToken]:
         """Enter a session scope context shared across threads.
 
         Notes:
@@ -76,6 +75,6 @@ class ThreadSafeInjector(Injector):
             bindings=bindings,
         )
 
-    def bind_session(self, token: SessionToken) -> ContextManager[object]:
+    def bind_session(self, token: SessionToken) -> AbstractContextManager[object]:
         """Bind a session token to the current thread context."""
         return ScopeManager.bind_session(token)

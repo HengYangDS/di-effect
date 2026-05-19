@@ -4,9 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-
 from di_effect_data.cdc.state.metrics import compute_cdc_metrics
 
 # ============================================================================
@@ -14,7 +11,7 @@ from di_effect_data.cdc.state.metrics import compute_cdc_metrics
 # ============================================================================
 
 
-def _sample_events() -> List[Dict[str, object]]:
+def _sample_events() -> list[dict[str, object]]:
     return [
         {
             'pk': '1',

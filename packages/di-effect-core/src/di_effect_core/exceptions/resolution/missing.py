@@ -10,10 +10,8 @@ Boundary: No logging or formatting side effects.
 # ============================================================================
 
 import difflib
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
+from collections.abc import Iterable
+from collections.abc import Sequence
 
 from di_effect_core.exceptions.foundation.base import Error
 from di_effect_core.exceptions.foundation.context import build_error_context
@@ -36,7 +34,7 @@ class DependencyNotFoundError(Error):
         path: Sequence[DepKey],
         registry_keys: Iterable[DepKey],
         registry_version: int,
-        scope: Optional[str] = None,
+        scope: str | None = None,
     ) -> None:
         """Initialize a missing dependency error."""
         suggestions = self._suggest(dep_key, registry_keys)
@@ -57,7 +55,7 @@ class DependencyNotFoundError(Error):
         )
 
     @staticmethod
-    def _suggest(dep_key: DepKey, registry_keys: Iterable[DepKey]) -> List[str]:
+    def _suggest(dep_key: DepKey, registry_keys: Iterable[DepKey]) -> list[str]:
         """Return close-match suggestions for a missing dependency key."""
         names = [key_display(key) for key in registry_keys]
         return difflib.get_close_matches(key_display(dep_key), names, n=3)

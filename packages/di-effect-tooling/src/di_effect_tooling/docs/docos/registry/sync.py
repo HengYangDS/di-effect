@@ -4,12 +4,8 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
 
 from di_effect_stdlib.config.loaders.formats.toml import load_optional_toml_mapping
 from di_effect_tooling.docs.docos.control_plane import iter_registry_documents
@@ -44,7 +40,7 @@ def resolve_registry_sync_paths(
     registry: str = DEFAULT_REGISTRY,
     registry_md: str = DEFAULT_REGISTRY_MD,
     redirects: str = DEFAULT_REDIRECTS,
-) -> Tuple[Path, Path, Path, Path, Path]:
+) -> tuple[Path, Path, Path, Path, Path]:
     """Resolve all registry-sync paths from repo-relative defaults."""
     return (
         _resolve(root, ssot_root),
@@ -55,7 +51,7 @@ def resolve_registry_sync_paths(
     )
 
 
-def collect_paths(root: Path, docs_root: Path) -> List[Path]:
+def collect_paths(root: Path, docs_root: Path) -> list[Path]:
     """Collect Markdown files that belong to the DocOS registry."""
     return resolve_doc_paths(docs_root, repo_root=root)
 
@@ -63,8 +59,8 @@ def collect_paths(root: Path, docs_root: Path) -> List[Path]:
 def resolve_scope_state(
     root: Path,
     docs_root: Path,
-    paths: Optional[Sequence[Path]],
-) -> Tuple[List[Path], List[str], Set[str]]:
+    paths: Sequence[Path] | None,
+) -> tuple[list[Path], list[str], set[str]]:
     """Resolve scoped registry-sync inputs, preserving missing requested docs."""
     if not paths:
         current_paths = collect_paths(root, docs_root)
@@ -77,7 +73,7 @@ def resolve_scope_state(
     return sorted(current_paths), scope_rel_paths, current_rel_paths
 
 
-def collect_existing_scope_rel_paths(docs_root: Path, scope_rel_paths: Sequence[str]) -> Set[str]:
+def collect_existing_scope_rel_paths(docs_root: Path, scope_rel_paths: Sequence[str]) -> set[str]:
     """Return existing docs-relative paths from a requested sync scope."""
     existing = set()
     for rel_path in scope_rel_paths:
@@ -96,9 +92,9 @@ def synchronize_registry(
     redirects_path: Path,
     source: str,
     prune: bool,
-    scope_rel_paths: Optional[Sequence[str]] = None,
-    current_rel_paths: Optional[Set[str]] = None,
-) -> Tuple[List[dict], List[dict]]:
+    scope_rel_paths: Sequence[str] | None = None,
+    current_rel_paths: set[str] | None = None,
+) -> tuple[list[dict], list[dict]]:
     """Return synchronized registry documents and taxonomy domains."""
     domains = load_domains(taxonomy_path)
     existing = load_existing_registry(
@@ -120,7 +116,7 @@ def synchronize_registry(
     return documents, domains
 
 
-def load_domains(path: Path) -> List[dict]:
+def load_domains(path: Path) -> list[dict]:
     """Load taxonomy domains with a root fallback."""
     payload = load_optional_toml_mapping(path)
     domains = [dict(item) for item in mapping_sequence(payload.get('domains'))]

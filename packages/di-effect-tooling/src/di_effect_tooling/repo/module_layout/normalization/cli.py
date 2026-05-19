@@ -10,8 +10,6 @@ Boundary: CLI reporting only; normalization decisions stay in normalization cont
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -64,8 +62,8 @@ def run(  # noqa: PLR0913
         '--all',
         help='Normalize all governed Python files.',
     ),
-    base: Optional[str] = typer.Option(None, '--base', help='Git base ref for changed-only scans.'),
-    head: Optional[str] = typer.Option(None, '--head', help='Git head ref for changed-only scans.'),
+    base: str | None = typer.Option(None, '--base', help='Git base ref for changed-only scans.'),
+    head: str | None = typer.Option(None, '--head', help='Git head ref for changed-only scans.'),
     rebuild: bool = typer.Option(
         False,
         '--rebuild',
@@ -76,9 +74,9 @@ def run(  # noqa: PLR0913
         '--allow-large-migration',
         help='Allow --apply --all to rewrite more than the full-apply drift budget.',
     ),
-    paths: List[Path] = PATHS_ARGUMENT,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    paths: list[Path] = PATHS_ARGUMENT,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run module-layout normalization."""
@@ -136,7 +134,7 @@ def _run_normalize_module_layout(args: object) -> int:
 def _run_full_apply_with_drift_budget(
     args: object,
     root: Path,
-    targets: List[Path],
+    targets: list[Path],
     schema: dict,
     *,
     rebuild: bool,
@@ -185,14 +183,14 @@ def _full_apply_drift_limit(schema: dict) -> int:
     return FULL_APPLY_DRIFT_LIMIT
 
 
-def _emit_changes(changes: List[str], *, apply: bool) -> None:
+def _emit_changes(changes: list[str], *, apply: bool) -> None:
     verb = 'Normalized' if apply else 'Normalization needed'
     typer.echo(f'{verb} {len(changes)} module-layout file(s):')
     for path in changes:
         typer.echo(f'  - {path}')
 
 
-def _emit_large_drift_guard(changes: List[str], *, drift_limit: int) -> None:
+def _emit_large_drift_guard(changes: list[str], *, drift_limit: int) -> None:
     typer.echo(
         (
             'Refusing full-repo module-layout apply: '

@@ -9,8 +9,6 @@ Boundary: construction only; field groups, normalization, and queries live in si
 # Imports
 # ============================================================================
 
-from typing import Dict
-
 from .normalization import normalize_transition_capsule_snapshot
 
 # ============================================================================
@@ -52,7 +50,7 @@ def build_transition_capsule(  # noqa: PLR0913
     file_manifest: object = None,
     proof_commands: object = None,
     closeout_commands: object = None,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return one normalized transition capsule snapshot."""
     next_action_token = str(next_action or '').strip()
     commands = recovery_commands

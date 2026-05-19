@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import List
-
 import pytest
 
 import di_effect_tooling.git.commands.files as git_files
@@ -38,7 +36,7 @@ def test_git_ls_files_with_suffix_filter() -> None:
 def test_git_diff_files(monkeypatch: pytest.MonkeyPatch) -> None:
     captured = {}
 
-    def fake_git_lines(root: object, args: object) -> List[str]:
+    def fake_git_lines(root: object, args: object) -> list[str]:
         captured['root'] = root
         captured['args'] = args
         return ['packages/demo.py']

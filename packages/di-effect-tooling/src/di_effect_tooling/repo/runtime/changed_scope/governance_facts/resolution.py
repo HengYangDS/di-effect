@@ -4,12 +4,9 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
@@ -35,8 +32,8 @@ def resolve_governance_facts_for_scope(
     root: Path,
     *,
     paths: Sequence[object],
-    env: Optional[Mapping[str, str]] = None,
-) -> Tuple[Dict[str, object], str, str, str]:
+    env: Mapping[str, str] | None = None,
+) -> tuple[dict[str, object], str, str, str]:
     """Return full governance facts for one scope plus unified and component sources."""
     result = resolve_governance_facts_for_scope_result(
         root,
@@ -55,8 +52,8 @@ def resolve_governance_facts_for_scope_result(
     root: Path,
     *,
     paths: Sequence[object],
-    env: Optional[Mapping[str, str]] = None,
-) -> Result[RuntimeError, Tuple[Dict[str, object], str, str, str]]:
+    env: Mapping[str, str] | None = None,
+) -> Result[RuntimeError, tuple[dict[str, object], str, str, str]]:
     """Resolve governance facts for one scope while keeping fail-closed errors in Result."""
     normalized_paths = normalize_paths(paths)
     from di_effect_tooling.repo.runtime.skill_activation.policy.authority import (
@@ -87,8 +84,8 @@ def resolve_governance_facts_control_plane_facts_for_scope(
     root: Path,
     *,
     paths: Sequence[object],
-    env: Optional[Mapping[str, str]] = None,
-) -> Dict[str, object]:
+    env: Mapping[str, str] | None = None,
+) -> dict[str, object]:
     """Resolve canonical governance-facts control-plane facts for one explicit scope."""
     governance_facts, governance_facts_source, activation_source, directive_source = (
         resolve_governance_facts_for_scope(
@@ -109,8 +106,8 @@ def matched_governance_facts_result(
     root: Path,
     *,
     normalized_paths: Sequence[str],
-    env: Optional[Mapping[str, str]],
-) -> Optional[Result[RuntimeError, Tuple[Dict[str, object], str, str, str]]]:
+    env: Mapping[str, str] | None,
+) -> Result[RuntimeError, tuple[dict[str, object], str, str, str]] | None:
     """Return a matched governance-facts result when the bound manifest is authoritative."""
     from di_effect_tooling.repo.runtime.skill_activation.policy.authority import (
         resolve_activation_payload_for_scope_result,
@@ -150,9 +147,9 @@ def compose_governance_facts_result(
     root: Path,
     *,
     normalized_paths: Sequence[str],
-    activation_resolution: Tuple[Dict[str, object], str],
-    env: Optional[Mapping[str, str]],
-) -> Result[RuntimeError, Tuple[Dict[str, object], str, str, str]]:
+    activation_resolution: tuple[dict[str, object], str],
+    env: Mapping[str, str] | None,
+) -> Result[RuntimeError, tuple[dict[str, object], str, str, str]]:
     """Compose one governance-facts result from canonical activation and directive sources."""
     activation_payload, activation_source = activation_resolution
     directive_result = resolve_governance_directive_for_scope_result(
@@ -185,7 +182,7 @@ def governance_payload_result(
     directive_payload: Mapping[str, object],
     directive_source: str,
     governance_facts_source: str,
-) -> Result[RuntimeError, Tuple[Dict[str, object], str, str, str]]:
+) -> Result[RuntimeError, tuple[dict[str, object], str, str, str]]:
     """Build one governance-facts payload result from canonical activation and directive inputs."""
     payload_result = attempt(
         build_governance_facts_payload,

@@ -9,11 +9,8 @@
 import re
 import textwrap
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
-from typing_extensions import Protocol
+from collections.abc import Sequence
+from typing import Protocol
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS
@@ -37,6 +34,11 @@ from di_effect_tooling.cli.runtime_support.contracts.surface import check_option
 # ============================================================================
 
 ROOT = repo_root()
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 FALLBACK_LINE_LENGTH_LIMIT = 100
 
 
@@ -51,10 +53,6 @@ def _load_markdown_line_length(path: Path) -> int:
         return value
     return FALLBACK_LINE_LENGTH_LIMIT
 
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
 
 FORMAT_STYLE_CONFIG = ROOT / '.config/lint/toml/format-style.toml'
 LINE_LENGTH_LIMIT = _load_markdown_line_length(FORMAT_STYLE_CONFIG)
@@ -103,10 +101,10 @@ def run(
         '--line-length',
         help='Maximum rendered Markdown source line length.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
-    paths: List[Path] = PATHS_ARGUMENT,
+    paths: list[Path] = PATHS_ARGUMENT,
 ) -> int:
     """Normalize Markdown line breaks in selected files."""
     return run_local_prepared_command(
@@ -124,7 +122,7 @@ def normalize_markdown_line_breaks(
     text: str,
     *,
     line_length: int = LINE_LENGTH_LIMIT,
-) -> Tuple[str, bool]:
+) -> tuple[str, bool]:
     """Return Markdown text with strict line breaks normalized."""
     return _normalize_text(text, line_length=line_length)
 
@@ -136,11 +134,11 @@ def normalize_markdown_line_breaks(
 
 class _RunArgs(Protocol):
     check: bool
-    paths: Optional[Sequence[Path]]
+    paths: Sequence[Path] | None
     line_length: int
 
 
-def _iter_markdown_files(paths: Optional[Sequence[Path]]) -> List[Path]:
+def _iter_markdown_files(paths: Sequence[Path] | None) -> list[Path]:
     selected_paths = list(paths) if paths is not None else []
     return resolve_doc_paths(
         ROOT,
@@ -171,7 +169,7 @@ def _continuation_indent(prefix: str) -> str:
     return marker_match.group('indent') + ' ' * len(marker_match.group('marker'))
 
 
-def _wrap_code_span_line(line: str, *, line_length: int) -> Optional[List[str]]:
+def _wrap_code_span_line(line: str, *, line_length: int) -> list[str] | None:
     if len(line) <= line_length:
         return None
     match = CODE_SPAN_LINE_RE.match(line)
@@ -198,7 +196,7 @@ def _wrap_code_span_line(line: str, *, line_length: int) -> Optional[List[str]]:
     return lines
 
 
-def _wrap_unquoted_code(code: str, *, width: int) -> List[str]:
+def _wrap_unquoted_code(code: str, *, width: int) -> list[str]:
     chunks = textwrap.wrap(
         code,
         width=width,
@@ -215,7 +213,7 @@ def _fenced_code_span_lines(
     prefix: str,
     code: str,
     suffix: str,
-) -> Optional[List[str]]:
+) -> list[str] | None:
     if ')' in suffix or ']' in suffix:
         return None
     language = _code_block_language(code)
@@ -264,7 +262,7 @@ def _is_environment_assignment(code: str) -> bool:
     return bool(separator) and name.isupper() and ' ' not in name
 
 
-def _wrap_markdown_line(line: str, *, line_length: int) -> Optional[List[str]]:
+def _wrap_markdown_line(line: str, *, line_length: int) -> list[str] | None:
     if len(line) <= line_length:
         return None
     match = LIST_ITEM_RE.match(line)
@@ -290,7 +288,7 @@ def _wrap_text_body(
     initial_indent: str,
     subsequent_indent: str,
     line_length: int,
-) -> Optional[List[str]]:
+) -> list[str] | None:
     if not body:
         return None
     wrapped = textwrap.wrap(
@@ -314,7 +312,7 @@ def _normalize_content_line(
     line: str,
     *,
     line_length: int,
-) -> Tuple[List[str], bool]:
+) -> tuple[list[str], bool]:
     if _is_structural_line(line):
         return [line], False
     code_lines = _wrap_code_span_line(line, line_length=line_length)
@@ -330,11 +328,11 @@ def _normalize_text(
     text: str,
     *,
     line_length: int,
-) -> Tuple[str, bool]:
+) -> tuple[str, bool]:
     lines = text.splitlines()
     if not lines:
         return text, False
-    normalized: List[str] = []
+    normalized: list[str] = []
     changed = False
     in_frontmatter = False
     fence = None
@@ -362,8 +360,8 @@ def _normalize_text(
     return '\n'.join(normalized) + suffix, True
 
 
-def _collapse_extra_blank_lines(lines: List[str]) -> Tuple[List[str], bool]:
-    normalized: List[str] = []
+def _collapse_extra_blank_lines(lines: list[str]) -> tuple[list[str], bool]:
+    normalized: list[str] = []
     changed = False
     fence = None
     fence_len = 0
@@ -384,7 +382,7 @@ def _collapse_extra_blank_lines(lines: List[str]) -> Tuple[List[str], bool]:
 
 
 def _run(args: _RunArgs) -> int:
-    changed: List[Path] = []
+    changed: list[Path] = []
     for path in _iter_markdown_files(args.paths):
         text = read_text(path, encoding='utf-8')
         normalized, updated = _normalize_text(text, line_length=args.line_length)

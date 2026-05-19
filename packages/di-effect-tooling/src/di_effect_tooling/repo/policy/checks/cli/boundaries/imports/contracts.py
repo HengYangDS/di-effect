@@ -11,14 +11,9 @@ Boundary: reads policy/contracts only and emits one structured report; no mutati
 # ============================================================================
 
 import ast
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
 from typing import cast
 
 import di_effect_tooling.repo.policy.contracts.imports.boundary.policy.settings as import_boundary_settings
@@ -72,32 +67,32 @@ def _package_topology_by_name() -> dict:
     return load_package_topology_policy().by_name
 
 
-def _scan_roots() -> Tuple[str, ...]:
+def _scan_roots() -> tuple[str, ...]:
     return tuple(import_boundary_policy.IMPORT_BOUNDARY_SCAN_ROOTS)
 
 
-def _exempt_path_prefixes() -> Tuple[str, ...]:
+def _exempt_path_prefixes() -> tuple[str, ...]:
     return tuple(import_boundary_policy.IMPORT_BOUNDARY_INTERNAL_MODULE_EXEMPT_PATH_PREFIXES)
 
 
-def _forbidden_internal_prefixes() -> Tuple[str, ...]:
+def _forbidden_internal_prefixes() -> tuple[str, ...]:
     return tuple(import_boundary_policy.IMPORT_BOUNDARY_FORBIDDEN_INTERNAL_MODULE_PREFIXES)
 
 
-def _forbidden_core_primitives() -> Set[str]:
+def _forbidden_core_primitives() -> set[str]:
     return set(
         cast(
-            Tuple[str, ...],
+            tuple[str, ...],
             import_boundary_policy.IMPORT_BOUNDARY_FORBIDDEN_CORE_PRIMITIVE_CLASS_NAMES,
         )
     )
 
 
-def _forbidden_module_import_rows() -> Tuple[ImportBoundaryForbiddenModuleImportContract, ...]:
+def _forbidden_module_import_rows() -> tuple[ImportBoundaryForbiddenModuleImportContract, ...]:
     return tuple(import_boundary_policy.IMPORT_BOUNDARY_FORBIDDEN_MODULE_IMPORT_ROWS)
 
 
-def _ordered_source_scope_rows() -> Tuple[ImportBoundarySourceScopeContract, ...]:
+def _ordered_source_scope_rows() -> tuple[ImportBoundarySourceScopeContract, ...]:
     return tuple(
         sorted(
             import_boundary_policy.IMPORT_BOUNDARY_SOURCE_SCOPE_ROWS,
@@ -107,7 +102,7 @@ def _ordered_source_scope_rows() -> Tuple[ImportBoundarySourceScopeContract, ...
     )
 
 
-def _allowed_target_packages_by_path_prefix() -> Dict[str, Set[str]]:
+def _allowed_target_packages_by_path_prefix() -> dict[str, set[str]]:
     return {
         path_prefix: set(packages)
         for path_prefix, packages in (
@@ -116,7 +111,7 @@ def _allowed_target_packages_by_path_prefix() -> Dict[str, Set[str]]:
     }
 
 
-def _module_internal_prefix(module: str) -> Optional[str]:
+def _module_internal_prefix(module: str) -> str | None:
     for prefix in _forbidden_internal_prefixes():
         if module == prefix or module.startswith(prefix + '.'):
             return prefix
@@ -125,7 +120,7 @@ def _module_internal_prefix(module: str) -> Optional[str]:
 
 def _matched_forbidden_module_import(
     module: str,
-) -> Optional[ImportBoundaryForbiddenModuleImportContract]:
+) -> ImportBoundaryForbiddenModuleImportContract | None:
     for row in _forbidden_module_import_rows():
         row_module = str(getattr(row, 'module', '') or '')
         if module == row_module:
@@ -151,7 +146,7 @@ def _is_exempt_path(path: Path, root: Path) -> bool:
     return any(rel.startswith(prefix) for prefix in _exempt_path_prefixes())
 
 
-def _source_scope_for_relpath(rel_path: str) -> Optional[ImportBoundarySourceScopeContract]:
+def _source_scope_for_relpath(rel_path: str) -> ImportBoundarySourceScopeContract | None:
     for row in _ordered_source_scope_rows():
         if rel_path.startswith(row.path_prefix):
             return row
@@ -160,10 +155,10 @@ def _source_scope_for_relpath(rel_path: str) -> Optional[ImportBoundarySourceSco
 
 def _collect_boundary_violations(  # noqa: C901
     root: Path,
-    boundary_files: Optional[Iterable[Path]] = None,
-) -> Tuple[List[str], List[str]]:
-    internal_violations: List[str] = []
-    source_scope_violations: List[str] = []
+    boundary_files: Iterable[Path] | None = None,
+) -> tuple[list[str], list[str]]:
+    internal_violations: list[str] = []
+    source_scope_violations: list[str] = []
     files = (
         boundary_files
         if boundary_files is not None
@@ -249,7 +244,7 @@ def _non_package_parent_import_violations(
     rel: str,
     module: str,
     lineno: int,
-) -> List[str]:
+) -> list[str]:
     non_package_parent = resolve_non_package_parent_module_file(root, module)
     if non_package_parent is None:
         return []
@@ -259,16 +254,16 @@ def _non_package_parent_import_violations(
     ]
 
 
-def _collect_internal_module_boundary_violations(root: Path) -> List[str]:
+def _collect_internal_module_boundary_violations(root: Path) -> list[str]:
     return _collect_boundary_violations(root)[0]
 
 
-def _collect_source_scope_violations(root: Path) -> List[str]:
+def _collect_source_scope_violations(root: Path) -> list[str]:
     return _collect_boundary_violations(root)[1]
 
 
-def _collect_contract_topology_violations() -> List[str]:
-    violations: List[str] = []
+def _collect_contract_topology_violations() -> list[str]:
+    violations: list[str] = []
     seen = set()
     topology_by_name = _package_topology_by_name()
     allowed_target_packages = _allowed_target_packages_by_path_prefix()
@@ -292,10 +287,10 @@ def _collect_contract_topology_violations() -> List[str]:
 
 def _failure_report_sections(
     *,
-    policy_violations: List[str],
-    internal_violations: List[str],
-    source_scope_violations: List[str],
-) -> List[dict]:
+    policy_violations: list[str],
+    internal_violations: list[str],
+    source_scope_violations: list[str],
+) -> list[dict]:
     sections = [
         section_payload(
             'Summary',
@@ -338,9 +333,9 @@ def _failure_report_sections(
 
 
 def _render_failure_report(
-    policy_violations: List[str],
-    internal_violations: List[str],
-    source_scope_violations: List[str],
+    policy_violations: list[str],
+    internal_violations: list[str],
+    source_scope_violations: list[str],
 ) -> str:
     return render_report_payload(
         'Import boundary contracts',
@@ -406,7 +401,7 @@ def _run() -> int:
 
 
 def main(
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
     command_name: str = build_command_plane_tool_text('repo.check.boundaries.import-contracts'),
 ) -> int:

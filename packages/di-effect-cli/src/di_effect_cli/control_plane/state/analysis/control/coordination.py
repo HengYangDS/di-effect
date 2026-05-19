@@ -10,9 +10,6 @@ Boundary: Pure analysis over task and lease mappings; no persistence or git acce
 # ============================================================================
 
 from typing import Any
-from typing import Dict
-from typing import List
-from typing import Tuple
 
 from di_effect_cli.control_plane.core.text import preview_tokens
 from di_effect_tooling.repo.control_plane.checkout import canonical_checkout_metadata
@@ -24,9 +21,9 @@ from di_effect_tooling.repo.task_worktree.branches.identity import normalize_tas
 
 
 def build_coordination_state(
-    tasks: Dict[str, Dict[str, Any]],
-    leases: Dict[str, Dict[str, Any]],
-) -> Dict[str, Any]:
+    tasks: dict[str, dict[str, Any]],
+    leases: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
     """Build shared-worktree coordination analysis for task files."""
     task_reports = _initial_task_reports(tasks)
     warnings = _collect_task_report_warnings(tasks, leases, task_reports)
@@ -45,17 +42,17 @@ def build_coordination_state(
 # ============================================================================
 
 
-def _append_unique(target: List[str], value: str) -> None:
+def _append_unique(target: list[str], value: str) -> None:
     if value and value not in target:
         target.append(value)
 
 
-def _initial_task_reports(tasks: Dict[str, Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
+def _initial_task_reports(tasks: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
     """Return empty coordination reports keyed by task id."""
     return {task_id: _empty_task_report() for task_id in sorted(tasks)}
 
 
-def _empty_task_report() -> Dict[str, Any]:
+def _empty_task_report() -> dict[str, Any]:
     """Return the default coordination report payload for one task."""
     return {
         'blocked_overlap_files': [],
@@ -75,12 +72,12 @@ def _empty_task_report() -> Dict[str, Any]:
 
 
 def _collect_task_report_warnings(
-    tasks: Dict[str, Dict[str, Any]],
-    leases: Dict[str, Dict[str, Any]],
-    task_reports: Dict[str, Dict[str, Any]],
-) -> List[str]:
+    tasks: dict[str, dict[str, Any]],
+    leases: dict[str, dict[str, Any]],
+    task_reports: dict[str, dict[str, Any]],
+) -> list[str]:
     """Populate per-task checkout metadata and shared-file contract warnings."""
-    warnings: List[str] = []
+    warnings: list[str] = []
     for task_id in sorted(tasks):
         task = tasks[task_id]
         lease = leases.get(task_id) or {}
@@ -92,10 +89,10 @@ def _collect_task_report_warnings(
 
 def _populate_task_checkout_report(
     task_id: str,
-    task: Dict[str, Any],
-    lease: Dict[str, Any],
-    report: Dict[str, Any],
-    warnings: List[str],
+    task: dict[str, Any],
+    lease: dict[str, Any],
+    report: dict[str, Any],
+    warnings: list[str],
 ) -> None:
     """Populate checkout expectations and mismatch warnings for one task."""
     checkout_metadata = canonical_checkout_metadata(lease)
@@ -123,7 +120,7 @@ def _populate_task_checkout_report(
         )
 
 
-def _branch_mismatch(report: Dict[str, Any]) -> bool:
+def _branch_mismatch(report: dict[str, Any]) -> bool:
     """Return whether actual and expected task branches disagree."""
     return bool(
         report['checkout_branch']
@@ -132,7 +129,7 @@ def _branch_mismatch(report: Dict[str, Any]) -> bool:
     )
 
 
-def _checkout_root_mismatch(report: Dict[str, Any]) -> bool:
+def _checkout_root_mismatch(report: dict[str, Any]) -> bool:
     """Return whether the lease points at a non-canonical checkout root."""
     return bool(
         report['checkout_root']
@@ -143,8 +140,8 @@ def _checkout_root_mismatch(report: Dict[str, Any]) -> bool:
 
 def _append_task_shared_file_contract_warnings(
     task_id: str,
-    task: Dict[str, Any],
-    warnings: List[str],
+    task: dict[str, Any],
+    warnings: list[str],
 ) -> None:
     """Append shared-file contract warnings for one task."""
     files = list(task.get('files') or [])
@@ -169,12 +166,12 @@ def _append_task_shared_file_contract_warnings(
 
 
 def _apply_checkout_conflicts(
-    leases: Dict[str, Dict[str, Any]],
-    task_reports: Dict[str, Dict[str, Any]],
-    warnings: List[str],
+    leases: dict[str, dict[str, Any]],
+    task_reports: dict[str, dict[str, Any]],
+    warnings: list[str],
 ) -> None:
     """Annotate tasks that share one active checkout root."""
-    checkout_map: Dict[str, List[str]] = {}
+    checkout_map: dict[str, list[str]] = {}
     for task_id in sorted(leases):
         lease = leases[task_id]
         if lease.get('stale'):
@@ -204,13 +201,13 @@ def _apply_checkout_conflicts(
 
 
 def _build_file_reports(
-    tasks: Dict[str, Dict[str, Any]],
-    leases: Dict[str, Dict[str, Any]],
-    task_reports: Dict[str, Dict[str, Any]],
-    warnings: List[str],
-) -> Dict[str, Dict[str, Any]]:
+    tasks: dict[str, dict[str, Any]],
+    leases: dict[str, dict[str, Any]],
+    task_reports: dict[str, dict[str, Any]],
+    warnings: list[str],
+) -> dict[str, dict[str, Any]]:
     """Return file overlap reports and propagate their impact into task reports."""
-    file_reports: Dict[str, Dict[str, Any]] = {}
+    file_reports: dict[str, dict[str, Any]] = {}
     for file_path, task_ids in _task_ids_by_file(tasks).items():
         if len(task_ids) <= 1:
             continue
@@ -221,9 +218,9 @@ def _build_file_reports(
     return file_reports
 
 
-def _task_ids_by_file(tasks: Dict[str, Dict[str, Any]]) -> Dict[str, List[str]]:
+def _task_ids_by_file(tasks: dict[str, dict[str, Any]]) -> dict[str, list[str]]:
     """Return unfinished task ids keyed by file path."""
-    file_map: Dict[str, List[str]] = {}
+    file_map: dict[str, list[str]] = {}
     for task_id in sorted(tasks):
         task = tasks[task_id]
         if task.get('status') == 'done':
@@ -236,10 +233,10 @@ def _task_ids_by_file(tasks: Dict[str, Dict[str, Any]]) -> Dict[str, List[str]]:
 
 def _build_file_report(
     file_path: str,
-    task_ids: List[str],
-    tasks: Dict[str, Dict[str, Any]],
-    leases: Dict[str, Dict[str, Any]],
-) -> Dict[str, Any]:
+    task_ids: list[str],
+    tasks: dict[str, dict[str, Any]],
+    leases: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
     """Return one normalized file overlap report."""
     shared_task_ids = _shared_declaring_task_ids(file_path, task_ids, tasks)
     shared_file_owner_task_ids = _shared_file_owner_task_ids(file_path, task_ids, tasks)
@@ -262,9 +259,9 @@ def _build_file_report(
 
 def _shared_declaring_task_ids(
     file_path: str,
-    task_ids: List[str],
-    tasks: Dict[str, Dict[str, Any]],
-) -> List[str]:
+    task_ids: list[str],
+    tasks: dict[str, dict[str, Any]],
+) -> list[str]:
     """Return task ids that declare one overlapped file as shared."""
     return [
         task_id
@@ -275,9 +272,9 @@ def _shared_declaring_task_ids(
 
 def _shared_file_owner_task_ids(
     file_path: str,
-    task_ids: List[str],
-    tasks: Dict[str, Dict[str, Any]],
-) -> List[str]:
+    task_ids: list[str],
+    tasks: dict[str, dict[str, Any]],
+) -> list[str]:
     """Return normalized owner ids declared for one shared file."""
     return sorted(
         {
@@ -290,9 +287,9 @@ def _shared_file_owner_task_ids(
 
 
 def _active_task_ids(
-    task_ids: List[str],
-    leases: Dict[str, Dict[str, Any]],
-) -> List[str]:
+    task_ids: list[str],
+    leases: dict[str, dict[str, Any]],
+) -> list[str]:
     """Return active non-stale leased task ids within one overlap set."""
     return sorted(
         [task_id for task_id in task_ids if task_id in leases and not leases[task_id].get('stale')]
@@ -300,11 +297,11 @@ def _active_task_ids(
 
 
 def _file_report_status(
-    task_ids: List[str],
+    task_ids: list[str],
     *,
-    shared_task_ids: List[str],
-    shared_file_owner_task_ids: List[str],
-) -> Tuple[str, str]:
+    shared_task_ids: list[str],
+    shared_file_owner_task_ids: list[str],
+) -> tuple[str, str]:
     """Return the file coordination status plus owner task id."""
     if len(shared_task_ids) != len(task_ids):
         return 'blocked', ''
@@ -315,7 +312,7 @@ def _file_report_status(
     return 'shared-owner-conflict', ''
 
 
-def _append_file_report_warning(file_report: Dict[str, Any], warnings: List[str]) -> None:
+def _append_file_report_warning(file_report: dict[str, Any], warnings: list[str]) -> None:
     """Append the warning line implied by one file overlap report."""
     status = str(file_report['status'])
     file_path = str(file_report['path'])
@@ -347,8 +344,8 @@ def _append_file_report_warning(file_report: Dict[str, Any], warnings: List[str]
 
 
 def _apply_file_report_to_tasks(
-    file_report: Dict[str, Any],
-    task_reports: Dict[str, Dict[str, Any]],
+    file_report: dict[str, Any],
+    task_reports: dict[str, dict[str, Any]],
 ) -> None:
     """Propagate one file overlap report into per-task coordination buckets."""
     for task_id in list(file_report['task_ids']):
@@ -374,13 +371,13 @@ def _task_overlap_bucket(status: str) -> str:
     return 'invalid_shared_ownership_files'
 
 
-def _extend_unique(target: List[str], values: List[str]) -> None:
+def _extend_unique(target: list[str], values: list[str]) -> None:
     """Append each non-empty value once while preserving order."""
     for value in values:
         _append_unique(target, value)
 
 
-def _expected_task_branch(task_id: str, task: Dict[str, Any], lease: Dict[str, Any]) -> str:
+def _expected_task_branch(task_id: str, task: dict[str, Any], lease: dict[str, Any]) -> str:
     token = str(task.get('task_branch') or lease.get('task_branch') or task_id or '').strip()
     if not token:
         return ''

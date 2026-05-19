@@ -9,10 +9,9 @@ Boundary: resolves command registry ownership only; contract loading and path co
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Mapping
-from typing import Sequence
 
 from di_effect_tooling.repo.runtime.command_plane_registry.resolution.lookup import (
     resolve_command_plane_command_spec_prefix,
@@ -31,12 +30,12 @@ def collect_post_check_command_issues(
     *,
     skill_name: str,
     policy_path: Path,
-) -> List[str]:
+) -> list[str]:
     """Collect unresolved ``di-effect`` command literals from post-check contracts."""
     post_checks = row.get('post_checks')
     if not isinstance(post_checks, tuple):
         return []
-    issues: List[str] = []
+    issues: list[str] = []
     for post_check in post_checks:
         command_tokens = extract_di_effect_command_tokens(str(post_check))
         if not command_tokens:

@@ -4,15 +4,12 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Callable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from typing import Protocol
 
 import pytest
-from typing_extensions import Protocol
 
 import di_effect_tooling.repo.runtime.skill_activation.model.contracts as module
 import di_effect_tooling.repo.runtime.skill_activation.model.repo_closure as repo_closure_module
@@ -34,15 +31,15 @@ class _SkillActivationEvent(Protocol):
 
 
 class _SkillActivationEventRecorder(Protocol):
-    events: List[_SkillActivationEvent]
+    events: list[_SkillActivationEvent]
 
 
 def _write_minimal_mcp_assembly(
     root: Path,
     *,
-    profiles: Tuple[str, ...],
-    aliases: Optional[Mapping[str, str]] = None,
-    contract_profiles: Tuple[str, ...] = (),
+    profiles: tuple[str, ...],
+    aliases: Mapping[str, str] | None = None,
+    contract_profiles: tuple[str, ...] = (),
     default_profile: str = 'default',
 ) -> None:
     assembly_path = root / '.config' / 'tooling' / 'mcp' / 'assembly.toml'
@@ -517,7 +514,7 @@ def test_collect_contract_issues_reports_uncovered_tracked_repo_path(
     tmp_path: Path,
     write_skill: Callable[[Path, str], None],
     write_policy: Callable[[Path], None],
-    tracked_paths: Callable[..., List[Path]],
+    tracked_paths: Callable[..., list[Path]],
 ) -> None:
     write_skill(tmp_path, 'di-effect-ssot-doc-governance')
     write_skill(tmp_path, 'di-effect-feature-delivery')
@@ -543,7 +540,7 @@ def test_collect_contract_issues_ignores_volatile_changed_scope_artifacts(
     tmp_path: Path,
     write_skill: Callable[[Path, str], None],
     write_policy: Callable[[Path], None],
-    tracked_paths: Callable[..., List[Path]],
+    tracked_paths: Callable[..., list[Path]],
 ) -> None:
     write_skill(tmp_path, 'di-effect-ssot-doc-governance')
     write_skill(tmp_path, 'di-effect-feature-delivery')
@@ -568,7 +565,7 @@ def test_collect_contract_issues_reports_stale_path_glob(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
     write_skill: Callable[[Path, str], None],
-    tracked_paths: Callable[..., List[Path]],
+    tracked_paths: Callable[..., list[Path]],
 ) -> None:
     write_skill(tmp_path, 'di-effect-ssot-doc-governance')
     (tmp_path / 'docs').mkdir(parents=True, exist_ok=True)

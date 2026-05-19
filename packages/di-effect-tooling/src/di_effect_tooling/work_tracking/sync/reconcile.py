@@ -10,7 +10,6 @@ Boundary: CLI binding, env overlay, report publication, and sync-kernel dispatch
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
 
 import di_effect_tooling.work_tracking.sync.reports as sync_reports
 import di_effect_tooling.work_tracking.sync.runtime as sync_runtime
@@ -34,7 +33,7 @@ from di_effect_tooling.work_tracking.runtime.env import load_work_tracking_env_o
 from di_effect_tooling.work_tracking.runtime.env import temporary_env_overlay
 
 # ============================================================================
-# Types and Constants
+# Definition Support
 # ============================================================================
 
 _DEFAULT_SOURCE_PROVIDER = default_master_provider()
@@ -75,7 +74,7 @@ def run(  # noqa: PLR0913
         '--exit-on-drift/--allow-drift',
         help='Return a non-zero exit code when drift is present.',
     ),
-    env_file: Optional[str] = env_file_option(
+    env_file: str | None = env_file_option(
         help_text='Dotenv file path for provider environment overlay.'
     ),
     no_env_file: bool = no_env_file_option(
@@ -92,8 +91,8 @@ def run(  # noqa: PLR0913
         '--use-mcp-auth-token-fallback/--no-mcp-auth-token-fallback',
         help=WORK_TRACKING_MCP_FALLBACK_OPTION_HELP,
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run one provider reconcile."""

@@ -4,9 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
@@ -34,14 +31,14 @@ class FactorScheduler:
         self.calculator = calculator
         example_output('di-effect.examples.factor_scheduler').info('[FactorScheduler] Initialized')
 
-    def run_daily_job(self, config: FactorConfig) -> Result[str, Dict[str, List[FactorResult]]]:
+    def run_daily_job(self, config: FactorConfig) -> Result[str, dict[str, list[FactorResult]]]:
         """Run daily factor calculation job for all configured factors.
 
         Args:
             config (FactorConfig): Job configuration with universe, factors, and target date.
 
         Returns:
-            Result[str, Dict[str, List[FactorResult]]]: Calculation results or error message.
+            Result[str, dict[str, list[FactorResult]]]: Calculation results or error message.
 
         Example:
             >>> scheduler = FactorScheduler(calculator)
@@ -63,8 +60,8 @@ class FactorScheduler:
         output.info('Factors: {factors}', factors=', '.join(config.factors))
         output.info('=' * PRINT_WIDTH)
 
-        results: List[FactorResult] = []
-        errors: List[str] = []
+        results: list[FactorResult] = []
+        errors: list[str] = []
 
         for factor_name in config.factors:
             result = self.calculator.calculate_factor(factor_name, config)

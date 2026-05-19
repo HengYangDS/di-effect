@@ -10,9 +10,9 @@ Chronicle writing, projection publishing, or mutation.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Mapping
-from typing import Sequence
 from typing import cast
 
 from di_effect_contracts.repo.governance.external.composition import ExternalGovernanceProfile

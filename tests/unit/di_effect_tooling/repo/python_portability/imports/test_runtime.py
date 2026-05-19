@@ -49,7 +49,7 @@ def _write_pyproject(package_dir: Path, dependencies: str) -> Path:
 # ============================================================================
 
 
-def test_collect_check_result_flags_missing_typing_extensions_dependency(
+def test_collect_check_result_allows_typing_extensions_without_legacy_dependency_gate(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -71,14 +71,14 @@ def test_collect_check_result_flags_missing_typing_extensions_dependency(
     assert result.cache_hit is False
     assert result.violations == ()
     assert result.disallowed_portability_module_paths == ()
-    assert result.dependency_violations == (package_dir / 'pyproject.toml',)
+    assert result.dependency_violations == ()
 
 
-def test_collect_check_result_scans_githooks_extra_path(
+def test_collect_check_result_allows_githooks_extra_path_imports_in_py312_epoch(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    path = write_text_fixture(
+    write_text_fixture(
         tmp_path / '.githooks' / 'hook.py',
         'import attrs\n',
     )
@@ -91,16 +91,16 @@ def test_collect_check_result_scans_githooks_extra_path(
         script_path=tmp_path / CHECK_ENTRYPOINT,
     )
 
-    assert result.violations == ((path, 1, 'import attrs'),)
+    assert result.violations == ()
     assert result.disallowed_portability_module_paths == ()
     assert result.dependency_violations == ()
 
 
-def test_collect_check_result_scans_githooks_dataclasses_import(
+def test_collect_check_result_allows_githooks_dataclasses_import_in_py312_epoch(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    path = write_text_fixture(
+    write_text_fixture(
         tmp_path / '.githooks' / 'hook.py',
         'from dataclasses import dataclass\n',
     )
@@ -113,16 +113,16 @@ def test_collect_check_result_scans_githooks_dataclasses_import(
         script_path=tmp_path / CHECK_ENTRYPOINT,
     )
 
-    assert result.violations == ((path, 1, 'from dataclasses import dataclass'),)
+    assert result.violations == ()
     assert result.disallowed_portability_module_paths == ()
     assert result.dependency_violations == ()
 
 
-def test_collect_check_result_scans_root_conftest_extra_path(
+def test_collect_check_result_allows_root_conftest_extra_path_imports_in_py312_epoch(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    path = write_text_fixture(
+    write_text_fixture(
         tmp_path / 'conftest.py',
         'import attrs\n',
     )
@@ -135,7 +135,7 @@ def test_collect_check_result_scans_root_conftest_extra_path(
         script_path=tmp_path / CHECK_ENTRYPOINT,
     )
 
-    assert result.violations == ((path, 1, 'import attrs'),)
+    assert result.violations == ()
     assert result.disallowed_portability_module_paths == ()
     assert result.dependency_violations == ()
 
@@ -190,7 +190,7 @@ def test_collect_check_result_accepts_declared_typing_extensions_dependency(
     assert result.dependency_violations == ()
 
 
-def test_collect_check_result_scoped_package_file_still_checks_runtime_dependency(
+def test_collect_check_result_scoped_package_file_does_not_require_legacy_runtime_dependency(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -212,7 +212,7 @@ def test_collect_check_result_scoped_package_file_still_checks_runtime_dependenc
 
     assert result.violations == ()
     assert result.disallowed_portability_module_paths == ()
-    assert result.dependency_violations == (package_dir / 'pyproject.toml',)
+    assert result.dependency_violations == ()
     assert result.targets == (package_file.resolve(),)
 
 

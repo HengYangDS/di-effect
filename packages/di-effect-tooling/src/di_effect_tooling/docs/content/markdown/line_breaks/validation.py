@@ -9,9 +9,8 @@ Boundary: check-specific defaults and scan dispatch only; shared scan helpers li
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Sequence
 
 import di_effect_tooling.docs.content.runtime as content_runtime
 import di_effect_tooling.docs.quality.markdown.cache as markdown_check_cache
@@ -78,7 +77,12 @@ def run(args: object) -> int:
     )
 
 
-def _collect_line_break_findings(paths: Sequence[Path]) -> List[str]:
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _collect_line_break_findings(paths: Sequence[Path]) -> list[str]:
     findings = []
     for path in paths:
         try:

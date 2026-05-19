@@ -11,8 +11,6 @@ Boundary: Pure markdown rendering only; no provider state loading, environment a
 
 import json
 import re
-from typing import Dict
-from typing import List
 
 from di_effect_contracts.repo.metadata.task_kernel import TASK_KERNEL_METADATA_BOOL_FIELDS
 from di_effect_contracts.repo.metadata.task_kernel import TASK_KERNEL_METADATA_LIST_FIELDS
@@ -91,9 +89,9 @@ def build_work_item_description(
     return '\n'.join(lines).rstrip() + '\n'
 
 
-def parse_task_description(description: str) -> Dict[str, object]:
+def parse_task_description(description: str) -> dict[str, object]:
     """Parse generated provider work-item markdown into stable task fields."""
-    metadata: Dict[str, object] = {
+    metadata: dict[str, object] = {
         'scope': _description_metadata_value(description, 'scope').lower(),
         'status': _description_metadata_value(description, 'status').lower(),
         'priority': _description_metadata_value(description, 'priority'),
@@ -121,7 +119,7 @@ def parse_task_description(description: str) -> Dict[str, object]:
     }
 
 
-def build_task_description_state_fields(description_fields: Dict[str, object]) -> Dict[str, object]:
+def build_task_description_state_fields(description_fields: dict[str, object]) -> dict[str, object]:
     """Build common provider task-state fields from parsed description fields."""
     responsible_agent_id = str(description_fields.get('responsible_agent_id') or '').strip()
     acceptance = description_fields.get('acceptance')
@@ -168,7 +166,7 @@ def _description_metadata_bool(description: str, key: str) -> bool:
     return normalize_task_kernel_metadata_bool(_description_metadata_value(description, key))
 
 
-def _description_metadata_tokens(description: str, key: str) -> List[str]:
+def _description_metadata_tokens(description: str, key: str) -> list[str]:
     raw = _description_metadata_value(description, key)
     if not raw:
         return []
@@ -183,8 +181,8 @@ def _description_metadata_tokens(description: str, key: str) -> List[str]:
     return normalize_task_kernel_metadata_tokens(token)
 
 
-def _description_files(description: str) -> List[str]:
-    rows: List[str] = []
+def _description_files(description: str) -> list[str]:
+    rows: list[str] = []
     for item in _description_bullets(description, 'Files'):
         for token in str(item).split(','):
             candidate = _strip_wrapped_backticks(token)
@@ -193,9 +191,9 @@ def _description_files(description: str) -> List[str]:
     return rows
 
 
-def _description_transition_rows(description: str) -> List[Dict[str, object]]:
+def _description_transition_rows(description: str) -> list[dict[str, object]]:
     lines = _description_section_lines(description, 'Transitions')
-    json_lines: List[str] = []
+    json_lines: list[str] = []
     in_json_fence = False
     for line in lines:
         stripped = str(line).strip()
@@ -215,8 +213,8 @@ def _description_transition_rows(description: str) -> List[Dict[str, object]]:
     return normalize_transition_contract_rows(decoded)
 
 
-def _description_bullets(description: str, section: str) -> List[str]:
-    rows: List[str] = []
+def _description_bullets(description: str, section: str) -> list[str]:
+    rows: list[str] = []
     for line in _description_section_lines(description, section):
         stripped = str(line).strip()
         if not stripped.startswith('- '):
@@ -227,7 +225,7 @@ def _description_bullets(description: str, section: str) -> List[str]:
     return rows
 
 
-def _description_section_lines(description: str, section: str) -> List[str]:
+def _description_section_lines(description: str, section: str) -> list[str]:
     lines = str(description or '').splitlines()
     target = '## {}'.format(str(section or '').strip()).strip().lower()
     if not target:
@@ -239,7 +237,7 @@ def _description_section_lines(description: str, section: str) -> List[str]:
             break
     if start < 0:
         return []
-    collected: List[str] = []
+    collected: list[str] = []
     for line in lines[start:]:
         if str(line).strip().startswith('## '):
             break
@@ -267,7 +265,7 @@ def _work_item_metadata_lines(
     provider_token: str,
     task_id: str,
     status: str,
-) -> List[str]:
+) -> list[str]:
     lines = [
         f'- provider: {provider_token}',
         f'- task_id: `{task_id}`',
@@ -290,24 +288,24 @@ def _work_item_metadata_lines(
     return lines
 
 
-def _append_metadata_line(lines: List[str], key: str, value: object) -> None:
+def _append_metadata_line(lines: list[str], key: str, value: object) -> None:
     token = str(value or '').strip()
     if token:
         lines.append(f'- {key}: `{token}`')
 
 
-def _append_metadata_bool(lines: List[str], key: str, value: object) -> None:
+def _append_metadata_bool(lines: list[str], key: str, value: object) -> None:
     if bool(value):
         lines.append(f'- {key}: `true`')
 
 
-def _append_metadata_tokens(lines: List[str], key: str, raw: object) -> None:
+def _append_metadata_tokens(lines: list[str], key: str, raw: object) -> None:
     tokens = normalize_task_kernel_metadata_tokens(raw)
     if tokens:
         lines.append('- {}: `{}`'.format(key, ', '.join(tokens)))
 
 
-def _work_item_transition_lines(payload: object) -> List[str]:
+def _work_item_transition_lines(payload: object) -> list[str]:
     transition_rows = normalize_transition_contract_rows(getattr(payload, 'transitions', None))
     if not transition_rows:
         return []

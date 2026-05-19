@@ -11,13 +11,10 @@ Boundary: Does not merge events or manage checkpoints.
 
 import hashlib
 import json
+from collections.abc import Iterable
+from collections.abc import Mapping
+from datetime import UTC
 from datetime import datetime
-from datetime import timezone
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Tuple
 
 from di_effect_core.normalize.numbers import normalize_int
 from di_effect_data.cdc.events.timestamps import require_source_ts
@@ -26,8 +23,8 @@ from di_effect_data.cdc.events.timestamps import require_source_ts
 # Types and Constants
 # ============================================================================
 
-Event = Dict[str, object]
-Row = Dict[str, object]
+Event = dict[str, object]
+Row = dict[str, object]
 _ALLOWED_OPS = {
     'c': 'c',
     'u': 'u',
@@ -51,7 +48,7 @@ _DEPRECATED_FIELDS = (
 
 def parse_ts(value: str) -> datetime:
     """Parse an ISO-like timestamp into UTC datetime."""
-    return datetime.strptime(value, '%Y-%m-%dT%H:%M:%S').replace(tzinfo=timezone.utc)
+    return datetime.strptime(value, '%Y-%m-%dT%H:%M:%S').replace(tzinfo=UTC)
 
 
 def payload_text(payload: object) -> str:
@@ -100,12 +97,12 @@ def normalize_cdc_event(event: Mapping[str, object]) -> Event:
     return normalized
 
 
-def normalize_cdc_events(events: Iterable[Mapping[str, object]]) -> List[Event]:
+def normalize_cdc_events(events: Iterable[Mapping[str, object]]) -> list[Event]:
     """Normalize a sequence of CDC events."""
     return [normalize_cdc_event(event) for event in events]
 
 
-def event_sort_key(event: Mapping[str, object]) -> Tuple[str, datetime, int]:
+def event_sort_key(event: Mapping[str, object]) -> tuple[str, datetime, int]:
     """Build a sort key for CDC event ordering."""
     source_ts = require_source_ts(event)
     return (
@@ -115,7 +112,7 @@ def event_sort_key(event: Mapping[str, object]) -> Tuple[str, datetime, int]:
     )
 
 
-def checkpoint_sort_key(event: Mapping[str, object]) -> Tuple[datetime, int]:
+def checkpoint_sort_key(event: Mapping[str, object]) -> tuple[datetime, int]:
     """Build a checkpoint ordering key for CDC events."""
     source_ts = require_source_ts(event)
     return (

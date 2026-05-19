@@ -6,9 +6,6 @@
 
 import importlib.util
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
@@ -52,7 +49,7 @@ def _missing_optional_modules(names: object) -> object:
     return missing
 
 
-def _init_label_audit() -> Dict[str, object]:
+def _init_label_audit() -> dict[str, object]:
     """Return one empty label-audit payload."""
     return {
         'total': 0,
@@ -65,7 +62,7 @@ def _init_label_audit() -> Dict[str, object]:
     }
 
 
-def _marker_values(marker: object, kw_key: str) -> List[str]:
+def _marker_values(marker: object, kw_key: str) -> list[str]:
     """Return ordered marker values from positional args and the selected keyword list."""
     if not marker:
         return []
@@ -84,7 +81,7 @@ def _marker_values(marker: object, kw_key: str) -> List[str]:
     return ordered
 
 
-def _append_limited(target: List[str], value: str, limit: int) -> None:
+def _append_limited(target: list[str], value: str, limit: int) -> None:
     """Append one sample when the capped sample budget still has room."""
     if len(target) >= limit:
         return
@@ -130,7 +127,7 @@ def _resolve_component(parts: object, layer_key: object) -> object:
     return None
 
 
-def _resolve_item_metadata(item: object) -> Dict[str, Optional[str]]:
+def _resolve_item_metadata(item: object) -> dict[str, str | None]:
     """Resolve reporting metadata for one collected pytest item."""
     path = Path(str(item.fspath)).resolve()
     parts = [part.lower() for part in path.parts]
@@ -147,7 +144,7 @@ def _resolve_item_metadata(item: object) -> Dict[str, Optional[str]]:
     }
 
 
-def _get_item_metadata(item: object) -> Dict[str, Optional[str]]:
+def _get_item_metadata(item: object) -> dict[str, str | None]:
     """Return memoized reporting metadata for one collected pytest item."""
     meta = getattr(item, '_di_effect_meta', None)
     if meta is None:
@@ -156,9 +153,7 @@ def _get_item_metadata(item: object) -> Dict[str, Optional[str]]:
     return meta
 
 
-def _audit_item_labels(
-    item: object, meta: Dict[str, Optional[str]], audit: Dict[str, object]
-) -> None:
+def _audit_item_labels(item: object, meta: dict[str, str | None], audit: dict[str, object]) -> None:
     """Accumulate label-audit counters for one collected pytest item."""
     audit['total'] = int(audit.get('total', 0)) + 1
     if not meta.get('layer'):

@@ -9,10 +9,8 @@ Boundary: No logging or transport backends.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 from di_effect_core.events.constants import SEVERITY_ERROR
 from di_effect_core.events.constants import SEVERITY_INFO
@@ -32,15 +30,15 @@ def dependency_event(
     scope_name: str,
     context: Mapping[str, object],
     *,
-    duration_ms: Optional[float] = None,
-    error: Optional[BaseException] = None,
+    duration_ms: float | None = None,
+    error: BaseException | None = None,
 ) -> EventEnvelope:
     """Build an event envelope for dependency resolution.
 
     Notes:
         Error presence raises severity to error and adds error metadata.
     """
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'dependency': dep_label(dep_type),
         'scope': scope_name,
         'path': [],
@@ -72,10 +70,10 @@ def computation_event(
     computation: object,
     context: Mapping[str, object],
     *,
-    duration_ms: Optional[float] = None,
+    duration_ms: float | None = None,
 ) -> EventEnvelope:
     """Build an event envelope for computation execution."""
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'computation': comp_label(computation),
     }
     if duration_ms is not None:
@@ -93,15 +91,15 @@ def plan_event(
     plan: object,
     context: Mapping[str, object],
     *,
-    duration_ms: Optional[float] = None,
-    error: Optional[BaseException] = None,
+    duration_ms: float | None = None,
+    error: BaseException | None = None,
 ) -> EventEnvelope:
     """Build an event envelope for plan execution.
 
     Notes:
         Error presence raises severity to error and adds error metadata.
     """
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'plan_id': getattr(plan, 'plan_id', None),
         'computation': comp_label(getattr(plan, 'computation', plan)),
         'dependency_count': len(getattr(plan, 'dependencies', ()) or ()),
@@ -134,11 +132,11 @@ def plan_cache_event(
     removed: int,
     remaining: int,
     mode: str,
-    plan_ids: Optional[Sequence[str]] = None,
-    reason: Optional[str] = None,
+    plan_ids: Sequence[str] | None = None,
+    reason: str | None = None,
 ) -> EventEnvelope:
     """Build an event envelope for plan cache changes."""
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'removed': removed,
         'remaining': remaining,
         'mode': mode,
@@ -160,11 +158,11 @@ def scope_event(
     scope_name: str,
     context: Mapping[str, object],
     *,
-    bindings: Optional[Mapping[str, object]] = None,
-    stats: Optional[Mapping[str, object]] = None,
+    bindings: Mapping[str, object] | None = None,
+    stats: Mapping[str, object] | None = None,
 ) -> EventEnvelope:
     """Build an event envelope for scope activity."""
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'scope': scope_name,
     }
     if bindings is not None:
@@ -183,10 +181,10 @@ def optional_event(
     name: str,
     *,
     package: str,
-    spec: Optional[str],
-    status: Optional[str],
-    version: Optional[str],
-    error: Optional[Exception],
+    spec: str | None,
+    status: str | None,
+    version: str | None,
+    error: Exception | None,
     context: Mapping[str, object],
 ) -> EventEnvelope:
     """Build an event envelope for optional dependency resolution.
@@ -194,7 +192,7 @@ def optional_event(
     Notes:
         Error presence raises severity to error and adds error metadata.
     """
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'package': package,
         'spec': spec,
         'status': status,

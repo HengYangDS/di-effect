@@ -4,14 +4,10 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_core.runtime.fingerprints.content import digest_tokens
 from di_effect_core.runtime.fingerprints.filesystem import file_content_digest
@@ -108,7 +104,7 @@ QUALITY_TOOL_INVENTORY_REPO_STATE_SCOPE = RepoStateScope(
 # ============================================================================
 
 
-def build_quality_tool_inventory_payload(root: Path) -> Dict[str, object]:
+def build_quality_tool_inventory_payload(root: Path) -> dict[str, object]:
     """Build one quality-tool inventory payload."""
     components = _build_quality_tool_inventory_components(root)
     return {
@@ -119,7 +115,7 @@ def build_quality_tool_inventory_payload(root: Path) -> Dict[str, object]:
 
 
 def build_quality_tool_inventory_markdown(
-    payload: Dict[str, object],
+    payload: dict[str, object],
     *,
     root: Path,
     output_md: Path,
@@ -140,10 +136,10 @@ def collect_reserved_output_target_issues(
     output_json: Path,
     output_md: Path,
     root: Path,
-) -> List[str]:
+) -> list[str]:
     """Reject output targets that overlap reserved compatibility artifacts."""
     reserved_tokens = reserved_quality_tool_inventory_artifact_tokens()
-    issues: List[str] = []
+    issues: list[str] = []
     for label, candidate in (('output_json', output_json), ('output_md', output_md)):
         try:
             rel = resolve_artifact_path(root, candidate).relative_to(root).as_posix()
@@ -154,7 +150,7 @@ def collect_reserved_output_target_issues(
     return issues
 
 
-def compute_quality_tool_inventory_fingerprint(root: Path) -> Optional[str]:
+def compute_quality_tool_inventory_fingerprint(root: Path) -> str | None:
     """Return a conservative fingerprint for quality-tool inventory inputs."""
     paths = git_ls_files(root, ['*'], include_untracked=True, suffixes=None)
     if paths is None:
@@ -173,9 +169,9 @@ def compute_quality_tool_inventory_output_fingerprints(
     *,
     output_json: Path = DEFAULT_OUTPUT_JSON,
     output_md: Path = DEFAULT_OUTPUT_MD,
-) -> Optional[Dict[str, str]]:
+) -> dict[str, str] | None:
     """Return content fingerprints for quality-tool inventory outputs."""
-    fingerprints: Dict[str, str] = {}
+    fingerprints: dict[str, str] = {}
     for output in (output_json, output_md):
         path = resolve_artifact_path(root, output)
         digest = file_content_digest(path)
@@ -188,19 +184,19 @@ def compute_quality_tool_inventory_output_fingerprints(
 def compute_quality_tool_inventory_repo_state(
     root: Path,
     *,
-    env: Optional[Mapping[str, str]] = None,
-) -> Optional[Dict[str, str]]:
+    env: Mapping[str, str] | None = None,
+) -> dict[str, str] | None:
     """Return a cheap repo-state summary for quality-inventory preflight cache hits."""
     return QUALITY_TOOL_INVENTORY_REPO_STATE_SCOPE.compute(root, env=env)
 
 
 def check_quality_tool_inventory_artifacts(
     *,
-    payload: Dict[str, object],
+    payload: dict[str, object],
     markdown: str,
     output_json: Path,
     output_md: Path,
-    root: Optional[Path] = None,
+    root: Path | None = None,
 ) -> int:
     """Check artifact drift without writing changes."""
     active_root = repo_root() if root is None else root
@@ -224,11 +220,11 @@ def check_quality_tool_inventory_artifacts(
 
 def write_quality_tool_inventory_artifacts(
     *,
-    payload: Dict[str, object],
+    payload: dict[str, object],
     markdown: str,
     output_json: Path,
     output_md: Path,
-    root: Optional[Path] = None,
+    root: Path | None = None,
 ) -> None:
     """Write one canonical pair of quality-tool inventory artifacts."""
     active_root = repo_root() if root is None else root
@@ -249,7 +245,7 @@ def write_quality_tool_inventory_artifacts(
 # ============================================================================
 
 
-def _build_quality_tool_inventory_components(root: Path) -> Dict[str, object]:
+def _build_quality_tool_inventory_components(root: Path) -> dict[str, object]:
     components = {
         name: globals().get(builder_name, builder)(root)
         for name, builder_name, builder in _ROOT_COMPONENT_BUILDERS
@@ -275,7 +271,7 @@ def _build_quality_tool_inventory_components(root: Path) -> Dict[str, object]:
     return components
 
 
-def _build_quality_tool_inventory_summary(components: Dict[str, object]) -> Dict[str, object]:
+def _build_quality_tool_inventory_summary(components: dict[str, object]) -> dict[str, object]:
     principle_summary = object_dict(
         object_dict(components.get('principle_tool_backends')).get('summary')
     )
@@ -291,7 +287,7 @@ def _build_quality_tool_inventory_summary(components: Dict[str, object]) -> Dict
     }
 
 
-def _summary_metric_value(payload: object, *, path: Tuple[str, ...], kind: str) -> object:
+def _summary_metric_value(payload: object, *, path: tuple[str, ...], kind: str) -> object:
     value: object = payload
     for key in path:
         value = object_dict(value).get(key, 0) if isinstance(value, dict) else 0
@@ -332,11 +328,11 @@ def _filter_quality_tool_inventory_input_paths(
 def _quality_tool_inventory_artifact_projections(
     root: Path,
     *,
-    payload: Dict[str, object],
+    payload: dict[str, object],
     markdown: str,
     output_json: Path,
     output_md: Path,
-) -> Tuple[ArtifactProjection, ArtifactProjection]:
+) -> tuple[ArtifactProjection, ArtifactProjection]:
     return (
         json_document_artifact_projection(
             root,

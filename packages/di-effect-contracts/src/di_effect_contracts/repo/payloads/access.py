@@ -9,9 +9,8 @@ Boundary: shape access only; no contract-specific normalization or IO.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
-from typing import Dict
-from typing import Mapping
 from typing import cast
 
 # ============================================================================
@@ -25,7 +24,7 @@ MISSING = object()
 # ============================================================================
 
 
-def mapping_copy(value: object) -> Dict[str, object]:
+def mapping_copy(value: object) -> dict[str, object]:
     """Return a string-keyed mapping copy or an empty mapping."""
     if not isinstance(value, MappingABC):
         return {}
@@ -33,7 +32,7 @@ def mapping_copy(value: object) -> Dict[str, object]:
     return {str(key): item for key, item in value_mapping.items()}
 
 
-def payload_mapping(source: object, *, payload_key: str = 'payload') -> Dict[str, object]:
+def payload_mapping(source: object, *, payload_key: str = 'payload') -> dict[str, object]:
     """Return the explicit payload mapping from a mapping or object source."""
     if isinstance(source, MappingABC):
         return mapping_copy(mapping_copy(source).get(payload_key))
@@ -46,7 +45,7 @@ def source_mapping(
     key: str,
     *,
     payload_key: str = 'payload',
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return one nested mapping from direct source fields or payload fields."""
     if isinstance(source, MappingABC):
         return nested_mapping(mapping_copy(source), key, payload_key=payload_key)
@@ -137,7 +136,7 @@ def nested_mapping(
     key: str,
     *,
     payload_key: str = 'payload',
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return one direct mapping field or payload-nested mapping field."""
     direct = mapping_copy(mapping.get(key))
     if direct:

@@ -9,10 +9,8 @@ Boundary: normalization and lightweight value access only; no contract construct
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Iterable
-from typing import Mapping
-from typing import Tuple
+from collections.abc import Iterable
+from collections.abc import Mapping
 
 from di_effect_contracts.repo.transitions.contract.fields import TRANSITION_REUSE_DECISIONS
 from di_effect_contracts.repo.transitions.contract.normalization import (
@@ -34,12 +32,12 @@ GOVERNANCE_SUBJECT_NESTED_KEY = 'governance_subject'
 # ============================================================================
 
 
-def normalize_token_tuple(value: object) -> Tuple[str, ...]:
+def normalize_token_tuple(value: object) -> tuple[str, ...]:
     """Return a de-duplicated tuple of normalized governance tokens."""
     return tuple(normalize_transition_contract_tokens(value))
 
 
-def normalize_lower_token_tuple(value: object) -> Tuple[str, ...]:
+def normalize_lower_token_tuple(value: object) -> tuple[str, ...]:
     """Return normalized governance tokens folded to lowercase."""
     return tuple(item.lower() for item in normalize_token_tuple(value))
 
@@ -53,7 +51,7 @@ def normalize_reuse_decision(value: object) -> str:
     return reuse_decision
 
 
-def build_governance_intent_id(stage: str, subject_ids: Tuple[str, ...]) -> str:
+def build_governance_intent_id(stage: str, subject_ids: tuple[str, ...]) -> str:
     """Build a stable governance intent id from stage and subject ids."""
     suffix = '__'.join(subject_ids) if subject_ids else 'unresolved'
     return f'governance.intent.{stage or DEFAULT_INTENT_STAGE}.{suffix}'
@@ -71,7 +69,7 @@ def first_source_value(source: object, *keys: str) -> object:
     return None
 
 
-def metadata_mapping(source: object) -> Dict[str, object]:
+def metadata_mapping(source: object) -> dict[str, object]:
     """Return normalized metadata from a governance source row."""
     value = first_source_value(source, 'metadata')
     if isinstance(value, Mapping):
@@ -79,7 +77,7 @@ def metadata_mapping(source: object) -> Dict[str, object]:
     return {}
 
 
-def merge_token_rows(rows: Iterable[object]) -> Tuple[str, ...]:
+def merge_token_rows(rows: Iterable[object]) -> tuple[str, ...]:
     """Return one ordered token set merged from multiple token rows."""
     tokens = []
     for row in rows:
@@ -87,7 +85,7 @@ def merge_token_rows(rows: Iterable[object]) -> Tuple[str, ...]:
     return merge_token_values(tokens)
 
 
-def merge_token_values(*values: object) -> Tuple[str, ...]:
+def merge_token_values(*values: object) -> tuple[str, ...]:
     """Return one ordered token set merged from multiple token values."""
     rows = []
     seen = set()

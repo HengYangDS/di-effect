@@ -6,9 +6,6 @@
 
 import ast
 from typing import Any
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from di_effect_tooling.repo.python_ast.resolution.literals import is_literal_value
 from di_effect_tooling.repo.python_ast.resolution.literals import string_literal_value
@@ -26,12 +23,12 @@ def _parse_module(rel_path: str) -> ast.Module:
     return ast.parse(path.read_text(encoding='utf-8'), filename=rel_path)
 
 
-def _body_without_docstring(module: ast.Module) -> List[ast.stmt]:
+def _body_without_docstring(module: ast.Module) -> list[ast.stmt]:
     """Return module body without a leading docstring expression."""
     return _statements_without_docstring(module.body)
 
 
-def _statements_without_docstring(statements: List[ast.stmt]) -> List[ast.stmt]:
+def _statements_without_docstring(statements: list[ast.stmt]) -> list[ast.stmt]:
     """Return statements without a leading docstring expression."""
     body = list(statements)
     if body and isinstance(body[0], ast.Expr) and string_literal_value(body[0].value) is not None:
@@ -43,7 +40,7 @@ def _assert_entrypoint_guard_shape(
     node: ast.stmt,
     *,
     callable_name: str,
-    call_kwargs: Optional[Dict[str, Any]] = None,
+    call_kwargs: dict[str, Any] | None = None,
 ) -> None:
     """Assert one module keeps the canonical entrypoint guard shape."""
     assert isinstance(node, ast.If)
@@ -79,7 +76,7 @@ def _assert_bootstrapped_entrypoint_shape(
     *,
     target_module: str,
     imported_name: str,
-    call_kwargs: Optional[Dict[str, Any]] = None,
+    call_kwargs: dict[str, Any] | None = None,
 ) -> None:
     """Assert one tracked hook surface bootstraps and calls its canonical callable directly."""
     module = _parse_module(rel_path)

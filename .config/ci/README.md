@@ -390,9 +390,8 @@ These templates rely on repo tooling (see [`docs/guides/reference/runbook-regist
   runtime compatibility tests. This keeps resolver warnings and dependency conflicts inside the lane
   that owns them instead of breaking the shared command-plane interpreter.
 - Optional profile lockfiles must encode the same Python markers as the package metadata. Native
-  build fallbacks such as `soda-core-pandas-dask -> dask-sql` are not acceptable in the Python 3.12
-  hosted-smoke baseline; constrain them in the package optional-dependency SSOT and regenerate the
-  manifest/lock instead of skipping the failing profile lane.
+  build fallbacks are owned by the active Python 3.12 optional-dependency SSOT and must be fixed in
+  package metadata plus regenerated manifests/locks instead of skipped in the profile lane.
 - Optional pydantic smoke treats warnings as failures, disables third-party pytest plugin autoload,
   explicitly loads the repo-required `pytest-timeout` plugin, and clears the entry-point-based
   `required_plugins` check for this isolated smoke. Known third-party governance-profile warnings

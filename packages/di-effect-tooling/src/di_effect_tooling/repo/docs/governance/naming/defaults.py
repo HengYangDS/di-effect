@@ -11,8 +11,6 @@ Boundary: policy payload binding only; scalar normalization and exception valida
 
 from collections.abc import Mapping as MappingABC
 from pathlib import Path
-from typing import Dict
-from typing import Tuple
 from typing import cast
 
 from di_effect_tooling.repo.docs.governance.naming.exceptions import bind_exception_fields
@@ -95,24 +93,24 @@ def build_defaults() -> RuntimeNamespace:
 # ============================================================================
 
 
-def _with_defaults(table: Dict[str, object], **defaults: object) -> Dict[str, object]:
+def _with_defaults(table: dict[str, object], **defaults: object) -> dict[str, object]:
     resolved = defaults.copy()
     resolved.update(table)
     return resolved
 
 
 def _bind_pattern_fields(
-    namespace: Dict[str, object],
-    table: Dict[str, object],
+    namespace: dict[str, object],
+    table: dict[str, object],
     *,
     section: str,
-    bindings: Tuple[Tuple[str, str], ...],
+    bindings: tuple[tuple[str, str], ...],
 ) -> None:
     for target_name, key in bindings:
         namespace[target_name] = as_pattern(table[key], label=f'{section}.{key}')
 
 
-def _apply_payload(namespace: Dict[str, object], payload: Dict[str, object]) -> None:
+def _apply_payload(namespace: dict[str, object], payload: dict[str, object]) -> None:
     scope = _payload_table(payload, 'scope')
     namespace['governed_root'] = normalize_rel_dir_path(
         _with_defaults(scope, governed_root='docs')['governed_root'],
@@ -142,10 +140,10 @@ def _apply_payload(namespace: Dict[str, object], payload: Dict[str, object]) -> 
         review_window_days=int_value(namespace.get('exception_review_window_days'), default=30),
         bindings=_EXCEPTION_BINDINGS,
     )
-    namespace['exempt_files'] = tuple(cast(Tuple[str, ...], namespace['docs_convention_files']))
+    namespace['exempt_files'] = tuple(cast(tuple[str, ...], namespace['docs_convention_files']))
 
 
-def _payload_table(payload: Dict[str, object], key: str) -> Dict[str, object]:
+def _payload_table(payload: dict[str, object], key: str) -> dict[str, object]:
     raw = payload.get(key, {})
     if not isinstance(raw, MappingABC):
         raise TypeError(f'Expected {key} table, got {type(raw).__name__}')

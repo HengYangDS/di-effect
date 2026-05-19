@@ -10,11 +10,9 @@ Boundary: command argument handling and report emission only; issue collection s
 # ============================================================================
 
 import sys
+from collections.abc import Callable
+from collections.abc import Sequence
 from typing import Any
-from typing import Callable
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_tooling.cli.reporting.checks.lifecycle.targets import expand_targets_file_args
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
@@ -29,11 +27,11 @@ from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 def handle_no_arg_check_cli(
     title: str,
     *,
-    argv: Optional[Sequence[str]] = None,
-    usage: Optional[str] = None,
-    description: Optional[str] = None,
+    argv: Sequence[str] | None = None,
+    usage: str | None = None,
+    description: str | None = None,
     allow_positional_args: bool = False,
-) -> Optional[int]:
+) -> int | None:
     """Handle help and reject unexpected arguments for no-argument check CLIs."""
     tokens = list(() if argv is None else argv)
     if not tokens:
@@ -65,7 +63,7 @@ def handle_no_arg_check_cli(
 
 def run_no_arg_check_cli(
     title: str,
-    argv: Optional[Sequence[str]],
+    argv: Sequence[str] | None,
     *,
     usage: str,
     description: str,
@@ -95,11 +93,11 @@ def run_no_arg_check_cli(
 
 def run_positional_check_cli(
     title: str,
-    argv: Optional[Sequence[str]],
+    argv: Sequence[str] | None,
     *,
     usage: str,
     description: str,
-    run_check: Callable[[Tuple[str, ...]], int],
+    run_check: Callable[[tuple[str, ...]], int],
     error_exit_code: int = 2,
 ) -> int:
     """Run one no-option check that accepts positional target arguments."""
@@ -129,7 +127,7 @@ def run_positional_check_cli(
 
 def run_parsed_check_cli(
     title: str,
-    argv: Optional[Sequence[str]],
+    argv: Sequence[str] | None,
     *,
     usage: str,
     description: str,
@@ -183,10 +181,10 @@ def parsed_check_main(
     run_check: Callable[[Any], int],
     help_tokens: Sequence[str] = ('-h', '--help'),
     error_exit_code: int = 2,
-) -> Callable[[Optional[Sequence[str]]], int]:
+) -> Callable[[Sequence[str] | None], int]:
     """Return a standard ``main(argv=None)`` callable for one parsed check."""
 
-    def main(argv: Optional[Sequence[str]] = None) -> int:
+    def main(argv: Sequence[str] | None = None) -> int:
         """CLI entrypoint."""
         return run_parsed_check_cli(
             title,

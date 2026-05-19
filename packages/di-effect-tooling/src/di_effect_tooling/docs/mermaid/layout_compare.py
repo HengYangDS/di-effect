@@ -11,13 +11,10 @@ Boundary: repository-local file preparation, CLI binding, plus subprocess dispat
 # ============================================================================
 
 import shutil
+from collections.abc import Callable
 from copy import deepcopy
 from pathlib import Path
 from typing import Any
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
 from typing import cast
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
@@ -189,12 +186,12 @@ def _build_render_command(
     root_path: Path,
     output_dir: Path,
     config_path: Path,
-    jobs: Optional[int],
-    cache: Optional[bool],
+    jobs: int | None,
+    cache: bool | None,
     forbid_inline_neutral_theme: bool,
     strip_default_renderer: bool,
-    paths: List[Path],
-) -> List[str]:
+    paths: list[Path],
+) -> list[str]:
     return build_mermaid_check_command(
         root=root_path,
         output_dir=output_dir,
@@ -207,7 +204,7 @@ def _build_render_command(
     )
 
 
-def _load_json(path: Path) -> Dict[str, object]:
+def _load_json(path: Path) -> dict[str, object]:
     if not path.is_file():
         raise typer.BadParameter(f'Base config not found: {path}')
     try:
@@ -218,18 +215,18 @@ def _load_json(path: Path) -> Dict[str, object]:
         raise typer.BadParameter(f'Invalid JSON config {path}: {exc}') from exc
 
 
-def _write_renderer_config(base_payload: Dict[str, object], renderer: str, path: Path) -> None:
+def _write_renderer_config(base_payload: dict[str, object], renderer: str, path: Path) -> None:
     payload = deepcopy(base_payload)
     flowchart = payload.get('flowchart')
     if not isinstance(flowchart, dict):
         flowchart = {}
         payload['flowchart'] = flowchart
-    flowchart_mapping = cast(Dict[str, object], flowchart)
+    flowchart_mapping = cast(dict[str, object], flowchart)
     flowchart_mapping['defaultRenderer'] = renderer
     write_json_mapping(path, payload, ensure_parent=True, sort_keys=True)
 
 
-def _should_clean_output(cache: Optional[bool]) -> bool:
+def _should_clean_output(cache: bool | None) -> bool:
     return cache is False
 
 

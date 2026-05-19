@@ -70,17 +70,19 @@ def test_ensure_task_worktree_builds_add_command_with_requested_base_ref(
         primary_status=primary_status(primary, primary),
     )
 
-    with patch.object(
-        module, 'ensure_linked_worktree', return_value=linked_result
-    ) as ensure_linked, patch.object(
-        module,
-        'build_worktree_add_command',
-        return_value=['git', 'worktree', 'add'],
-    ) as build_add_command, patch.object(
-        module,
-        'resolve_task_worktree_start_ref',
-        return_value='origin/dev',
-    ) as resolve_start_ref:
+    with (
+        patch.object(module, 'ensure_linked_worktree', return_value=linked_result) as ensure_linked,
+        patch.object(
+            module,
+            'build_worktree_add_command',
+            return_value=['git', 'worktree', 'add'],
+        ) as build_add_command,
+        patch.object(
+            module,
+            'resolve_task_worktree_start_ref',
+            return_value='origin/dev',
+        ) as resolve_start_ref,
+    ):
         module.ensure_task_worktree(
             primary,
             branch_name='demo',

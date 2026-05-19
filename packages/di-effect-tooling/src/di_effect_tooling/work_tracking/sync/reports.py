@@ -9,10 +9,9 @@ Boundary: report shaping only; provider state loading and mutation planning live
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
-from typing import Dict
-from typing import Mapping
-from typing import Sequence
+from collections.abc import Sequence
 from typing import cast
 
 from di_effect_core.normalize.numbers import normalize_int
@@ -33,7 +32,7 @@ def build_reconcile_report(
     source_metadata: Mapping[str, object],
     target_metadata: Mapping[str, object],
     diffs: Sequence[Mapping[str, object]],
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Build the canonical reconcile report payload."""
     errors = state_error_records(
         {
@@ -80,7 +79,7 @@ def build_projection_report(  # noqa: PLR0913
     apply_requested: bool,
     apply_effective: bool,
     prune_stale: bool,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Build the canonical projection report payload."""
     state_errors = state_error_records(
         {
@@ -154,7 +153,7 @@ def reconcile_exit_code(payload: Mapping[str, object], *, exit_on_drift: bool) -
     return 0
 
 
-def report_summary(payload: Mapping[str, object]) -> Dict[str, object]:
+def report_summary(payload: Mapping[str, object]) -> dict[str, object]:
     """Return the normalized summary mapping from one sync report."""
     return _mapping(payload.get('summary'))
 
@@ -172,8 +171,8 @@ def _failed_action_count(actions: Sequence[Mapping[str, object]]) -> int:
     )
 
 
-def _action_counts(plan: Sequence[Mapping[str, object]]) -> Dict[str, int]:
-    counts: Dict[str, int] = {}
+def _action_counts(plan: Sequence[Mapping[str, object]]) -> dict[str, int]:
+    counts: dict[str, int] = {}
     for item in plan:
         operation = str(item.get('operation') or 'unknown')
         counts[operation] = counts.get(operation, 0) + 1
@@ -198,5 +197,5 @@ def _projection_status(
     return 'ok'
 
 
-def _mapping(value: object) -> Dict[str, object]:
+def _mapping(value: object) -> dict[str, object]:
     return dict(cast(Mapping[str, object], value)) if isinstance(value, MappingABC) else {}

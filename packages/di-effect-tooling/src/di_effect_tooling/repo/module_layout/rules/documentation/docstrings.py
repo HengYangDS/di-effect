@@ -12,9 +12,6 @@ Boundary: pure helpers over AST trees and loaded policy payloads; no implicit po
 import ast
 import io
 import tokenize
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.repo.module_layout.policy_parsing import as_definition_docstrings
 from di_effect_tooling.repo.module_layout.policy_parsing import context_spec
@@ -38,10 +35,10 @@ def docstring_present(tree: ast.Module) -> bool:
 
 
 def docstring_quote_violations(
-    lines: List[str],
+    lines: list[str],
     tree: ast.Module,
     context: str,
-) -> List[str]:
+) -> list[str]:
     """Return module-docstring quote-placement violations."""
     if context != 'library':
         return []
@@ -60,7 +57,7 @@ def docstring_quote_violations(
     return []
 
 
-def docstring_format_violations(tree: ast.Module, context: str) -> List[str]:
+def docstring_format_violations(tree: ast.Module, context: str) -> list[str]:
     """Return module-docstring format violations."""
     if context != 'library':
         return []
@@ -70,7 +67,7 @@ def docstring_format_violations(tree: ast.Module, context: str) -> List[str]:
     lines = docstring.splitlines()
     if not lines:
         return ['Module docstring must not be empty']
-    issues: List[str] = []
+    issues: list[str] = []
     summary = lines[0].strip()
     issues.extend(_docstring_summary_violations(summary))
     if len(lines) == 1:
@@ -85,13 +82,13 @@ def private_docstring_reason_violations(
     tree: ast.Module,
     context: str,
     *,
-    schema: Optional[dict] = None,
-) -> List[str]:
+    schema: dict | None = None,
+) -> list[str]:
     """Return private-docstring rationale violations."""
     labels = _context_private_multiline_reason_labels(schema, context)
     if not labels:
         return []
-    issues: List[str] = []
+    issues: list[str] = []
     for node in tree.body:
         if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             continue
@@ -110,12 +107,12 @@ def private_docstring_reason_violations(
     return issues
 
 
-def function_docstring_violations(tree: ast.Module, context: str, schema: dict) -> List[str]:
+def function_docstring_violations(tree: ast.Module, context: str, schema: dict) -> list[str]:
     """Return definition-docstring violations for one module."""
     policy = _context_definition_docstrings(schema, context)
     if policy == 'none':
         return []
-    issues: List[str] = []
+    issues: list[str] = []
     for node in tree.body:
         if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             continue
@@ -152,8 +149,8 @@ def _context_definition_docstrings(policy: dict, context: str) -> str:
     return 'all'
 
 
-def _docstring_summary_violations(summary: str) -> List[str]:
-    issues: List[str] = []
+def _docstring_summary_violations(summary: str) -> list[str]:
+    issues: list[str] = []
     if not summary:
         issues.append('Module docstring summary line is required')
     if any(summary.startswith(label) for label in DOCSTRING_LABELS):
@@ -161,14 +158,14 @@ def _docstring_summary_violations(summary: str) -> List[str]:
     return issues
 
 
-def _docstring_blank_line_violations(lines: List[str]) -> List[str]:
+def _docstring_blank_line_violations(lines: list[str]) -> list[str]:
     blank_indexes = [idx for idx, line in enumerate(lines) if line.strip() == '']
     if blank_indexes and blank_indexes != [DOCSTRING_BLANK_INDEX]:
         return ['Module docstring must use a single blank line after summary']
     return []
 
 
-def _docstring_label_lines(lines: List[str]) -> List[str]:
+def _docstring_label_lines(lines: list[str]) -> list[str]:
     start = 1
     if len(lines) > 1 and lines[1].strip() == '':
         start = 2
@@ -176,11 +173,11 @@ def _docstring_label_lines(lines: List[str]) -> List[str]:
 
 
 def _docstring_label_blocks(
-    label_lines: List[str],
-) -> List[Tuple[str, Tuple[str, ...]]]:
-    blocks: List[Tuple[str, Tuple[str, ...]]] = []
+    label_lines: list[str],
+) -> list[tuple[str, tuple[str, ...]]]:
+    blocks: list[tuple[str, tuple[str, ...]]] = []
     current_label = ''
-    current_lines: List[str] = []
+    current_lines: list[str] = []
     for raw_line in label_lines:
         stripped = raw_line.strip()
         matched = next(
@@ -202,16 +199,16 @@ def _docstring_label_blocks(
 
 
 def _docstring_label_violations(
-    label_lines: List[str],
-) -> List[str]:
+    label_lines: list[str],
+) -> list[str]:
     if not label_lines:
         return ['Module docstring must include Responsibility, Usage, Boundary lines']
-    issues: List[str] = []
+    issues: list[str] = []
     blocks = _docstring_label_blocks(label_lines)
     if len(blocks) != len(DOCSTRING_LABELS):
         issues.append('Module docstring must include Responsibility, Usage, Boundary lines')
         return issues
-    for expected, (label, content_lines) in zip(DOCSTRING_LABELS, blocks):
+    for expected, (label, content_lines) in zip(DOCSTRING_LABELS, blocks, strict=False):
         if label != expected:
             issues.append(f'Module docstring line must start with "{expected}"')
             continue
@@ -220,7 +217,7 @@ def _docstring_label_violations(
     return issues
 
 
-def _module_docstring_node(tree: ast.Module) -> Optional[ast.Expr]:
+def _module_docstring_node(tree: ast.Module) -> ast.Expr | None:
     if not tree.body:
         return None
     node = tree.body[0]
@@ -231,7 +228,7 @@ def _module_docstring_node(tree: ast.Module) -> Optional[ast.Expr]:
     return node
 
 
-def _module_docstring_token_span(source: str) -> Optional[Tuple[int, int]]:
+def _module_docstring_token_span(source: str) -> tuple[int, int] | None:
     ignored = {
         tokenize.COMMENT,
         tokenize.DEDENT,
@@ -254,9 +251,9 @@ def _module_docstring_token_span(source: str) -> Optional[Tuple[int, int]]:
 
 
 def _context_private_multiline_reason_labels(
-    policy: Optional[dict],
+    policy: dict | None,
     context: str,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     if isinstance(policy, dict):
         spec = context_spec(policy, context)
         if spec is not None:
@@ -266,13 +263,13 @@ def _context_private_multiline_reason_labels(
     return _fallback_private_multiline_reason_labels(context)
 
 
-def _fallback_private_multiline_reason_labels(context: str) -> Tuple[str, ...]:
+def _fallback_private_multiline_reason_labels(context: str) -> tuple[str, ...]:
     if context in {'other', 'pytest_plugin', 'scenario_suite', 'test'}:
         return ()
     return DOCSTRING_PRIVATE_REASON_LABELS
 
 
-def _docstring_has_any_section(docstring: str, labels: Tuple[str, ...]) -> bool:
+def _docstring_has_any_section(docstring: str, labels: tuple[str, ...]) -> bool:
     for line in docstring.splitlines():
         stripped = line.strip()
         if any(stripped.startswith(label) for label in labels):
@@ -280,7 +277,7 @@ def _docstring_has_any_section(docstring: str, labels: Tuple[str, ...]) -> bool:
     return False
 
 
-def _reason_label_phrase(labels: Tuple[str, ...]) -> str:
+def _reason_label_phrase(labels: tuple[str, ...]) -> str:
     quoted = [f'"{label}"' for label in labels]
     if not quoted:
         return ''

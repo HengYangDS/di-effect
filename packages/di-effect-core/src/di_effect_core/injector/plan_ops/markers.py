@@ -9,10 +9,9 @@ Boundary: No execution or plan compilation.
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from typing import TYPE_CHECKING
 from typing import Any
-from typing import Callable
-from typing import Union
 from typing import cast
 
 from di_effect_core.computation.core import Computation
@@ -39,7 +38,7 @@ _ResultCallable = Callable[..., Result[Any, Any]]
 
 def prepare_computation(
     injector: 'InjectorContext',
-    computation: Union[Computation, Callable[..., Any]],
+    computation: Computation | Callable[..., Any],
 ) -> Computation:
     """Normalize and validate a computation for execution."""
     if isinstance(computation, Computation):

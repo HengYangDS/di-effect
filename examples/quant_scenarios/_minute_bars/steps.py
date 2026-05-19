@@ -4,10 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Tuple
+from collections.abc import Iterable
 
 from di_effect_data.pipeline.dsl.steps import step
 from examples.quant_scenarios._minute_bars.types import Row
@@ -18,9 +15,9 @@ from examples.quant_scenarios._minute_bars.types import Row
 
 
 @step(inputs=('minute_bars',), outputs=('minute_features',))
-def compute_minute_features(rows: Iterable[Row]) -> List[Row]:
+def compute_minute_features(rows: Iterable[Row]) -> list[Row]:
     """Compute minute-level VWAP features from minute bars."""
-    grouped: Dict[Tuple[str, str], Dict[str, float]] = {}
+    grouped: dict[tuple[str, str], dict[str, float]] = {}
     for row in rows:
         symbol = str(row['symbol'])
         trade_date = _split_date(str(row['trade_dt']))
@@ -29,7 +26,7 @@ def compute_minute_features(rows: Iterable[Row]) -> List[Row]:
         entry['amount'] += float(row['amount'])
         entry['volume'] += float(row['volume'])
 
-    output: List[Row] = []
+    output: list[Row] = []
     for (trade_date, symbol), stats in grouped.items():
         vwap = stats['amount'] / stats['volume'] if stats['volume'] else 0.0
         output.append(

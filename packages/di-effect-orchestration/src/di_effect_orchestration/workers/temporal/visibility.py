@@ -9,10 +9,8 @@ Boundary: visibility payload shaping only; no Temporal SDK bindings, CLI behavio
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Sequence
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 # ============================================================================
 # Types and Constants
@@ -41,14 +39,14 @@ _MANAGED_CONTROL_SEARCH_ATTRIBUTE_SPECS = (
 # ============================================================================
 
 
-def managed_control_search_attribute_specs() -> List[Dict[str, str]]:
+def managed_control_search_attribute_specs() -> list[dict[str, str]]:
     """Return the canonical managed-control search-attribute contract."""
     return [dict(spec) for spec in _MANAGED_CONTROL_SEARCH_ATTRIBUTE_SPECS]
 
 
 def build_managed_control_visibility_projection(
     snapshot: Mapping[str, object],
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Build the compact managed-control visibility projection."""
     pending_rows = [
         _compact_visibility_lane_request(_mapping_payload(item))
@@ -77,7 +75,7 @@ def build_managed_control_visibility_projection(
 
 def build_managed_control_search_attribute_values(
     projection: Mapping[str, object],
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Project compact managed-control state into search-attribute values."""
     available_controls = _normalized_string_list(projection.get('available_controls'))
     current_lane = str(projection.get('current_lane') or '').strip()
@@ -109,7 +107,7 @@ def build_managed_control_search_attribute_values(
 
 def build_managed_control_visibility_from_search_attribute_values(
     values: Mapping[str, object],
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Hydrate one compact managed-control projection from search-attribute values."""
     names = tuple(spec['name'] for spec in _MANAGED_CONTROL_SEARCH_ATTRIBUTE_SPECS)
     if not any(name in values for name in names):
@@ -140,7 +138,7 @@ def build_managed_control_visibility_from_search_attribute_values(
 # ============================================================================
 
 
-def _compact_visibility_lane_request(request: Mapping[str, object]) -> Dict[str, object]:
+def _compact_visibility_lane_request(request: Mapping[str, object]) -> dict[str, object]:
     """Build one compact lane-request projection for managed-control visibility."""
     return {
         'lane': str(request.get('lane') or '').strip(),
@@ -151,7 +149,7 @@ def _compact_visibility_lane_request(request: Mapping[str, object]) -> Dict[str,
     }
 
 
-def _compact_visibility_lane_result(raw: object) -> Dict[str, object]:
+def _compact_visibility_lane_result(raw: object) -> dict[str, object]:
     """Build one compact lane-result projection for managed-control visibility."""
     result = _mapping_payload(raw)
     return {
@@ -175,7 +173,7 @@ def _has_visible_lane_result(result: Mapping[str, object]) -> bool:
     return False
 
 
-def _lane_result_from_search_attribute_values(values: Mapping[str, object]) -> Dict[str, object]:
+def _lane_result_from_search_attribute_values(values: Mapping[str, object]) -> dict[str, object]:
     """Build one last-lane result from queryable search-attribute facets."""
     lane = str(values.get('DiEffectManagedLastLane') or '').strip()
     status = str(values.get('DiEffectManagedLastLaneStatus') or '').strip()
@@ -185,7 +183,7 @@ def _lane_result_from_search_attribute_values(values: Mapping[str, object]) -> D
     return {'lane': lane, 'status': status, 'exit_code': exit_code}
 
 
-def _normalized_string_list(raw: object) -> List[str]:
+def _normalized_string_list(raw: object) -> list[str]:
     """Normalize one list-like payload into stable string tokens."""
     if isinstance(raw, str):
         values: Sequence[object] = [raw]
@@ -193,7 +191,7 @@ def _normalized_string_list(raw: object) -> List[str]:
         values = list(raw)
     else:
         values = []
-    normalized: List[str] = []
+    normalized: list[str] = []
     for item in values:
         token = str(item or '').strip()
         if token:
@@ -201,13 +199,13 @@ def _normalized_string_list(raw: object) -> List[str]:
     return normalized
 
 
-def _mapping_payload(raw: object) -> Dict[str, object]:
+def _mapping_payload(raw: object) -> dict[str, object]:
     if not isinstance(raw, Mapping):
         return {}
     return {str(key): value for key, value in raw.items()}
 
 
-def _object_list(raw: object) -> List[object]:
+def _object_list(raw: object) -> list[object]:
     return list(raw) if isinstance(raw, list) else []
 
 

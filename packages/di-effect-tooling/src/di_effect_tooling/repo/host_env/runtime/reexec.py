@@ -14,9 +14,8 @@ caller.
 
 import os
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional
-from typing import Sequence
 
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
@@ -58,8 +57,8 @@ def maybe_reexec_module_in_host_env(
     *,
     root: Path,
     reexec_env: str,
-    env: Optional[dict] = None,
-) -> Optional[int]:
+    env: dict | None = None,
+) -> int | None:
     """Re-run one package-owned module under the canonical host-env interpreter when needed."""
     if os.environ.get(reexec_env) == '1':
         return None

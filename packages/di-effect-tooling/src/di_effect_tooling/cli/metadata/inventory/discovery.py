@@ -11,9 +11,8 @@ Boundary: source discovery only; command-plane and extra module specs live in si
 
 import ast
 import re
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
-from typing import Optional
 
 from di_effect_core.runtime.fingerprints.filesystem import path_stat_token
 from di_effect_stdlib.io.text import read_text
@@ -110,7 +109,7 @@ def is_noncanonical_cli_surface(path: Path) -> bool:
 # ============================================================================
 
 
-def _package_src_root(root: Path, path: Path) -> Optional[Path]:
+def _package_src_root(root: Path, path: Path) -> Path | None:
     try:
         rel = path.resolve().relative_to(root.resolve())
     except (OSError, ValueError):

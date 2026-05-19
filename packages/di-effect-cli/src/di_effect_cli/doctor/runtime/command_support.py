@@ -13,13 +13,10 @@ import importlib
 import importlib.util
 import re
 import sys
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
+from typing import Protocol
 
-from typing_extensions import Protocol
 from typing_extensions import runtime_checkable
 
 from di_effect_cli.doctor.output.serializers import safe_json
@@ -32,7 +29,7 @@ from di_effect_tooling.cli.runtime_support.entrypoint import get_typer_command
 # ============================================================================
 
 
-def load_injector(factory: Optional[str]) -> '_InjectorLike':
+def load_injector(factory: str | None) -> '_InjectorLike':
     """Load an injector instance from a factory reference."""
     if not factory:
         return Injector()
@@ -77,7 +74,7 @@ def load_command_app(path: Path) -> object:
     return app
 
 
-def select_command(app: object, command_name: Optional[str]) -> object:
+def select_command(app: object, command_name: str | None) -> object:
     """Select a Typer command from an app."""
     command = get_typer_command(app)
     if isinstance(command, click.core.Group):
@@ -96,7 +93,7 @@ def select_command(app: object, command_name: Optional[str]) -> object:
 
 def template_values_from_command(  # noqa: C901
     command: object, *, ignore_keys: Iterable[str]
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return template values from a Typer command."""
 
     def _is_unset_default(value: object) -> bool:
@@ -128,7 +125,7 @@ def template_values_from_command(  # noqa: C901
         return ''
 
     ignored = set(ignore_keys)
-    values: Dict[str, object] = {}
+    values: dict[str, object] = {}
     for param in getattr(command, 'params', []):
         if not isinstance(param, click.Option):
             continue
@@ -139,10 +136,10 @@ def template_values_from_command(  # noqa: C901
     return values
 
 
-def option_names_from_command(command: object, *, ignore_keys: Iterable[str]) -> List[str]:
+def option_names_from_command(command: object, *, ignore_keys: Iterable[str]) -> list[str]:
     """Return option names from a Typer command."""
     ignored = set(ignore_keys)
-    names: List[str] = []
+    names: list[str] = []
     for param in getattr(command, 'params', []):
         if not isinstance(param, click.Option):
             continue
@@ -171,7 +168,7 @@ class _InjectorLike(Protocol):
         """Return the dependency graph facade."""
         ...
 
-    def plan_cache_prune(self, *, strict: Optional[bool] = None) -> dict:
+    def plan_cache_prune(self, *, strict: bool | None = None) -> dict:
         """Prune plan cache entries."""
         ...
 

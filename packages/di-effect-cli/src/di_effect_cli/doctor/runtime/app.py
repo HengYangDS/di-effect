@@ -10,9 +10,6 @@ Boundary: Does not execute commands or diagnostics.
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import Optional
-from typing import Tuple
 
 import di_effect_cli.doctor.extensions.inspection as plugins
 from di_effect_cli.command_plane.commands import register_command_plane_commands
@@ -48,8 +45,8 @@ def build_app() -> TyperApp:
     @app.callback()
     def _callback(
         ctx: typer.Context,  # type: ignore[name-defined]
-        config_path: Optional[str] = CONFIG_OPTION,
-        config_section: Optional[str] = CONFIG_SECTION_OPTION,
+        config_path: str | None = CONFIG_OPTION,
+        config_section: str | None = CONFIG_SECTION_OPTION,
         log_json: bool = LOG_JSON_OPTION,
     ) -> None:
         route_callback_current_checkout(
@@ -93,7 +90,7 @@ def build_doctor_command_group(typer: TyperModule) -> TyperApp:
 # ============================================================================
 
 
-def _register_prebuilt_control_plane_group(app: TyperApp) -> Dict[Tuple[str, ...], TyperApp]:
+def _register_prebuilt_control_plane_group(app: TyperApp) -> dict[tuple[str, ...], TyperApp]:
     """Register the full control-plane app when its optional runtime graph is importable."""
     try:
         from di_effect_cli.control_plane.__main__ import build_app as build_control_plane_app

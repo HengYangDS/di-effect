@@ -4,9 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-
 from di_effect_data.cdc.state.checkpoint import build_checkpoint
 from di_effect_data.cdc.state.checkpoint import build_watermark
 
@@ -15,7 +12,7 @@ from di_effect_data.cdc.state.checkpoint import build_watermark
 # ============================================================================
 
 
-def _sample_events() -> List[Dict[str, object]]:
+def _sample_events() -> list[dict[str, object]]:
     return [
         {
             'pk': '1',

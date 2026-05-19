@@ -10,9 +10,6 @@ Boundary: filesystem inspection only; no shell execution or compose orchestratio
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 
@@ -22,8 +19,8 @@ from di_effect_stdlib.io.text import read_text
 
 CHECK_TITLE = 'Tool shell surfaces'
 CHECK_HINT = 'move runtime behavior into package-owned di-effect commands; tools shell surfaces are not canonical'
-_ALLOWED_TOOL_SHELLS: Dict[str, str] = {}
-_FORBIDDEN_BEHAVIOR_TOKENS: Tuple[str, ...] = (
+_ALLOWED_TOOL_SHELLS: dict[str, str] = {}
+_FORBIDDEN_BEHAVIOR_TOKENS: tuple[str, ...] = (
     'pip install',
     'python - <<',
     'airflow ',
@@ -39,9 +36,9 @@ _FORBIDDEN_BEHAVIOR_TOKENS: Tuple[str, ...] = (
 # ============================================================================
 
 
-def collect_tool_shell_surface_issues(root: Path) -> List[str]:
+def collect_tool_shell_surface_issues(root: Path) -> list[str]:
     """Return issues for shell files that own runtime behavior under ``tools``."""
-    issues: List[str] = []
+    issues: list[str] = []
     for path in _iter_tool_shell_surfaces(root):
         rel = path.relative_to(root).as_posix()
         role = _ALLOWED_TOOL_SHELLS.get(rel)
@@ -62,7 +59,7 @@ def collect_tool_shell_surface_issues(root: Path) -> List[str]:
 # ============================================================================
 
 
-def _iter_tool_shell_surfaces(root: Path) -> List[Path]:
+def _iter_tool_shell_surfaces(root: Path) -> list[Path]:
     tools_root = root / 'tools'
     if not tools_root.is_dir():
         return []

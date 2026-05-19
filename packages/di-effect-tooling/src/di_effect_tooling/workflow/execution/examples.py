@@ -10,10 +10,8 @@ Boundary: Example selection and orchestration only; concrete examples own their 
 # ============================================================================
 
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -66,11 +64,11 @@ _EXAMPLE_OPTION = typer.Option(
 def run(
     ctx: typer.Context,
     verbose_output: bool = typer.Option(False, '--verbose-output', help='Print PYTHONPATH.'),
-    example: Optional[List[str]] = _EXAMPLE_OPTION,
-    evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
-    evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    example: list[str] | None = _EXAMPLE_OPTION,
+    evidence_dir: str | None = EVIDENCE_DIR_OPTION,
+    evidence_tag: str | None = EVIDENCE_TAG_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the repository examples sweep."""
@@ -82,7 +80,7 @@ def run(
 # ============================================================================
 
 
-def run_examples(args: object, *, root: Optional[Path] = None) -> int:
+def run_examples(args: object, *, root: Path | None = None) -> int:
     """Execute the repository example sweep."""
     validate_evidence_options(
         namespace_optional_str(args, 'evidence_dir'),

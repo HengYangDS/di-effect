@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import List
-
 from di_effect_data.pipeline.dsl.steps import step
 from di_effect_data.transforms.execution.runner import run_transforms
 from di_effect_data.transforms.step import TransformStep
@@ -34,7 +32,7 @@ from examples.advanced_production._feature_store.model.types import Row
     outputs=(TRAINING_DATASET,),
     metadata={'schema.name': SCHEMA_TRAINING, 'schema.version': SCHEMA_VERSION},
 )
-def build_training_snapshot(rows: List[Row]) -> List[Row]:
+def build_training_snapshot(rows: list[Row]) -> list[Row]:
     """Build the feature store training snapshot."""
     return rows
 
@@ -45,7 +43,7 @@ def build_training_snapshot(rows: List[Row]) -> List[Row]:
     outputs=(FEATURE_DATASET,),
     metadata={'schema.name': SCHEMA_FEATURES, 'schema.version': SCHEMA_VERSION},
 )
-def build_factor_features(rows: List[Row]) -> List[Row]:
+def build_factor_features(rows: list[Row]) -> list[Row]:
     """Build factor feature rows for the feature store."""
     return _build_features(rows)
 
@@ -56,7 +54,7 @@ def build_factor_features(rows: List[Row]) -> List[Row]:
     outputs=(ONLINE_DATASET,),
     metadata={'schema.name': SCHEMA_ONLINE, 'schema.version': SCHEMA_VERSION},
 )
-def publish_online_features(rows: List[Row]) -> List[Row]:
+def publish_online_features(rows: list[Row]) -> list[Row]:
     """Publish the latest feature values for online serving."""
     latest = {}
     for row in rows:
@@ -70,7 +68,7 @@ def publish_online_features(rows: List[Row]) -> List[Row]:
     outputs=(TRAINING_SET_DATASET,),
     metadata={'schema.name': SCHEMA_TRAINING_SET, 'schema.version': SCHEMA_VERSION},
 )
-def build_training_dataset(rows: List[Row]) -> List[Row]:
+def build_training_dataset(rows: list[Row]) -> list[Row]:
     """Build the training dataset for model training."""
     training = []
     for row in rows:
@@ -91,17 +89,17 @@ def build_training_dataset(rows: List[Row]) -> List[Row]:
 # ============================================================================
 
 
-def _build_features(rows: List[Row]) -> List[Row]:
+def _build_features(rows: list[Row]) -> list[Row]:
     """Build features."""
 
-    def _add_return(items: List[Row]) -> List[Row]:
+    def _add_return(items: list[Row]) -> list[Row]:
         enriched = []
         for row in items:
             ret = float(row['close']) / float(row['open']) - 1.0
             enriched.append({**row, 'ret': round(ret, 6)})
         return enriched
 
-    def _add_turnover(items: List[Row]) -> List[Row]:
+    def _add_turnover(items: list[Row]) -> list[Row]:
         enriched = []
         for row in items:
             turnover = float(row['close']) * float(row['volume'])

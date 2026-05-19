@@ -5,10 +5,10 @@
 # ============================================================================
 
 import re
-from typing import Mapping
+from collections.abc import Mapping
+from typing import Protocol
 
 from click.testing import Result
-from typing_extensions import Protocol
 
 # ============================================================================
 # Test Data
@@ -18,17 +18,16 @@ ANSI_ESCAPE_RE = re.compile(r'\x1b\[[0-9;?]*[ -/]*[@-~]')
 SOFT_WRAP_RE = re.compile(r'(?<=\S)\n[ \t]*(?=\S)')
 STABLE_TERMINAL_WIDTH = 240
 
+# ============================================================================
+# Public API
+# ============================================================================
+
 
 class CliRunnerProtocol(Protocol):
     """Runner protocol for the subset used by CLI output assertions."""
 
     def invoke(self, cli: object, args: object, **kwargs: object) -> Result:
         """Invoke one CLI command."""
-
-
-# ============================================================================
-# Public API
-# ============================================================================
 
 
 def plain_output(text: str) -> str:

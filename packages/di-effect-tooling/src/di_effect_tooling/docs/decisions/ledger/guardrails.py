@@ -6,12 +6,6 @@ Boundary: narrow ledger-cell text screening only; broad prose judgment stays in 
 """
 
 # ============================================================================
-# Imports
-# ============================================================================
-
-from typing import List
-
-# ============================================================================
 # Types and Constants
 # ============================================================================
 
@@ -30,12 +24,12 @@ _BLOCKED_PHRASES = (
 # ============================================================================
 
 
-def authoring_guardrail_findings(label: str, text: str) -> List[str]:
+def authoring_guardrail_findings(label: str, text: str) -> list[str]:
     """Return guardrail findings for one ledger authoring cell."""
     normalized = str(text or '').strip().lower()
     if not normalized:
         return []
-    findings: List[str] = []
+    findings: list[str] = []
     for phrase in _BLOCKED_PHRASES:
         if phrase in normalized:
             findings.append(

@@ -5,8 +5,6 @@
 # ============================================================================
 
 from typing import Any
-from typing import Dict
-from typing import Optional
 
 from di_effect_tooling.repo.runtime.artifacts.writing.model import JsonWriteOptions
 
@@ -34,8 +32,8 @@ _JSON_WRITE_OPTION_KEYS = frozenset(
 
 def resolve_document_pair_options(
     *,
-    options: Optional[JsonWriteOptions],
-    kwargs: Dict[str, Any],
+    options: JsonWriteOptions | None,
+    kwargs: dict[str, Any],
 ) -> JsonWriteOptions:
     """Return JSON document write options for paired JSON-plus-text writers."""
     return resolve_json_write_options(
@@ -47,8 +45,8 @@ def resolve_document_pair_options(
 
 def resolve_json_write_options(
     *,
-    options: Optional[JsonWriteOptions],
-    kwargs: Dict[str, Any],
+    options: JsonWriteOptions | None,
+    kwargs: dict[str, Any],
     sort_keys_default: bool = True,
 ) -> JsonWriteOptions:
     """Return canonical JSON write options from keyword inputs."""
@@ -67,7 +65,7 @@ def resolve_json_write_options(
     return JsonWriteOptions(**option_data)
 
 
-def json_write_kwargs(options: JsonWriteOptions) -> Dict[str, Any]:
+def json_write_kwargs(options: JsonWriteOptions) -> dict[str, Any]:
     """Return writer kwargs for one JSON write option payload."""
     return {
         'default': options.default,

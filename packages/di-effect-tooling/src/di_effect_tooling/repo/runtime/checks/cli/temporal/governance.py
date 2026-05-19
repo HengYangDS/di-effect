@@ -7,12 +7,7 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
+from collections.abc import Sequence
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text_lines
 from di_effect_tooling.cli.reporting.checks.command_lifecycle import run_positional_check_cli
@@ -72,7 +67,7 @@ _FORBIDDEN_TOKENS: Sequence[str] = (
     'tctl_unavailable',
     'temporal_runtime.tctl',
 )
-_TOKEN_ALLOWLIST: Dict[str, Set[str]] = {}
+_TOKEN_ALLOWLIST: dict[str, set[str]] = {}
 _AUTONOMY_HEALTHCHECK_REQUIRED = build_command_plane_tool_text('repo.temporal.schedules', 'doctor')
 _AUTONOMY_HEALTHCHECK_FORBIDDEN = 'manage_local_scheduler'
 _TOOLING_PYPROJECT_PATH = 'packages/di-effect-tooling/pyproject.toml'
@@ -116,7 +111,7 @@ _FORBIDDEN_TEMPORAL_VERSION_TOKENS: Sequence[str] = (
     '/scripts/setup-postgres.sh',
     '/scripts/create-namespace.sh',
 )
-_REQUIRED_TEMPORAL_SUPPORT_FILE_TOKENS: Dict[str, Sequence[str]] = {
+_REQUIRED_TEMPORAL_SUPPORT_FILE_TOKENS: dict[str, Sequence[str]] = {
     'tools/autonomy/temporal/dynamicconfig/development-sql.yaml': (
         'system.forceSearchAttributesCacheRefreshOnRead',
     ),
@@ -145,7 +140,7 @@ _REQUIRED_TEMPORAL_SUPPORT_FILE_TOKENS: Dict[str, Sequence[str]] = {
         '--retention',
     ),
 }
-_REQUIRED_TEMPORAL_COMMAND_TOKENS: Dict[str, Sequence[str]] = {
+_REQUIRED_TEMPORAL_COMMAND_TOKENS: dict[str, Sequence[str]] = {
     ('packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/__main__.py'): (
         'AUTONOMY_TEMPORAL_RUNTIME_REPORT_JSON',
         'AUTONOMY_TEMPORAL_RUNTIME_FACTS_JSONL',
@@ -219,7 +214,7 @@ _REQUIRED_TEMPORAL_COMMAND_TOKENS: Dict[str, Sequence[str]] = {
         'build_static_summary',
     ),
 }
-_REQUIRED_TEMPORAL_COMMAND_REGISTRY_BINDINGS: Dict[str, str] = {
+_REQUIRED_TEMPORAL_COMMAND_REGISTRY_BINDINGS: dict[str, str] = {
     'repo.temporal.runtime': 'di_effect_tooling.repo.temporal_runtime.__main__',
     'repo.temporal.admin': 'di_effect_tooling.repo.temporal_runtime.admin.__main__',
     'repo.temporal.schedules': 'di_effect_tooling.repo.temporal_runtime.schedules.__main__',
@@ -232,7 +227,7 @@ _TEMPORAL_SURFACE_ROOTS: Sequence[str] = (
     'packages/di-effect-governance/src/di_effect_governance/runtime/temporal',
 )
 _CANONICAL_TEMPORAL_MAIN_DECLARATION = 'main = typer_app_main(app)'
-_FORBIDDEN_TEMPORAL_DOC_MODULES: Dict[str, Sequence[str]] = {
+_FORBIDDEN_TEMPORAL_DOC_MODULES: dict[str, Sequence[str]] = {
     'docs/api/_autosummary/di_effect_tooling.repo.temporal_runtime.rst': ('tctl',),
 }
 _FORBIDDEN_TOKEN_PAIRS = tuple((token.lower(), token) for token in _FORBIDDEN_TOKENS)
@@ -246,15 +241,15 @@ class _TextCache:
     """Share file text reads across full Temporal governance passes."""
 
     def __init__(self) -> None:
-        self._texts: Dict[Path, Tuple[str, List[str]]] = {}
+        self._texts: dict[Path, tuple[str, list[str]]] = {}
 
     def text_for(self, path: Path) -> str:
         return self._cached_text_lines(path)[0]
 
-    def lines_for(self, path: Path) -> List[str]:
+    def lines_for(self, path: Path) -> list[str]:
         return self._cached_text_lines(path)[1]
 
-    def _cached_text_lines(self, path: Path) -> Tuple[str, List[str]]:
+    def _cached_text_lines(self, path: Path) -> tuple[str, list[str]]:
         key = _resolved_path(path)
         if key not in self._texts:
             self._texts[key] = read_text_lines(path, encoding='utf-8')
@@ -276,11 +271,11 @@ def _should_skip_path(rel: str) -> bool:
     return rel.startswith(tuple(_SCAN_EXCLUDE_PREFIXES))
 
 
-def _iter_scan_paths(root: Path) -> List[Path]:
+def _iter_scan_paths(root: Path) -> list[Path]:
     return _iter_requested_scan_paths(root, None)
 
 
-def _iter_default_scan_paths(root: Path) -> Optional[List[Path]]:
+def _iter_default_scan_paths(root: Path) -> list[Path] | None:
     if not (root / '.git').exists():
         return None
     tracked_paths = git_ls_files(
@@ -291,7 +286,7 @@ def _iter_default_scan_paths(root: Path) -> Optional[List[Path]]:
     )
     if tracked_paths is None:
         return None
-    found: Dict[str, Path] = {}
+    found: dict[str, Path] = {}
     for path in tracked_paths:
         if not path.exists():
             continue
@@ -307,8 +302,8 @@ def _iter_default_scan_paths(root: Path) -> Optional[List[Path]]:
     return [found[key] for key in sorted(found)]
 
 
-def _iter_requested_scan_paths(root: Path, requested_paths: Optional[Sequence[Path]]) -> List[Path]:  # noqa: C901
-    found: Dict[str, Path] = {}
+def _iter_requested_scan_paths(root: Path, requested_paths: Sequence[Path] | None) -> list[Path]:  # noqa: C901
+    found: dict[str, Path] = {}
     if not requested_paths:
         default_paths = _iter_default_scan_paths(root)
         if default_paths is not None:
@@ -343,8 +338,8 @@ def _iter_requested_scan_paths(root: Path, requested_paths: Optional[Sequence[Pa
     return [found[key] for key in sorted(found)]
 
 
-def _check_forbidden_files(root: Path) -> List[str]:
-    issues: List[str] = []
+def _check_forbidden_files(root: Path) -> list[str]:
+    issues: list[str] = []
     for rel in _FORBIDDEN_FILES:
         if (root / rel).exists():
             issues.append(f'forbidden_file_present: {rel}')
@@ -353,11 +348,11 @@ def _check_forbidden_files(root: Path) -> List[str]:
 
 def _check_forbidden_tokens(
     root: Path,
-    paths: Optional[Sequence[Path]] = None,
+    paths: Sequence[Path] | None = None,
     *,
     text_cache: _TextCache,
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     for path in _iter_requested_scan_paths(root, paths):
         rel = relative_posix_path_or_empty(root, path)
         text = text_cache.text_for(path)
@@ -372,12 +367,12 @@ def _check_forbidden_tokens(
     return issues
 
 
-def _check_autonomy_compose_healthcheck(root: Path, *, text_cache: _TextCache) -> List[str]:
+def _check_autonomy_compose_healthcheck(root: Path, *, text_cache: _TextCache) -> list[str]:
     path = root / AUTONOMY_COMPOSE_REL
     if not path.exists():
         return [f'missing_file: {AUTONOMY_COMPOSE_REL}']
     text = text_cache.text_for(path)
-    issues: List[str] = []
+    issues: list[str] = []
     if _AUTONOMY_HEALTHCHECK_REQUIRED not in text:
         issues.append('runtime_healthcheck_not_temporal_doctor')
     if _AUTONOMY_HEALTHCHECK_FORBIDDEN in text:
@@ -385,8 +380,8 @@ def _check_autonomy_compose_healthcheck(root: Path, *, text_cache: _TextCache) -
     return issues
 
 
-def _check_dependencies(root: Path, *, text_cache: _TextCache) -> List[str]:
-    issues: List[str] = []
+def _check_dependencies(root: Path, *, text_cache: _TextCache) -> list[str]:
+    issues: list[str] = []
     for rel in (
         _TOOLING_PYPROJECT_PATH,
         _DEV_REQUIREMENTS_PATH,
@@ -402,8 +397,8 @@ def _check_dependencies(root: Path, *, text_cache: _TextCache) -> List[str]:
     return issues
 
 
-def _check_temporal_version_policy(root: Path, *, text_cache: _TextCache) -> List[str]:
-    issues: List[str] = []
+def _check_temporal_version_policy(root: Path, *, text_cache: _TextCache) -> list[str]:
+    issues: list[str] = []
     compose_path = root / TEMPORAL_COMPOSE_REL
     if not compose_path.exists():
         return [f'missing_file: {TEMPORAL_COMPOSE_REL}']
@@ -415,8 +410,8 @@ def _check_temporal_version_policy(root: Path, *, text_cache: _TextCache) -> Lis
     return issues
 
 
-def _check_temporal_compose_version_policy(compose_text: str) -> List[str]:
-    issues: List[str] = []
+def _check_temporal_compose_version_policy(compose_text: str) -> list[str]:
+    issues: list[str] = []
     for image in _REQUIRED_TEMPORAL_COMPOSE_IMAGES:
         if image not in compose_text:
             issues.append(f'temporal_image_policy_mismatch:{image}:{TEMPORAL_COMPOSE_REL}')
@@ -431,7 +426,7 @@ def _check_temporal_compose_version_policy(compose_text: str) -> List[str]:
     return issues
 
 
-def _check_forbidden_temporal_version_tokens(path: str, text: str) -> List[str]:
+def _check_forbidden_temporal_version_tokens(path: str, text: str) -> list[str]:
     return [
         f'forbidden_temporal_version_token:{token}:{path}'
         for token in _FORBIDDEN_TEMPORAL_VERSION_TOKENS
@@ -439,8 +434,8 @@ def _check_forbidden_temporal_version_tokens(path: str, text: str) -> List[str]:
     ]
 
 
-def _check_temporal_support_file_policy(root: Path, *, text_cache: _TextCache) -> List[str]:
-    issues: List[str] = []
+def _check_temporal_support_file_policy(root: Path, *, text_cache: _TextCache) -> list[str]:
+    issues: list[str] = []
     for rel, tokens in _REQUIRED_TEMPORAL_SUPPORT_FILE_TOKENS.items():
         path = root / rel
         if not path.exists():
@@ -453,8 +448,8 @@ def _check_temporal_support_file_policy(root: Path, *, text_cache: _TextCache) -
     return issues
 
 
-def _check_temporal_command_policy(root: Path, *, text_cache: _TextCache) -> List[str]:
-    issues: List[str] = []
+def _check_temporal_command_policy(root: Path, *, text_cache: _TextCache) -> list[str]:
+    issues: list[str] = []
     for rel, tokens in _REQUIRED_TEMPORAL_COMMAND_TOKENS.items():
         path = root / rel
         if not path.exists():
@@ -468,11 +463,11 @@ def _check_temporal_command_policy(root: Path, *, text_cache: _TextCache) -> Lis
     return issues
 
 
-def _check_temporal_command_registry_policy(root: Path) -> List[str]:
+def _check_temporal_command_registry_policy(root: Path) -> list[str]:
     rel = _TEMPORAL_COMMAND_REGISTRY_PATH
     if not (root / rel).exists():
         return [f'missing_file: {rel}']
-    issues: List[str] = []
+    issues: list[str] = []
     for tool_id, module in _REQUIRED_TEMPORAL_COMMAND_REGISTRY_BINDINGS.items():
         spec = resolve_command_plane_command_spec_for_tool(tool_id)
         if spec is None or spec.module != module:
@@ -480,8 +475,8 @@ def _check_temporal_command_registry_policy(root: Path) -> List[str]:
     return issues
 
 
-def _check_temporal_surface_policy(root: Path, *, text_cache: _TextCache) -> List[str]:
-    issues: List[str] = []
+def _check_temporal_surface_policy(root: Path, *, text_cache: _TextCache) -> list[str]:
+    issues: list[str] = []
     for rel_root in _TEMPORAL_SURFACE_ROOTS:
         base = root / rel_root
         if not base.exists():
@@ -510,8 +505,8 @@ def _is_temporal_callable_alias(stripped: str) -> bool:
     return stripped != _CANONICAL_TEMPORAL_MAIN_DECLARATION
 
 
-def _check_temporal_docs_policy(root: Path, *, text_cache: _TextCache) -> List[str]:
-    issues: List[str] = []
+def _check_temporal_docs_policy(root: Path, *, text_cache: _TextCache) -> list[str]:
+    issues: list[str] = []
     for rel, modules in _FORBIDDEN_TEMPORAL_DOC_MODULES.items():
         path = root / rel
         if not path.exists():
@@ -525,8 +520,8 @@ def _check_temporal_docs_policy(root: Path, *, text_cache: _TextCache) -> List[s
     return issues
 
 
-def _collect_issues(root: Path, paths: Optional[Sequence[Path]] = None) -> List[str]:
-    issues: List[str] = []
+def _collect_issues(root: Path, paths: Sequence[Path] | None = None) -> list[str]:
+    issues: list[str] = []
     text_cache = _TextCache()
     issues.extend(_check_forbidden_files(root))
     issues.extend(_check_forbidden_tokens(root, paths, text_cache=text_cache))
@@ -555,7 +550,7 @@ def _run(requested_path_tokens: Sequence[str]) -> int:
 # ============================================================================
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     """CLI entrypoint."""
     return run_positional_check_cli(
         CHECK_TITLE,

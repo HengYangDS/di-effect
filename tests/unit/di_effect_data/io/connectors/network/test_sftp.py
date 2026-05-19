@@ -5,7 +5,6 @@
 # ============================================================================
 
 from io import BytesIO
-from typing import Dict
 
 import pytest
 
@@ -18,7 +17,7 @@ from di_effect_data.io.connectors.network.sftp.io import write_sftp_object
 
 
 class _MemoryHandle:
-    def __init__(self, store: Dict[str, bytes], path: str, mode: str) -> None:
+    def __init__(self, store: dict[str, bytes], path: str, mode: str) -> None:
         self._store = store
         self._path = path
         self._mode = mode
@@ -41,7 +40,7 @@ class _MemoryHandle:
 
 class _FakeSftpClient:
     def __init__(self) -> None:
-        self.store: Dict[str, bytes] = {}
+        self.store: dict[str, bytes] = {}
         self.closed = False
 
     def open(self, path: str, mode: str) -> _MemoryHandle:

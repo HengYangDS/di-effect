@@ -11,9 +11,6 @@ Boundary: No application-specific defaults.
 
 import typing
 from typing import ClassVar
-from typing import Dict
-from typing import Optional
-from typing import Type
 from typing import TypeVar
 
 import di_effect_stdlib.config.sources.core as sources_module
@@ -27,7 +24,7 @@ from di_effect_stdlib.config.sources.contracts.candidates import ConfigCandidate
 from di_effect_stdlib.config.sources.contracts.protocols import ConfigSource
 
 # ============================================================================
-# Types and Constants
+# Definition Support
 # ============================================================================
 
 _C = TypeVar('_C', bound='BaseConfig')
@@ -50,16 +47,16 @@ class BaseConfig:
     """
 
     def __init__(
-        self, _sources: Optional[StrategyRegistry[ConfigSource]] = None, **overrides: object
+        self, _sources: StrategyRegistry[ConfigSource] | None = None, **overrides: object
     ) -> None:
         """Initialize configuration from sources and overrides."""
         self._populate(overrides, sources=_sources)
 
     def _populate(
         self,
-        overrides: Dict[str, object],
+        overrides: dict[str, object],
         *,
-        sources: Optional[StrategyRegistry[ConfigSource]] = None,
+        sources: StrategyRegistry[ConfigSource] | None = None,
     ) -> None:
         """Populate instance fields using centralized environment logic."""
         hints = get_type_hints_cached(self.__class__)
@@ -93,7 +90,7 @@ class BaseConfig:
             setattr(self, name, success.value)
 
     @classmethod
-    def from_dict(cls: Type[_C], data: Dict[str, object]) -> _C:
+    def from_dict(cls: type[_C], data: dict[str, object]) -> _C:
         """Factory to create config from a dictionary."""
         sources = sources_module.build_config_sources(
             include_env=False,
@@ -102,7 +99,7 @@ class BaseConfig:
         return cls(_sources=sources, **data)
 
     @classmethod
-    def from_env(cls: Type[_C]) -> _C:
+    def from_env(cls: type[_C]) -> _C:
         """Factory to create config purely from environment variables."""
         sources = sources_module.build_config_sources(
             include_overrides=False,
@@ -111,7 +108,7 @@ class BaseConfig:
         )
         return cls(_sources=sources)
 
-    def to_dict(self) -> Dict[str, object]:
+    def to_dict(self) -> dict[str, object]:
         """Convert configuration to a dictionary."""
         hints = get_type_hints_cached(self.__class__)
         return {
@@ -134,9 +131,9 @@ class BaseConfig:
 def _resolve_config_value(
     name: str,
     owner: type,
-    overrides: Dict[str, object],
+    overrides: dict[str, object],
     sources: StrategyRegistry[ConfigSource],
-) -> Optional[ConfigCandidate]:
+) -> ConfigCandidate | None:
     """Resolve a config value from sources."""
     for source in sources:
         candidate = source.get(name, owner, overrides)

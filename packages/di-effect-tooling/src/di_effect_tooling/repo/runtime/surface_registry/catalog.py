@@ -11,10 +11,7 @@ execution.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import FrozenSet
-from typing import Iterable
-from typing import Tuple
+from collections.abc import Iterable
 
 from di_effect_tooling.repo.runtime.command_plane_registry.catalog import (
     iter_command_plane_command_specs,
@@ -30,12 +27,12 @@ from di_effect_tooling.repo.runtime.surface_registry.policy_surfaces import (
 # ============================================================================
 
 
-def _prefixed_modules(module_prefix: str, suffixes: Tuple[str, ...]) -> Tuple[str, ...]:
+def _prefixed_modules(module_prefix: str, suffixes: tuple[str, ...]) -> tuple[str, ...]:
     return tuple(f'{module_prefix}{suffix}' for suffix in suffixes)
 
 
-def _build_source_paths_by_surface_id() -> Dict[str, str]:
-    mapping: Dict[str, str] = {}
+def _build_source_paths_by_surface_id() -> dict[str, str]:
+    mapping: dict[str, str] = {}
     for spec in iter_command_plane_command_specs():
         surface_id = str(spec.surface_id or '').strip()
         source_path = surface_module_source_path(spec.module)
@@ -45,7 +42,7 @@ def _build_source_paths_by_surface_id() -> Dict[str, str]:
     return mapping
 
 
-def _surface_module_source_paths(modules: Iterable[str]) -> FrozenSet[str]:
+def _surface_module_source_paths(modules: Iterable[str]) -> frozenset[str]:
     return frozenset(
         source_path
         for module in modules
@@ -54,13 +51,13 @@ def _surface_module_source_paths(modules: Iterable[str]) -> FrozenSet[str]:
     )
 
 
-def _build_tracked_canonical_surface_source_paths() -> FrozenSet[str]:
+def _build_tracked_canonical_surface_source_paths() -> frozenset[str]:
     paths = set(COMMAND_PLANE_SOURCE_PATHS)
     paths.update(_surface_module_source_paths(TRACKED_PACKAGE_CLI_SURFACE_MODULES))
     return frozenset(paths)
 
 
-def _unique_tokens(tokens: Tuple[str, ...]) -> Tuple[str, ...]:
+def _unique_tokens(tokens: tuple[str, ...]) -> tuple[str, ...]:
     unique = []
     seen = set()
     for token in tokens:
@@ -72,7 +69,7 @@ def _unique_tokens(tokens: Tuple[str, ...]) -> Tuple[str, ...]:
     return tuple(unique)
 
 
-def _iter_policy_check_cli_surface_paths() -> Tuple[str, ...]:
+def _iter_policy_check_cli_surface_paths() -> tuple[str, ...]:
     return tuple(
         path
         for path in policy_check_surface_paths()
@@ -80,7 +77,7 @@ def _iter_policy_check_cli_surface_paths() -> Tuple[str, ...]:
     )
 
 
-def _tracked_policy_backed_check_cli_modules() -> Tuple[str, ...]:
+def _tracked_policy_backed_check_cli_modules() -> tuple[str, ...]:
     return _unique_tokens(
         tuple(surface_source_module_token(path) for path in _iter_policy_check_cli_surface_paths())
     )

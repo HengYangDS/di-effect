@@ -9,10 +9,6 @@ Boundary: local schedule evidence only; Temporal service APIs stay in orchestrat
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Optional
-
 from di_effect_orchestration.workers.temporal.naming import normalize_job_names
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -54,8 +50,8 @@ def apply(
     temporal_jobs: str = temporal_jobs_option(),
     report_path: str = report_path_option(AUTONOMY_TEMPORAL_SCHEDULES_REPORT_JSON),
     events_path: str = events_path_option(AUTONOMY_TEMPORAL_RUNTIME_FACTS_JSONL),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Record Temporal schedule apply evidence."""
@@ -70,8 +66,8 @@ def doctor(
     temporal_jobs: str = temporal_jobs_option(),
     report_path: str = report_path_option(AUTONOMY_TEMPORAL_SCHEDULES_REPORT_JSON),
     events_path: str = events_path_option(AUTONOMY_TEMPORAL_RUNTIME_FACTS_JSONL),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Record Temporal schedule doctor evidence."""
@@ -84,8 +80,8 @@ def remove(
     temporal_jobs: str = temporal_jobs_option(),
     report_path: str = report_path_option(AUTONOMY_TEMPORAL_SCHEDULES_REPORT_JSON),
     events_path: str = events_path_option(AUTONOMY_TEMPORAL_RUNTIME_FACTS_JSONL),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Record Temporal schedule removal evidence."""
@@ -112,7 +108,7 @@ def _run_remove(args: object) -> int:
 def _write_schedule_payload(args: object, *, action: str) -> int:
     runtime_args = require_runtime_namespace(args)
     report_path = repo_path(namespace_str(runtime_args, 'report_path'))
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'command': build_command_plane_tool_text('repo.temporal.schedules'),
         'action': action,
         'status': 'materialized',
@@ -130,7 +126,7 @@ def _write_schedule_payload(args: object, *, action: str) -> int:
     return 0
 
 
-def _split_jobs(value: str) -> List[str]:
+def _split_jobs(value: str) -> list[str]:
     return normalize_job_names(value.split(','))
 
 

@@ -11,11 +11,9 @@ Boundary: derived JSON projection only; primary authority remains in records and
 # ============================================================================
 
 import re
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
 from typing import NamedTuple
-from typing import Sequence
 
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_mapping
 from di_effect_stdlib.io.text import read_text
@@ -108,10 +106,10 @@ def _family_payloads(
     root: Path,
     families: Sequence[DecisionRecordFamilySpec],
     records: Sequence[DecisionManifestRecord],
-    registry_rows: Sequence[Dict[str, object]],
-) -> List[Dict[str, object]]:
+    registry_rows: Sequence[dict[str, object]],
+) -> list[dict[str, object]]:
     rows_by_prefix = {str(row.get('prefix', '')).upper(): row for row in registry_rows}
-    payloads: List[Dict[str, object]] = []
+    payloads: list[dict[str, object]] = []
     for family in families:
         metadata = family.metadata
         row = rows_by_prefix.get(metadata.prefix, {})
@@ -166,8 +164,8 @@ def _family_payloads(
 def _record_payloads(
     root: Path,
     records: Sequence[DecisionManifestRecord],
-) -> List[Dict[str, object]]:
-    payloads: List[Dict[str, object]] = []
+) -> list[dict[str, object]]:
+    payloads: list[dict[str, object]] = []
     for record in sorted(records, key=lambda item: item.record_id):
         fields = _metadata_fields(record.text)
         references = _record_references(record)
@@ -197,19 +195,19 @@ def _record_payloads(
     return payloads
 
 
-def _metadata_fields(text: str) -> Dict[str, str]:
-    fields: Dict[str, str] = {}
+def _metadata_fields(text: str) -> dict[str, str]:
+    fields: dict[str, str] = {}
     for match in _FIELD_RE.finditer(text):
         fields.setdefault(match.group('name').strip(), match.group('value').strip())
     return fields
 
 
-def _record_references(record: DecisionManifestRecord) -> List[str]:
+def _record_references(record: DecisionManifestRecord) -> list[str]:
     refs = [item for item in _all_record_ids(record.text) if item != record.record_id]
     return sorted(set(refs))
 
 
-def _all_record_ids(text: str) -> List[str]:
+def _all_record_ids(text: str) -> list[str]:
     return sorted(
         {
             '{}-{}'.format(match.group('prefix').upper(), match.group('number'))

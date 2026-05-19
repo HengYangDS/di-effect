@@ -9,8 +9,7 @@ Boundary: lazy dependency probing only; no optional backend imports.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 from di_effect_core.optional.core import OptionalDependency
 from di_effect_core.optional.core import optional_available
@@ -36,7 +35,7 @@ def core_optional_dependency(dependency: str) -> OptionalDependency:
     return core_dependency_probe(dependency).optional_dependency
 
 
-def core_dependency_available(dependency: str, override: Optional[bool] = None) -> bool:
+def core_dependency_available(dependency: str, override: bool | None = None) -> bool:
     """Return whether one core optional dependency is available."""
     return optional_available(core_optional_dependency(dependency), override)
 
@@ -44,9 +43,9 @@ def core_dependency_available(dependency: str, override: Optional[bool] = None) 
 def require_core_dependency(
     dependency: str,
     *,
-    feature: Optional[str] = None,
-    label: Optional[str] = None,
-    module: Optional[object] = None,
+    feature: str | None = None,
+    label: str | None = None,
+    module: object | None = None,
 ) -> object:
     """Resolve one core optional dependency with normalized errors."""
     descriptor = dependency_descriptor(dependency)

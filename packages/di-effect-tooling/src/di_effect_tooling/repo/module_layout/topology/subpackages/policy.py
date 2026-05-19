@@ -6,14 +6,6 @@ Boundary: private policy shaping only; no filesystem inspection or message rende
 """
 
 # ============================================================================
-# Imports
-# ============================================================================
-
-from typing import List
-from typing import Optional
-from typing import Tuple
-
-# ============================================================================
 # Types and Constants
 # ============================================================================
 
@@ -62,7 +54,7 @@ _ROLE_SUFFIXES_FALLBACK = (
 # ============================================================================
 
 
-def _subpackage_config(policy: dict) -> Optional[dict]:
+def _subpackage_config(policy: dict) -> dict | None:
     raw = policy.get('namespace_families')
     if not isinstance(raw, dict):
         return None
@@ -72,7 +64,7 @@ def _subpackage_config(policy: dict) -> Optional[dict]:
     return raw
 
 
-def _family_contexts(config: dict) -> Tuple[str, ...]:
+def _family_contexts(config: dict) -> tuple[str, ...]:
     raw = config.get('contexts')
     if not isinstance(raw, list):
         return ('library',)
@@ -112,11 +104,11 @@ def _result_level(config: dict) -> str:
     return 'error'
 
 
-def _directory_override_entries(config: dict) -> Tuple[dict, ...]:
+def _directory_override_entries(config: dict) -> tuple[dict, ...]:
     raw = config.get('directory_overrides')
     if not isinstance(raw, list):
         return ()
-    overrides: List[dict] = []
+    overrides: list[dict] = []
     seen = set()
     for item in raw:
         if not isinstance(item, dict):
@@ -146,7 +138,7 @@ def _targeted_only(config: dict) -> bool:
     return True
 
 
-def _flat_directory_config(config: dict) -> Optional[dict]:
+def _flat_directory_config(config: dict) -> dict | None:
     raw = config.get('flat_directories')
     if not isinstance(raw, dict):
         return None
@@ -156,7 +148,7 @@ def _flat_directory_config(config: dict) -> Optional[dict]:
     return raw
 
 
-def _role_suffix_config(config: dict) -> Optional[dict]:
+def _role_suffix_config(config: dict) -> dict | None:
     raw = config.get('role_suffixes')
     if not isinstance(raw, dict):
         return None
@@ -166,7 +158,7 @@ def _role_suffix_config(config: dict) -> Optional[dict]:
     return raw
 
 
-def _role_suffix_tokens(config: dict) -> Tuple[str, ...]:
+def _role_suffix_tokens(config: dict) -> tuple[str, ...]:
     raw = config.get('suffixes')
     if not isinstance(raw, list):
         return _ROLE_SUFFIXES_FALLBACK
@@ -180,7 +172,7 @@ def _role_suffix_tokens(config: dict) -> Tuple[str, ...]:
     return tuple(tokens) or _ROLE_SUFFIXES_FALLBACK
 
 
-def _role_suffix_contexts(config: dict, *, default: Tuple[str, ...]) -> Tuple[str, ...]:
+def _role_suffix_contexts(config: dict, *, default: tuple[str, ...]) -> tuple[str, ...]:
     raw = config.get('contexts')
     if not isinstance(raw, list):
         return default
@@ -240,7 +232,7 @@ def _role_suffix_public_only(config: dict) -> bool:
     return True
 
 
-def _flat_directory_contexts(config: dict, *, default: Tuple[str, ...]) -> Tuple[str, ...]:
+def _flat_directory_contexts(config: dict, *, default: tuple[str, ...]) -> tuple[str, ...]:
     raw = config.get('contexts')
     if not isinstance(raw, list):
         return default
@@ -293,7 +285,7 @@ def _flat_directory_public_only(config: dict) -> bool:
     return True
 
 
-def _flat_directory_closed_directories(config: dict) -> Tuple[str, ...]:
+def _flat_directory_closed_directories(config: dict) -> tuple[str, ...]:
     return tuple(
         entry['path'] for entry in _flat_directory_closed_directory_entries(config) if entry['path']
     )
@@ -305,11 +297,11 @@ def _flat_directory_is_closed_directory(config: dict, *, rel_directory: str) -> 
     )
 
 
-def _flat_directory_closed_directory_entries(config: dict) -> Tuple[dict, ...]:
+def _flat_directory_closed_directory_entries(config: dict) -> tuple[dict, ...]:
     raw = config.get('closed_directories')
     if not isinstance(raw, list):
         return ()
-    entries: List[dict] = []
+    entries: list[dict] = []
     seen = set()
     for item in raw:
         if isinstance(item, str):
@@ -335,11 +327,11 @@ def _flat_directory_closed_directory_entries(config: dict) -> Tuple[dict, ...]:
     return tuple(entries)
 
 
-def _flat_directory_directory_override_entries(config: dict) -> Tuple[dict, ...]:
+def _flat_directory_directory_override_entries(config: dict) -> tuple[dict, ...]:
     raw = config.get('directory_overrides')
     if not isinstance(raw, list):
         return ()
-    overrides: List[dict] = []
+    overrides: list[dict] = []
     seen = set()
     for item in raw:
         if not isinstance(item, dict):
@@ -362,11 +354,11 @@ def _flat_directory_directory_override_entries(config: dict) -> Tuple[dict, ...]
     return tuple(overrides)
 
 
-def _role_suffix_directory_override_entries(config: dict) -> Tuple[dict, ...]:
+def _role_suffix_directory_override_entries(config: dict) -> tuple[dict, ...]:
     raw = config.get('directory_overrides')
     if not isinstance(raw, list):
         return ()
-    overrides: List[dict] = []
+    overrides: list[dict] = []
     seen = set()
     for item in raw:
         if not isinstance(item, dict):
@@ -393,7 +385,7 @@ def _matching_directory_override_entries(
     config: dict,
     *,
     rel_directory: str,
-) -> Tuple[dict, ...]:
+) -> tuple[dict, ...]:
     return _matching_override_entries(_directory_override_entries(config), rel_directory)
 
 
@@ -401,7 +393,7 @@ def _matching_flat_directory_override_entries(
     config: dict,
     *,
     rel_directory: str,
-) -> Tuple[dict, ...]:
+) -> tuple[dict, ...]:
     return _matching_override_entries(
         _flat_directory_directory_override_entries(config), rel_directory
     )
@@ -411,16 +403,16 @@ def _matching_role_suffix_override_entries(
     config: dict,
     *,
     rel_directory: str,
-) -> Tuple[dict, ...]:
+) -> tuple[dict, ...]:
     return _matching_override_entries(
         _role_suffix_directory_override_entries(config), rel_directory
     )
 
 
 def _matching_override_entries(
-    overrides: Tuple[dict, ...],
+    overrides: tuple[dict, ...],
     rel_directory: str,
-) -> Tuple[dict, ...]:
+) -> tuple[dict, ...]:
     exact_matches = []
     suffix_matches = []
     for entry in overrides:

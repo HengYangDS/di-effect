@@ -10,12 +10,8 @@ Boundary: repository scan logic only; no script bootstrap or report emission.
 # ============================================================================
 
 import re
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 import di_effect_tooling.repo.policy.contracts.imports.public.loading.contracts as public_import_contracts
 from di_effect_stdlib.io.text import read_text
@@ -65,8 +61,8 @@ _DUNDER_IMPORT_RE = re.compile(r'__import__\(\s*[\'"]([A-Za-z_][A-Za-z0-9_.]*)[\
 
 def collect_public_import_contract_issues(
     root: Path,
-    paths: Optional[Sequence[str]] = None,
-) -> List[str]:
+    paths: Sequence[str] | None = None,
+) -> list[str]:
     """Collect public import contract drift issues."""
     contracts_by_symbol = {
         contract.symbol: contract
@@ -76,7 +72,7 @@ def collect_public_import_contract_issues(
         contract.module: contract
         for contract in public_import_contracts.PUBLIC_IMPORT_MODULE_CONTRACTS
     }
-    issues: List[str] = []
+    issues: list[str] = []
     for path in iter_supported_targets(root, paths or ()):
         rel = path.relative_to(root).as_posix()
         text = _read_existing_target_text(path)
@@ -108,8 +104,8 @@ def collect_public_import_contract_issues(
 
 def compute_public_import_contract_fingerprint(
     root: Path,
-    paths: Optional[Sequence[str]] = None,
-) -> Optional[str]:
+    paths: Sequence[str] | None = None,
+) -> str | None:
     """Return a fingerprint for public-import contract scan inputs."""
     return compute_supported_targets_fingerprint(
         root,
@@ -125,7 +121,7 @@ def compute_public_import_contract_fingerprint(
 # ============================================================================
 
 
-def _read_existing_target_text(path: Path) -> Optional[str]:
+def _read_existing_target_text(path: Path) -> str | None:
     if not path.is_file():
         return None
     try:
@@ -138,7 +134,7 @@ def _contains_import_token(text: str) -> bool:
     return 'import' in text.lower()
 
 
-def _allow_context_tokens() -> Tuple[str, ...]:
+def _allow_context_tokens() -> tuple[str, ...]:
     return tuple(
         str(token).strip().lower()
         for token in public_import_contracts.PUBLIC_IMPORT_CONTRACTS_ALLOW_CONTEXT_TOKENS
@@ -148,13 +144,13 @@ def _allow_context_tokens() -> Tuple[str, ...]:
 def _allows_context(
     comment_fragment_text: str,
     previous_line: str,
-    allow_context_tokens: Tuple[str, ...],
+    allow_context_tokens: tuple[str, ...],
 ) -> bool:
     haystack = '\n'.join(part for part in (previous_line, comment_fragment_text) if part)
     return any(token in haystack for token in allow_context_tokens)
 
 
-def _split_imported_symbols(raw: str) -> Tuple[str, ...]:
+def _split_imported_symbols(raw: str) -> tuple[str, ...]:
     commentless = raw.split('#', 1)[0].replace('(', ' ').replace(')', ' ').strip()
     if not commentless:
         return ()
@@ -169,7 +165,7 @@ def _split_imported_symbols(raw: str) -> Tuple[str, ...]:
     return tuple(symbols)
 
 
-def _split_import_modules(raw: str) -> Tuple[Tuple[str, str], ...]:
+def _split_import_modules(raw: str) -> tuple[tuple[str, str], ...]:
     commentless = raw.split('#', 1)[0].strip()
     if not commentless:
         return ()
@@ -205,9 +201,9 @@ def _boundary_module_import_issues(
     rel_path: str,
     line_no: int,
     line: str,
-    module_contracts_by_module: Dict[str, PublicImportModuleContract],
-) -> List[str]:
-    issues: List[str] = []
+    module_contracts_by_module: dict[str, PublicImportModuleContract],
+) -> list[str]:
+    issues: list[str] = []
 
     from_match = _FROM_IMPORT_RE.match(line)
     if from_match is not None:
@@ -265,12 +261,12 @@ def _boundary_module_import_issues(
 
 def _scan_numbered_lines(
     rel_path: str,
-    numbered_lines: Sequence[Tuple[int, str]],
+    numbered_lines: Sequence[tuple[int, str]],
     *,
-    contracts_by_symbol: Dict[str, PublicImportContract],
-    module_contracts_by_module: Dict[str, PublicImportModuleContract],
-) -> List[str]:
-    issues: List[str] = []
+    contracts_by_symbol: dict[str, PublicImportContract],
+    module_contracts_by_module: dict[str, PublicImportModuleContract],
+) -> list[str]:
+    issues: list[str] = []
     previous_line = ''
     allow_context_tokens = _allow_context_tokens()
     for line_no, raw_line in numbered_lines:
@@ -311,12 +307,12 @@ def _scan_markdown(
     rel_path: str,
     text: str,
     *,
-    contracts_by_symbol: Dict[str, PublicImportContract],
-    module_contracts_by_module: Dict[str, PublicImportModuleContract],
-    root: Optional[Path] = None,
-) -> List[str]:
+    contracts_by_symbol: dict[str, PublicImportContract],
+    module_contracts_by_module: dict[str, PublicImportModuleContract],
+    root: Path | None = None,
+) -> list[str]:
     _ = root
-    issues: List[str] = []
+    issues: list[str] = []
     for _language, block in iter_supported_markdown_blocks(text):
         issues.extend(
             _scan_numbered_lines(

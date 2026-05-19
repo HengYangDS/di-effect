@@ -11,7 +11,6 @@ Boundary: scenario assembly and compilation only; provider projection stays in a
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
 
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.runtime.context import RunContext
@@ -35,9 +34,9 @@ _DEFAULT_TRADE_DATE = '2026-01-02'
 def build_quant_daily_compiled_source(
     *,
     variant: str = QUANT_DAILY_VARIANT_BASE,
-    checkpoint_path: Optional[Path] = None,
-    trade_date: Optional[str] = None,
-    run_context: Optional[RunContext] = None,
+    checkpoint_path: Path | None = None,
+    trade_date: str | None = None,
+    run_context: RunContext | None = None,
 ) -> CompiledOrchestrationSource:
     """Return one canonical compiled orchestration source for the quant daily example."""
     spec = _build_quant_daily_spec(
@@ -59,7 +58,7 @@ def _build_quant_daily_spec(
     variant: str,
     checkpoint_path: Path,
     trade_date: str,
-    run_context: Optional[RunContext],
+    run_context: RunContext | None,
 ) -> PipelineSpec:
     """Return one scenario spec for the requested quant daily projection variant."""
     if variant == QUANT_DAILY_VARIANT_BASE:

@@ -9,8 +9,7 @@ Boundary: No public registration API ownership.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 from di_effect_data.io.connectors.database.rdbms.source import read_rdbms_source
 from di_effect_data.io.runtime.handlers import SourceHandler
@@ -22,8 +21,8 @@ from di_effect_data.io.runtime.handlers import SourceHandler
 
 def build_rdbms_source_handler(
     *,
-    executor: Optional[object] = None,
-    sqlalchemy_module: Optional[object] = None,
+    executor: object | None = None,
+    sqlalchemy_module: object | None = None,
 ) -> SourceHandler:
     """Build one RDBMS source handler."""
 

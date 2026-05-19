@@ -10,9 +10,7 @@ Boundary: Pure hashing only; no filesystem access, cache persistence, or policy 
 # ============================================================================
 
 import hashlib
-from typing import Iterable
-from typing import Optional
-from typing import Tuple
+from collections.abc import Iterable
 
 # ============================================================================
 # Public API
@@ -42,7 +40,7 @@ def digest_tokens(tokens: Iterable[object], *, separator: str = '\n') -> str:
     return digest_text(separator.join(_normalize_tokens(tokens)))
 
 
-def fingerprint_tokens(tokens: Iterable[object], *, separator: str = '\n') -> Optional[str]:
+def fingerprint_tokens(tokens: Iterable[object], *, separator: str = '\n') -> str | None:
     """Return a SHA256 digest, or ``None`` when no fingerprint input exists."""
     normalized = _normalize_tokens(tokens)
     if not normalized:
@@ -55,6 +53,6 @@ def fingerprint_tokens(tokens: Iterable[object], *, separator: str = '\n') -> Op
 # ============================================================================
 
 
-def _normalize_tokens(tokens: Iterable[object]) -> Tuple[str, ...]:
+def _normalize_tokens(tokens: Iterable[object]) -> tuple[str, ...]:
     """Normalize fingerprint token values."""
     return tuple(str(token) for token in tokens)

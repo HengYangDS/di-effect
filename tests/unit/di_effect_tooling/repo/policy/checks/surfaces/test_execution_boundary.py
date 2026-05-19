@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
 
 import pytest
 
@@ -23,7 +22,7 @@ from di_effect_tooling.repo.justfile.parsing import parse_justfile_recipes
 # ============================================================================
 
 
-def _write_toml(path: Path, payload: Dict[str, object]) -> None:
+def _write_toml(path: Path, payload: dict[str, object]) -> None:
     write_toml_mapping(path, payload, ensure_parent=True)
 
 

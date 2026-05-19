@@ -9,15 +9,10 @@ Boundary: reads tracked policy + skill files only; manifest I/O and scope author
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from functools import lru_cache
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
 from typing import cast
 
 from di_effect_core.diagnostics.validation import ValidationIssue
@@ -84,7 +79,7 @@ _ALLOWED_BROADCAST_TARGETS = frozenset(
 # ============================================================================
 
 
-def load_contract_payload(root: Path) -> Dict[str, object]:
+def load_contract_payload(root: Path) -> dict[str, object]:
     """Load and normalize the tracked skill-activation contract payload."""
     payload = mapping_or_empty(load_toml_mapping(root / POLICY_PATH, encoding='utf-8'))
     meta_raw = payload.get('meta', {})
@@ -106,8 +101,8 @@ def load_contract_payload(root: Path) -> Dict[str, object]:
     rows_raw = payload.get('skill')
     if not isinstance(rows_raw, list):
         raise TypeError('skill must be an array of tables')
-    seen_names: Set[str] = set()
-    rows: List[Dict[str, object]] = []
+    seen_names: set[str] = set()
+    rows: list[dict[str, object]] = []
     for index, raw_row in enumerate(rows_raw):
         if not isinstance(raw_row, Mapping):
             raise TypeError(f'skill[{index}] must be a table')
@@ -120,7 +115,7 @@ def load_contract_payload(root: Path) -> Dict[str, object]:
         priority = row.get('priority')
         if not isinstance(priority, int) or priority <= 0:
             raise ValueError(f'skill[{index}].priority must be a positive integer')
-        normalized_row: Dict[str, object] = {
+        normalized_row: dict[str, object] = {
             'name': name,
             'priority': priority,
         }
@@ -150,8 +145,8 @@ def collect_contract_issues(
     root: Path,
     *,
     paths: Sequence[str] = (),
-    enforce_repo_closure: Optional[bool] = None,
-) -> List[str]:
+    enforce_repo_closure: bool | None = None,
+) -> list[str]:
     """Collect skill-activation contract issues for one repository root."""
     report = collect_contract_report(
         root,
@@ -165,7 +160,7 @@ def collect_contract_report(
     root: Path,
     *,
     paths: Sequence[str] = (),
-    enforce_repo_closure: Optional[bool] = None,
+    enforce_repo_closure: bool | None = None,
 ) -> ValidationReport:
     """Collect skill-activation contract issues as one core validation report."""
     normalized_paths = activation_scope_paths(paths)
@@ -211,7 +206,7 @@ def collect_contract_report(
 # ============================================================================
 
 
-def _load_contract_payload_result(root: Path) -> Result[ValidationReport, Dict[str, object]]:
+def _load_contract_payload_result(root: Path) -> Result[ValidationReport, dict[str, object]]:
     policy_file = root / POLICY_PATH
     if not policy_file.is_file():
         return Result.failure(
@@ -275,7 +270,7 @@ def _contract_issue_engine() -> PolicyEngine:
     return engine
 
 
-def _tracked_skill_rule(context: PolicyContext) -> Tuple[ValidationIssue, ...]:
+def _tracked_skill_rule(context: PolicyContext) -> tuple[ValidationIssue, ...]:
     root = context.get('root')
     contract_names = context.get('contract_names')
     if not isinstance(root, Path) or not isinstance(contract_names, frozenset):
@@ -291,7 +286,7 @@ def _tracked_skill_rule(context: PolicyContext) -> Tuple[ValidationIssue, ...]:
     )
 
 
-def _mcp_profile_token_ownership_rule(context: PolicyContext) -> Tuple[ValidationIssue, ...]:
+def _mcp_profile_token_ownership_rule(context: PolicyContext) -> tuple[ValidationIssue, ...]:
     root = context.get('root')
     rows = tuple(mapping_sequence(context.get('rows')))
     if not isinstance(root, Path):
@@ -303,7 +298,7 @@ def _mcp_profile_token_ownership_rule(context: PolicyContext) -> Tuple[Validatio
     )
 
 
-def _phase_contract_rule(context: PolicyContext) -> Tuple[ValidationIssue, ...]:
+def _phase_contract_rule(context: PolicyContext) -> tuple[ValidationIssue, ...]:
     root = context.get('root')
     rows = tuple(mapping_sequence(context.get('rows')))
     if not isinstance(root, Path):
@@ -315,7 +310,7 @@ def _phase_contract_rule(context: PolicyContext) -> Tuple[ValidationIssue, ...]:
     )
 
 
-def _required_scope_rule(context: PolicyContext) -> Tuple[ValidationIssue, ...]:
+def _required_scope_rule(context: PolicyContext) -> tuple[ValidationIssue, ...]:
     contract = context.get('contract')
     rows = tuple(mapping_sequence(context.get('rows')))
     if not isinstance(contract, Mapping):
@@ -327,7 +322,7 @@ def _required_scope_rule(context: PolicyContext) -> Tuple[ValidationIssue, ...]:
     )
 
 
-def _requested_path_rule(context: PolicyContext) -> Tuple[ValidationIssue, ...]:
+def _requested_path_rule(context: PolicyContext) -> tuple[ValidationIssue, ...]:
     rows = tuple(mapping_sequence(context.get('rows')))
     normalized_paths = _text_tuple(context.get('normalized_paths'))
     if not normalized_paths:
@@ -342,7 +337,7 @@ def _requested_path_rule(context: PolicyContext) -> Tuple[ValidationIssue, ...]:
     )
 
 
-def _repo_closure_rule(context: PolicyContext) -> Tuple[ValidationIssue, ...]:
+def _repo_closure_rule(context: PolicyContext) -> tuple[ValidationIssue, ...]:
     require_repo_closure = context.get('require_repo_closure')
     root = context.get('root')
     rows = tuple(mapping_sequence(context.get('rows')))
@@ -360,7 +355,7 @@ def _issues_from_messages(
     *,
     code: str,
     key: str,
-) -> Tuple[ValidationIssue, ...]:
+) -> tuple[ValidationIssue, ...]:
     return tuple(issue(message, code=code, key=key) for message in messages)
 
 
@@ -369,8 +364,8 @@ def _collect_tracked_skill_issues(
     contract_names: set,
     *,
     required_skill_prefix: str,
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     for skill_name in _iter_repo_skill_names(root, required_skill_prefix=required_skill_prefix):
         if skill_name not in contract_names:
             issues.append(
@@ -390,8 +385,8 @@ def _collect_phase_contract_issues(
     rows: Sequence[Mapping[str, object]],
     *,
     policy_path: Path,
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     for row in rows:
         if not isinstance(row, Mapping):
             continue
@@ -415,7 +410,7 @@ def _collect_phase_contract_row_issues(
     *,
     skill_name: str,
     policy_path: Path,
-) -> List[str]:
+) -> list[str]:
     skill_path = f'skills/{skill_name}/SKILL.md'
     issues = _collect_skill_surface_issues(
         root,
@@ -456,8 +451,8 @@ def _collect_skill_surface_issues(
     skill_name: str,
     skill_path: str,
     policy_path: Path,
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     if not (root / skill_path).is_file():
         issues.append(
             f'{policy_path.as_posix()}: skill activation contract {skill_name!r} references missing skill surface {skill_path!r}'
@@ -483,8 +478,8 @@ def _collect_required_scope_issues(
     rows: Sequence[Mapping[str, object]],
     *,
     policy_path: Path,
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     required_roots = _text_tuple(contract.get('required_roots'))
     for root_token in required_roots:
         if any(_row_covers_root(str(root_token), row) for row in rows):
@@ -505,8 +500,8 @@ def _collect_required_scope_issues(
 def _collect_requested_path_issues(
     rows: Sequence[Mapping[str, object]],
     paths: Sequence[str],
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     for raw_path in paths:
         if match_skill_names(rows, raw_path):
             continue
@@ -514,11 +509,11 @@ def _collect_requested_path_issues(
     return issues
 
 
-def _iter_repo_skill_names(root: Path, *, required_skill_prefix: str) -> Tuple[str, ...]:
+def _iter_repo_skill_names(root: Path, *, required_skill_prefix: str) -> tuple[str, ...]:
     skill_root = root / 'skills'
     if not skill_root.is_dir():
         return ()
-    names: List[str] = []
+    names: list[str] = []
     for skill_dir in sorted(skill_root.glob(f'{required_skill_prefix}*')):
         if not skill_dir.is_dir():
             continue
@@ -539,7 +534,7 @@ def _row_covers_root(root_token: str, row: Mapping[str, object]) -> bool:
     return False
 
 
-def _require_string_list(value: object, *, field: str) -> Tuple[str, ...]:
+def _require_string_list(value: object, *, field: str) -> tuple[str, ...]:
     if not isinstance(value, list):
         raise TypeError(f'{field} must be a list[str]')
     items = normalize_str_sequence((str(raw) for raw in value), field=field)
@@ -548,14 +543,14 @@ def _require_string_list(value: object, *, field: str) -> Tuple[str, ...]:
     return items
 
 
-def _optional_string_list(section: Mapping[str, object], *, field: str) -> Tuple[str, ...]:
+def _optional_string_list(section: Mapping[str, object], *, field: str) -> tuple[str, ...]:
     key = field.rsplit('.', 1)[-1]
     if key not in section:
         return ()
     return _require_string_list(section.get(key), field=field)
 
 
-def _text_tuple(raw: object) -> Tuple[str, ...]:
+def _text_tuple(raw: object) -> tuple[str, ...]:
     if not isinstance(raw, tuple):
         return ()
     return tuple(token for token in (text_token(item) for item in raw) if token)

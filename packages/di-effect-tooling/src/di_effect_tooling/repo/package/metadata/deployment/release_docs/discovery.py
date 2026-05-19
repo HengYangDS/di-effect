@@ -11,9 +11,6 @@ Boundary: path and version discovery only; no contract scanning or package-impac
 
 import os
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from .config import RELEASE_DOCS_ROOT
 from .config import RELEASE_HUB_CURRENT_EXAMPLE_RE
@@ -26,12 +23,12 @@ from .config import VERSIONED_RELEASE_NOTES_PATH_RE
 # ============================================================================
 
 
-def _tracked_package_readme_targets(root: Path) -> Tuple[str, ...]:
+def _tracked_package_readme_targets(root: Path) -> tuple[str, ...]:
     release_docs_root = root / RELEASE_DOCS_ROOT
     if not release_docs_root.is_dir():
         return ()
 
-    targets: List[str] = []
+    targets: list[str] = []
     packages_root = root / 'packages'
     if not packages_root.is_dir():
         return ()
@@ -42,23 +39,23 @@ def _tracked_package_readme_targets(root: Path) -> Tuple[str, ...]:
     return tuple(targets)
 
 
-def _versioned_release_notes_paths(root: Path) -> Tuple[str, ...]:
+def _versioned_release_notes_paths(root: Path) -> tuple[str, ...]:
     release_docs_root = root / RELEASE_DOCS_ROOT
     if not release_docs_root.is_dir():
         return ()
 
-    rel_paths: List[str] = []
+    rel_paths: list[str] = []
     for path in sorted(release_docs_root.glob(VERSIONED_RELEASE_NOTES_GLOB)):
         rel_paths.append(path.relative_to(root).as_posix())
     return tuple(rel_paths)
 
 
-def _semver_key(version: str) -> Tuple[int, int, int]:
+def _semver_key(version: str) -> tuple[int, int, int]:
     major, minor, patch = version.split('.')
     return (int(major), int(minor), int(patch))
 
 
-def _target_paths(root: Path) -> Tuple[str, ...]:
+def _target_paths(root: Path) -> tuple[str, ...]:
     release_notes = _versioned_release_notes_paths(root)
     return TARGET_PATHS + tuple(
         rel_path for rel_path in release_notes if rel_path not in TARGET_PATHS
@@ -69,14 +66,14 @@ def _is_versioned_release_notes_path(rel_path: str) -> bool:
     return _version_from_release_notes_path(rel_path) is not None
 
 
-def _version_from_release_notes_path(rel_path: str) -> Optional[str]:
+def _version_from_release_notes_path(rel_path: str) -> str | None:
     match = VERSIONED_RELEASE_NOTES_PATH_RE.match(rel_path)
     if match is None:
         return None
     return match.group('version')
 
 
-def _latest_versioned_release_notes_path(root: Path) -> Optional[str]:
+def _latest_versioned_release_notes_path(root: Path) -> str | None:
     notes_paths = _versioned_release_notes_paths(root)
     if not notes_paths:
         return None
@@ -86,14 +83,14 @@ def _latest_versioned_release_notes_path(root: Path) -> Optional[str]:
     )
 
 
-def _latest_release_version(root: Path) -> Optional[str]:
+def _latest_release_version(root: Path) -> str | None:
     latest_rel_path = _latest_versioned_release_notes_path(root)
     if latest_rel_path is None:
         return None
     return _version_from_release_notes_path(latest_rel_path)
 
 
-def _extract_release_hub_current_example_target(text: str) -> Optional[str]:
+def _extract_release_hub_current_example_target(text: str) -> str | None:
     match = RELEASE_HUB_CURRENT_EXAMPLE_RE.search(text)
     if match is None:
         return None

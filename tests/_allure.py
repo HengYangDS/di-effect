@@ -5,12 +5,11 @@
 # ============================================================================
 
 import json
+from collections.abc import Callable
+from collections.abc import Iterator
+from collections.abc import Mapping
+from collections.abc import Sequence
 from contextlib import contextmanager
-from typing import Callable
-from typing import Iterator
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
 
 # ============================================================================
 # Test Data
@@ -65,7 +64,7 @@ def label(name: str, value: str) -> Callable[[Callable[..., object]], Callable[.
 
 
 def link(
-    url: str, name: Optional[str] = None, link_type: Optional[str] = None
+    url: str, name: str | None = None, link_type: str | None = None
 ) -> Callable[[Callable[..., object]], Callable[..., object]]:
     if _allure is None:
         return _decorator(lambda func: func)

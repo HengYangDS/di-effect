@@ -11,14 +11,12 @@ Boundary: runtime env binding and operator summary only; delegated command execu
 # ============================================================================
 
 import os
+from collections.abc import Iterator
+from collections.abc import Mapping
+from collections.abc import MutableMapping
+from collections.abc import Sequence
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Dict
-from typing import Iterator
-from typing import Mapping
-from typing import MutableMapping
-from typing import Optional
-from typing import Sequence
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.entrypoint import CLIError
@@ -75,7 +73,7 @@ def frontloaded_governance_context(
     """Temporarily bind automatic frontloaded governance facts for one delegated command."""
     env = os.environ
     snapshot = _capture_control_plane_env(env)
-    activation_payload = None  # type: Optional[Dict[str, object]]
+    activation_payload: dict[str, object] | None = None
     try:
         activation_payload = _maybe_frontload_governance(env, command_spec=command_spec, ctx=ctx)
         if (
@@ -101,7 +99,7 @@ def _maybe_frontload_governance(
     *,
     command_spec: CommandPlaneCommandSpec,
     ctx: object,
-) -> Optional[Dict[str, object]]:
+) -> dict[str, object] | None:
     """Return one automatically frontloaded governance payload when the command allows it."""
     if not _should_frontload_governance(command_spec, ctx, env=env):
         return None
@@ -218,14 +216,14 @@ def _completion_requested(env: Mapping[str, str]) -> bool:
     )
 
 
-def _capture_control_plane_env(env: Mapping[str, str]) -> Dict[str, Optional[str]]:
+def _capture_control_plane_env(env: Mapping[str, str]) -> dict[str, str | None]:
     """Capture the current control-plane transport bindings for later restoration."""
     return {name: env.get(name) for name in ALL_CONTROL_PLANE_TRANSPORT_ENV_NAMES}
 
 
 def _control_plane_env_changed(
     env: Mapping[str, str],
-    snapshot: Mapping[str, Optional[str]],
+    snapshot: Mapping[str, str | None],
 ) -> bool:
     """Return whether control-plane bindings changed relative to one snapshot."""
     return any(env.get(name) != value for name, value in snapshot.items())
@@ -233,7 +231,7 @@ def _control_plane_env_changed(
 
 def _restore_control_plane_env(
     env: MutableMapping[str, str],
-    snapshot: Mapping[str, Optional[str]],
+    snapshot: Mapping[str, str | None],
 ) -> None:
     """Restore the captured control-plane transport bindings."""
     clear_changed_scope_control_plane_env(env)

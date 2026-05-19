@@ -9,11 +9,9 @@ Boundary: requirements scanning and report emission only; dependency parsing sta
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
 from di_effect_stdlib.io.paths import format_path
@@ -41,7 +39,7 @@ app, run, _run_app = build_prepared_command_entrypoint(
 # ============================================================================
 
 
-def _iter_requirement_files(root: Path) -> List[Path]:
+def _iter_requirement_files(root: Path) -> list[Path]:
     files = iter_paths_by_root_glob(
         root,
         ['requirements*.txt'],
@@ -67,9 +65,9 @@ def _iter_requirements(path: Path) -> Iterable[str]:
 def _failure_report_sections(
     *,
     files_scanned: int,
-    invalid_requirements: List[str],
-    missing_min_versions: List[str],
-) -> List[dict]:
+    invalid_requirements: list[str],
+    missing_min_versions: list[str],
+) -> list[dict]:
     sections = [
         section_payload(
             'Summary',
@@ -103,8 +101,8 @@ def _run_dependency_floor_scan(_args: object = None) -> int:
         emit_check_skip('Dependency floor', reason='no requirement files found')
         return 0
 
-    missing_min_versions: List[str] = []
-    invalid_requirements: List[str] = []
+    missing_min_versions: list[str] = []
+    invalid_requirements: list[str] = []
 
     for req_file in requirement_files:
         rel_path = format_path(req_file, root)
@@ -145,6 +143,6 @@ def _run_dependency_floor_scan(_args: object = None) -> int:
 # ============================================================================
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     """CLI entrypoint."""
     return _run_app(argv)

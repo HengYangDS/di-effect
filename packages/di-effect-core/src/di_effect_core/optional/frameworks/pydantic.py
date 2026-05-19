@@ -9,11 +9,9 @@ Boundary: No direct pydantic import or dependency ownership.
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Mapping
-from typing import Sequence
-from typing import Tuple
-from typing import Type
+from collections.abc import Callable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from typing import cast
 
 # ============================================================================
@@ -21,9 +19,9 @@ from typing import cast
 # ============================================================================
 
 
-def resolve_pydantic_error(pydantic_module: object) -> Type[Exception]:
+def resolve_pydantic_error(pydantic_module: object) -> type[Exception]:
     """Return the pydantic ValidationError type when available."""
-    return cast(Type[Exception], getattr(pydantic_module, 'ValidationError', ValueError))
+    return cast(type[Exception], getattr(pydantic_module, 'ValidationError', ValueError))
 
 
 def normalize_pydantic_errors(error: Exception) -> Sequence[Mapping[str, object]]:
@@ -40,7 +38,7 @@ def normalize_pydantic_errors(error: Exception) -> Sequence[Mapping[str, object]
 
 def resolve_model_validator(
     model_cls: object,
-) -> Tuple[str, Callable[[Mapping[str, object]], object]]:
+) -> tuple[str, Callable[[Mapping[str, object]], object]]:
     """Return the validator callable and version label for a pydantic model."""
     model_validate = getattr(model_cls, 'model_validate', None)
     if callable(model_validate):

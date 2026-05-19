@@ -12,19 +12,14 @@ Boundary: CLI routing and public naming only; implementations stay in canonical 
 import importlib
 import inspect
 import io
+from collections.abc import Callable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from contextlib import redirect_stderr
 from contextlib import redirect_stdout
-from typing import Callable
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
+from typing import Protocol
 from typing import SupportsInt
-from typing import Tuple
-from typing import Type
 from typing import cast
-
-from typing_extensions import Protocol
 
 from di_effect_cli.command_plane.governance import frontloaded_governance_context
 from di_effect_cli.command_plane.registry.catalog import iter_command_plane_command_specs
@@ -82,7 +77,7 @@ class _TyperApp(Protocol):
 
 
 class _TyperModule(Protocol):
-    Context: Type[object]
+    Context: type[object]
     Exit: '_TyperExit'
     Typer: Callable[..., _TyperApp]
     main: '_TyperMain'
@@ -101,10 +96,10 @@ def register_command_plane_commands(
     app: _TyperApp,
     typer: _TyperModule,
     *,
-    prebuilt_groups: Optional[Mapping[Tuple[str, ...], _TyperApp]] = None,
+    prebuilt_groups: Mapping[tuple[str, ...], _TyperApp] | None = None,
 ) -> None:
     """Register unified public workflow commands on one Typer app."""
-    groups: Dict[Tuple[str, ...], _TyperApp] = {(): app}
+    groups: dict[tuple[str, ...], _TyperApp] = {(): app}
     if prebuilt_groups:
         groups.update(prebuilt_groups)
     for group_spec in iter_command_plane_group_specs():
@@ -146,7 +141,7 @@ class _TyperExit(Protocol):
 
 
 def _register_group(
-    groups: Dict[Tuple[str, ...], _TyperApp],
+    groups: dict[tuple[str, ...], _TyperApp],
     group_spec: CommandPlaneGroupSpec,
     typer: _TyperModule,
 ) -> None:
@@ -167,7 +162,7 @@ def _register_group(
 
 
 def _register_command(
-    groups: Dict[Tuple[str, ...], _TyperApp],
+    groups: dict[tuple[str, ...], _TyperApp],
     command_spec: CommandPlaneCommandSpec,
     typer: _TyperModule,
 ) -> None:

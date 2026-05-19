@@ -11,12 +11,6 @@ Boundary: repository issue collection only; no script bootstrap or terminal emis
 
 import ast
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Set
-from typing import Tuple
-from typing import Union
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
@@ -49,7 +43,7 @@ FAIL_ON_STALE_ALLOWLIST = PATH_RESOLUTION_WRAPPER_FAIL_ON_STALE_ALLOWLIST
 # ============================================================================
 
 
-def collect_path_resolution_wrapper_issues(root: Path) -> List[str]:
+def collect_path_resolution_wrapper_issues(root: Path) -> list[str]:
     """Collect redundant path-resolution wrapper issues."""
     existing_allowed_wrappers, issues = collect_existing_allowlist_entries(
         root,
@@ -92,8 +86,8 @@ def _render_stale_allowlist_wrapper_issue(wrapper: str) -> str:
     return f'stale_allowlist_wrapper:{wrapper}'
 
 
-def _collect_scope_paths(root: Path) -> List[Path]:
-    found: Dict[str, Path] = {}
+def _collect_scope_paths(root: Path) -> list[Path]:
+    found: dict[str, Path] = {}
     for rel_root in SCOPE_ROOTS:
         base = root / rel_root
         if not base.exists():
@@ -111,8 +105,8 @@ def _may_contain_resolver_reference(text: str) -> bool:
 
 
 def _function_body_without_docstring(
-    node: Union[ast.FunctionDef, ast.AsyncFunctionDef],
-) -> List[ast.stmt]:
+    node: ast.FunctionDef | ast.AsyncFunctionDef,
+) -> list[ast.stmt]:
     body = list(node.body)
     if not body:
         return body
@@ -135,8 +129,8 @@ def _resolver_name(func: ast.AST) -> str:
 
 
 def _parameter_names(
-    node: Union[ast.FunctionDef, ast.AsyncFunctionDef],
-) -> Optional[Set[str]]:
+    node: ast.FunctionDef | ast.AsyncFunctionDef,
+) -> set[str] | None:
     args = node.args
     if args.vararg is not None or args.kwarg is not None:
         return None
@@ -147,7 +141,7 @@ def _parameter_names(
     return set(names)
 
 
-def _is_passthrough_call(call: ast.Call, params: Set[str]) -> bool:
+def _is_passthrough_call(call: ast.Call, params: set[str]) -> bool:
     if not call.args and not call.keywords:
         return False
     for value in call.args:
@@ -161,9 +155,9 @@ def _is_passthrough_call(call: ast.Call, params: Set[str]) -> bool:
     return True
 
 
-def _collect_wrappers(root: Path) -> Tuple[Set[str], List[str]]:
-    wrappers: Set[str] = set()
-    issues: List[str] = []
+def _collect_wrappers(root: Path) -> tuple[set[str], list[str]]:
+    wrappers: set[str] = set()
+    issues: list[str] = []
     for path in _collect_scope_paths(root):
         rel = relative_posix_path_or_empty(root, path)
         text = read_text(path, encoding='utf-8')
@@ -182,7 +176,7 @@ def _collect_wrappers(root: Path) -> Tuple[Set[str], List[str]]:
     return wrappers, issues
 
 
-def _parse_wrapper_module(text: str, rel: str) -> Tuple[Optional[ast.Module], Optional[str]]:
+def _parse_wrapper_module(text: str, rel: str) -> tuple[ast.Module | None, str | None]:
     try:
         return ast.parse(text), None
     except SyntaxError as exc:
@@ -196,7 +190,7 @@ def _parse_wrapper_module(text: str, rel: str) -> Tuple[Optional[ast.Module], Op
 def _resolve_wrapper_identifier(
     rel: str,
     node: ast.AST,
-) -> Optional[str]:
+) -> str | None:
     if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
         return None
     body = _function_body_without_docstring(node)

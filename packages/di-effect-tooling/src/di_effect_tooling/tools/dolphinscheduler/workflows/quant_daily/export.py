@@ -9,9 +9,8 @@ Boundary: export command only; projection compilation remains under the example 
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Mapping
-from typing import Optional
 
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
@@ -53,15 +52,15 @@ app = typer.Typer(help='Export DolphinScheduler payload', add_completion=False)
 @app.command()
 def run(
     ctx: typer.Context,
-    trade_date: Optional[str] = typer.Option(None, '--trade-date', help='Trade date to export.'),
-    output: Optional[str] = typer.Option(None, '--output', help='Output JSON path.'),
-    base_url: Optional[str] = typer.Option(None, '--base-url', help='DolphinScheduler base URL.'),
-    project_code: Optional[str] = typer.Option(
+    trade_date: str | None = typer.Option(None, '--trade-date', help='Trade date to export.'),
+    output: str | None = typer.Option(None, '--output', help='Output JSON path.'),
+    base_url: str | None = typer.Option(None, '--base-url', help='DolphinScheduler base URL.'),
+    project_code: str | None = typer.Option(
         None, '--project-code', help='DolphinScheduler project code.'
     ),
-    token: Optional[str] = typer.Option(None, '--token', help='DolphinScheduler token.'),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    token: str | None = typer.Option(None, '--token', help='DolphinScheduler token.'),
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""

@@ -9,11 +9,8 @@ Boundary: policy selection plus document block replacement only; block rendering
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_stdlib.io.text import read_text
@@ -47,7 +44,7 @@ def resolve_governance_path(root: Path, config_value: str) -> Path:
     return path
 
 
-def select_auto_blocks(payload: dict, block_id: Optional[str]) -> List[Tuple[str, Path]]:
+def select_auto_blocks(payload: dict, block_id: str | None) -> list[tuple[str, Path]]:
     """Select configured auto-blocks, optionally limited to one block id."""
     raw = payload.get('auto_blocks', {}) if isinstance(payload, dict) else {}
     selected = []
@@ -65,13 +62,13 @@ def select_auto_blocks(payload: dict, block_id: Optional[str]) -> List[Tuple[str
 def process_auto_blocks(
     root: Path,
     policy: dict,
-    auto_blocks: Iterable[Tuple[str, Path]],
+    auto_blocks: Iterable[tuple[str, Path]],
     *,
     check: bool,
 ) -> dict:
     """Update or verify the selected auto-blocks."""
-    updated: List[str] = []
-    drift: List[str] = []
+    updated: list[str] = []
+    drift: list[str] = []
     for block_id, doc_path in auto_blocks:
         result = _update_doc_block(root, policy, block_id, doc_path, check=check)
         updated_path = result.get('updated_path') if isinstance(result, dict) else None

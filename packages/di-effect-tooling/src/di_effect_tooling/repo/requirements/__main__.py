@@ -10,7 +10,6 @@ Boundary: CLI parsing and delegation only; bootstrap-safe command control lives 
 # ============================================================================
 
 import sys
-from typing import Optional
 
 import di_effect_tooling.repo.requirements.control as requirements_control
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -66,8 +65,8 @@ def build_app() -> object:
         dry_run: bool = dry_run_option(
             help_text='Print the commands that would run without executing them.'
         ),
-        config_path: Optional[str] = CONFIG_OPTION,
-        config_section: Optional[str] = CONFIG_SECTION_OPTION,
+        config_path: str | None = CONFIG_OPTION,
+        config_section: str | None = CONFIG_SECTION_OPTION,
         log_json: bool = LOG_JSON_OPTION,
     ) -> int:
         """Resolve and install one requirements group."""

@@ -11,8 +11,6 @@ Boundary: resource schema check only; package payload mutation and registry gene
 
 import os
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
@@ -40,9 +38,9 @@ DEFAULT_PACK_SOURCES = Path('resources/pack-sources.toml')
 # ============================================================================
 
 
-def collect_schema_errors(payload: object, schema: dict, path: str) -> List[str]:
+def collect_schema_errors(payload: object, schema: dict, path: str) -> list[str]:
     """Return validation errors for one payload/schema pair."""
-    errors: List[str] = []
+    errors: list[str] = []
     append_json_schema_shape_errors(payload, schema, path, errors)
     return errors
 
@@ -50,7 +48,7 @@ def collect_schema_errors(payload: object, schema: dict, path: str) -> List[str]
 def run_resource_schema_check() -> int:
     """Run the resource schema validation."""
     root = repo_root()
-    errors: List[str] = []
+    errors: list[str] = []
     schemas = {
         'pack': _load_schema(root / SCHEMA_PACK, errors),
         'registry': _load_schema(root / SCHEMA_REGISTRY, errors),
@@ -102,7 +100,7 @@ def run_resource_schema_check() -> int:
 # ============================================================================
 
 
-def _load_schema(path: Path, errors: List[str]) -> Optional[dict]:
+def _load_schema(path: Path, errors: list[str]) -> dict | None:
     try:
         return load_json_mapping(path, encoding='utf-8')
     except OSError:
@@ -116,7 +114,7 @@ def _load_schema(path: Path, errors: List[str]) -> Optional[dict]:
         return None
 
 
-def _load_payload(path: Path, errors: List[str], label: str) -> Optional[dict]:
+def _load_payload(path: Path, errors: list[str], label: str) -> dict | None:
     loader = load_toml_mapping if path.suffix == '.toml' else load_json_mapping
     try:
         payload = loader(str(path))
@@ -130,10 +128,10 @@ def _load_payload(path: Path, errors: List[str], label: str) -> Optional[dict]:
 
 
 def _validate_loaded_payload(
-    payload: Optional[dict],
+    payload: dict | None,
     schema: dict,
     path: Path,
-    errors: List[str],
+    errors: list[str],
 ) -> None:
     if payload is not None:
         errors.extend(collect_schema_errors(payload, schema, path.as_posix()))
@@ -141,8 +139,8 @@ def _validate_loaded_payload(
 
 def _validate_pack_payloads(
     packs_root: Path,
-    schema: Optional[dict],
-    errors: List[str],
+    schema: dict | None,
+    errors: list[str],
     *,
     label: str,
     toml_name: str,
@@ -173,7 +171,7 @@ def _validate_pack_payloads(
             errors.append(f'{label} mismatch between TOML and JSON: {pack_dir.as_posix()}')
 
 
-def _resolve_pack_sources_paths(root: Path) -> List[Path]:
+def _resolve_pack_sources_paths(root: Path) -> list[Path]:
     raw = os.getenv('DI_EFFECT_PACK_SOURCES_FILE')
     if raw:
         return [Path(raw).expanduser().resolve()]
@@ -181,7 +179,7 @@ def _resolve_pack_sources_paths(root: Path) -> List[Path]:
     return [default_path] if default_path.exists() else []
 
 
-def _validate_pack_sources(root: Path, schema: Optional[dict], errors: List[str]) -> None:
+def _validate_pack_sources(root: Path, schema: dict | None, errors: list[str]) -> None:
     if schema is None:
         return
     for path in _resolve_pack_sources_paths(root):
@@ -193,8 +191,8 @@ def _validate_pack_sources(root: Path, schema: Optional[dict], errors: List[str]
 
 def _validate_json_payload(
     root: Path,
-    schema: Optional[dict],
-    errors: List[str],
+    schema: dict | None,
+    errors: list[str],
     label: str,
     relative_path: str,
 ) -> None:

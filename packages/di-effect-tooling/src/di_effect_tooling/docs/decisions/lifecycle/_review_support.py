@@ -11,7 +11,6 @@ Boundary: pure support only; report execution stays in public lifecycle modules.
 
 from datetime import date
 from pathlib import Path
-from typing import List
 from typing import NamedTuple
 
 from di_effect_stdlib.io.text import read_text
@@ -40,6 +39,10 @@ DECISION_CLOSEOUT_GATES = (
 )
 _RECORD_ID_PARTS = 2
 
+# ============================================================================
+# Definition Support
+# ============================================================================
+
 
 class _DecisionRecordView(NamedTuple):
     """Normalized view over one ADR/DEC primary record."""
@@ -60,9 +63,9 @@ class _DecisionRecordView(NamedTuple):
 # ============================================================================
 
 
-def decision_record_views(root: Path) -> List[_DecisionRecordView]:
+def decision_record_views(root: Path) -> list[_DecisionRecordView]:
     """Return normalized ADR/DEC record views from primary record files."""
-    records: List[_DecisionRecordView] = []
+    records: list[_DecisionRecordView] = []
     for spec in decision_record_families(root):
         for path in DECISION_RECORDS.all_record_paths(root, spec.metadata):
             text = read_text(path, encoding='utf-8')
@@ -105,7 +108,7 @@ def date_from_text(value: str) -> date:
     return date(int(year_text), int(month_text), int(day_text))
 
 
-def positive_int(value: object, *, option: str, default: int, findings: List[str]) -> int:
+def positive_int(value: object, *, option: str, default: int, findings: list[str]) -> int:
     """Parse a positive integer option and append a report finding on invalid input."""
     try:
         parsed = value if isinstance(value, int) else int(str(value).strip())

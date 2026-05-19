@@ -9,13 +9,9 @@ Boundary: Only reads git/worktree state and target metadata; never mutates cache
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
 
 from di_effect_stdlib.io.paths import relative_path
 from di_effect_tooling.repo.paths.strings import normalize_repo_paths
@@ -25,9 +21,9 @@ from di_effect_tooling.repo.runtime.changed_scope.repo_state import RepoStateSco
 # Types and Constants
 # ============================================================================
 
-RepoState = Dict[str, str]
-TargetScope = Tuple[Set[str], Set[str]]
-StaticScope = Tuple[Set[str], Set[str]]
+RepoState = dict[str, str]
+TargetScope = tuple[set[str], set[str]]
+StaticScope = tuple[set[str], set[str]]
 
 # ============================================================================
 # Public API
@@ -38,11 +34,11 @@ def compute_repo_state(
     *,
     root: Path,
     targets: Sequence[Path],
-    package_targets: Sequence[Tuple[Path, Path]],
+    package_targets: Sequence[tuple[Path, Path]],
     cache_input_paths: Sequence[Path],
     script_path: Path,
-    env: Optional[Mapping[str, str]] = None,
-) -> Optional[RepoState]:
+    env: Mapping[str, str] | None = None,
+) -> RepoState | None:
     """Return a cheap repo-state summary for portability-import cache checks."""
     return repo_state_scope(
         root=root,
@@ -57,7 +53,7 @@ def repo_state_scope(
     *,
     root: Path,
     targets: Sequence[Path],
-    package_targets: Sequence[Tuple[Path, Path]],
+    package_targets: Sequence[tuple[Path, Path]],
     cache_input_paths: Sequence[Path],
     script_path: Path,
 ) -> RepoStateScope:
@@ -82,8 +78,8 @@ def repo_state_scope(
 
 
 def _build_target_scope(root: Path, targets: Sequence[Path]) -> TargetScope:
-    target_files: Set[str] = set()
-    target_dirs: Set[str] = set()
+    target_files: set[str] = set()
+    target_dirs: set[str] = set()
     for target in targets:
         rel = relative_path(target, root, resolve=True, fallback_unresolved=True)
         if rel is None:
@@ -100,7 +96,7 @@ def _build_static_scope(
     *,
     root: Path,
     cache_input_paths: Sequence[Path],
-    package_targets: Sequence[Tuple[Path, Path]],
+    package_targets: Sequence[tuple[Path, Path]],
     script_path: Path,
 ) -> StaticScope:
     static_scope = set(normalize_repo_paths(path.as_posix() for path in cache_input_paths))
@@ -110,8 +106,8 @@ def _build_static_scope(
     return static_scope, _package_pyprojects(root, package_targets)
 
 
-def _package_pyprojects(root: Path, package_targets: Sequence[Tuple[Path, Path]]) -> Set[str]:
-    package_pyprojects: Set[str] = set()
+def _package_pyprojects(root: Path, package_targets: Sequence[tuple[Path, Path]]) -> set[str]:
+    package_pyprojects: set[str] = set()
     for _package_src, package_dir in package_targets:
         rel = relative_path(
             package_dir / 'pyproject.toml',

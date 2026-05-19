@@ -9,11 +9,9 @@ Boundary: environment projection only; command construction and execution live i
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import Mapping
-from typing import Optional
 
 from di_effect_tooling.repo.runtime.paths.pythonpath import apply_pythonpath
 
@@ -41,8 +39,8 @@ _MISSING_PATH_ENV_KEYS = (
 
 def build_post_create_command_env(
     worktree_root: Path,
-    env: Optional[Mapping[str, str]],
-) -> Dict[str, str]:
+    env: Mapping[str, str] | None,
+) -> dict[str, str]:
     """Return a target-worktree environment for post-create child commands."""
     command_env = apply_pythonpath(
         env=dict(env) if env is not None else None,
@@ -61,7 +59,7 @@ def build_post_create_command_env(
 # ============================================================================
 
 
-def _drop_missing_path_env(command_env: Dict[str, str], keys: Iterable[str]) -> None:
+def _drop_missing_path_env(command_env: dict[str, str], keys: Iterable[str]) -> None:
     """Drop path-valued environment entries that point at missing local files."""
     for key in keys:
         name = str(key)

@@ -4,10 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Tuple
+from collections.abc import Mapping
 
 from di_effect_data.io.connectors.registration.cache.redis.register import (
     register_redis_snapshot_io,
@@ -36,7 +33,7 @@ class _FakeRedis:
 
     def scan(
         self, cursor: int = 0, match: object = None, count: int = 1000
-    ) -> Tuple[int, List[object]]:
+    ) -> tuple[int, list[object]]:
         """Return fake Redis keys, optionally filtered by the requested prefix pattern."""
         _ = (cursor, count)
         keys = list(self._store.keys())
@@ -72,7 +69,7 @@ class _FakeRedis:
         return self._store[key]['value']
 
 
-def _build_store() -> Dict[object, Mapping[str, object]]:
+def _build_store() -> dict[object, Mapping[str, object]]:
     """Build store."""
     return {
         b'positions:600000.SH': {'type': b'string', 'value': b'long'},

@@ -10,9 +10,6 @@ Boundary: repository doc path inspection and report rendering only; no CLI emiss
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Set
-from typing import Tuple
 
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_tooling.cli.reporting.presentation import render_report_payload
@@ -25,8 +22,8 @@ from di_effect_tooling.docs.docos.registry.documents import resolve_registry_doc
 # ============================================================================
 
 DEFAULT_REGISTRY = 'docs/_meta/registry.toml'
-DEFAULT_ZONES: Tuple[str, ...] = ('docs',)
-EXEMPT_PREFIXES: Tuple[str, ...] = (
+DEFAULT_ZONES: tuple[str, ...] = ('docs',)
+EXEMPT_PREFIXES: tuple[str, ...] = (
     'docs/_build/',
     'docs/_generated/',
     'docs/_static/',
@@ -34,7 +31,7 @@ EXEMPT_PREFIXES: Tuple[str, ...] = (
     'docs/api/',
     'docs/portal/',
 )
-EXEMPT_NAMES: Tuple[str, ...] = (
+EXEMPT_NAMES: tuple[str, ...] = (
     'index.rst',
     'conf.py',
 )
@@ -44,13 +41,13 @@ EXEMPT_NAMES: Tuple[str, ...] = (
 # ============================================================================
 
 
-def load_registry_paths(registry_path: Path) -> Set[str]:
+def load_registry_paths(registry_path: Path) -> set[str]:
     """Load registered document paths from the registry TOML."""
     if not registry_path.is_file():
         return set()
     data = load_toml_mapping(registry_path, encoding='utf-8')
     docs_root = resolve_registry_docs_root(registry_path)
-    paths: Set[str] = set()
+    paths: set[str] = set()
     for entry in iter_registry_documents(data):
         path_text = entry.get('path', '')
         if path_text:
@@ -59,13 +56,13 @@ def load_registry_paths(registry_path: Path) -> Set[str]:
 
 
 def find_orphans(
-    zones: Tuple[str, ...],
-    registered: Set[str],
-    exempt_prefixes: Tuple[str, ...] = EXEMPT_PREFIXES,
-    exempt_names: Tuple[str, ...] = EXEMPT_NAMES,
-) -> List[str]:
+    zones: tuple[str, ...],
+    registered: set[str],
+    exempt_prefixes: tuple[str, ...] = EXEMPT_PREFIXES,
+    exempt_names: tuple[str, ...] = EXEMPT_NAMES,
+) -> list[str]:
     """Return markdown file paths that are not in ``registered``."""
-    orphans: List[str] = []
+    orphans: list[str] = []
     for zone in zones:
         zone_path = Path(zone)
         if not zone_path.is_dir():
@@ -83,9 +80,9 @@ def find_orphans(
 
 def render_orphan_report(
     *,
-    zones: Tuple[str, ...],
-    registered: Set[str],
-    orphans: List[str],
+    zones: tuple[str, ...],
+    registered: set[str],
+    orphans: list[str],
 ) -> str:
     """Render one structured orphan-document failure report."""
     return render_report_payload(
@@ -100,10 +97,10 @@ def render_orphan_report(
 
 def orphan_report_sections(
     *,
-    zones: Tuple[str, ...],
-    registered: Set[str],
-    orphans: List[str],
-) -> List[dict]:
+    zones: tuple[str, ...],
+    registered: set[str],
+    orphans: list[str],
+) -> list[dict]:
     """Return structured orphan-document failure-report sections."""
     bullets = list(orphans[:50])
     hidden = len(orphans) - len(bullets)

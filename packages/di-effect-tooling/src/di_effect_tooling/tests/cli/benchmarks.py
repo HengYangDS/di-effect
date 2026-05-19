@@ -5,8 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
 from typing import cast
 
 import di_effect_tooling.tests.benchmarks as benchmarks
@@ -34,8 +32,8 @@ app = typer.Typer(
     context_settings={'allow_extra_args': True, 'ignore_unknown_options': True},
 )
 
-PYTEST_ARGS_OPTION: Optional[List[str]] = cast(
-    Optional[List[str]],
+PYTEST_ARGS_OPTION: list[str] | None = cast(
+    list[str] | None,
     test_run_args.PYTEST_ARGS.option(test_run_args.test_run_defaults()),
 )
 
@@ -62,12 +60,12 @@ PRINT_ONLY_OPTION = typer.Option(
 @app.command()
 def run(
     ctx: typer.Context,
-    output: Optional[Path] = OUTPUT_OPTION,
-    pytest_args: Optional[List[str]] = PYTEST_ARGS_OPTION,
+    output: Path | None = OUTPUT_OPTION,
+    pytest_args: list[str] | None = PYTEST_ARGS_OPTION,
     benchmark_only: bool = BENCHMARK_ONLY_OPTION,
     print_only: bool = PRINT_ONLY_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""

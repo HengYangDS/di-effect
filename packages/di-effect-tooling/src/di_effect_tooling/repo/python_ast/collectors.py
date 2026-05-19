@@ -10,17 +10,13 @@ Boundary: Orchestration only; rule predicates, issue labels, and policy stay loc
 # ============================================================================
 
 import ast
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Iterator
 from functools import partial
 from pathlib import Path
-from typing import Callable
-from typing import Iterable
-from typing import Iterator
-from typing import List
 from typing import Optional
-from typing import Set
-from typing import Tuple
-
-from typing_extensions import Protocol
+from typing import Protocol
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.python_ast.files import ParsedPythonModule
@@ -44,8 +40,8 @@ class BoundaryCallMatcher(Protocol):
         self,
         node: ast.AST,
         *,
-        module_aliases: Set[str],
-        function_aliases: Set[str],
+        module_aliases: set[str],
+        function_aliases: set[str],
     ) -> bool:
         """Return whether one call node resolves to the governed parser target."""
         ...
@@ -54,7 +50,7 @@ class BoundaryCallMatcher(Protocol):
 class BoundarySourceMatcher(Protocol):
     """Protocol for one boundary source matcher."""
 
-    def __call__(self, node: ast.AST, *, tainted_names: Set[str]) -> bool:
+    def __call__(self, node: ast.AST, *, tainted_names: set[str]) -> bool:
         """Return whether one call node resolves to the governed parser target."""
         ...
 
@@ -65,13 +61,13 @@ class BoundarySourceMatcher(Protocol):
 
 
 def bind_governed_issue_collector(
-    collector: Callable[..., List[str]],
+    collector: Callable[..., list[str]],
     *,
     rel_roots: Iterable[Path],
     include_extensionless_roots: Iterable[Path] = (),
     allowed_paths: Iterable[Path] = (),
     **bound_kwargs: object,
-) -> Callable[..., List[str]]:
+) -> Callable[..., list[str]]:
     """Return one root-only collector with governed-path scan arguments prebound."""
     return partial(
         collector,
@@ -88,7 +84,7 @@ def iter_governed_python_paths(
     *,
     include_extensionless_roots: Iterable[Path] = (),
     allowed_paths: Iterable[Path] = (),
-    module_cache: Optional[ParsedPythonModuleCache] = None,
+    module_cache: ParsedPythonModuleCache | None = None,
 ) -> Iterator[Path]:
     """Yield governed Python target files after allowlist filtering."""
     allowed_rel_paths = set(allowed_paths)
@@ -120,12 +116,12 @@ def collect_governed_python_issues(
     collector: '_ParsedPythonCollector',
     include_extensionless_roots: Iterable[Path] = (),
     allowed_paths: Iterable[Path] = (),
-    module_cache: Optional[ParsedPythonModuleCache] = None,
+    module_cache: ParsedPythonModuleCache | None = None,
     module_filter: Optional['_ParsedPythonFilter'] = None,
     source_filter: Optional['_SourceFilter'] = None,
     source_contains_any: Iterable[str] = (),
     source_contains_all: Iterable[str] = (),
-) -> List[str]:
+) -> list[str]:
     """Collect issues from governed parsed Python modules."""
 
     def _collect_one(module: ParsedPythonModule) -> Iterable[str]:
@@ -160,12 +156,12 @@ def collect_visitor_issues(
     visitor_builder: '_VisitorBuilder',
     include_extensionless_roots: Iterable[Path] = (),
     allowed_paths: Iterable[Path] = (),
-    module_cache: Optional[ParsedPythonModuleCache] = None,
+    module_cache: ParsedPythonModuleCache | None = None,
     module_filter: Optional['_ParsedPythonFilter'] = None,
     source_filter: Optional['_SourceFilter'] = None,
     source_contains_any: Iterable[str] = (),
     source_contains_all: Iterable[str] = (),
-) -> List[str]:
+) -> list[str]:
     """Collect issues by building one AST visitor per parsed module."""
 
     def _collect_one(module: ParsedPythonModule) -> Iterable[str]:
@@ -194,12 +190,12 @@ def collect_pattern_rule_issues(
     rule_builder: '_PatternRuleBuilder',
     include_extensionless_roots: Iterable[Path] = (),
     allowed_paths: Iterable[Path] = (),
-    module_cache: Optional[ParsedPythonModuleCache] = None,
+    module_cache: ParsedPythonModuleCache | None = None,
     module_filter: Optional['_ParsedPythonFilter'] = None,
     source_filter: Optional['_SourceFilter'] = None,
     source_contains_any: Iterable[str] = (),
     source_contains_all: Iterable[str] = (),
-) -> List[str]:
+) -> list[str]:
     """Collect issues by building one ordered pattern-rule sequence per parsed module."""
 
     def _collect_one(module: ParsedPythonModule) -> Iterable[str]:
@@ -234,12 +230,12 @@ def collect_boundary_parse_issues(  # noqa: PLR0913
     source_matcher: BoundarySourceMatcher,
     include_extensionless_roots: Iterable[Path] = (),
     allowed_paths: Iterable[Path] = (),
-    module_cache: Optional[ParsedPythonModuleCache] = None,
+    module_cache: ParsedPythonModuleCache | None = None,
     module_filter: Optional['_ParsedPythonFilter'] = None,
     source_filter: Optional['_SourceFilter'] = None,
     source_contains_any: Iterable[str] = (),
     source_contains_all: Iterable[str] = (),
-) -> List[str]:
+) -> list[str]:
     """Collect boundary parsing drift issues for one parser family."""
 
     def _build_visitor(module: ParsedPythonModule) -> '_IssueVisitor':
@@ -274,10 +270,10 @@ def collect_boundary_parse_issues(  # noqa: PLR0913
 def _iter_source_filtered_python_paths(
     paths: Iterable[Path],
     *,
-    module_cache: Optional[ParsedPythonModuleCache],
+    module_cache: ParsedPythonModuleCache | None,
     source_filter: Optional['_SourceFilter'],
-    source_contains_any: Tuple[str, ...] = (),
-    source_contains_all: Tuple[str, ...] = (),
+    source_contains_any: tuple[str, ...] = (),
+    source_contains_all: tuple[str, ...] = (),
 ) -> Iterator[Path]:
     if source_filter is None and not source_contains_any and not source_contains_all:
         yield from paths
@@ -306,11 +302,11 @@ def _iter_source_filtered_python_paths(
             yield path
 
 
-def _source_has_any(source: str, tokens: Tuple[str, ...]) -> bool:
+def _source_has_any(source: str, tokens: tuple[str, ...]) -> bool:
     return any(token in source for token in tokens)
 
 
-def _source_has_all(source: str, tokens: Tuple[str, ...]) -> bool:
+def _source_has_all(source: str, tokens: tuple[str, ...]) -> bool:
     return all(token in source for token in tokens)
 
 
@@ -327,15 +323,15 @@ class _SourceFilter(Protocol):
 
 
 class _ModuleAliasResolver(Protocol):
-    def __call__(self, tree: ast.AST) -> Set[str]: ...
+    def __call__(self, tree: ast.AST) -> set[str]: ...
 
 
 class _FunctionAliasResolver(Protocol):
-    def __call__(self, tree: ast.AST) -> Set[str]: ...
+    def __call__(self, tree: ast.AST) -> set[str]: ...
 
 
 class _IssueVisitor(Protocol):
-    issues: List[str]
+    issues: list[str]
 
     def visit(self, node: ast.AST) -> None: ...
 
@@ -348,13 +344,13 @@ class _PatternRuleBuilder(Protocol):
     def __call__(self, module: ParsedPythonModule) -> Iterable[PatternIssueRule]: ...
 
 
-class _BoundaryParseVisitor(SingleScopeLoopAssignmentTrackingVisitor[Set[str]]):
+class _BoundaryParseVisitor(SingleScopeLoopAssignmentTrackingVisitor[set[str]]):
     def __init__(
         self,
         *,
         rel_path: str,
-        module_aliases: Set[str],
-        function_aliases: Set[str],
+        module_aliases: set[str],
+        function_aliases: set[str],
         issue_label: str,
         call_matcher: BoundaryCallMatcher,
         source_matcher: BoundarySourceMatcher,

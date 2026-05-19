@@ -12,9 +12,6 @@ Boundary: The Chronicle stream is the cross-agent bus; core hooks are best-effor
 import os
 import uuid
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
 from typing import cast
 
 from di_effect_cli.control_plane.core.time import now_ts
@@ -60,7 +57,7 @@ _CONTROL_PLANE_EVENT_APPENDED = 'control_plane.event.appended'
 # ============================================================================
 
 
-def append_event(event: Dict, *, paths: Optional[object] = None) -> None:
+def append_event(event: dict, *, paths: object | None = None) -> None:
     """Append one event to the canonical control-plane chronicle."""
     runtime_paths = _resolve_runtime_paths(paths)
     root = _path_attr(runtime_paths, 'root')
@@ -81,11 +78,11 @@ def append_event(event: Dict, *, paths: Optional[object] = None) -> None:
     _emit_event_appended(normalized, paths=runtime_paths)
 
 
-def load_events(*, paths: object = None) -> List[Dict]:
+def load_events(*, paths: object = None) -> list[dict]:
     """Load normalized control-plane events from the canonical chronicle."""
     runtime_paths = _resolve_runtime_paths(paths)
     chronicle_file = _path_attr(runtime_paths, 'chronicle_file')
-    events: List[Dict] = []
+    events: list[dict] = []
     for loaded in load_transition_chronicle_rows(chronicle_file):
         normalized = normalize_transition_chronicle_event(loaded)
         if normalized is None:
@@ -95,8 +92,8 @@ def load_events(*, paths: object = None) -> List[Dict]:
 
 
 def control_plane_event_stream_descriptor(
-    latest_event: Optional[Dict[str, object]] = None,
-) -> Dict[str, object]:
+    latest_event: dict[str, object] | None = None,
+) -> dict[str, object]:
     """Return the machine contract for the durable cross-agent event stream."""
     return _CONTROL_PLANE_EVENT_STREAM_DESCRIPTOR.to_dict(latest_event=latest_event)
 
@@ -106,7 +103,7 @@ def control_plane_event_stream_descriptor(
 # ============================================================================
 
 
-def _emit_event_appended(event: Dict[str, object], *, paths: object) -> None:
+def _emit_event_appended(event: dict[str, object], *, paths: object) -> None:
     """Emit one local hook notification after the durable Chronicle append succeeds."""
     hooks = get_global_hooks()
     if not hooks.has_listeners():
@@ -141,7 +138,7 @@ def _emit_event_appended(event: Dict[str, object], *, paths: object) -> None:
         )
 
 
-def _normalize_event(event: Dict) -> Dict:
+def _normalize_event(event: dict) -> dict:
     normalized = dict(event)
     timestamp = str(normalized.get('ts') or now_ts())
     normalized['ts'] = timestamp
@@ -176,7 +173,7 @@ def _normalize_event(event: Dict) -> Dict:
     return normalized
 
 
-def _build_payload(event: Dict) -> Dict:
+def _build_payload(event: dict) -> dict:
     envelope_keys = {
         'event_id',
         'ts',
@@ -189,7 +186,7 @@ def _build_payload(event: Dict) -> Dict:
     return {key: value for key, value in event.items() if key not in envelope_keys}
 
 
-def _resolve_trace_id(event: Dict, timestamp: str) -> str:
+def _resolve_trace_id(event: dict, timestamp: str) -> str:
     event_trace = str(event.get('trace_id') or '').strip()
     if event_trace:
         return event_trace
@@ -200,7 +197,7 @@ def _resolve_trace_id(event: Dict, timestamp: str) -> str:
     return f'agentic-{compact}'
 
 
-def _resolve_runtime_paths(paths: Optional[object]) -> RuntimeNamespace:
+def _resolve_runtime_paths(paths: object | None) -> RuntimeNamespace:
     """Return runtime paths with dynamic path payloads narrowed at the storage boundary."""
     if paths is None:
         return get_paths()
@@ -212,11 +209,11 @@ def _path_attr(paths: RuntimeNamespace, name: str) -> Path:
     return cast(Path, getattr(paths, name))
 
 
-def _mapping_payload(value: object) -> Dict[str, object]:
+def _mapping_payload(value: object) -> dict[str, object]:
     """Return one event payload mapping when the source value is mapping-shaped."""
     if not isinstance(value, dict):
         return {}
-    return cast(Dict[str, object], value).copy()
+    return cast(dict[str, object], value).copy()
 
 
 def _ensure_event_layout(runtime_paths: RuntimeNamespace) -> None:

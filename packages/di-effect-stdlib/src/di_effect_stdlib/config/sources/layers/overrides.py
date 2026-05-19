@@ -10,9 +10,6 @@ Boundary: No registry state.
 # ============================================================================
 
 from typing import Any
-from typing import Dict
-from typing import Optional
-from typing import Type
 
 from di_effect_stdlib.config.sources.contracts.candidates import ConfigCandidate
 
@@ -27,9 +24,9 @@ class OverrideSource:
     def get(
         self,
         name: str,
-        _owner: Type[Any],
-        overrides: Dict[str, Any],
-    ) -> Optional[ConfigCandidate]:
+        _owner: type[Any],
+        overrides: dict[str, Any],
+    ) -> ConfigCandidate | None:
         """Resolve a config candidate from overrides."""
         if name in overrides:
             return ConfigCandidate(overrides[name], 'overrides')

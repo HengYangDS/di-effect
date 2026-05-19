@@ -9,11 +9,9 @@ Boundary: Pooled client helpers and DI wiring live in sibling modules.
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Iterator
 from contextlib import contextmanager
-from typing import Callable
-from typing import Iterator
-from typing import Optional
-from typing import Union
 
 from di_effect_adapters.database.dolphindb.config.connection.endpoint import DdbEndpoint
 from di_effect_adapters.database.dolphindb.config.connection.profile import DdbConnectionConfig
@@ -32,12 +30,12 @@ class DolphinDbSessionReusePool:
 
     def __init__(
         self,
-        config: Union[DdbSessionReuseConfig, DdbConnectionConfig, DdbEndpoint, str],
-        user: Optional[str] = None,
-        password: Optional[str] = None,
+        config: DdbSessionReuseConfig | DdbConnectionConfig | DdbEndpoint | str,
+        user: str | None = None,
+        password: str | None = None,
         *,
-        session_factory: Optional[Callable[[], object]] = None,
-        module: Optional[object] = None,
+        session_factory: Callable[[], object] | None = None,
+        module: object | None = None,
     ) -> None:
         """Initialize one self-managed DolphinDB session-reuse pool."""
         self._config = resolve_ddb_session_reuse_config(config, user=user, password=password)
@@ -68,7 +66,7 @@ class DolphinDbSessionReusePool:
             module=self._module,
         )
 
-    def acquire(self, *, timeout: Optional[float] = None) -> object:
+    def acquire(self, *, timeout: float | None = None) -> object:
         """Acquire a DolphinDB session from the pool."""
         return self._pool.acquire(timeout=timeout)
 
@@ -81,7 +79,7 @@ class DolphinDbSessionReusePool:
         self._pool.close()
 
     @contextmanager
-    def session_scope(self, *, timeout: Optional[float] = None) -> Iterator[object]:
+    def session_scope(self, *, timeout: float | None = None) -> Iterator[object]:
         """Yield a DolphinDB session from the pool."""
         session = self._pool.acquire(timeout=timeout)
         try:

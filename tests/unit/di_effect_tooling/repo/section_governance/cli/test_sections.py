@@ -5,12 +5,10 @@
 # ============================================================================
 
 import warnings
+from datetime import UTC
 from datetime import datetime
-from datetime import timezone
 from pathlib import Path
 from typing import NoReturn
-from typing import Optional
-from typing import Tuple
 
 import pytest
 from click.testing import CliRunner
@@ -54,13 +52,13 @@ def _rules() -> RuleSet:
 def _profile(
     *,
     name: str = 'test',
-    patterns: Tuple[str, ...] = (),
-    files: Tuple[str, ...] = (),
-    exclude_files: Tuple[str, ...] = (),
-    exclude_patterns: Tuple[str, ...] = (),
+    patterns: tuple[str, ...] = (),
+    files: tuple[str, ...] = (),
+    exclude_files: tuple[str, ...] = (),
+    exclude_patterns: tuple[str, ...] = (),
     route_exclusive: bool = False,
-    divider_char: Optional[str] = None,
-    divider_length: Optional[int] = None,
+    divider_char: str | None = None,
+    divider_length: int | None = None,
     min_section_blocks: int = 0,
 ) -> Profile:
     return Profile(
@@ -85,9 +83,9 @@ def _fallback_profile() -> Profile:
 
 def _policy(
     *,
-    profiles: Tuple[Profile, ...] = (),
-    markdown_suffixes: Tuple[str, ...] = ('.md',),
-    trend_baseline_path: Optional[str] = None,
+    profiles: tuple[Profile, ...] = (),
+    markdown_suffixes: tuple[str, ...] = ('.md',),
+    trend_baseline_path: str | None = None,
 ) -> Policy:
     return Policy(
         include_globs=('*', '**/*'),
@@ -566,7 +564,7 @@ def test_apply_exceptions_suppresses_matching_rule() -> None:
         path='demo.py',
         owner='owner',
         reason='reason',
-        expires_on=datetime.now(timezone.utc).date(),  # noqa: DTZ005
+        expires_on=datetime.now(UTC).date(),  # noqa: DTZ005
         profiles=('python',),
         rules=('trailing_whitespace',),
     )

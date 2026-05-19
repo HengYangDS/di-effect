@@ -10,11 +10,9 @@ Boundary: command execution plus scoped target normalization only.
 # ============================================================================
 
 import sys
+from collections.abc import Iterable
 from functools import partial
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Optional
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -67,11 +65,11 @@ TARGETS_FILE_OPTION = typer.Option(
 def run_command(
     ctx: typer.Context,
     mode: str = MODE_ARGUMENT,
-    paths: Optional[List[Path]] = PATHS_ARGUMENT,
+    paths: list[Path] | None = PATHS_ARGUMENT,
     check: bool = CHECK_OPTION,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
@@ -118,7 +116,7 @@ def run(args: object) -> int:
 # ============================================================================
 
 
-def _normalize_mode(raw: object) -> Optional[str]:
+def _normalize_mode(raw: object) -> str | None:
     if not isinstance(raw, str):
         return None
     token = raw.strip().lower()
@@ -129,7 +127,7 @@ def _label_for_mode(mode: str) -> str:
     return f'Running ruff {mode}'
 
 
-def _build_command(mode: str, paths: Iterable[object], *, check: bool) -> List[str]:
+def _build_command(mode: str, paths: Iterable[object], *, check: bool) -> list[str]:
     command = [sys.executable, '-m', 'ruff', mode]
     if mode == 'format' and check:
         command.append('--check')
@@ -137,8 +135,8 @@ def _build_command(mode: str, paths: Iterable[object], *, check: bool) -> List[s
     return command
 
 
-def _path_tokens(paths: Iterable[object]) -> List[str]:
-    tokens: List[str] = []
+def _path_tokens(paths: Iterable[object]) -> list[str]:
+    tokens: list[str] = []
     for raw in paths:
         if isinstance(raw, Path):
             tokens.append(raw.as_posix())

@@ -9,9 +9,6 @@ Boundary: Falls back to core safe encoding when no hooks apply.
 # Imports
 # ============================================================================
 
-from typing import Optional
-from typing import Set
-
 from di_effect_core.constants import DEFAULT_MAX_COLLECTION_SIZE
 from di_effect_core.hooks.core import get_global_hooks
 from di_effect_core.serde.core import SAFE_ENCODE_EXCEPTIONS
@@ -25,7 +22,7 @@ from di_effect_core.serde.core import safe_encode
 
 def safe_encode_with_hooks(
     obj: object,
-    _seen: Optional[Set[int]] = None,
+    _seen: set[int] | None = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
 ) -> object:
     """Encode objects using hook overrides before safe encoding."""

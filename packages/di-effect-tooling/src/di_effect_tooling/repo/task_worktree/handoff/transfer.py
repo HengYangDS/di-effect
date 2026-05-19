@@ -11,7 +11,6 @@ Boundary: transfer and cleanup only; branch resolution and orchestration stay in
 
 import shutil
 from pathlib import Path
-from typing import List
 
 from di_effect_tooling.git.commands.refs import git_is_dirty
 from di_effect_tooling.process.commands.execution.run import run_command
@@ -134,7 +133,7 @@ def _git_apply_allow_empty_unsupported(result: object) -> bool:
     return 'unknown option' in stderr and 'allow-empty' in stderr
 
 
-def _run_git(root: Path, args: List[str], *, label: str) -> None:
+def _run_git(root: Path, args: list[str], *, label: str) -> None:
     result = run_command(
         ['git', *args],
         cwd=root,

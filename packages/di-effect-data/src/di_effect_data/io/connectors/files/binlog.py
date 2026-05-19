@@ -9,10 +9,8 @@ Boundary: No ingest orchestration or storage management.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Mapping
 
 from di_effect_core.normalize.numbers import normalize_int
 from di_effect_core.normalize.strings import normalize_non_empty_str
@@ -31,7 +29,7 @@ from di_effect_data.io.connectors.semantics import SOURCE_PK_KEY
 # ============================================================================
 
 
-def read_binlog_source(metadata: Mapping[str, object]) -> List[Dict[str, object]]:
+def read_binlog_source(metadata: Mapping[str, object]) -> list[dict[str, object]]:
     """Read binlog JSONL rows and normalize to CDC events."""
     path = Path(require_path(metadata, SOURCE_PATH_KEY))
     fmt = normalize_non_empty_str(

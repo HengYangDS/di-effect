@@ -10,7 +10,6 @@ Boundary: schema-shape validation only; policy file loading and resource IO stay
 # ============================================================================
 
 from typing import NoReturn
-from typing import Tuple
 
 # ============================================================================
 # Types and Constants
@@ -33,9 +32,9 @@ def validate_like_template(
     value: object,
     template: object,
     *,
-    path_parts: Tuple[str, ...],
+    path_parts: tuple[str, ...],
     source: str,
-    open_list_paths: Tuple[Tuple[str, ...], ...] = (),
+    open_list_paths: tuple[tuple[str, ...], ...] = (),
 ) -> None:
     """Validate payload value shape and types against one template value."""
     if isinstance(template, bool):
@@ -85,7 +84,7 @@ def merge_override_into_base(
     base: dict,
     override: dict,
     *,
-    path_parts: Tuple[str, ...],
+    path_parts: tuple[str, ...],
     source: str,
 ) -> None:
     """Merge an override payload into base payload with strict key checks."""
@@ -120,7 +119,7 @@ def _type_name(value: object) -> str:
     return type(value).__name__
 
 
-def _dot_path(path_parts: Tuple[str, ...]) -> str:
+def _dot_path(path_parts: tuple[str, ...]) -> str:
     return '.'.join(path_parts) if path_parts else '<root>'
 
 
@@ -128,9 +127,9 @@ def _validate_list_item_against_templates(
     item: object,
     templates: list,
     *,
-    path_parts: Tuple[str, ...],
+    path_parts: tuple[str, ...],
     source: str,
-    open_list_paths: Tuple[Tuple[str, ...], ...],
+    open_list_paths: tuple[tuple[str, ...], ...],
 ) -> None:
     list_path = path_parts[:-1] if path_parts else path_parts
     if list_path in open_list_paths:
@@ -176,7 +175,7 @@ def _raise_type_mismatch(
     expected: str,
     value: object,
     *,
-    path_parts: Tuple[str, ...],
+    path_parts: tuple[str, ...],
     source: str,
 ) -> NoReturn:
     raise TypeError(
@@ -188,7 +187,7 @@ def _raise_type_mismatch(
 def _validate_bool_like_template(
     value: object,
     *,
-    path_parts: Tuple[str, ...],
+    path_parts: tuple[str, ...],
     source: str,
 ) -> None:
     if isinstance(value, bool):
@@ -199,7 +198,7 @@ def _validate_bool_like_template(
 def _validate_int_like_template(
     value: object,
     *,
-    path_parts: Tuple[str, ...],
+    path_parts: tuple[str, ...],
     source: str,
 ) -> None:
     if isinstance(value, int) and not isinstance(value, bool):
@@ -210,7 +209,7 @@ def _validate_int_like_template(
 def _validate_float_like_template(
     value: object,
     *,
-    path_parts: Tuple[str, ...],
+    path_parts: tuple[str, ...],
     source: str,
 ) -> None:
     if isinstance(value, (int, float)) and not isinstance(value, bool):
@@ -221,7 +220,7 @@ def _validate_float_like_template(
 def _validate_str_like_template(
     value: object,
     *,
-    path_parts: Tuple[str, ...],
+    path_parts: tuple[str, ...],
     source: str,
 ) -> None:
     if isinstance(value, str):
@@ -233,9 +232,9 @@ def _validate_list_like_template(
     value: object,
     template: list,
     *,
-    path_parts: Tuple[str, ...],
+    path_parts: tuple[str, ...],
     source: str,
-    open_list_paths: Tuple[Tuple[str, ...], ...],
+    open_list_paths: tuple[tuple[str, ...], ...],
 ) -> None:
     if not isinstance(value, list):
         _raise_type_mismatch('list', value, path_parts=path_parts, source=source)
@@ -255,9 +254,9 @@ def _validate_mapping_like_template(
     value: object,
     template: dict,
     *,
-    path_parts: Tuple[str, ...],
+    path_parts: tuple[str, ...],
     source: str,
-    open_list_paths: Tuple[Tuple[str, ...], ...],
+    open_list_paths: tuple[tuple[str, ...], ...],
 ) -> None:
     if not isinstance(value, dict):
         _raise_type_mismatch('table', value, path_parts=path_parts, source=source)
@@ -283,9 +282,9 @@ def _validate_open_map_like_template(
     value: dict,
     template: dict,
     *,
-    path_parts: Tuple[str, ...],
+    path_parts: tuple[str, ...],
     source: str,
-    open_list_paths: Tuple[Tuple[str, ...], ...],
+    open_list_paths: tuple[tuple[str, ...], ...],
 ) -> None:
     if not template:
         return
@@ -307,9 +306,9 @@ def _matches_template_candidates(
     value: object,
     templates: list,
     *,
-    path_parts: Tuple[str, ...],
+    path_parts: tuple[str, ...],
     source: str,
-    open_list_paths: Tuple[Tuple[str, ...], ...],
+    open_list_paths: tuple[tuple[str, ...], ...],
 ) -> bool:
     for candidate in templates:
         try:
@@ -330,9 +329,9 @@ def _validate_closed_map_like_template(
     value: dict,
     template: dict,
     *,
-    path_parts: Tuple[str, ...],
+    path_parts: tuple[str, ...],
     source: str,
-    open_list_paths: Tuple[Tuple[str, ...], ...],
+    open_list_paths: tuple[tuple[str, ...], ...],
 ) -> None:
     missing_keys = [key for key in template if key not in value]
     if missing_keys:
@@ -359,7 +358,7 @@ def _validate_closed_map_like_template(
 def _validate_none_like_template(
     value: object,
     *,
-    path_parts: Tuple[str, ...],
+    path_parts: tuple[str, ...],
     source: str,
 ) -> None:
     if value is None:
@@ -374,7 +373,7 @@ def _validate_runtime_type_match(
     value: object,
     template: object,
     *,
-    path_parts: Tuple[str, ...],
+    path_parts: tuple[str, ...],
     source: str,
 ) -> None:
     if isinstance(value, type(template)):

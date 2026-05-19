@@ -9,9 +9,6 @@ Boundary: Presentation only; no command execution or cache persistence.
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Tuple
-
 from di_effect_tooling.cli.reporting.checks.report import emit_check_success
 from di_effect_tooling.cli.reporting.checks.report import emit_structured_check_report
 from di_effect_tooling.cli.reporting.output import emit_passthrough
@@ -24,7 +21,7 @@ from di_effect_tooling.repo.runtime.checks.cli.smoke.execution import Failure
 # ============================================================================
 
 
-def emit_logs(verbose: bool, logs: List[str]) -> None:
+def emit_logs(verbose: bool, logs: list[str]) -> None:
     """Emit verbose logs when enabled."""
     if not verbose:
         return
@@ -32,7 +29,7 @@ def emit_logs(verbose: bool, logs: List[str]) -> None:
         emit_passthrough(message)
 
 
-def emit_results(failures: List[Failure], timings: List[dict]) -> int:
+def emit_results(failures: list[Failure], timings: list[dict]) -> int:
     """Emit CLI smoke results and return the process status."""
     if failures:
         emit_structured_check_report(
@@ -46,12 +43,12 @@ def emit_results(failures: List[Failure], timings: List[dict]) -> int:
     return 0
 
 
-def render_failure_report(failures: List[Failure], timings: List[dict]) -> str:
+def render_failure_report(failures: list[Failure], timings: list[dict]) -> str:
     """Render one structured CLI smoke failure report."""
     return render_report_payload('CLI smoke', failure_report_sections(failures, timings))
 
 
-def failure_report_sections(failures: List[Failure], timings: List[dict]) -> List[dict]:
+def failure_report_sections(failures: list[Failure], timings: list[dict]) -> list[dict]:
     """Build structured CLI smoke failure-report sections."""
     entry_count, total_elapsed, avg_elapsed, cached_entries = _timing_stats(timings)
     workers = _worker_count(timings)
@@ -87,7 +84,7 @@ def failure_report_sections(failures: List[Failure], timings: List[dict]) -> Lis
 # ============================================================================
 
 
-def _success_detail(timings: List[dict]) -> str:
+def _success_detail(timings: list[dict]) -> str:
     entry_count, total_elapsed, avg_elapsed, cached_entries = _timing_stats(timings)
     detail = (
         f'checked {entry_count} CLI entry point(s); '
@@ -98,7 +95,7 @@ def _success_detail(timings: List[dict]) -> str:
     return detail + ')'
 
 
-def _timing_stats(timings: List[dict]) -> Tuple[int, float, float, int]:
+def _timing_stats(timings: list[dict]) -> tuple[int, float, float, int]:
     entry_count = len(timings)
     total_elapsed = sum(
         sum(call['seconds'] for call in entry.get('calls', ())) for entry in timings
@@ -108,7 +105,7 @@ def _timing_stats(timings: List[dict]) -> Tuple[int, float, float, int]:
     return entry_count, total_elapsed, avg_elapsed, cached_entries
 
 
-def _worker_count(timings: List[dict]) -> int:
+def _worker_count(timings: list[dict]) -> int:
     for entry in timings:
         raw = entry.get('workers')
         if raw is None:
@@ -120,7 +117,7 @@ def _worker_count(timings: List[dict]) -> int:
     return 1
 
 
-def _failure_bullets(failures: List[Failure]) -> List[str]:
+def _failure_bullets(failures: list[Failure]) -> list[str]:
     bullets = []
     for command, flag, message in failures:
         lines = [f'{command} {flag}']
@@ -130,7 +127,7 @@ def _failure_bullets(failures: List[Failure]) -> List[str]:
     return bullets
 
 
-def _timing_bullets(timings: List[dict], *, top_n: int = 10) -> List[str]:
+def _timing_bullets(timings: list[dict], *, top_n: int = 10) -> list[str]:
     ranked = sorted(
         ((sum(call['seconds'] for call in entry.get('calls', ())), entry) for entry in timings),
         key=lambda item: item[0],

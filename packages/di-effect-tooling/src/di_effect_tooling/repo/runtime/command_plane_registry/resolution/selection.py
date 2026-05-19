@@ -11,10 +11,8 @@ Boundary: pure normalization and selection only; changed-scope execution stays i
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Sequence
-from typing import Tuple
 
 from .lookup import resolve_command_plane_changed_scope_guidance_for_tool
 from .lookup import validate_command_plane_changed_scope_sources
@@ -76,7 +74,7 @@ def build_command_plane_changed_scope_source_states(
     working_tree_scope: object = False,
     diff: bool = False,
     frontloaded_scope: bool = False,
-) -> Dict[str, bool]:
+) -> dict[str, bool]:
     """Return canonical changed-scope source states for one tool contract."""
     guidance = resolve_command_plane_changed_scope_guidance_for_tool(tool_id)
     if guidance is None:
@@ -116,7 +114,7 @@ def build_command_plane_changed_scope_source_states_from_args(
     *,
     diff: bool = False,
     frontloaded_scope: bool = False,
-) -> Dict[str, bool]:
+) -> dict[str, bool]:
     """Return canonical changed-scope source states for one args namespace."""
     removed_sources = _removed_manifest_sources(args)
     if removed_sources:
@@ -138,7 +136,7 @@ def build_command_plane_changed_scope_source_states_from_args(
 def select_command_plane_changed_scope_source(
     tool_id: str,
     *,
-    source_states: Dict[str, bool],
+    source_states: dict[str, bool],
     require_scope: bool,
     missing_subject: str = '',
     conflict_subject: str = '',
@@ -159,7 +157,7 @@ def select_command_plane_changed_scope_source(
 # ============================================================================
 
 
-def _removed_manifest_sources(args: object) -> Tuple[str, ...]:
+def _removed_manifest_sources(args: object) -> tuple[str, ...]:
     items = []
     for name in dir(args):
         if not (name.startswith('changed_') and name.endswith('_manifest')):

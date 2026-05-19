@@ -6,7 +6,6 @@
 
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Optional
 
 import pytest
 
@@ -28,7 +27,7 @@ def _write_root_pyproject(
     tool_uv: object,
     *,
     version: str = '0.1.0',
-    canonical_version: Optional[str] = None,
+    canonical_version: str | None = None,
 ) -> None:
     """Write one root pyproject with the provided ``[tool.uv]`` payload."""
     payload = {'project': {'name': 'demo', 'version': version}}

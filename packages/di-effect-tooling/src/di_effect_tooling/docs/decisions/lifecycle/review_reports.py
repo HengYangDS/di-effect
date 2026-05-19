@@ -10,16 +10,12 @@ Boundary: read-only review and local evidence output; closeout summary and trace
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
+from datetime import UTC
 from datetime import date
 from datetime import datetime
-from datetime import timezone
 from pathlib import Path
-from typing import Dict
-from typing import List
 from typing import NamedTuple
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 import di_effect_tooling.docs.quality.decisions.decision_automation.artifacts as decision_artifacts_runtime
 import di_effect_tooling.docs.quality.decisions.decision_automation.graph as decision_graph_runtime
@@ -147,7 +143,7 @@ def run_drift(args: object) -> int:
     changed_paths = _resolve_drift_changed_paths(root, base_ref=base_ref, head_ref=head_ref)
     graph_records = decision_artifacts_runtime.decision_graph_records(root=root)
     edges = decision_graph_runtime.decision_graph_edges(root, graph_records)
-    findings: List[str] = []
+    findings: list[str] = []
     if changed_paths is None:
         findings.append('unable to resolve git changed paths')
         changed_paths = []
@@ -270,21 +266,21 @@ class _DriftRow(NamedTuple):
     recommendation: str
 
 
-def _report_date(value: str) -> Tuple[date, List[str]]:
+def _report_date(value: str) -> tuple[date, list[str]]:
     if not value:
-        return datetime.now(timezone.utc).date(), []
+        return datetime.now(UTC).date(), []
     try:
         return date_from_text(value), []
     except ValueError:
-        return datetime.now(timezone.utc).date(), ['--today must use YYYY-MM-DD']
+        return datetime.now(UTC).date(), ['--today must use YYYY-MM-DD']
 
 
 def _stale_record_rows(
     records: Sequence[_DecisionRecordView],
     today_value: date,
     review_window_days: int,
-) -> List[Tuple[str, object]]:
-    rows: List[Tuple[str, object]] = []
+) -> list[tuple[str, object]]:
+    rows: list[tuple[str, object]] = []
     for record in records:
         reviewed = _parse_date(record.record_reviewed)
         if reviewed is None:
@@ -303,7 +299,7 @@ def _stale_record_rows(
 
 def _archived_openspec_reference_rows(
     edges: Sequence[decision_graph_runtime.DecisionGraphEdge],
-) -> List[str]:
+) -> list[str]:
     rows = []
     for edge in edges:
         if edge.target.startswith(_OPEN_SPEC_ARCHIVE_PREFIX):
@@ -314,8 +310,8 @@ def _archived_openspec_reference_rows(
 def _missing_target_rows(
     root: Path,
     edges: Sequence[decision_graph_runtime.DecisionGraphEdge],
-) -> List[str]:
-    rows: List[str] = []
+) -> list[str]:
+    rows: list[str] = []
     for edge in edges:
         if edge.edge_type not in _PATH_EDGE_TYPES:
             continue
@@ -330,11 +326,11 @@ def _staleness_sections(
     today_value: date,
     review_window_days: int,
     records: Sequence[_DecisionRecordView],
-    stale_records: Sequence[Tuple[str, object]],
+    stale_records: Sequence[tuple[str, object]],
     archived_refs: Sequence[str],
     missing_refs: Sequence[str],
     findings: Sequence[str],
-) -> List[dict]:
+) -> list[dict]:
     sections = [
         section_payload(
             'Summary',
@@ -370,8 +366,8 @@ def _staleness_sections(
 def _drift_rows(
     changed_paths: Sequence[str],
     edges: Sequence[decision_graph_runtime.DecisionGraphEdge],
-) -> List[_DriftRow]:
-    rows: List[_DriftRow] = []
+) -> list[_DriftRow]:
+    rows: list[_DriftRow] = []
     changed = sorted({str(path or '').strip() for path in changed_paths if str(path or '').strip()})
     for path in changed:
         for edge in edges:
@@ -394,9 +390,9 @@ def _drift_rows(
 def _resolve_drift_changed_paths(
     root: Path,
     *,
-    base_ref: Optional[str],
-    head_ref: Optional[str],
-) -> Optional[Tuple[str, ...]]:
+    base_ref: str | None,
+    head_ref: str | None,
+) -> tuple[str, ...] | None:
     try:
         return resolve_changed_scope_paths(
             root,
@@ -409,12 +405,12 @@ def _resolve_drift_changed_paths(
 
 
 def _drift_sections(
-    base_ref: Optional[str],
-    head_ref: Optional[str],
+    base_ref: str | None,
+    head_ref: str | None,
     changed_paths: Sequence[str],
     matches: Sequence[_DriftRow],
     findings: Sequence[str],
-) -> List[dict]:
+) -> list[dict]:
     rows = [
         (
             item.path,
@@ -474,14 +470,14 @@ def _changed_path_matches_command(changed_path: str, command: str) -> bool:
     return changed_path.startswith(_command_route_prefixes(tokens))
 
 
-def _command_tokens(command: str) -> Tuple[str, ...]:
+def _command_tokens(command: str) -> tuple[str, ...]:
     tokens = tuple(str(command or '').strip().split())
     if len(tokens) < _COMMAND_ROUTE_PARTS or tokens[0] != 'di-effect':
         return ()
     return tokens[1:]
 
 
-def _command_route_prefixes(tokens: Sequence[str]) -> Tuple[str, ...]:
+def _command_route_prefixes(tokens: Sequence[str]) -> tuple[str, ...]:
     if len(tokens) < _COMMAND_ROUTE_PARTS:
         return ()
     return _COMMAND_ROUTE_PATH_PREFIXES.get((tokens[0], tokens[1]), ())
@@ -489,9 +485,9 @@ def _command_route_prefixes(tokens: Sequence[str]) -> Tuple[str, ...]:
 
 def _spot_check_records(
     raw: object,
-    records: Dict[str, _DecisionRecordView],
+    records: dict[str, _DecisionRecordView],
     edges: Sequence[decision_graph_runtime.DecisionGraphEdge],
-) -> List[str]:
+) -> list[str]:
     text = str(raw or '').strip()
     if not text:
         return _default_spot_check_records(records, edges)
@@ -503,16 +499,16 @@ def _spot_check_records(
 
 
 def _default_spot_check_records(
-    records: Dict[str, _DecisionRecordView],
+    records: dict[str, _DecisionRecordView],
     edges: Sequence[decision_graph_runtime.DecisionGraphEdge],
-) -> List[str]:
-    edge_counts: Dict[str, int] = {}
+) -> list[str]:
+    edge_counts: dict[str, int] = {}
     for edge in edges:
         edge_counts[edge.source] = edge_counts.get(edge.source, 0) + 1
         target_id = record_id_from_text(edge.target)
         if target_id:
             edge_counts[target_id] = edge_counts.get(target_id, 0) + 1
-    selected: List[str] = []
+    selected: list[str] = []
     for family, limit in (('ADR', 4), ('DEC', 3)):
         candidates = [
             record
@@ -534,12 +530,12 @@ def _default_spot_check_records(
 
 def _spot_check_rows(
     requested: Sequence[str],
-    records: Dict[str, _DecisionRecordView],
+    records: dict[str, _DecisionRecordView],
     edges: Sequence[decision_graph_runtime.DecisionGraphEdge],
     boundary_findings: Sequence[str],
-) -> Tuple[List[Tuple[str, str]], List[str]]:
-    rows: List[Tuple[str, str]] = []
-    findings: List[str] = []
+) -> tuple[list[tuple[str, str]], list[str]]:
+    rows: list[tuple[str, str]] = []
+    findings: list[str] = []
     findings_by_record = _boundary_findings_by_record(boundary_findings)
     edges_by_record = _edges_by_source(edges)
     for record_id in requested:
@@ -569,9 +565,9 @@ def _spot_check_rows(
 
 def _spot_check_sections(
     requested: Sequence[str],
-    rows: Sequence[Tuple[str, str]],
+    rows: Sequence[tuple[str, str]],
     findings: Sequence[str],
-) -> List[dict]:
+) -> list[dict]:
     sections = [
         section_payload(
             'Summary',
@@ -589,8 +585,8 @@ def _spot_check_sections(
     return sections
 
 
-def _boundary_findings_by_record(findings: Sequence[str]) -> Dict[str, List[str]]:
-    grouped: Dict[str, List[str]] = {}
+def _boundary_findings_by_record(findings: Sequence[str]) -> dict[str, list[str]]:
+    grouped: dict[str, list[str]] = {}
     for finding in findings:
         record_id = record_id_from_text(finding)
         if record_id:
@@ -600,8 +596,8 @@ def _boundary_findings_by_record(findings: Sequence[str]) -> Dict[str, List[str]
 
 def _edges_by_source(
     edges: Sequence[decision_graph_runtime.DecisionGraphEdge],
-) -> Dict[str, List[decision_graph_runtime.DecisionGraphEdge]]:
-    grouped: Dict[str, List[decision_graph_runtime.DecisionGraphEdge]] = {}
+) -> dict[str, list[decision_graph_runtime.DecisionGraphEdge]]:
+    grouped: dict[str, list[decision_graph_runtime.DecisionGraphEdge]] = {}
     for edge in edges:
         grouped.setdefault(edge.source, []).append(edge)
     return grouped
@@ -625,18 +621,18 @@ def _mechanism_present(record: _DecisionRecordView) -> bool:
 
 def _evidence_edges(
     edges: Sequence[decision_graph_runtime.DecisionGraphEdge],
-) -> List[decision_graph_runtime.DecisionGraphEdge]:
+) -> list[decision_graph_runtime.DecisionGraphEdge]:
     return [edge for edge in edges if edge.edge_type in {'evidence', 'spec', 'registry'}]
 
 
-def _parse_date(value: str) -> Optional[date]:
+def _parse_date(value: str) -> date | None:
     try:
         return date_from_text(value)
     except ValueError:
         return None
 
 
-def _repo_path_for_target(root: Path, target: str) -> Optional[Path]:
+def _repo_path_for_target(root: Path, target: str) -> Path | None:
     normalized = normalized_target_path(target)
     if not normalized or normalized.startswith(_COMMAND_EDGE_TYPE):
         return None

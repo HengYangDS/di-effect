@@ -14,8 +14,6 @@ import sys
 from argparse import Namespace
 from pathlib import Path
 from typing import Any
-from typing import Optional
-from typing import Tuple
 from typing import cast
 
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -103,7 +101,7 @@ def _build_run_args(parsed: RuntimeNamespace) -> RuntimeNamespace:
     )
 
 
-def _pre_commit_runtime() -> Optional[Tuple[Any, Any]]:
+def _pre_commit_runtime() -> tuple[Any, Any] | None:
     if pre_commit_run is None or Store is None:
         return None
     return cast(Any, pre_commit_run), Store

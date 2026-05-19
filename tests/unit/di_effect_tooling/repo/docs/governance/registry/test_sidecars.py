@@ -5,8 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
 
 from di_effect_tooling.repo.docs.governance.registry.sidecars import check_registry_sidecars
 from di_effect_tooling.repo.docs.governance.registry.sidecars import visible_registry_sidecar_issues
@@ -17,7 +15,7 @@ from tests._toml import write_toml_mapping_file
 # ============================================================================
 
 
-def _registry(tmp_path: Path, entries: List[Dict[str, str]]) -> Path:
+def _registry(tmp_path: Path, entries: list[dict[str, str]]) -> Path:
     meta = tmp_path / 'docs' / '_meta'
     meta.mkdir(parents=True)
     write_toml_mapping_file(meta / 'registry.toml', {'documents': entries})

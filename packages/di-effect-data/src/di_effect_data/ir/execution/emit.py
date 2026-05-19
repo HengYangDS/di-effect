@@ -9,8 +9,7 @@ Boundary: Writes local CAS artifacts only.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 from di_effect_data.ir.query.logical import build_query_logical_ir
 from di_effect_data.ir.storage.cas import write_cas_json
@@ -27,10 +26,10 @@ from di_effect_data.pipeline.spec.core import PipelineSpec
 def emit_pipeline_ir(
     spec: PipelineSpec,
     *,
-    registry: Optional[MetadataRegistry] = None,
-    profile: Optional[str] = 'base',
-    cas_root: Optional[str] = None,
-    extra: Optional[Mapping[str, object]] = None,
+    registry: MetadataRegistry | None = None,
+    profile: str | None = 'base',
+    cas_root: str | None = None,
+    extra: Mapping[str, object] | None = None,
 ) -> Mapping[str, object]:
     """Emit pipeline IR artifacts and audit envelope."""
     payload = build_pipeline_ir(spec)

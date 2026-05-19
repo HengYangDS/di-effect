@@ -12,8 +12,6 @@ Boundary: CLI binding plus subprocess execution only.
 import os
 import sys
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 from di_effect_stdlib.io.paths import format_path
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -61,8 +59,8 @@ def run_command(
         '--skip-binary',
         help='Skip the gitleaks binary JSON report.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run gitleaks checks."""
@@ -122,7 +120,7 @@ def run(args: object) -> int:
 # ============================================================================
 
 
-def _build_pre_commit_command() -> List[str]:
+def _build_pre_commit_command() -> list[str]:
     return build_required_command_plane_tool_command(
         'repo.pre-commit.run',
         '--pre-commit-config',
@@ -137,7 +135,7 @@ def _build_pre_commit_command() -> List[str]:
     )
 
 
-def _build_binary_command(binary: Path, *, report_path: Path) -> List[str]:
+def _build_binary_command(binary: Path, *, report_path: Path) -> list[str]:
     return [
         str(binary),
         'detect',
@@ -150,7 +148,7 @@ def _build_binary_command(binary: Path, *, report_path: Path) -> List[str]:
     ]
 
 
-def _resolve_local_binary(root: Path) -> Optional[Path]:
+def _resolve_local_binary(root: Path) -> Path | None:
     env_override = os.getenv(GITLEAKS_BINARY_ENV, '').strip()
     if env_override:
         candidate = Path(env_override).expanduser()

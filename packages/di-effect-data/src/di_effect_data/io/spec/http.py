@@ -9,9 +9,7 @@ Boundary: No runtime IO behavior.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_data.io.connectors.semantics import CONNECTOR_API
@@ -29,11 +27,11 @@ from di_effect_data.io.spec.parameters import merge_params
 def api_source(
     url: str,
     *,
-    fmt: Optional[str] = None,
-    params: Optional[Mapping[str, object]] = None,
-) -> Dict[str, object]:
+    fmt: str | None = None,
+    params: Mapping[str, object] | None = None,
+) -> dict[str, object]:
     """Build an API source spec."""
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         SOURCE_TYPE_KEY: CONNECTOR_API,
         SOURCE_URL_KEY: normalize_non_empty_str(url, field=SOURCE_URL_KEY),
     }

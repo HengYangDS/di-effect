@@ -9,10 +9,8 @@ Boundary: No logging or error class definitions.
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from typing import Any
-from typing import Dict
-from typing import Optional
-from typing import Sequence
 
 from di_effect_core.keys.core import DepKey
 from di_effect_core.keys.identity import key_id
@@ -24,14 +22,14 @@ from di_effect_core.keys.identity import key_kind
 
 
 def build_error_context(
-    dep_key: Optional[DepKey],
+    dep_key: DepKey | None,
     path: Sequence[DepKey],
-    registry_version: Optional[int],
-    scope: Optional[str],
-    cycle: Optional[Sequence[DepKey]],
+    registry_version: int | None,
+    scope: str | None,
+    cycle: Sequence[DepKey] | None,
     suggestions: Sequence[str],
-    lazy: Optional[bool] = None,
-) -> Dict[str, Any]:
+    lazy: bool | None = None,
+) -> dict[str, Any]:
     """Build a structured context payload for framework errors."""
     context = {
         'key': key_id(dep_key) if dep_key is not None else None,

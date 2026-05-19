@@ -1,18 +1,11 @@
 """Canonical summary metric registry for quality-tool inventory."""
 
 # ============================================================================
-# Imports
-# ============================================================================
-
-from typing import Dict
-from typing import Tuple
-
-# ============================================================================
 # Types and Constants
 # ============================================================================
 
 _ROW_WITH_KIND_FIELDS = 4
-_SUMMARY_METRIC_ROWS: Dict[str, Tuple[Tuple[str, ...], ...]] = {
+_SUMMARY_METRIC_ROWS: dict[str, tuple[tuple[str, ...], ...]] = {
     'policy': (
         ('Policy steps', 'policy_step_count', 'step_count'),
         ('Policy tools', 'policy_tool_count', 'tool_count'),
@@ -121,7 +114,7 @@ _SUMMARY_METRIC_ROWS: Dict[str, Tuple[Tuple[str, ...], ...]] = {
         ('uncovered principles', 'uncovered_principle_count', 'uncovered_principle_count'),
     ),
 }
-QUALITY_TOOL_INVENTORY_SUMMARY_METRICS: Tuple[Tuple[str, str, str, str, str], ...] = tuple(
+QUALITY_TOOL_INVENTORY_SUMMARY_METRICS: tuple[tuple[str, str, str, str, str], ...] = tuple(
     (
         row[0],
         row[1],

@@ -9,9 +9,7 @@ Boundary: evidence lifecycle and compose action orchestration only; CLI declarat
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Sequence
 
 from di_effect_tooling.evidence.location import validate_evidence_options
 from di_effect_tooling.evidence.session import EvidenceSession
@@ -129,7 +127,7 @@ def _action_step(
     *,
     base_args: Sequence[str],
     tail: str,
-) -> Tuple[str, List[str]]:
+) -> tuple[str, list[str]]:
     if action == 'up':
         return 'Starting integration stack', [*base_args, 'up', '-d']
     if action == 'down':

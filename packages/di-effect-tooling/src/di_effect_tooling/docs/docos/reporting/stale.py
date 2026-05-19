@@ -4,12 +4,9 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from datetime import date
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_stdlib.config.loaders.formats.toml import load_optional_toml_mapping
@@ -25,7 +22,7 @@ from di_effect_tooling.runtime.shape import mapping_sequence
 # Types and Constants
 # ============================================================================
 
-LastModifiedResolver = Callable[[str, Path], Optional[date]]
+LastModifiedResolver = Callable[[str, Path], date | None]
 
 # ============================================================================
 # Public API
@@ -37,9 +34,9 @@ def generate_stale_report(
     catalog_path: Path,
     ownership_path: Path,
     output_path: Path,
-    today: Optional[date] = None,
-    last_modified_resolver: Optional[LastModifiedResolver] = None,
-) -> Dict[str, object]:
+    today: date | None = None,
+    last_modified_resolver: LastModifiedResolver | None = None,
+) -> dict[str, object]:
     """Generate a stale-document report from catalog entries and ownership policy."""
     current_day = today or utc_today()
     resolver = resolve_last_modified_resolver(last_modified_resolver)
@@ -74,7 +71,7 @@ def generate_stale_report(
 # ============================================================================
 
 
-def _ownership_for_zone(ownership: Dict[str, object], zone: str) -> tuple:
+def _ownership_for_zone(ownership: dict[str, object], zone: str) -> tuple:
     defaults = mapping_or_empty(ownership.get('defaults'))
     default_owner = 'unowned'
     default_cadence = 180
@@ -91,7 +88,7 @@ def _ownership_for_zone(ownership: Dict[str, object], zone: str) -> tuple:
     return default_owner, default_cadence
 
 
-def _render_stale_report(rows: List[tuple], checked: int) -> str:
+def _render_stale_report(rows: list[tuple], checked: int) -> str:
     lines = ['# DocOS Stale Documents', '', f'Checked documents: {checked}', '']
     if not rows:
         lines.append('No stale documents found.\n')

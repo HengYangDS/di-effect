@@ -9,15 +9,14 @@ Boundary: Pure in-memory transforms only.
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Sequence
+from collections.abc import Sequence
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def dedupe_preserve_order(items: Sequence[str]) -> List[str]:
+def dedupe_preserve_order(items: Sequence[str]) -> list[str]:
     """Deduplicate string items while preserving first-seen order."""
     return list(dict.fromkeys(items))
 
@@ -27,9 +26,9 @@ def normalize_and_dedupe_strings(
     *,
     strip: bool = True,
     drop_empty: bool = True,
-) -> List[str]:
+) -> list[str]:
     """Normalize values to strings and de-duplicate with stable order."""
-    normalized: List[str] = []
+    normalized: list[str] = []
     for raw in items:
         value = str(raw)
         if strip:

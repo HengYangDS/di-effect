@@ -9,10 +9,8 @@ Boundary: Read-only parsing; no filesystem writes.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import Mapping
-from typing import Optional
 
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_tooling.runtime.shape import mapping_or_empty
@@ -22,7 +20,7 @@ from di_effect_tooling.runtime.shape import mapping_or_empty
 # ============================================================================
 
 
-def load_pyproject(path: Path) -> Dict[str, object]:
+def load_pyproject(path: Path) -> dict[str, object]:
     """Load pyproject.toml data."""
     try:
         return mapping_or_empty(load_toml_mapping(path, encoding='utf-8'))
@@ -31,7 +29,7 @@ def load_pyproject(path: Path) -> Dict[str, object]:
         raise ValueError(message) from exc
 
 
-def load_project_table(path: Path, *, required: bool = True) -> Optional[Dict[str, object]]:
+def load_project_table(path: Path, *, required: bool = True) -> dict[str, object] | None:
     """Return the ``[project]`` table."""
     data = load_pyproject(path)
     if 'project' not in data:

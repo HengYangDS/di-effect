@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import List
-
 from di_effect_data.pipeline.dsl.steps import step
 from examples.data_ingestion._rdbms_connector.types import Row
 
@@ -15,7 +13,7 @@ from examples.data_ingestion._rdbms_connector.types import Row
 
 
 @step(name='transform_bars', inputs=('bars_raw',), outputs=('bars_curated',))
-def transform_bars(rows: List[Row]) -> List[Row]:
+def transform_bars(rows: list[Row]) -> list[Row]:
     """Transform raw bars into curated rows."""
     return [
         {

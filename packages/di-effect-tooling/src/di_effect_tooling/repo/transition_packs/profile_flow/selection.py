@@ -9,9 +9,7 @@ Boundary: catalog selection and diagnostics only; no execution, proof IO, provid
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 
 from di_effect_contracts.repo.transitions.runtime.context.profiles import TransitionPackManifest
 from di_effect_contracts.repo.transitions.runtime.context.profiles import TransitionProfile
@@ -33,7 +31,7 @@ def selected_profile_pack_id(
 
 def select_transition_pack(
     *,
-    profile: Optional[TransitionProfile] = None,
+    profile: TransitionProfile | None = None,
     rail: str = '',
     pack_id: str = '',
 ) -> Mapping[str, object]:
@@ -75,7 +73,7 @@ def select_transition_pack(
 
 def selected_pack_or_raise(
     *,
-    profile: Optional[TransitionProfile] = None,
+    profile: TransitionProfile | None = None,
     rail: str = '',
     pack_id: str = '',
 ) -> TransitionPackManifest:
@@ -92,7 +90,7 @@ def selected_pack_or_raise(
     raise ValueError(message)
 
 
-def pack_selection_warnings(selection: Mapping[str, object]) -> Tuple[str, ...]:
+def pack_selection_warnings(selection: Mapping[str, object]) -> tuple[str, ...]:
     """Return selection warnings as text tokens."""
     warnings = selection.get('warnings')
     if warnings in (None, ''):

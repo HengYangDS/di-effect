@@ -4,9 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Optional
-
 import pytest
 
 from di_effect_tooling.docs.checks.planning import DocCheckPlanRequest
@@ -31,20 +28,20 @@ from di_effect_tooling.repo.runtime.commands.checks.docs.commands import (
 
 def _steps(
     *,
-    rel_all: List[str],
-    rel_docs: Optional[List[str]] = None,
-    rel_ssot: Optional[List[str]] = None,
-    doc_jobs: Optional[int] = None,
-    mermaid_jobs: Optional[int] = None,
-    mermaid_cache: Optional[bool] = None,
-    mermaid_config: Optional[str] = None,
-    markdown_root: Optional[str] = '.',
-    docs_linkcheck_output: Optional[str] = None,
+    rel_all: list[str],
+    rel_docs: list[str] | None = None,
+    rel_ssot: list[str] | None = None,
+    doc_jobs: int | None = None,
+    mermaid_jobs: int | None = None,
+    mermaid_cache: bool | None = None,
+    mermaid_config: str | None = None,
+    markdown_root: str | None = '.',
+    docs_linkcheck_output: str | None = None,
     include_ssot: bool = False,
     include_linkcheck: bool = False,
     path_limited: bool = True,
     ssot_mode: str = 'fast',
-) -> List[dict]:
+) -> list[dict]:
     return build_doc_check_steps(
         rel_all=rel_all,
         rel_docs=rel_docs or [],

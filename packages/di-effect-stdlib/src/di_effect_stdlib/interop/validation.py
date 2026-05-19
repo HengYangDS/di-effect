@@ -9,10 +9,9 @@ Boundary: No orchestration or registry ownership.
 # Imports
 # ============================================================================
 
-from typing import Iterable
-from typing import Mapping
-from typing import Sequence
-from typing import Type
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from typing import cast
 
 from di_effect_core.diagnostics.validation import ValidationReport
@@ -146,7 +145,7 @@ def validate_marshmallow(
 ) -> Result[ValidationReport, object]:
     """Validate input mapping using marshmallow schema."""
     marshmallow = _MARSHMALLOW.require('di_effect_stdlib.interop.validation.marshmallow')
-    marshmallow_error = cast(Type[Exception], getattr(marshmallow, 'ValidationError', ValueError))
+    marshmallow_error = cast(type[Exception], getattr(marshmallow, 'ValidationError', ValueError))
     load = require_callable(getattr(schema, 'load', None), message='marshmallow load not found')
 
     try:

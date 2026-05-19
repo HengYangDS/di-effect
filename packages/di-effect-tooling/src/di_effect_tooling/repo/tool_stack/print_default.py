@@ -4,9 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Optional
-from typing import Sequence
+from collections.abc import Sequence
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.reporting.presentation import section_payload
@@ -31,7 +29,7 @@ from di_effect_tooling.repo.tool_stack.defaults import DATAHUB_COMPOSE_REL
 # Types and Constants
 # ============================================================================
 
-_STATIC_SUPPORTED_DEFAULTS: Dict[str, str] = {
+_STATIC_SUPPORTED_DEFAULTS: dict[str, str] = {
     'autonomy.ci_service': AUTONOMY_CI_GATE_SERVICE,
     'autonomy.compose_rel': AUTONOMY_COMPOSE_REL,
     'autonomy.project_name': AUTONOMY_COMPOSE_PROJECT_NAME,
@@ -61,8 +59,8 @@ _KEY_ARGUMENT = typer.Argument(
 def run(
     ctx: typer.Context,
     key: str = _KEY_ARGUMENT,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Print one supported tool-stack default value."""
@@ -121,7 +119,7 @@ def _run(args: RuntimeNamespace) -> int:
 # ============================================================================
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     """Print one supported tool-stack default value."""
     if argv is None:
         return run_app(app)

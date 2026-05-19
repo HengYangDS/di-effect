@@ -11,11 +11,9 @@ with the caller.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from typing import Any
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Sequence
 
 from di_effect_core.normalize.projection.execution import project_mapping
 from di_effect_core.normalize.projection.mapping import mapping_list
@@ -108,7 +106,7 @@ def project_repo_local_mcp_payload(
     inspection: Mapping[str, Any],
     *,
     expected_profile: str,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Project one repo-local MCP inspection into canonical convergence payload fields."""
     target_map = {}
     for item in mapping_list(inspection.get('targets')):
@@ -164,7 +162,7 @@ def project_repo_local_mcp_payload(
     }
 
 
-def repo_local_mcp_warnings(payload: Mapping[str, Any]) -> List[str]:
+def repo_local_mcp_warnings(payload: Mapping[str, Any]) -> list[str]:
     """Return canonical warning messages for one repo-local MCP convergence payload."""
     missing_clients = text_tokens(payload.get('missing_clients'), split_commas=True)
     drifted_clients = text_tokens(payload.get('drifted_clients'), split_commas=True)
@@ -191,7 +189,7 @@ def project_mcp_runtime_payload(
     records: Sequence[Mapping[str, Any]],
     *,
     current_checkout: Mapping[str, Any],
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Project collected MCP server runtime records into convergence-ready state."""
     current_head = text_token(current_checkout.get('checkout_head_sha'))
     current_root = text_token(current_checkout.get('checkout_root'))
@@ -296,7 +294,7 @@ def repo_local_mcp_projection_command(
 # ============================================================================
 
 
-def _repo_local_client_state(payload: object) -> Dict[str, Any]:
+def _repo_local_client_state(payload: object) -> dict[str, Any]:
     return project_mapping(mapping_payload(payload), _REPO_LOCAL_CLIENT_STATE_FIELDS)
 
 
@@ -306,7 +304,7 @@ def _repo_local_mcp_remediation(
     drifted_clients: Sequence[str],
     profile: str,
     targets_by_client: Mapping[str, str],
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     clients = text_tokens(
         list(missing_clients) + list(drifted_clients),
         split_commas=True,
@@ -352,8 +350,8 @@ def _repo_local_mcp_target_paths(
     clients: Sequence[str],
     *,
     targets_by_client: Mapping[str, str],
-) -> List[str]:
-    targets: List[str] = []
+) -> list[str]:
+    targets: list[str] = []
     for client in text_tokens(clients, split_commas=True):
         target = text_token(targets_by_client.get(client))
         if target:

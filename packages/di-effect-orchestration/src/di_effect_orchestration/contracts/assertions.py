@@ -9,9 +9,8 @@ Boundary: No runtime behavior beyond definitions.
 # Imports
 # ============================================================================
 
-from typing import Iterable
-from typing import Mapping
-from typing import Optional
+from collections.abc import Iterable
+from collections.abc import Mapping
 from typing import cast
 
 from di_effect_orchestration.contracts.adapters import CAP_EXPORT
@@ -41,8 +40,8 @@ _EXPORT_KEYS = (
 def assert_manifest(
     adapter: OrchestrationAdapter,
     *,
-    require_capabilities: Optional[Iterable[str]] = None,
-    require_formats: Optional[Iterable[str]] = None,
+    require_capabilities: Iterable[str] | None = None,
+    require_formats: Iterable[str] | None = None,
 ) -> AdapterManifest:
     """Assert adapter manifest capabilities and formats."""
     manifest = adapter.manifest()

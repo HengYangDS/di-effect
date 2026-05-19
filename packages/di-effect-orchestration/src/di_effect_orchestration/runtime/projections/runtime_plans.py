@@ -10,9 +10,8 @@ persistence.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
+from typing import cast
 
 from di_effect_contracts.repo.transitions.contract.build import build_transition_contract
 from di_effect_contracts.repo.transitions.runtime.artifacts import TransitionArtifact
@@ -33,8 +32,6 @@ from di_effect_orchestration.runtime.projection_bundle import OrchestrationProje
 # Types and Constants
 # ============================================================================
 
-_DEFAULT_PROJECTION_PACK_ID = 'orchestration-projection'
-_DEFAULT_PROJECTION_MODE = 'observe'
 _PROJECTION_CONTRACT_ID = 'orchestration-projection-bundle'
 _PROJECTION_OWNER_SURFACE = (
     'packages/di-effect-orchestration/src/di_effect_orchestration/runtime/projection_bundle.py'
@@ -59,6 +56,13 @@ _OPTIONAL_PROFILE_FIELDS = (
 )
 
 # ============================================================================
+# Definition Support
+# ============================================================================
+
+_DEFAULT_PROJECTION_PACK_ID = 'orchestration-projection'
+_DEFAULT_PROJECTION_MODE = 'observe'
+
+# ============================================================================
 # Public API
 # ============================================================================
 
@@ -69,10 +73,10 @@ def build_projection_bundle_runtime_plan(
     mode: str = '',
     profile_id: str = '',
     pack_id: str = _DEFAULT_PROJECTION_PACK_ID,
-    profile: Optional[TransitionProfile] = None,
-    pack_manifest: Optional[TransitionPackManifest] = None,
+    profile: TransitionProfile | None = None,
+    pack_manifest: TransitionPackManifest | None = None,
     proof_set_ids: object = None,
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> TransitionPlan:
     """Lower one projection bundle into a transition runtime plan."""
     subject_ref = build_projection_bundle_subject_ref(bundle)
@@ -88,7 +92,7 @@ def build_projection_bundle_runtime_plan(
         verbs=['project', 'verify'],
         inscription_refs=[ref for artifact in artifacts for ref in artifact.source_refs],
     )
-    merged_metadata = {
+    merged_metadata: dict[str, object] = {
         'orchestration.name': bundle.source.plan.name,
         'orchestration.projections': tuple(sorted(bundle.projections.keys())),
     }
@@ -120,7 +124,7 @@ def build_projection_bundle_subject_ref(bundle: OrchestrationProjectionBundle) -
 
 def projection_bundle_transition_artifacts(
     bundle: OrchestrationProjectionBundle,
-) -> Tuple[TransitionArtifact, ...]:
+) -> tuple[TransitionArtifact, ...]:
     """Return transition artifacts from one orchestration projection bundle."""
     ir_artifacts = bundle.source.plan.ir or {}
     pipeline_cas = _mapping_value(ir_artifacts, 'cas')
@@ -145,10 +149,10 @@ def build_projection_bundle_pack_manifest(
     default_mode: str = _DEFAULT_PROJECTION_MODE,
     proof_set_ids: object = None,
     evidence_sink_refs: object = None,
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> TransitionPackManifest:
     """Build the current LTS orchestration projection capability pack manifest."""
-    merged_metadata = {
+    merged_metadata: dict[str, object] = {
         'capability.kind': 'orchestration-projection',
         'runtime.scope': 'projection',
         'runtime.apply_closures': ('local-filesystem',),
@@ -186,7 +190,8 @@ def build_projection_bundle_pack_manifest(
 def _mapping_value(source: object, key: str) -> Mapping[str, object]:
     if not isinstance(source, Mapping):
         return {}
-    value = source.get(key)
+    mapping = cast(Mapping[str, object], source)
+    value = mapping.get(key)
     if isinstance(value, Mapping):
-        return value
+        return cast(Mapping[str, object], value)
     return {}

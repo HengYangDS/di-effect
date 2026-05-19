@@ -6,15 +6,9 @@ Boundary: Example-only; not part of library APIs.
 """
 
 # ============================================================================
-# Imports
-# ============================================================================
-
-from typing import Dict
-
-# ============================================================================
 # Types and Constants
 # ============================================================================
 
-Row = Dict[str, object]
-Event = Dict[str, object]
-FactorRow = Dict[str, object]
+Row = dict[str, object]
+Event = dict[str, object]
+FactorRow = dict[str, object]

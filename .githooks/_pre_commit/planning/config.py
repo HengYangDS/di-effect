@@ -6,8 +6,6 @@
 
 import shutil
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 from _hook.repo.surfaces.settings import load_repo_hook_settings_module
 
@@ -22,7 +20,7 @@ hook_settings = load_repo_hook_settings_module('pre_commit')
 # ============================================================================
 
 
-def _pre_commit_command() -> Optional[List[str]]:
+def _pre_commit_command() -> list[str] | None:
     """Return a pre-commit invocation command if available."""
     if shutil.which('pre-commit'):
         return ['pre-commit']

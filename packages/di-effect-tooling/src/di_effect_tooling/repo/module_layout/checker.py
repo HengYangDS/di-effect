@@ -11,9 +11,6 @@ Boundary: file-local analysis only; no git diff resolution, cache handling, or C
 
 import ast
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_stdlib.config.loaders.formats.json.parse import parse_json_mapping
 from di_effect_stdlib.io.paths import format_path
@@ -134,7 +131,7 @@ from di_effect_tooling.repo.module_layout.topology.targets.context import (
 # ============================================================================
 
 
-def load_schema(path: Path, *, root: Optional[Path] = None) -> dict:
+def load_schema(path: Path, *, root: Path | None = None) -> dict:
     """Load the module-layout schema mapping from disk."""
     display_path = format_path(path, root or path.parent)
     if not path.exists():
@@ -162,14 +159,14 @@ def check_file(
     schema: dict,
     *,
     targeted: bool,
-) -> Tuple[List[str], List[str]]:
+) -> tuple[list[str], list[str]]:
     """Return issues and warnings for one governed file."""
     text, lines = read_text_lines(path, encoding='utf-8')
     has_divider = divider_status(lines)
     context = resolve_module_layout_context(root, path, schema)
 
-    issues: List[str] = []
-    warnings: List[str] = []
+    issues: list[str] = []
+    warnings: list[str] = []
     issues.extend(module_package_collision_violations(root, path))
 
     try:
@@ -279,12 +276,12 @@ def _definition_surface_violations(
     context: str,
     *,
     path: Path,
-    contract: Optional[ModuleLayoutContract],
+    contract: ModuleLayoutContract | None,
     targeted: bool,
     exports_policy: str,
-) -> List[str]:
+) -> list[str]:
     _ = exports_policy
-    issues: List[str] = []
+    issues: list[str] = []
     issues.extend(empty_export_shell_violations(tree, context))
     issues.extend(import_only_shell_violations(tree, path))
     issues.extend(package_boundary_violations(tree, context))
@@ -300,7 +297,7 @@ def _definition_surface_violations(
 
 
 def _divider_structure_violations(
-    lines: List[str],
+    lines: list[str],
     tree: ast.Module,
     context: str,
     schema: dict,
@@ -309,7 +306,7 @@ def _divider_structure_violations(
     path: Path,
     targeted: bool,
     exports_policy: str,
-) -> List[str]:
+) -> list[str]:
     issues = divider_pair_violations(lines)
     issues.extend(divider_spacing_violations(lines, tree))
     issues.extend(empty_section_violations(lines, tree=tree, context=context))
@@ -331,11 +328,11 @@ def _divider_structure_violations(
 
 def _export_contract_violations(
     tree: ast.Module,
-    lines: List[str],
+    lines: list[str],
     exports_policy: str,
-) -> List[str]:
+) -> list[str]:
     _ = exports_policy
-    issues: List[str] = []
+    issues: list[str] = []
     if all_assign_line(tree) is not None:
         issues.append('__all__ export surface is not allowed')
     if any(name == 'Exports' for name, _start, _end in extract_sections(lines)):

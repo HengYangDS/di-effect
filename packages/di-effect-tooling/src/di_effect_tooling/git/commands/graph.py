@@ -9,11 +9,9 @@ Boundary: graph inspection only; ref/worktree mutation stays in sibling modules.
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
@@ -23,7 +21,7 @@ from di_effect_tooling.process.commands.results.checked import command_failure_m
 from di_effect_tooling.process.commands.results.checked import require_command_ok
 
 # ============================================================================
-# Types and Constants
+# Definition Support
 # ============================================================================
 
 _GitRunner = Callable[..., object]
@@ -38,7 +36,7 @@ def git_is_ancestor(
     *,
     older: str,
     newer: str,
-    run_git_fn: Optional[_GitRunner] = None,
+    run_git_fn: _GitRunner | None = None,
 ) -> bool:
     """Return whether one ref is an ancestor of another."""
     result = _run_git(
@@ -64,8 +62,8 @@ def git_unique_patch_commits(
     *,
     upstream: str,
     head: str,
-    run_git_fn: Optional[_GitRunner] = None,
-) -> Tuple[str, ...]:
+    run_git_fn: _GitRunner | None = None,
+) -> tuple[str, ...]:
     """Return commits in ``head`` whose patches are not yet present in ``upstream``."""
     return _git_cherry_commits(
         root,
@@ -81,8 +79,8 @@ def git_patch_equivalent_commits(
     *,
     upstream: str,
     head: str,
-    run_git_fn: Optional[_GitRunner] = None,
-) -> Tuple[str, ...]:
+    run_git_fn: _GitRunner | None = None,
+) -> tuple[str, ...]:
     """Return commits in ``head`` whose patches already exist in ``upstream``."""
     return _git_cherry_commits(
         root,
@@ -98,7 +96,7 @@ def git_has_unique_patch_commits(
     *,
     upstream: str,
     head: str,
-    run_git_fn: Optional[_GitRunner] = None,
+    run_git_fn: _GitRunner | None = None,
 ) -> bool:
     """Return whether ``head`` contains non-equivalent commits versus ``upstream``."""
     return bool(
@@ -116,7 +114,7 @@ def git_ref_is_landed(
     *,
     branch_ref: str,
     target_ref: str,
-    run_git_fn: Optional[_GitRunner] = None,
+    run_git_fn: _GitRunner | None = None,
 ) -> bool:
     """Return whether every effective patch from ``branch_ref`` is present in ``target_ref``."""
     if git_is_ancestor(
@@ -143,7 +141,7 @@ def _run_git(
     root: Path,
     args: Sequence[str],
     *,
-    run_git_fn: Optional[_GitRunner],
+    run_git_fn: _GitRunner | None,
 ) -> object:
     if run_git_fn is not None:
         return run_git_fn(root, list(args), capture_output=True)
@@ -161,8 +159,8 @@ def _git_cherry_commits(
     upstream: str,
     head: str,
     prefix: str,
-    run_git_fn: Optional[_GitRunner],
-) -> Tuple[str, ...]:
+    run_git_fn: _GitRunner | None,
+) -> tuple[str, ...]:
     result = _run_git(
         root,
         ['cherry', upstream, head],
@@ -184,5 +182,5 @@ def _git_cherry_commits(
     return tuple(commits)
 
 
-def _git_cherry_lines(result: object) -> Tuple[str, ...]:
+def _git_cherry_lines(result: object) -> tuple[str, ...]:
     return tuple(line.strip() for line in command_stdout(result).splitlines() if line.strip())

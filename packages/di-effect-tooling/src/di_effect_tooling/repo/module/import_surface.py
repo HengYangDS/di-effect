@@ -10,11 +10,8 @@ Boundary: Pure filesystem and AST analysis only; no policy decisions or CLI beha
 # ============================================================================
 
 import ast
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import Optional
-from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.paths.packages import package_src_paths
@@ -23,19 +20,19 @@ from di_effect_tooling.repo.paths.packages import package_src_paths
 # Types and Constants
 # ============================================================================
 
-_SOURCE_ROOTS_CACHE: Dict[str, Tuple[Path, ...]] = {}
-_RESOLVED_PATH_CACHE: Dict[str, Path] = {}
-_RESOLVED_SOURCE_ROOTS_CACHE: Dict[str, Tuple[Path, ...]] = {}
-_MODULE_FILE_CACHE: Dict[Tuple[str, str], Optional[Path]] = {}
-_MODULE_NAME_CACHE: Dict[Tuple[str, str], Optional[str]] = {}
-_MODULE_EXPORT_CACHE: Dict[str, Tuple[str, ...]] = {}
+_SOURCE_ROOTS_CACHE: dict[str, tuple[Path, ...]] = {}
+_RESOLVED_PATH_CACHE: dict[str, Path] = {}
+_RESOLVED_SOURCE_ROOTS_CACHE: dict[str, tuple[Path, ...]] = {}
+_MODULE_FILE_CACHE: dict[tuple[str, str], Path | None] = {}
+_MODULE_NAME_CACHE: dict[tuple[str, str], str | None] = {}
+_MODULE_EXPORT_CACHE: dict[str, tuple[str, ...]] = {}
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def source_roots(root: Path) -> Tuple[Path, ...]:
+def source_roots(root: Path) -> tuple[Path, ...]:
     """Return package source roots for the repository."""
     key = _root_cache_key(root)
     cached = _SOURCE_ROOTS_CACHE.get(key)
@@ -46,7 +43,7 @@ def source_roots(root: Path) -> Tuple[Path, ...]:
     return roots
 
 
-def resolve_module_file(root: Path, module: str) -> Optional[Path]:
+def resolve_module_file(root: Path, module: str) -> Path | None:
     """Resolve one import module to a repository file."""
     cache_key = (_root_cache_key(root), module)
     if cache_key in _MODULE_FILE_CACHE:
@@ -65,7 +62,7 @@ def resolve_module_file(root: Path, module: str) -> Optional[Path]:
     return None
 
 
-def resolve_module_dir(root: Path, module: str) -> Optional[Path]:
+def resolve_module_dir(root: Path, module: str) -> Path | None:
     """Return the directory for one repository package or subpackage module."""
     if not module.startswith('di_effect_'):
         return None
@@ -79,7 +76,7 @@ def resolve_module_dir(root: Path, module: str) -> Optional[Path]:
     return None
 
 
-def resolve_non_package_parent_module_file(root: Path, module: str) -> Optional[Path]:
+def resolve_non_package_parent_module_file(root: Path, module: str) -> Path | None:
     """Return the nearest repository ``.py`` parent that cannot own submodules."""
     parts = [part for part in module.split('.') if part]
     for end in range(1, len(parts)):
@@ -90,14 +87,14 @@ def resolve_non_package_parent_module_file(root: Path, module: str) -> Optional[
     return None
 
 
-def resolve_package_root_dir(root: Path, module: str) -> Optional[Path]:
+def resolve_package_root_dir(root: Path, module: str) -> Path | None:
     """Return the directory for one top-level repository package module."""
     if '.' in module or not module.startswith('di_effect_'):
         return None
     return resolve_module_dir(root, module)
 
 
-def module_name_for_path(root: Path, path: Path) -> Optional[str]:
+def module_name_for_path(root: Path, path: Path) -> str | None:
     """Return the importable module name for one repository Python path."""
     root_key = _root_cache_key(root)
     cache_key = (root_key, path.as_posix())
@@ -127,7 +124,7 @@ def module_name_for_path(root: Path, path: Path) -> Optional[str]:
     return None
 
 
-def package_name_for_module(module: str) -> Optional[str]:
+def package_name_for_module(module: str) -> str | None:
     """Return the repository package name owning one import module."""
     if not module.startswith('di_effect_'):
         return None
@@ -156,7 +153,7 @@ def _child_module_exists(package_dir: Path, symbol: str) -> bool:
     ).is_file()
 
 
-def _module_exports(module_file: Path) -> Tuple[str, ...]:
+def _module_exports(module_file: Path) -> tuple[str, ...]:
     key = _resolve_path(module_file).as_posix()
     cached = _MODULE_EXPORT_CACHE.get(key)
     if cached is not None:
@@ -175,8 +172,8 @@ def _module_exports(module_file: Path) -> Tuple[str, ...]:
     return result
 
 
-def _bound_names(node: ast.AST) -> Tuple[str, ...]:
-    names: Tuple[str, ...] = ()
+def _bound_names(node: ast.AST) -> tuple[str, ...]:
+    names: tuple[str, ...] = ()
     if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
         names = (node.name,)
     elif isinstance(node, ast.Import):
@@ -218,7 +215,7 @@ def _resolve_path(path: Path) -> Path:
     return resolved
 
 
-def _resolved_source_roots(root: Path) -> Tuple[Path, ...]:
+def _resolved_source_roots(root: Path) -> tuple[Path, ...]:
     key = _root_cache_key(root)
     cached = _RESOLVED_SOURCE_ROOTS_CACHE.get(key)
     if cached is not None:
@@ -228,7 +225,7 @@ def _resolved_source_roots(root: Path) -> Tuple[Path, ...]:
     return roots
 
 
-def _collect_nested_bound_names(*blocks: Iterable[ast.stmt]) -> Tuple[str, ...]:
+def _collect_nested_bound_names(*blocks: Iterable[ast.stmt]) -> tuple[str, ...]:
     names = set()
     for block in blocks:
         for child in block:
@@ -236,14 +233,14 @@ def _collect_nested_bound_names(*blocks: Iterable[ast.stmt]) -> Tuple[str, ...]:
     return tuple(sorted(names))
 
 
-def _assigned_names(targets: Iterable[ast.expr]) -> Tuple[str, ...]:
+def _assigned_names(targets: Iterable[ast.expr]) -> tuple[str, ...]:
     names = []
     for target in targets:
         names.extend(_assigned_name(target))
     return tuple(names)
 
 
-def _assigned_name(target: ast.expr) -> Tuple[str, ...]:
+def _assigned_name(target: ast.expr) -> tuple[str, ...]:
     if isinstance(target, ast.Name):
         return (target.id,)
     if isinstance(target, (ast.Tuple, ast.List)):

@@ -11,16 +11,11 @@ Boundary: No exception handling policy.
 
 import datetime
 import traceback
+from collections.abc import Mapping
 from typing import Any
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Set
-from typing import Union
+from typing import Protocol
 from typing import cast
 
-from typing_extensions import Protocol
-from typing_extensions import TypeAlias
 from typing_extensions import TypedDict
 from typing_extensions import runtime_checkable
 
@@ -30,7 +25,7 @@ from di_effect_core.constants import DEFAULT_MAX_RECURSION_DEPTH
 # Types and Constants
 # ============================================================================
 
-_SerializedDict: TypeAlias = Dict[str, Any]
+type _SerializedDict = dict[str, Any]
 
 # ============================================================================
 # Exceptions
@@ -43,9 +38,9 @@ class StructuredException(Protocol):
 
     context: Mapping[str, Any]
     message: str
-    code: Optional[Union[str, int]]
+    code: str | int | None
     timestamp: datetime.datetime
-    metadata: Dict[str, Any]
+    metadata: dict[str, Any]
     fingerprint: str
 
 
@@ -59,9 +54,9 @@ class SerializedExceptionDict(TypedDict, total=False):
 
     type: str
     message: str
-    code: Union[str, int]
-    context: Dict[str, Any]
-    cause: Dict[str, Any]
+    code: str | int
+    context: dict[str, Any]
+    cause: dict[str, Any]
     traceback: str
     timestamp: str
 
@@ -69,10 +64,10 @@ class SerializedExceptionDict(TypedDict, total=False):
 def serialize_exception(
     exc: Exception,
     recursive: bool = True,
-    exclude_keys: Optional[Set[str]] = None,
+    exclude_keys: set[str] | None = None,
     depth: int = 0,
     max_depth: int = DEFAULT_MAX_RECURSION_DEPTH,
-    seen: Optional[Set[int]] = None,
+    seen: set[int] | None = None,
     include_traceback: bool = False,
 ) -> SerializedExceptionDict:
     """Serialize an exception into a JSON-safe dictionary."""
@@ -122,7 +117,7 @@ def serialize_exception(
                 'timestamp': getattr(
                     exc,
                     'timestamp',
-                    datetime.datetime.now(datetime.timezone.utc),
+                    datetime.datetime.now(datetime.UTC),
                 ).isoformat(),
                 'metadata': getattr(exc, 'metadata', {}),
                 'fingerprint': getattr(exc, 'fingerprint', exc_type),
@@ -161,12 +156,12 @@ def serialize_exception(
 
 def _extract_exception_chain(
     exc: Exception,
-    exclude_keys: Optional[Set[str]],
+    exclude_keys: set[str] | None,
     depth: int,
     max_depth: int,
-    seen: Set[int],
+    seen: set[int],
     include_traceback: bool,
-) -> Optional[SerializedExceptionDict]:
+) -> SerializedExceptionDict | None:
     """Extract exception chain (cause or context) recursively."""
     if depth >= max_depth:
         return None

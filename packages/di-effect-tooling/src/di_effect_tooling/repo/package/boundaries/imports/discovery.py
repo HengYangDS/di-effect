@@ -12,9 +12,7 @@ Boundary: source scanning and AST extraction only; no metadata contract comparis
 import ast
 import re
 from pathlib import Path
-from typing import Optional
-from typing import Pattern
-from typing import Set
+from re import Pattern
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
@@ -47,9 +45,9 @@ _INTERNAL_IMPORT_TEXT_HINTS = (
 # ============================================================================
 
 
-def collect_internal_package_imports(src_dir: Path) -> Set[str]:
+def collect_internal_package_imports(src_dir: Path) -> set[str]:
     """Return internal package imports under one package source tree."""
-    imported: Set[str] = set()
+    imported: set[str] = set()
     for path in iter_repo_paths_by_suffix(src_dir, suffixes=['.py']):
         try:
             text = read_text(path, encoding='utf-8', errors='ignore')
@@ -65,7 +63,7 @@ def collect_imports_from_text(
     text: str,
     *,
     pattern: Pattern[str] = OPTIONAL_INTERNAL_DEP_PATTERN,
-) -> Set[str]:
+) -> set[str]:
     """Return internal package names imported by one source payload."""
     imported = {match.lower() for match in pattern.findall(text)}
     if not _may_need_ast_import_scan(text):
@@ -87,8 +85,8 @@ def collect_imports_from_text(
 # ============================================================================
 
 
-def _collect_optional_internal_dependency_calls(tree: ast.AST) -> Set[str]:
-    imported: Set[str] = set()
+def _collect_optional_internal_dependency_calls(tree: ast.AST) -> set[str]:
+    imported: set[str] = set()
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
             continue
@@ -102,7 +100,7 @@ def _collect_optional_internal_dependency_calls(tree: ast.AST) -> Set[str]:
     return imported
 
 
-def _package_name_for_module(module: str) -> Optional[str]:
+def _package_name_for_module(module: str) -> str | None:
     if not module.startswith('di_effect_'):
         return None
     root = module.split('.', 1)[0]
@@ -112,7 +110,7 @@ def _package_name_for_module(module: str) -> Optional[str]:
     return 'di-effect-' + suffix.replace('_', '-')
 
 
-def _call_name(node: ast.AST) -> Optional[str]:
+def _call_name(node: ast.AST) -> str | None:
     if isinstance(node, ast.Name):
         return node.id
     if isinstance(node, ast.Attribute):
@@ -120,7 +118,7 @@ def _call_name(node: ast.AST) -> Optional[str]:
     return None
 
 
-def _string_literal_value(node: ast.AST) -> Optional[str]:
+def _string_literal_value(node: ast.AST) -> str | None:
     value = getattr(node, 'value', None)
     if isinstance(value, str):
         return value

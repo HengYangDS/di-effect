@@ -9,11 +9,8 @@ Boundary: changed-file scope only; no direct public ref-listing exports.
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_stdlib.config.env import get_env
 from di_effect_tooling.process.changed_scope import is_volatile_changed_scope_artifact_path
@@ -38,12 +35,12 @@ _CHANGED_SCOPE_DIFF_FILTER = '--diff-filter=ACDMRT'
 
 def git_changed_files(
     root: Path,
-    base: Optional[str],
-    head: Optional[str],
+    base: str | None,
+    head: str | None,
     *,
     include_untracked: bool = True,
     allow_bound_scope: bool = True,
-) -> Optional[List[str]]:
+) -> list[str] | None:
     """Return changed files between refs or working tree."""
     if allow_bound_scope and not base and not head:
         changed_scope = load_changed_scope_paths(root)
@@ -56,10 +53,10 @@ def git_changed_files(
 
 def resolve_diff_base(
     root: Path,
-    base: Optional[str],
+    base: str | None,
     *,
     use_upstream: bool = True,
-    fallback: Optional[Sequence[str]] = None,
+    fallback: Sequence[str] | None = None,
 ) -> str:
     """Resolve diff base ref with env and upstream fallbacks."""
     preferred = _resolve_preferred_diff_base(root, base=base, use_upstream=use_upstream)
@@ -76,9 +73,9 @@ def resolve_diff_base(
 def _resolve_preferred_diff_base(
     root: Path,
     *,
-    base: Optional[str],
+    base: str | None,
     use_upstream: bool,
-) -> Optional[str]:
+) -> str | None:
     if base:
         return base
     env_base = get_env('DI_EFFECT_DIFF_BASE', default=None)
@@ -91,18 +88,18 @@ def _resolve_preferred_diff_base(
     return resolve_remote_default_branch(root)
 
 
-def _resolve_fallback_diff_base(root: Path, *, fallback: Optional[Sequence[str]]) -> str:
+def _resolve_fallback_diff_base(root: Path, *, fallback: Sequence[str] | None) -> str:
     for candidate in _diff_base_candidates(fallback):
         if git_ref_exists(root, candidate):
             return candidate
     return 'HEAD'
 
 
-def _diff_base_candidates(fallback: Optional[Sequence[str]]) -> Tuple[str, ...]:
+def _diff_base_candidates(fallback: Sequence[str] | None) -> tuple[str, ...]:
     if fallback is None:
         return _GENERIC_DIFF_BASE_FALLBACK
     seen = set()
-    merged: List[str] = []
+    merged: list[str] = []
     for candidate in [*fallback, *_GENERIC_DIFF_BASE_FALLBACK]:
         if not candidate or candidate in seen:
             continue
@@ -115,15 +112,15 @@ def _git_changed_between_refs(
     root: Path,
     *,
     base: str,
-    head: Optional[str],
-) -> Optional[List[str]]:
+    head: str | None,
+) -> list[str] | None:
     args = ['diff', '--name-only', '--ignore-cr-at-eol', base]
     if head:
         args.append(head)
     return _git_lines(root, args)
 
 
-def _git_changed_working_tree(root: Path, *, include_untracked: bool) -> Optional[List[str]]:
+def _git_changed_working_tree(root: Path, *, include_untracked: bool) -> list[str] | None:
     tracked = _git_lines(
         root,
         ['diff', '--name-only', '--ignore-cr-at-eol', _CHANGED_SCOPE_DIFF_FILTER],
@@ -136,7 +133,7 @@ def _git_changed_working_tree(root: Path, *, include_untracked: bool) -> Optiona
     )
     if tracked_cached is None:
         return None
-    untracked: List[str] = []
+    untracked: list[str] = []
     if include_untracked:
         untracked_result = _git_lines(root, ['ls-files', '--others', '--exclude-standard'])
         if untracked_result is None:
@@ -145,8 +142,8 @@ def _git_changed_working_tree(root: Path, *, include_untracked: bool) -> Optiona
     return _unique_non_empty(tracked + tracked_cached + untracked)
 
 
-def _unique_non_empty(items: Sequence[str]) -> List[str]:
-    ordered: List[str] = []
+def _unique_non_empty(items: Sequence[str]) -> list[str]:
+    ordered: list[str] = []
     seen = set()
     for raw in items:
         token = str(raw or '').strip()

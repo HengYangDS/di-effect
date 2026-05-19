@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-
 import pytest
 
 from di_effect_adapters.database.sql.keys import SQL_DIALECT
@@ -64,7 +62,7 @@ def test_extract_step_accepts_namespaced_source_keys() -> None:
         {'source.type': 's3', 'type': 'file'},
     ],
 )
-def test_extract_step_rejects_unprefixed_source_keys(source: Dict[str, object]) -> None:
+def test_extract_step_rejects_unprefixed_source_keys(source: dict[str, object]) -> None:
     with pytest.raises(ValueError):
         extract_step(name='extract_orders', source=source)
 
@@ -99,7 +97,7 @@ def test_load_step_accepts_namespaced_sink_keys() -> None:
         {'sink.type': 'duckdb', 'table': 'orders'},
     ],
 )
-def test_load_step_rejects_unprefixed_sink_keys(sink: Dict[str, object]) -> None:
+def test_load_step_rejects_unprefixed_sink_keys(sink: dict[str, object]) -> None:
     with pytest.raises(ValueError):
         load_step(name='load_orders', sink=sink, inputs=('orders',))
 

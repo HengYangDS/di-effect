@@ -9,11 +9,8 @@ Boundary: hook source reads and marker validation only; no hook execution.
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 import di_effect_tooling.repo.policy.checks.surfaces.execution._boundary.policy.loading as boundary_policy
 from di_effect_tooling.repo.policy.checks.surfaces.execution._boundary.sources.python import (
@@ -32,14 +29,14 @@ from di_effect_tooling.repo.policy.contracts.validation.suites.text import TextV
 _HOOK_MODULE_ROOT = Path('.githooks')
 _PRE_COMMIT = 'pre-commit'
 _PRE_PUSH = 'pre-push'
-_HookMarkerContract = Tuple[str, str, Path, Sequence[str]]
+_HookMarkerContract = tuple[str, str, Path, Sequence[str]]
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def collect_hook_boundary_issues(root: Path) -> List[str]:
+def collect_hook_boundary_issues(root: Path) -> list[str]:
     """Validate pre-commit and pre-push docker-boundary markers."""
     return collect_text_validation_plan_issues(root, _hook_marker_plan(root))
 
@@ -49,7 +46,7 @@ def collect_hook_boundary_issues(root: Path) -> List[str]:
 # ============================================================================
 
 
-def _hook_marker_contracts() -> Tuple[_HookMarkerContract, ...]:
+def _hook_marker_contracts() -> tuple[_HookMarkerContract, ...]:
     return (
         (
             _PRE_COMMIT,
@@ -94,7 +91,7 @@ def _hook_marker_plan(root: Path) -> TextValidationPlan:
     )
 
 
-def _hook_boundary_dependency_paths(root: Path, hook_rel_path: Path) -> Tuple[Path, ...]:
+def _hook_boundary_dependency_paths(root: Path, hook_rel_path: Path) -> tuple[Path, ...]:
     delegate_path = _resolve_hook_delegate_path(root, hook_rel_path)
     if delegate_path is None or not delegate_path.is_file():
         return ()
@@ -103,7 +100,7 @@ def _hook_boundary_dependency_paths(root: Path, hook_rel_path: Path) -> Tuple[Pa
     return tuple(paths)
 
 
-def _resolve_hook_delegate_path(root: Path, hook_rel_path: Path) -> Optional[Path]:
+def _resolve_hook_delegate_path(root: Path, hook_rel_path: Path) -> Path | None:
     paths = collect_top_level_absolute_importfrom_paths(
         root,
         root / hook_rel_path,
@@ -112,7 +109,7 @@ def _resolve_hook_delegate_path(root: Path, hook_rel_path: Path) -> Optional[Pat
     return paths[0] if paths else None
 
 
-def _resolve_delegate_module_paths(root: Path, module_path: Path) -> List[Path]:
+def _resolve_delegate_module_paths(root: Path, module_path: Path) -> list[Path]:
     return list(
         collect_top_level_absolute_importfrom_paths(
             root,

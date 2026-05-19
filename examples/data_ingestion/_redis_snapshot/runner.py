@@ -7,7 +7,6 @@
 import shutil
 import tempfile
 from pathlib import Path
-from typing import Dict
 
 from di_effect_data.io.runtime.execution.pipeline import run_pipeline_with_io
 from di_effect_data.pipeline.plan.render import export_mermaid
@@ -21,7 +20,7 @@ from examples.data_ingestion._redis_snapshot.pipeline import build_redis_snapsho
 # ============================================================================
 
 
-def _run_redis_snapshot_etl() -> Dict[str, object]:
+def _run_redis_snapshot_etl() -> dict[str, object]:
     """Run redis snapshot etl."""
     tmpdir = tempfile.mkdtemp()
     base_dir = Path(tmpdir)
@@ -44,7 +43,7 @@ def _run_redis_snapshot_etl() -> Dict[str, object]:
         shutil.rmtree(str(base_dir), ignore_errors=True)
 
 
-def _build_redis_snapshot_payload() -> Dict[str, object]:
+def _build_redis_snapshot_payload() -> dict[str, object]:
     """Build redis snapshot payload."""
     payload = _run_redis_snapshot_etl()
     payload['steps'] = (

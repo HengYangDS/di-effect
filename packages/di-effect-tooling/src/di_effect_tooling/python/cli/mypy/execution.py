@@ -11,9 +11,6 @@ Boundary: helper implementation only; monkeypatch-facing symbols stay on the pub
 
 from pathlib import Path
 from types import ModuleType
-from typing import Dict
-from typing import List
-from typing import Tuple
 
 from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.process.commands.results.access import command_ok
@@ -29,12 +26,12 @@ from di_effect_tooling.process.commands.results.access import command_stdout
 def run_mypy_targets(
     module: ModuleType,
     root: Path,
-    env: Dict[str, str],
+    env: dict[str, str],
     python_exe: Path,
-    targets: List[str],
+    targets: list[str],
     *,
     use_daemon: bool,
-    python_version: Tuple[int, int],
+    python_version: tuple[int, int],
 ) -> int:
     """Run mypy for the requested targets using computed batches."""
     batches = module._mypy_target_batches(targets, use_daemon=use_daemon)
@@ -51,12 +48,12 @@ def run_mypy_targets(
 def run_mypy_batches(
     module: ModuleType,
     root: Path,
-    env: Dict[str, str],
+    env: dict[str, str],
     python_exe: Path,
-    batches: List[List[str]],
+    batches: list[list[str]],
     *,
     use_daemon: bool,
-    python_version: Tuple[int, int],
+    python_version: tuple[int, int],
 ) -> int:
     """Run mypy for each target batch and return the first failure code."""
     exit_code = 0
@@ -77,12 +74,12 @@ def run_mypy_batches(
 def run_mypy(
     module: ModuleType,
     root: Path,
-    env: Dict[str, str],
+    env: dict[str, str],
     python_exe: Path,
-    targets: List[str],
+    targets: list[str],
     *,
     use_daemon: bool,
-    python_version: Tuple[int, int],
+    python_version: tuple[int, int],
 ) -> int:
     """Run mypy once for one computed batch of targets."""
     python_exe_arg = python_exe.as_posix()
@@ -126,11 +123,11 @@ def probe_dmypy(module: ModuleType, python_exe: Path) -> bool:
 def run_dmypy(
     module: ModuleType,
     root: Path,
-    env: Dict[str, str],
+    env: dict[str, str],
     python_exe: Path,
-    targets: List[str],
-    python_version: Tuple[int, int],
-) -> Tuple[int, bool]:
+    targets: list[str],
+    python_version: tuple[int, int],
+) -> tuple[int, bool]:
     """Run dmypy and report whether the caller should fall back to plain mypy."""
     cache_root = root / 'var' / 'cache' / 'mypy'
     cache_root.mkdir(parents=True, exist_ok=True)
