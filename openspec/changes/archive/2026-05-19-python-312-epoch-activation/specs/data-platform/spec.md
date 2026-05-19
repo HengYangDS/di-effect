@@ -15,4 +15,4 @@ for tools, runtimes, package topology, or platform centers.
 - WHEN Python 3.12 epoch readiness consumes deferred-pack facts
 - THEN the readiness payload MUST treat those packs as post-LTS quarry evidence
 - AND it MUST NOT claim current provider execution, target data-engine execution, or active
-  data-platform backend support until a later owner task implements and proves those adapters
+  data-platform backend support until a governed owner task implements and proves those adapters

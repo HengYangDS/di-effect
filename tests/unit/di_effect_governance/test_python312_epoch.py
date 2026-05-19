@@ -33,9 +33,9 @@ def _write_repo_policy(
                 'requires-python = ">=3.12,<3.14"',
                 '',
                 '[tool.di_effect.python]',
-                'min = "{}"'.format(min_python),
+                f'min = "{min_python}"',
                 'max = "3.13"',
-                'default = "{}"'.format(default_python),
+                f'default = "{default_python}"',
                 '',
             ]
         ),
@@ -55,8 +55,8 @@ def _write_package_pyproject(
         '\n'.join(
             [
                 '[project]',
-                'name = "{}"'.format(package_name),
-                'requires-python = "{}"'.format(requires_python),
+                f'name = "{package_name}"',
+                f'requires-python = "{requires_python}"',
                 '',
             ]
         ),

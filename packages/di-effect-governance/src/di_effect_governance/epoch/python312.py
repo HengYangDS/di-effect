@@ -362,7 +362,7 @@ def _version_at_least(value: Tuple[int, int], target: Tuple[int, int]) -> bool:
 
 
 def _version_text(value: Tuple[int, int]) -> str:
-    return '{}.{}'.format(value[0], value[1]) if value != (0, 0) else ''
+    return f'{value[0]}.{value[1]}' if value != (0, 0) else ''
 
 
 def _mapping(value: object) -> Mapping[str, object]:

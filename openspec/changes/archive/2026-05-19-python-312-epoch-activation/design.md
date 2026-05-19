@@ -36,7 +36,7 @@ with the shared design-prep coordination ledger without mutating the retained de
 
 The retained design-prep worktree remains a raw quarry. The epoch payload consumes only the tracked
 deferred-pack ledger/ref facts and never mutates or promotes design-prep entries. Deferred P312,
-Rust, data-platform, and backend material stays evidence until a later epoch switch opens owner
+Rust, data-platform, and backend material stays evidence until a governed epoch switch opens owner
 tasks with code and proof.
 
 ## Current-LTS Boundary

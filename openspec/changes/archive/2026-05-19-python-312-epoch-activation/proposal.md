@@ -16,13 +16,12 @@ silently changing the active py36+ package support line in the same slice.
 ## What Changes
 
 - Add a read-only Python 3.12 epoch readiness owner under governance, not under `di-effect-tooling`.
-- Add a public command-plane surface:
-  `di-effect repo epoch python312-readiness`.
+- Add a public command-plane surface: `di-effect repo epoch python312-readiness`.
 - Add execution-capsule projection for the Python 3.12 epoch so the next action can move from
   "terminal current-LTS posture" to an executable epoch transition.
 - Bind design-prep deferred packs into the epoch payload as quarry evidence only.
-- Preserve py36+ current-LTS behavior until a later destructive epoch switch retires package floors
-  and the approved compatibility boundary.
+- Preserve py36+ current-LTS behavior until a governed destructive epoch switch retires package
+  floors and the approved compatibility boundary.
 
 ## Capabilities
 
@@ -48,7 +47,12 @@ None.
 
   - `packages/di-effect-governance/src/di_effect_governance/epoch/python312.py`
   - `packages/di-effect-governance/src/di_effect_governance/epoch/python312_cli.py`
-  - `packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/extensions/python_epoch.json`
+  - CLI registry extension:
+
+    ```text
+    packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/extensions/python_epoch.json
+    ```
+
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/execution_capsule.py`
   - `tests/unit/di_effect_governance/test_python312_epoch.py`
   - `tests/unit/di_effect_tooling/repo/autonomy/test_execution_capsule.py`
@@ -56,8 +60,8 @@ None.
 - Interfaces, migrations, or operational risks:
 
   - New additive command and additive capsule payload field: `python312_epoch`.
-  - Capsule next action changes when design-prep is terminal-current-LTS and only deferred
-    post-LTS entries remain.
+  - Capsule next action changes when design-prep is terminal-current-LTS and only deferred post-LTS
+    entries remain.
   - This change does not raise package `requires-python` floors yet.
 
 ## Non-Goals
