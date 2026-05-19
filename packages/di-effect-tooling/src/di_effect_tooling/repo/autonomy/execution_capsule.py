@@ -191,6 +191,7 @@ def autonomy_execution_capsule_summary_lines(payload: Mapping[str, object]) -> T
     next_action = _mapping(payload.get('next_action'))
     governance = _mapping(readiness.get('governance'))
     capability = _mapping(readiness.get('capability'))
+    iteration_preflight = _mapping(promotion_readiness.get('iteration_preflight'))
     return (
         'schema: {}'.format(
             payload.get('schema_version') or AUTONOMY_EXECUTION_CAPSULE_SCHEMA_VERSION
@@ -226,6 +227,12 @@ def autonomy_execution_capsule_summary_lines(payload: Mapping[str, object]) -> T
             str(bool(promotion_readiness.get('promotion_ready'))).lower(),
             promotion_readiness.get('blocking_gate_count') or 0,
             _mapping(promotion_readiness.get('latest_proof')).get('status') or 'missing',
+        ),
+        'iteration_preflight: status={} strict_push_ready={} host_env={} issues={}'.format(
+            iteration_preflight.get('status') or 'blocked',
+            str(bool(iteration_preflight.get('strict_push_ready'))).lower(),
+            str(bool(iteration_preflight.get('host_env_ready'))).lower(),
+            iteration_preflight.get('host_env_issue_count') or 0,
         ),
         'design_prep_batch: {}'.format(
             _mapping(design_prep.get('active_absorption_batch')).get('slice_id') or '-'
@@ -412,6 +419,7 @@ def _promotion_readiness_ref(
     *,
     latest_proof: Mapping[str, object],
 ) -> Mapping[str, object]:
+    host_env = _host_env_ref(_mapping(payload.get('host_env')))
     return {
         'schema_version': payload.get('schema_version') or '',
         'status': payload.get('status') or 'blocked',
@@ -422,8 +430,99 @@ def _promotion_readiness_ref(
         'required_actions': list(_sequence(payload.get('required_actions'))),
         'artifact_graph_entry_count': len(_sequence(payload.get('artifact_graph'))),
         'evidence_refs': list(_sequence(payload.get('evidence_refs'))),
+        'host_env': host_env,
         'latest_proof': dict(latest_proof),
+        'iteration_preflight': _iteration_preflight_ref(
+            payload,
+            latest_proof=latest_proof,
+            host_env=host_env,
+        ),
         'policy': dict(_mapping(payload.get('policy'))),
+    }
+
+
+def _iteration_preflight_ref(
+    payload: Mapping[str, object],
+    *,
+    latest_proof: Mapping[str, object],
+    host_env: Mapping[str, object],
+) -> Mapping[str, object]:
+    blockers = [str(row) for row in _sequence(payload.get('blocking_gates')) if str(row)]
+    unresolved_blockers = [
+        blocker for blocker in blockers if blocker != 'strict-readiness-checks-not-run'
+    ]
+    fresh_proof_ready = bool(
+        latest_proof.get('status') == 'passed'
+        and latest_proof.get('fresh')
+        and latest_proof.get('promotion_ready')
+    )
+    payload_ready = bool(payload.get('promotion_ready'))
+    strict_push_ready = bool(payload_ready or (fresh_proof_ready and not unresolved_blockers))
+    if strict_push_ready and fresh_proof_ready and not payload_ready:
+        status = 'ready-with-fresh-proof'
+    elif strict_push_ready:
+        status = 'ready'
+    else:
+        status = 'blocked'
+    evidence_refs = (
+        _sequence(latest_proof.get('evidence_refs'))
+        if fresh_proof_ready
+        else _sequence(payload.get('evidence_refs'))
+    )
+    return {
+        'status': status,
+        'strict_push_ready': strict_push_ready,
+        'fresh_proof_ready': fresh_proof_ready,
+        'proof_status': latest_proof.get('status') or 'missing',
+        'proof_reason': latest_proof.get('reason') or '',
+        'host_env_ready': bool(host_env.get('ready')),
+        'host_env_issue_count': host_env.get('issue_count') or 0,
+        'unresolved_blocking_gate_count': len(unresolved_blockers),
+        'unresolved_blocking_gates': unresolved_blockers,
+        'next_action': _iteration_preflight_next_action(
+            strict_push_ready=strict_push_ready,
+            required_actions=_sequence(payload.get('required_actions')),
+        ),
+        'evidence_refs': [str(row) for row in evidence_refs],
+        'policy': {
+            'derived_from_promotion_readiness': True,
+            'executes_proofs': False,
+            'writes_artifacts': False,
+            'mutates_branches': False,
+            'mutates_openspec': False,
+            'treats_stale_proof_as_ready': False,
+        },
+    }
+
+
+def _iteration_preflight_next_action(
+    *,
+    strict_push_ready: bool,
+    required_actions: Sequence[object],
+) -> str:
+    if strict_push_ready:
+        return "DI_EFFECT_HOOKS='push=strict/branch' git push origin dev"
+    for action in required_actions:
+        action_text = str(action or '').strip()
+        if (
+            action_text
+            and action_text != 'di-effect repo autonomy promotion-readiness --run-checks --strict'
+        ):
+            return action_text
+    return 'di-effect repo autonomy promotion-readiness --run-checks --record-proof --strict'
+
+
+def _host_env_ref(payload: Mapping[str, object]) -> Mapping[str, object]:
+    issues = [str(row) for row in _sequence(payload.get('issues')) if str(row)]
+    ready = bool(payload.get('ready'))
+    return {
+        'ready': ready,
+        'command_ready': bool(payload.get('command_ready')),
+        'requirements_synced': bool(payload.get('requirements_synced')),
+        'doctor_exit_code': payload.get('doctor_exit_code'),
+        'issue_count': len(issues),
+        'non_blocking_issues': issues[:3] if ready else [],
+        'blocking_issues': [] if ready else issues[:3],
     }
 
 

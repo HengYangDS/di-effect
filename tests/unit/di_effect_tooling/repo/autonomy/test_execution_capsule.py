@@ -205,6 +205,13 @@ def _promotion_readiness_payload() -> object:
         ],
         'artifact_graph': [{'artifact_id': 'docos-control'}],
         'evidence_refs': [],
+        'host_env': {
+            'ready': True,
+            'command_ready': True,
+            'requirements_synced': True,
+            'doctor_exit_code': 1,
+            'issues': ['changed:/repo/.idea/codeStyles/Project.xml'],
+        },
         'policy': {
             'read_only': True,
             'fail_closed_without_checks': True,
@@ -329,6 +336,11 @@ def test_execution_capsule_combines_coordination_readiness_and_design_prep(
     assert payload['promotion_readiness']['status'] == 'blocked'
     assert payload['promotion_readiness']['blocking_gate_count'] == 1
     assert payload['promotion_readiness']['latest_proof']['status'] == 'missing'
+    assert payload['promotion_readiness']['host_env']['ready'] is True
+    assert payload['promotion_readiness']['host_env']['non_blocking_issues'] == [
+        'changed:/repo/.idea/codeStyles/Project.xml'
+    ]
+    assert payload['promotion_readiness']['iteration_preflight']['strict_push_ready'] is False
     assert payload['design_prep']['active_absorption_batch']['entry_count'] == 249
     assert payload['next_action']['kind'] == 'implement-governance-readiness-slice'
     assert payload['next_action']['autocontinue_allowed'] is True
@@ -397,6 +409,10 @@ def test_execution_capsule_reports_terminal_posture_for_deferred_only_design_pre
     assert 'design_prep_terminal: current_lts_closed=true deferred_post_lts=302' in lines
     assert 'design_prep_deferred_packs: packs=6 entries=302' in lines
     assert 'promotion_readiness: status=blocked ready=false blockers=1 proof=missing' in lines
+    assert (
+        'iteration_preflight: status=blocked strict_push_ready=false host_env=true issues=1'
+        in lines
+    )
     assert 'deep_refs: coordination readiness capability design-prep promotion-readiness' in lines
 
 
@@ -426,10 +442,57 @@ def test_execution_capsule_reports_latest_promotion_readiness_proof(
 
     assert payload['promotion_readiness']['latest_proof']['status'] == 'passed'
     assert payload['promotion_readiness']['latest_proof']['promotion_ready'] is True
+    assert payload['promotion_readiness']['iteration_preflight']['status'] == (
+        'ready-with-fresh-proof'
+    )
+    assert payload['promotion_readiness']['iteration_preflight']['strict_push_ready'] is True
+    assert payload['promotion_readiness']['iteration_preflight']['fresh_proof_ready'] is True
+    assert payload['promotion_readiness']['iteration_preflight']['unresolved_blocking_gates'] == []
+    assert payload['promotion_readiness']['iteration_preflight']['next_action'] == (
+        "DI_EFFECT_HOOKS='push=strict/branch' git push origin dev"
+    )
     assert payload['deep_context_refs']['promotion_readiness_proof_ref'] == (
         'var/artifacts/autonomy/promotion_readiness/latest.json'
     )
     assert 'promotion_readiness: status=blocked ready=false blockers=1 proof=passed' in lines
+    assert (
+        'iteration_preflight: status=ready-with-fresh-proof strict_push_ready=true '
+        'host_env=true issues=1'
+    ) in lines
+
+
+def test_execution_capsule_keeps_stale_promotion_proof_blocked(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _patch_sources(monkeypatch)
+    monkeypatch.setattr(module, 'resolve_primary_checkout_root', lambda root: root)
+    monkeypatch.setattr(
+        module,
+        'build_promotion_readiness_proof_ref',
+        lambda **_kwargs: {
+            'schema_version': 'di-effect.autonomy-promotion-readiness-proof.v1',
+            'proof_ref': 'var/artifacts/autonomy/promotion_readiness/latest.json',
+            'status': 'stale',
+            'fresh': False,
+            'reason': 'head-mismatch',
+            'promotion_ready': False,
+            'recorded_at': '2026-05-19T00:00:00Z',
+            'evidence_refs': ['di-effect test changed'],
+        },
+    )
+
+    payload = module.build_autonomy_execution_capsule(root=tmp_path)
+    preflight = payload['promotion_readiness']['iteration_preflight']
+
+    assert preflight['status'] == 'blocked'
+    assert preflight['strict_push_ready'] is False
+    assert preflight['fresh_proof_ready'] is False
+    assert preflight['proof_status'] == 'stale'
+    assert preflight['proof_reason'] == 'head-mismatch'
+    assert preflight['next_action'] == (
+        'di-effect repo autonomy promotion-readiness --run-checks --record-proof --strict'
+    )
 
 
 def test_execution_capsule_cli_emits_json(
