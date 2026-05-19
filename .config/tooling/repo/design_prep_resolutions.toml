@@ -819,3 +819,229 @@ evidence = [
 ]
 resolved_by = "agentic-design-prep-resolution-ledger"
 date = "2026-05-17"
+
+[[resolution]]
+path_prefix = "packages/di-effect-cli/src/di_effect_cli/agents/"
+match_classification = "py36_compatible_candidate"
+match_top_level = "packages"
+match_requires_openspec = true
+decision = "rejected"
+reason = "Retained design-prep agent CLI modules live under the retired agents package; current dev owns the control-plane CLI under di_effect_cli.control_plane and the generated command-plane catalog."
+evidence = [
+  "packages/di-effect-cli/src/di_effect_cli/control_plane/",
+  "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/catalog.json",
+  "openspec/specs/control-plane-coordination/spec.md",
+]
+resolved_by = "agentic-design-prep-py36-candidate-absorption"
+date = "2026-05-19"
+
+[[resolution]]
+path = "packages/di-effect-contracts/src/di_effect_contracts/repo/event_rows.py"
+match_classification = "py36_compatible_candidate"
+match_top_level = "packages"
+match_requires_openspec = true
+decision = "absorbed"
+reason = "Retained design-prep flat event row contracts are represented by the current namespaced repo event and chronicle row contracts; the flat module must not be restored as a second authority."
+evidence = [
+  "packages/di-effect-contracts/src/di_effect_contracts/repo/events/rows.py",
+  "packages/di-effect-contracts/src/di_effect_contracts/repo/chronicle/rows.py",
+  "openspec/specs/control-plane-coordination/spec.md",
+]
+resolved_by = "agentic-design-prep-py36-candidate-absorption"
+date = "2026-05-19"
+
+[[resolution]]
+path = "packages/di-effect-contracts/src/di_effect_contracts/repo/task_kernel_metadata.py"
+match_classification = "py36_compatible_candidate"
+match_top_level = "packages"
+match_requires_openspec = true
+decision = "absorbed"
+reason = "Retained design-prep flat task-kernel metadata is represented by the current repo metadata package; restoring the flat module would split task-kernel contract authority."
+evidence = [
+  "packages/di-effect-contracts/src/di_effect_contracts/repo/metadata/task_kernel.py",
+  "openspec/specs/kernel/spec.md",
+  "openspec/specs/control-plane-coordination/spec.md",
+]
+resolved_by = "agentic-design-prep-py36-candidate-absorption"
+date = "2026-05-19"
+
+[[resolution]]
+path = "packages/di-effect-data/README.md"
+match_classification = "py36_compatible_candidate"
+match_top_level = "packages"
+match_requires_openspec = true
+decision = "rejected"
+reason = "Retained design-prep data README content rolls back the current semantic-plane and release-documentation structure; current LTS data-platform authority stays in the live README, docs, and data-platform spec."
+evidence = [
+  "packages/di-effect-data/README.md",
+  "openspec/specs/data-platform/spec.md",
+  "docs/guides/data-platform/README.md",
+]
+resolved_by = "agentic-design-prep-py36-candidate-absorption"
+date = "2026-05-19"
+
+[[resolution]]
+path = "packages/di-effect-ir-canonicalizer/README.md"
+match_classification = "py36_compatible_candidate"
+match_top_level = "packages"
+match_requires_openspec = true
+decision = "rejected"
+reason = "Retained design-prep references an absent IR canonicalizer package; current IR authority remains in the live pipeline/data-platform specs and package-owned IR modules."
+evidence = [
+  "openspec/specs/pipeline-ir/spec.md",
+  "openspec/specs/data-platform/spec.md",
+  "packages/di-effect-data/src/di_effect_data/ir/",
+]
+resolved_by = "agentic-design-prep-py36-candidate-absorption"
+date = "2026-05-19"
+
+[[resolution]]
+path_prefix = "packages/di-effect-tooling/src/di_effect_tooling/docos/"
+match_classification = "py36_compatible_candidate"
+match_top_level = "packages"
+match_requires_openspec = true
+decision = "rejected"
+reason = "Retained design-prep DocOS modules use the retired di_effect_tooling.docos package path; current dev owns DocOS behavior under di_effect_tooling.docs and generated catalog projections."
+evidence = [
+  "packages/di-effect-tooling/src/di_effect_tooling/docs/docos/",
+  "docs/_meta/catalog.json",
+  "docs/_generated/catalog_nav.rst",
+]
+resolved_by = "agentic-design-prep-py36-candidate-absorption"
+date = "2026-05-19"
+
+[[resolution]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/lint/gate_policy.py"
+match_classification = "py36_compatible_candidate"
+match_top_level = "packages"
+match_requires_openspec = true
+decision = "rejected"
+reason = "Retained design-prep lint gate policy removes current strict validation and points to retired policy-loader structure; the live gate policy remains the executable authority."
+evidence = [
+  "packages/di-effect-tooling/src/di_effect_tooling/lint/gate_policy.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/lint/_gate_policy_sections.py",
+  "tests/unit/di_effect_tooling/test_lint_gate_policy.py",
+]
+resolved_by = "agentic-design-prep-py36-candidate-absorption"
+date = "2026-05-19"
+
+[[resolution]]
+path_prefix = "packages/di-effect-tooling/src/di_effect_tooling/mcp/"
+match_classification = "py36_compatible_candidate"
+match_top_level = "packages"
+match_requires_openspec = true
+decision = "rejected"
+reason = "Retained design-prep MCP agent modules predate the current MCP runtime/configuration package layout; current MCP bridge authority stays in the live mcp packages and specs."
+evidence = [
+  "packages/di-effect-tooling/src/di_effect_tooling/mcp/",
+  "tools/mcp/README.md",
+  "openspec/specs/mcp-bridge-contracts/spec.md",
+]
+resolved_by = "agentic-design-prep-py36-candidate-absorption"
+date = "2026-05-19"
+
+[[resolution]]
+path_prefix = "packages/di-effect-tooling/src/di_effect_tooling/repo/"
+match_classification = "py36_compatible_candidate"
+match_top_level = "packages"
+match_requires_openspec = true
+decision = "rejected"
+reason = "Retained design-prep flat repo helper modules conflict with the current package-owned repo subpackages for policy, task-branch, runtime, ontology, and workflow authority."
+evidence = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/repo_ontology/",
+]
+resolved_by = "agentic-design-prep-py36-candidate-absorption"
+date = "2026-05-19"
+
+[[resolution]]
+path_prefix = "packages/di-effect-tooling/src/di_effect_tooling/work_tracking/"
+match_classification = "py36_compatible_candidate"
+match_top_level = "packages"
+match_requires_openspec = true
+decision = "rejected"
+reason = "Retained design-prep work-tracking modules use retired flat and underscored task-provider layouts; current dev keeps work-tracking runtime, sync, and task provider authority in namespaced packages."
+evidence = [
+  "packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime/",
+  "packages/di-effect-tooling/src/di_effect_tooling/work_tracking/sync/",
+  "packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks/",
+]
+resolved_by = "agentic-design-prep-py36-candidate-absorption"
+date = "2026-05-19"
+
+[[resolution]]
+path_prefix = "packages/di-effect-tooling/src/di_effect_tooling/workflow/"
+match_classification = "py36_compatible_candidate"
+match_top_level = "packages"
+match_requires_openspec = true
+decision = "rejected"
+reason = "Retained design-prep workflow helper modules predate the current repo task-worktree and opportunity workflow packages; restoring them would recreate stale command-plane ownership."
+evidence = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/",
+  "packages/di-effect-tooling/src/di_effect_tooling/workflow/",
+]
+resolved_by = "agentic-design-prep-py36-candidate-absorption"
+date = "2026-05-19"
+
+[[resolution]]
+path_prefix = "tests/unit/di_effect_cli/"
+match_classification = "py36_compatible_candidate"
+match_top_level = "tests"
+match_requires_openspec = true
+decision = "rejected"
+reason = "Retained design-prep CLI tests target the retired agents package; current CLI coverage belongs to the control-plane command packages and command-plane catalog tests."
+evidence = [
+  "tests/unit/di_effect_cli/",
+  "packages/di-effect-cli/src/di_effect_cli/control_plane/",
+  "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/catalog.json",
+]
+resolved_by = "agentic-design-prep-py36-candidate-absorption"
+date = "2026-05-19"
+
+[[resolution]]
+path_prefix = "tests/unit/di_effect_tooling/"
+match_classification = "py36_compatible_candidate"
+match_top_level = "tests"
+match_requires_openspec = true
+decision = "rejected"
+reason = "Retained design-prep root-level tooling tests cover retired flat module paths or weaker assertions; current dev keeps focused package-owned tests under the live repo/docs/work_tracking layouts."
+evidence = [
+  "tests/unit/di_effect_tooling/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/",
+  "packages/di-effect-tooling/src/di_effect_tooling/docs/",
+  "packages/di-effect-tooling/src/di_effect_tooling/work_tracking/",
+]
+resolved_by = "agentic-design-prep-py36-candidate-absorption"
+date = "2026-05-19"
+
+[[resolution]]
+path = "tests/unit/di_effect_tooling/test_lint_gate_policy.py"
+match_classification = "py36_compatible_candidate"
+match_top_level = "tests"
+match_requires_openspec = true
+decision = "rejected"
+reason = "Retained design-prep lint gate tests weaken current strict validation coverage; current test coverage remains with the live lint gate policy behavior."
+evidence = [
+  "tests/unit/di_effect_tooling/test_lint_gate_policy.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/lint/gate_policy.py",
+]
+resolved_by = "agentic-design-prep-py36-candidate-absorption"
+date = "2026-05-19"
+
+[[resolution]]
+path_prefix = "tests/unit/scripts/"
+match_classification = "py36_compatible_candidate"
+match_top_level = "tests"
+match_requires_openspec = true
+decision = "rejected"
+reason = "Retained design-prep script tests target the retired top-level scripts surface; current proof coverage is routed through package-owned tests and di-effect command-plane entrypoints."
+evidence = [
+  "tests/unit/di_effect_tooling/",
+  "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/catalog.json",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/",
+]
+resolved_by = "agentic-design-prep-py36-candidate-absorption"
+date = "2026-05-19"
