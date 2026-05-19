@@ -191,6 +191,14 @@ envelope, plan compilation, orchestration source compilation, and adapter projec
 - AND it MUST keep target engines, schedulers, metadata portals, lineage systems, and model
   registries outside current-LTS execution support
 
+#### Scenario: quant profile local apply writes evidence without target backend execution
+
+- GIVEN the tracked quant data-platform profile template selects the current data pipeline pack
+- WHEN the profile is run through explicit local filesystem apply closure
+- THEN the run MUST produce workcell and evidence refs
+- AND proof execution MUST be limited to declared local proof commands
+- AND provider execution, mutation, and target engine execution MUST remain unsupported
+
 #### Scenario: quant contracts extend rather than bypass pipeline lowering
 
 - GIVEN quant/ML contracts need dataset, feature, label, model, backtest, signal, or service

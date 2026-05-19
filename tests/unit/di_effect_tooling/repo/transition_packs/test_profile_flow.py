@@ -98,6 +98,22 @@ def _write_local_apply_profile(tmp_path: Path) -> Path:
     return profile_path
 
 
+def _write_quant_data_platform_apply_profile(tmp_path: Path) -> Path:
+    profile_path = tmp_path / 'quant-data-platform-profile.json'
+    write_json_mapping_file(
+        profile_path,
+        dict(
+            build_transition_profile_template(
+                scenario='quant-data-platform',
+                proof_set_ids=['quant-data-platform-smoke'],
+                command_refs=[f'{sys.executable} -c "print(123)"'],
+                evidence_sink_refs=['var/evidence/quant-data-platform'],
+            )
+        ),
+    )
+    return profile_path
+
+
 def _write_external_governance_profile(tmp_path: Path) -> Path:
     project_root = tmp_path / 'external_project'
     source_dir = project_root / 'src'
@@ -428,6 +444,40 @@ def test_external_governance_profile_transition_run_can_apply_local_runtime(
     assert payload['runtime_posture']['did_write_chronicle'] is True
     assert payload['runtime_posture']['did_publish_projection'] is True
     assert payload['runtime_posture']['did_mutate'] is False
+    for ref in payload['outcome']['evidence_bundle']['evidence_refs']:
+        assert Path(ref).exists()
+
+
+def test_quant_data_platform_profile_runs_local_apply_without_target_backend(
+    tmp_path: Path,
+) -> None:
+    payload = _json_payload(
+        run_transition_profile_path(
+            _write_quant_data_platform_apply_profile(tmp_path),
+            effect_level='apply',
+            filesystem_runtime=True,
+        )
+    )
+
+    profile_metadata = payload['plan_payload']['profile']['metadata']
+
+    assert payload['status'] == 'succeeded'
+    assert payload['selected']['rail'] == 'capability'
+    assert payload['selected']['pack_id'] == 'data-pipeline'
+    assert payload['selected']['subject_refs'] == ['pipeline.quant.factor_model']
+    assert payload['plan']['proof_set_ids'] == ['quant-data-platform-smoke']
+    assert profile_metadata['scenario.id'] == 'quant-data-platform'
+    assert profile_metadata['scenario.target_engine_execution'] == 'unsupported-current-lts'
+    assert profile_metadata['capability.runtime_plan_lowering_refs'] == [
+        'di_effect_data.pipeline.plan.runtime_plans.build_pipeline_runtime_plan'
+    ]
+    assert payload['runtime_posture']['did_execute_proofs'] is True
+    assert payload['runtime_posture']['did_write_evidence'] is True
+    assert payload['runtime_posture']['did_execute_provider'] is False
+    assert payload['runtime_posture']['did_mutate'] is False
+    assert payload['provider_membrane']['provider_execution_supported'] is False
+    assert payload['transition_workcell']['semantics']['proof_did_run'] is True
+    assert payload['transition_workcell']['semantics']['mutation_did_run'] is False
     for ref in payload['outcome']['evidence_bundle']['evidence_refs']:
         assert Path(ref).exists()
 
