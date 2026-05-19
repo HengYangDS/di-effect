@@ -9,6 +9,7 @@ Boundary: contract projection only; no provider execution, proof IO, persistence
 # Imports
 # ============================================================================
 
+from typing import Dict
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
@@ -236,7 +237,7 @@ def build_capability_pack_contract(
     if rail != CAPABILITY_RAIL:
         message = 'capability pack contract requires capability rail: {}'.format(rail or '-')
         raise ValueError(message)
-    merged_metadata = {
+    merged_metadata: Dict[str, object] = {
         'source.pack_id': manifest.pack_id,
         'support.epoch': 'py36+ LTS',
         'support.claim': 'profile-driven planning plus local proof/evidence closure',
