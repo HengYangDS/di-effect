@@ -396,6 +396,7 @@ def test_execution_capsule_reports_terminal_posture_for_deferred_only_design_pre
     assert 'design_prep_terminal: current_lts_closed=true deferred_post_lts=302' in lines
     assert 'design_prep_deferred_packs: packs=6 entries=302' in lines
     assert 'promotion_readiness: status=blocked ready=false blockers=1' in lines
+    assert 'deep_refs: coordination readiness capability design-prep promotion-readiness' in lines
 
 
 def test_execution_capsule_cli_emits_json(

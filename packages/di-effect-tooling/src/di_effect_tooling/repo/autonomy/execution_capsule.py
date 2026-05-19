@@ -218,7 +218,7 @@ def autonomy_execution_capsule_summary_lines(payload: Mapping[str, object]) -> T
         ),
         'next_action: {}'.format(next_action.get('summary') or '-'),
         'autocontinue: {}'.format(str(bool(next_action.get('autocontinue_allowed'))).lower()),
-        'deep_refs: coordination readiness capability design-prep',
+        'deep_refs: coordination readiness capability design-prep promotion-readiness',
     )
 
 
