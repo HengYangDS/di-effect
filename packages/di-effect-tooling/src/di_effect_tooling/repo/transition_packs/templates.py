@@ -148,12 +148,20 @@ def _capability_contract_metadata(pack: TransitionPackManifest) -> Mapping[str, 
     return {
         'capability.contract_id': contract.get('contract_id') or '',
         'capability.runtime_plan_boundary': contract.get('runtime_plan_boundary') or '',
+        'capability.authoring_stages': list(
+            _tokens(_mapping(contract.get('authoring_flow')).get('stages'))
+        ),
+        'capability.runtime_plan_lowering_refs': list(
+            _tokens(_mapping(contract.get('authoring_flow')).get('runtime_plan_lowering_refs'))
+        ),
         'capability.required_profile_fields': list(
             _tokens(authoring.get('required_profile_fields'))
         ),
         'capability.optional_profile_fields': list(
             _tokens(authoring.get('optional_profile_fields'))
         ),
+        'capability.proof_set_ids': list(_tokens(contract.get('proof_set_ids'))),
+        'capability.evidence_sink_refs': list(_tokens(contract.get('evidence_sink_refs'))),
         'capability.current_lts_closure': contract.get('current_lts_closure') or '',
         'capability.downstream_boundaries': list(_tokens(contract.get('downstream_boundaries'))),
     }

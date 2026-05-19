@@ -36,6 +36,21 @@ CAPABILITY_PACK_CONTRACT_SCOPE = 'current-lts-capability-authoring-contract'
 CAPABILITY_RAIL = 'capability'
 PROVIDER_NEUTRAL_RUNTIME_PLAN_BOUNDARY = 'provider-neutral-transition-plan'
 LOCAL_FILESYSTEM_CLOSURE = 'local-filesystem'
+CAPABILITY_AUTHORING_STAGES = (
+    'declare',
+    'compose',
+    'validate',
+    'evidence',
+    'lower-runtime-plan',
+)
+_DEFAULT_COMPOSITION_REFS = (
+    'di_effect_contracts.repo.transitions.runtime.context.profiles.TransitionPackManifest',
+    'di_effect_contracts.repo.transitions.runtime.context.profiles.TransitionProfile',
+)
+_DEFAULT_VALIDATION_REFS = (
+    'di-effect repo transition profile-check',
+    'di-effect repo transition readiness --capsule --rail capability',
+)
 _DEFAULT_DOWNSTREAM_BOUNDARIES = (
     'provider-execution',
     'provider-persistence',
@@ -98,6 +113,22 @@ class CapabilityPackContract:
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
+    authoring_stages: Tuple[str, ...] = field(
+        factory=tuple,
+        converter=normalize_transition_runtime_tokens,
+    )
+    composition_refs: Tuple[str, ...] = field(
+        factory=tuple,
+        converter=normalize_transition_runtime_tokens,
+    )
+    validation_refs: Tuple[str, ...] = field(
+        factory=tuple,
+        converter=normalize_transition_runtime_tokens,
+    )
+    runtime_plan_lowering_refs: Tuple[str, ...] = field(
+        factory=tuple,
+        converter=normalize_transition_runtime_tokens,
+    )
     unsupported_actions: Tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
@@ -136,6 +167,18 @@ class CapabilityPackContract:
             'current_lts_closure',
             normalize_transition_runtime_text(self.current_lts_closure) or LOCAL_FILESYSTEM_CLOSURE,
         )
+        if not self.authoring_stages:
+            object.__setattr__(self, 'authoring_stages', CAPABILITY_AUTHORING_STAGES)
+        if not self.composition_refs:
+            object.__setattr__(self, 'composition_refs', _DEFAULT_COMPOSITION_REFS)
+        if not self.validation_refs:
+            object.__setattr__(self, 'validation_refs', _DEFAULT_VALIDATION_REFS)
+        if not self.runtime_plan_lowering_refs:
+            object.__setattr__(
+                self,
+                'runtime_plan_lowering_refs',
+                (self.runtime_plan_boundary,),
+            )
 
     def to_dict(self) -> dict:
         """Return a JSON-friendly capability pack contract projection."""
@@ -155,6 +198,18 @@ class CapabilityPackContract:
                 'optional_profile_fields': list(self.optional_profile_fields),
                 'supported_modes': list(self.supported_modes),
                 'effect_levels': list(self.effect_levels),
+                'subject_kinds': list(self.subject_kinds),
+                'proof_set_ids': list(self.proof_set_ids),
+                'evidence_sink_refs': list(self.evidence_sink_refs),
+                'runtime_plan_lowering_refs': list(self.runtime_plan_lowering_refs),
+            },
+            'authoring_flow': {
+                'stages': list(self.authoring_stages),
+                'composition_refs': list(self.composition_refs),
+                'validation_refs': list(self.validation_refs),
+                'proof_set_ids': list(self.proof_set_ids),
+                'evidence_sink_refs': list(self.evidence_sink_refs),
+                'runtime_plan_lowering_refs': list(self.runtime_plan_lowering_refs),
             },
             'owned_semantics': {
                 'owner_surfaces': list(self.owner_surfaces),
@@ -203,6 +258,10 @@ def build_capability_pack_contract(
         optional_profile_fields=manifest.optional_profile_fields,
         proof_set_ids=manifest.proof_set_ids,
         evidence_sink_refs=manifest.evidence_sink_refs,
+        authoring_stages=CAPABILITY_AUTHORING_STAGES,
+        composition_refs=_DEFAULT_COMPOSITION_REFS,
+        validation_refs=_DEFAULT_VALIDATION_REFS,
+        runtime_plan_lowering_refs=capability_pack_runtime_plan_lowering_refs(manifest),
         unsupported_actions=manifest.unsupported_actions,
         downstream_boundaries=downstream_boundaries or _DEFAULT_DOWNSTREAM_BOUNDARIES,
         metadata=merged_metadata,
@@ -222,3 +281,18 @@ def capability_pack_contract_status(contract: CapabilityPackContract) -> str:
     if contract.effect_levels:
         return 'current-lts-planning'
     return 'contract-only'
+
+
+def capability_pack_runtime_plan_lowering_refs(pack_manifest: object) -> Tuple[str, ...]:
+    """Return compact refs that lower one capability pack into runtime-plan space."""
+    manifest = coerce_transition_pack_manifest(pack_manifest)
+    refs = []
+    for ref in manifest.entrypoint_refs:
+        normalized = normalize_transition_runtime_text(ref)
+        if not normalized:
+            continue
+        if 'runtime_plan' in normalized or 'runtime_plans' in normalized:
+            refs.append(normalized)
+    if refs:
+        return tuple(refs)
+    return (PROVIDER_NEUTRAL_RUNTIME_PLAN_BOUNDARY,)

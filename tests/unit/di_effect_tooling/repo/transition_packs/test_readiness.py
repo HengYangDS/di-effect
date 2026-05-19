@@ -89,6 +89,9 @@ def test_transition_readiness_pack_rows_are_honest_about_unsupported_actions() -
         'pack_id',
         'subject_refs',
     ]
+    assert pack['capability_contract']['authoring_flow']['runtime_plan_lowering_refs'] == [
+        'di_effect_data.pipeline.plan.runtime_plans.build_pipeline_runtime_plan'
+    ]
     assert 'provider_execution' in pack['unsupported_actions']
     assert pack['target_boundary']['status'] == 'target-design-not-current-support'
 
@@ -147,6 +150,10 @@ def test_transition_readiness_capsule_selects_capability_slice() -> None:
     assert {tuple(row['authoring_required']) for row in capsule['pack_refs']} == {
         ('profile_id', 'rail', 'pack_id', 'subject_refs')
     }
+    assert {tuple(row['authoring_stages']) for row in capsule['pack_refs']} == {
+        ('declare', 'compose', 'validate', 'evidence', 'lower-runtime-plan')
+    }
+    assert all(row['runtime_plan_lowering_refs'] for row in capsule['pack_refs'])
 
 
 def test_transition_readiness_capsule_summary_is_bounded() -> None:

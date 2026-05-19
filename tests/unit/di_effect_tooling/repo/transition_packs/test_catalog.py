@@ -53,6 +53,14 @@ def test_transition_pack_catalog_payload_is_stable_and_discovery_only() -> None:
             assert pack['capability_contract']['runtime_plan_boundary'] == (
                 'provider-neutral-transition-plan'
             )
+            assert pack['capability_contract']['authoring_flow']['stages'] == [
+                'declare',
+                'compose',
+                'validate',
+                'evidence',
+                'lower-runtime-plan',
+            ]
+            assert pack['capability_contract']['authoring_flow']['runtime_plan_lowering_refs']
         else:
             assert pack['capability_contract'] == {}
 

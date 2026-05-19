@@ -51,6 +51,16 @@ def test_build_transition_profile_template_uses_pack_manifest() -> None:
     assert payload['metadata']['capability.runtime_plan_boundary'] == (
         'provider-neutral-transition-plan'
     )
+    assert payload['metadata']['capability.authoring_stages'] == [
+        'declare',
+        'compose',
+        'validate',
+        'evidence',
+        'lower-runtime-plan',
+    ]
+    assert payload['metadata']['capability.runtime_plan_lowering_refs'] == [
+        'di_effect_data.pipeline.plan.runtime_plans.build_pipeline_runtime_plan'
+    ]
     assert payload['metadata']['capability.required_profile_fields'] == [
         'profile_id',
         'rail',
@@ -139,6 +149,9 @@ def test_transition_profile_template_quant_data_platform_scenario() -> None:
     assert payload['metadata']['scenario.adapter_gate'] == 'future-provider-adapter-required'
     assert payload['metadata']['scenario.agentic_context_surface'] == 'transition-workcell-capsule'
     assert payload['metadata']['scenario.target_engine_execution'] == 'unsupported-current-lts'
+    assert payload['metadata']['capability.runtime_plan_lowering_refs'] == [
+        'di_effect_data.pipeline.plan.runtime_plans.build_pipeline_runtime_plan'
+    ]
     assert (
         'target data engines remain downstream' in payload['metadata']['scenario.current_support']
     )

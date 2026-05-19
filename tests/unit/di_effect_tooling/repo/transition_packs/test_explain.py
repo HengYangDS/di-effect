@@ -208,16 +208,33 @@ def test_explain_shared_capability_profile_uses_contract_required_fields(
 
     assert payload['status'] == 'ready'
     assert payload['diagnostics']['warnings'] == []
-    assert payload['diagnostics']['capability_contract'] == {
-        'contract_id': 'capability-pack-contract.data-pipeline',
-        'runtime_plan_boundary': 'provider-neutral-transition-plan',
-        'required_profile_fields': ['profile_id', 'rail', 'pack_id', 'subject_refs'],
-    }
+    diagnostics_contract = payload['diagnostics']['capability_contract']
+    assert diagnostics_contract['contract_id'] == 'capability-pack-contract.data-pipeline'
+    assert diagnostics_contract['runtime_plan_boundary'] == 'provider-neutral-transition-plan'
+    assert diagnostics_contract['required_profile_fields'] == [
+        'profile_id',
+        'rail',
+        'pack_id',
+        'subject_refs',
+    ]
+    assert diagnostics_contract['runtime_plan_lowering_refs'] == [
+        'di_effect_data.pipeline.plan.runtime_plans.build_pipeline_runtime_plan'
+    ]
+    assert diagnostics_contract['authoring_stages'] == [
+        'declare',
+        'compose',
+        'validate',
+        'evidence',
+        'lower-runtime-plan',
+    ]
     check_payload = profile_check_payload(payload)
     assert check_payload['status'] == 'ready'
     assert check_payload['capability_contract']['contract_id'] == (
         'capability-pack-contract.data-pipeline'
     )
+    assert check_payload['capability_contract']['runtime_plan_lowering_refs'] == [
+        'di_effect_data.pipeline.plan.runtime_plans.build_pipeline_runtime_plan'
+    ]
 
 
 def test_explain_shared_capability_profile_reports_missing_contract_field(

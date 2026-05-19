@@ -172,6 +172,25 @@ envelope, plan compilation, orchestration source compilation, and adapter projec
 - AND it MUST NOT claim quant/ML engine, orchestration adapter, lineage portal, or model registry
   support that has not been implemented and proven on the LTS line
 
+#### Scenario: capability authoring contract exposes lifecycle refs
+
+- GIVEN a current LTS capability pack is projected through catalog, readiness, template, or profile
+  check surfaces
+- WHEN the capability contract is emitted
+- THEN it MUST include subject kinds, required and optional profile fields, supported modes, effect
+  levels, proof ids, evidence sink refs, authoring stages, composition refs, validation refs, and
+  runtime-plan lowering refs
+- AND those refs MUST remain compact projection data rather than executing providers, proofs, or
+  target backends
+
+#### Scenario: quant profile proves authoring output without target backend execution
+
+- GIVEN the tracked quant data-platform profile template selects the current data pipeline pack
+- WHEN the profile is checked or planned
+- THEN the output MUST include the selected capability contract id and runtime-plan lowering refs
+- AND it MUST keep target engines, schedulers, metadata portals, lineage systems, and model
+  registries outside current-LTS execution support
+
 #### Scenario: quant contracts extend rather than bypass pipeline lowering
 
 - GIVEN quant/ML contracts need dataset, feature, label, model, backtest, signal, or service

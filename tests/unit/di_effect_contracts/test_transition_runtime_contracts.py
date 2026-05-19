@@ -247,6 +247,27 @@ def test_capability_pack_contract_projects_authoring_boundary() -> None:
         'profile_id',
         'subject_refs',
     ]
+    assert payload['authoring_contract']['subject_kinds'] == ['pipeline']
+    assert payload['authoring_contract']['proof_set_ids'] == ['pipeline-proof']
+    assert payload['authoring_contract']['evidence_sink_refs'] == ['var/evidence/pipeline']
+    assert payload['authoring_contract']['runtime_plan_lowering_refs'] == [
+        'provider-neutral-transition-plan'
+    ]
+    assert payload['authoring_flow']['stages'] == [
+        'declare',
+        'compose',
+        'validate',
+        'evidence',
+        'lower-runtime-plan',
+    ]
+    assert payload['authoring_flow']['composition_refs'] == [
+        'di_effect_contracts.repo.transitions.runtime.context.profiles.TransitionPackManifest',
+        'di_effect_contracts.repo.transitions.runtime.context.profiles.TransitionProfile',
+    ]
+    assert payload['authoring_flow']['validation_refs'] == [
+        'di-effect repo transition profile-check',
+        'di-effect repo transition readiness --capsule --rail capability',
+    ]
     assert payload['owned_semantics']['entrypoint_refs'] == [
         'di_effect_data.pipeline.plan.compiler.compile_pipeline'
     ]

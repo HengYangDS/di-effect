@@ -311,9 +311,16 @@ def _capability_contract_diagnostics(pack: object) -> Mapping[str, object]:
     contract = _capability_contract_payload(pack)
     if not contract:
         return {}
+    authoring_flow = _mapping(contract.get('authoring_flow'))
     return {
         'contract_id': contract.get('contract_id') or '',
         'runtime_plan_boundary': contract.get('runtime_plan_boundary') or '',
+        'runtime_plan_lowering_refs': list(
+            _tokens(authoring_flow.get('runtime_plan_lowering_refs'))
+        ),
+        'authoring_stages': list(_tokens(authoring_flow.get('stages'))),
+        'proof_set_ids': list(_tokens(contract.get('proof_set_ids'))),
+        'evidence_sink_refs': list(_tokens(contract.get('evidence_sink_refs'))),
         'required_profile_fields': list(
             _tokens(_mapping(contract.get('authoring_contract')).get('required_profile_fields'))
         ),

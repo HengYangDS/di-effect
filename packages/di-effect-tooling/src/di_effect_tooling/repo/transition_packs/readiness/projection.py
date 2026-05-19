@@ -416,6 +416,14 @@ def _capsule_pack_refs(packs: Tuple[Mapping[str, object], ...]) -> list:
                 'next_slice_id': pack.get('next_slice_id') or '',
                 'capability_contract_id': contract.get('contract_id') or '',
                 'runtime_plan_boundary': contract.get('runtime_plan_boundary') or '',
+                'runtime_plan_lowering_refs': list(
+                    _iter_text(
+                        _mapping(contract.get('authoring_flow')).get('runtime_plan_lowering_refs')
+                    )
+                ),
+                'authoring_stages': list(
+                    _iter_text(_mapping(contract.get('authoring_flow')).get('stages'))
+                ),
                 'authoring_required': list(
                     _iter_text(
                         _mapping(contract.get('authoring_contract')).get('required_profile_fields')
