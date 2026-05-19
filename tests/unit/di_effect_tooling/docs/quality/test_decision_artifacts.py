@@ -10,6 +10,7 @@ from typing import cast
 import pytest
 
 import di_effect_tooling.docs.quality.decisions.decision_automation.artifacts as module
+import di_effect_tooling.docs.quality.decisions.decision_automation.graph as graph_module
 import di_effect_tooling.docs.quality.decisions.decision_automation.projections.coverage as coverage_module
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.docs.quality.decisions.decision_automation.models import DecisionRecord
@@ -393,3 +394,41 @@ def test_decision_coverage_marks_missing_graph_edges_for_review(tmp_path: Path) 
 
     assert row.edge_types == '-'
     assert row.coverage == 'review'
+
+
+def test_decision_graph_uses_ledger_evidence_cells_for_evidence_paths(tmp_path: Path) -> None:
+    record_path = tmp_path / 'docs' / 'adr' / 'accepted' / 'adr-001-alpha.md'
+    record_text = '\n'.join(
+        [
+            _record('ADR-001', 'Alpha', status='Accepted'),
+            '## Decision',
+            '',
+            'Alpha ruling.',
+            '',
+            '## Decision Change Ledger',
+            '',
+            '| Version | Date       | Change Class | Authority Delta                                      | Impact                                                         | Evidence                         |',
+            '| ------- | ---------- | ------------ | ---------------------------------------------------- | -------------------------------------------------------------- | -------------------------------- |',
+            '| 1.1     | 2026-05-13 | Clarified    | Rename historical [`old`](packages/missing/path.py) | Narrows interpretation without expanding decision authority.   | [Proof](docs/proof/current.md)   |',
+            '| 1.0     | 2026-05-12 | Accepted     | Initial ruling                                      | Establishes initial decision authority for the declared scope. | [Decision](#decision)            |',
+            '',
+        ]
+    )
+
+    edges = graph_module.decision_graph_edges(
+        tmp_path,
+        [
+            graph_module.DecisionGraphRecord(
+                record_id='ADR-001',
+                status='Accepted',
+                decision_changed='2026-05-13',
+                path=record_path,
+                text=record_text,
+                supersedes='',
+                superseded_by='',
+            )
+        ],
+    )
+
+    evidence_targets = [edge.target for edge in edges if edge.edge_type == 'evidence']
+    assert evidence_targets == ['docs/proof/current.md']

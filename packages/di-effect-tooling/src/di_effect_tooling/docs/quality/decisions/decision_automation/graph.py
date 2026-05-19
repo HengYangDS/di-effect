@@ -19,6 +19,7 @@ from typing import Optional
 
 from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.docs.decisions.records.codec import DECISION_RECORDS
 from di_effect_tooling.docs.quality.decisions.decision_automation.targets import (
     PROCESS_SURFACE_ORDER,
 )
@@ -475,19 +476,23 @@ def _record_families(records: Sequence[DecisionGraphRecord]) -> tuple[str, ...]:
 
 
 def _evidence_paths(text: str) -> list[str]:
-    evidence_section = text.split('## Decision Change Ledger', 1)[-1]
     paths: list[str] = []
     seen = set()
-    for target in [
-        *_LINK_TARGET_RE.findall(evidence_section),
-        *_bare_evidence_paths(evidence_section),
-    ]:
-        clean = _clean_graph_target(target)
-        if not clean or not _is_graph_path(clean) or clean in seen:
-            continue
-        seen.add(clean)
-        paths.append(clean)
+    for evidence in _ledger_evidence_cells(text):
+        for target in [
+            *_LINK_TARGET_RE.findall(evidence),
+            *_bare_evidence_paths(evidence),
+        ]:
+            clean = _clean_graph_target(target)
+            if not clean or not _is_graph_path(clean) or clean in seen:
+                continue
+            seen.add(clean)
+            paths.append(clean)
     return sorted(paths)
+
+
+def _ledger_evidence_cells(text: str) -> tuple[str, ...]:
+    return tuple(row.evidence for row in DECISION_RECORDS.ledger_rows(text))
 
 
 def _command_refs(text: str) -> list[str]:

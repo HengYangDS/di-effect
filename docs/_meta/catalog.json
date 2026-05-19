@@ -162,7 +162,7 @@
       "path": "_generated/decision-graph.md",
       "zone": "ROOT",
       "exists": true,
-      "size_bytes": 307842,
+      "size_bytes": 207839,
       "knowledge_class": "normative",
       "authority": "derived",
       "render": "sphinx",
