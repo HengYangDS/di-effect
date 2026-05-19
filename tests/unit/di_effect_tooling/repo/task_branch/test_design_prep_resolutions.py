@@ -162,6 +162,108 @@ def test_design_prep_resolution_for_entry_honors_match_filters() -> None:
     assert deferred == {}
 
 
+def test_design_prep_resolution_for_entry_supports_filtered_owner_surface_batches() -> None:
+    rules = (
+        {
+            'path_prefix': 'docs/operations/',
+            'selector_kind': 'path_prefix',
+            'selector': 'docs/operations/',
+            'match_classification': 'useful_design_fact',
+            'match_top_level': 'docs',
+            'match_requires_openspec': False,
+            'decision': 'absorbed',
+        },
+        {
+            'path_prefix': 'openspec/',
+            'selector_kind': 'path_prefix',
+            'selector': 'openspec/',
+            'match_classification': 'useful_design_fact',
+            'match_top_level': 'openspec',
+            'match_requires_openspec': True,
+            'decision': 'absorbed',
+        },
+        {
+            'path_prefix': 'rules/',
+            'selector_kind': 'path_prefix',
+            'selector': 'rules/',
+            'match_classification': 'useful_design_fact',
+            'match_top_level': 'rules',
+            'match_requires_openspec': True,
+            'decision': 'absorbed',
+        },
+        {
+            'path_prefix': 'skills/',
+            'selector_kind': 'path_prefix',
+            'selector': 'skills/',
+            'match_classification': 'useful_design_fact',
+            'match_top_level': 'skills',
+            'match_requires_openspec': True,
+            'decision': 'absorbed',
+        },
+    )
+
+    assert (
+        module.resolution_for_entry(
+            {
+                'path': 'docs/operations/ci-contract.md',
+                'classification': 'useful_design_fact',
+                'top_level': 'docs',
+                'requires_openspec': False,
+            },
+            rules,
+        )['decision']
+        == 'absorbed'
+    )
+    assert (
+        module.resolution_for_entry(
+            {
+                'path': 'openspec/specs/kernel/spec.md',
+                'classification': 'useful_design_fact',
+                'top_level': 'openspec',
+                'requires_openspec': True,
+            },
+            rules,
+        )['decision']
+        == 'absorbed'
+    )
+    assert (
+        module.resolution_for_entry(
+            {
+                'path': 'rules/agents/coordination.md',
+                'classification': 'useful_design_fact',
+                'top_level': 'rules',
+                'requires_openspec': True,
+            },
+            rules,
+        )['decision']
+        == 'absorbed'
+    )
+    assert (
+        module.resolution_for_entry(
+            {
+                'path': 'skills/di-effect-openspec-workflow/SKILL.md',
+                'classification': 'useful_design_fact',
+                'top_level': 'skills',
+                'requires_openspec': True,
+            },
+            rules,
+        )['decision']
+        == 'absorbed'
+    )
+    assert (
+        module.resolution_for_entry(
+            {
+                'path': 'packages/di-effect-cli/src/di_effect_cli/agents/cli.py',
+                'classification': 'py36_compatible_candidate',
+                'top_level': 'packages',
+                'requires_openspec': True,
+            },
+            rules,
+        )
+        == {}
+    )
+
+
 def _ledger(tmp_path: Path, *, entries: object = ()) -> object:
     return {
         'schema_version': 'di-effect.design-prep-extraction-ledger.v1',

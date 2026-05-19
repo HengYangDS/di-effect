@@ -68,6 +68,22 @@ resolved_by = "agentic-dual-rail-continuation-batch"
 date = "2026-05-19"
 
 [[resolution]]
+path_prefix = "docs/operations/"
+match_classification = "useful_design_fact"
+match_top_level = "docs"
+match_requires_openspec = false
+decision = "absorbed"
+reason = "Retained design-prep operations-doc facts are absorbed as operator workflow evidence; current LTS authority is the live operations docs plus the machine-readable coordination, capsule, and design-prep slice reports."
+evidence = [
+  "docs/operations/",
+  "docs/operations/blueprint/bp-033-dual-rail-architecture-and-roadmap.md",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/execution_capsule.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/design_prep/slices.py",
+]
+resolved_by = "agentic-current-lts-design-prep-absorption-batch"
+date = "2026-05-19"
+
+[[resolution]]
 path_prefix = "docs/operations/blueprint/"
 match_classification = "useful_design_fact"
 match_top_level = "docs"
@@ -158,6 +174,55 @@ evidence = [
   "packages/di-effect-tooling/src/di_effect_tooling/docs/",
 ]
 resolved_by = "agentic-dual-rail-continuation-batch"
+date = "2026-05-19"
+
+[[resolution]]
+path_prefix = "openspec/"
+match_classification = "useful_design_fact"
+match_top_level = "openspec"
+match_requires_openspec = true
+decision = "absorbed"
+reason = "Retained design-prep OpenSpec facts are absorbed as lifecycle evidence after live specs and archived changes captured the current LTS governance/capability boundaries; branch-local OpenSpec variants must not replace the live spec tree."
+evidence = [
+  "openspec/changes/README.md",
+  "openspec/specs/control-plane-coordination/spec.md",
+  "openspec/specs/kernel/spec.md",
+  "openspec/specs/data-platform/spec.md",
+  "openspec/specs/agent-surface-contracts/spec.md",
+]
+resolved_by = "agentic-current-lts-design-prep-absorption-batch"
+date = "2026-05-19"
+
+[[resolution]]
+path_prefix = "rules/"
+match_classification = "useful_design_fact"
+match_top_level = "rules"
+match_requires_openspec = true
+decision = "absorbed"
+reason = "Retained design-prep rule facts are absorbed as agent-governance evidence; active rule files, directives, and agent-surface specs remain the executable coordination authority."
+evidence = [
+  "rules/agents/agents.md",
+  "rules/agents/directives.md",
+  "docs/_meta/agent_manifest.json",
+  "openspec/specs/agent-surface-contracts/spec.md",
+]
+resolved_by = "agentic-current-lts-design-prep-absorption-batch"
+date = "2026-05-19"
+
+[[resolution]]
+path_prefix = "skills/"
+match_classification = "useful_design_fact"
+match_top_level = "skills"
+match_requires_openspec = true
+decision = "absorbed"
+reason = "Retained design-prep skill facts are absorbed as shared-skill evidence; live skill manifests and agent-surface contracts remain canonical for activation and command-plane coordination."
+evidence = [
+  "skills/README.md",
+  "skills/di-effect-control-plane-coordination/agents/interface.yaml",
+  "skills/di-effect-openspec-workflow/SKILL.md",
+  "openspec/specs/agent-surface-contracts/spec.md",
+]
+resolved_by = "agentic-current-lts-design-prep-absorption-batch"
 date = "2026-05-19"
 
 [[resolution]]
