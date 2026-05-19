@@ -159,8 +159,14 @@ def autonomy_execution_capsule_summary_lines(payload: Mapping[str, object]) -> T
             coordination.get('attention_state') or 'clear',
             coordination.get('attention_reason') or '-',
         ),
-        'governance_slice: {}'.format(governance.get('slice_id') or '-'),
-        'capability_slice: {}'.format(capability.get('slice_id') or '-'),
+        'governance_slice: {} status={}'.format(
+            governance.get('slice_id') or '-',
+            governance.get('implementation_status') or '-',
+        ),
+        'capability_slice: {} status={}'.format(
+            capability.get('slice_id') or '-',
+            capability.get('implementation_status') or '-',
+        ),
         'design_prep: actionable={} visible_slices={} ready_for_deletion={}'.format(
             design_prep.get('current_lts_actionable_count') or 0,
             design_prep.get('visible_slice_count') or 0,
@@ -235,6 +241,8 @@ def _coordination_ref(payload: Mapping[str, object]) -> Mapping[str, object]:
     worktrees = _mapping(payload.get('worktrees'))
     openspec = _mapping(payload.get('openspec'))
     longrun = _mapping(payload.get('longrun'))
+    storage = _mapping(payload.get('storage'))
+    worktree_rows = _sequence(worktrees.get('rows'))
     return {
         'status_schema': payload.get('schema_version') or '',
         'branch': current.get('branch') or '',
@@ -242,9 +250,14 @@ def _coordination_ref(payload: Mapping[str, object]) -> Mapping[str, object]:
         'dirty': bool(current.get('dirty')),
         'worktree_count': worktrees.get('count') or 0,
         'visible_worktree_count': worktrees.get('visible_count') or 0,
+        'omitted_worktree_count': worktrees.get('omitted_count') or 0,
+        'dirty_worktree_count': _dirty_worktree_count(worktree_rows),
         'active_openspec_change_count': openspec.get('active_change_count') or 0,
         'longrun_status': longrun.get('status') or 'missing',
         'longrun_active_phase_id': longrun.get('active_phase_id') or '',
+        'storage_preservation_size_bytes': storage.get('preservation_size_bytes') or 0,
+        'storage_var_size_bytes': storage.get('var_size_bytes') or 0,
+        'storage_sibling_residue_count': storage.get('sibling_residue_count') or 0,
         'attention_state': attention.get('state') or 'clear',
         'attention_reason': attention.get('reason') or '',
         'attention_next_action': attention.get('next_action') or '',
@@ -261,8 +274,11 @@ def _readiness_ref(payload: Mapping[str, object]) -> Mapping[str, object]:
         'slice_id': selected.get('slice_id') or '',
         'rail': selected.get('rail') or '',
         'summary': selected.get('summary') or '',
+        'implementation_status': selected.get('implementation_status') or '',
         'requires': list(_sequence(selected.get('requires'))),
         'promotes': list(_sequence(selected.get('promotes'))),
+        'evidence_refs': list(_sequence(selected.get('evidence_refs'))),
+        'blocker_refs': list(_sequence(selected.get('blocker_refs'))),
         'pack_count': current_state.get('pack_count') or 0,
         'mutation_supported': bool(current_state.get('mutation_supported')),
         'provider_execution_supported': bool(current_state.get('provider_execution_supported')),
@@ -320,7 +336,11 @@ def _next_action(
             'selected_slice_id': '',
         }
     governance_ref = _readiness_ref(governance_readiness)
-    if governance_ref.get('status') == 'ready' and governance_ref.get('slice_id'):
+    if (
+        governance_ref.get('status') == 'ready'
+        and governance_ref.get('slice_id')
+        and not _readiness_slice_landed(governance_ref)
+    ):
         return {
             'kind': 'implement-governance-readiness-slice',
             'summary': governance_ref.get('next_action')
@@ -332,7 +352,11 @@ def _next_action(
             'selected_slice_id': governance_ref.get('slice_id') or '',
         }
     capability_ref = _readiness_ref(capability_readiness)
-    if capability_ref.get('status') == 'ready' and capability_ref.get('slice_id'):
+    if (
+        capability_ref.get('status') == 'ready'
+        and capability_ref.get('slice_id')
+        and not _readiness_slice_landed(capability_ref)
+    ):
         return {
             'kind': 'implement-capability-readiness-slice',
             'summary': capability_ref.get('next_action')
@@ -371,6 +395,15 @@ def _validation_commands() -> Tuple[str, ...]:
         './di-effect repo autonomy execution-capsule --output json',
         './di-effect test run --fast tests/unit/di_effect_tooling/repo/autonomy/test_execution_capsule.py',
     )
+
+
+def _readiness_slice_landed(readiness_ref: Mapping[str, object]) -> bool:
+    status = str(readiness_ref.get('implementation_status') or '').strip()
+    return status.startswith('landed-current-lts')
+
+
+def _dirty_worktree_count(rows: Sequence[object]) -> int:
+    return len([row for row in rows if bool(_mapping(row).get('dirty'))])
 
 
 def _mapping(value: object) -> Mapping[str, object]:

@@ -71,17 +71,33 @@ _NEXT_SLICES = (
         'slice_id': 'mutation-gate-promotion',
         'rail': 'governance',
         'summary': 'promote mutation only after coordination, rollback, and evidence gates close',
+        'implementation_status': 'landed-current-lts-gated',
         'promotes': ['block', 'auto'],
         'requires': [
             'safe coordination state',
             'rollback evidence gate',
             'mutation preflight closure',
         ],
+        'evidence_refs': [
+            'openspec/specs/kernel/spec.md',
+            'packages/di-effect-tooling/src/di_effect_tooling/repo/transition_packs/'
+            'profile_flow/mutation/preflight.py',
+            'tests/unit/di_effect_tooling/repo/transition_packs/test_mutation_preflight.py',
+        ],
+        'blocker_refs': [
+            'provider_execution',
+            'provider_persistence',
+            'mutation',
+            'rollback',
+            'block',
+            'auto',
+        ],
     },
     {
         'slice_id': 'capability-pack-generalization',
         'rail': 'capability',
         'summary': 'extend from the current data/orchestration gold path before adding new packs',
+        'implementation_status': 'landed-current-lts-authoring-contract',
         'promotes': ['capability authoring', 'capability projection'],
         'requires': [
             'repo-owned contract',
@@ -89,16 +105,38 @@ _NEXT_SLICES = (
             'runtime-plan lowering',
             'proof and evidence refs',
         ],
+        'evidence_refs': [
+            'openspec/specs/data-platform/spec.md',
+            'packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/'
+            'runtime/context/capability_packs.py',
+            'packages/di-effect-tooling/src/di_effect_tooling/repo/transition_packs/'
+            'readiness/projection.py',
+        ],
+        'blocker_refs': [
+            'provider_execution',
+            'provider_persistence',
+            'target-backend-execution',
+            'python>=3.12-topology',
+        ],
     },
     {
         'slice_id': 'target-topology-activation',
         'rail': 'capability',
         'summary': 'activate P312 and target backends only through a governed floor/topology gate',
+        'implementation_status': 'deferred-post-lts',
         'promotes': ['target engines', 'provider execution'],
         'requires': [
             'python-floor activation',
             'tracked adapters',
             'proof lanes',
+        ],
+        'evidence_refs': [
+            'docs/planning/design-prep/terminal-absorption.md',
+            'docs/operations/blueprint/bp-033-dual-rail-architecture-and-roadmap.md',
+        ],
+        'blocker_refs': [
+            'current-epoch-py36-lts',
+            'target-backend-proof-lanes-missing',
         ],
     },
 )
@@ -461,6 +499,21 @@ def _capsule_next_action(
 ) -> Mapping[str, object]:
     if status == 'ready' and selected_slice:
         slice_id = str(selected_slice.get('slice_id') or '')
+        if _slice_landed(selected_slice):
+            return {
+                'kind': 'inspect-landed-slice-evidence',
+                'summary': selected_slice.get('summary') or '',
+                'autocontinue_allowed': True,
+                'authority': 'advisory-readiness-context',
+                'command': build_command_plane_tool_text(
+                    'repo.transition.readiness',
+                    '--capsule',
+                    '--slice',
+                    slice_id,
+                    '--output',
+                    'json',
+                ),
+            }
         return {
             'kind': 'implement-next-slice',
             'summary': selected_slice.get('summary') or '',
@@ -517,6 +570,11 @@ def _next_slice_id(rail: str) -> str:
     if rail == 'capability':
         return 'capability-pack-generalization'
     return 'mutation-gate-promotion'
+
+
+def _slice_landed(slice_row: Mapping[str, object]) -> bool:
+    status = str(slice_row.get('implementation_status') or '').strip()
+    return status.startswith('landed-current-lts')
 
 
 def _normalize_filter(value: object) -> str:

@@ -124,8 +124,13 @@ def test_transition_readiness_capsule_selects_default_next_slice() -> None:
     assert capsule['status'] == 'ready'
     assert capsule['read_only'] is True
     assert capsule['selected_slice']['slice_id'] == 'mutation-gate-promotion'
+    assert capsule['selected_slice']['implementation_status'] == 'landed-current-lts-gated'
+    assert (
+        'tests/unit/di_effect_tooling/repo/transition_packs/test_mutation_preflight.py'
+        in (capsule['selected_slice']['evidence_refs'])
+    )
     assert capsule['current_state']['pack_count'] == 4
-    assert capsule['next_action']['kind'] == 'implement-next-slice'
+    assert capsule['next_action']['kind'] == 'inspect-landed-slice-evidence'
     assert capsule['next_action']['autocontinue_allowed'] is True
     assert len(capsule['pack_refs']) == 4
     assert 'provider_execution' in capsule['blocked_runtime_actions']
@@ -136,6 +141,10 @@ def test_transition_readiness_capsule_selects_capability_slice() -> None:
 
     assert capsule['status'] == 'ready'
     assert capsule['selected_slice']['slice_id'] == 'capability-pack-generalization'
+    assert capsule['selected_slice']['implementation_status'] == (
+        'landed-current-lts-authoring-contract'
+    )
+    assert 'openspec/specs/data-platform/spec.md' in capsule['selected_slice']['evidence_refs']
     assert capsule['current_state']['governance_pack_count'] == 0
     assert capsule['current_state']['capability_pack_count'] == 3
     assert {row['rail'] for row in capsule['pack_refs']} == {'capability'}

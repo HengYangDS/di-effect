@@ -253,6 +253,23 @@ the current subject and proof closure.
 - AND deeper coordination, readiness, capability-readiness, and design-prep details MUST remain
   available through referenced commands instead of embedded full reports
 
+#### Scenario: global execution capsule skips landed dual-rail slices
+
+- GIVEN governance and capability readiness slices carry current-LTS landed status and evidence refs
+- WHEN the global execution capsule selects the next action
+- THEN it MUST skip those landed slices as implementation prompts
+- AND it MUST expose remaining blocker refs for unsupported mutation, provider execution, rollback,
+  and target topology
+- AND it MUST select a bounded actionable design-prep slice when no unlanded current-LTS rail slice
+  remains
+
+#### Scenario: global execution capsule carries bounded coordination summary
+
+- GIVEN coordination history contains stale, archived, or omitted peer information
+- WHEN the global execution capsule is emitted
+- THEN it MUST expose compact dirty/omitted worktree counts and storage/residue summary fields
+- AND it MUST keep detailed coordination records behind deep context command refs
+
 ### Requirement: Human Gates Are Explicit And Sparse
 
 Agentic surfaces MUST ask humans only at judgment, authority, destructive, security, public API,

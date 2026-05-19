@@ -131,6 +131,40 @@ def _patch_sources(monkeypatch: pytest.MonkeyPatch, *, coordination_state: str =
     monkeypatch.setattr(module, 'transition_readiness_capsule_payload', _readiness)
 
 
+def _patch_landed_sources(monkeypatch: pytest.MonkeyPatch) -> None:
+    _patch_sources(monkeypatch)
+
+    def _readiness(*, rail: str = '', pack_id: str = '', slice_id: str = '') -> object:
+        del pack_id
+        if rail == 'capability':
+            payload = dict(
+                _readiness_payload(
+                    rail='capability',
+                    slice_id='capability-pack-generalization',
+                )
+            )
+            selected = dict(payload['selected_slice'])
+            selected['implementation_status'] = 'landed-current-lts-authoring-contract'
+            selected['evidence_refs'] = ['openspec/specs/data-platform/spec.md']
+            selected['blocker_refs'] = ['target-backend-execution']
+            payload['selected_slice'] = selected
+            return payload
+        payload = dict(
+            _readiness_payload(
+                rail='governance',
+                slice_id=slice_id or 'mutation-gate-promotion',
+            )
+        )
+        selected = dict(payload['selected_slice'])
+        selected['implementation_status'] = 'landed-current-lts-gated'
+        selected['evidence_refs'] = ['openspec/specs/kernel/spec.md']
+        selected['blocker_refs'] = ['mutation']
+        payload['selected_slice'] = selected
+        return payload
+
+    monkeypatch.setattr(module, 'transition_readiness_capsule_payload', _readiness)
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -174,6 +208,28 @@ def test_execution_capsule_blocks_autocontinue_on_coordination_attention(
     assert payload['next_action']['kind'] == 'resolve-coordination-preflight'
     assert payload['next_action']['autocontinue_allowed'] is False
     assert payload['next_action']['requires_human'] is True
+
+
+def test_execution_capsule_skips_landed_dual_rail_slices_to_design_prep(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _patch_landed_sources(monkeypatch)
+    monkeypatch.setattr(module, 'resolve_primary_checkout_root', lambda root: root)
+
+    payload = module.build_autonomy_execution_capsule(root=tmp_path)
+
+    assert payload['readiness']['governance']['implementation_status'] == (
+        'landed-current-lts-gated'
+    )
+    assert payload['readiness']['capability']['implementation_status'] == (
+        'landed-current-lts-authoring-contract'
+    )
+    assert payload['readiness']['governance']['evidence_refs'] == ['openspec/specs/kernel/spec.md']
+    assert payload['next_action']['kind'] == 'open-design-prep-slice'
+    assert payload['next_action']['selected_slice_id'] == (
+        'design-prep/queued-design-fact/docs/no-openspec'
+    )
 
 
 def test_execution_capsule_cli_emits_json(
