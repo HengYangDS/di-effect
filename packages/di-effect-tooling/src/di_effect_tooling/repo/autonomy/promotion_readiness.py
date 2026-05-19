@@ -37,6 +37,7 @@ from di_effect_tooling.repo.autonomy.coordination_status import build_autonomy_c
 from di_effect_tooling.repo.autonomy.promotion_readiness_gates import ArtifactGraphEntry
 from di_effect_tooling.repo.autonomy.promotion_readiness_gates import CheckCommand
 from di_effect_tooling.repo.autonomy.promotion_readiness_gates import artifact_graph_entries
+from di_effect_tooling.repo.autonomy.promotion_readiness_gates import build_local_setup_posture
 from di_effect_tooling.repo.autonomy.promotion_readiness_gates import check_commands
 from di_effect_tooling.repo.autonomy.promotion_readiness_gates import repo_local_command_from_text
 from di_effect_tooling.repo.autonomy.promotion_readiness_proof import PROMOTION_READINESS_PROOF_REF
@@ -103,6 +104,11 @@ def build_promotion_readiness_payload(
     )
     failure_summary = _failure_summary(gate_results)
     local_artifact_sinks = _local_artifact_sink_summary(promotion_root, graph)
+    local_setup = build_local_setup_posture(
+        promotion_root,
+        host_env=host_env,
+        local_artifact_sinks=local_artifact_sinks,
+    )
     blockers = _blockers(
         stage=normalized_stage,
         run_checks=run_checks,
@@ -137,6 +143,7 @@ def build_promotion_readiness_payload(
             gate_results=gate_results,
         ),
         'evidence_refs': _evidence_refs(gate_results),
+        'local_setup': local_setup,
         'deep_context_refs': {
             'strict_readiness_command': build_command_plane_tool_text(
                 'repo.autonomy.promotion-readiness',
@@ -180,6 +187,7 @@ def promotion_readiness_summary_lines(payload: Mapping[str, object]) -> Tuple[st
     blockers = _sequence(payload.get('blocking_gates'))
     failure_summary = _mapping(payload.get('failure_summary'))
     local_artifact_sinks = _mapping(payload.get('local_artifact_sinks'))
+    local_setup = _mapping(payload.get('local_setup'))
     failed = [
         _mapping(row).get('gate_id') or ''
         for row in gate_results
@@ -222,6 +230,12 @@ def promotion_readiness_summary_lines(payload: Mapping[str, object]) -> Tuple[st
             local_artifact_sinks.get('sink_count') or 0,
             local_artifact_sinks.get('missing_sink_count') or 0,
             len(_sequence(local_artifact_sinks.get('bootstrap_commands'))),
+        ),
+        'local_setup: status={} blocking={} advisory={} commands={}'.format(
+            local_setup.get('status') or 'unknown',
+            local_setup.get('blocking_issue_count') or 0,
+            local_setup.get('advisory_issue_count') or 0,
+            len(_sequence(local_setup.get('repair_commands'))),
         ),
         'next_action: {}'.format(
             (_sequence(payload.get('required_actions')) or ('promotion readiness satisfied',))[0]

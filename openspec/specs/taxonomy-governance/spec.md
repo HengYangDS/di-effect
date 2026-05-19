@@ -273,3 +273,13 @@ capability owner layer.
 - WHEN an agent resolves the normative owner
 - THEN the live spec path and capability-local profile MUST remain owner truth
 - AND coordinate values MUST only help route, compact, and review the transition
+
+#### Scenario: iteration mechanism taxonomy separates current and deferred work
+
+- GIVEN an execution capsule reports governance, capability, proof, coordination, and design-prep
+  subjects
+- WHEN taxonomy coordinates are rendered for agentic continuation
+- THEN current-LTS iteration mechanisms MUST use coordinates that identify their rail, lifecycle
+  stage, and evidence state
+- AND OpenSpec version upgrades, target backend execution, and deferred post-LTS design-prep packs
+  MUST remain separate deferred coordinates rather than current implementation claims

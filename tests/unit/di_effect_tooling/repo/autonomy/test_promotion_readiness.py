@@ -84,9 +84,13 @@ def _patch_common(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
 def test_artifact_graph_exposes_generators_checks_and_catalog_refs() -> None:
     graph = gates_module.artifact_graph_entries()
     docos = next(entry for entry in graph if entry.artifact_id == 'docos-control')
+    handoff = next(entry for entry in graph if entry.artifact_id == 'handoff-recovery-contract')
 
     assert 'docs/_meta/catalog.json' in docos.artifact_refs
     assert docos.generator_command == 'di-effect docs artifacts control'
+    assert handoff.generator_command == 'di-effect repo governance report handoff-recovery'
+    assert handoff.check_command == 'di-effect control-plane check handoff-recovery'
+    assert handoff.artifact_refs == ('var/artifacts/handoffs/recovery_contract.json',)
     assert docos.check_command == 'di-effect docs artifacts control --check'
 
 
@@ -97,6 +101,7 @@ def test_readiness_gate_graph_frontloads_late_strict_push_repairs() -> None:
     )
     gate_ids = [gate.gate_id for gate in gates]
 
+    assert 'handoff-recovery-contract' in gate_ids
     assert 'strict-mdformat' in gate_ids
     assert 'module-dependency-contracts' in gate_ids
     assert 'openspec-live-spec-diff' in gate_ids
@@ -261,10 +266,23 @@ def test_readiness_reports_local_artifact_sink_posture(
     )
 
     sinks = payload['local_artifact_sinks']
-    assert sinks['sink_count'] == 2
-    assert sinks['missing_sink_count'] == 1
-    assert sinks['missing_refs'] == ['var/artifacts/repo/quality_tooling_inventory.json']
-    assert sinks['bootstrap_commands'] == ['di-effect repo quality-inventory generate']
+    assert sinks['sink_count'] == 3
+    assert sinks['missing_sink_count'] == 2
+    assert sinks['missing_refs'] == [
+        'var/artifacts/handoffs/recovery_contract.json',
+        'var/artifacts/repo/quality_tooling_inventory.json',
+    ]
+    assert sinks['bootstrap_commands'] == [
+        'di-effect repo governance report handoff-recovery',
+        'di-effect repo quality-inventory generate',
+    ]
+    assert payload['local_setup']['status'] == 'needs-bootstrap'
+    assert payload['local_setup']['blocking_issue_count'] == 0
+    assert payload['local_setup']['advisory_issue_count'] == 3
+    assert (
+        'di-effect repo autonomy promotion-readiness --run-checks --record-proof --strict'
+        in (payload['local_setup']['repair_commands'])
+    )
 
 
 def test_readiness_reports_module_dependency_gate_failure(

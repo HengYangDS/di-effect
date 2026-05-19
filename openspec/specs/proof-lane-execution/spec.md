@@ -2253,6 +2253,23 @@ agents can repair repeated strict-push blockers before publication.
   count, missing refs, and bootstrap commands
 - AND missing local sinks MUST remain advisory until the corresponding read-only check fails
 
+#### Scenario: handoff recovery participates in the shared promotion graph
+
+- GIVEN strict promotion-readiness builds its generated-artifact and proof gate graph
+- WHEN handoff recovery contract posture is required by policy or delegation recovery checks
+- THEN the graph MUST include the handoff recovery contract generator and checker as a normal
+  promotion-readiness gate
+- AND the gate MUST carry a stable failure class and remediation command like other local artifact
+  checks
+
+#### Scenario: local proof and report sinks are visible before strict push
+
+- GIVEN promotion-readiness builds its local setup posture
+- WHEN proof or report roots are missing in a fresh linked task worktree
+- THEN the payload MUST expose those surfaces as advisory setup work with repo-owned repair commands
+- AND the readiness verdict MUST remain governed by explicit strict gates and proof freshness rather
+  than by hidden local directory assumptions
+
 ### Requirement: Promotion Readiness Runs Strict Quality Audit Gate
 
 Promotion-readiness strict checks MUST include the same strict quality audit surface that protected
@@ -2316,3 +2333,12 @@ ownership.
 - THEN it MUST include `policy-full` among the gate ids
 - AND it MUST treat strict-push surprise as a residual to move earlier, not a separate push-only
   workflow
+
+#### Scenario: strict-push repair loop is projected before publication
+
+- GIVEN strict push would run policy, changed tests, hosted CI template sync, and local artifact
+  checks
+- WHEN promotion-readiness runs with checks and proof recording
+- THEN the resulting proof SHOULD be sufficient for the execution capsule to recommend direct strict
+  push without another discovery loop
+- AND any remaining blocker MUST be classified by gate id, failure class, or local setup posture

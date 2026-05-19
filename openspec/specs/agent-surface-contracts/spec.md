@@ -407,6 +407,25 @@ publication failures.
 - THEN the view MUST distinguish blocking setup failures from advisory local setup work
 - AND the next action MUST point to the smallest repo-owned bootstrap or proof command
 
+#### Scenario: continuation payloads distinguish effective readiness from fail-closed payloads
+
+- GIVEN the execution capsule reads a fail-closed promotion-readiness payload without running checks
+- AND a latest promotion-readiness proof may be missing, stale, fresh-passed, or fresh-blocked
+- WHEN the capsule projects the agent-facing continuation summary
+- THEN it MUST expose a bounded effective readiness state that distinguishes `not-run`,
+  `stale-proof`, `fresh-ready`, and `fresh-blocked`
+- AND it MUST NOT describe a fresh passed proof as a failed proof merely because the read-only
+  payload intentionally skipped checks
+
+#### Scenario: continuation payloads expose one local setup posture
+
+- GIVEN local setup surfaces include host env, local artifact sinks, proof sink, and report roots
+- WHEN promotion-readiness or the execution capsule emits a bounded continuation view
+- THEN the view MUST include blocking setup count, advisory setup count, and bounded repo-owned
+  repair commands
+- AND missing ignored local artifact directories MUST remain advisory until a corresponding gate
+  fails
+
 ### Requirement: Execution Capsule Carries Tao Convergence
 
 The global execution capsule MUST expose a bounded Tao convergence object so agents can continue
@@ -427,3 +446,12 @@ full chat history.
 - WHEN the Tao convergence payload is present
 - THEN the summary MUST include one compact convergence line
 - AND it MUST NOT embed full transition pack manifests, proof logs, or design-prep path lists
+
+#### Scenario: capsule keeps OpenSpec upgrade and post-LTS packs out of current-LTS mechanism claims
+
+- GIVEN the current-LTS governance and capability rails are landed
+- AND design-prep contains only deferred post-LTS entries
+- WHEN the capsule reports Tao convergence and next action
+- THEN current-LTS iteration mechanisms MUST NOT claim OpenSpec version upgrade, target backend
+  execution, or deferred post-LTS pack implementation
+- AND those residuals MUST remain visible as bounded deferred taxonomy coordinates or residuals

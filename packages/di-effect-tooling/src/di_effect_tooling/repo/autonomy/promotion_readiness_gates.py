@@ -10,16 +10,28 @@ OpenSpec mutation.
 # Imports
 # ============================================================================
 
+from pathlib import Path
+from typing import Iterable
+from typing import List
+from typing import Mapping
 from typing import NamedTuple
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_tooling.repo.autonomy.promotion_readiness_proof import PROMOTION_READINESS_PROOF_REF
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_required_command_plane_tool_command,
 )
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_REPORT_ROOT_REF = 'var/reports'
+_PROOF_SINK_REF = PROMOTION_READINESS_PROOF_REF.rsplit('/', 1)[0]
 
 # ============================================================================
 # Public API
@@ -114,6 +126,17 @@ def artifact_graph_entries() -> Tuple[ArtifactGraphEntry, ...]:
             strict_push_risk='tracked completion drift after public command changes',
         ),
         ArtifactGraphEntry(
+            artifact_id='handoff-recovery-contract',
+            phase='pre-delegation-recovery',
+            source_refs=('var/reports/agent_session_handoffs',),
+            artifact_refs=('var/artifacts/handoffs/recovery_contract.json',),
+            generator_command=build_command_plane_tool_text(
+                'repo.governance.report.handoff-recovery'
+            ),
+            check_command=build_command_plane_tool_text('control-plane.check.handoff-recovery'),
+            strict_push_risk='handoff recovery contract drift before delegation or strict policy',
+        ),
+        ArtifactGraphEntry(
             artifact_id='repo-ontology',
             phase='post-governance-surface-change',
             source_refs=('.config/tooling/repo/meta', 'docs', 'openspec', 'packages'),
@@ -144,6 +167,57 @@ def artifact_graph_entries() -> Tuple[ArtifactGraphEntry, ...]:
             strict_push_risk='archived OpenSpec layout drift after official archive',
         ),
     )
+
+
+def build_local_setup_posture(
+    root: Path,
+    *,
+    host_env: Mapping[str, object],
+    local_artifact_sinks: Mapping[str, object],
+) -> Mapping[str, object]:
+    """Return one bounded local setup posture for agentic iteration."""
+    surfaces = [
+        _host_env_setup_surface(host_env),
+        _local_artifact_setup_surface(local_artifact_sinks),
+        _path_setup_surface(
+            root,
+            surface_id='promotion-proof-sink',
+            artifact_ref=_PROOF_SINK_REF,
+            repair_command=build_command_plane_tool_text(
+                'repo.autonomy.promotion-readiness',
+                '--run-checks',
+                '--record-proof',
+                '--strict',
+            ),
+        ),
+        _path_setup_surface(
+            root,
+            surface_id='report-root',
+            artifact_ref=_REPORT_ROOT_REF,
+            repair_command=build_command_plane_tool_text('policy.run', '--changed-only'),
+        ),
+    ]
+    blocking_count = len([row for row in surfaces if bool(row.get('blocking'))])
+    advisory_count = len([row for row in surfaces if bool(row.get('advisory'))])
+    return {
+        'status': (
+            'blocked' if blocking_count else ('needs-bootstrap' if advisory_count else 'ready')
+        ),
+        'blocking_issue_count': blocking_count,
+        'advisory_issue_count': advisory_count,
+        'surfaces': surfaces,
+        'repair_commands': _dedupe(
+            str(command)
+            for row in surfaces
+            for command in _sequence(row.get('repair_commands'))
+            if str(command).strip()
+        ),
+        'policy': {
+            'read_only': True,
+            'writes_artifacts': False,
+            'advisory_until_gate_failure': True,
+        },
+    }
 
 
 def check_commands(
@@ -282,6 +356,88 @@ def repo_local_command(command: Sequence[str]) -> Tuple[str, ...]:
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _host_env_setup_surface(host_env: Mapping[str, object]) -> Mapping[str, object]:
+    ready = bool(host_env.get('ready'))
+    issue_count = len(_sequence(host_env.get('issues')))
+    return {
+        'surface_id': 'host-env',
+        'status': 'ready' if ready and not issue_count else ('advisory' if ready else 'blocked'),
+        'blocking': not ready,
+        'advisory': bool(ready and issue_count),
+        'issue_count': issue_count,
+        'repair_commands': (() if ready else (build_command_plane_tool_text('env.apply'),)),
+    }
+
+
+def _local_artifact_setup_surface(
+    local_artifact_sinks: Mapping[str, object],
+) -> Mapping[str, object]:
+    missing_count = _int_token(local_artifact_sinks.get('missing_sink_count'))
+    return {
+        'surface_id': 'local-artifact-sinks',
+        'status': 'missing' if missing_count else 'ready',
+        'blocking': False,
+        'advisory': bool(missing_count),
+        'issue_count': missing_count,
+        'missing_refs': list(_sequence(local_artifact_sinks.get('missing_refs'))),
+        'repair_commands': tuple(
+            str(command)
+            for command in _sequence(local_artifact_sinks.get('bootstrap_commands'))
+            if str(command).strip()
+        ),
+    }
+
+
+def _path_setup_surface(
+    root: Path,
+    *,
+    surface_id: str,
+    artifact_ref: str,
+    repair_command: str,
+) -> Mapping[str, object]:
+    present = (root / artifact_ref).exists()
+    return {
+        'surface_id': surface_id,
+        'status': 'present' if present else 'missing',
+        'blocking': False,
+        'advisory': not present,
+        'issue_count': 0 if present else 1,
+        'artifact_ref': artifact_ref,
+        'repair_commands': (() if present else (repair_command,)),
+    }
+
+
+def _dedupe(values: Iterable[str]) -> List[str]:
+    rows = []
+    seen = set()
+    for value in values:
+        token = str(value or '').strip()
+        if not token or token in seen:
+            continue
+        seen.add(token)
+        rows.append(token)
+    return rows
+
+
+def _sequence(value: object) -> Sequence[object]:
+    if isinstance(value, (list, tuple)):
+        return value
+    return ()
+
+
+def _int_token(value: object) -> int:
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value)
+    if isinstance(value, str):
+        try:
+            return int(value)
+        except ValueError:
+            return 0
+    return 0
 
 
 def _artifact_failure_class(entry: ArtifactGraphEntry) -> str:

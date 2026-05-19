@@ -212,6 +212,21 @@ def _promotion_readiness_payload() -> object:
             'doctor_exit_code': 1,
             'issues': ['changed:/repo/.idea/codeStyles/Project.xml'],
         },
+        'local_setup': {
+            'status': 'needs-bootstrap',
+            'blocking_issue_count': 0,
+            'advisory_issue_count': 1,
+            'repair_commands': ['di-effect repo workspace completions'],
+            'surfaces': [
+                {
+                    'surface_id': 'local-artifact-sinks',
+                    'status': 'missing',
+                    'blocking': False,
+                    'advisory': True,
+                    'issue_count': 1,
+                }
+            ],
+        },
         'policy': {
             'read_only': True,
             'fail_closed_without_checks': True,
@@ -334,13 +349,16 @@ def test_execution_capsule_combines_coordination_readiness_and_design_prep(
     ]
     assert payload['design_prep_deferred_packs']['pack_count'] == 0
     assert payload['promotion_readiness']['status'] == 'blocked'
+    assert payload['promotion_readiness']['effective_state'] == 'not-run'
     assert payload['promotion_readiness']['blocking_gate_count'] == 1
     assert payload['promotion_readiness']['latest_proof']['status'] == 'missing'
     assert payload['promotion_readiness']['host_env']['ready'] is True
     assert payload['promotion_readiness']['host_env']['non_blocking_issues'] == [
         'changed:/repo/.idea/codeStyles/Project.xml'
     ]
+    assert payload['promotion_readiness']['local_setup']['status'] == 'needs-bootstrap'
     assert payload['promotion_readiness']['iteration_preflight']['strict_push_ready'] is False
+    assert payload['promotion_readiness']['iteration_preflight']['readiness_state'] == 'not-run'
     assert payload['tao_convergence']['schema_version'] == 'di-effect.tao-convergence.v1'
     assert payload['tao_convergence']['taxonomy_coordinate_model']['axes'] == [
         'subject_kind',
@@ -416,13 +434,16 @@ def test_execution_capsule_reports_terminal_posture_for_deferred_only_design_pre
     assert payload['design_prep_deferred_packs']['packs'][0]['claims_current_support'] is False
     assert 'design_prep_terminal: current_lts_closed=true deferred_post_lts=302' in lines
     assert 'design_prep_deferred_packs: packs=6 entries=302' in lines
-    assert 'promotion_readiness: status=blocked ready=false blockers=1 proof=missing' in lines
+    assert 'promotion_readiness: effective=not-run payload=blocked proof=missing unresolved=0' in (
+        lines
+    )
+    assert 'iteration_setup: status=needs-bootstrap blocking=0 advisory=1 repairs=1' in lines
     assert (
-        'iteration_preflight: status=blocked strict_push_ready=false host_env=true issues=1'
-        in lines
+        'iteration_preflight: state=not-run status=blocked strict_push_ready=false '
+        'host_env=true issues=1' in lines
     )
     assert (
-        'tao_convergence: anchors=4 coordinates=4 subjects=4 gates=14 '
+        'tao_convergence: anchors=4 coordinates=4 subjects=4 gates=15 '
         'residual=refresh-promotion-proof'
     ) in lines
     assert 'deep_refs: coordination readiness capability design-prep promotion-readiness' in lines
@@ -454,8 +475,12 @@ def test_execution_capsule_reports_latest_promotion_readiness_proof(
 
     assert payload['promotion_readiness']['latest_proof']['status'] == 'passed'
     assert payload['promotion_readiness']['latest_proof']['promotion_ready'] is True
+    assert payload['promotion_readiness']['effective_state'] == 'fresh-ready'
     assert payload['promotion_readiness']['iteration_preflight']['status'] == (
         'ready-with-fresh-proof'
+    )
+    assert payload['promotion_readiness']['iteration_preflight']['readiness_state'] == (
+        'fresh-ready'
     )
     assert payload['promotion_readiness']['iteration_preflight']['strict_push_ready'] is True
     assert payload['promotion_readiness']['iteration_preflight']['fresh_proof_ready'] is True
@@ -469,10 +494,13 @@ def test_execution_capsule_reports_latest_promotion_readiness_proof(
     assert (
         payload['deep_context_refs']['tao_convergence_ref'] == 'execution_capsule.tao_convergence'
     )
-    assert 'promotion_readiness: status=blocked ready=false blockers=1 proof=passed' in lines
     assert (
-        'iteration_preflight: status=ready-with-fresh-proof strict_push_ready=true '
-        'host_env=true issues=1'
+        'promotion_readiness: effective=fresh-ready payload=blocked proof=passed unresolved=0'
+        in (lines)
+    )
+    assert (
+        'iteration_preflight: state=fresh-ready status=ready-with-fresh-proof '
+        'strict_push_ready=true host_env=true issues=1'
     ) in lines
 
 
@@ -501,6 +529,7 @@ def test_execution_capsule_keeps_stale_promotion_proof_blocked(
     preflight = payload['promotion_readiness']['iteration_preflight']
 
     assert preflight['status'] == 'blocked'
+    assert preflight['readiness_state'] == 'stale-proof'
     assert preflight['strict_push_ready'] is False
     assert preflight['fresh_proof_ready'] is False
     assert preflight['proof_status'] == 'stale'
@@ -508,6 +537,35 @@ def test_execution_capsule_keeps_stale_promotion_proof_blocked(
     assert preflight['next_action'] == (
         'di-effect repo autonomy promotion-readiness --run-checks --record-proof --strict'
     )
+
+
+def test_execution_capsule_reports_fresh_blocked_promotion_proof(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _patch_sources(monkeypatch)
+    monkeypatch.setattr(module, 'resolve_primary_checkout_root', lambda root: root)
+    monkeypatch.setattr(
+        module,
+        'build_promotion_readiness_proof_ref',
+        lambda **_kwargs: {
+            'schema_version': 'di-effect.autonomy-promotion-readiness-proof.v1',
+            'proof_ref': 'var/artifacts/autonomy/promotion_readiness/latest.json',
+            'status': 'failed',
+            'fresh': True,
+            'reason': 'fresh',
+            'promotion_ready': False,
+            'recorded_at': '2026-05-19T00:00:00Z',
+            'evidence_refs': ['di-effect policy run --mode full'],
+        },
+    )
+
+    payload = module.build_autonomy_execution_capsule(root=tmp_path)
+    preflight = payload['promotion_readiness']['iteration_preflight']
+
+    assert payload['promotion_readiness']['effective_state'] == 'fresh-blocked'
+    assert preflight['readiness_state'] == 'fresh-blocked'
+    assert preflight['strict_push_ready'] is False
 
 
 def test_execution_capsule_cli_emits_json(

@@ -205,6 +205,7 @@ def autonomy_execution_capsule_summary_lines(payload: Mapping[str, object]) -> T
     governance = _mapping(readiness.get('governance'))
     capability = _mapping(readiness.get('capability'))
     iteration_preflight = _mapping(promotion_readiness.get('iteration_preflight'))
+    local_setup = _mapping(promotion_readiness.get('local_setup'))
     return (
         'schema: {}'.format(
             payload.get('schema_version') or AUTONOMY_EXECUTION_CAPSULE_SCHEMA_VERSION
@@ -235,17 +236,28 @@ def autonomy_execution_capsule_summary_lines(payload: Mapping[str, object]) -> T
             deferred_packs.get('pack_count') or 0,
             deferred_packs.get('entry_count') or 0,
         ),
-        'promotion_readiness: status={} ready={} blockers={} proof={}'.format(
+        'promotion_readiness: effective={} payload={} proof={} unresolved={}'.format(
+            promotion_readiness.get('effective_state') or 'blocked',
             promotion_readiness.get('status') or 'blocked',
-            str(bool(promotion_readiness.get('promotion_ready'))).lower(),
-            promotion_readiness.get('blocking_gate_count') or 0,
             _mapping(promotion_readiness.get('latest_proof')).get('status') or 'missing',
+            iteration_preflight.get('unresolved_blocking_gate_count') or 0,
         ),
-        'iteration_preflight: status={} strict_push_ready={} host_env={} issues={}'.format(
+        'iteration_setup: status={} blocking={} advisory={} repairs={}'.format(
+            local_setup.get('status') or 'unknown',
+            local_setup.get('blocking_issue_count') or 0,
+            local_setup.get('advisory_issue_count') or 0,
+            len(_sequence(local_setup.get('repair_commands'))),
+        ),
+        'iteration_preflight: state={} status={} strict_push_ready={} host_env={} issues={}'.format(
+            iteration_preflight.get('readiness_state') or 'blocked',
             iteration_preflight.get('status') or 'blocked',
             str(bool(iteration_preflight.get('strict_push_ready'))).lower(),
             str(bool(iteration_preflight.get('host_env_ready'))).lower(),
             iteration_preflight.get('host_env_issue_count') or 0,
+        ),
+        'promotion_payload: ready={} blockers={}'.format(
+            str(bool(promotion_readiness.get('promotion_ready'))).lower(),
+            promotion_readiness.get('blocking_gate_count') or 0,
         ),
         tao_convergence_summary_line(tao_convergence),
         'design_prep_batch: {}'.format(
@@ -434,11 +446,19 @@ def _promotion_readiness_ref(
     latest_proof: Mapping[str, object],
 ) -> Mapping[str, object]:
     host_env = _host_env_ref(_mapping(payload.get('host_env')))
+    local_setup = _local_setup_ref(_mapping(payload.get('local_setup')))
+    iteration_preflight = _iteration_preflight_ref(
+        payload,
+        latest_proof=latest_proof,
+        host_env=host_env,
+        local_setup=local_setup,
+    )
     return {
         'schema_version': payload.get('schema_version') or '',
         'status': payload.get('status') or 'blocked',
         'stage': payload.get('stage') or 'publication',
         'promotion_ready': bool(payload.get('promotion_ready')),
+        'effective_state': iteration_preflight.get('readiness_state') or 'blocked',
         'blocking_gate_count': len(_sequence(payload.get('blocking_gates'))),
         'blocking_gates': list(_sequence(payload.get('blocking_gates'))),
         'required_actions': list(_sequence(payload.get('required_actions'))),
@@ -447,12 +467,9 @@ def _promotion_readiness_ref(
         'host_env': host_env,
         'failure_summary': dict(_mapping(payload.get('failure_summary'))),
         'local_artifact_sinks': dict(_mapping(payload.get('local_artifact_sinks'))),
+        'local_setup': local_setup,
         'latest_proof': dict(latest_proof),
-        'iteration_preflight': _iteration_preflight_ref(
-            payload,
-            latest_proof=latest_proof,
-            host_env=host_env,
-        ),
+        'iteration_preflight': iteration_preflight,
         'policy': dict(_mapping(payload.get('policy'))),
     }
 
@@ -462,6 +479,7 @@ def _iteration_preflight_ref(
     *,
     latest_proof: Mapping[str, object],
     host_env: Mapping[str, object],
+    local_setup: Mapping[str, object],
 ) -> Mapping[str, object]:
     blockers = [str(row) for row in _sequence(payload.get('blocking_gates')) if str(row)]
     unresolved_blockers = [
@@ -480,6 +498,13 @@ def _iteration_preflight_ref(
         status = 'ready'
     else:
         status = 'blocked'
+    readiness_state = _effective_readiness_state(
+        payload_ready=payload_ready,
+        strict_push_ready=strict_push_ready,
+        latest_proof=latest_proof,
+        unresolved_blockers=unresolved_blockers,
+        blockers=blockers,
+    )
     evidence_refs = (
         _sequence(latest_proof.get('evidence_refs'))
         if fresh_proof_ready
@@ -487,6 +512,7 @@ def _iteration_preflight_ref(
     )
     return {
         'status': status,
+        'readiness_state': readiness_state,
         'strict_push_ready': strict_push_ready,
         'fresh_proof_ready': fresh_proof_ready,
         'proof_status': latest_proof.get('status') or 'missing',
@@ -495,6 +521,9 @@ def _iteration_preflight_ref(
         'host_env_issue_count': host_env.get('issue_count') or 0,
         'unresolved_blocking_gate_count': len(unresolved_blockers),
         'unresolved_blocking_gates': unresolved_blockers,
+        'local_setup_status': local_setup.get('status') or 'unknown',
+        'local_setup_advisory_count': local_setup.get('advisory_issue_count') or 0,
+        'local_setup_repair_commands': list(_sequence(local_setup.get('repair_commands')))[:4],
         'next_action': _iteration_preflight_next_action(
             strict_push_ready=strict_push_ready,
             required_actions=_sequence(payload.get('required_actions')),
@@ -509,6 +538,28 @@ def _iteration_preflight_ref(
             'treats_stale_proof_as_ready': False,
         },
     }
+
+
+def _effective_readiness_state(
+    *,
+    payload_ready: bool,
+    strict_push_ready: bool,
+    latest_proof: Mapping[str, object],
+    unresolved_blockers: Sequence[str],
+    blockers: Sequence[str],
+) -> str:
+    if strict_push_ready:
+        return 'fresh-ready'
+    if bool(latest_proof.get('fresh')):
+        return 'fresh-blocked'
+    proof_status = str(latest_proof.get('status') or 'missing').strip()
+    if proof_status not in ('', 'missing'):
+        return 'stale-proof'
+    if not payload_ready and blockers == ['strict-readiness-checks-not-run']:
+        return 'not-run'
+    if unresolved_blockers:
+        return 'blocked'
+    return 'not-run'
 
 
 def _iteration_preflight_next_action(
@@ -539,6 +590,25 @@ def _host_env_ref(payload: Mapping[str, object]) -> Mapping[str, object]:
         'issue_count': len(issues),
         'non_blocking_issues': issues[:3] if ready else [],
         'blocking_issues': [] if ready else issues[:3],
+    }
+
+
+def _local_setup_ref(payload: Mapping[str, object]) -> Mapping[str, object]:
+    return {
+        'status': payload.get('status') or 'unknown',
+        'blocking_issue_count': payload.get('blocking_issue_count') or 0,
+        'advisory_issue_count': payload.get('advisory_issue_count') or 0,
+        'repair_commands': list(_sequence(payload.get('repair_commands')))[:6],
+        'surfaces': [
+            {
+                'surface_id': _mapping(row).get('surface_id') or '',
+                'status': _mapping(row).get('status') or '',
+                'blocking': bool(_mapping(row).get('blocking')),
+                'advisory': bool(_mapping(row).get('advisory')),
+                'issue_count': _mapping(row).get('issue_count') or 0,
+            }
+            for row in _sequence(payload.get('surfaces'))[:6]
+        ],
     }
 
 
