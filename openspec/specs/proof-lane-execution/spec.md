@@ -2158,7 +2158,9 @@ process primitive use outside approved owner surfaces.
 
 Promotion-readiness checks MUST gather git workspace facts and host-environment readiness through
 allowed process or command-plane observation boundaries rather than direct imports from disallowed
-module scopes.
+module scopes. When strict readiness checks run, the gate graph MUST include generated-artifact,
+OpenSpec, whitespace, changed-test, changed-scope Markdown format, and module-dependency contract
+preflight checks so common strict-push repair loops are exposed before publication.
 
 #### Scenario: promotion readiness avoids direct git and host-env module edges
 
@@ -2168,24 +2170,36 @@ module scopes.
 - AND `repo.autonomy` MUST NOT import disallowed git or host-env runtime modules for that payload
 - AND the payload MUST remain read-only and fail-closed when those observations fail
 
-[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/imports/contracts.py
-[ref-10]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/integration/runtime/suite.py
-[ref-11]: ../../../tests/unit/di_effect_tooling/repo/integration/runtime/test_suite.py
-[ref-12]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/collaboration_hardening.py
-[ref-13]: ../../../tests/unit/di_effect_tooling/repo/opportunity/test_command.py
-[ref-14]: ../../../.config/tooling/control_plane/profiles/interactive.toml
-[ref-15]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/control_plane_lock.py
-[ref-16]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/checks/runtime/handoff_recovery.py
-[ref-17]: ../../../.config/tooling/control_plane/profiles/interactive.toml
-[ref-18]: ../../../.config/tooling/control_plane/profiles/unattended.toml
-[ref-19]: ../../../.config/tooling/control_plane/git.unattended.toml
-[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/py36.py
-[ref-20]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
-[ref-21]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance/cli/sections.py
-[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/imports/portability.py
-[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/imports/portability.py
-[ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/operations/render_contract.py
-[ref-6]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py
-[ref-7]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/changed/cli/run.py
-[ref-8]: ../../../tests/unit/di_effect_tooling/tests/changed/entrypoints/test_command_kernel.py
-[ref-9]: ../../../tests/unit/di_effect_tooling/
+#### Scenario: promotion readiness includes late strict-push repair gates
+
+- GIVEN `di-effect repo autonomy promotion-readiness --run-checks --strict` runs
+- AND changed Markdown targets exist in the promotion scope
+- WHEN it builds the strict preflight gate graph
+- THEN the graph MUST include a changed-scope Markdown format gate
+- AND the graph MUST include a module-dependency contract gate
+- AND failed rows MUST include remediation commands operators can run before strict push
+
+### Requirement: Host Env Entry Surface Reuses Prepared Primary Worktree Runtime
+
+Linked task worktrees MUST reuse the primary checkout's import-ready canonical pixi Python before
+preparing duplicate task-local host environments. This reuse MUST preserve the current checkout's
+`PYTHONPATH`, MUST remain local-only, and MUST fail closed instead of syncing requirements into the
+shared primary environment through a task checkout.
+
+#### Scenario: linked task worktree reuses import-ready primary env
+
+- GIVEN the current checkout is a linked task worktree
+- AND the primary `dev` worktree has an import-ready canonical pixi Python
+- AND the task worktree does not have a local canonical pixi Python
+- WHEN the `di-effect` entry surface resolves its interpreter
+- THEN it MUST use the primary worktree interpreter
+- AND it MUST keep package imports pointed at the task worktree sources
+- AND it MUST NOT run pixi or pip to prepare a duplicate task-local host environment
+
+#### Scenario: stale shared env fails closed
+
+- GIVEN the current checkout is a linked task worktree
+- AND the primary worktree interpreter exists but is not import-ready for the task checkout
+- WHEN the `di-effect` entry surface resolves its interpreter
+- THEN it MUST fail with an explicit primary-env remediation
+- AND it MUST NOT mutate the shared primary environment from the task checkout

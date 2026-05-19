@@ -13,6 +13,7 @@ branch mutation, OpenSpec mutation, provider execution, or environment bootstrap
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -52,6 +53,8 @@ _DEFAULT_MAX_OUTPUT_LINES = 3
 _PUBLICATION_STAGE = 'publication'
 _TASK_CLOSEOUT_STAGE = 'task-closeout'
 _STAGES = (_PUBLICATION_STAGE, _TASK_CLOSEOUT_STAGE)
+_GIT_STATUS_MIN_PATH_LINE_LENGTH = 4
+_GIT_STATUS_PATH_OFFSET = 3
 CommandRunner = Callable[[Sequence[str], Path], object]
 
 
@@ -201,10 +204,12 @@ def build_promotion_readiness_payload(
     host_env = _host_env_ref(primary_root)
     workspace = _workspace_ref(promotion_root)
     graph = artifact_graph_entries()
+    changed_markdown_targets = _changed_markdown_targets(promotion_root)
     should_run_gates = bool(run_checks and host_env.get('ready'))
     gate_results = _gate_results(
         promotion_root,
         graph=graph,
+        markdown_targets=changed_markdown_targets,
         run_checks=should_run_gates,
         skipped_reason='' if should_run_gates else _skip_reason(run_checks, host_env=host_env),
         max_output_lines=max_output_lines,
@@ -233,6 +238,7 @@ def build_promotion_readiness_payload(
         'workspace': workspace,
         'coordination': _coordination_ref(coordination),
         'artifact_graph': [_artifact_graph_row(entry) for entry in graph],
+        'changed_markdown_targets': list(changed_markdown_targets),
         'gate_results': gate_results,
         'blocking_gates': blockers,
         'required_actions': _required_actions(
@@ -402,6 +408,7 @@ def _host_env_ref(root: Path) -> Mapping[str, object]:
         result = run_command(
             _repo_local_command_from_text(build_command_plane_tool_text('env.doctor')),
             cwd=root,
+            env=_command_env(root),
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             encoding='utf-8',
@@ -477,7 +484,11 @@ def _artifact_graph_row(entry: ArtifactGraphEntry) -> Mapping[str, object]:
     }
 
 
-def _check_commands(graph: Sequence[ArtifactGraphEntry]) -> Tuple[CheckCommand, ...]:
+def _check_commands(
+    graph: Sequence[ArtifactGraphEntry],
+    *,
+    markdown_targets: Sequence[str] = (),
+) -> Tuple[CheckCommand, ...]:
     artifact_commands = tuple(
         CheckCommand(
             gate_id=entry.artifact_id,
@@ -486,6 +497,29 @@ def _check_commands(graph: Sequence[ArtifactGraphEntry]) -> Tuple[CheckCommand, 
             description=entry.strict_push_risk,
         )
         for entry in graph
+    )
+    markdown_commands = (
+        (
+            CheckCommand(
+                gate_id='strict-mdformat',
+                command=_repo_local_command_from_text(
+                    build_command_plane_tool_text(
+                        'docs.check.quality',
+                        'markdown-format',
+                        '--cache',
+                        *markdown_targets,
+                    )
+                ),
+                remediation_command=build_command_plane_tool_text(
+                    'docs.format.markdown',
+                    '--include-ssot',
+                    *markdown_targets,
+                ),
+                description='strict push rejects Markdown formatting drift in changed files',
+            ),
+        )
+        if markdown_targets
+        else ()
     )
     return (
         *artifact_commands,
@@ -496,6 +530,20 @@ def _check_commands(graph: Sequence[ArtifactGraphEntry]) -> Tuple[CheckCommand, 
             ),
             remediation_command=build_command_plane_tool_text('repo.openspec.official', 'archive'),
             description='active OpenSpec changes must be archived before publication',
+        ),
+        *markdown_commands,
+        CheckCommand(
+            gate_id='module-dependency-contracts',
+            command=_repo_local_command_from_text(
+                build_command_plane_tool_text(
+                    'repo.check.dependencies.module-contracts',
+                    '--changed-only',
+                )
+            ),
+            remediation_command=build_command_plane_tool_text(
+                'repo.check.dependencies.module-contracts'
+            ),
+            description='strict push rejects module dependency contract violations',
         ),
         CheckCommand(
             gate_id='git-diff-check',
@@ -528,6 +576,7 @@ def _git_text(root: Path, command: Sequence[str]) -> str:
         result = run_command(
             command,
             cwd=root,
+            env=_command_env(root),
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             encoding='utf-8',
@@ -539,11 +588,62 @@ def _git_text(root: Path, command: Sequence[str]) -> str:
     return command_stdout(result).strip()
 
 
+def _git_lines(root: Path, command: Sequence[str]) -> Tuple[str, ...]:
+    output = _git_text(root, command)
+    return tuple(line.rstrip() for line in output.splitlines() if line.strip())
+
+
+def _changed_markdown_targets(root: Path) -> Tuple[str, ...]:
+    branch = _git_text(root, ('git', 'branch', '--show-current'))
+    upstream = _git_text(
+        root,
+        ('git', 'rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}'),
+    )
+    base_ref = upstream or ('dev' if branch.startswith('task/') else '')
+    rows: List[str] = []
+    if base_ref:
+        rows.extend(
+            _git_lines(
+                root,
+                ('git', 'diff', '--name-only', '--diff-filter=ACMRT', f'{base_ref}...HEAD', '--'),
+            )
+        )
+    rows.extend(_git_lines(root, ('git', 'diff', '--name-only', '--diff-filter=ACMRT', '--')))
+    rows.extend(
+        _git_lines(
+            root,
+            ('git', 'diff', '--cached', '--name-only', '--diff-filter=ACMRT', '--'),
+        )
+    )
+    rows.extend(_git_lines(root, ('git', 'ls-files', '--others', '--exclude-standard')))
+    rows.extend(_status_paths(_git_lines(root, ('git', 'status', '--porcelain'))))
+    existing_markdown = [row for row in rows if _is_markdown_path(row) and (root / row).is_file()]
+    return tuple(_dedupe(existing_markdown))
+
+
+def _status_paths(rows: Sequence[str]) -> Tuple[str, ...]:
+    paths = []
+    for row in rows:
+        if len(row) < _GIT_STATUS_MIN_PATH_LINE_LENGTH:
+            continue
+        path = row[_GIT_STATUS_PATH_OFFSET:].strip()
+        if ' -> ' in path:
+            path = path.rsplit(' -> ', 1)[-1].strip()
+        if path:
+            paths.append(path)
+    return tuple(paths)
+
+
+def _is_markdown_path(path: str) -> bool:
+    return path.endswith(('.md', '.markdown'))
+
+
 def _git_dirty(root: Path) -> bool:
     try:
         result = run_command(
             ('git', 'status', '--porcelain'),
             cwd=root,
+            env=_command_env(root),
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             encoding='utf-8',
@@ -559,13 +659,14 @@ def _gate_results(
     root: Path,
     *,
     graph: Sequence[ArtifactGraphEntry],
+    markdown_targets: Sequence[str],
     run_checks: bool,
     skipped_reason: str,
     max_output_lines: int,
     command_runner: Optional[CommandRunner],
 ) -> List[Mapping[str, object]]:
     rows = []
-    for gate in _check_commands(graph):
+    for gate in _check_commands(graph, markdown_targets=markdown_targets):
         if not run_checks:
             rows.append(_skipped_gate(gate, reason=skipped_reason or 'checks-not-requested'))
             continue
@@ -597,10 +698,17 @@ def _run_gate(
     return run_command(
         gate.command,
         cwd=root,
+        env=_command_env(root),
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         encoding='utf-8',
     )
+
+
+def _command_env(root: Path) -> Mapping[str, str]:
+    env = dict(os.environ)
+    env['DI_EFFECT_REPO_ROOT'] = root.resolve().as_posix()
+    return env
 
 
 def _skipped_gate(gate: CheckCommand, *, reason: str) -> Mapping[str, object]:

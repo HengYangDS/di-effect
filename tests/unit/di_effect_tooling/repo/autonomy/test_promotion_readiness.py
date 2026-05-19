@@ -87,6 +87,71 @@ def test_artifact_graph_exposes_generators_checks_and_catalog_refs() -> None:
     assert docos.check_command == 'di-effect docs artifacts control --check'
 
 
+def test_readiness_gate_graph_frontloads_late_strict_push_repairs() -> None:
+    gates = module._check_commands(
+        module.artifact_graph_entries(),
+        markdown_targets=('docs/example.md',),
+    )
+    gate_ids = [gate.gate_id for gate in gates]
+
+    assert 'strict-mdformat' in gate_ids
+    assert 'module-dependency-contracts' in gate_ids
+    strict_mdformat = next(gate for gate in gates if gate.gate_id == 'strict-mdformat')
+    module_dependency = next(
+        gate for gate in gates if gate.gate_id == 'module-dependency-contracts'
+    )
+    assert strict_mdformat.command == (
+        './di-effect',
+        'docs',
+        'check',
+        'quality',
+        'markdown-format',
+        '--cache',
+        'docs/example.md',
+    )
+    assert strict_mdformat.remediation_command == (
+        'di-effect docs format markdown --include-ssot docs/example.md'
+    )
+    assert module_dependency.command == (
+        './di-effect',
+        'repo',
+        'check',
+        'dependencies',
+        'module-contracts',
+        '--changed-only',
+    )
+
+
+def test_changed_markdown_targets_use_upstream_diff_and_status(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    (tmp_path / 'docs').mkdir()
+    (tmp_path / 'docs' / 'changed.md').write_text('# Changed\n', encoding='utf-8')
+    (tmp_path / 'docs' / 'dirty.md').write_text('# Dirty\n', encoding='utf-8')
+    (tmp_path / 'packages').mkdir()
+    (tmp_path / 'packages' / 'changed.py').write_text('x = 1\n', encoding='utf-8')
+
+    def _git_text(root: Path, command: Sequence[str]) -> str:
+        assert root == tmp_path
+        if tuple(command) == ('git', 'branch', '--show-current'):
+            return 'dev'
+        if command[-1:] == ('@{u}',):
+            return 'origin/dev'
+        if command[:3] == ('git', 'diff', '--name-only'):
+            return 'docs/changed.md\npackages/changed.py\n'
+        if tuple(command) == ('git', 'status', '--porcelain'):
+            return ' M docs/dirty.md\n?? docs/new-note.txt\n'
+        return ''
+
+    monkeypatch.setattr(module, '_git_text', _git_text)
+
+    assert module._changed_markdown_targets(tmp_path) == (
+        'docs/changed.md',
+        'docs/dirty.md',
+    )
+
+
 def test_readiness_fails_closed_until_strict_checks_run(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -149,6 +214,35 @@ def test_readiness_reports_failed_gate_with_remediation_command(
     failed = [row for row in payload['gate_results'] if row['status'] == 'failed']
     assert failed[0]['gate_id'] == 'docos-control'
     assert failed[0]['detail'] == 'Out of date: docs/_meta/catalog.json'
+
+
+def test_readiness_reports_module_dependency_gate_failure(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _patch_common(monkeypatch, tmp_path)
+
+    def _runner(command: Sequence[str], _root: Path) -> object:
+        module_contracts_prefix = (
+            './di-effect',
+            'repo',
+            'check',
+            'dependencies',
+            'module-contracts',
+        )
+        if tuple(command[:5]) == module_contracts_prefix:
+            return command_result(returncode=1, stdout='module dependency violation')
+        return command_result(returncode=0, stdout='ok')
+
+    payload = module.build_promotion_readiness_payload(
+        root=tmp_path,
+        run_checks=True,
+        command_runner=_runner,
+    )
+
+    assert payload['promotion_ready'] is False
+    assert 'gate:module-dependency-contracts' in payload['blocking_gates']
+    assert 'di-effect repo check dependencies module-contracts' in payload['required_actions']
 
 
 def test_publication_stage_blocks_active_openspec_change(
@@ -245,9 +339,13 @@ def test_host_env_ref_uses_env_doctor_process_boundary(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     commands = []
+    env_roots = []
 
-    def _run_command(command: Sequence[str], **_kwargs: object) -> object:
+    def _run_command(command: Sequence[str], **kwargs: object) -> object:
         commands.append(tuple(command))
+        env = kwargs.get('env')
+        if isinstance(env, dict):
+            env_roots.append(env.get('DI_EFFECT_REPO_ROOT'))
         return command_result(
             returncode=0,
             stdout='\n'.join(
@@ -267,6 +365,7 @@ def test_host_env_ref_uses_env_doctor_process_boundary(
     payload = module._host_env_ref(tmp_path)
 
     assert commands == [('./di-effect', 'env', 'doctor')]
+    assert env_roots == [tmp_path.resolve().as_posix()]
     assert payload['ready'] is True
     assert payload['command_ready'] is True
     assert payload['requirements_synced'] is True
