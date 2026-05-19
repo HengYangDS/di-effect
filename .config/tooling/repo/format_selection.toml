@@ -104,6 +104,7 @@ allowed_files = [
   ".config/lint/markdown/mermaid.json",
   ".config/lint/markdown/mermaid.puppeteer.json",
   "docs/_meta/agent_directives/command_plane_convergence.json",
+  "examples/governance_and_quality/external_runtime_profile/governance-profile.json",
   "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/catalog.json",
   "packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json",
   "resources/locks/format-compliance.lock.json",

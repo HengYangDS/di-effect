@@ -248,6 +248,15 @@ def check_commands(
             failure_class='strict-quality-profile',
         ),
         CheckCommand(
+            gate_id='policy-full',
+            command=repo_local_command_from_text(
+                build_command_plane_tool_text('policy.run', '--mode', 'full')
+            ),
+            remediation_command=build_command_plane_tool_text('policy.run', '--mode', 'full'),
+            description='strict push rejects full policy failures before remote publication',
+            failure_class='full-policy-profile',
+        ),
+        CheckCommand(
             gate_id='changed-tests',
             command=repo_local_command(build_required_command_plane_tool_command('test.changed')),
             remediation_command=build_command_plane_tool_text('test.changed'),

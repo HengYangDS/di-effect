@@ -6,7 +6,7 @@
 
 from pathlib import Path
 
-from di_effect_tooling.repo.task_branch import preservation as module
+import di_effect_tooling.repo.task_branch.preservation as module
 from tests._factories import write_text_fixture
 
 # ============================================================================

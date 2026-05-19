@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from di_effect_governance.kernel.external import template_cli
+import di_effect_governance.kernel.external.template_cli as template_cli
 from di_effect_governance.kernel.external.profiles import external_governance_profile_from_mapping
 from di_effect_governance.kernel.external.templates import (
     EXTERNAL_GOVERNANCE_AGENTIC_CONTEXT_SCHEMA_VERSION,

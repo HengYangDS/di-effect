@@ -11,10 +11,10 @@ from typing import List
 from typing import Pattern
 from typing import Tuple
 
+import di_effect_tooling.repo.docs.quality.uniqueness as uniqueness_policy
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.docs.quality.scan_runtime import emit_findings
 from di_effect_tooling.docs.quality.scan_runtime import selected_markdown_paths
-from di_effect_tooling.repo.docs.quality import uniqueness as uniqueness_policy
 
 # ============================================================================
 # Types and Constants

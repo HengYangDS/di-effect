@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from di_effect_tooling.repo.cleanup import worktree_residue as module
+import di_effect_tooling.repo.cleanup.worktree_residue as module
 from tests._factories import write_text_fixture
 
 # ============================================================================

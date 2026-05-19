@@ -6,7 +6,7 @@
 
 import json
 
-from di_effect_tooling.repo.transition_packs import cli
+import di_effect_tooling.repo.transition_packs.cli as cli
 
 # ============================================================================
 # Tests

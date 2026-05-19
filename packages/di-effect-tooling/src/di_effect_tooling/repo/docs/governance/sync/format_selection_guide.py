@@ -67,6 +67,10 @@ FILE_METADATA: Dict[str, Tuple[str, str]] = {
         'Governance',
         'Active repo-wide command-plane directive payload.',
     ),
+    'examples/governance_and_quality/external_runtime_profile/governance-profile.json': (
+        'Example profile',
+        'External governance runtime profile fixture used by the observe-advise example.',
+    ),
     CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH.as_posix(): (
         'Generated',
         'Command-plane registry catalog exported for the packaged CLI surface.',
