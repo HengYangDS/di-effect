@@ -647,7 +647,7 @@ def test_transition_mutation_preflight_is_fail_closed(
     assert payload['provider_execution_supported'] is False
     assert payload['provider_membrane']['status'] == 'local-closure-only'
     assert 'mutation unsupported by selected provider membrane' in payload['blockers']
-    assert 'rollback evidence gate' in payload['blockers']
+    assert 'rollback evidence gate missing' in payload['blockers']
 
 
 def test_transition_mutation_preflight_cli_allows_blocked_summary(
