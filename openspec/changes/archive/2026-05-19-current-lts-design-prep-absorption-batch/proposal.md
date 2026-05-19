@@ -25,7 +25,7 @@ In scope:
 
 Out of scope:
 
-- No mutation of `/Users/yheng/projects/di-effect-task-kernel-convergence-design-prep`.
+- No mutation of the retained `task/kernel-convergence-design-prep` worktree.
 - No absorption of py36 candidate package or test implementations in this batch.
 - No P312 or target backend execution enablement.
 
