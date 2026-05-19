@@ -2194,7 +2194,7 @@ for the evaluated promotion state.
 
 - GIVEN `di-effect repo autonomy promotion-readiness --run-checks --record-proof` runs
 - WHEN the command finishes its readiness payload
-- THEN it MUST write one bounded latest proof artifact under the autonomy artifact namespace
+- THEN it MUST write one bounded proof record artifact under the autonomy artifact namespace
 - AND the artifact MUST include schema, stage, root, primary root, promotion root, workspace head,
   dirty state, verdict, blocker ids, required actions, evidence refs, and compact gate rows
 - AND it MUST NOT record full command transcripts or run provider, mutation, rollback, or branch

@@ -55,7 +55,7 @@ def record_promotion_readiness_proof(
     }
 
 
-def build_latest_promotion_readiness_proof_ref(
+def build_promotion_readiness_proof_ref(
     *,
     root: Path,
     readiness_payload: Mapping[str, object],

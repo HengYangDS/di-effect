@@ -282,7 +282,7 @@ def test_record_proof_writes_fresh_bounded_latest_for_passed_checks(
     )
     proof_path = tmp_path / proof_module.PROMOTION_READINESS_PROOF_REF
     proof = load_json_mapping(proof_path)
-    ref = proof_module.build_latest_promotion_readiness_proof_ref(
+    ref = proof_module.build_promotion_readiness_proof_ref(
         root=tmp_path,
         readiness_payload=payload,
     )
@@ -317,7 +317,7 @@ def test_record_proof_preserves_failed_verdict(
         command_runner=_runner,
     )
     proof_module.record_promotion_readiness_proof(payload, command_text='proof command')
-    ref = proof_module.build_latest_promotion_readiness_proof_ref(
+    ref = proof_module.build_promotion_readiness_proof_ref(
         root=tmp_path,
         readiness_payload=payload,
     )
@@ -345,7 +345,7 @@ def test_latest_proof_ref_reports_stale_on_head_mismatch(
     changed_workspace['head'] = 'def5678'
     changed_payload['workspace'] = changed_workspace
 
-    ref = proof_module.build_latest_promotion_readiness_proof_ref(
+    ref = proof_module.build_promotion_readiness_proof_ref(
         root=tmp_path,
         readiness_payload=changed_payload,
     )

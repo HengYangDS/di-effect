@@ -26,7 +26,7 @@ from di_effect_tooling.repo.autonomy.coordination_status import build_autonomy_c
 from di_effect_tooling.repo.autonomy.promotion_readiness import build_promotion_readiness_payload
 from di_effect_tooling.repo.autonomy.promotion_readiness_proof import PROMOTION_READINESS_PROOF_REF
 from di_effect_tooling.repo.autonomy.promotion_readiness_proof import (
-    build_latest_promotion_readiness_proof_ref,
+    build_promotion_readiness_proof_ref,
 )
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
@@ -96,7 +96,7 @@ def build_autonomy_execution_capsule(
         root=primary_root,
         run_checks=False,
     )
-    promotion_readiness_proof = build_latest_promotion_readiness_proof_ref(
+    promotion_readiness_proof = build_promotion_readiness_proof_ref(
         root=primary_root,
         readiness_payload=promotion_readiness,
     )

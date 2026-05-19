@@ -408,7 +408,7 @@ def test_execution_capsule_reports_latest_promotion_readiness_proof(
     monkeypatch.setattr(module, 'resolve_primary_checkout_root', lambda root: root)
     monkeypatch.setattr(
         module,
-        'build_latest_promotion_readiness_proof_ref',
+        'build_promotion_readiness_proof_ref',
         lambda **_kwargs: {
             'schema_version': 'di-effect.autonomy-promotion-readiness-proof.v1',
             'proof_ref': 'var/artifacts/autonomy/promotion_readiness/latest.json',
