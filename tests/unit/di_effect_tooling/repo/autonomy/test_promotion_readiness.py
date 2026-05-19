@@ -14,7 +14,6 @@ from di_effect_tooling.repo.runtime.command_plane_registry.resolution.lookup imp
     resolve_command_plane_command_spec_for_tool,
 )
 from tests._json import parse_json_mapping_text
-from tests._namespace import TestNamespace
 from tests._namespace import command_result
 
 # ============================================================================
@@ -38,26 +37,35 @@ def _coordination_payload(*, active_changes: int = 0, attention: str = 'clear') 
     }
 
 
-def _host_status(*, ready: bool = True) -> object:
-    return TestNamespace(
-        ready=ready,
-        env_exists=ready,
-        command_ready=ready,
-        requirements_synced=ready,
-        python_path='/repo/.pixi/envs/di-effect/bin/python' if ready else '',
-        sync_proof_path='proof.json' if ready else '',
-        requirements_path='requirements-dev.lock',
-        issues=() if ready else ('host env is not import-ready',),
-    )
+def _host_ref(*, ready: bool = True) -> object:
+    return {
+        'ready': ready,
+        'env_exists': ready,
+        'command_ready': ready,
+        'requirements_synced': ready,
+        'python_path': '/repo/.pixi/envs/di-effect/bin/python' if ready else '',
+        'sync_proof_path': 'proof.json' if ready else '',
+        'requirements_path': 'requirements-dev.lock',
+        'issues': () if ready else ('host env is not import-ready',),
+    }
+
+
+def _workspace_ref(
+    *, branch: str = 'dev', dirty: bool = False, upstream: str = 'origin/dev'
+) -> object:
+    return {
+        'branch': branch,
+        'head': 'abc1234',
+        'dirty': dirty,
+        'upstream': upstream,
+    }
 
 
 def _patch_common(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setattr(module, 'resolve_primary_checkout_root', lambda root: root)
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(module, 'git_head_branch', lambda _root: 'dev')
-    monkeypatch.setattr(module, 'git_head_sha', lambda _root, short=False: 'abc1234')
-    monkeypatch.setattr(module, 'git_is_dirty', lambda _root: False)
-    monkeypatch.setattr(module, 'resolve_upstream', lambda _root: 'origin/dev')
+    monkeypatch.setattr(module, '_host_env_ref', lambda _root: _host_ref(ready=True))
+    monkeypatch.setattr(module, '_workspace_ref', lambda _root: _workspace_ref())
     monkeypatch.setattr(
         module,
         'build_autonomy_coordination_status',
@@ -84,7 +92,6 @@ def test_readiness_fails_closed_until_strict_checks_run(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     _patch_common(monkeypatch, tmp_path)
-    monkeypatch.setattr(module, 'doctor_host_env', lambda _root: _host_status(ready=True))
 
     payload = module.build_promotion_readiness_payload(root=tmp_path, run_checks=False)
 
@@ -101,7 +108,7 @@ def test_readiness_blocks_host_env_before_running_external_gates(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     _patch_common(monkeypatch, tmp_path)
-    monkeypatch.setattr(module, 'doctor_host_env', lambda _root: _host_status(ready=False))
+    monkeypatch.setattr(module, '_host_env_ref', lambda _root: _host_ref(ready=False))
 
     def _unexpected_runner(_command: Sequence[str], _root: Path) -> object:
         raise AssertionError('external gates must not run when host env is not ready')
@@ -124,7 +131,6 @@ def test_readiness_reports_failed_gate_with_remediation_command(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     _patch_common(monkeypatch, tmp_path)
-    monkeypatch.setattr(module, 'doctor_host_env', lambda _root: _host_status(ready=True))
 
     def _runner(command: Sequence[str], _root: Path) -> object:
         if tuple(command[:4]) == ('./di-effect', 'docs', 'artifacts', 'control'):
@@ -150,7 +156,6 @@ def test_publication_stage_blocks_active_openspec_change(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     _patch_common(monkeypatch, tmp_path)
-    monkeypatch.setattr(module, 'doctor_host_env', lambda _root: _host_status(ready=True))
     monkeypatch.setattr(
         module,
         'build_autonomy_coordination_status',
@@ -181,15 +186,18 @@ def test_task_closeout_stage_checks_effective_task_root(
     monkeypatch.setattr(module, 'resolve_primary_checkout_root', lambda _root: primary_root)
     monkeypatch.setattr(module, 'repo_root', lambda: task_root)
     monkeypatch.setattr(
-        module, 'doctor_host_env', lambda root: _host_status(ready=root == primary_root)
+        module,
+        '_host_env_ref',
+        lambda root: _host_ref(ready=root == primary_root),
     )
     monkeypatch.setattr(
-        module, 'git_head_branch', lambda root: 'task/example' if root == task_root else 'dev'
-    )
-    monkeypatch.setattr(module, 'git_head_sha', lambda _root, short=False: 'abc1234')
-    monkeypatch.setattr(module, 'git_is_dirty', lambda root: root == task_root)
-    monkeypatch.setattr(
-        module, 'resolve_upstream', lambda root: '' if root == task_root else 'origin/dev'
+        module,
+        '_workspace_ref',
+        lambda root: _workspace_ref(
+            branch='task/example' if root == task_root else 'dev',
+            dirty=root == task_root,
+            upstream='' if root == task_root else 'origin/dev',
+        ),
     )
 
     def _coordination_status(*, root: Path) -> object:
@@ -224,13 +232,45 @@ def test_readiness_cli_emits_json(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     _patch_common(monkeypatch, tmp_path)
-    monkeypatch.setattr(module, 'doctor_host_env', lambda _root: _host_status(ready=True))
 
     exit_code = module.main(['--output', 'json'])
 
     assert exit_code == 0
     payload = parse_json_mapping_text(capsys.readouterr().out)
     assert payload['schema_version'] == 'di-effect.autonomy-promotion-readiness.v1'
+
+
+def test_host_env_ref_uses_env_doctor_process_boundary(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    commands = []
+
+    def _run_command(command: Sequence[str], **_kwargs: object) -> object:
+        commands.append(tuple(command))
+        return command_result(
+            returncode=0,
+            stdout='\n'.join(
+                (
+                    'python_path=/repo/.pixi/envs/di-effect/bin/python3.12',
+                    'requirements=/repo/.config/requirements/requirements-dev.lock',
+                    'requirements_status=ready',
+                    'requirements_proof=/repo/.pixi/host_env/proofs/di-effect/dev.json',
+                    'command_status=ready',
+                    'status=ready',
+                )
+            ),
+        )
+
+    monkeypatch.setattr(module, 'run_command', _run_command)
+
+    payload = module._host_env_ref(tmp_path)
+
+    assert commands == [('./di-effect', 'env', 'doctor')]
+    assert payload['ready'] is True
+    assert payload['command_ready'] is True
+    assert payload['requirements_synced'] is True
+    assert payload['sync_proof_path'] == '/repo/.pixi/host_env/proofs/di-effect/dev.json'
 
 
 def test_promotion_readiness_command_plane_registration_is_importable() -> None:

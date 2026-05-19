@@ -27,16 +27,12 @@ from typing import Tuple
 from typing import cast
 
 from di_effect_stdlib.runtime.time import utc_now_iso
-from di_effect_tooling.git.commands.refs import git_head_branch
-from di_effect_tooling.git.commands.refs import git_head_sha
-from di_effect_tooling.git.commands.refs import git_is_dirty
-from di_effect_tooling.git.commands.refs import resolve_upstream
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_detail
 from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.process.commands.results.access import command_ok
+from di_effect_tooling.process.commands.results.access import command_stdout
 from di_effect_tooling.repo.autonomy.coordination_status import build_autonomy_coordination_status
-from di_effect_tooling.repo.host_env.runtime.reconciliation import doctor_host_env
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
@@ -403,8 +399,14 @@ def _promotion_root(*, effective_root: Path, primary_root: Path, stage: str) -> 
 
 def _host_env_ref(root: Path) -> Mapping[str, object]:
     try:
-        status = doctor_host_env(root)
-    except (RuntimeError, OSError, ValueError) as exc:
+        result = run_command(
+            _repo_local_command_from_text(build_command_plane_tool_text('env.doctor')),
+            cwd=root,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            encoding='utf-8',
+        )
+    except OSError as exc:
         return {
             'ready': False,
             'env_exists': False,
@@ -412,26 +414,34 @@ def _host_env_ref(root: Path) -> Mapping[str, object]:
             'requirements_synced': False,
             'python_path': '',
             'sync_proof_path': '',
+            'requirements_path': '',
             'issues': (str(exc),),
         }
+    detail = command_detail(result)
+    fields = _key_value_fields(detail)
+    ready = bool(command_ok(result) and fields.get('status') == 'ready')
+    issues = () if ready else tuple(_bounded_detail(detail, max_output_lines=3).splitlines())
     return {
-        'ready': bool(getattr(status, 'ready', False)),
-        'env_exists': bool(getattr(status, 'env_exists', False)),
-        'command_ready': bool(getattr(status, 'command_ready', False)),
-        'requirements_synced': bool(getattr(status, 'requirements_synced', False)),
-        'python_path': str(getattr(status, 'python_path', '') or ''),
-        'sync_proof_path': str(getattr(status, 'sync_proof_path', '') or ''),
-        'requirements_path': str(getattr(status, 'requirements_path', '') or ''),
-        'issues': tuple(str(item) for item in getattr(status, 'issues', ()) or ()),
+        'ready': ready,
+        'env_exists': bool(fields.get('python_path')),
+        'command_ready': fields.get('command_status') == 'ready',
+        'requirements_synced': fields.get('requirements_status') == 'ready',
+        'python_path': fields.get('python_path') or '',
+        'sync_proof_path': fields.get('requirements_proof') or '',
+        'requirements_path': fields.get('requirements') or '',
+        'issues': issues or (() if ready else ('env doctor failed',)),
     }
 
 
 def _workspace_ref(root: Path) -> Mapping[str, object]:
     return {
-        'branch': git_head_branch(root) or '',
-        'head': git_head_sha(root, short=True) or '',
-        'dirty': bool(git_is_dirty(root)),
-        'upstream': resolve_upstream(root) or '',
+        'branch': _git_text(root, ('git', 'branch', '--show-current')),
+        'head': _git_text(root, ('git', 'rev-parse', '--short', 'HEAD')),
+        'dirty': _git_dirty(root),
+        'upstream': _git_text(
+            root,
+            ('git', 'rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}'),
+        ),
     }
 
 
@@ -511,6 +521,38 @@ def _repo_local_command(command: Sequence[str]) -> Tuple[str, ...]:
     if row and row[0] == 'di-effect':
         return ('./di-effect', *row[1:])
     return row
+
+
+def _git_text(root: Path, command: Sequence[str]) -> str:
+    try:
+        result = run_command(
+            command,
+            cwd=root,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            encoding='utf-8',
+        )
+    except OSError:
+        return ''
+    if not command_ok(result):
+        return ''
+    return command_stdout(result).strip()
+
+
+def _git_dirty(root: Path) -> bool:
+    try:
+        result = run_command(
+            ('git', 'status', '--porcelain'),
+            cwd=root,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            encoding='utf-8',
+        )
+    except OSError:
+        return True
+    if not command_ok(result):
+        return True
+    return bool(command_stdout(result).strip())
 
 
 def _gate_results(
@@ -660,6 +702,18 @@ def _bounded_detail(value: str, *, max_output_lines: int) -> str:
     if not lines:
         return ''
     return '\n'.join(lines[: max(0, int(max_output_lines))])
+
+
+def _key_value_fields(value: str) -> Mapping[str, str]:
+    fields = {}
+    for line in str(value or '').splitlines():
+        if '=' not in line:
+            continue
+        key, raw_value = line.split('=', 1)
+        token = key.strip()
+        if token:
+            fields[token] = raw_value.strip()
+    return fields
 
 
 def _dedupe(values: Iterable[str]) -> List[str]:
